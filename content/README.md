@@ -69,4 +69,4 @@ Pronouns: put the filter on the person, not a field — `{{role.mother:he}}` →
 - Money is whole numbers in that year's smallest unit: `old_pence` for UK before 15 Feb 1971 (240 = £1),
   `pence` after, `cents` for the US. The validator checks the unit matches the date.
 
-See `content/events/sample_childhood.yaml` and `content/history/london_1945_2026.json` for working examples.
+See `content/events/childhood_1.json` and `content/history/london_1945_2026.json` for working examples.

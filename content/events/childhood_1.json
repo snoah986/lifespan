@@ -1,0 +1,2823 @@
+{
+  "kind": "events",
+  "id": "childhood_1",
+  "description": "40 Milestone 1 childhood and adolescence events (ages 0-17) spanning 1945 to 2026+ across early childhood, school years, and teenage life in London.",
+  "events": [
+    {
+      "id": "cotside_lullaby",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 0,
+        "max": 2
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Two in the Morning",
+      "body": "You wake crying at the quietest hour of the night. {{role.mother.firstName}} pads across the cold floorboards in a dressing gown, lifts you against {{role.mother:his}} shoulder, and hums the same slow tune until the room settles again.",
+      "immediate": [
+        {
+          "type": "relationship",
+          "role": "mother",
+          "delta": 6
+        },
+        {
+          "type": "life_stat",
+          "stat": "happiness",
+          "delta": 4
+        }
+      ]
+    },
+    {
+      "id": "ration_sweet_tangerine",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 5
+      },
+      "years": {
+        "from": 1945,
+        "to": 1954
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Bag from the Sweet Jar",
+      "body": "{{role.parent.firstName}} hands over a small twist of paper from the corner shop — {{two ounces of pear drops|a square of barley sugar|a bright tangerine saved for Sunday}}, counted carefully against the ration.",
+      "choices": [
+        {
+          "id": "offer_one_back",
+          "label": "Hold one out to {{role.parent.firstName}}",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} shakes {{role.parent:his}} head, pretends to take a tiny nibble anyway, and laughs.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 8
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "empathy",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gobble_the_lot",
+          "label": "Eat every bit straight away",
+          "outcomes": [
+            {
+              "text": "Sticky fingers, sharp sugar, and an empty paper twist before you reach the front gate.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "puddle_on_the_way_home",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 5
+      },
+      "cooldownYears": 3,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Deepest Puddle",
+      "body": "After morning rain in {{neighbourhood.name}}, a wide brown puddle fills the dipped flagstone right across the {{uk:pavement|us:sidewalk}}. {{role.parent.firstName}} has a shopping bag in one hand and yours in the other.",
+      "choices": [
+        {
+          "id": "jump_both_feet",
+          "label": "Jump right in",
+          "outcomes": [
+            {
+              "text": "Water sprays up past your socks. {{role.parent.firstName}} sighs dramatically, though the corner of {{role.parent:his}} mouth twitches.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "step_neatly_round",
+          "label": "Tiptoe carefully round the edge",
+          "outcomes": [
+            {
+              "text": "Dry shoes all the way to the front step, earning a pleased pat on the head.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_day_nursery_gate",
+      "category": "school",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 3,
+        "max": 5
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Iron Gate",
+      "body": "Everything smells of {{paint, floor polish, and boiled cabbage|crayon wax and wet coats}}. {{role.parent.firstName}} crouches down by the playground railings to straighten your collar before leaving you for the morning.",
+      "choices": [
+        {
+          "id": "march_through_door",
+          "label": "Walk straight into the classroom",
+          "outcomes": [
+            {
+              "text": "You wave once from the porch and head straight for the wooden bricks. {{role.parent.firstName}} watches from the gate longer than you notice.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "adaptability",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cling_to_coat",
+          "label": "Hold onto {{role.parent.firstName:possessive}} sleeve",
+          "outcomes": [
+            {
+              "text": "It takes ten minutes and a promise about tea-time before you let go. By eleven o'clock you have forgotten to cry.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chickenpox_in_calamine",
+      "category": "health",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 5
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Pink Spots",
+      "body": "A week stuck indoors dotted white with calamine lotion while {{role.parent.firstName}} reads the same picture book four times a day and stops you scratching your nose.",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "stat": "health",
+          "delta": -3
+        },
+        {
+          "type": "life_stat",
+          "stat": "happiness",
+          "delta": -3
+        },
+        {
+          "type": "relationship",
+          "role": "parent",
+          "delta": 5
+        }
+      ]
+    },
+    {
+      "id": "lost_in_woolworths_aisle",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 3,
+        "max": 5
+      },
+      "years": {
+        "from": 1945,
+        "to": 2008
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "By the Haberdashery Counter",
+      "body": "You reach up and grab a brown woollen coat in the crowded high-street store — and look up to find a complete stranger staring down at you. {{role.mother.firstName}} is nowhere in sight.",
+      "choices": [
+        {
+          "id": "stay_put_and_bawl",
+          "label": "Stay right there and shout",
+          "outcomes": [
+            {
+              "text": "Within two minutes {{role.mother.firstName}} comes racing back round the biscuit counter, pale with relief, and gives you a fierce squeeze.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wander_aisles",
+          "label": "Go looking down the aisles",
+          "outcomes": [
+            {
+              "text": "A shop assistant sits you on a high stool behind the till with a biscuit until {{role.mother.firstName}} arrives, breathless and cross.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_stray_tabby_on_the_wall",
+      "category": "neighbourhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 3,
+        "max": 5
+      },
+      "cooldownYears": 3,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "The One-Eared Tom",
+      "body": "A battle-scarred tabby sits atop the garden wall watching the milk step. {{role.neighbour.firstName}} says he belongs to everybody and nobody on the street.",
+      "choices": [
+        {
+          "id": "offer_crust",
+          "label": "Hold out a corner of bread",
+          "outcomes": [
+            {
+              "text": "He sniffs your knuckle with a cold wet nose, ignores the bread, and lets you stroke behind his ears once before vanishing.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch_quietly",
+          "label": "Watch from the doorstep",
+          "outcomes": [
+            {
+              "text": "He blinks yellow eyes at you for a full minute and slips down into the privet hedge.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bomb_site_adventure",
+      "category": "childhood",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 6,
+        "max": 12
+      },
+      "years": {
+        "from": 1945,
+        "to": 1962
+      },
+      "cities": [
+        "london"
+      ],
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Behind the Corrugated Tin",
+      "body": "Past a bent sheet of iron on the corner lot, rosebay willowherb grows six feet high over broken cellar steps and old fireplace tiles. {{role.friend.firstName}} dares you to climb inside.",
+      "choices": [
+        {
+          "id": "build_rubble_den",
+          "label": "Build a den in the bricks",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You spend the whole afternoon finding curved pieces of blue china and rusty hinges like treasure, sneaking home with dusty knees.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 7
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A loose brick gives way under your boot and leaves a nasty scrape down your shin that needs iodine at tea-time.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_on_street",
+          "label": "Stay out on the pavement",
+          "outcomes": [
+            {
+              "text": "You kick a tennis ball against the kerb instead while {{role.friend.firstName}} calls out from behind the tin fence.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classroom_milk_monitor",
+      "category": "school",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 6,
+        "max": 11
+      },
+      "years": {
+        "from": 1945,
+        "to": 1971
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "teacher",
+          "select": "teacher",
+          "createIfMissing": true
+        },
+        {
+          "id": "classmate",
+          "select": "classmate",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Milk Monitor",
+      "body": "{{role.teacher.firstName}} puts you in charge of the wire crate of third-pint milk bottles sitting beside the radiator. Somebody is away sick, leaving one spare bottle with the foil cap untouched.",
+      "choices": [
+        {
+          "id": "give_spare_to_classmate",
+          "label": "Slip it to {{role.classmate.firstName}}",
+          "outcomes": [
+            {
+              "text": "{{role.classmate.firstName}} looks surprised and drinks it down in two gulps. Next playtime you get first pick on {{role.classmate:his}} team.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "classmate",
+                  "delta": 12
+                },
+                {
+                  "type": "ledger",
+                  "role": "classmate",
+                  "favour": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "drink_spare_yourself",
+          "label": "Drink the spare yourself",
+          "outcomes": [
+            {
+              "text": "Lukewarm creamy milk through a soggy paper straw. Nobody says a word.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eleven_plus_morning",
+      "category": "school",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 10,
+        "max": 11
+      },
+      "years": {
+        "from": 1945,
+        "to": 1976
+      },
+      "cities": [
+        "london"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Eleven-Plus Envelope",
+      "body": "A thin council envelope lies on the hall mat, deciding at eleven years old whether September means a grammar school blazer or the secondary modern down the road. {{role.parent.firstName}} stands beside the kettle waiting.",
+      "choices": [
+        {
+          "id": "open_together_in_kitchen",
+          "label": "Open it together at the table",
+          "outcomes": [
+            {
+              "weight": 2,
+              "when": {
+                "path": "player.attributes.intelligence",
+                "op": ">=",
+                "value": 11
+              },
+              "text": "You passed. {{role.parent.firstName}} reads the letter twice to be certain, then immediately starts worrying how to pay for the blazer.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 12
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "passed_eleven_plus"
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The Grammar Place",
+                  "text": "Standing by the kitchen table while {{role.parent.firstName}} read the council letter twice."
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "Not this time. {{role.parent.firstName}} says brightly that it doesn't matter a bit, and spends the evening quieter than usual.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new_black_and_white_set",
+      "category": "leisure",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 6,
+        "max": 12
+      },
+      "years": {
+        "from": 1953,
+        "to": 1974
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        },
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Blue Glow in the Front Room",
+      "body": "Two men in brown coats carry a gleaming walnut television set into the parlour and wrestle an aerial up into the loft. By five o'clock, half the kids in {{neighbourhood.name}} are peering over the garden gate.",
+      "choices": [
+        {
+          "id": "invite_neighbourhood_kids",
+          "label": "Let the street sit on the rug",
+          "outcomes": [
+            {
+              "text": "Eight children sit cross-legged in the dark eating toast crusts while cowboy hats flicker across fourteen grey inches of glass.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_front_curtains_shut",
+          "label": "Keep it just for the family",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} pulls the net curtains across and sets out chairs in neat rows. You feel enormously grand for a fortnight.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sixpence_for_the_guy",
+      "category": "money",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 6,
+        "max": 12
+      },
+      "years": {
+        "from": 1945,
+        "to": 1970
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Penny for the Guy",
+      "body": "Early November dusk: you and {{role.friend.firstName}} have stuffed an old pair of trousers with newspaper, stuck a cardboard mask on top, and parked him in a borrowed pram outside the station.",
+      "choices": [
+        {
+          "id": "split_cap_evenly",
+          "label": "Split the cap down the middle",
+          "outcomes": [
+            {
+              "text": "Two bob in copper and silver between you — enough for sparklers, sherbet lemons, and cold toes on the walk back.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "fixed": {
+                      "amount": 12,
+                      "unit": "old_pence",
+                      "year": 1960
+                    }
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pocket_a_sixpence",
+          "label": "Palm an extra sixpence while counting",
+          "outcomes": [
+            {
+              "text": "You buy extra bangers the next day and say your uncle gave you the money. {{role.friend.firstName}} squints, though {{role.friend:he}} says nothing.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "fixed": {
+                      "amount": 18,
+                      "unit": "old_pence",
+                      "year": 1960
+                    }
+                  }
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "times_tables_at_board",
+      "category": "school",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 7,
+        "max": 11
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "teacher",
+          "select": "teacher",
+          "createIfMissing": true
+        },
+        {
+          "id": "classmate",
+          "select": "classmate",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Out in Front of the Class",
+      "body": "{{role.teacher.firstName}} taps the blackboard with a wooden ruler and calls your name. Thirty pairs of eyes stare at the back of your neck while you stand holding a stub of chalk.",
+      "choices": [
+        {
+          "id": "work_it_out_slowly",
+          "label": "Count carefully under your breath",
+          "outcomes": [
+            {
+              "text": "It takes ten painful seconds, yet the chalk writes the right figure cleanly. {{role.teacher.firstName}} gives a brisk nod.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "mathAptitude",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blurt_first_guess",
+          "label": "Blurt out a wild guess",
+          "outcomes": [
+            {
+              "text": "{{role.classmate.firstName}} sniggers from the second row as {{role.teacher.firstName}} sighs and asks someone else.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "classmate",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hand_me_down_jumper",
+      "category": "school",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 7,
+        "max": 12
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "classmate",
+          "select": "classmate",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Darned at the Elbows",
+      "body": "At break in the playground, {{role.classmate.firstName}} spots the darned elbow on your {{jumper|coat|blazer}} and starts a sing-song joke loud enough for the row by the wall to hear.",
+      "choices": [
+        {
+          "id": "turn_it_round",
+          "label": "Make a joke back about {{role.classmate:his}} haircut",
+          "outcomes": [
+            {
+              "text": "Two boys laugh on your side instead, and {{role.classmate.firstName}} goes red and mutters that it wasn't funny.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "humour",
+                  "delta": 1
+                },
+                {
+                  "type": "ledger",
+                  "role": "classmate",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tuck_elbows_away",
+          "label": "Walk off and keep your arms folded",
+          "outcomes": [
+            {
+              "text": "You spend the rest of the morning with your elbows tucked tight against your ribs, wishing the jumper would vanish.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "library_ticket_saturday",
+      "category": "childhood",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 7,
+        "max": 12
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Three Books at a Time",
+      "body": "{{role.parent.firstName}} takes you down to the {{neighbourhood.name}} public library, where the air smells of oak varnish and wet macintoshes, and signs for your very own borrower's card.",
+      "choices": [
+        {
+          "id": "pick_histories_and_novels",
+          "label": "Fill your arms with stories and atlases",
+          "outcomes": [
+            {
+              "text": "You finish the first volume on the bus home and read the second by torchlight under the eiderdown.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "languageAptitude",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "memory",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pick_dinosaurs_and_trains",
+          "label": "Stick to illustrated encyclopaedias",
+          "outcomes": [
+            {
+              "text": "For three weeks you know the wingspan of every fighter plane and steam engine in the county.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "analytical",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bike_chain_by_the_canal",
+      "category": "friendship",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 8,
+        "max": 12
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Snapped Chain at Dusk",
+      "body": "Two miles past the park in {{neighbourhood.name}}, your bicycle chain snaps clean in half with a dull clatter. Darkness is dropping fast and {{role.friend.firstName}} is already twenty yards ahead on a working bike.",
+      "choices": [
+        {
+          "id": "walk_back_together",
+          "label": "Ask {{role.friend.firstName}} to walk back with you",
+          "outcomes": [
+            {
+              "text": "{{role.friend.firstName}} slows down, hops off {{role.friend:his}} saddle, and pushes alongside you all the way up the hill, swearing cheerfully at the grease on both your cuffs.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 12
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "walked_broken_bike_home",
+                  "domain": "social",
+                  "valence": 2,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tell_them_ride_on",
+          "label": "Tell {{role.friend:him}} to go ahead before tea",
+          "outcomes": [
+            {
+              "text": "It is a long, cold tramp by yourself beside the railings, pushing dead iron in the dark.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spelling_test_swap",
+      "category": "school",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 8,
+        "max": 12
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "classmate",
+          "select": "classmate",
+          "createIfMissing": true
+        },
+        {
+          "id": "teacher",
+          "select": "teacher",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Swap Exercise Books",
+      "body": "{{role.teacher.firstName}} tells the class to swap exercise books for marking. On {{role.classmate.firstName}}'s page, four easy spellings are mangled — and {{role.classmate.firstName}} catches your eye with a pleading grimace.",
+      "choices": [
+        {
+          "id": "mark_every_cross",
+          "label": "Mark them strictly as read out",
+          "outcomes": [
+            {
+              "text": "{{role.classmate.firstName}} gets kept in at break to write lines and glares across the aisle all afternoon.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "classmate",
+                  "delta": -10
+                },
+                {
+                  "type": "ledger",
+                  "role": "classmate",
+                  "grudge": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sneak_two_ticks",
+          "label": "Tick two wrong ones quietly",
+          "outcomes": [
+            {
+              "text": "{{role.classmate.firstName}} escapes detention and slips you half a liquorice bootlace under the desk.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "classmate",
+                  "delta": 10
+                },
+                {
+                  "type": "ledger",
+                  "role": "classmate",
+                  "favour": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "swimming_gala_shallow_end",
+      "category": "school",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 8,
+        "max": 12
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "teacher",
+          "select": "teacher",
+          "createIfMissing": true
+        },
+        {
+          "id": "classmate",
+          "select": "classmate",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Chlorine and Wet Tiles",
+      "body": "At the borough swimming baths, the echoing hall smells sharp enough to sting your eyes. {{role.teacher.firstName}} blows a whistle and points at the deep end for the width test.",
+      "choices": [
+        {
+          "id": "push_off_wall",
+          "label": "Push off and thrash to the far rail",
+          "outcomes": [
+            {
+              "text": "You swallow half a pint of pool water and reach the tiled edge gasping, proud as if you had crossed the Channel.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "stamina",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hang_back_on_steps",
+          "label": "Claim cramp and stay by the rail",
+          "outcomes": [
+            {
+              "text": "{{role.classmate.firstName}} splashes past mocking you while your teeth chatter in a damp towel.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conkers_in_the_playground",
+      "category": "school",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 7,
+        "max": 12
+      },
+      "years": {
+        "from": 1945,
+        "to": 2005
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "classmate",
+          "select": "classmate",
+          "createIfMissing": true
+        }
+      ],
+      "title": "An Unbeaten Sixer",
+      "body": "Your chestnut — baked gently on the mantelpiece, though nobody can prove it — splits {{role.classmate.firstName}}'s prize conker clean off its lace. Immediately {{role.classmate.firstName}} yells that you cheated with vinegar.",
+      "choices": [
+        {
+          "id": "offer_rematch",
+          "label": "Offer a rematch with a fresh conker",
+          "outcomes": [
+            {
+              "text": "The second round draws a ring of spectators and ends in a fair draw when the bell rings for double geography.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "classmate",
+                  "delta": 6
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pocket_prize_and_grin",
+          "label": "Pocket your conker and refuse",
+          "outcomes": [
+            {
+              "text": "You keep the unbeaten sixer and walk off grinning. {{role.classmate.firstName}} never plays you again.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "classmate",
+                  "delta": -8
+                },
+                {
+                  "type": "ledger",
+                  "role": "classmate",
+                  "grudge": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saturday_morning_pictures",
+      "category": "leisure",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 7,
+        "max": 12
+      },
+      "years": {
+        "from": 1945,
+        "to": 1982
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Saturday Morning Pictures",
+      "body": "Three hundred children packed into the velvet dark of the local cinema, stamping feet to the cowboy serial while the usher sweeps a flashlight beam down the aisle. {{role.friend.firstName}} hands you a paper plane.",
+      "choices": [
+        {
+          "id": "launch_into_balcony",
+          "label": "Send it sailing over the stalls",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "It banks brilliantly through the projector beam and disappears untouched. Worth every penny of admission.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "It hits the usher square on the cap. You and {{role.friend.firstName}} spend the final reel blinking in the daylight outside.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch_the_film",
+          "label": "Stuff it in your pocket and watch the cliffhanger",
+          "outcomes": [
+            {
+              "text": "You cheer when the hero grabs the cliff edge just before the 'To Be Continued' card flashes up.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bedroom_computer_row",
+      "category": "family",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 8,
+        "max": 12
+      },
+      "years": {
+        "from": 1982,
+        "to": 2012
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "sibling",
+          "select": "sibling",
+          "when": {
+            "path": "role.sibling.alive",
+            "op": "==",
+            "value": true
+          }
+        },
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Your Turn Next",
+      "body": "After waiting fifteen minutes for the game to finish loading onto the bedroom television, you have barely cleared the first level when {{role.sibling.firstName}} grabs for the controller, claiming {{role.sibling:his}} half hour started at four.",
+      "choices": [
+        {
+          "id": "split_by_kitchen_timer",
+          "label": "Agree fifteen-minute turns by the clock",
+          "outcomes": [
+            {
+              "text": "An uneasy truce holds until {{role.parent.firstName}} shouts that tea is ready and switches the plug off at the wall.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "sibling",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_to_hand_over",
+          "label": "Hold onto the controller behind your back",
+          "outcomes": [
+            {
+              "text": "A scuff on the carpet knocks the plug loose anyway, wiping both your high scores.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "sibling",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "football_through_greenhouse",
+      "category": "neighbourhood",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 7,
+        "max": 12
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        },
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Glass in the Alley",
+      "body": "Your curling shot clears the back wall and ends in a crisp, unmistakable smash inside {{role.neighbour.firstName}}'s garden. {{role.friend.firstName}} is already halfway down the alleyway.",
+      "choices": [
+        {
+          "id": "knock_and_face_music",
+          "label": "Walk round to the front and knock",
+          "outcomes": [
+            {
+              "text": "{{role.neighbour.firstName}} looks grim over the broken pane, yet lets you clear the pots and sweep the path instead of telling the whole street.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                },
+                {
+                  "type": "ledger",
+                  "role": "neighbour",
+                  "favour": 1
+                },
+                {
+                  "type": "memory",
+                  "role": "neighbour",
+                  "interaction": "apologised_for_broken_glass",
+                  "domain": "social",
+                  "valence": 1,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bolt_after_friend",
+          "label": "Leave the ball and run",
+          "outcomes": [
+            {
+              "text": "You keep your pocket money, lose your best leather ball, and cross the road whenever {{role.neighbour.firstName}} is watering the front border.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "neighbour",
+                  "grudge": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asthma_or_winter_chest",
+      "category": "health",
+      "stages": [
+        "childhood"
+      ],
+      "age": {
+        "min": 6,
+        "max": 12
+      },
+      "cooldownYears": 6,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Damp November Chest",
+      "body": "A wheezing winter cold pins you to the sofa under two wool blankets for a week, smelling of camphor rub and hot lemon while {{role.parent.firstName}} brings dry toast and puzzles.",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "stat": "health",
+          "delta": -4
+        },
+        {
+          "type": "life_stat",
+          "stat": "stress",
+          "delta": 3
+        },
+        {
+          "type": "relationship",
+          "role": "parent",
+          "delta": 5
+        }
+      ]
+    },
+    {
+      "id": "saturday_paper_round",
+      "category": "money",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 16
+      },
+      "years": {
+        "from": 1945,
+        "to": 2012
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Six-Thirty Morning Round",
+      "body": "The newsagent needs someone reliable before school for the {{neighbourhood.name}} round: heavy canvas bag biting your collarbone, frosty gates, and one terrier behind number nine that hates letterboxes.",
+      "choices": [
+        {
+          "id": "stick_out_winter",
+          "label": "Do the round all winter",
+          "outcomes": [
+            {
+              "text": "Your knuckles crack in January, yet {{role.neighbour.firstName}} leaves a tip at Christmas and your own pocket money feels three times taller than anyone else's.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 1.2
+                  }
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "stamina",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quit_after_three_weeks",
+          "label": "Quit when the sleet starts",
+          "outcomes": [
+            {
+              "text": "You take two weeks' pay, hand back the orange bag, and enjoy staying under the duvet till eight.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.3
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "detention_after_bell",
+      "category": "school",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 16
+      },
+      "cooldownYears": 3,
+      "roles": [
+        {
+          "id": "teacher",
+          "select": "teacher",
+          "createIfMissing": true
+        },
+        {
+          "id": "classmate",
+          "select": "classmate",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Kept In After Four",
+      "body": "{{role.teacher.firstName}} catches you {{talking through assembly|passing a note across the lab|flicking ink pellets}} and points to the back desk for an hour after the final bell while {{role.classmate.firstName}} grins on the way out.",
+      "choices": [
+        {
+          "id": "sit_quietly_write",
+          "label": "Keep your head down and finish the lines",
+          "outcomes": [
+            {
+              "text": "Your wrist aches by five o'clock, though {{role.teacher.firstName}} stops looking for excuses to pick on you next week.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "stressTolerance",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "argue_it_unfair",
+          "label": "Argue that everyone else was doing it",
+          "outcomes": [
+            {
+              "text": "{{role.teacher.firstName}} calmly adds another thirty minutes and sends a slip home in your bag.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "teacher",
+                  "delta": -12
+                },
+                {
+                  "type": "ledger",
+                  "role": "teacher",
+                  "grudge": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 7
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunday_top_forty_tape",
+      "category": "leisure",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 17
+      },
+      "years": {
+        "from": 1972,
+        "to": 1999
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "sibling",
+          "select": "sibling",
+          "when": {
+            "path": "role.sibling.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Fingers on Pause and Record",
+      "body": "Sunday evening chart countdown on the radio. You have a C90 cassette primed in the deck, waiting for the single at number three, praying the DJ shuts up before the guitars kick in — while {{role.sibling.firstName}} walks in singing loudly.",
+      "choices": [
+        {
+          "id": "shush_sibling_nail_recording",
+          "label": "Throw a cushion and catch the intro cleanly",
+          "outcomes": [
+            {
+              "text": "Clean cut, zero chatter at either end. You play that tape until the ribbon goes thin.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "laugh_over_spoilt_tape",
+          "label": "Give up and let {{role.sibling:him}} stay",
+          "outcomes": [
+            {
+              "text": "The DJ talks right over the chorus anyway, leaving both of you laughing on the rug.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "sibling",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_pint_underage",
+      "category": "leisure",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 15,
+        "max": 17
+      },
+      "cooldownYears": 3,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Trying to Look Twenty-One",
+      "body": "{{role.friend.firstName}} marches into the dim back bar of a pub in {{neighbourhood.name}} and nods toward the optics. The landlord dries a glass and squints straight at your collar.",
+      "choices": [
+        {
+          "id": "order_a_pint",
+          "label": "Deepen your voice and order two pints",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The landlord grunts, pulls two flat pints of bitter, and doesn't ask. You nurse yours for an hour and a half feeling terribly worldly.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.1
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "'Out, lads,' says the landlord without blinking. You walk down the alley red-faced and buy chips instead.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stick_to_lemonade",
+          "label": "Stick to lemonade and play darts",
+          "outcomes": [
+            {
+              "text": "{{role.friend.firstName}} ribs you for half an hour, then loses three games of darts to you in a row.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sixth_form_or_leave",
+      "category": "school",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 15,
+        "max": 17
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        },
+        {
+          "id": "teacher",
+          "select": "teacher",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Stay On or Earn?",
+      "body": "The forms for staying on into {{sixth form|college}} sit beside the teapot. {{role.parent.firstName}} turns the booklet over slowly; money at home isn't plentiful, though {{role.teacher.firstName}} thinks you could go further.",
+      "choices": [
+        {
+          "id": "argue_to_stay_on",
+          "label": "Push to stay on in school",
+          "outcomes": [
+            {
+              "text": "It means another two years in worn shoes and holiday shifts to cover books, yet the door stays open.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "ambition",
+                  "delta": 1
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "stayed_for_sixth_form"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave_and_start_earning",
+          "label": "Plan to leave and bring wages home",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} looks both relieved and quietly wistful, and starts asking round relatives about apprenticeships.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 8
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "ready_to_leave_school"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bus_stop_stop_and_search",
+      "category": "neighbourhood",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 14,
+        "max": 17
+      },
+      "cooldownYears": 5,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Stopped by the Parade",
+      "body": "Waiting by the bus shelter after dusk, two officers step out of an unmarked car and tell you and {{role.friend.firstName}} to empty your school bags onto the wet bench while shoppers look away.",
+      "choices": [
+        {
+          "id": "stay_calm_remember_details",
+          "label": "Stay calm and watch quietly",
+          "outcomes": [
+            {
+              "text": "They find nothing except crumpled notes and bus tickets, mutter something about 'fitting a description', and drive off. You walk home shaking with quiet anger.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "stopped_together_by_police",
+                  "domain": "social",
+                  "valence": 1,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_why_sharply",
+          "label": "Demand to know what you've done",
+          "outcomes": [
+            {
+              "text": "Your tone gets both of you kept standing in the cold for twenty minutes longer, taking names and addresses, before they let you go.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "stopped_by_police_youth"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "record_shop_last_copy",
+      "category": "friendship",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 14,
+        "max": 17
+      },
+      "years": {
+        "from": 1960,
+        "to": 1998
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Last Sleeve in the Rack",
+      "body": "In the dusty secondhand record shop off the high street, both your hand and {{role.friend.firstName}}'s land on the sleeve of the same pressing at the exact same second.",
+      "choices": [
+        {
+          "id": "let_friend_buy_it",
+          "label": "Let {{role.friend.firstName}} take it",
+          "outcomes": [
+            {
+              "text": "{{role.friend.firstName}} grins, buys it on the spot, and invites you straight round to play side one twice.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 12
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "snatch_it_first",
+          "label": "Hold on and buy it yourself",
+          "outcomes": [
+            {
+              "text": "You get the record. On the bus home, {{role.friend.firstName}} stares out the window and barely says three words.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.15
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -10
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mock_exam_panic",
+      "category": "school",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 14,
+        "max": 17
+      },
+      "cooldownYears": 3,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Night Before the Paper",
+      "body": "Midnight before mock exams, three chapters of {{history dates|chemistry equations|French irregular verbs}} still blur together on the page, and {{role.parent.firstName}} knocks softly telling you to turn the lamp off.",
+      "choices": [
+        {
+          "id": "cram_till_two",
+          "label": "Read on by torchlight till two",
+          "outcomes": [
+            {
+              "text": "Two questions on the morning paper come straight off the last page you crammed, though your head feels packed with wet wool all afternoon.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "memory",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shut_book_sleep",
+          "label": "Shut the book and go to sleep",
+          "outcomes": [
+            {
+              "text": "You wake clear-headed and find you actually remember more than you feared.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -4
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "stressTolerance",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dial_up_line_cut",
+      "category": "family",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 17
+      },
+      "years": {
+        "from": 1996,
+        "to": 2006
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Get Off the Phone Line!",
+      "body": "After forty minutes of squealing dial-up modem and waiting at 94% on a file, {{role.parent.firstName}} lifts the downstairs handset to ring your aunt and kills the connection flat.",
+      "choices": [
+        {
+          "id": "bellow_down_stairs",
+          "label": "Shout down the stairwell",
+          "outcomes": [
+            {
+              "text": "A sharp shouting match ensues about phone bills versus homework, ending with everyone slamming doors.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sigh_and_go_out",
+          "label": "Switch the box off and go outside",
+          "outcomes": [
+            {
+              "text": "You leave the computer humming down and wander round to a mate's house instead, which turns out twice as good.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "school_disco_wall",
+      "category": "leisure",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 16
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Under the Gym Strips",
+      "body": "The school hall has been transformed with two coloured spotlights and a crackling speaker stack. Everybody stands pinned to opposite walls holding plastic cups of warm orange squash while {{role.friend.firstName}} dares you onto the empty parquet.",
+      "choices": [
+        {
+          "id": "march_onto_floor",
+          "label": "Drag {{role.friend.firstName}} onto the floor",
+          "outcomes": [
+            {
+              "text": "For three terrible minutes nobody joins in — then half the hall surges out at once and the whole room warms up.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 7
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "prop_up_wall",
+          "label": "Stay safely beside the tuck table",
+          "outcomes": [
+            {
+              "text": "You spend two hours criticising the DJ's records and eating crisps until the caretaker flashes the overhead lights at ten.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saturday_high_street_wage",
+      "category": "work",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 15,
+        "max": 17
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Sweep Up Off the Clock",
+      "body": "Working Saturdays stacking shelves in {{neighbourhood.name}}, the till shuts at five sharp — and {{role.boss.firstName}} hands you a broom, explaining that sweeping the stockroom doesn't count as paid time.",
+      "choices": [
+        {
+          "id": "refuse_unpaid_work",
+          "label": "Point out the clock and put your coat on",
+          "outcomes": [
+            {
+              "text": "{{role.boss.firstName}} scowls, grumbles about 'kids today', and drops your hours the following month — yet pays every minute you stay.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sweep_for_twenty_minutes",
+          "label": "Sweep up anyway to keep the job",
+          "outcomes": [
+            {
+              "text": "Twenty unpaid minutes of cardboard dust, and a small tight knot in your stomach on the bus home.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.25
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_chat_screenshot",
+      "category": "school",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 17
+      },
+      "years": {
+        "from": 2008,
+        "to": 2026
+      },
+      "cooldownYears": 4,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "classmate",
+          "select": "classmate",
+          "createIfMissing": true
+        },
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Forwarded Twice",
+      "body": "Before second lesson starts, {{role.classmate.firstName}} screenshots an awkward photo of {{role.friend.firstName}} and drops it into the year-group chat with laughing faces. Everyone's phone buzzes at once.",
+      "choices": [
+        {
+          "id": "call_out_sender",
+          "label": "Tell {{role.classmate.firstName}} to delete it",
+          "outcomes": [
+            {
+              "text": "The chat goes awkward for ten minutes, though three others back you up. {{role.friend.firstName}} texts you privately after school: 'Thanks.'",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 18
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 3
+                },
+                {
+                  "type": "ledger",
+                  "role": "classmate",
+                  "grudge": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "defended_in_group_chat",
+                  "domain": "social",
+                  "valence": 3,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_silent_scroll_past",
+          "label": "Put your phone face down and say nothing",
+          "outcomes": [
+            {
+              "text": "You stay out of the firing line. {{role.friend.firstName}} sits alone at lunch and won't look anyone in the eye.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "locked_out_after_midnight",
+      "category": "family",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 15,
+        "max": 17
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Chain on the Door",
+      "body": "You misread the last bus timetable, trudge two miles back to {{neighbourhood.name}} at quarter to one in the morning, and find the brass chain hooked across the inside of the front door.",
+      "choices": [
+        {
+          "id": "tap_bedroom_window",
+          "label": "Tap the glass and take the lecture",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} appears in a coat looking thunderous, points upstairs without a word, and saves the real row for breakfast.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_in_coal_shed",
+          "label": "Curl up in the garden shed till six",
+          "outcomes": [
+            {
+              "text": "Freezing ankles and spiders by the lawnmower, though you slip in with the milkman and claim you went out for an early run.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "borrowed_fathers_jacket",
+      "category": "family",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 14,
+        "max": 17
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "father",
+          "select": "father",
+          "when": {
+            "path": "role.father.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Mark on the Cuff",
+      "body": "You borrowed {{role.father.firstName}}'s best {{tweed jacket|leather coat|watch}} without asking to impress somebody in town — and by Sunday morning there is a dark smudge along the cuff that cold water won't budge.",
+      "choices": [
+        {
+          "id": "own_up_before_noticed",
+          "label": "Admit it straight away",
+          "outcomes": [
+            {
+              "text": "{{role.father.firstName}} snaps for three solid minutes about respect for other people's things, then softens when {{role.father:he}} sees you didn't try to hide it.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hide_at_back_of_wardrobe",
+          "label": "Hang it right at the back of the wardrobe",
+          "outcomes": [
+            {
+              "text": "He finds it three weeks later before a cousin's christening, and the silence over Sunday dinner could cut glass.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": -14
+                },
+                {
+                  "type": "ledger",
+                  "role": "father",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "charity_sponsored_walk",
+      "category": "school",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 17
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Fifteen Miles in Trainers",
+      "body": "Mile ten of the school sponsored walk: rain has soaked the cardboard sponsor sheets and your heels feel raw. At the corner by the bridge, {{role.friend.firstName}} jerks a thumb at a passing bus: 'Two stops. Nobody'll ever know.'",
+      "choices": [
+        {
+          "id": "walk_every_step",
+          "label": "Walk every mile on your own feet",
+          "outcomes": [
+            {
+              "text": "You limp into the finish gate forty minutes after {{role.friend.firstName}}, soaked to the skin and oddly proud of yourself.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "stamina",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hop_on_bus",
+          "label": "Take the bus for two stops",
+          "outcomes": [
+            {
+              "text": "Warm top deck, dry socks, and a shared grin with {{role.friend.firstName}} when the teacher ticks your sponsor card at the gate.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 8
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_results_envelope",
+      "category": "school",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 16,
+        "max": 17
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        },
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "August Morning in the Hall",
+      "body": "Trestle tables line the school hall in mid-August while television cameras wait outside the gates. Your fingers tremble slightly over the flap of the brown envelope while {{role.friend.firstName}} tears {{role.friend:his}} open beside you.",
+      "choices": [
+        {
+          "id": "open_on_the_spot",
+          "label": "Rip it open right there",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Better than you dared hope on two papers, passable on the rest. You ring {{role.parent.firstName}} from the payphone outside with a grin you cannot hide.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A string of grades lower than your mocks makes the hall suddenly feel airless. {{role.parent.firstName}} tells you over tea that exams are not the whole of life.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "take_it_home_first",
+          "label": "Walk home and open it in the kitchen",
+          "outcomes": [
+            {
+              "text": "Away from the noise and comparing grades, you read the slip calmly with {{role.parent.firstName}} over a mug of tea and start planning the next step.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eighteenth_birthday_threshold",
+      "category": "family",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 17,
+        "max": 17
+      },
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        },
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "The Front Door Key",
+      "body": "Your childhood bedroom suddenly looks smaller than it did a year ago. {{role.parent.firstName}} slides a freshly cut front-door key across the kitchen table, while {{role.friend.firstName}} is already talking about jobs, flats, and getting out into London.",
+      "choices": [
+        {
+          "id": "promise_to_keep_in_touch",
+          "label": "Thank {{role.parent.firstName}} and promise to visit",
+          "outcomes": [
+            {
+              "text": "You slip the bright brass key onto your ring, feeling the quiet weight of adulthood waiting just past the front gate.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "memory_card",
+                  "title": "A Key of Your Own",
+                  "text": "Turning seventeen in {{neighbourhood.name}} with a newly cut front-door key in your pocket and the whole city ahead."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "head_straight_out_with_friend",
+          "label": "Pocket the key and head out with {{role.friend.firstName}}",
+          "outcomes": [
+            {
+              "text": "You catch the bus up toward town with {{role.friend.firstName}}, talking loudly about everything you are going to build once nobody sets your hours.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 10
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "ambition",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

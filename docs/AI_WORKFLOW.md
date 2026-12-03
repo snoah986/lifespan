@@ -121,7 +121,7 @@ Gem "Knowledge" files to upload once: `AGENTS.md`, `content/README.md`, and ever
 | G2 ✅ | UK consumer price index 1945–2026 (`index_x1000`, 2023 = 100000) | same schema, `uk_cpi_placeholder.yaml` | `content/economics/uk_cpi.json` (delete the placeholder) |
 | G3 ✅ | London timeline 1945–2026: ~80 events a Londoner would have noticed | `pack.timeline.schema.json`, `content/history/legacy_world_events.yaml` | `content/history/london_1945_2026.json` |
 | G4 ✅ | UK Prime Ministers 1945–2026 with anchors (`uk_pm_<year>`) | `pack.office_holders.schema.json` | `content/history/uk_prime_ministers.json` |
-| G5 | 40 childhood + adolescence events (ages 0–17, all decades) | `pack.events.schema.json`, `content/README.md`, `content/events/m1_growing_up.yaml` | `content/events/childhood_<n>.json` |
+| G5 ✅ | 40 childhood + adolescence events (ages 0–17, all decades) | `pack.events.schema.json`, `content/README.md`, `content/events/childhood_1.json` | `content/events/childhood_<n>.json` |
 | G6 ✅ | 40 adult events: work, money, friendship, neighbours, family | same + `content/events/adult_1.json` | `content/events/adult_<n>.json` |
 | G7 ✅ | 15 karma events + 5 nemesis events | same + `content/events/karma_1.json` | `content/events/karma_<n>.json` |
 | G8 | Era vocabulary grammar rules (weather, streets, food, radio/TV, slang by decade) | `pack.grammar.schema.json`, `content/grammar/common.yaml` | `content/grammar/era_<n>.json` |
