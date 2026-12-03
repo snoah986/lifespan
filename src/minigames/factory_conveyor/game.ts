@@ -1,0 +1,1163 @@
+/**
+ * Factory Conveyor — PixiJS presentation and input surface.
+ *
+ * The class owns the Application, the ticker, the ResizeObserver and every display object, so
+ * `destroy()` can free all of it. Input arrives only through `handleAction` / `handlePointer`.
+ */
+import { Application, Container, Graphics, Text, Ticker } from 'pixi.js';
+import type {
+  MinigameAction,
+  MinigameCallbacks,
+  MinigameInput,
+  MinigameInstance,
+  MinigamePointer,
+} from '../types';
+import { eraLabel, resolveEraSkin, type EraTheme } from './skins';
+import { computeLayout, type ConveyorLayout, type Rect } from './layout';
+import {
+  MAX_STEP_MS,
+  advanceConveyor,
+  applyConveyorAction,
+  buildResult,
+  computeScore,
+  createConveyorConfig,
+  createConveyorState,
+  summarize,
+  windowProgress,
+  type ConveyorAction,
+  type ConveyorState,
+  type ItemKind,
+  type Judgement,
+} from './logic';
+
+const BELT_SLAT_LIMIT = 90;
+
+interface Flyer {
+  readonly view: Container;
+  readonly fromX: number;
+  readonly fromY: number;
+  readonly toX: number;
+  readonly toY: number;
+  t: number;
+}
+
+interface Popup {
+  readonly view: Text;
+  life: number;
+}
+
+interface HudTexts {
+  scoreLabel: Text;
+  scoreValue: Text;
+  comboValue: Text;
+  bestValue: Text;
+  timerValue: Text;
+  hint: Text;
+  status: Text;
+  acceptLabel: Text;
+  rejectLabel: Text;
+  passLabel: Text;
+  energyLabel: Text;
+  focusLabel: Text;
+}
+
+interface GaugeRects {
+  energy: Rect;
+  focus: Rect;
+}
+
+function inside(rect: Rect, x: number, y: number): boolean {
+  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
+}
+
+const JUDGEMENT_COPY: Record<Judgement['kind'], string> = {
+  perfect: 'PERFECT',
+  good: 'GOOD',
+  wrong: 'WRONG BIN',
+  deferred: 'PASSED',
+  missed: 'MISSED',
+  escaped: 'SCRAP ESCAPED',
+  misfire: 'NOTHING IN THE GATE',
+};
+
+export class FactoryConveyorGame implements MinigameInstance {
+  readonly canvas: HTMLCanvasElement;
+
+  private readonly host: HTMLElement;
+  private readonly input: MinigameInput;
+  private readonly callbacks: MinigameCallbacks;
+  private readonly theme: EraTheme;
+  private readonly state: ConveyorState;
+
+  private app: Application | null = null;
+  private layout: ConveyorLayout;
+
+  private readonly staticLayer = new Graphics();
+  private readonly beltLayer = new Graphics();
+  private readonly itemLayer = new Container();
+  private readonly gateLayer = new Graphics();
+  private readonly buttonLayer = new Graphics();
+  private readonly fxLayer = new Container();
+  private readonly hudLayer = new Container();
+  private readonly overlayLayer = new Container();
+
+  private readonly itemViews = new Map<number, Container>();
+  private flyers: Flyer[] = [];
+  private popups: Popup[] = [];
+  private texts: HudTexts | null = null;
+  private gauges: Graphics | null = null;
+  private gaugeRects: GaugeRects = {
+    energy: { x: 0, y: 0, w: 0, h: 0 },
+    focus: { x: 0, y: 0, w: 0, h: 0 },
+  };
+
+  private paused = false;
+  private finished = false;
+  private destroyed = false;
+  private size = { width: 0, height: 0 };
+  private beltOffset = 0;
+  private overlayKey = '';
+  private lastScore = -1;
+  private flash: { text: string; color: number; life: number } | null = null;
+  private pressed: Record<ConveyorAction, number> = { accept: 0, reject: 0, pass: 0 };
+  private finalScore = 0;
+  private observer: ResizeObserver | null = null;
+
+  constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameCallbacks) {
+    this.host = host;
+    this.input = input;
+    this.callbacks = callbacks;
+    this.theme = resolveEraSkin(input.skin?.palette);
+    this.state = createConveyorState(createConveyorConfig(input));
+
+    const measured = this.measure();
+    this.layout = computeLayout(measured.width, measured.height);
+
+    this.canvas = document.createElement('canvas');
+    this.canvas.dataset.minigame = 'factory_conveyor';
+    this.canvas.style.display = 'block';
+    this.canvas.style.touchAction = 'none';
+    host.appendChild(this.canvas);
+  }
+
+  /* --------------------------------------------------------------- lifecycle */
+
+  async start(): Promise<void> {
+    const measured = this.measure();
+    const app = new Application();
+    try {
+      await app.init({
+        canvas: this.canvas,
+        width: measured.width,
+        height: measured.height,
+        antialias: true,
+        autoDensity: true,
+        background: this.theme.bg,
+        resolution: Math.min(2, globalThis.devicePixelRatio || 1),
+      });
+    } catch (error) {
+      console.error('[factory_conveyor] renderer failed to start', error);
+      this.showFailure();
+      return;
+    }
+
+    if (this.destroyed) {
+      app.destroy({ removeView: true }, { children: true });
+      return;
+    }
+
+    this.app = app;
+    app.stage.addChild(
+      this.staticLayer,
+      this.beltLayer,
+      this.itemLayer,
+      this.gateLayer,
+      this.buttonLayer,
+      this.fxLayer,
+      this.hudLayer,
+      this.overlayLayer,
+    );
+
+    this.size = measured;
+    this.app.renderer.resize(measured.width, measured.height);
+    this.rebuild();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.observer = new ResizeObserver(() => this.resize());
+      this.observer.observe(this.host);
+    }
+
+    app.ticker.add(this.tick);
+  }
+
+  pause(): void {
+    if (this.destroyed || this.finished) return;
+    this.paused = true;
+    this.refreshOverlay();
+  }
+
+  resume(): void {
+    if (this.destroyed) return;
+    if (!this.paused) return;
+    this.paused = false;
+    this.refreshOverlay();
+  }
+
+  isPaused(): boolean {
+    return this.paused;
+  }
+
+  resize(): void {
+    if (!this.app || this.destroyed) return;
+    const measured = this.measure();
+    if (measured.width === this.size.width && measured.height === this.size.height) return;
+    this.size = measured;
+    this.app.renderer.resize(measured.width, measured.height);
+    this.layout = computeLayout(measured.width, measured.height);
+    this.rebuild();
+  }
+
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+    this.observer?.disconnect();
+    this.observer = null;
+
+    const app = this.app;
+    this.app = null;
+    if (app) {
+      app.ticker.remove(this.tick);
+      app.destroy({ removeView: true }, { children: true, texture: true, textureSource: true });
+    }
+
+    this.itemViews.clear();
+    this.flyers = [];
+    this.popups = [];
+    this.texts = null;
+    this.gauges = null;
+
+    if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
+  }
+
+  /* ------------------------------------------------------------------- input */
+
+  handleAction(action: MinigameAction): void {
+    if (this.destroyed) return;
+    if (action === 'pause') {
+      if (this.paused) this.resume();
+      else this.pause();
+      return;
+    }
+    if (action === 'resume') {
+      this.resume();
+      return;
+    }
+    if (this.paused || this.finished) return;
+
+    switch (action) {
+      case 'accept':
+      case 'confirm':
+      case 'right':
+        this.sort('accept');
+        break;
+      case 'reject':
+      case 'cancel':
+      case 'left':
+        this.sort('reject');
+        break;
+      case 'pass':
+      case 'up':
+        this.sort('pass');
+        break;
+      default:
+        break;
+    }
+  }
+
+  handlePointer(pointer: MinigamePointer): void {
+    if (this.destroyed || this.paused || this.finished) return;
+    if (pointer.type !== 'down') return;
+
+    const { x, y } = pointer;
+    if (inside(this.layout.acceptButton, x, y)) {
+      this.sort('accept');
+      return;
+    }
+    if (inside(this.layout.rejectButton, x, y)) {
+      this.sort('reject');
+      return;
+    }
+    if (inside(this.layout.passChute, x, y)) {
+      this.sort('pass');
+      return;
+    }
+    // Grabbing a crate on the belt accepts it.
+    if (inside(this.layout.belt, x, y)) this.sort('accept');
+  }
+
+  /* -------------------------------------------------------------- simulation */
+
+  private measure(): { width: number; height: number } {
+    const rect = this.host.getBoundingClientRect();
+    const width = Math.round(rect.width) || this.host.clientWidth || 1280;
+    const height = Math.round(rect.height) || this.host.clientHeight || 720;
+    return { width: Math.max(320, width), height: Math.max(240, height) };
+  }
+
+  private readonly tick = (ticker: Ticker): void => {
+    if (this.destroyed) return;
+    const dt = Math.max(0, Math.min(MAX_STEP_MS, ticker.deltaMS || 0));
+    if (!this.paused && !this.finished) {
+      advanceConveyor(this.state, dt, this.callbacks.rng);
+      if (this.state.finished) this.finish();
+    }
+    this.render(dt);
+  };
+
+  private sort(action: ConveyorAction): void {
+    const judgement = applyConveyorAction(this.state, action);
+    if (!judgement) return;
+    this.onJudgement(judgement, action);
+  }
+
+  private onJudgement(judgement: Judgement, action: ConveyorAction): void {
+    const { belt } = this.layout;
+    const x = belt.x + belt.w * judgement.progress;
+    const y = belt.y + belt.h * 0.44;
+    const target =
+      action === 'accept'
+        ? this.layout.acceptButton
+        : action === 'reject'
+          ? this.layout.rejectButton
+          : this.layout.passChute;
+
+    this.spawnFlyer(judgement.itemKind, x, y, {
+      x: target.x + target.w / 2,
+      y: target.y + target.h / 2,
+    });
+    this.spawnPopup(judgement);
+    this.pressed[action] = 1;
+
+    const good = judgement.kind === 'perfect' || judgement.kind === 'good';
+    this.flash = {
+      text: JUDGEMENT_COPY[judgement.kind],
+      color:
+        judgement.kind === 'perfect'
+          ? this.theme.accentSoft
+          : good
+            ? this.theme.good
+            : judgement.kind === 'deferred'
+              ? this.theme.textDim
+              : this.theme.bad,
+      life: 0.5,
+    };
+
+    this.callbacks.onEvent?.({
+      type: judgement.kind,
+      score: computeScore(summarize(this.state)),
+      combo: this.state.combo,
+    });
+    this.emitScore();
+  }
+
+  private emitScore(): void {
+    const score = Math.round(computeScore(summarize(this.state)) * 1000) / 1000;
+    if (Math.abs(score - this.lastScore) < 0.0005) return;
+    this.lastScore = score;
+    this.callbacks.onScoreChange?.(score);
+  }
+
+  private finish(): void {
+    if (this.finished || this.destroyed) return;
+    this.finished = true;
+
+    const summary = summarize(this.state);
+    const result = buildResult(this.input, summary, { autoResolved: false });
+    this.finalScore = result.score;
+
+    this.callbacks.onEvent?.({ type: 'finish', score: result.score, combo: this.state.bestCombo });
+    try {
+      this.callbacks.onFinish(result);
+    } catch (error) {
+      console.error('[factory_conveyor] onFinish threw', error);
+    }
+    this.refreshOverlay();
+  }
+
+  /* ----------------------------------------------------------------- drawing */
+
+  private rebuild(): void {
+    this.drawStatic();
+    this.buildHud();
+    this.rebuildItemViews();
+    this.overlayKey = '';
+    this.refreshOverlay();
+  }
+
+  private rebuildItemViews(): void {
+    for (const view of this.itemViews.values()) view.destroy({ children: true });
+    this.itemViews.clear();
+  }
+
+  private drawStatic(): void {
+    const g = this.staticLayer;
+    const th = this.theme;
+    const { width: w, height: h, belt, hud, sign, scale } = this.layout;
+    g.clear();
+
+    // Wall, wainscot and floor.
+    g.rect(0, 0, w, h).fill({ color: th.wall });
+    g.rect(0, h * 0.19, w, h * 0.53).fill({ color: th.panel, alpha: 0.35 });
+    g.rect(0, h * 0.72, w, h * 0.28).fill({ color: th.floor });
+    g.rect(0, h * 0.72, w, 5 * scale).fill({ color: th.ink });
+
+    // Overhead strip lights.
+    if (th.props.stripLights) {
+      for (let i = 0; i < 4; i += 1) {
+        const x = w * 0.08 + i * (w * 0.23);
+        g.rect(x, h * 0.1, w * 0.16, 6 * scale).fill({ color: th.glow, alpha: 0.9 });
+        g.rect(x - 4 * scale, h * 0.1 + 6 * scale, w * 0.16 + 8 * scale, 26 * scale).fill({
+          color: th.glow,
+          alpha: 0.12,
+        });
+      }
+    }
+
+    // Machine housing.
+    const houseX = belt.x - 16 * scale;
+    const houseY = belt.y - belt.h * 0.5;
+    const houseW = belt.w + 32 * scale;
+    const houseH = belt.h * 1.74;
+    g.roundRect(houseX, houseY, houseW, houseH, 20 * scale)
+      .fill({ color: th.machine })
+      .stroke({ width: 6 * scale, color: th.ink });
+    g.roundRect(houseX, houseY, houseW, belt.h * 0.34, 14 * scale)
+      .fill({ color: th.machineDark })
+      .stroke({ width: 5 * scale, color: th.ink });
+    g.rect(houseX, houseY + belt.h * 0.1, houseW, 4 * scale).fill({ color: th.machineLight, alpha: 0.7 });
+
+    // Machine legs.
+    for (const x of [belt.x + belt.w * 0.08, belt.x + belt.w * 0.84]) {
+      g.rect(x, houseY + houseH - 6 * scale, 26 * scale, h * 0.76 - (houseY + houseH) + 6 * scale)
+        .fill({ color: th.machineDark })
+        .stroke({ width: 4 * scale, color: th.ink });
+    }
+
+    // Rivets and dials.
+    if (th.props.rivets) {
+      for (let x = houseX + 26 * scale; x < houseX + houseW - 10 * scale; x += 62 * scale) {
+        g.circle(x, houseY + 16 * scale, 4 * scale).fill({ color: th.steel }).stroke({
+          width: 2 * scale,
+          color: th.ink,
+        });
+      }
+      const dialX = belt.x + belt.w * 0.09;
+      const dialY = houseY - 16 * scale;
+      g.circle(dialX, dialY, 34 * scale).fill({ color: th.panel }).stroke({ width: 5 * scale, color: th.ink });
+      g.circle(dialX, dialY, 3 * scale).fill({ color: th.accent });
+      g.moveTo(dialX, dialY).lineTo(dialX + 18 * scale, dialY - 14 * scale).stroke({
+        width: 3 * scale,
+        color: th.ink,
+      });
+    }
+
+    // Drive pulley.
+    if (th.props.pulley) {
+      const px = belt.x + belt.w * 0.055;
+      const py = houseY + houseH * 0.5;
+      g.circle(px, py, 40 * scale).fill({ color: th.machineLight }).stroke({ width: 5 * scale, color: th.ink });
+      g.circle(px, py, 8 * scale).fill({ color: th.ink });
+      for (let i = 0; i < 6; i += 1) {
+        const angle = (Math.PI * 2 * i) / 6;
+        g.moveTo(px, py)
+          .lineTo(px + Math.cos(angle) * 32 * scale, py + Math.sin(angle) * 32 * scale)
+          .stroke({ width: 3 * scale, color: th.ink });
+      }
+    }
+
+    // Hazards.
+    if (th.props.caution) {
+      const stripeY = houseY + houseH - 22 * scale;
+      for (let x = houseX + 8 * scale; x < houseX + houseW - 8 * scale; x += 40 * scale) {
+        g.poly([
+          x,
+          stripeY + 12 * scale,
+          x + 12 * scale,
+          stripeY,
+          x + 24 * scale,
+          stripeY,
+          x + 12 * scale,
+          stripeY + 12 * scale,
+        ]).fill({ color: th.warn, alpha: 0.85 });
+      }
+    }
+
+    // Belt well.
+    g.roundRect(belt.x, belt.y, belt.w, belt.h, 12 * scale)
+      .fill({ color: th.machineDark })
+      .stroke({ width: 5 * scale, color: th.ink });
+
+    // Sign board and HUD plate.
+    g.roundRect(sign.x, sign.y, sign.w, sign.h, 8 * scale)
+      .fill({ color: th.signBg })
+      .stroke({ width: 5 * scale, color: th.ink });
+    g.rect(sign.x, sign.y + sign.h - 6 * scale, sign.w, 6 * scale).fill({ color: th.accent, alpha: 0.6 });
+
+    g.roundRect(hud.x, hud.y, hud.w, hud.h, 14 * scale)
+      .fill({ color: th.panel, alpha: 0.96 })
+      .stroke({ width: 4 * scale, color: th.ink });
+    g.rect(hud.x + hud.w * 0.135, hud.y + hud.h * 0.12, 3 * scale, hud.h * 0.76).fill({
+      color: th.ink,
+      alpha: 0.25,
+    });
+    g.rect(hud.x + hud.w * 0.68, hud.y + hud.h * 0.12, 3 * scale, hud.h * 0.76).fill({
+      color: th.ink,
+      alpha: 0.25,
+    });
+  }
+
+  private drawBelt(): void {
+    const g = this.beltLayer;
+    const th = this.theme;
+    const { belt, scale } = this.layout;
+    const { config } = this.state;
+    g.clear();
+
+    g.roundRect(belt.x, belt.y + belt.h * 0.04, belt.w, belt.h * 0.9, 10 * scale)
+      .fill({ color: th.belt })
+      .stroke({ width: 4 * scale, color: th.ink });
+
+    const slatGap = Math.max(18, belt.h * 0.42);
+    const slatWidth = slatGap * 0.42;
+    const offset = this.beltOffset % slatGap;
+    let drawn = 0;
+    for (let x = belt.x + offset - slatGap; x < belt.x + belt.w; x += slatGap) {
+      if (drawn >= BELT_SLAT_LIMIT) break;
+      const left = Math.max(belt.x + 4 * scale, x);
+      const right = Math.min(belt.x + belt.w - 4 * scale, x + slatWidth);
+      if (right - left < 2) continue;
+      g.rect(left, belt.y + belt.h * 0.1, right - left, belt.h * 0.78).fill({
+        color: th.beltSlat,
+        alpha: 0.55,
+      });
+      drawn += 1;
+    }
+
+    // Inspection window markers follow the live rhythm window.
+    const { half, gate } = windowProgress(this.state);
+    const gateX = gate;
+    for (const edge of [gateX - half, gateX + half]) {
+      g.rect(belt.x + belt.w * edge - 1.5 * scale, belt.y + belt.h * 0.02, 3 * scale, belt.h * 0.96).fill({
+        color: th.accentSoft,
+        alpha: 0.5,
+      });
+    }
+
+    // Gate frame.
+    const gx = belt.x + belt.w * gateX;
+    const postW = 12 * scale;
+    for (const side of [-1, 1]) {
+      g.rect(
+        gx + side * belt.h * 0.5 - (side > 0 ? 0 : postW),
+        belt.y - belt.h * 0.55,
+        postW,
+        belt.h * 1.5,
+      )
+        .fill({ color: th.steel })
+        .stroke({ width: 4 * scale, color: th.ink });
+    }
+    g.rect(gx - belt.h * 0.5 - postW, belt.y - belt.h * 0.65, belt.h + postW * 2, 14 * scale)
+      .fill({ color: th.machineLight })
+      .stroke({ width: 4 * scale, color: th.ink });
+
+    // Gate lamp / scanner beam.
+    const inWindow = this.state.items.some((item) => Math.abs(item.progress - gateX) <= half);
+    const beat = 0.5 + 0.5 * Math.sin(this.state.elapsedMs / Math.max(90, config.spawnIntervalMs / 3));
+    const glow = inWindow ? 1 : 0.22 + 0.2 * beat;
+
+    const beam = this.gateLayer;
+    beam.clear();
+    if (th.props.scanner) {
+      beam
+        .rect(gx - 3 * scale, belt.y - belt.h * 0.55, 6 * scale, belt.h * 1.45)
+        .fill({ color: th.glow, alpha: 0.2 + 0.45 * glow });
+      beam
+        .rect(gx - 11 * scale, belt.y - belt.h * 0.55, 22 * scale, belt.h * 1.45)
+        .fill({ color: th.accent, alpha: 0.1 + 0.2 * glow });
+    } else if (th.props.stripLights) {
+      for (let i = 0; i < 5; i += 1) {
+        beam
+          .rect(gx - 16 * scale + i * 8 * scale, belt.y - belt.h * 0.5, 2.5 * scale, belt.h * 1.35)
+          .fill({ color: th.glow, alpha: 0.15 + 0.35 * glow });
+      }
+    } else {
+      beam
+        .poly([
+          gx - belt.h * 0.52,
+          belt.y - belt.h * 0.42,
+          gx + belt.h * 0.52,
+          belt.y - belt.h * 0.42,
+          gx + belt.h * 0.24,
+          belt.y + belt.h * 0.8,
+          gx - belt.h * 0.24,
+          belt.y + belt.h * 0.8,
+        ])
+        .fill({ color: th.glow, alpha: 0.1 + 0.22 * glow });
+      beam
+        .circle(gx, belt.y - belt.h * 0.46, belt.h * 0.1)
+        .fill({ color: th.accentSoft, alpha: 0.45 + 0.5 * glow })
+        .stroke({ width: 3 * scale, color: th.ink });
+    }
+  }
+
+  private drawButtons(): void {
+    const g = this.buttonLayer;
+    const th = this.theme;
+    const { scale, acceptButton, rejectButton, passChute } = this.layout;
+    g.clear();
+
+    const drawBin = (rect: Rect, color: number, press: number): void => {
+      const offset = press * 5 * scale;
+      g.roundRect(rect.x, rect.y + offset, rect.w, rect.h, 14 * scale)
+        .fill({ color, alpha: 0.94 })
+        .stroke({ width: 5 * scale, color: th.ink });
+      g.roundRect(rect.x, rect.y + offset, rect.w, rect.h * 0.26, 12 * scale).fill({
+        color: th.ink,
+        alpha: 0.22,
+      });
+      for (let x = rect.x + rect.w * 0.08; x < rect.x + rect.w * 0.94; x += 26 * scale) {
+        g.rect(x, rect.y + offset + rect.h * 0.62, 10 * scale, rect.h * 0.2).fill({
+          color: th.ink,
+          alpha: 0.16,
+        });
+      }
+    };
+
+    drawBin(rejectButton, th.bad, this.pressed.reject);
+    drawBin(acceptButton, th.good, this.pressed.accept);
+
+    const c = passChute;
+    const pressOffset = this.pressed.pass * 3 * scale;
+    g.roundRect(c.x, c.y + pressOffset, c.w, c.h, 10 * scale)
+      .fill({ color: th.panelDeep, alpha: 0.95 })
+      .stroke({ width: 4 * scale, color: th.ink });
+    for (let i = 0; i < 3; i += 1) {
+      g.rect(
+        c.x + c.w * 0.18 + i * c.w * 0.22,
+        c.y + pressOffset + c.h * 0.6,
+        c.w * 0.14,
+        3 * scale,
+      ).fill({ color: th.textDim, alpha: 0.7 });
+    }
+  }
+
+  private makeText(
+    value: string,
+    size: number,
+    color: number,
+    options: { font?: string; weight?: 'normal' | 'bold'; letterSpacing?: number; anchor?: number } = {},
+  ): Text {
+    const text = new Text({
+      text: value,
+      style: {
+        fontFamily: options.font ?? this.theme.bodyFont,
+        fontSize: Math.max(8, Math.round(size)),
+        fontWeight: options.weight ?? 'bold',
+        fill: color,
+        letterSpacing: options.letterSpacing ?? 0,
+      },
+    });
+    text.anchor.set(options.anchor ?? 0, 0.5);
+    return text;
+  }
+
+  private buildHud(): void {
+    if (!this.app) return;
+    const layer = this.hudLayer;
+    layer.removeChildren().forEach((child) => child.destroy({ children: true }));
+    this.texts = null;
+    this.gauges = null;
+
+    const th = this.theme;
+    const { hud, sign, scale, belt, acceptButton, rejectButton, passChute, fonts } = this.layout;
+    const add = <T extends Text>(text: T): T => {
+      layer.addChild(text);
+      return text;
+    };
+
+    const signTitle = add(
+      this.makeText(th.lineName, fonts.small, th.signText, {
+        font: th.headingFont,
+        letterSpacing: 1.5,
+      }),
+    );
+    signTitle.position.set(sign.x + 14 * scale, sign.y + sign.h * 0.36);
+
+    const signSub = add(
+      this.makeText(`${eraLabel(this.input.skin?.palette)} · ${th.hint}`, fonts.tiny, th.signText, {
+        font: th.monoFont,
+        weight: 'normal',
+      }),
+    );
+    signSub.position.set(sign.x + 14 * scale, sign.y + sign.h * 0.76);
+    signSub.alpha = 0.85;
+
+    const scoreLabel = add(
+      this.makeText('SCORE', fonts.tiny, th.textDim, { letterSpacing: 2, anchor: 0 }),
+    );
+    scoreLabel.position.set(hud.x + hud.w * 0.02, hud.y + hud.h * 0.2);
+
+    const scoreValue = add(
+      this.makeText('0.00', fonts.heading, th.text, { font: th.monoFont }),
+    );
+    scoreValue.position.set(hud.x + hud.w * 0.02, hud.y + hud.h * 0.68);
+
+    const comboValue = add(
+      this.makeText('COMBO ×0', fonts.small, th.accentSoft, { font: th.monoFont }),
+    );
+    comboValue.position.set(hud.x + hud.w * 0.155, hud.y + hud.h * 0.32);
+
+    const bestValue = add(
+      this.makeText('BEST ×0', fonts.tiny, th.textDim, { font: th.monoFont }),
+    );
+    bestValue.position.set(hud.x + hud.w * 0.155, hud.y + hud.h * 0.66);
+
+    const timerValue = add(
+      this.makeText(this.remainingLabel(), fonts.heading, th.text, {
+        font: th.monoFont,
+        anchor: 0.5,
+      }),
+    );
+    timerValue.position.set(hud.x + hud.w * 0.5, hud.y + hud.h * 0.32);
+
+    const energyLabel = add(
+      this.makeText('ENERGY', fonts.tiny, th.textDim, { letterSpacing: 1.5 }),
+    );
+    const focusLabel = add(
+      this.makeText('FOCUS', fonts.tiny, th.textDim, { letterSpacing: 1.5 }),
+    );
+
+    this.gaugeRects = {
+      energy: {
+        x: hud.x + hud.w * 0.72,
+        y: hud.y + hud.h * 0.4,
+        w: hud.w * 0.24,
+        h: Math.max(6, hud.h * 0.12),
+      },
+      focus: {
+        x: hud.x + hud.w * 0.72,
+        y: hud.y + hud.h * 0.76,
+        w: hud.w * 0.24,
+        h: Math.max(6, hud.h * 0.12),
+      },
+    };
+    energyLabel.position.set(this.gaugeRects.energy.x, this.gaugeRects.energy.y - 12 * scale);
+    focusLabel.position.set(this.gaugeRects.focus.x, this.gaugeRects.focus.y - 12 * scale);
+
+    const acceptLabel = add(
+      this.makeText('ACCEPT  →', fonts.body, th.ink, {
+        font: th.headingFont,
+        anchor: 0.5,
+        letterSpacing: 1,
+      }),
+    );
+    acceptLabel.position.set(acceptButton.x + acceptButton.w / 2, acceptButton.y + acceptButton.h * 0.66);
+
+    const rejectLabel = add(
+      this.makeText('←  REJECT', fonts.body, th.ink, {
+        font: th.headingFont,
+        anchor: 0.5,
+        letterSpacing: 1,
+      }),
+    );
+    rejectLabel.position.set(rejectButton.x + rejectButton.w / 2, rejectButton.y + rejectButton.h * 0.66);
+
+    const passLabel = add(
+      this.makeText('PASS', fonts.small, th.text, { anchor: 0.5 }),
+    );
+    passLabel.position.set(passChute.x + passChute.w / 2, passChute.y + passChute.h * 0.36);
+
+    // The control legend sits on its own dark plate so it stays legible on cream enamel too.
+    const hint = this.makeText(
+      'A / D  ·  ACCEPT / REJECT   ·   X  PASS   ·   START  PAUSE',
+      fonts.tiny,
+      th.signText,
+      { font: th.monoFont, weight: 'normal', anchor: 0.5 },
+    );
+    hint.position.set(belt.x + belt.w / 2, this.layout.height * 0.755);
+
+    const legendPad = 10 * scale;
+    // Monospace: estimate from the string, then prefer the measured width when it is available.
+    const estimatedWidth = hint.text.length * fonts.tiny * 0.62 + legendPad * 2;
+    const legendWidth = Math.min(
+      this.layout.width * 0.92,
+      Math.max(estimatedWidth, hint.width + legendPad * 2),
+    );
+    const legendHeight = Math.max(18, fonts.tiny * 2.1);
+    const legendPlate = new Graphics();
+    legendPlate
+      .roundRect(
+        hint.x - legendWidth / 2,
+        hint.y - legendHeight / 2,
+        legendWidth,
+        legendHeight,
+        6 * scale,
+      )
+      .fill({ color: th.signBg, alpha: 0.94 })
+      .stroke({ width: 2 * scale, color: th.ink });
+    layer.addChild(legendPlate, hint);
+
+    const status = add(
+      this.makeText('', fonts.heading, th.text, {
+        font: th.headingFont,
+        anchor: 0.5,
+        letterSpacing: 2,
+      }),
+    );
+    status.position.set(belt.x + belt.w * 0.5, belt.y - belt.h * 1.05);
+    status.alpha = 0;
+
+    this.gauges = new Graphics();
+    layer.addChild(this.gauges);
+
+    this.texts = {
+      scoreLabel,
+      scoreValue,
+      comboValue,
+      bestValue,
+      timerValue,
+      hint,
+      status,
+      acceptLabel,
+      rejectLabel,
+      passLabel,
+      energyLabel,
+      focusLabel,
+    };
+  }
+
+  private remainingLabel(): string {
+    const { config } = this.state;
+    const remainingMs = Math.max(0, config.sessionSeconds * 1000 - this.state.elapsedMs);
+    const totalSeconds = Math.ceil(remainingMs / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  private crateView(itemId: number, kind: ItemKind | null, size: number): Container {
+    const th = this.theme;
+    const container = new Container();
+    const g = new Graphics();
+    const base = th.crateColors[itemId % th.crateColors.length] ?? th.machineLight;
+    const stroke = Math.max(2, size * 0.055);
+
+    // The defect tag lives in the top-right corner, so the code plate shifts left out of its way.
+    const labelWidth = kind === 'faulty' ? size * 0.46 : size * 0.68;
+    const labelCentre = kind === 'faulty' ? -size * 0.19 : 0;
+
+    g.roundRect(-size / 2, -size / 2, size, size, size * 0.14)
+      .fill({ color: base })
+      .stroke({ width: stroke, color: th.ink });
+    g.rect(-size * 0.46, -size * 0.02, size * 0.92, size * 0.03).fill({
+      color: th.ink,
+      alpha: 0.35,
+    });
+    g.roundRect(labelCentre - labelWidth / 2, -size * 0.36, labelWidth, size * 0.28, size * 0.06)
+      .fill({ color: th.panel })
+      .stroke({ width: Math.max(1, stroke * 0.5), color: th.ink });
+
+    if (kind === 'faulty') {
+      g.moveTo(-size * 0.28, size * 0.04)
+        .lineTo(-size * 0.08, size * 0.26)
+        .lineTo(size * 0.04, size * 0.1)
+        .lineTo(size * 0.24, size * 0.3)
+        .stroke({ width: Math.max(2, size * 0.05), color: th.bad });
+      g.poly([size * 0.16, -size * 0.52, size * 0.5, -size * 0.2, size * 0.16, -size * 0.06])
+        .fill({ color: th.bad })
+        .stroke({ width: Math.max(1, stroke * 0.6), color: th.ink });
+    } else {
+      g.circle(size * 0.24, size * 0.26, size * 0.07)
+        .fill({ color: th.good, alpha: 0.9 })
+        .stroke({ width: Math.max(1, stroke * 0.4), color: th.ink });
+    }
+
+    container.addChild(g);
+
+    if (kind !== null) {
+      const code = (th.productNames[itemId % th.productNames.length] ?? 'UNIT').slice(0, 3);
+      const label = new Text({
+        text: code,
+        style: {
+          fontFamily: th.monoFont,
+          fontSize: Math.max(7, Math.round(size * 0.19)),
+          fontWeight: 'bold',
+          fill: th.ink,
+        },
+      });
+      label.anchor.set(0.5);
+      label.position.set(labelCentre, -size * 0.22);
+      container.addChild(label);
+    }
+
+    if (kind === 'faulty') {
+      const bang = new Text({
+        text: '!',
+        style: {
+          fontFamily: th.headingFont,
+          fontSize: Math.max(7, Math.round(size * 0.2)),
+          fontWeight: 'bold',
+          fill: 0xffffff,
+        },
+      });
+      bang.anchor.set(0.5);
+      bang.position.set(size * 0.33, -size * 0.28);
+      container.addChild(bang);
+    }
+
+    return container;
+  }
+
+  private render(dt: number): void {
+    if (!this.app || this.destroyed) return;
+    const { belt, scale } = this.layout;
+    const { config } = this.state;
+
+    const beltSpeed = belt.w / (config.traverseMs / 1000);
+    const slatGap = Math.max(18, belt.h * 0.42);
+    this.beltOffset = (this.beltOffset + (beltSpeed * dt) / 1000) % slatGap;
+
+    this.drawBelt();
+    this.drawButtons();
+
+    // Items.
+    const live = new Set<number>();
+    for (const item of this.state.items) {
+      live.add(item.id);
+      let view = this.itemViews.get(item.id);
+      if (!view) {
+        view = this.crateView(item.id, item.kind, this.layout.itemSize);
+        this.itemLayer.addChild(view);
+        this.itemViews.set(item.id, view);
+      }
+      view.x = belt.x + belt.w * item.progress;
+      view.y = belt.y + belt.h * 0.5;
+      view.rotation = Math.sin((this.state.elapsedMs + item.id * 137) / 260) * 0.012;
+    }
+    for (const [id, view] of this.itemViews) {
+      if (live.has(id)) continue;
+      view.destroy({ children: true });
+      this.itemViews.delete(id);
+    }
+
+    // Button press decay.
+    for (const key of ['accept', 'reject', 'pass'] as const) {
+      this.pressed[key] = Math.max(0, this.pressed[key] - dt / 180);
+    }
+
+    // Flyers.
+    for (let i = this.flyers.length - 1; i >= 0; i -= 1) {
+      const flyer = this.flyers[i];
+      if (!flyer) continue;
+      flyer.t += dt / 300;
+      const t = Math.min(1, flyer.t);
+      const ease = t * t;
+      flyer.view.x = flyer.fromX + (flyer.toX - flyer.fromX) * ease;
+      flyer.view.y = flyer.fromY + (flyer.toY - flyer.fromY) * ease - Math.sin(t * Math.PI) * 40 * scale;
+      flyer.view.alpha = 1 - t * 0.85;
+      flyer.view.scale.set(1 - 0.35 * t);
+      flyer.view.rotation += dt / 900;
+      if (t >= 1) {
+        flyer.view.destroy({ children: true });
+        this.flyers.splice(i, 1);
+      }
+    }
+
+    // Popups.
+    for (let i = this.popups.length - 1; i >= 0; i -= 1) {
+      const popup = this.popups[i];
+      if (!popup) continue;
+      popup.life -= dt / 700;
+      popup.view.alpha = Math.max(0, popup.life);
+      popup.view.y -= dt * 0.035;
+      if (popup.life <= 0) {
+        popup.view.destroy();
+        this.popups.splice(i, 1);
+      }
+    }
+
+    this.updateHud(dt);
+  }
+
+  private updateHud(dt: number): void {
+    const texts = this.texts;
+    if (!texts) return;
+
+    texts.scoreValue.text = computeScore(summarize(this.state)).toFixed(2);
+    texts.timerValue.text = this.remainingLabel();
+    texts.comboValue.text = `COMBO ×${this.state.combo}`;
+    texts.bestValue.text = `BEST ×${this.state.bestCombo}`;
+
+    if (this.flash) {
+      this.flash.life -= dt / 1000;
+      if (this.flash.life <= 0) {
+        this.flash = null;
+        texts.status.alpha = 0;
+      } else {
+        texts.status.text = this.flash.text;
+        texts.status.alpha = Math.min(1, this.flash.life * 2.2);
+      }
+    }
+
+    const gauges = this.gauges;
+    if (!gauges) return;
+    gauges.clear();
+
+    const { config } = this.state;
+    const remaining = Math.max(
+      0,
+      (config.sessionSeconds * 1000 - this.state.elapsedMs) / (config.sessionSeconds * 1000),
+    );
+    const bar = this.layout.timerBar;
+    gauges
+      .roundRect(bar.x, bar.y, bar.w, bar.h, bar.h / 2)
+      .fill({ color: this.theme.bgDeep })
+      .stroke({ width: 2 * this.layout.scale, color: this.theme.ink });
+    const urgent = remaining < 0.2 ? this.theme.bad : this.theme.accent;
+    if (remaining > 0) {
+      gauges
+        .roundRect(bar.x + 2, bar.y + 2, Math.max(2, (bar.w - 4) * remaining), bar.h - 4, (bar.h - 4) / 2)
+        .fill({ color: urgent });
+    }
+
+    this.drawGauge(gauges, this.gaugeRects.energy, this.state.energy, this.theme.accentSoft);
+    this.drawGauge(gauges, this.gaugeRects.focus, this.state.composure, this.theme.glass);
+  }
+
+  private drawGauge(g: Graphics, rect: Rect, value: number, color: number): void {
+    g.roundRect(rect.x, rect.y, rect.w, rect.h, rect.h / 2)
+      .fill({ color: this.theme.bgDeep })
+      .stroke({ width: 2 * this.layout.scale, color: this.theme.ink });
+    const filled = Math.max(0, Math.min(1, value));
+    if (filled > 0.01) {
+      g.roundRect(rect.x + 1.5, rect.y + 1.5, (rect.w - 3) * filled, rect.h - 3, (rect.h - 3) / 2).fill({
+        color,
+      });
+    }
+  }
+
+  private spawnFlyer(kind: ItemKind | null, x: number, y: number, target: { x: number; y: number }): void {
+    const view = this.crateView(0, kind, this.layout.itemSize * 0.55);
+    view.position.set(x, y);
+    this.fxLayer.addChild(view);
+    this.flyers.push({ view, fromX: x, fromY: y, toX: target.x, toY: target.y, t: 0 });
+  }
+
+  private spawnPopup(judgement: Judgement): void {
+    const good = judgement.kind === 'perfect' || judgement.kind === 'good';
+    const color = good ? this.theme.good : judgement.kind === 'deferred' ? this.theme.textDim : this.theme.bad;
+    const text = this.makeText(JUDGEMENT_COPY[judgement.kind], this.layout.fonts.small, color, {
+      font: this.theme.headingFont,
+      anchor: 0.5,
+      letterSpacing: 1,
+    });
+    text.position.set(
+      this.layout.belt.x + this.layout.belt.w * Math.max(0.04, judgement.progress),
+      this.layout.belt.y - this.layout.belt.h * 0.35,
+    );
+    this.fxLayer.addChild(text);
+    this.popups.push({ view: text, life: 1 });
+  }
+
+  /* ---------------------------------------------------------------- overlays */
+
+  private refreshOverlay(): void {
+    if (!this.app) return;
+    const key = this.finished ? `result:${this.finalScore}` : this.paused ? 'paused' : 'none';
+    if (key === this.overlayKey) return;
+    this.overlayKey = key;
+
+    const layer = this.overlayLayer;
+    layer.removeChildren().forEach((child) => child.destroy({ children: true }));
+    if (key === 'none') return;
+
+    const th = this.theme;
+    const { width: w, height: h, scale, fonts } = this.layout;
+    const dim = new Graphics();
+    dim.rect(0, 0, w, h).fill({ color: th.bgDeep, alpha: 0.66 });
+    layer.addChild(dim);
+
+    const panelW = Math.min(w * 0.62, 980 * Math.max(1, scale));
+    const panelH = Math.min(h * 0.56, 440 * Math.max(1, scale));
+    const px = w / 2 - panelW / 2;
+    const py = h / 2 - panelH / 2;
+
+    const panel = new Graphics();
+    panel
+      .roundRect(px, py, panelW, panelH, 18 * scale)
+      .fill({ color: th.panel })
+      .stroke({ width: 8 * scale, color: th.ink });
+    panel.rect(px, py + panelH - 14 * scale, panelW, 14 * scale).fill({ color: th.accent, alpha: 0.7 });
+    layer.addChild(panel);
+
+    const heading = this.makeText(this.finished ? 'SHIFT OVER' : 'PAUSED', fonts.heading, th.text, {
+      font: th.headingFont,
+      anchor: 0.5,
+      letterSpacing: 3,
+    });
+    heading.position.set(w / 2, py + panelH * 0.18);
+    layer.addChild(heading);
+
+    if (this.finished) {
+      const score = this.makeText(this.finalScore.toFixed(2), fonts.huge, th.accentSoft, {
+        font: th.monoFont,
+        anchor: 0.5,
+      });
+      score.position.set(w / 2, py + panelH * 0.42);
+      layer.addChild(score);
+
+      const result = this.state.stats;
+      const lines = [
+        `UNITS SORTED ${result.perfect + result.good + result.wrong + result.deferred}`,
+        `MISTAKES ${result.wrong + result.escaped}`,
+        `MISFIRES ${result.misfires}`,
+        `BEST RUN ×${this.state.bestCombo}`,
+      ];
+      const detail = this.makeText(lines.join('     ·     '), fonts.small, th.textDim, {
+        font: th.monoFont,
+        anchor: 0.5,
+        weight: 'normal',
+      });
+      detail.position.set(w / 2, py + panelH * 0.66);
+      layer.addChild(detail);
+
+      const sub = this.makeText('Handing back to the floor…', fonts.small, th.textDim, {
+        font: th.bodyFont,
+        anchor: 0.5,
+        weight: 'normal',
+      });
+      sub.position.set(w / 2, py + panelH * 0.82);
+      layer.addChild(sub);
+    } else {
+      const sub = this.makeText('BACK / ESC / START resumes the line', fonts.body, th.textDim, {
+        font: th.monoFont,
+        anchor: 0.5,
+        weight: 'normal',
+      });
+      sub.position.set(w / 2, py + panelH * 0.55);
+      layer.addChild(sub);
+    }
+  }
+
+  private showFailure(): void {
+    if (this.destroyed) return;
+    const message = document.createElement('div');
+    message.textContent = 'Factory Conveyor: the PixiJS renderer could not start on this display.';
+    message.style.color = '#e6eef5';
+    message.style.background = '#2b3138';
+    message.style.padding = '24px';
+    message.style.fontFamily = 'Arial, sans-serif';
+    this.host.appendChild(message);
+  }
+}
