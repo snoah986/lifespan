@@ -46,10 +46,10 @@ export const STEP_DAYS: Record<LifeStage, number> = {
 /** Expected content events per year, per stage. */
 export const EVENTS_PER_YEAR: Record<LifeStage, number> = {
   early_childhood: 1.2,
-  childhood: 2,
-  adolescence: 6,
-  adulthood: 5,
-  old_age: 3.5,
+  childhood: 1.5,
+  adolescence: 1.5,
+  adulthood: 1.5,
+  old_age: 1.5,
 };
 
 /** A life creates at most this many nemeses, however many grudges the ledger collects. */
@@ -123,10 +123,12 @@ function createForRole(sim: Sim, role: Role): Npc | undefined {
     case 'friend':
       return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, peerAge), bond: 'friend', context: age < 18 ? 'school' : 'other', relationship: 30 });
     case 'colleague':
-      return sim.state.player.job ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(18, 60)), context: 'work' }) : undefined;
+      return sim.state.player.job || sim.state.player.retired
+        ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(18, 60)), context: 'work', occupation: sim.state.player.retired ? 'former colleague' : undefined })
+        : undefined;
     case 'boss':
-      return sim.state.player.job
-        ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(32, 60)), context: 'work', isBoss: true })
+      return sim.state.player.job || sim.state.player.retired
+        ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(32, 60)), context: 'work', occupation: sim.state.player.retired ? 'former manager' : undefined, isBoss: true })
         : undefined;
     case 'neighbour':
       return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, adultAge), context: 'neighbourhood' });
