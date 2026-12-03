@@ -1,0 +1,14 @@
+# Shared grammar rules, referenced from any text as {{@rule_name}}.
+kind: grammar
+id: common
+description: Small reusable phrases used across many events.
+rules:
+  street_weather:
+    - "The {{uk:pavement|us:sidewalk}} is still wet from the morning's rain."
+    - "It is the kind of grey afternoon that never quite decides to rain."
+    - { text: "Coal smoke hangs low over the rooftops.", years: { to: 1962 }, region: uk }
+    - { text: "Somewhere a car radio is playing too loudly.", years: { from: 1960 } }
+  parent_reaction:
+    - "{{role.parent.firstName}} says nothing for a long moment."
+    - "{{role.parent.firstName}} {{sighs|puts the kettle on|looks at the ceiling}}."
+    - "{{role.parent.firstName}} takes it better than you expected, which is somehow worse."

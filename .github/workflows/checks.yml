@@ -1,0 +1,33 @@
+# Runs on every branch the three assistants use, and on pull requests into main.
+#   main        — integration branch (engine, DB, CI); merged by the owner
+#   claude/*    — Claude Code working branches
+#   feat/*      — Freebuff modules (minigames, UI panels, Desk apps, audio)
+#   content/*   — Gemini content packs
+name: checks
+
+on:
+  push:
+    branches: [main, 'claude/**', 'feat/**', 'content/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Validate content packs
+        run: npm run validate:content
+      - name: JSON Schemas are up to date
+        run: |
+          npm run -s schemas
+          git diff --exit-code docs/schemas || (echo "::error::docs/schemas is stale — run 'npm run schemas' and commit" && exit 1)

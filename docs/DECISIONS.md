@@ -96,13 +96,18 @@ design questions and ideas were put to the owner (46–53).
 | 56 | Historical data | **Every historical figure carries a `source`;** the validator rejects unsourced figures. | Guards against invented wages/prices/dates. |
 | 57 | Contracts first | **Milestone 1 starts with `src/contracts/` + content validator** before any work is handed to Freebuff or Gemini. | Prevents interface drift between agents. |
 | 58 | Branching | **One branch per agent** (`claude/*`, `freebuff/<module>`, `content/<topic>`); owner merges. `DECISIONS.md` is append-only, owner-approved rows only. | |
+| 59 | Placeholder syntax | **Everything dynamic in `{{...}}`:** data `{{player.firstName}}`, filters `{{npc.firstName:possessive}}`, alternatives `{{a|b}}`, region `{{uk:x|us:y}}`, rules `{{@rule}}`. | Supersedes the `[a|b]` / `<rule>` syntax in #55. Owner-approved. |
+| 60 | Branch names | **`main`** (integration: engine/DB/CI, owner merges) · **`claude/*`** (Claude Code) · **`feat/<module>`** (Freebuff) · **`content/<topic>`** (Gemini). | Supersedes `freebuff/*` in #58. CI runs on all of them. Owner-approved. |
+| 61 | Contract locations | Contracts live beside their systems: `src/minigames/types.ts`, `src/engine/eventTypes.ts`, `src/writing/types.ts`, `src/world/historyTypes.ts` (+ `conditionTypes.ts`, `attributes.ts`, `rng.ts`). Zod is the single source of truth; JSON Schemas generated into `docs/schemas/`. | Replaces the planned `src/contracts/` folder. Owner-approved. |
+| 62 | Legacy prototype | Attributes harvested into `src/engine/attributes.ts`, world events into `content/history/legacy_world_events.yaml` (sources added; the corrupted Soviet-collapse text rewritten). Old JS files removed. | |
 
 ---
 
 ## Open questions (to resolve during review)
 
-- Existing code in `src/` (character template, EventEngine, WorldEvents, App.js) is broken/incomplete and
-  doesn't run (no `package.json`, truncated file, stray quote, missing components). Plan: keep the data
-  (attribute list, world event entries) and rewrite the code inside the new structure.
+- ~~Legacy code in `src/`~~ — resolved by #62.
+- **Canonical money unit inside the engine.** Content uses old pence / pence / cents. Converting old pence to new
+  pence isn't a whole number (1d = 0.41666p). Proposal: engine stores GBP internally in 1/2400ths of a pound
+  (old penny = 10, new penny = 24, old halfpenny = 5, new halfpenny = 12 — all exact) and USD in cents. Awaiting owner OK.
 - ~~Private repo + public release~~ — resolved by T5.
 - The documentary MP4 export needs ffmpeg bundled with the app (LGPL build) — confirm acceptable size (~80 MB).

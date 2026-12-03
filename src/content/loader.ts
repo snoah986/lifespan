@@ -1,0 +1,307 @@
+/**
+ * Content loader: reads every .yaml / .yml / .json file under a directory, validates it, cross-checks references
+ * between packs, and FAILS LOUDLY with file, line, column, path and reason for every problem found.
+ *
+ * Runs in Node (tools, tests, Electron main). No Electron/DOM imports.
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { LineCounter, isNode, parseDocument, type Document } from 'yaml';
+import type { z } from 'zod';
+import type { EventDef } from '../engine/eventTypes';
+import { referencedRules, type GrammarVariant } from '../writing/types';
+import type { EconomicsPack, HistoricalEvent, Law, OfficeHoldersPack } from '../world/historyTypes';
+import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
+
+export interface ContentError {
+  file: string;
+  line?: number;
+  column?: number;
+  /** Dotted path inside the file, e.g. events[3].choices[0].label */
+  path: string;
+  message: string;
+}
+
+export class ContentValidationError extends Error {
+  constructor(readonly errors: ContentError[]) {
+    super(`${errors.length} content error(s):\n${formatContentErrors(errors)}`);
+    this.name = 'ContentValidationError';
+  }
+}
+
+export function formatContentErrors(errors: ContentError[]): string {
+  return errors
+    .map((e) => {
+      const loc = e.line !== undefined ? `${e.file}:${e.line}:${e.column ?? 1}` : e.file;
+      return `  ✗ ${loc}${e.path ? `  [${e.path}]` : ''}\n      ${e.message}`;
+    })
+    .join('\n');
+}
+
+export interface LoadedFile {
+  file: string;
+  pack: ContentPack;
+}
+
+export interface LoadedContent {
+  files: LoadedFile[];
+  events: Map<string, EventDef>;
+  grammarRules: Map<string, GrammarVariant[]>;
+  timeline: Map<string, HistoricalEvent>;
+  economics: EconomicsPack[];
+  laws: Map<string, Law>;
+  offices: OfficeHoldersPack[];
+}
+
+type PathKey = string | number;
+
+function pathToString(path: readonly PathKey[]): string {
+  let out = '';
+  for (const key of path) out += typeof key === 'number' ? `[${key}]` : out ? `.${key}` : key;
+  return out;
+}
+
+interface ParsedDoc {
+  doc: Document;
+  lineCounter: LineCounter;
+}
+
+/** Find the closest YAML node for a path and return its 1-based line/column. */
+function locate(parsed: ParsedDoc, path: readonly PathKey[]): { line?: number; column?: number } {
+  for (let len = path.length; len >= 0; len--) {
+    const node = parsed.doc.getIn(path.slice(0, len), true);
+    if (isNode(node) && node.range) {
+      const pos = parsed.lineCounter.linePos(node.range[0]);
+      return { line: pos.line, column: pos.col };
+    }
+  }
+  return {};
+}
+
+/** Parse + schema-validate one file's text. Pure (no fs) so tests can call it directly. */
+export function parseContentFile(
+  file: string,
+  text: string,
+): { pack?: ContentPack; errors: ContentError[]; parsed?: ParsedDoc } {
+  const lineCounter = new LineCounter();
+  const doc = parseDocument(text, { lineCounter, uniqueKeys: true, prettyErrors: false });
+  const parsed: ParsedDoc = { doc, lineCounter };
+
+  if (doc.errors.length > 0) {
+    return {
+      errors: doc.errors.map((err) => {
+        const pos = lineCounter.linePos(err.pos[0]);
+        return { file, line: pos.line, column: pos.col, path: '', message: `syntax error: ${err.message.split('\n')[0]}` };
+      }),
+    };
+  }
+
+  const data: unknown = doc.toJS();
+  const header = PackHeaderSchema.safeParse(data);
+  if (!header.success) {
+    return { errors: zodErrors(file, parsed, header.error), parsed };
+  }
+
+  const schema = PACK_SCHEMAS[header.data.kind as PackKind] as z.ZodType<ContentPack>;
+  const result = schema.safeParse(data);
+  if (!result.success) return { errors: zodErrors(file, parsed, result.error), parsed };
+  return { pack: result.data, errors: [], parsed };
+}
+
+function zodErrors(file: string, parsed: ParsedDoc, error: z.ZodError): ContentError[] {
+  const out: ContentError[] = [];
+  const visit = (issues: z.core.$ZodIssue[], prefix: PathKey[]) => {
+    for (const issue of issues) {
+      const path = [...prefix, ...(issue.path as PathKey[])];
+      // For unions, zod reports one nested error list per branch; show the branch that got furthest.
+      if (issue.code === 'invalid_union' && issue.errors.length > 0) {
+        const best = issue.errors.reduce((a, b) => (deepest(b) > deepest(a) ? b : a));
+        if (deepest(best) > 0) {
+          visit(best, path);
+          continue;
+        }
+      }
+      out.push({ file, ...locate(parsed, path), path: pathToString(path), message: issue.message });
+    }
+  };
+  visit(error.issues, []);
+  return out;
+}
+
+function deepest(issues: z.core.$ZodIssue[]): number {
+  return issues.reduce((m, i) => Math.max(m, i.path.length), 0);
+}
+
+/** All template strings in a pack, with their paths, for cross-reference checks. */
+function* templatesOf(pack: ContentPack): Generator<{ path: PathKey[]; text: string }> {
+  switch (pack.kind) {
+    case 'events':
+      for (const [ei, ev] of pack.events.entries()) {
+        const base: PathKey[] = ['events', ei];
+        yield { path: [...base, 'title'], text: ev.title };
+        yield { path: [...base, 'body'], text: ev.body };
+        for (const [ci, c] of ev.choices.entries()) {
+          yield { path: [...base, 'choices', ci, 'label'], text: c.label };
+          if (c.hint) yield { path: [...base, 'choices', ci, 'hint'], text: c.hint };
+          for (const [oi, o] of c.outcomes.entries()) {
+            yield { path: [...base, 'choices', ci, 'outcomes', oi, 'text'], text: o.text };
+            for (const [fi, f] of o.effects.entries()) {
+              if (f.type === 'memory_card') {
+                yield { path: [...base, 'choices', ci, 'outcomes', oi, 'effects', fi, 'title'], text: f.title };
+                yield { path: [...base, 'choices', ci, 'outcomes', oi, 'effects', fi, 'text'], text: f.text };
+              }
+            }
+          }
+        }
+      }
+      break;
+    case 'grammar':
+      for (const [name, variants] of Object.entries(pack.rules)) {
+        for (const [vi, v] of variants.entries()) {
+          yield typeof v === 'string' ? { path: ['rules', name, vi], text: v } : { path: ['rules', name, vi, 'text'], text: v.text };
+        }
+      }
+      break;
+    case 'timeline':
+      for (const [i, e] of pack.events.entries()) {
+        yield { path: ['events', i, 'title'], text: e.title };
+        yield { path: ['events', i, 'description'], text: e.description };
+        if (e.headline) yield { path: ['events', i, 'headline'], text: e.headline };
+      }
+      break;
+    case 'laws':
+      for (const [i, l] of pack.laws.entries()) yield { path: ['laws', i, 'summary'], text: l.summary };
+      break;
+    default:
+      break;
+  }
+}
+
+/** Validate a set of already-parsed files together: duplicates and cross-pack references. */
+export function crossCheck(
+  files: { file: string; pack: ContentPack; parsed?: ParsedDoc }[],
+): { content: LoadedContent; errors: ContentError[] } {
+  const errors: ContentError[] = [];
+  const err = (f: { file: string; parsed?: ParsedDoc }, path: PathKey[], message: string) =>
+    errors.push({ file: f.file, ...(f.parsed ? locate(f.parsed, path) : {}), path: pathToString(path), message });
+
+  const content: LoadedContent = {
+    files: files.map(({ file, pack }) => ({ file, pack })),
+    events: new Map(),
+    grammarRules: new Map(),
+    timeline: new Map(),
+    economics: [],
+    laws: new Map(),
+    offices: [],
+  };
+
+  const packIds = new Map<string, string>();
+  const eventOwner = new Map<string, string>();
+  const ruleOwner = new Map<string, string>();
+  const timelineOwner = new Map<string, string>();
+  const lawOwner = new Map<string, string>();
+
+  for (const f of files) {
+    const { pack } = f;
+    const key = `${pack.kind}:${pack.id}`;
+    if (packIds.has(key)) err(f, ['id'], `duplicate ${pack.kind} pack id "${pack.id}" (also in ${packIds.get(key)})`);
+    packIds.set(key, f.file);
+
+    switch (pack.kind) {
+      case 'events':
+        pack.events.forEach((ev, i) => {
+          if (eventOwner.has(ev.id)) err(f, ['events', i, 'id'], `duplicate event id "${ev.id}" (also in ${eventOwner.get(ev.id)})`);
+          eventOwner.set(ev.id, f.file);
+          content.events.set(ev.id, ev);
+        });
+        break;
+      case 'grammar':
+        for (const [name, variants] of Object.entries(pack.rules)) {
+          if (ruleOwner.has(name)) err(f, ['rules', name], `duplicate grammar rule "${name}" (also in ${ruleOwner.get(name)})`);
+          ruleOwner.set(name, f.file);
+          content.grammarRules.set(name, variants);
+        }
+        break;
+      case 'timeline':
+        pack.events.forEach((ev, i) => {
+          if (timelineOwner.has(ev.id)) err(f, ['events', i, 'id'], `duplicate timeline id "${ev.id}" (also in ${timelineOwner.get(ev.id)})`);
+          timelineOwner.set(ev.id, f.file);
+          content.timeline.set(ev.id, ev);
+        });
+        break;
+      case 'economics':
+        content.economics.push(pack);
+        break;
+      case 'laws':
+        pack.laws.forEach((law, i) => {
+          if (lawOwner.has(law.id)) err(f, ['laws', i, 'id'], `duplicate law id "${law.id}" (also in ${lawOwner.get(law.id)})`);
+          lawOwner.set(law.id, f.file);
+          content.laws.set(law.id, law);
+        });
+        break;
+      case 'office_holders':
+        content.offices.push(pack);
+        break;
+    }
+  }
+
+  // Grammar references and follow-up events must exist.
+  for (const f of files) {
+    for (const { path, text } of templatesOf(f.pack)) {
+      for (const rule of referencedRules(text)) {
+        if (!content.grammarRules.has(rule)) err(f, path, `unknown grammar rule "{{@${rule}}}"`);
+      }
+    }
+    if (f.pack.kind === 'events') {
+      f.pack.events.forEach((ev, ei) => {
+        ev.choices.forEach((c, ci) =>
+          c.outcomes.forEach((o, oi) =>
+            o.effects.forEach((fx, fi) => {
+              if (fx.type === 'follow_up' && !content.events.has(fx.event)) {
+                err(f, ['events', ei, 'choices', ci, 'outcomes', oi, 'effects', fi, 'event'], `follow_up to unknown event "${fx.event}"`);
+              }
+            }),
+          ),
+        );
+      });
+    }
+  }
+
+  return { content, errors };
+}
+
+const CONTENT_EXT = /\.(ya?ml|json)$/i;
+
+function listFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir).sort()) {
+    if (name.startsWith('.')) continue;
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) out.push(...listFiles(full));
+    else if (CONTENT_EXT.test(name)) out.push(full);
+  }
+  return out;
+}
+
+/** Validate a directory and return all errors without throwing. */
+export function validateContentDir(dir: string): { content?: LoadedContent; errors: ContentError[]; fileCount: number } {
+  const paths = listFiles(dir);
+  const errors: ContentError[] = [];
+  const ok: { file: string; pack: ContentPack; parsed?: ParsedDoc }[] = [];
+  for (const full of paths) {
+    const file = relative(process.cwd(), full).split(sep).join('/');
+    const res = parseContentFile(file, readFileSync(full, 'utf8'));
+    errors.push(...res.errors);
+    if (res.pack) ok.push({ file, pack: res.pack, parsed: res.parsed });
+  }
+  const cross = crossCheck(ok);
+  errors.push(...cross.errors);
+  return { content: errors.length === 0 ? cross.content : undefined, errors, fileCount: paths.length };
+}
+
+/** Load a content directory. Throws ContentValidationError listing every problem if anything is wrong. */
+export function loadContentDir(dir: string): LoadedContent {
+  const { content, errors } = validateContentDir(dir);
+  if (errors.length > 0 || !content) throw new ContentValidationError(errors);
+  return content;
+}

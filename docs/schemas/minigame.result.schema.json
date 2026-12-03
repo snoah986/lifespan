@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "sessionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "archetype": {
+      "type": "string",
+      "enum": [
+        "conveyor_rhythm",
+        "placement_puzzle",
+        "route_optimiser",
+        "surveillance_monitor",
+        "order_juggling",
+        "evidence_builder",
+        "node_logic",
+        "source_verification",
+        "negotiation",
+        "resource_management",
+        "training_circuit",
+        "precision_timing",
+        "diagnostic_puzzle",
+        "legal_argument",
+        "code_puzzle",
+        "music_composition",
+        "athletic_match"
+      ]
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "grade": {
+      "type": "string",
+      "enum": [
+        "fail",
+        "poor",
+        "fair",
+        "good",
+        "excellent"
+      ]
+    },
+    "completed": {
+      "type": "boolean"
+    },
+    "autoResolved": {
+      "type": "boolean"
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "attributeGains": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "intelligence",
+          "memory",
+          "creativity",
+          "analytical",
+          "languageAptitude",
+          "mathAptitude",
+          "charisma",
+          "empathy",
+          "assertiveness",
+          "humour",
+          "networking",
+          "publicSpeaking",
+          "ambition",
+          "resilience",
+          "courage",
+          "adaptability",
+          "stressTolerance",
+          "fitness",
+          "strength",
+          "stamina",
+          "appearance",
+          "coordination"
+        ]
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "masteryGain": {
+      "default": 0,
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "metrics": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "incidents": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      }
+    }
+  },
+  "required": [
+    "sessionId",
+    "archetype",
+    "score",
+    "grade",
+    "completed",
+    "autoResolved",
+    "durationMs"
+  ],
+  "additionalProperties": false
+}

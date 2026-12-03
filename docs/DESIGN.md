@@ -423,8 +423,9 @@ The final shot is always the character's street in the following generation.
 
 Events and grammars live in **content packs** under `content/` — `.yaml` (hand-edited) or `.json` (Gemini output),
 validated on load with clear error messages, so the owner can add or rewrite writing without touching code.
-One syntax: `{{npc.fullName}}` (data), `[walk|wander]` (alternatives), `<rule_name>` (grammar rule),
-`{{uk:pavement|us:sidewalk}}` (region). Historical figures must carry a `source`.
+One syntax, everything dynamic in double braces: `{{npc.fullName}}` (data), `{{npc.firstName:possessive}}` (filters),
+`{{walk|wander}}` (alternatives), `{{uk:pavement|us:sidewalk}}` (region), `{{@rule_name}}` (grammar rule).
+Full guide: `content/README.md`. Historical figures must carry a `source`.
 
 All text — events, letters, emails, news articles, obituaries, Chronicle sections, NPC dialogue, forum posts,
 interview transcripts — is produced by a **procedural writing engine**:
@@ -471,7 +472,7 @@ lifespan/
   docs/                 DESIGN.md, DECISIONS.md, AI_WORKFLOW.md, source design docs
   electron/             main process: window, saves, SQLite, ffmpeg export
   src/
-    contracts/          shared TypeScript interfaces + content-pack schemas (the only way modules talk)
+    content/            content-pack loader + cross-pack validation
     engine/             time loop, life stages, event scheduler, consequence resolver
     world/              cities, neighbourhoods, history timeline, future sim, legacy World State
     npc/                NPC model, memory log, reappearance engine, Nemesis/favours, gossip
@@ -484,7 +485,7 @@ lifespan/
     minigames/          one self-contained module per minigame
     audio/              SFX player, procedural music
   content/              content packs (.yaml / .json): events, grammars, timeline, wages/prices, vocab
-  tools/                headless observer CLI, content validator
+  tools/                content validator, JSON Schema export, headless observer CLI
   assets/               fonts, Freesound SFX (+ CREDITS)
 ```
 
@@ -506,8 +507,8 @@ seconds for balancing.
 
 Scope lock: **one London neighbourhood archetype, 4–5 starter careers, ~150 core events.**
 
-- **Step 0 (before anything is handed to Freebuff or Gemini):** `src/contracts/` (event format, minigame interface,
-  content-pack schemas, text syntax, UI view-models) + `npm run validate:content`
+- **Step 0 ✅** shared contracts (`src/minigames/types.ts`, `src/engine/eventTypes.ts`, `src/writing/types.ts`,
+  `src/world/historyTypes.ts`), content loader + `npm run validate:content`, generated JSON Schemas, CI checks
 
 - Electron shell, save/load (Ironman), SQLite schema
 - Character creation (choose basics → pick from rolled babies)
@@ -541,8 +542,7 @@ relationships and parenting, health, housing, the neighbourhood and city zooms.
 
 ---
 
-## 18. Existing code
+## 18. Legacy prototype
 
-The current `src/` (CharacterTemplate, EventEngine, WorldEvents, App.js) doesn't run (no `package.json`, a truncated
-file, a stray quote, imports of components that don't exist). Its **attribute list and world-event entries will be
-kept** and moved into the new structure; the code itself will be rewritten.
+Harvested and removed (DECISIONS.md #62): attributes → `src/engine/attributes.ts`; world events →
+`content/history/legacy_world_events.yaml`.

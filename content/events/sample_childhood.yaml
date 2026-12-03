@@ -1,0 +1,41 @@
+# Sample events showing the format. Real Milestone 1 content will replace these.
+kind: events
+id: sample_childhood
+description: Format examples — a broken window, and a classmate who remembers.
+events:
+  - id: broken_window
+    category: childhood
+    stages: [childhood]
+    age: { min: 7, max: 12 }
+    interrupt: none
+    roles:
+      - { id: parent, select: parent }
+      - { id: neighbour, select: neighbour, createIfMissing: true }
+    title: The Window
+    body: >-
+      {{@street_weather}} Your ball has gone straight through {{role.neighbour.fullName:possessive}} front window,
+      and the sound of it is still {{ringing|hanging}} in the air.
+    choices:
+      - id: own_up
+        label: Knock on the door and own up
+        outcomes:
+          - text: >-
+              {{role.neighbour.firstName}} looks at you for a long time, then lets you sweep up the glass.
+              {{@parent_reaction}}
+            effects:
+              - { type: attribute, attribute: integrity, delta: 1 }
+              - { type: memory, role: neighbour, interaction: owned_up_to_damage, domain: social, valence: 2, severity: 3 }
+              - { type: ledger, role: neighbour, favour: 1 }
+      - id: run
+        label: Run
+        outcomes:
+          - weight: 3
+            text: Nobody saw. You spend the evening listening for a knock that never comes.
+            effects:
+              - { type: life_stat, stat: stress, delta: 5 }
+              - { type: set_flag, flag: got_away_with_window }
+          - weight: 1
+            text: "{{role.neighbour.firstName}} saw everything from the upstairs window, and says nothing. Yet."
+            effects:
+              - { type: memory, role: neighbour, interaction: fled_after_damage, domain: social, valence: -2, severity: 4 }
+              - { type: ledger, role: neighbour, grudge: 2 }

@@ -10,91 +10,107 @@ Read this first, then `docs/DECISIONS.md` and `docs/DESIGN.md`.
 - **Target:** Windows 11 on a Lenovo Legion Go (gen 1, Z1 Extreme), docked. Responsive UI tuned for 1920×1080 and
   2560×1440, scaling cleanly to 2560×1600 and 4K. Keyboard + mouse primary; full gamepad navigation required.
 - **Stack:** Electron (main process, file I/O, `better-sqlite3`, bundled `ffmpeg`), React + TypeScript (dashboard, Desk,
-  Chronicle wiki), PixiJS (street view, maps, minigames, procedural art). TypeScript everywhere.
+  Chronicle wiki), PixiJS (street view, maps, minigames, procedural art), Zod (runtime validation), `yaml`. TypeScript
+  everywhere.
 - **Document precedence:** `docs/DECISIONS.md` > `docs/DESIGN.md` > `docs/source/*` (legacy design docs).
-- **`docs/DECISIONS.md` is append-only.** Never edit or delete existing rows. Add a new row only for a decision the
-  owner has explicitly approved, and say so in the row.
+- **`docs/DECISIONS.md` is append-only and owner-approved.** Never edit or delete existing rows. Add a new row only for
+  a decision the owner has explicitly approved in conversation, and say so in the row.
 - `docs/AI_WORKFLOW.md` describes which AI does what and has the prompts for each.
 
 ## 2. Architecture invariants (non-negotiable)
 
 1. **Pure deterministic simulation core.** `src/engine/`, `src/world/`, `src/npc/`, `src/systems/`, `src/paths/`,
-   `src/writing/` and `src/contracts/` contain **zero** React, Electron, DOM, `window` or PixiJS imports. The whole
-   simulation runs headlessly in Node (`npm test`, `tools/observer`) and simulates a full life in seconds.
-2. **Seeded RNG streams only.** Never call `Math.random()` (or `Date.now()` for gameplay). Use the injected, separately
-   seeded streams (e.g. `rng.world`, `rng.karma`, `rng.health`, `rng.npc`, `rng.minigame`, `rng.text`) so text
+   `src/writing/` and `src/content/` contain **zero** React, Electron, DOM, `window` or PixiJS imports
+   (`src/content/` may use `node:fs`). The contract files `src/minigames/types.ts` must stay pure too. The whole
+   simulation runs headlessly in Node (`npm test`, `tools/`) and simulates a full life in seconds.
+2. **Seeded RNG streams only.** Never call `Math.random()` (or use `Date.now()` for gameplay). Use the injected streams
+   from `src/engine/rng.ts` (`creation`, `world`, `events`, `karma`, `npc`, `health`, `minigame`, `text`) so text
    variation or opening a UI panel can never shift a gameplay roll.
-3. **Money is integers.** Store money as integer minor units (pence / cents; `bigint` or safe-integer arithmetic). Never
-   floats. Display only via the era currency formatter (pre-decimal £sd before 15 Feb 1971, decimal £ and $, simulated
-   post-2026 inflation).
+3. **Money is integers.** Integer minor units only, never floats. In content: `old_pence` (UK before 15 Feb 1971),
+   `pence` (UK after), `cents` (US). Display only via the era currency formatter.
 4. **Offline, no AI at runtime.** No LLMs, no network APIs, no cloud dependencies. All text comes from the procedural
    writing engine (`src/writing/`) and content packs (`content/`).
 5. **NPCs persist; karma is slow.** Never delete an NPC. Dead NPCs are frozen read-only. Active circle ticks every player
    step, background NPCs yearly. No karma payoff within a few in-game weeks; reappearances weighted by severity,
    domain alignment and elapsed years.
-6. **Hidden traits stay hidden.** Never show hidden traits (wisdom, manipulation, trustworthiness, social awareness,
-   emotional stability, impulse control, integrity, forgiveness, paranoia, health constitution, addiction
-   vulnerability, criminal tendency, mental-health fragility, loyalty threshold, dark triad potential, genetic risks)
-   anywhere in live gameplay UI. They appear only in the post-death Chronicle.
+6. **Hidden traits stay hidden.** Visibility is defined once in `src/engine/attributes.ts`. Never show hidden traits
+   anywhere in live gameplay UI, and never pass them to minigames (the minigame input schema rejects them). They appear
+   only in the post-death Chronicle.
 7. **Tone & content.** Literary, grounded, dry British / New York wit; never silly. Parody brand names only; real public
    institutions (NHS, HMRC, UCAS, IRS…) allowed. Romance suggestive, never explicit. Violence brief and non-graphic. Era
    discrimination modelled honestly through specific events and NPCs, never mocked, never a flat stat penalty.
-8. **Contracts first.** Modules talk to each other only through the typed interfaces in `src/contracts/`. Don't invent
-   a parallel interface; if a contract is missing something, propose a change to it.
-9. **Legacy code.** The old files in `src/` (`engine/character.js`, `engine/EventEngine.js`, `data/WorldEvents.js`,
-   `App.js`, `index.js`) are broken prototypes. Their attribute list and world-event entries are harvested into the new
-   structure; the code is replaced.
+8. **Contracts first.** Modules talk to each other only through the shared contracts (section 4). Don't invent a
+   parallel interface; if a contract is missing something, stop and propose a change to it.
 
 ## 3. Folder map
 
 | Folder | Contents | Owner |
 |--------|----------|-------|
 | `electron/` | Main process, IPC bridge, SQLite persistence, saves (Ironman / Free), ffmpeg export | Claude |
-| `src/contracts/` | Shared TypeScript interfaces: events, minigames, content packs, NPC views, UI view-models | Claude (changes need owner OK) |
-| `src/engine/` | Time loop, life stages (0–5, 6–12, 13–17, 18–~65, ~65+), event scheduler, consequence resolver | Claude |
+| `src/engine/` | Time loop, life stages, event scheduler, consequence resolver, RNG, attributes, conditions | Claude |
 | `src/world/` | Cities, neighbourhoods, historical timeline ("real until you diverge"), future sim, World State | Claude |
 | `src/npc/` | NPC lifecycle, memory log, reappearance engine, favour/grudge ledger, Nemesis, gossip | Claude |
 | `src/systems/` | Upbringing, education, career, finance, relationships, health, housing, base crime, migration | Claude |
 | `src/paths/` | Niche paths: politics, military/intel, celebrity, crime (self-contained) | Claude |
-| `src/writing/` | Procedural grammar engine, era/region voice, anti-repetition | Claude |
-| `src/data/` | Typed code-side data (attribute definitions, enums, lookup tables) | Claude |
+| `src/writing/` | Template syntax, grammar engine, era/region voice, anti-repetition | Claude |
+| `src/content/` | Content-pack loader and cross-pack validation | Claude |
 | `src/ui/` | React dashboard, event cards, panels, Desk and its apps, Chronicle wiki | Claude + Freebuff |
 | `src/render/` | PixiJS street view, zoom levels, procedural part-based art | Claude + Freebuff |
-| `src/minigames/` | One self-contained folder per minigame, implementing the minigame contract | Freebuff + Claude |
+| `src/minigames/<name>/` | One self-contained folder per minigame implementing `MinigameModule` | Freebuff + Claude |
 | `src/audio/` | SFX player, procedural music | Freebuff + Claude |
-| `content/` | **Content packs** — events, text grammars, historical timeline, wages/prices, vocab (YAML or JSON) | Owner + Gemini |
-| `tools/` | Headless observer CLI (batch-simulate lives, balance stats), content validator | Claude |
+| `content/` | **Content packs** — events, grammars, timeline, economics, laws, office holders (`.yaml` / `.json`) | Owner + Gemini |
+| `tools/` | CLIs: content validator, schema export, (soon) headless observer | Claude |
 | `assets/` | Fonts, Freesound SFX (+ `CREDITS.md`) | Any |
-| `docs/` | DECISIONS, DESIGN, AI_WORKFLOW, source design docs | Owner (+ Claude on request) |
+| `docs/` | DECISIONS, DESIGN, AI_WORKFLOW, generated JSON Schemas, source design docs | Owner (+ Claude on request) |
 
-## 4. Content packs (`content/`)
+## 4. Shared contracts (the files other assistants build against)
 
-- Files may be **`.yaml` or `.json`** (YAML is a superset of JSON; one loader reads both). Gemini outputs JSON; the
-  owner hand-edits YAML.
-- Every pack is validated against the schemas in `src/contracts/` on load and by `npm run validate:content`. Invalid
-  packs fail loudly with file, line and reason.
-- **One text syntax everywhere:**
-  - `{{player.firstName}}`, `{{npc.fullName}}`, `{{year}}`, `{{neighbourhood.name}}` — data from the simulation
-  - `[walk|wander|drift]` — inline alternatives, one picked at random (text RNG stream)
-  - `<rule_name>` — expand a named grammar rule defined in the same or a shared pack
-  - `{{uk:pavement|us:sidewalk}}` — region-specific wording
-- **Historical facts** (dates, wages, prices, rents, laws) must include a `source` field (publication / dataset name and
-  year). Unsourced figures are rejected by the validator.
-- Money in content is integer minor units with the year it applies to.
+| Contract | TypeScript + Zod | JSON Schema (generated) |
+|----------|------------------|-------------------------|
+| Minigame I/O + module interface | `src/minigames/types.ts` | `docs/schemas/minigame.input.schema.json`, `minigame.result.schema.json` |
+| Events, choices, outcomes, effects | `src/engine/eventTypes.ts` | `docs/schemas/pack.events.schema.json` |
+| Conditions (used everywhere) | `src/engine/conditionTypes.ts` | (embedded in the pack schemas) |
+| Text syntax + grammar packs | `src/writing/types.ts` | `docs/schemas/pack.grammar.schema.json` |
+| History, economics, laws, office holders | `src/world/historyTypes.ts` | `docs/schemas/pack.timeline/economics/laws/office_holders.schema.json` |
+| Attributes (visible / hidden) | `src/engine/attributes.ts` | — |
+| RNG streams | `src/engine/rng.ts` | — |
 
-## 5. Branches & collaboration
+- Changing a contract needs the owner's OK. After any change run `npm run schemas` and commit `docs/schemas/`
+  (CI fails if they are stale). JSON Schemas cover structure; cross-field rules (Decimal Day units, role references,
+  template syntax, grammar references, duplicate ids) are enforced by `npm run validate:content`.
 
-- Each AI works on its own branch; the owner merges. Never push to `main` directly.
-  - Claude Code: `claude/*`
-  - Freebuff: `freebuff/<module>`
-  - Gemini content: committed by the owner to `content/<topic>`
+## 5. Content packs (`content/`)
+
+- Files may be **`.yaml` or `.json`**; one loader reads both. Gemini outputs JSON; the owner hand-edits YAML. One file =
+  one pack with a top-level `kind` and `id`. Guide: `content/README.md`.
+- **One text syntax — everything dynamic is `{{...}}`:**
+  - `{{player.firstName}}`, `{{role.mother.firstName}}`, `{{neighbourhood.name}}` — simulation data
+  - `{{npc.firstName:possessive}}` — data + filters (`cap upper lower possessive ordinal plural money date year he him his`)
+  - `{{walked|wandered|drifted}}` — inline alternatives (text RNG stream picks one)
+  - `{{uk:pavement|us:sidewalk}}` — region wording (both required)
+  - `{{@rule_name}}` — expand a grammar rule
+- **Historical facts** need `sources` (≥1, with `title`) and `confidence` (`high`/`medium`/`low`). Unsourced figures are
+  rejected. Prefer `confidence: low` to invented precision.
+- Every pack must pass `npm run validate:content`, which fails loudly with file, line and reason.
+
+## 6. Branches & collaboration
+
+| Branch | Who | What |
+|--------|-----|------|
+| `main` | owner merges | Integration branch: engine, DB, CI. Never push directly. |
+| `claude/*` | Claude Code | Engine, contracts, persistence, CI work → owner merges to `main` |
+| `feat/<module>` | Freebuff | One module per branch (e.g. `feat/factory-conveyor`) → owner merges |
+| `content/<topic>` | Gemini (committed by owner) | Content packs (e.g. `content/uk-wages-1945-2026`) → owner merges |
+
 - Stay inside your assigned folders. Touching a file another agent owns needs the owner's OK.
-- Claude reviews Freebuff and Gemini branches before merge when asked.
+- CI (`.github/workflows/checks.yml`) runs typecheck, tests, content validation and the schema-freshness check on all
+  of these branches. Don't merge red branches.
+- Claude reviews `feat/*` and `content/*` branches before merge when asked.
 
-## 6. Verification & build discipline
+## 7. Verification & build discipline
 
 - Build in milestone order (see `docs/DESIGN.md` §17). Milestone 1 (one thin but complete life in London) before
   anything from Milestone 2+.
-- Run `npm run typecheck`, `npm test` and `npm run validate:content` before every commit. No broken builds, no stubs
-  that crash, no `TODO` that throws at runtime.
-- Pin the exact Electron version; native modules are rebuilt with `@electron/rebuild` in CI.
+- Before every commit: `npm run typecheck`, `npm test`, `npm run validate:content` (and `npm run schemas` if a
+  contract changed). No broken builds, no stubs that crash, no `TODO` that throws at runtime.
+- Pin exact dependency versions. Native modules are rebuilt for the pinned Electron with `@electron/rebuild` in CI.
