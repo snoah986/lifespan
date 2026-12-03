@@ -1,0 +1,3479 @@
+{
+  "kind": "events",
+  "id": "adult_1",
+  "description": "40 Milestone 1 adult life events covering work, money, friendship, neighbours, and family across 1945-2026+.",
+  "events": [
+    {
+      "id": "friday_overtime_ask",
+      "category": "work",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 64
+      },
+      "cooldownYears": 3,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Five Past Five on Friday",
+      "body": "You already have your coat on when {{role.boss.firstName}} leans against the doorframe. {{A big order has come in late|Someone has gone sick on the morning shift|Head office wants the figures by Monday}} and {{role.boss:he}} needs a pair of hands tomorrow morning.",
+      "choices": [
+        {
+          "id": "come_in_saturday",
+          "label": "Give up Saturday morning",
+          "outcomes": [
+            {
+              "text": "The place feels odd on a Saturday, half-lit and quiet. {{role.boss.firstName}} shakes your hand at noon and remembers who turned out.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.35
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "worked_saturday_cover",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_double_time",
+          "label": "Ask for double time",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "{{role.boss.firstName}} winces, taps a pencil against the ledger, and agrees. Your feet ache by lunchtime, though the pay packet helps.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.6
+                  }
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.boss.firstName}} says there is no budget for that and finds somebody cheaper. You keep your weekend, and a chill settles in on Monday.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "grudge": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say_no_politely",
+          "label": "Say you have family plans",
+          "outcomes": [
+            {
+              "text": "{{role.boss.firstName}} nods tightly and makes a small note on the clipboard. You sleep in till nine and feel like a human being.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tea_room_strike_ballot",
+      "category": "work",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 64
+      },
+      "years": {
+        "from": 1945,
+        "to": 1995
+      },
+      "cooldownYears": 5,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        },
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Slip in the Tea Room",
+      "body": "Over lukewarm tea, {{role.colleague.firstName}} passes round a ballot over {{the overtime ban|the tea-break cuts|the shift bonus dispute}}. Half the room is watching which way you lean.",
+      "choices": [
+        {
+          "id": "back_walkout",
+          "label": "Back the walkout",
+          "outcomes": [
+            {
+              "text": "You stand by a brazier at the gate for two damp mornings. Pay is docked for the week, though nobody in the canteen forgets you stood your corner.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.4
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "favour": 3
+                },
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "grudge": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "stood_on_picket",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cross_the_line",
+          "label": "Go in and work",
+          "outcomes": [
+            {
+              "text": "You keep your head down and collect a full week's wages. By Wednesday, nobody at your bench will pass the sugar.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "grudge": 5
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": -30
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "crossed_picket_line",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 7
+                },
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "favour": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_neutral",
+          "label": "Keep out of it",
+          "outcomes": [
+            {
+              "text": "You take a convenient day off with a bad stomach. Neither side loves you for it, though neither bothers to pick a fight.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tea_round_etiquette",
+      "category": "work",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "cooldownYears": 4,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "title": "The New Starter",
+      "body": "{{role.colleague.firstName}} is three days into the job and already falling foul of every unwritten rule in the place, from {{whose mug is whose|how the filing is actually done|who not to bother before ten}}. Everyone else is quietly watching {{role.colleague:him}} flounder.",
+      "choices": [
+        {
+          "id": "show_ropes",
+          "label": "Show {{role.colleague:him}} the ropes",
+          "outcomes": [
+            {
+              "text": "Ten minutes beside the kettle saves {{role.colleague.firstName}} a week of grief. {{role.colleague:he:cap}} exhales and looks at you like the only sane person in the building.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": 18
+                },
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "favour": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "welcomed_new_starter",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "empathy",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch_and_laugh",
+          "label": "Leave {{role.colleague:him}} to learn",
+          "outcomes": [
+            {
+              "text": "You earned your bruises the hard way; {{role.colleague.firstName}} can earn {{role.colleague:his}}. {{role.colleague:he:cap}} figures it out eventually, and stays cool toward you.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": -10
+                },
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "grudge": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "passed_over_promotion",
+      "category": "work",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 24,
+        "max": 60
+      },
+      "cooldownYears": 5,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        },
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "title": "The Memo on the Board",
+      "body": "The senior post you have practically been doing for six months goes to {{role.colleague.firstName}}, who arrived a year after you and happens to {{play golf with the manager|have the right accent|laugh loudest at old jokes}}. {{role.boss.firstName}} sends round a polite memo.",
+      "choices": [
+        {
+          "id": "ask_for_reasons",
+          "label": "Ask {{role.boss.firstName}} why",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "{{role.boss.firstName}} mutters something vague about 'management fit' and promises you are next in line. Neither of you believes it, though at least it is on the record.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The meeting turns frosty fast. {{role.boss.firstName}} tells you not to take it personally, which is always what people say right before they hold it against you.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "grudge": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "start_looking",
+          "label": "Keep smiling and update your CV",
+          "outcomes": [
+            {
+              "text": "You buy a good biro and start scanning the situations vacant column on your lunch break. Anger is a poor pillow, though it gets you moving.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "ambition",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "swallow_it",
+          "label": "Swallow it and carry on",
+          "outcomes": [
+            {
+              "text": "You nod in the corridor and congratulate {{role.colleague.firstName}}. Every time {{role.colleague:he}} asks you how a form works, your jaw tightens another notch.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cut_corners_on_checks",
+      "category": "work",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 20,
+        "max": 64
+      },
+      "cooldownYears": 6,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        },
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Just Sign the Sheet",
+      "body": "{{role.boss.firstName}} wants the {{safety log|accounts sign-off|dispatch docket|inspection form}} cleared before five, even though half the checks have not been run. 'Everybody signs it,' {{role.boss:he}} says.",
+      "choices": [
+        {
+          "id": "refuse_to_sign",
+          "label": "Refuse to put your name to it",
+          "outcomes": [
+            {
+              "text": "{{role.boss.firstName}} snatches the clipboard back and signs it {{role.boss:him}}self. You sleep cleanly that night, even if your desk gets the dullest work for months.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                },
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "refused_fiddle_log",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "run_checks_late",
+          "label": "Stay late and run the checks yourself",
+          "outcomes": [
+            {
+              "text": "You miss the 5.30 bus and end up finding a fault nobody had noticed. {{role.colleague.firstName}} tells you you're mad; {{role.boss.firstName}} says nothing at all.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sign_and_forget",
+          "label": "Sign it and go home",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "Nothing comes of it this week. Still, every siren down the main road makes you look up for a fortnight.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "favour": 2
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": -1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "An inspector spots the discrepancy a month later. {{role.boss.firstName}} looks straight at your signature and shakes {{role.boss:his}} head sadly.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -10
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "took_the_fall_on_paper",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "redundancy_whisper",
+      "category": "work",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 25,
+        "max": 64
+      },
+      "cooldownYears": 6,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        },
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "title": "One Desk Too Many",
+      "body": "Rumours of cuts have been floating round {{neighbourhood.name}} all month. {{role.boss.firstName}} calls you in quietly and asks how {{role.colleague.firstName}} has really been pulling {{role.colleague:his}} weight.",
+      "choices": [
+        {
+          "id": "defend_colleague",
+          "label": "Speak up for {{role.colleague.firstName}}",
+          "outcomes": [
+            {
+              "text": "You tell {{role.boss.firstName}} that {{role.colleague.firstName}} knows the work inside out. Word gets back somehow, and {{role.colleague.firstName}} buys you a pint with trembling hands.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "favour": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "saved_their_job",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 7
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": 20
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hint_weakness",
+          "label": "Drop a subtle hint against {{role.colleague:him}}",
+          "outcomes": [
+            {
+              "text": "You mention a couple of late mornings and let {{role.boss.firstName}} join the dots. Your own job stays safe; {{role.colleague.firstName}} clears {{role.colleague:his}} desk on Friday and guesses who talked.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "grudge": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": -45
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "pushed_them_out",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 8
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_to_judge",
+          "label": "Stick strictly to your own work",
+          "outcomes": [
+            {
+              "text": "You say you are not a supervisor and leave the room cleanly. The axe falls elsewhere a week later.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pub_christmas_party",
+      "category": "work",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 64
+      },
+      "cooldownYears": 5,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        },
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Above the Pub in December",
+      "body": "Tinsel droops over a lukewarm buffet. By nine o'clock, {{role.boss.firstName}} is three drinks in and telling anybody still listening about {{a broken marriage|how nobody appreciates management|what head office really earns}}.",
+      "choices": [
+        {
+          "id": "nod_and_listen",
+          "label": "Listen sympathetically and get {{role.boss:him}} a cab",
+          "outcomes": [
+            {
+              "text": "On Monday morning, {{role.boss.firstName}} avoids your eye out of mild embarrassment — and quietly puts your name down for better shifts.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "favour": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 12
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "slip_away_early",
+          "label": "Slip out with {{role.colleague.firstName}}",
+          "outcomes": [
+            {
+              "text": "You grab chips on the way to the bus stop and laugh about the party until your ribs hurt.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "speak_your_mind",
+          "label": "Tell {{role.boss:him}} what the staff actually think",
+          "outcomes": [
+            {
+              "text": "The music seems to stop even though nobody touched the jukebox. It feels marvellous until about half past eight on Monday.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "grudge": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -20
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "humiliated_at_party",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retirement_carriage_clock",
+      "category": "work",
+      "stages": [
+        "old_age"
+      ],
+      "age": {
+        "min": 60,
+        "max": 72
+      },
+      "oncePerLife": true,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        },
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Card Passed Round",
+      "body": "Everybody clusters round a table with {{paper cups and sausage rolls|a supermarket sponge cake|a quick pint at lunch}}. {{role.boss.firstName}} clears {{role.boss:his}} throat and hands over a heavy card and a boxed gift.",
+      "choices": [
+        {
+          "id": "proper_farewell",
+          "label": "Thank them properly",
+          "outcomes": [
+            {
+              "text": "You keep it short, name the people who mattered, and try not to look at {{role.colleague.firstName}} wiping an eye by the filing cabinet.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 10
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": 15
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The Leaving Card",
+                  "text": "A table of colleagues, a heavy card full of half-legible signatures, and the strange lightness of walking out without setting an alarm."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "slip_out_quietly",
+          "label": "Keep it brief and head home",
+          "outcomes": [
+            {
+              "text": "You shake hands, tuck the gift under your arm, and walk down the road wondering what on earth you will do with Tuesday mornings.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "winter_coat_windfall",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "cooldownYears": 7,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Small Surprise",
+      "body": "{{A forgotten Premium Bond letter|An overpaid utility rebate|Notes folded into the lining of an old winter coat|A lucky draw at the local club}} puts unexpected money in your hand.",
+      "choices": [
+        {
+          "id": "put_it_away",
+          "label": "Put every penny away",
+          "outcomes": [
+            {
+              "text": "Straight into the account before you can talk yourself out of it. Dull, sensible, and wonderfully calming.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 1.5
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treat_yourself_and_friend",
+          "label": "Take {{role.friend.firstName}} out for supper",
+          "outcomes": [
+            {
+              "text": "You bank half and spend the rest on a proper dinner and a round of drinks. Money you didn't expect always tastes better shared.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.75
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 12
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friend_short_before_payday",
+      "category": "money",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 20,
+        "max": 68
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Till Friday Week",
+      "body": "{{role.friend.firstName}} catches you alone in the hallway, looking embarrassed. 'Look, {{player.firstName}}, I'm short on the rent until Friday week. Could you see me right?'",
+      "choices": [
+        {
+          "id": "lend_full_sum",
+          "label": "Lend {{role.friend:him}} the money",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Friday week arrives and {{role.friend.firstName}} turns up on your step with an envelope to the exact penny and a tin of biscuits.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 12
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "lent_rent_money",
+                  "domain": "financial",
+                  "valence": 3,
+                  "severity": 5
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "Friday week turns into next month, and suddenly {{role.friend.firstName}} crosses the road whenever {{role.friend:he}} spots you coming.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1.5
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -20
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "never_repaid_loan",
+                  "domain": "financial",
+                  "valence": -2,
+                  "severity": 6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "give_what_you_can_spare",
+          "label": "Give half, no strings attached",
+          "outcomes": [
+            {
+              "text": "You hand over what you can afford to lose and tell {{role.friend.firstName}} not to pay it back. {{role.friend:he:cap}} looks both relieved and humbled.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.75
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_loan",
+          "label": "Say you are skint yourself",
+          "outcomes": [
+            {
+              "text": "{{role.friend.firstName}} mutters 'Fair enough' and stares at {{role.friend:his}} shoes. Things are polite and slightly stiff for months.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -8
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brown_envelope_rent_rise",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 20,
+        "max": 85
+      },
+      "cooldownYears": 5,
+      "interrupt": "money",
+      "title": "Notice of Increase",
+      "body": "A crisp notice on the doormat announces that {{your landlord is putting the rent up|the service charge has jumped again|your mortgage lender has raised the rate}} from next month. In {{neighbourhood.name}}, nothing stays cheap for long.",
+      "choices": [
+        {
+          "id": "pay_and_tighten_belt",
+          "label": "Absorb it and cut back",
+          "outcomes": [
+            {
+              "text": "You cross out half the treats in the household notebook and turn the heating down a notch. You keep the roof over your head.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 7
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "challenge_the_figures",
+          "label": "Challenge the breakdown in writing",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Three polite, dogged letters uncover an arithmetic error in their favour. They quietly trim the rise in half.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "analytical",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "They reply with a form letter citing market rates and charge an administration fee on top.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2.3
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pub_dead_cert_tip",
+      "category": "money",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 20,
+        "max": 70
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Dead Cert",
+      "body": "{{role.friend.firstName}} drops {{role.friend:his}} voice near the bar. A cousin's mate has {{a horse running at Kempton|a tip on a small engineering share|a crate of clearance goods going cheap}} — 'Can't lose, {{player.firstName}}, I swear.'",
+      "choices": [
+        {
+          "id": "put_money_in",
+          "label": "Put a stake in",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Against every sensible instinct you have, it actually comes off. {{role.friend.firstName}} beams as if {{role.friend:he}} bred the horse {{role.friend:him}}self.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 2.5
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 3,
+              "text": "It finishes nowhere — or rather, it finishes your spare savings. {{role.friend.firstName}} looks sheepish and mutters that it looked sure on paper.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1.8
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buy_pint_and_pass",
+          "label": "Wish {{role.friend:him}} luck and stick to beer",
+          "outcomes": [
+            {
+              "text": "Next week, {{role.friend.firstName}} changes the subject whenever you mention it. Your wallet stays comfortably heavy.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "wisdom",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hmrc_missing_year",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 22,
+        "max": 75
+      },
+      "cooldownYears": 8,
+      "interrupt": "money",
+      "title": "A Letter from the Tax Office",
+      "body": "An official envelope demands clarification on {{an underpayment three years back|a side job nobody declared properly|a muddle over tax codes}} within fourteen days.",
+      "choices": [
+        {
+          "id": "sort_paperwork_yourself",
+          "label": "Spend Sunday with the shoebox of receipts",
+          "outcomes": [
+            {
+              "text": "Half a pot of tea and four hours of squinting later, you find the payslips that prove half their figure wrong and pay the balance.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.9
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pay_professional",
+          "label": "Pay an accountant to settle it",
+          "outcomes": [
+            {
+              "text": "It hurts to pay someone just to read government stationery, though a fortnight later a quiet letter says the matter is closed.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1.3
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "put_behind_clock",
+          "label": "Stick it behind the mantelpiece clock",
+          "outcomes": [
+            {
+              "text": "Two months later a red reminder arrives with interest and a penalty bolted onto the bill.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2.4
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 14
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "january_boiler_breakdown",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 21,
+        "max": 90
+      },
+      "cooldownYears": 7,
+      "interrupt": "money",
+      "title": "Cold Pipes in January",
+      "body": "On the coldest morning of the winter, the {{boiler|water heater|immersion tank}} gives one rattling sigh and dies. You can see your breath in the kitchen before the kettle boils.",
+      "choices": [
+        {
+          "id": "proper_repair",
+          "label": "Get it replaced properly",
+          "outcomes": [
+            {
+              "text": "The plumber sucks air through his teeth and writes a number that makes your stomach drop, yet by evening the radiators click back to life.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2.5
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "make_do_with_heaters",
+          "label": "Make do with bar heaters and coats",
+          "outcomes": [
+            {
+              "text": "You sleep in two jumpers for three weeks until a thaw comes and a cheaper mate fixes the valve. A damp chest cough lingers into spring.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.6
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guarantor_signature_ask",
+      "category": "money",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 28,
+        "max": 70
+      },
+      "cooldownYears": 8,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Just a Signature",
+      "body": "{{role.friend.firstName}} is trying to get {{a flat deposit|a van on hire purchase|a small shop lease}} and needs a guarantor in steady standing. 'Pure formality, {{player.firstName}} — they just need a name on the paper.'",
+      "choices": [
+        {
+          "id": "sign_the_paper",
+          "label": "Put your name down",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "It proves to be a formality after all. {{role.friend.firstName}} keeps every payment on the dot and tells everyone you gave {{role.friend:him}} a start.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "acted_as_guarantor",
+                  "domain": "financial",
+                  "valence": 3,
+                  "severity": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 18
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Six months later the demand drops through your own letterbox. {{role.friend.firstName}} has vanished behind a changed number, leaving you holding the debt.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 4
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 5
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -50
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "defaulted_on_guarantee",
+                  "domain": "financial",
+                  "valence": -3,
+                  "severity": 8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 16
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_to_sign",
+          "label": "Never sign another person's debt",
+          "outcomes": [
+            {
+              "text": "{{role.friend.firstName}} goes tight around the mouth and folds the form back up. Better an awkward evening than a ruined year.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -12
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inflation_at_the_till",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 20,
+        "max": 95
+      },
+      "years": {
+        "from": 1973,
+        "to": 2026
+      },
+      "cooldownYears": 5,
+      "title": "Watching the Till Roll",
+      "body": "The weekly shopping looks no bigger in the basket, yet the total at the counter jumps again. Even the cashier gives a weary shrug as she rings up the butter and tea.",
+      "choices": [
+        {
+          "id": "switch_cheaper_brands",
+          "label": "Drop down to the yellow-label tins",
+          "outcomes": [
+            {
+              "text": "Nobody likes the cheap tea quite as much, though the budget holds together until payday.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "adaptability",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buy_same_eat_out_less",
+          "label": "Keep the good groceries, cut the pub",
+          "outcomes": [
+            {
+              "text": "Fewer Friday pints and more stews at home. You feel older than you did six months ago, though the ledger balances.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moving_day_stairs",
+      "category": "friendship",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 20,
+        "max": 55
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Three Flights in the Rain",
+      "body": "{{role.friend.firstName}} is moving into a third-floor flat with no lift and a wardrobe built like a battleship. 'Fish and chips on me when it's done,' {{role.friend:he}} promises on the phone.",
+      "choices": [
+        {
+          "id": "turn_up_early",
+          "label": "Turn up in old boots at nine",
+          "outcomes": [
+            {
+              "text": "Your back sings for two days and the stairwell loses half a strip of paint, though sitting on tea chests eating soggy chips afterwards feels oddly glorious.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 15
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "helped_move_flats",
+                  "domain": "social",
+                  "valence": 2,
+                  "severity": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cry_off_late",
+          "label": "Text an excuse the night before",
+          "outcomes": [
+            {
+              "text": "You have a quiet Saturday in bed. {{role.friend.firstName}} manages with one helper and mentions {{role.friend:his}} strained back every time you meet for a month.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -10
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unreturned_lp_on_shelf",
+      "category": "friendship",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 19,
+        "max": 85
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Sitting on the Shelf",
+      "body": "While {{role.friend.firstName}} is in the kitchen putting the kettle on, you spot your {{lent-out LP|signed paperback|good spirit level|hand-knitted scarf}} sitting proudly on {{role.friend:his}} shelf — the one {{role.friend:he}} swore {{role.friend:he}} gave back last autumn.",
+      "choices": [
+        {
+          "id": "pluck_it_back_laughing",
+          "label": "Pick it up and tease {{role.friend:him}}",
+          "outcomes": [
+            {
+              "text": "'Aha! Found it!' {{role.friend.firstName}} goes slightly pink, laughs it off, and hands you a biscuit. All square.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "humour",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "accuse_outright",
+          "label": "Ask why {{role.friend:he}} lied about it",
+          "outcomes": [
+            {
+              "text": "The tea cools down fast. {{role.friend.firstName}} insists it was an honest muddle and shoves it into your bag with stiff politeness.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -14
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave_it_be",
+          "label": "Say nothing and let {{role.friend:him}} keep it",
+          "outcomes": [
+            {
+              "text": "You drink your tea and mentally write it off. Still, you don't lend {{role.friend.firstName}} anything else.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friend_new_flame_verdict",
+      "category": "friendship",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 58
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "What Did You Make of Them?",
+      "body": "{{role.friend.firstName}} introduces you to {{role.friend:his}} latest partner, who talks over {{role.friend.firstName}}, snaps at the waiter, and leaves you with a cold feeling in your gut. Once they step outside, {{role.friend.firstName}} turns eagerly: 'Well?'",
+      "choices": [
+        {
+          "id": "give_honest_verdict",
+          "label": "Tell {{role.friend.firstName}} what you saw",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "{{role.friend.firstName}} goes quiet, nods slowly, and admits {{role.friend:he}} noticed the same thing. It saves {{role.friend:him}} a painful year.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 14
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 2
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "{{role.friend.firstName}} bristles immediately, tells you you're jealous, and scarcely speaks to you until the breakup six months later.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "criticised_new_partner",
+                  "domain": "social",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_diplomatic",
+          "label": "Say 'As long as you're happy'",
+          "outcomes": [
+            {
+              "text": "The classic English evasion. {{role.friend.firstName}} hears praise; you keep your conscience clean enough to answer the phone when it all goes wrong.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "socialAwareness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "down_the_middle_bill",
+      "category": "friendship",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 21,
+        "max": 68
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Split Four Ways",
+      "body": "At the end of a long table dinner, {{role.friend.firstName}} — who ordered {{the mixed grill, three brandies, and pudding|two steaks and the best bottle on the card}} while you had pasta and tap water — taps the bill cheerfully: 'Shall we just split it down the middle?'",
+      "choices": [
+        {
+          "id": "pay_equal_share",
+          "label": "Pay the equal share quietly",
+          "outcomes": [
+            {
+              "text": "You toss your notes onto the saucer rather than make a scene. On the bus home you work out the difference twice, furiously.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.25
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "itemise_your_bit",
+          "label": "Pay strictly for what you ate",
+          "outcomes": [
+            {
+              "text": "A brief, chilly silence descends as you count out your exact share onto the tablecloth. Nobody suggests splitting next time.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.1
+                  }
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crematorium_car_park",
+      "category": "friendship",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 28,
+        "max": 92
+      },
+      "cooldownYears": 7,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Black Coat in November",
+      "body": "Word comes that {{role.friend.firstName}}'s {{mother|father}} has died. The funeral is on a raw weekday morning out in the suburbs, and you have a busy week on.",
+      "choices": [
+        {
+          "id": "go_and_stay_wake",
+          "label": "Go to the service and stay for tea",
+          "outcomes": [
+            {
+              "text": "You don't say anything clever — nobody ever does — just stand beside {{role.friend.firstName}} in the damp car park and carry cups of tea at the church hall. Years later {{role.friend:he}} still remembers you came.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 22
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "stood_by_at_funeral",
+                  "domain": "social",
+                  "valence": 3,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "send_a_card",
+          "label": "Send flowers and a warm card",
+          "outcomes": [
+            {
+              "text": "You write two careful sentences and post it first class. {{role.friend.firstName}} sends a brief thank-you note a month later.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.15
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "avoid_awkwardness",
+          "label": "Leave it until things settle",
+          "outcomes": [
+            {
+              "text": "By the time you ring, six weeks have gone by and the moment has closed. A small gap remains where an old ease used to be.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -15
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "different_postcodes_now",
+      "category": "friendship",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 27,
+        "max": 58
+      },
+      "cooldownYears": 7,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Nothing in Common Anymore",
+      "body": "Meeting {{role.friend.firstName}} used to need no planning. Now you live in different worlds — different hours, different money, different worries — and the conversation stalls after twenty minutes.",
+      "choices": [
+        {
+          "id": "find_neutral_ground",
+          "label": "Suggest a simple walk or pub lunch",
+          "outcomes": [
+            {
+              "text": "Once you stop trying to catch up on everything, you end up laughing about a ridiculous afternoon ten years ago. It is enough to carry you another year.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_it_fade",
+          "label": "Let the gap widen naturally",
+          "outcomes": [
+            {
+              "text": "You both promise 'Next month, definitely,' and mean it less each time. Christmas cards do the work from here.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -15
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midnight_knock_suitcase",
+      "category": "friendship",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 21,
+        "max": 60
+      },
+      "cooldownYears": 8,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Suitcase on the Step",
+      "body": "At quarter past eleven at night, {{role.friend.firstName}} is on your doorstep in the drizzle with a battered holdall. 'Row at home, {{player.firstName}}. Just till Tuesday, I promise.'",
+      "choices": [
+        {
+          "id": "make_up_sofa",
+          "label": "Make up the sofa and put the kettle on",
+          "outcomes": [
+            {
+              "text": "Tuesday stretches into a fortnight of wet towels over chairs and late-night post-mortems, before {{role.friend.firstName}} finds a bedsit and leaves a thank-you bottle on the table.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 20
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "took_them_in_at_midnight",
+                  "domain": "social",
+                  "valence": 3,
+                  "severity": 6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_away_gently",
+          "label": "Say you simply haven't the room",
+          "outcomes": [
+            {
+              "text": "{{role.friend.firstName}} picks up the bag without a word and heads back down the path toward the night bus. You lock the door twice and sleep badly.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -25
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "turned_away_at_door",
+                  "domain": "social",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner_shop_reunion",
+      "category": "friendship",
+      "stages": [
+        "old_age"
+      ],
+      "age": {
+        "min": 65,
+        "max": 95
+      },
+      "cooldownYears": 6,
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "title": "By the Paper Stand",
+      "body": "You reach for the morning paper at the corner shop and look up straight into {{role.friend.firstName}}'s face. Both of you are slower on your feet than you used to be, and neither expected to see the other today.",
+      "choices": [
+        {
+          "id": "sit_in_caff",
+          "label": "Go next door for a pot of tea",
+          "outcomes": [
+            {
+              "text": "An hour disappears over two mugs and a plate of toast. Half the people you talk about are gone now, which makes the ones still here feel twice as solid.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "brief_chat",
+          "label": "Swap numbers and keep moving",
+          "outcomes": [
+            {
+              "text": "You pat each other's sleeves, promise to call soon, and head home through {{neighbourhood.name}} feeling pleasantly reminded of your younger self.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bassline_through_plaster",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 19,
+        "max": 90
+      },
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Two in the Morning",
+      "body": "A steady thump of {{music|late-night shouting|furniture dragging}} travels right through the party wall from {{role.neighbour.firstName}}'s place at two in the morning, and your alarm goes off at half six.",
+      "choices": [
+        {
+          "id": "knock_next_door",
+          "label": "Put a coat over pyjamas and knock",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "{{role.neighbour.firstName}} opens the door looking startled, apologises profusely, and turns it right down. You are back under the covers in five minutes.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.neighbour.firstName}} stares back coldly and says it is a free country before shutting the door in your face.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "neighbour",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "neighbour",
+                  "interaction": "row_over_noise",
+                  "domain": "social",
+                  "valence": -2,
+                  "severity": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bang_the_wall",
+          "label": "Give the wall three sharp thumps",
+          "outcomes": [
+            {
+              "text": "The noise stops for ten minutes, starts again slightly quieter, and leaves you glaring at the ceiling until four.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pillow_over_ears",
+          "label": "Pull the pillow over your head",
+          "outcomes": [
+            {
+              "text": "You survive the next day on strong tea and silent malice.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hallway_parcel_hostage",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Taken In for Next Door",
+      "body": "You signed for a heavy parcel for {{role.neighbour.firstName}} ten days ago. It is still sitting in your narrow hall, tripping you up every time you carry shopping in, and {{role.neighbour.firstName}} hasn't once knocked.",
+      "choices": [
+        {
+          "id": "deliver_to_step",
+          "label": "Carry it round with a friendly grin",
+          "outcomes": [
+            {
+              "text": "{{role.neighbour.firstName}} slaps {{role.neighbour:his}} forehead — the delivery card blew behind the radiator. You finally get your hallway back, plus a box of chocolates at Christmas.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 12
+                },
+                {
+                  "type": "ledger",
+                  "role": "neighbour",
+                  "favour": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_it_out",
+          "label": "Leave it there and see how long it takes",
+          "outcomes": [
+            {
+              "text": "Three weeks later {{role.neighbour.firstName}} knocks sheepishly, mutters thanks, and avoids your eye for the rest of the month.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "garden_fence_standoff",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 25,
+        "max": 85
+      },
+      "cooldownYears": 8,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "The Boundary Line",
+      "body": "A gale has tipped the {{rotten wooden fence panel|overgrown privet hedge|leaning brick wall}} between your patch and {{role.neighbour.firstName}}'s. Neither set of deeds is quite clear whose responsibility it is.",
+      "choices": [
+        {
+          "id": "split_the_bill",
+          "label": "Offer to go halves on fixing it",
+          "outcomes": [
+            {
+              "text": "You split a modest bill, spend Saturday afternoon holding posts straight together, and drink tea over the new woodwork.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.6
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 16
+                },
+                {
+                  "type": "ledger",
+                  "role": "neighbour",
+                  "favour": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "insist_theirs",
+          "label": "Insist it is on {{role.neighbour:his}} side",
+          "outcomes": [
+            {
+              "text": "The fence stays propped up with a broom handle for six months while both of you stare coldly out of kitchen windows.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "neighbour",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "neighbour",
+                  "interaction": "boundary_fence_dispute",
+                  "domain": "social",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thursday_wheelie_bins",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 20,
+        "max": 90
+      },
+      "years": {
+        "from": 1990,
+        "to": 2026
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Bin Day Politics",
+      "body": "Every Thursday afternoon after the dustcart passes, {{role.neighbour.firstName}}'s bins seem to migrate squarely across your gate and sit there until Sunday night.",
+      "choices": [
+        {
+          "id": "wheel_them_back_quietly",
+          "label": "Wheel them neatly back onto {{role.neighbour:his}} side",
+          "outcomes": [
+            {
+              "text": "Nothing is ever said out loud, though the bins slowly start staying on the right side of the line.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "laminated_note",
+          "label": "Tape a briskly polite note to the lid",
+          "outcomes": [
+            {
+              "text": "The bins move immediately — and {{role.neighbour.firstName}} stops saying good morning for the next two years.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": -14
+                },
+                {
+                  "type": "ledger",
+                  "role": "neighbour",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street_power_cut",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 95
+      },
+      "cooldownYears": 8,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Lights Out Down the Road",
+      "body": "A substation fault cuts the streetlamps and television all along your half of {{neighbourhood.name}} at seven on a rainy evening. Within ten minutes, doors open along the pavement as neighbours compare torches.",
+      "choices": [
+        {
+          "id": "invite_neighbour_for_candles",
+          "label": "Invite {{role.neighbour.firstName}} in for gas-ring tea",
+          "outcomes": [
+            {
+              "text": "You spend two surprisingly pleasant hours round three stubby candles on saucers, talking like people did before television.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 15
+                },
+                {
+                  "type": "memory",
+                  "role": "neighbour",
+                  "interaction": "shared_blackout_tea",
+                  "domain": "social",
+                  "valence": 2,
+                  "severity": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "listen_to_radio_alone",
+          "label": "Stay indoors with a wind-up radio",
+          "outcomes": [
+            {
+              "text": "The power blinks back on at half past ten with a small click from the fridge, and everyone shuts their curtains again.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gatepost_rumour",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 20,
+        "max": 90
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Over the Gate",
+      "body": "{{role.neighbour.firstName}} corners you while you are bringing in the empty bottles, dropping {{role.neighbour:his}} voice to pass on an unverified rumour about the new family two doors down.",
+      "choices": [
+        {
+          "id": "cut_it_short",
+          "label": "Say you don't pay mind to gossip",
+          "outcomes": [
+            {
+              "text": "{{role.neighbour.firstName}} sniffs and changes the subject to the weather. Still, word gets around that you don't join in.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nod_and_pass_along",
+          "label": "Listen and nod sympathetically",
+          "outcomes": [
+            {
+              "text": "You hear half an earful about curtains and late visitors. {{role.neighbour.firstName}} likes you better for listening, though you wonder what {{role.neighbour:he}} says about you down the other end of the road.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "untouched_milk_bottles",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 22,
+        "max": 85
+      },
+      "cooldownYears": 10,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Two Days on the Step",
+      "body": "You notice {{yesterday's milk and post|two days of newspapers}} sitting untouched on {{role.neighbour.firstName}}'s front step, and the curtains in the front room stayed drawn all afternoon.",
+      "choices": [
+        {
+          "id": "knock_and_check",
+          "label": "Knock firmly and peer through the glass",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You hear a faint call from the hallway — {{role.neighbour.firstName}} took a nasty fall by the stairs and could not reach the phone. By the time the ambulance pulls away, {{role.neighbour.firstName}} grips your wrist and won't let go.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "neighbour",
+                  "favour": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 35
+                },
+                {
+                  "type": "memory",
+                  "role": "neighbour",
+                  "interaction": "found_them_after_fall",
+                  "domain": "social",
+                  "valence": 3,
+                  "severity": 8
+                },
+                {
+                  "type": "memory_card",
+                  "title": "Two Days on the Step",
+                  "text": "Noticing the curtains still drawn next door and getting help in time."
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.neighbour.firstName}} opens the door in a dressing gown, cross at first, then softened when {{role.neighbour:he}} sees you actually cared enough to check.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "assume_away",
+          "label": "Assume {{role.neighbour:he}} went away for a few days",
+          "outcomes": [
+            {
+              "text": "Probably staying with family, you tell yourself on the way to the bus stop. Two days later an ambulance outside number twelve makes your stomach turn cold.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner_shop_brown_paper",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 20,
+        "max": 95
+      },
+      "years": {
+        "from": 1980,
+        "to": 2026
+      },
+      "cooldownYears": 9,
+      "roles": [
+        {
+          "id": "neighbour",
+          "select": "neighbour",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Brown Paper in the Window",
+      "body": "The old {{ironmonger|family butcher|newsagent|cobbler}} on the high street in {{neighbourhood.name}} has taped brown paper across the window after forty years. Rumour says it will be {{a betting shop|a coffee chain|luxury flats}} by autumn.",
+      "choices": [
+        {
+          "id": "pop_in_last_day",
+          "label": "Go in on the last day and say goodbye",
+          "outcomes": [
+            {
+              "text": "You buy something small you barely need just for the chat over the counter. Stepping back onto the street with {{role.neighbour.firstName}}, the road already feels less yours.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.1
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "neighbour",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "walk_on_by",
+          "label": "Walk past without lingering",
+          "outcomes": [
+            {
+              "text": "Everything changes sooner or later. By November you can scarcely remember what colour the old awning used to be.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunday_roast_duty",
+      "category": "family",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 52
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Expected for One o'Clock",
+      "body": "{{role.mother.firstName}} assumes you are coming round every Sunday for dinner, same as when you were twelve, even though you have {{your own washing to do|work piling up|your own life across town}}.",
+      "choices": [
+        {
+          "id": "go_every_sunday",
+          "label": "Go every week without fuss",
+          "outcomes": [
+            {
+              "text": "The potatoes are crisp, the wireless plays too loud, and you wash up afterwards. You lose every Sunday afternoon and gain a week of quiet peace.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "set_fortnightly_boundary",
+          "label": "Suggest every other Sunday",
+          "outcomes": [
+            {
+              "text": "{{role.mother.firstName}} presses {{role.mother:his}} lips together and says 'If you're too busy, love.' Still, by the third week it becomes the new normal.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "morning_hospital_lift",
+      "category": "family",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 28,
+        "max": 64
+      },
+      "cooldownYears": 5,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Outpatients at Nine",
+      "body": "{{role.parent.firstName}} has a morning clinic appointment across town and hates going into the hospital alone. Getting there means losing half a working day or paying for a cab.",
+      "choices": [
+        {
+          "id": "go_along_personally",
+          "label": "Take the morning off and go too",
+          "outcomes": [
+            {
+              "text": "Two hours on plastic chairs reading old magazines together. {{role.parent.firstName}} pretends not to need you there, and relaxes visibly the moment you arrive.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 16
+                },
+                {
+                  "type": "ledger",
+                  "role": "parent",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "parent",
+                  "interaction": "came_to_hospital_clinic",
+                  "domain": "family",
+                  "valence": 3,
+                  "severity": 5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "book_minicab",
+          "label": "Pay for a door-to-door cab",
+          "outcomes": [
+            {
+              "text": "You keep your shift and put {{role.parent.firstName}} in a reliable car both ways. Practical, though {{role.parent:he}} sounds slightly small on the phone afterwards.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.45
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say_impossible",
+          "label": "Say you cannot get away",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} takes two buses in the rain and tells you afterwards it was 'no trouble at all', in the tone that means the opposite.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": -10
+                },
+                {
+                  "type": "ledger",
+                  "role": "parent",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deposit_envy_at_dinner",
+      "category": "family",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 22,
+        "max": 60
+      },
+      "cooldownYears": 7,
+      "roles": [
+        {
+          "id": "sibling",
+          "select": "sibling",
+          "when": {
+            "path": "role.sibling.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Who Got What",
+      "body": "Halfway through family tea, the conversation snags on money — specifically {{who always gets bailed out|who got help with their rent|who works hardest for what they have}}. {{role.sibling.firstName}} looks straight across the table at you.",
+      "choices": [
+        {
+          "id": "make_tea_change_subject",
+          "label": "Stand up and put the kettle on",
+          "outcomes": [
+            {
+              "text": "Nothing gets settled, though nobody throws a plate either. By the time the teapot arrives, everyone is talking about the neighbour's dog instead.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "have_the_row_out",
+          "label": "Say what you've kept quiet for years",
+          "outcomes": [
+            {
+              "text": "Twenty minutes of brisk, unfiltered honesty leaves the room ringing. You feel lighter on the walk home; {{role.sibling.firstName}} doesn't ring until spring.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "sibling",
+                  "delta": -16
+                },
+                {
+                  "type": "ledger",
+                  "role": "sibling",
+                  "grudge": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "sibling",
+                  "interaction": "dinner_table_money_row",
+                  "domain": "family",
+                  "valence": -2,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "slip_sibling_help",
+          "label": "Quietly offer {{role.sibling.firstName}} a hand afterwards",
+          "outcomes": [
+            {
+              "text": "Out by the coat rack you press an envelope into {{role.sibling:his}} pocket. {{role.sibling.firstName}} looks stunned, then squeezes your shoulder hard.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "sibling",
+                  "delta": 20
+                },
+                {
+                  "type": "ledger",
+                  "role": "sibling",
+                  "favour": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "biscuit_tins_in_attic",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 30,
+        "max": 75
+      },
+      "cooldownYears": 10,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Biscuit Tins and Old Snapshots",
+      "body": "{{role.parent.firstName}} asks for a hand clearing out the loft. Half an hour in, you are both sitting cross-legged on the floorboards surrounded by {{ration books and seaside photos|forgotten school reports|letters tied in cotton ribbon}}.",
+      "choices": [
+        {
+          "id": "spend_afternoon_listening",
+          "label": "Let the clearing wait and hear the stories",
+          "outcomes": [
+            {
+              "text": "You barely fill one tea chest before dark, yet you learn three things about {{role.parent.firstName}}'s youth you never knew existed.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                },
+                {
+                  "type": "memory_card",
+                  "title": "Stories from the Loft",
+                  "text": "Sitting on dusty floorboards with {{role.parent.firstName}}, sorting through biscuit tins of old photographs and half-forgotten years."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fill_sacks_briskly",
+          "label": "Keep moving and clear the lot before five",
+          "outcomes": [
+            {
+              "text": "By tea-time the loft is spotless and six bin bags sit by the gate. {{role.parent.firstName}} thanks you briskly and rescues one small box from the hall.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rainy_school_gate",
+      "category": "family",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 23,
+        "max": 58
+      },
+      "cooldownYears": 4,
+      "when": {
+        "all": [
+          {
+            "path": "player.childrenCount",
+            "op": ">",
+            "value": 0
+          },
+          {
+            "path": "player.employed",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "roles": [
+        {
+          "id": "child",
+          "select": "child"
+        }
+      ],
+      "title": "Quarter Past Three in the Rain",
+      "body": "A meeting at work runs straight past three o'clock while {{role.child.firstName}} is standing under the dripping school porch waiting to be picked up.",
+      "choices": [
+        {
+          "id": "walk_out_of_meeting",
+          "label": "Excuse yourself and run for the bus",
+          "outcomes": [
+            {
+              "text": "You arrive soaked and out of breath five minutes late. {{role.child.firstName}} spots you through the railings and runs straight at your coat.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_to_finish_work",
+          "label": "Stay twenty minutes to finish the job",
+          "outcomes": [
+            {
+              "text": "By the time you reach the playground, {{role.child.firstName}} is the very last child left by the caretaker's office, eyes red and coat buttoned wrong.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": -10
+                },
+                {
+                  "type": "memory",
+                  "role": "child",
+                  "interaction": "left_waiting_at_school",
+                  "domain": "family",
+                  "valence": -2,
+                  "severity": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curfew_door_slam",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 35,
+        "max": 68
+      },
+      "cooldownYears": 4,
+      "when": {
+        "path": "player.childrenCount",
+        "op": ">",
+        "value": 0
+      },
+      "roles": [
+        {
+          "id": "child",
+          "select": "child",
+          "when": {
+            "path": "role.child.age",
+            "op": ">=",
+            "value": 13
+          }
+        }
+      ],
+      "title": "Past Midnight",
+      "body": "The front latch clicks at twenty past twelve. {{role.child.firstName}} creeps into the hall smelling faintly of {{rain and cheap cigarettes|lager|chip-shop vinegar}} and freezes when you switch on the landing light.",
+      "choices": [
+        {
+          "id": "hear_them_out_calmly",
+          "label": "Put the kettle on and ask where {{role.child:he}} was",
+          "outcomes": [
+            {
+              "text": "Once the defensive posture drops, {{role.child.firstName}} sits at the kitchen table and tells you half the truth — which is more than shouting ever gets.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": 10
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "empathy",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "read_riot_act",
+          "label": "Give {{role.child:him}} both barrels on the stairs",
+          "outcomes": [
+            {
+              "text": "Doors rattle, voices carry into next door, and {{role.child.firstName}} stomps upstairs muttering that you never listen to anything.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": -14
+                },
+                {
+                  "type": "ledger",
+                  "role": "child",
+                  "grudge": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "family_wedding_table",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 21,
+        "max": 85
+      },
+      "cooldownYears": 7,
+      "title": "Table Seven at the Reception",
+      "body": "At a cousin's wedding in a hired function room, whoever drew the seating plan has placed two branches of the family who haven't spoken since {{a 1974 row over a sideboard|somebody's second wedding|an argument about a driveway}} right next to each other.",
+      "choices": [
+        {
+          "id": "keep_drinks_and_jokes_flowing",
+          "label": "Pour drinks and steer the talk to harmless ground",
+          "outcomes": [
+            {
+              "text": "By the time the band plays something from the sixties, both sides are tapping their feet and tolerating each other's existence. You earn a quiet nod from the bride's mother.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.25
+                  }
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "retreat_to_the_bar",
+          "label": "Take your glass and stand near the bar",
+          "outcomes": [
+            {
+              "text": "You leave them to simmer in peace and have a surprisingly good conversation with the groom's elderly uncle about trains.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchen_table_will",
+      "category": "family",
+      "stages": [
+        "old_age"
+      ],
+      "age": {
+        "min": 60,
+        "max": 95
+      },
+      "oncePerLife": true,
+      "title": "Setting Affairs in Order",
+      "body": "With a fountain pen, an envelope of deeds, and a pot of cooling tea on the table, you sit down to look honestly at what you will leave behind — and who deserves it.",
+      "choices": [
+        {
+          "id": "divide_fairly_now",
+          "label": "Write clear, even instructions with a solicitor",
+          "outcomes": [
+            {
+              "text": "It costs a modest fee and feels faintly strange seeing your own name on the front of a will, yet you walk out of the office feeling remarkably light.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.8
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -8
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "wrote_clear_will"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave_it_for_another_year",
+          "label": "Fold the papers away for another time",
+          "outcomes": [
+            {
+              "text": "Plenty of time for all that next spring, you tell yourself, sliding the envelope back to the bottom of the drawer.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

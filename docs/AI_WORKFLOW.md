@@ -119,10 +119,10 @@ Gem "Knowledge" files to upload once: `AGENTS.md`, `content/README.md`, and ever
 |---|---------|--------|---------|
 | G1 ✅ | UK average weekly earnings 1945–2026 (one point per year, `old_pence` to 1970, `pence` from 1971) | `pack.economics.schema.json`, `content/economics/uk_average_weekly_earnings_placeholder.yaml` | `content/economics/uk_average_weekly_earnings.json` (delete the placeholder) |
 | G2 ✅ | UK consumer price index 1945–2026 (`index_x1000`, 2023 = 100000) | same schema, `uk_cpi_placeholder.yaml` | `content/economics/uk_cpi.json` (delete the placeholder) |
-| G3 | London timeline 1945–2026: ~80 events a Londoner would have noticed | `pack.timeline.schema.json`, `content/history/legacy_world_events.yaml` | `content/history/london_1945_2026.json` |
+| G3 ✅ | London timeline 1945–2026: ~80 events a Londoner would have noticed | `pack.timeline.schema.json`, `content/history/legacy_world_events.yaml` | `content/history/london_1945_2026.json` |
 | G4 | UK Prime Ministers 1945–2026 with anchors (`uk_pm_<year>`) | `pack.office_holders.schema.json` | `content/history/uk_prime_ministers.json` |
 | G5 | 40 childhood + adolescence events (ages 0–17, all decades) | `pack.events.schema.json`, `content/README.md`, `content/events/m1_growing_up.yaml` | `content/events/childhood_<n>.json` |
-| G6 | 40 adult events: work, money, friendship, neighbours, family | same + `m1_adult_life.yaml` | `content/events/adult_<n>.json` |
+| G6 ✅ | 40 adult events: work, money, friendship, neighbours, family | same + `content/events/adult_1.json` | `content/events/adult_<n>.json` |
 | G7 | 15 karma events + 5 nemesis events | same + `m1_karma.yaml` | `content/events/karma_<n>.json` |
 | G8 | Era vocabulary grammar rules (weather, streets, food, radio/TV, slang by decade) | `pack.grammar.schema.json`, `content/grammar/common.yaml` | `content/grammar/era_<n>.json` |
 
