@@ -1,0 +1,116 @@
+# Karma events (DESIGN.md §6): fired only by the reappearance engine, never at random.
+# The FIRST role is bound to the NPC whose memories are resurfacing (any_known / nemesis / ally).
+kind: events
+id: m1_karma
+description: People from the past coming back — kindness repaid, slights remembered.
+events:
+  - id: karma_good_turn
+    category: karma
+    stages: [adolescence, adulthood, old_age]
+    roles:
+      - id: them
+        select: any_known
+        when: { all: [{ path: role.them.relationship, op: ">=", value: 15 }, { path: role.them.context, op: "!=", value: family }] }
+    title: "{{role.them.fullName}}"
+    body: >-
+      It takes you a moment to place {{role.them.firstName}}. {{role.them:he:cap}} placed you straight away. "You won't
+      remember, but I've never forgotten what you did." There's {{a job going|a room going cheap|a word put in for you}},
+      if you want it.
+    choices:
+      - id: accept
+        label: Accept, gratefully
+        outcomes:
+          - text: "It makes a real difference. {{role.them.firstName}} won't hear of being thanked."
+            effects:
+              - { type: money, direction: in, amount: { weeksOfIncome: 4 } }
+              - { type: life_stat, stat: happiness, delta: 10 }
+              - { type: ledger, role: them, favour: -2 }
+      - id: decline
+        label: Thank {{role.them:him}}, but decline
+        outcomes:
+          - text: "{{role.them.firstName}} insists you keep {{role.them:his}} number. You do."
+            effects:
+              - { type: relationship, role: them, delta: 10 }
+
+  - id: karma_old_slight
+    category: karma
+    stages: [adolescence, adulthood, old_age]
+    roles:
+      - id: them
+        select: any_known
+        when: { all: [{ path: role.them.relationship, op: "<=", value: -5 }, { path: role.them.context, op: "!=", value: family }] }
+    title: "{{role.them.fullName}}"
+    body: >-
+      {{role.them.firstName}} is the one {{interviewing you|behind the counter|on the council planning committee|
+      handling your complaint}}. {{role.them:he:cap}} remembers you. {{role.them:his:cap}} face makes that very clear.
+    choices:
+      - id: apologise
+        label: Bring up the past and apologise
+        outcomes:
+          - weight: 2
+            when: { path: role.them.grudge, op: "<", value: 6 }
+            text: "A long pause. \"It was a long time ago.\" It isn't forgiveness, but it's something."
+            effects:
+              - { type: ledger, role: them, grudge: -3 }
+              - { type: relationship, role: them, delta: 15 }
+          - text: "\"I don't know what you're talking about,\" {{role.them:he}} says, in a way that means {{role.them:he}} knows exactly."
+            effects:
+              - { type: life_stat, stat: stress, delta: 8 }
+      - id: brazen
+        label: Act as if nothing happened
+        outcomes:
+          - text: "Somehow, things don't go your way. Nothing you could prove. Nothing you could complain about."
+            effects:
+              - { type: money, direction: out, amount: { weeksOfIncome: 2 } }
+              - { type: life_stat, stat: stress, delta: 10 }
+              - { type: ledger, role: them, grudge: 1 }
+
+  - id: nemesis_rumour
+    category: nemesis
+    stages: [adulthood, old_age]
+    interrupt: people
+    roles:
+      - { id: nemesis, select: nemesis }
+    title: Talk
+    body: >-
+      There's a story going round about you. It's mostly untrue, which is what makes it so hard to deny. It started,
+      you learn eventually, with {{role.nemesis.fullName}}.
+    choices:
+      - id: confront
+        label: Confront {{role.nemesis:him}}
+        outcomes:
+          - text: "{{role.nemesis.firstName}} smiles and denies everything. You have made things worse, which was rather the point."
+            effects:
+              - { type: life_stat, stat: stress, delta: 12 }
+              - { type: ledger, role: nemesis, grudge: 1 }
+      - id: rise_above
+        label: Rise above it
+        outcomes:
+          - text: It takes a year to die down. Some people never quite look at you the same way.
+            effects:
+              - { type: life_stat, stat: happiness, delta: -8 }
+              - { type: attribute, attribute: resilience, delta: 1 }
+      - id: make_peace
+        label: Try to make peace
+        outcomes:
+          - when: { path: role.nemesis.grudge, op: "<", value: 10 }
+            text: "Over a very awkward cup of tea, something thaws. Not much. Enough."
+            effects:
+              - { type: ledger, role: nemesis, grudge: -5 }
+          - text: "{{role.nemesis.firstName}} lets you finish, then laughs."
+            effects:
+              - { type: life_stat, stat: stress, delta: 8 }
+
+  - id: ally_steps_in
+    category: karma
+    stages: [adulthood, old_age]
+    roles:
+      - { id: ally, select: ally }
+    title: "{{role.ally.firstName}} Again"
+    body: >-
+      When things go wrong, it's {{role.ally.firstName}} who turns up first, with {{a casserole|a van|a lawyer's
+      number|a spare key}} and no questions.
+    immediate:
+      - { type: life_stat, stat: stress, delta: -10 }
+      - { type: relationship, role: ally, delta: 10 }
+      - { type: ledger, role: ally, favour: -3 }

@@ -1,0 +1,198 @@
+/**
+ * The Chronicle (DESIGN.md §12): the post-death, wiki-style account of a life. Built purely from the final state and
+ * its log, so it can be generated headlessly (observer CLI) or shown in the UI.
+ *
+ * This is the ONLY place hidden traits are revealed (AGENTS.md invariant 6).
+ */
+import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
+import { formatDate, yearOfDay } from './calendar';
+import { formatMoney } from './money';
+import { ageOf, fullName, isAlive } from './sim';
+import type { GameState, LogEntry, MemoryCard, Npc } from './state';
+import { causeLabel } from '../systems/health';
+
+export interface ChronicleSection {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface ChronicleLink {
+  /** The card that came back to the player. */
+  title: string;
+  day: number;
+  /** The earlier memories that caused it. */
+  causes: { interaction: string; day: number; age: number; npc: string }[];
+}
+
+export interface Chronicle {
+  name: string;
+  lifespan: string;
+  infobox: { label: string; value: string }[];
+  obituary: string;
+  sections: ChronicleSection[];
+  timeline: { year: number; age: number; kind: LogEntry['kind']; title: string; text: string }[];
+  memoryCards: MemoryCard[];
+  hiddenTraits: { id: string; label: string; value: number }[];
+  causality: ChronicleLink[];
+  people: { name: string; relation: string; alive: boolean; opinion: number; nemesis: boolean }[];
+  score: { total: number; breakdown: { label: string; points: number }[] };
+}
+
+const SCHOOL_NAMES: Record<string, string> = {
+  primary: 'primary school',
+  grammar: 'the grammar school',
+  secondary_modern: 'the secondary modern',
+  comprehensive: 'the local comprehensive',
+  private: 'a fee-paying school',
+};
+
+const QUALIFICATIONS = ['no formal qualifications', 'O-levels', 'A-levels', 'a degree'];
+
+function relationOf(n: Npc): string {
+  if (n.relation) return n.relation;
+  if (n.nemesis) return 'nemesis';
+  if (n.isBoss) return 'boss';
+  if (n.bond !== 'acquaintance') return n.bond.replace('_', '-');
+  return n.context === 'work' ? 'colleague' : n.context === 'school' ? 'schoolmate' : 'acquaintance';
+}
+
+function byKind(log: LogEntry[], kinds: LogEntry['kind'][], min = 1): LogEntry[] {
+  return log.filter((l) => kinds.includes(l.kind) && l.significance >= min);
+}
+
+export function buildChronicle(state: GameState): Chronicle {
+  const p = state.player;
+  const end = p.deathDay ?? state.day;
+  const ageAtEnd = ageOf(p, end);
+  const born = formatDate(p.birthDay, state.region);
+  const died = p.deathDay !== undefined ? formatDate(p.deathDay, state.region) : undefined;
+  const npcs = Object.values(state.npcs);
+  const spouses = npcs.filter((n) => n.bond === 'spouse' || (n.bond === 'ex_partner' && state.log.some((l) => l.title === 'Married' && l.npcIds?.includes(n.id))));
+  const children = npcs.filter((n) => n.relation === 'child');
+  const jobs = state.log.filter((l) => l.title === 'New job');
+  const lastJobTitle = (() => {
+    const promos = state.log.filter((l) => l.eventId === 'promotion');
+    const last = promos.at(-1);
+    const m = last && /You are now ([^,]+),/.exec(last.text);
+    if (m) return m[1]!;
+    const firstJob = jobs.at(-1);
+    return firstJob ? firstJob.text.replace(/^Started work as an? /, '').replace(/\.$/, '') : undefined;
+  })();
+
+  const infobox = [
+    { label: 'Born', value: `${born}, ${p.neighbourhood}, London` },
+    ...(died ? [{ label: 'Died', value: `${died} (aged ${ageAtEnd})` }] : []),
+    ...(p.deathCause ? [{ label: 'Cause of death', value: causeLabel(p.deathCause) }] : []),
+    { label: 'Education', value: `${SCHOOL_NAMES[p.education.school ?? ''] ?? 'none'}; ${QUALIFICATIONS[p.education.level]}` },
+    ...(lastJobTitle ? [{ label: 'Occupation', value: lastJobTitle }] : []),
+    ...(spouses.length ? [{ label: 'Spouse', value: spouses.map(fullName).join(', ') }] : []),
+    { label: 'Children', value: String(children.length) },
+    { label: 'Net worth at death', value: formatMoney(p.money, { date: end }) },
+  ];
+
+  const parents = npcs.filter((n) => n.relation === 'mother' || n.relation === 'father');
+  const siblings = npcs.filter((n) => n.relation === 'sibling');
+  const early: string[] = [
+    `${fullName(p)} was born on ${born} in ${p.neighbourhood}, London` +
+      (parents.length ? `, to ${parents.map((n) => `${fullName(n)}${n.occupation ? `, a ${n.occupation}` : ''}`).join(', and ')}` : '') +
+      '.' +
+      (siblings.length ? ` ${p.pronouns === 'she' ? 'She' : 'He'} grew up with ${siblings.length} older ${siblings.length === 1 ? 'sibling' : 'siblings'}.` : ''),
+  ];
+  const childhood = byKind(state.log, ['event', 'karma'], 2).filter((l) => l.age < 16).slice(0, 4);
+  for (const l of childhood) early.push(`At ${l.age}: ${l.text}`);
+
+  const education: string[] = [];
+  if (p.education.elevenPlus) education.push(`${p.education.elevenPlus === 'passed' ? 'Passed' : 'Failed'} the eleven-plus and went to ${SCHOOL_NAMES[p.education.school ?? '']}.`);
+  else if (p.education.school) education.push(`Went to ${SCHOOL_NAMES[p.education.school]}.`);
+  education.push(`Left education with ${QUALIFICATIONS[p.education.level]}.`);
+
+  const career = byKind(state.log, ['milestone', 'system'])
+    .filter((l) => ['New job', 'Promotion', 'Let Go', 'Retirement'].includes(l.title) || l.eventId === 'promotion' || l.eventId === 'dismissed' || l.eventId === 'retirement')
+    .map((l) => `${yearOfDay(l.day)} (age ${l.age}): ${l.title === 'New job' ? l.text : `${l.title}. ${l.text}`}`);
+
+  const personal = byKind(state.log, ['milestone', 'event', 'karma', 'system'], 3)
+    .filter((l) => l.age >= 16 && !['New job', 'Retirement'].includes(l.title) && l.eventId !== 'promotion' && l.eventId !== 'retirement' && l.eventId !== 'death')
+    .map((l) => `${yearOfDay(l.day)} (age ${l.age}): ${l.text}`);
+
+  const history = byKind(state.log, ['history']).map((l) => `${yearOfDay(l.day)}, aged ${l.age}: ${l.title}.`);
+
+  const sections: ChronicleSection[] = [
+    { heading: 'Early life', paragraphs: early },
+    { heading: 'Education', paragraphs: education },
+    { heading: 'Career', paragraphs: career.length ? career : ['Never held a regular job.'] },
+    { heading: 'Personal life', paragraphs: personal.length ? personal : ['A quiet life, as far as the record shows.'] },
+    { heading: 'Lived through', paragraphs: history.length ? history : ['Nothing that made the papers.'] },
+  ];
+
+  const memById = new Map(state.memory.map((m) => [m.id, m]));
+  const causality: ChronicleLink[] = state.log
+    .filter((l) => l.causes && l.causes.length > 0)
+    .map((l) => ({
+      title: l.title,
+      day: l.day,
+      causes: l.causes!.flatMap((id) => {
+        const m = memById.get(id);
+        const npc = m && state.npcs[m.npcId];
+        return m && npc ? [{ interaction: m.interaction, day: m.day, age: m.playerAge, npc: fullName(npc) }] : [];
+      }),
+    }));
+
+  const hiddenTraits = HIDDEN_ATTRIBUTE_IDS.map((id) => ({ id, label: attributeLabel(id), value: p.attributes[id] }));
+
+  const people = npcs
+    .filter((n) => n.relation || n.bond !== 'acquaintance' || n.nemesis || state.memory.some((m) => m.npcId === n.id))
+    .map((n) => ({ name: fullName(n), relation: relationOf(n), alive: isAlive(n), opinion: n.relationship, nemesis: n.nemesis }));
+
+  // Chronicle Score (DESIGN.md §12): a rough "how much of a life was this" number, not a judgement.
+  const breakdown = [
+    { label: 'Years lived', points: ageAtEnd * 10 },
+    { label: 'Education', points: p.education.level * 60 },
+    { label: 'Career', points: state.log.filter((l) => l.eventId === 'promotion').length * 80 + (jobs.length ? 50 : 0) },
+    { label: 'Family', points: spouses.length * 100 + children.length * 75 },
+    { label: 'History witnessed', points: state.firedHistory.length * 5 },
+    { label: 'Consequences', points: causality.length * 40 + npcs.filter((n) => n.nemesis).length * 60 },
+    { label: 'Memories', points: p.memoryCards.length * 25 },
+  ];
+  const total = breakdown.reduce((s, b) => s + b.points, 0);
+
+  const job = lastJobTitle ? `, ${lastJobTitle.toLowerCase()},` : '';
+  const obituary =
+    `${fullName(p)}${job} has died aged ${ageAtEnd}` +
+    (p.deathCause ? ` ${p.deathCause}` : '') +
+    `. Born in ${p.neighbourhood} in ${yearOfDay(p.birthDay)}, ${p.pronouns === 'she' ? 'she' : 'he'} ` +
+    (spouses.length || children.length
+      ? `is survived by ${[...spouses.filter(isAlive).map((n) => n.firstName), ...children.filter(isAlive).map((n) => n.firstName)].join(', ') || 'no one'}.`
+      : 'leaves no immediate family.');
+
+  return {
+    name: fullName(p),
+    lifespan: `${yearOfDay(p.birthDay)}–${p.deathDay !== undefined ? yearOfDay(p.deathDay) : ''}`,
+    infobox,
+    obituary,
+    sections,
+    timeline: state.log
+      .filter((l) => l.significance >= 3 || l.kind === 'history')
+      .map((l) => ({ year: yearOfDay(l.day), age: l.age, kind: l.kind, title: l.title, text: l.text })),
+    memoryCards: p.memoryCards,
+    hiddenTraits,
+    causality,
+    people,
+    score: { total, breakdown },
+  };
+}
+
+/** Plain-text rendering (observer CLI, debugging, export). */
+export function chronicleToText(c: Chronicle): string {
+  const out: string[] = [`${c.name} (${c.lifespan})`, '='.repeat(40), c.obituary, ''];
+  for (const row of c.infobox) out.push(`${row.label.padEnd(20)} ${row.value}`);
+  for (const s of c.sections) out.push('', `## ${s.heading}`, ...s.paragraphs);
+  if (c.causality.length) {
+    out.push('', '## What came back');
+    for (const link of c.causality) out.push(`${link.title} ← ${link.causes.map((x) => `${x.interaction} (${x.npc}, age ${x.age})`).join('; ')}`);
+  }
+  out.push('', '## Who they really were');
+  for (const t of c.hiddenTraits) out.push(`${t.label.padEnd(24)} ${t.value}`);
+  out.push('', `Chronicle Score: ${c.score.total}`);
+  return out.join('\n');
+}
+

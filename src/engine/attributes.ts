@@ -92,3 +92,9 @@ export type LifeStat = (typeof LIFE_STATS)[number];
 export function isVisibleAttribute(id: string): id is VisibleAttributeId {
   return (VISIBLE_ATTRIBUTE_IDS as readonly string[]).includes(id);
 }
+
+/** Display label for an attribute id: `impulseControl` → "Impulse control". */
+export function attributeLabel(id: string): string {
+  const words = id.replace(/([A-Z])/g, ' $1').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

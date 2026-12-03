@@ -2,7 +2,7 @@
   "name": "lifespan",
   "version": "0.0.1",
   "private": true,
-  "description": "LIFESPAN — a multi-generational life simulation (London & New York, 1945 onwards).",
+  "description": "LIFESPAN \u2014 a multi-generational life simulation (London & New York, 1945 onwards).",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:content": "tsx tools/validate-content.ts content",
-    "schemas": "tsx tools/export-schemas.ts docs/schemas"
+    "schemas": "tsx tools/export-schemas.ts docs/schemas",
+    "observe": "tsx tools/observer.ts"
   },
   "dependencies": {
     "yaml": "2.8.1",

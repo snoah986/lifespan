@@ -1,0 +1,304 @@
+/**
+ * The simulation context passed between engine modules: state + content + economy + live RNG streams, plus small
+ * helpers for people, ages, data-path resolution and text rendering.
+ */
+import { ATTRIBUTES, type AttributeId } from './attributes';
+import { addYears, yearOfDay, yearsBetween, type Day } from './calendar';
+import { evalCondition, type ConditionScope } from './conditions';
+import type { Condition } from './conditionTypes';
+import { add, compare, money, type Money } from './money';
+import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStream } from './rng';
+import type { GameState, Npc, Person, Pronouns, Sex } from './state';
+import { careerById } from '../data/careers';
+import { givenName, surname as randomSurname } from '../data/names';
+import type { LoadedContent } from '../content/loader';
+import { RepetitionMemory, renderTemplate, type TextContext } from '../writing/render';
+import type { Economy } from '../world/economy';
+
+export interface Sim {
+  state: GameState;
+  content: LoadedContent;
+  economy: Economy;
+  rng: RngSet;
+  textMemory: RepetitionMemory;
+}
+
+/** Restore live RNG streams from a state's saved positions. */
+export function attachRng(state: GameState): RngSet {
+  const set = {} as Record<RngStreamName, RandomStream>;
+  for (const name of RNG_STREAMS) {
+    const r = createRng(state.seed, name);
+    const saved = state.rng[name];
+    if (saved) r.setState(saved);
+    set[name] = r;
+  }
+  return set;
+}
+
+/** Write RNG positions back into the state (call before saving). */
+export function syncRng(sim: Sim): void {
+  for (const name of RNG_STREAMS) sim.state.rng[name] = sim.rng[name].getState();
+  sim.state.textMemory = sim.textMemory.toJSON();
+}
+
+export function newId(sim: Sim, prefix: string): string {
+  return `${prefix}${(sim.state.nextId++).toString(36)}`;
+}
+
+export const ageOf = (p: Person, day: Day): number => yearsBetween(p.birthDay, p.deathDay ?? day);
+export const playerAge = (sim: Sim): number => ageOf(sim.state.player, sim.state.day);
+export const isAlive = (p: Person): boolean => p.deathDay === undefined;
+export const fullName = (p: Person): string => `${p.firstName} ${p.surname}`;
+export const pronounsFor = (sex: Sex): Pronouns => (sex === 'female' ? 'she' : 'he');
+
+export function clamp(n: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, n));
+}
+
+/** Normal-ish random value (sum of uniforms), clamped to the attribute range. */
+function rollStat(rng: RandomStream, mean: number, spread: number, lo = 1, hi = 20): number {
+  const n = (rng.next() + rng.next() + rng.next() - 1.5) / 1.5; // ~[-1,1], bell-shaped
+  return clamp(Math.round(mean + n * spread), lo, hi);
+}
+
+export function rollAttributes(rng: RandomStream, parents?: readonly Person[], bias: Partial<Record<AttributeId, number>> = {}): Record<AttributeId, number> {
+  const out = {} as Record<AttributeId, number>;
+  for (const a of ATTRIBUTES) {
+    const isRisk = a.group === 'hidden' && a.defaultValue === 0;
+    let mean: number = a.defaultValue;
+    if (parents && parents.length > 0) {
+      const parentMean = parents.reduce((s, p) => s + p.attributes[a.id], 0) / parents.length;
+      mean = parentMean * 0.6 + a.defaultValue * 0.4; // regression to the mean
+    }
+    mean += bias[a.id] ?? 0;
+    out[a.id] = isRisk ? rollStat(rng, Math.max(mean, 3), 4, 0, 20) : rollStat(rng, mean, 5, a.visible ? 1 : 0);
+  }
+  return out;
+}
+
+export interface NewPersonOptions {
+  sex?: Sex;
+  birthDay: Day;
+  surname?: string;
+  parents?: readonly Person[];
+}
+
+export function createPerson(sim: Pick<Sim, 'state'>, rng: RandomStream, opts: NewPersonOptions): Person {
+  const sex = opts.sex ?? (rng.chance(0.5) ? 'female' : 'male');
+  return {
+    id: `p${(sim.state.nextId++).toString(36)}`,
+    firstName: givenName('uk', sex, yearOfDay(opts.birthDay), rng),
+    surname: opts.surname ?? randomSurname('uk', rng),
+    sex,
+    pronouns: pronounsFor(sex),
+    birthDay: opts.birthDay,
+    attributes: rollAttributes(rng, opts.parents),
+    health: rollStat(rng, 85, 10, 40, 100),
+    happiness: rollStat(rng, 60, 15, 10, 100),
+    stress: rollStat(rng, 25, 10, 0, 100),
+  };
+}
+
+export function createNpc(
+  sim: Sim,
+  rng: RandomStream,
+  opts: NewPersonOptions & Partial<Pick<Npc, 'relation' | 'bond' | 'context' | 'occupation' | 'isBoss' | 'relationship'>>,
+): Npc {
+  const npc: Npc = {
+    ...createPerson(sim, rng, opts),
+    relation: opts.relation,
+    bond: opts.bond ?? 'acquaintance',
+    context: opts.context ?? 'other',
+    metDay: sim.state.day,
+    relationship: opts.relationship ?? 0,
+    favour: 0,
+    grudge: 0,
+    nemesis: false,
+    occupation: opts.occupation,
+    isBoss: opts.isBoss,
+    tier: 'active',
+  };
+  sim.state.npcs[npc.id] = npc;
+  return npc;
+}
+
+/** Birth day for someone of a given age today (random day within that year of age). */
+export function birthDayForAge(sim: Sim, rng: RandomStream, age: number): Day {
+  return addYears(sim.state.day, -age) - rng.int(0, 364);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Money helpers
+
+export function addMoney(sim: Sim, delta: Money): void {
+  const p = sim.state.player;
+  p.money = add(p.money, delta);
+  if (compare(p.money, p.peakMoney) > 0) p.peakMoney = p.money;
+}
+
+export const gbp = (units: bigint): Money => money('GBP', units);
+
+/** The player's weekly wage (0 if not working). */
+export function weeklyWage(sim: Sim): Money {
+  const job = sim.state.player.job;
+  const awe = sim.economy.averageWeeklyEarnings('UK', sim.state.day);
+  if (!job) return gbp(0n);
+  const career = careerById(job.careerId);
+  const mult = career ? career.wage[job.level] : 1;
+  return gbp(BigInt(Math.round(Number(awe.units) * mult)));
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Data-path resolution (for conditions and text)
+
+function npcField(sim: Sim, npc: Npc, field: string | undefined): unknown {
+  const day = sim.state.day;
+  switch (field) {
+    case undefined:
+      return { pronouns: npc.pronouns, displayName: fullName(npc), fullName: fullName(npc), firstName: npc.firstName };
+    case 'firstName':
+    case 'surname':
+    case 'sex':
+    case 'relationship':
+    case 'favour':
+    case 'grudge':
+    case 'nemesis':
+    case 'bond':
+    case 'occupation':
+    case 'relation':
+    case 'context':
+      return npc[field];
+    case 'fullName':
+      return fullName(npc);
+    case 'age':
+      return ageOf(npc, day);
+    case 'alive':
+      return isAlive(npc);
+    case 'yearsKnown':
+      return yearsBetween(npc.metDay, day);
+    case 'memories':
+      return sim.state.memory.filter((m) => m.npcId === npc.id).length;
+    default:
+      return undefined;
+  }
+}
+
+function playerField(sim: Sim, parts: string[]): unknown {
+  const p = sim.state.player;
+  const [field, sub] = parts;
+  switch (field) {
+    case undefined:
+      return { pronouns: p.pronouns, displayName: fullName(p), fullName: fullName(p), firstName: p.firstName };
+    case 'firstName':
+    case 'surname':
+    case 'sex':
+    case 'health':
+    case 'happiness':
+    case 'stress':
+    case 'money':
+    case 'neighbourhood':
+    case 'socialClass':
+    case 'retired':
+      return p[field];
+    case 'fullName':
+      return fullName(p);
+    case 'age':
+      return playerAge(sim);
+    case 'attributes':
+      return sub ? p.attributes[sub as AttributeId] : undefined;
+    case 'employed':
+      return p.job !== undefined;
+    case 'job':
+      return p.job?.careerId ?? 'none';
+    case 'jobTitle': {
+      const c = p.job && careerById(p.job.careerId);
+      return c && p.job ? c.titles[p.job.level] : 'unemployed';
+    }
+    case 'jobLevel':
+      return p.job?.level ?? -1;
+    case 'educationLevel':
+      return p.education.level;
+    case 'educationStage':
+      return p.education.stage;
+    case 'school':
+      return p.education.school ?? 'none';
+    case 'wage':
+      return weeklyWage(sim);
+    case 'married':
+      return Object.values(sim.state.npcs).some((n) => n.bond === 'spouse' && isAlive(n));
+    case 'hasPartner':
+      return Object.values(sim.state.npcs).some((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n));
+    case 'childrenCount':
+      return Object.values(sim.state.npcs).filter((n) => n.relation === 'child').length;
+    default:
+      return undefined;
+  }
+}
+
+export function resolvePath(sim: Sim, roles: Record<string, string>, path: string): unknown {
+  const parts = path.split('.');
+  const root = parts[0];
+  const s = sim.state;
+  switch (root) {
+    case 'player':
+      return playerField(sim, parts.slice(1));
+    case 'npc': {
+      const first = Object.values(roles)[0];
+      const npc = first ? s.npcs[first] : undefined;
+      return npc ? npcField(sim, npc, parts[1]) : undefined;
+    }
+    case 'role': {
+      const id = parts[1] ? roles[parts[1]] : undefined;
+      const npc = id ? s.npcs[id] : undefined;
+      return npc ? npcField(sim, npc, parts[2]) : undefined;
+    }
+    case 'family':
+      return parts[1] === 'surname' ? s.player.surname : undefined;
+    case 'neighbourhood':
+      return parts[1] === 'name' ? s.player.neighbourhood : undefined;
+    case 'city':
+      return parts[1] === 'name' ? 'London' : undefined;
+    case 'country':
+      return parts[1] === 'name' ? 'Britain' : undefined;
+    case 'year':
+      return yearOfDay(s.day);
+    case 'age':
+      return playerAge(sim);
+    case 'date':
+      return s.day;
+    case 'world':
+      return parts[1] === 'averageWage' ? sim.economy.averageWeeklyEarnings('UK', s.day) : undefined;
+    default:
+      return undefined;
+  }
+}
+
+export function scopeFor(sim: Sim, roles: Record<string, string> = {}): ConditionScope {
+  return {
+    resolve: (path) => resolvePath(sim, roles, path),
+    hasFlag: (flag) => sim.state.player.flags.includes(flag),
+  };
+}
+
+export function check(sim: Sim, cond: Condition | undefined, roles: Record<string, string> = {}): boolean {
+  return evalCondition(cond, scopeFor(sim, roles));
+}
+
+export function textContext(sim: Sim, roles: Record<string, string> = {}): TextContext {
+  const scope = scopeFor(sim, roles);
+  return {
+    region: sim.state.region,
+    date: sim.state.day,
+    rng: sim.rng.text,
+    rules: sim.content.grammarRules,
+    memory: sim.textMemory,
+    ...scope,
+  };
+}
+
+/** Render a template in the current scene; counts unresolved data for the observer's quality report. */
+export function write(sim: Sim, template: string, roles: Record<string, string> = {}): string {
+  const r = renderTemplate(template, textContext(sim, roles));
+  if (r.missing.length > 0) sim.state.stats.missingText += r.missing.length;
+  return r.text;
+}

@@ -1,0 +1,74 @@
+# Lines the engine itself asks for (birth, school, work, death…). Every rule named in src/ must exist here.
+# Add variants freely — more variants = less repetition. Keep the house voice: dry, specific, never silly.
+kind: grammar
+id: system_lines
+description: Grammar rules referenced by engine code (school, work, family, death).
+rules:
+  birth_line:
+    - "Seven pounds and some ounces, and a voice to match."
+    - "The midwife says you have a good pair of lungs. Nobody in the house sleeps for a month."
+    - { text: "Rationing is still on, but somebody finds a tin of peaches for the occasion.", years: { to: 1954 } }
+    - { text: "There is a photograph, slightly out of focus, of you being held up to the window.", years: { from: 1955 } }
+    - "Your arrival is announced to the street by a neighbour who happened to be passing."
+
+  new_school_feeling:
+    - "The first night, nobody cries where anyone else can hear."
+    - "Everyone else seems to know the rules already."
+    - "You learn quickly which corridors to avoid."
+
+  parent_pride:
+    - "There is talk of nothing else at tea."
+    - "Your {{uk:mum|us:mom}} tells the woman in the corner shop before she tells you."
+    - "Someone buys a satchel you are not allowed to scuff."
+
+  eleven_plus_fail_reaction:
+    - "Nobody says the word failed, which is how you know."
+    - "Your {{uk:mum|us:mom}} says it was a stupid test anyway, a little too quickly."
+    - "Your best friend passed. The summer feels different after that."
+
+  leaving_school_mood:
+    - "The last bell sounds the same as all the others."
+    - "Somebody signs your shirt. Somebody else writes something you'll pretend not to have read."
+    - "It does not feel like the end of anything. That comes later."
+
+  job_search_intro:
+    - { text: "You go through the Situations Vacant column with a pencil.", years: { to: 1994 } }
+    - { text: "The Jobcentre has cards pinned to boards, sorted by the hope of the people reading them.", years: { from: 1974 } }
+    - { text: "You scroll through listings that all want two years' experience for a starting job.", years: { from: 2000 } }
+    - "A few possibilities, none of them exactly a calling."
+
+  first_day_at_work:
+    - "Someone shows you where the kettle is. Everything else, you will have to work out."
+    - "The first day is mostly being told where not to stand."
+    - "By lunchtime you know everybody's name and nobody's job."
+
+  keep_looking_line:
+    - "Nothing there worth getting up early for. Not yet."
+    - "You fold the page and put it away for another week."
+    - "Something better will turn up. Probably."
+
+  promotion_line:
+    - "Your name goes up on a door, or at least on a list."
+    - "Somebody shakes your hand and means it."
+    - "There is a small rise and a larger sense of being watched."
+
+  dismissal_line:
+    - "They are very sorry. They have to let you go. They hope you understand."
+    - "Your cards are handed to you in an envelope, along with a week's money."
+    - "It takes ten minutes. You spend longer on the bus home."
+
+  retirement_line:
+    - "There is a cake, a card signed by people you hardly know, and a speech that gets your years slightly wrong."
+    - "They give you a clock, which seems pointed."
+    - "On the last day you leave a little early, because you can."
+
+  grief_line:
+    - "The funeral is on a Thursday. It rains, which feels about right."
+    - "For weeks you keep picking up the phone to tell {{role.deceased:him}} something."
+    - "The house smells of {{role.deceased:his}} coat for a long time afterwards."
+    - "You find yourself, absurdly, angry with the weather."
+
+  death_line:
+    - "The kettle in the kitchen was still warm."
+    - "Somewhere a radio went on playing to nobody."
+    - "The world carried on, as it does, with one fewer person to notice it."

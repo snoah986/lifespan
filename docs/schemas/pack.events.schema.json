@@ -521,6 +521,48 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "bond"
+                                },
+                                "role": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                },
+                                "bond": {
+                                  "type": "string",
+                                  "enum": [
+                                    "friend",
+                                    "partner",
+                                    "spouse",
+                                    "ex_partner",
+                                    "acquaintance"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "role",
+                                "bond"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "have_child"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "set_flag"
                                 },
                                 "flag": {
@@ -605,6 +647,17 @@
                                     "max"
                                   ],
                                   "additionalProperties": false
+                                },
+                                "roles": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]*$"
+                                  },
+                                  "additionalProperties": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]*$"
+                                  }
                                 }
                               },
                               "required": [
@@ -923,6 +976,48 @@
                   "properties": {
                     "type": {
                       "type": "string",
+                      "const": "bond"
+                    },
+                    "role": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "bond": {
+                      "type": "string",
+                      "enum": [
+                        "friend",
+                        "partner",
+                        "spouse",
+                        "ex_partner",
+                        "acquaintance"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "role",
+                    "bond"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "have_child"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
                       "const": "set_flag"
                     },
                     "flag": {
@@ -1007,6 +1102,17 @@
                         "max"
                       ],
                       "additionalProperties": false
+                    },
+                    "roles": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      }
                     }
                   },
                   "required": [

@@ -1,0 +1,276 @@
+# Milestone 1 starter events: childhood and adolescence in London. Placeholder-quality but in the house voice;
+# Gemini content packs will replace and extend these.
+kind: events
+id: m1_growing_up
+description: Childhood and teenage events for Milestone 1.
+events:
+  - id: first_memory
+    category: childhood
+    stages: [early_childhood]
+    age: { min: 2, max: 5 }
+    oncePerLife: true
+    roles:
+      - { id: parent, select: parent }
+    title: A First Memory
+    body: >-
+      You will remember almost nothing from these years except this: {{role.parent.firstName}} lifting you up to see
+      {{the river|a coal lorry|the lights in the high street|a horse pulling a cart|snow falling past a streetlamp}},
+      and the smell of {{role.parent:his}} coat.
+    immediate:
+      - { type: memory_card, title: First memory, text: "Being lifted up to see the world, and the smell of {{role.parent.firstName:possessive}} coat." }
+      - { type: relationship, role: parent, delta: 5 }
+
+  - id: sibling_blame
+    category: family
+    stages: [early_childhood, childhood]
+    age: { min: 4, max: 11 }
+    cooldownYears: 3
+    roles:
+      - { id: sibling, select: sibling }
+      - { id: parent, select: parent }
+    title: Somebody Broke It
+    body: >-
+      The good vase is in pieces on the {{uk:lino|us:linoleum}}, and {{role.parent.firstName}} wants to know who did it.
+      It was {{role.sibling.firstName}}. {{role.sibling.firstName}} is looking at you.
+    choices:
+      - id: tell
+        label: Tell the truth
+        outcomes:
+          - text: "{{role.sibling.firstName}} is sent to bed early and does not speak to you for two days."
+            effects:
+              - { type: memory, role: sibling, interaction: told_on_them, domain: family, valence: -1, severity: 2 }
+              - { type: attribute, attribute: integrity, delta: 1 }
+      - id: take_blame
+        label: Say it was you
+        outcomes:
+          - text: "You are sent to bed early. Later, {{role.sibling.firstName}} slides a biscuit under the door."
+            effects:
+              - { type: memory, role: sibling, interaction: took_the_blame, domain: family, valence: 2, severity: 3 }
+              - { type: ledger, role: sibling, favour: 2 }
+      - id: say_nothing
+        label: Say nothing
+        outcomes:
+          - text: "Nobody is punished and everybody is suspected. It is a long, quiet week."
+            effects:
+              - { type: life_stat, stat: stress, delta: 4 }
+
+  - id: playground_bully
+    category: school
+    stages: [childhood]
+    age: { min: 6, max: 12 }
+    cooldownYears: 4
+    interrupt: people
+    roles:
+      - { id: bully, select: classmate, createIfMissing: true }
+      - { id: victim, select: classmate, createIfMissing: true }
+    title: Behind the Bike Sheds
+    body: >-
+      {{role.bully.firstName}} has {{role.victim.firstName}} up against the wall and is going through
+      {{role.victim:his}} pockets. A small crowd is pretending not to watch.
+    choices:
+      - id: step_in
+        label: Step in
+        hint: It could go either way.
+        outcomes:
+          - weight: 2
+            when: { path: player.attributes.courage, op: ">=", value: 10 }
+            text: "{{role.bully.firstName}} looks at you, weighs it up, and decides it isn't worth it. {{role.victim.firstName}} will not forget this."
+            effects:
+              - { type: memory, role: victim, interaction: stood_up_for_them, domain: social, valence: 3, severity: 5 }
+              - { type: memory, role: bully, interaction: humiliated_them, domain: social, valence: -2, severity: 4 }
+              - { type: ledger, role: victim, favour: 3 }
+              - { type: ledger, role: bully, grudge: 3 }
+              - { type: attribute, attribute: courage, delta: 1 }
+          - text: "You end up with a split lip and a reputation, in that order. {{role.victim.firstName}} walks home with you."
+            effects:
+              - { type: memory, role: victim, interaction: stood_up_for_them, domain: social, valence: 3, severity: 5 }
+              - { type: memory, role: bully, interaction: challenged_them, domain: social, valence: -1, severity: 3 }
+              - { type: ledger, role: victim, favour: 3 }
+              - { type: ledger, role: bully, grudge: 2 }
+              - { type: life_stat, stat: health, delta: -3 }
+      - id: fetch_teacher
+        label: Fetch a teacher
+        outcomes:
+          - text: "By the time a teacher comes, everyone has scattered. {{role.bully.firstName}} knows exactly who went."
+            effects:
+              - { type: memory, role: bully, interaction: grassed_on_them, domain: social, valence: -2, severity: 3 }
+              - { type: ledger, role: bully, grudge: 2 }
+      - id: walk_on
+        label: Keep walking
+        outcomes:
+          - text: "You keep walking. {{role.victim.firstName}} saw you see."
+            effects:
+              - { type: memory, role: victim, interaction: walked_past, domain: social, valence: -1, severity: 3 }
+              - { type: attribute, attribute: courage, delta: -1 }
+
+  - id: school_play
+    category: school
+    stages: [childhood]
+    age: { min: 6, max: 11 }
+    oncePerLife: true
+    roles:
+      - { id: parent, select: parent }
+    title: The School Play
+    body: You have been cast as {{a shepherd|the back half of a donkey|Third Tree|the innkeeper}}. You have one line.
+    choices:
+      - id: rehearse
+        label: Rehearse it every night
+        outcomes:
+          - text: "You deliver it perfectly. {{role.parent.firstName}} claps slightly too long."
+            effects:
+              - { type: attribute, attribute: publicSpeaking, delta: 1 }
+              - { type: memory_card, title: The school play, text: "One line, delivered perfectly, and {{role.parent.firstName}} clapping too long." }
+      - id: wing_it
+        label: Wing it
+        outcomes:
+          - weight: 2
+            text: "You forget the line, invent a new one, and get the only laugh of the evening."
+            effects:
+              - { type: attribute, attribute: humour, delta: 1 }
+          - text: "You forget the line and stand there. It is the longest ten seconds of your life so far."
+            effects:
+              - { type: life_stat, stat: stress, delta: 6 }
+
+  - id: grandparent_stories
+    category: family
+    stages: [childhood]
+    age: { min: 6, max: 12 }
+    oncePerLife: true
+    roles:
+      - { id: grandparent, select: grandparent }
+    title: Stories
+    body: >-
+      {{role.grandparent.firstName}} tells you about {{the war|the old street before the bombs|the year the river froze|a
+      job down the docks}}, the same story as last time but with a different ending.
+    choices:
+      - id: listen
+        label: Ask for more
+        outcomes:
+          - text: "You hear things nobody else in the family has been told. {{role.grandparent.firstName}} seems lighter for it."
+            effects:
+              - { type: relationship, role: grandparent, delta: 15 }
+              - { type: attribute, attribute: empathy, delta: 1 }
+              - { type: memory, role: grandparent, interaction: listened_to_them, domain: family, valence: 2, severity: 3 }
+      - id: fidget
+        label: Wait for it to end
+        outcomes:
+          - text: "{{role.grandparent.firstName}} notices, and stops. You will wish, later, that you had listened."
+            effects:
+              - { type: relationship, role: grandparent, delta: -5 }
+
+  - id: shoplifting_dare
+    category: crime
+    stages: [adolescence]
+    age: { min: 12, max: 16 }
+    cooldownYears: 3
+    roles:
+      - { id: friend, select: friend, createIfMissing: true }
+    title: A Dare
+    body: >-
+      {{role.friend.firstName}} nods at the {{uk:sweet shop|us:candy store}}. The owner is in the back. "Go on. Unless
+      you're scared."
+    choices:
+      - id: do_it
+        label: Do it
+        outcomes:
+          - weight: 3
+            text: "You walk out with a pocketful of nothing much and a heartbeat you can hear."
+            effects:
+              - { type: attribute, attribute: criminalTendency, delta: 1 }
+              - { type: memory, role: friend, interaction: passed_a_dare, domain: criminal, valence: 1, severity: 2 }
+          - text: "A hand lands on your shoulder. Your {{uk:mum|us:mom}} is called. {{role.friend.firstName}} is nowhere to be seen."
+            effects:
+              - { type: life_stat, stat: stress, delta: 10 }
+              - { type: memory, role: friend, interaction: left_them_to_get_caught, domain: social, valence: -2, severity: 4 }
+              - { type: set_flag, flag: caught_shoplifting }
+      - id: refuse
+        label: Refuse
+        outcomes:
+          - text: "{{role.friend.firstName}} calls you something, does it {{role.friend:him}}self, and offers you half anyway."
+            effects:
+              - { type: attribute, attribute: integrity, delta: 1 }
+
+  - id: saturday_job
+    category: money
+    stages: [adolescence]
+    age: { min: 13, max: 16 }
+    oncePerLife: true
+    title: A Saturday Job
+    body: >-
+      There's a card in the window: help wanted, Saturdays, {{a greengrocer's|a newsagent's|a butcher's|a
+      hairdresser's}}. Early starts, cold hands, cash in an envelope.
+    choices:
+      - id: take_it
+        label: Take it
+        outcomes:
+          - text: "Your first wages. You count them twice on the way home."
+            effects:
+              - { type: money, direction: in, amount: { weeksOfIncome: 2 } }
+              - { type: attribute, attribute: ambition, delta: 1 }
+              - { type: memory_card, title: First wages, text: "Counting the envelope twice on the way home." }
+      - id: leave_it
+        label: Leave it
+        outcomes:
+          - text: Saturdays stay yours, for now.
+
+  - id: first_crush
+    category: romance
+    stages: [adolescence]
+    age: { min: 13, max: 17 }
+    oncePerLife: true
+    roles:
+      - { id: crush, select: classmate, createIfMissing: true }
+    title: "{{role.crush.firstName}}"
+    body: >-
+      You have started noticing where {{role.crush.firstName}} sits, which bus {{role.crush:he}} takes, and how
+      {{role.crush:he}} laughs.
+    choices:
+      - id: say_something
+        label: Say something
+        outcomes:
+          - weight: 2
+            text: "It goes better than it has any right to. Three weeks of walking home the long way."
+            effects:
+              - { type: relationship, role: crush, delta: 20 }
+              - { type: memory, role: crush, interaction: first_sweetheart, domain: romantic, valence: 2, severity: 4 }
+              - { type: memory_card, title: First love, text: "Walking home the long way with {{role.crush.firstName}}." }
+          - text: "{{role.crush.firstName}} is kind about it, which is worse."
+            effects:
+              - { type: life_stat, stat: happiness, delta: -6 }
+      - id: say_nothing
+        label: Say nothing
+        outcomes:
+          - text: "You say nothing. Years later you will still remember which bus it was."
+
+  - id: exam_cheat
+    category: school
+    stages: [adolescence]
+    age: { min: 14, max: 17 }
+    cooldownYears: 2
+    roles:
+      - { id: classmate, select: classmate, createIfMissing: true }
+    title: The Answers
+    body: "{{role.classmate.firstName}} has the answers to tomorrow's exam, somehow, and is offering to share."
+    choices:
+      - id: take
+        label: Take a look
+        outcomes:
+          - weight: 3
+            text: Nobody ever finds out. You are not sure whether that makes it better or worse.
+            effects:
+              - { type: attribute, attribute: integrity, delta: -1 }
+              - { type: ledger, role: classmate, favour: 1 }
+          - text: "The papers have been changed. You've wasted an evening and owe {{role.classmate.firstName}} for nothing."
+      - id: report
+        label: Tell a teacher
+        outcomes:
+          - text: "{{role.classmate.firstName}} is suspended for a week. Everyone knows it was you."
+            effects:
+              - { type: memory, role: classmate, interaction: reported_them, domain: social, valence: -3, severity: 6 }
+              - { type: ledger, role: classmate, grudge: 4 }
+      - id: decline
+        label: Decline
+        outcomes:
+          - text: You revise instead, the dull way.
+            effects:
+              - { type: attribute, attribute: memory, delta: 1 }

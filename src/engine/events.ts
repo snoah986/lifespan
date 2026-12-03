@@ -1,0 +1,413 @@
+/**
+ * Event engine: eligibility, NPC role casting, card creation, choice resolution and effects.
+ */
+import { yearOfDay, yearsBetween, dayFromIso, type Day } from './calendar';
+import type { Effect, EventDef, LifeStage, Role } from './eventTypes';
+import { fromContent, multiply, neg, type Money } from './money';
+import {
+  addMoney,
+  birthDayForAge,
+  check,
+  clamp,
+  createNpc,
+  isAlive,
+  newId,
+  playerAge,
+  weeklyWage,
+  write,
+  gbp,
+  ageOf,
+  type Sim,
+} from './sim';
+import type { Card, LogEntry, Npc } from './state';
+import { ATTRIBUTES } from './attributes';
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Life stages and time steps (DESIGN.md §4.1)
+
+export function stageForAge(age: number): LifeStage {
+  if (age <= 5) return 'early_childhood';
+  if (age <= 12) return 'childhood';
+  if (age <= 17) return 'adolescence';
+  if (age <= 64) return 'adulthood';
+  return 'old_age';
+}
+
+/** Days per step for each stage. */
+export const STEP_DAYS: Record<LifeStage, number> = {
+  early_childhood: 365,
+  childhood: 121, // ~a school term
+  adolescence: 30,
+  adulthood: 7,
+  old_age: 91,
+};
+
+/** Expected content events per year, per stage. */
+export const EVENTS_PER_YEAR: Record<LifeStage, number> = {
+  early_childhood: 2.5,
+  childhood: 4,
+  adolescence: 6,
+  adulthood: 5,
+  old_age: 3.5,
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Logging
+
+export function log(sim: Sim, entry: Omit<LogEntry, 'day' | 'age'>): void {
+  sim.state.log.push({ day: sim.state.day, age: playerAge(sim), ...entry });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Role casting
+
+function candidates(sim: Sim, role: Role, taken: Set<string>): Npc[] {
+  const s = sim.state;
+  const age = playerAge(sim);
+  const all = Object.values(s.npcs).filter((n) => isAlive(n) && !taken.has(n.id));
+  const byRel = (r: Npc['relation']) => all.filter((n) => n.relation === r);
+  switch (role.select) {
+    case 'mother':
+      return byRel('mother');
+    case 'father':
+      return byRel('father');
+    case 'parent':
+      return all.filter((n) => n.relation === 'mother' || n.relation === 'father');
+    case 'sibling':
+      return byRel('sibling');
+    case 'grandparent':
+      return byRel('grandparent');
+    case 'child':
+      return byRel('child');
+    case 'partner':
+      return all.filter((n) => n.bond === 'partner' || n.bond === 'spouse');
+    case 'ex_partner':
+      return all.filter((n) => n.bond === 'ex_partner');
+    case 'friend':
+      return all.filter((n) => n.bond === 'friend');
+    case 'classmate':
+      return all.filter((n) => n.context === 'school' && Math.abs(ageOf(n, s.day) - age) <= 1);
+    case 'teacher':
+      return all.filter((n) => n.context === 'school' && ageOf(n, s.day) >= 22);
+    case 'colleague':
+      return all.filter((n) => n.context === 'work' && !n.isBoss);
+    case 'boss':
+      return all.filter((n) => n.context === 'work' && n.isBoss);
+    case 'neighbour':
+      return all.filter((n) => n.context === 'neighbourhood');
+    case 'nemesis':
+      return all.filter((n) => n.nemesis);
+    case 'ally':
+      return all.filter((n) => n.favour >= 3 && n.relationship >= 20);
+    case 'any_known':
+      return all.filter((n) => s.memory.some((m) => m.npcId === n.id));
+    case 'new_person':
+      return [];
+  }
+}
+
+function createForRole(sim: Sim, role: Role): Npc | undefined {
+  const rng = sim.rng.npc;
+  const age = playerAge(sim);
+  const peerAge = Math.max(0, age + rng.int(-1, 1));
+  const adultAge = rng.int(Math.max(25, age - 10), Math.max(30, age + 25));
+  switch (role.select) {
+    case 'classmate':
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, peerAge), context: 'school' });
+    case 'teacher':
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(24, 60)), context: 'school', occupation: 'teacher' });
+    case 'friend':
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, peerAge), bond: 'friend', context: age < 18 ? 'school' : 'other', relationship: 30 });
+    case 'colleague':
+      return sim.state.player.job ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(18, 60)), context: 'work' }) : undefined;
+    case 'boss':
+      return sim.state.player.job
+        ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(32, 60)), context: 'work', isBoss: true })
+        : undefined;
+    case 'neighbour':
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, adultAge), context: 'neighbourhood' });
+    case 'new_person':
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age < 18 ? peerAge : rng.int(18, 70)), context: 'other' });
+    default:
+      return undefined; // family, partners, nemeses etc. are never invented to fill a role
+  }
+}
+
+/** Cast every role, or return undefined if a required role can't be filled. `preset` binds roles up front. */
+export function castRoles(sim: Sim, ev: EventDef, preset: Record<string, string> = {}): Record<string, string> | undefined {
+  const roles: Record<string, string> = { ...preset };
+  const taken = new Set(Object.values(roles));
+  for (const role of ev.roles) {
+    if (roles[role.id]) continue;
+    const pool = candidates(sim, role, taken).filter((n) => check(sim, role.when, { ...roles, [role.id]: n.id }));
+    let chosen: Npc | undefined = pool.length > 0 ? sim.rng.events.pick(pool) : undefined;
+    if (!chosen && (role.createIfMissing || role.select === 'new_person')) chosen = createForRole(sim, role);
+    if (!chosen) return undefined;
+    roles[role.id] = chosen.id;
+    taken.add(chosen.id);
+  }
+  return roles;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Eligibility and selection
+
+export function isEligible(sim: Sim, ev: EventDef): boolean {
+  const s = sim.state;
+  const age = playerAge(sim);
+  const year = yearOfDay(s.day);
+  if (!ev.stages.includes(stageForAge(age))) return false;
+  if (ev.age && (age < ev.age.min || age > ev.age.max)) return false;
+  if (ev.years?.from !== undefined && year < ev.years.from) return false;
+  if (ev.years?.to !== undefined && year > ev.years.to) return false;
+  if (ev.cities && !ev.cities.includes(s.city)) return false;
+  const fired = s.eventHistory[ev.id];
+  if (fired && fired.length > 0) {
+    if (ev.oncePerLife) return false;
+    const last = fired[fired.length - 1]!;
+    const cooldown = ev.cooldownYears ?? 1;
+    if (yearsBetween(last, s.day) < cooldown) return false;
+  }
+  if (s.queue.some((c) => c.eventId === ev.id)) return false;
+  return check(sim, ev.when);
+}
+
+/** Pick and cast one eligible content event (excluding karma/nemesis, which the reappearance engine owns). */
+export function pickContentEvent(sim: Sim): { ev: EventDef; roles: Record<string, string> } | undefined {
+  const pool = [...sim.content.events.values()].filter(
+    (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && isEligible(sim, ev),
+  );
+  for (let attempt = 0; attempt < 4 && pool.length > 0; attempt++) {
+    const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight })));
+    const roles = castRoles(sim, ev);
+    if (roles) return { ev, roles };
+    pool.splice(pool.indexOf(ev), 1);
+  }
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Cards
+
+export function cardFromEvent(sim: Sim, ev: EventDef, roles: Record<string, string>, source: Card['source'] = 'content', causes?: string[]): Card {
+  const s = sim.state;
+  (s.eventHistory[ev.id] ??= []).push(s.day);
+  const card: Card = {
+    id: newId(sim, 'c'),
+    day: s.day,
+    source,
+    eventId: ev.id,
+    category: ev.category,
+    interrupt: ev.interrupt,
+    title: write(sim, ev.title, roles),
+    body: write(sim, ev.body, roles),
+    choices: ev.choices
+      .filter((c) => check(sim, c.when, roles))
+      .map((c) => ({ id: c.id, label: write(sim, c.label, roles), hint: c.hint ? write(sim, c.hint, roles) : undefined })),
+    roles,
+    causes,
+  };
+  applyEffects(sim, ev.immediate, roles, ev.id);
+  if (card.choices.length === 0) {
+    log(sim, { kind: source === 'karma' ? 'karma' : 'event', title: card.title, text: card.body, eventId: ev.id, significance: 2, npcIds: Object.values(roles), causes });
+  }
+  return card;
+}
+
+/** A card generated by code (school, jobs, retirement, deaths…). */
+export function systemCard(
+  sim: Sim,
+  kind: string,
+  opts: { title: string; body: string; choices?: Card['choices']; interrupt?: Card['interrupt']; category?: string; roles?: Record<string, string>; significance?: number },
+): Card {
+  const card: Card = {
+    id: newId(sim, 'c'),
+    day: sim.state.day,
+    source: 'system',
+    eventId: kind,
+    category: opts.category ?? 'system',
+    interrupt: opts.interrupt ?? 'none',
+    title: opts.title,
+    body: opts.body,
+    choices: opts.choices ?? [],
+    roles: opts.roles ?? {},
+  };
+  if (card.choices.length === 0) {
+    log(sim, { kind: 'system', title: card.title, text: card.body, eventId: kind, significance: opts.significance ?? 2, npcIds: Object.values(card.roles) });
+  }
+  return card;
+}
+
+/** Resolve the player's choice on a content card. Returns the outcome text. */
+export function resolveContentChoice(sim: Sim, card: Card, choiceId: string): string {
+  const ev = sim.content.events.get(card.eventId);
+  const choice = ev?.choices.find((c) => c.id === choiceId);
+  if (!ev || !choice) throw new Error(`unknown choice ${choiceId} for ${card.eventId}`);
+  const outcomes = choice.outcomes.filter((o) => check(sim, o.when, card.roles));
+  const outcome = sim.rng.events.weighted((outcomes.length ? outcomes : choice.outcomes).map((o) => ({ item: o, weight: o.weight })));
+  const text = write(sim, outcome.text, card.roles);
+  applyEffects(sim, outcome.effects, card.roles, ev.id);
+  const label = card.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
+  log(sim, {
+    kind: card.source === 'karma' ? 'karma' : 'event',
+    title: card.title,
+    text: `${card.body} — ${label}. ${text}`,
+    eventId: ev.id,
+    significance: Math.min(5, 2 + outcome.effects.filter((e) => e.type === 'memory' || e.type === 'bond' || e.type === 'have_child').length),
+    npcIds: Object.values(card.roles),
+    causes: card.causes,
+  });
+  return text;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Effects
+
+function target(sim: Sim, who: string, roles: Record<string, string>) {
+  if (who === 'player') return sim.state.player;
+  const id = roles[who];
+  return id ? sim.state.npcs[id] : undefined;
+}
+
+function moneyAmount(sim: Sim, amount: Extract<Effect, { type: 'money' }>['amount']): Money {
+  if ('weeksOfIncome' in amount) {
+    const wage = weeklyWage(sim);
+    const awe = sim.economy.averageWeeklyEarnings('UK', sim.state.day);
+    // Children and the unemployed: scale to a fraction of the average wage.
+    const base = wage.units > 0n ? wage : gbp(awe.units / 4n);
+    return multiply(base, amount.weeksOfIncome);
+  }
+  const m = fromContent(amount.fixed);
+  const from = amount.fixed.date ? dayFromIso(amount.fixed.date) : dayFromIso(`${amount.fixed.year}-07-01`);
+  return sim.economy.inflate(m, from, sim.state.day, 'UK');
+}
+
+export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record<string, string>, eventId?: string): void {
+  const s = sim.state;
+  for (const fx of effects) {
+    switch (fx.type) {
+      case 'attribute': {
+        const t = target(sim, fx.target, roles);
+        if (!t) break;
+        const def = ATTRIBUTES.find((a) => a.id === fx.attribute)!;
+        t.attributes[fx.attribute] = clamp(t.attributes[fx.attribute] + fx.delta, def.visible ? 1 : 0, 20);
+        break;
+      }
+      case 'life_stat': {
+        const t = target(sim, fx.target, roles);
+        if (t) t[fx.stat] = clamp(t[fx.stat] + fx.delta, 0, 100);
+        break;
+      }
+      case 'money': {
+        const amt = moneyAmount(sim, fx.amount);
+        addMoney(sim, fx.direction === 'in' ? amt : neg(amt));
+        break;
+      }
+      case 'memory': {
+        const npcId = roles[fx.role];
+        if (!npcId) break;
+        s.memory.push({
+          id: newId(sim, 'm'),
+          npcId,
+          day: s.day,
+          playerAge: playerAge(sim),
+          interaction: fx.interaction,
+          domain: fx.domain,
+          valence: fx.valence,
+          severity: fx.severity,
+          eventId,
+          resurfaced: 0,
+        });
+        const npc = s.npcs[npcId];
+        if (npc) npc.relationship = clamp(npc.relationship + fx.valence * Math.ceil(fx.severity / 2) * 2, -100, 100);
+        break;
+      }
+      case 'ledger': {
+        const npc = s.npcs[roles[fx.role] ?? ''];
+        if (!npc) break;
+        if (fx.favour !== undefined) npc.favour = clamp(npc.favour + fx.favour, 0, 20);
+        if (fx.grudge !== undefined) npc.grudge = clamp(npc.grudge + fx.grudge, 0, 20);
+        if (npc.grudge >= 7 && !npc.nemesis) {
+          npc.nemesis = true;
+          s.stats.nemesesCreated++;
+        }
+        if (npc.grudge <= 2) npc.nemesis = false;
+        break;
+      }
+      case 'relationship': {
+        const npc = s.npcs[roles[fx.role] ?? ''];
+        if (npc) npc.relationship = clamp(npc.relationship + fx.delta, -100, 100);
+        break;
+      }
+      case 'bond': {
+        const npc = s.npcs[roles[fx.role] ?? ''];
+        if (!npc) break;
+        if (fx.bond === 'spouse' || fx.bond === 'partner') {
+          // Only one partner at a time in Milestone 1: the previous one becomes an ex.
+          for (const other of Object.values(s.npcs)) {
+            if (other.id !== npc.id && (other.bond === 'partner' || other.bond === 'spouse') && isAlive(other)) other.bond = 'ex_partner';
+          }
+          npc.context = npc.context === 'other' ? 'romance' : npc.context;
+        }
+        npc.bond = fx.bond;
+        if (fx.bond === 'spouse') log(sim, { kind: 'milestone', title: 'Married', text: `Married ${npc.firstName} ${npc.surname}.`, significance: 5, npcIds: [npc.id] });
+        break;
+      }
+      case 'have_child': {
+        const partner = Object.values(s.npcs).find((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n));
+        const child = createNpc(sim, sim.rng.npc, {
+          birthDay: s.day,
+          surname: s.player.surname,
+          parents: partner ? [s.player, partner] : [s.player],
+          relation: 'child',
+          bond: 'family',
+          context: 'family',
+          relationship: 60,
+        });
+        log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
+        break;
+      }
+      case 'set_flag':
+        if (!s.player.flags.includes(fx.flag)) s.player.flags.push(fx.flag);
+        break;
+      case 'clear_flag':
+        s.player.flags = s.player.flags.filter((f) => f !== fx.flag);
+        break;
+      case 'memory_card':
+        s.player.memoryCards.push({
+          id: newId(sim, 'mc'),
+          day: s.day,
+          age: playerAge(sim),
+          title: write(sim, fx.title, roles),
+          text: write(sim, fx.text, roles),
+        });
+        break;
+      case 'follow_up': {
+        const weeks = sim.rng.events.int(fx.afterWeeks.min, fx.afterWeeks.max);
+        const carried = fx.roles
+          ? Object.fromEntries(Object.entries(fx.roles).flatMap(([next, here]) => (roles[here] ? [[next, roles[here]]] : [])))
+          : { ...roles };
+        s.scheduled.push({ eventId: fx.event, day: s.day + weeks * 7, roles: carried });
+        break;
+      }
+    }
+  }
+}
+
+/** Fire follow-ups that are due. */
+export function dueScheduled(sim: Sim, upTo: Day): Card[] {
+  const s = sim.state;
+  const due = s.scheduled.filter((x) => x.day <= upTo);
+  s.scheduled = s.scheduled.filter((x) => x.day > upTo);
+  const cards: Card[] = [];
+  for (const item of due) {
+    const ev = sim.content.events.get(item.eventId);
+    if (!ev) continue;
+    // Roles must still be alive; recast anything missing.
+    const alive = Object.fromEntries(Object.entries(item.roles).filter(([, id]) => s.npcs[id] && isAlive(s.npcs[id]!)));
+    const roles = castRoles(sim, ev, alive);
+    if (roles && check(sim, ev.when, roles)) cards.push(cardFromEvent(sim, ev, roles));
+  }
+  return cards;
+}

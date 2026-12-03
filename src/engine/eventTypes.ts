@@ -144,6 +144,14 @@ export const EffectSchema = z.discriminatedUnion('type', [
     role: RoleIdSchema,
     delta: z.int().min(-100).max(100),
   }),
+  /** Change what a role's NPC IS to the player (friendship, romance, marriage, break-up). */
+  z.strictObject({
+    type: z.literal('bond'),
+    role: RoleIdSchema,
+    bond: z.enum(['friend', 'partner', 'spouse', 'ex_partner', 'acquaintance']),
+  }),
+  /** The player has a child (with their current partner/spouse if any). */
+  z.strictObject({ type: z.literal('have_child') }),
   z.strictObject({ type: z.literal('set_flag'), flag: FlagNameSchema }),
   z.strictObject({ type: z.literal('clear_flag'), flag: FlagNameSchema }),
   /** Create a Memory Card (emotional album only — no gameplay effect, DECISIONS.md #21). */
@@ -159,6 +167,11 @@ export const EffectSchema = z.discriminatedUnion('type', [
     afterWeeks: z
       .strictObject({ min: z.int().min(0), max: z.int().min(0) })
       .refine((r) => r.min <= r.max, 'min must be <= max'),
+    /**
+     * Which NPCs carry over, as { roleInNextEvent: roleInThisEvent }, e.g. { partner: stranger }.
+     * Omitted: roles with the same id carry over.
+     */
+    roles: z.record(RoleIdSchema, RoleIdSchema).optional(),
   }),
 ]);
 export type Effect = z.infer<typeof EffectSchema>;
@@ -225,10 +238,12 @@ export const EventDefSchema = z
     const checkEffects = (effects: Effect[], base: (string | number)[]) => {
       effects.forEach((e, i) => {
         const ref = 'role' in e ? e.role : 'target' in e && e.target !== PLAYER ? e.target : undefined;
-        if (ref !== undefined && !roleIds.has(ref)) {
+        const refs = e.type === 'follow_up' && e.roles ? Object.values(e.roles) : ref !== undefined ? [ref] : [];
+        for (const r of refs) {
+          if (roleIds.has(r)) continue;
           ctx.addIssue({
             code: 'custom',
-            message: `effect refers to role "${ref}" which this event does not define`,
+            message: `effect refers to role "${r}" which this event does not define`,
             path: [...base, i],
           });
         }

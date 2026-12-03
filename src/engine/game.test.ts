@@ -1,0 +1,162 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { HIDDEN_ATTRIBUTE_IDS } from './attributes';
+import { buildChronicle } from './chronicle';
+import { createLifeState, rollBabies } from './creation';
+import { Game, hashPolicy, playToEnd } from './game';
+import { ageOf } from './sim';
+import { loadContentDir } from '../content/loader';
+import { minDelayYears, timeFactor } from '../npc/reappearance';
+import { baseAnnualMortality, eraFactor } from '../systems/health';
+import { schoolLeavingAge } from '../systems/education';
+
+const content = loadContentDir('content');
+
+function playLife(seed: string, year: number): Game {
+  return playToEnd(Game.start(createLifeState(seed, { year }, content), content), hashPolicy(seed));
+}
+
+describe('character creation', () => {
+  it('is deterministic for a seed', () => {
+    const a = createLifeState('same', { year: 1958 }, content);
+    const b = createLifeState('same', { year: 1958 }, content);
+    expect(JSON.stringify(a, (_k, v: unknown) => (typeof v === 'bigint' ? String(v) : v))).toBe(
+      JSON.stringify(b, (_k, v: unknown) => (typeof v === 'bigint' ? String(v) : v)),
+    );
+  });
+
+  it('rolls distinct babies with a mother and a London neighbourhood', () => {
+    const babies = rollBabies('roll', { year: 1970 }, content);
+    expect(babies).toHaveLength(4);
+    expect(new Set(babies.map((b) => b.seed)).size).toBe(4);
+    for (const b of babies) {
+      expect(b.family.some((f) => f.relation === 'mother')).toBe(true);
+      expect(b.neighbourhood.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('respects requested sex and class, and rejects out-of-range years', () => {
+    const s = createLifeState('x', { year: 1990, sex: 'female', socialClass: 'upper' }, content);
+    expect(s.player.sex).toBe('female');
+    expect(s.player.socialClass).toBe('upper');
+    expect(() => createLifeState('x', { year: 1930 }, content)).toThrow();
+  });
+});
+
+describe('a whole life, headless', () => {
+  it('runs from birth to death, deterministically', () => {
+    const a = playLife('life-1', 1950);
+    const b = playLife('life-1', 1950);
+    expect(a.state.ended).toBe(true);
+    expect(a.state.player.deathDay).toBeDefined();
+    expect(a.save()).toBe(b.save());
+  });
+
+  it('produces plausible lives across eras', () => {
+    const ages: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      const g = playLife(`era-${i}`, 1945 + i * 5);
+      ages.push(ageOf(g.state.player, g.state.player.deathDay!));
+      expect(g.state.stats.missingText).toBe(0);
+      expect(g.state.log.length).toBeGreaterThan(0);
+    }
+    const mean = ages.reduce((a, b) => a + b, 0) / ages.length;
+    expect(mean).toBeGreaterThan(55);
+    expect(mean).toBeLessThan(95);
+  });
+
+  it('save → load → continue gives the same life as playing straight through', () => {
+    const straight = playLife('resume', 1962);
+    const g = Game.start(createLifeState('resume', { year: 1962 }, content), content);
+    const policy = hashPolicy('resume');
+    for (let i = 0; i < 300 && !g.state.ended; i++) {
+      while (g.currentCard) {
+        const c = g.currentCard;
+        if (c.choices.length && !c.outcome) g.choose(policy(c, g));
+        g.acknowledge();
+      }
+      g.advance('next');
+    }
+    const resumed = playToEnd(Game.load(g.save(), content), policy);
+    expect(resumed.save()).toBe(straight.save());
+  });
+
+  it('blocks time while a choice is waiting', () => {
+    const g = Game.start(createLifeState('block', { year: 1980 }, content), content);
+    while (!g.state.ended) {
+      while (g.currentCard && (g.currentCard.choices.length === 0 || g.currentCard.outcome)) g.acknowledge();
+      if (g.currentCard) break;
+      g.advance('next');
+    }
+    if (g.state.ended) return; // died before any choice — nothing to test
+    const day = g.state.day;
+    expect(g.blocked).toBe(true);
+    expect(g.advance('year')).toEqual({ steps: 0, stoppedBy: 'card' });
+    expect(g.state.day).toBe(day);
+    expect(() => g.acknowledge()).toThrow();
+  });
+
+  it('fast-forward skips info cards when their interrupt is off', () => {
+    const g = Game.start(createLifeState('ff', { year: 1960 }, content), content);
+    g.state.settings.interrupts = { danger: false, people: false, money: false, history: false };
+    g.acknowledge();
+    const r = g.advance('year');
+    if (r.stoppedBy === 'card') expect(g.currentCard!.choices.length).toBeGreaterThan(0);
+  });
+
+  it('never deletes NPCs and freezes everyone at the end', () => {
+    const g = playLife('npcs', 1970);
+    const ids = Object.keys(g.state.npcs);
+    expect(ids.length).toBeGreaterThan(1);
+    for (const npc of Object.values(g.state.npcs)) expect(npc.tier).toBe('frozen');
+  });
+});
+
+describe('the Chronicle', () => {
+  it('reveals hidden traits only after death, with an obituary and sections', () => {
+    const g = playLife('chron', 1955);
+    const c = buildChronicle(g.state);
+    expect(c.hiddenTraits.map((t) => t.id)).toEqual([...HIDDEN_ATTRIBUTE_IDS]);
+    expect(c.obituary).toContain(c.name);
+    expect(c.sections.map((s) => s.heading)).toContain('Career');
+    expect(c.score.total).toBeGreaterThan(0);
+  });
+});
+
+describe('systems', () => {
+  it('mortality falls over the decades and rises with age', () => {
+    expect(eraFactor(1945)).toBeGreaterThan(eraFactor(2000));
+    expect(baseAnnualMortality(80, 1990)).toBeGreaterThan(baseAnnualMortality(40, 1990));
+    expect(baseAnnualMortality(0, 1950)).toBeGreaterThan(baseAnnualMortality(0, 2005));
+  });
+
+  it('raises the school leaving age in 1973', () => {
+    expect(schoolLeavingAge(1972)).toBe(15);
+    expect(schoolLeavingAge(1973)).toBe(16);
+  });
+
+  it('karma is slow: nothing resurfaces before the minimum delay', () => {
+    expect(timeFactor(0.1, 1)).toBe(0);
+    expect(timeFactor(minDelayYears(8) - 0.01, 8)).toBe(0);
+    expect(timeFactor(minDelayYears(8) * 2, 8)).toBeCloseTo(1);
+  });
+});
+
+describe('engine text', () => {
+  it('every grammar rule named in engine code exists in content', () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const f of readdirSync(dir)) {
+        const p = join(dir, f);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (p.endsWith('.ts') && !p.endsWith('.test.ts')) files.push(p);
+      }
+    };
+    for (const d of ['src/engine', 'src/systems', 'src/npc', 'src/world']) walk(d); // (src/writing only has syntax examples)
+    const used = new Set<string>();
+    for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/\{\{@([a-z0-9_]+)\}\}/g)) used.add(m[1]!);
+    const missing = [...used].filter((r) => !content.grammarRules.has(r));
+    expect(missing).toEqual([]);
+  });
+});
