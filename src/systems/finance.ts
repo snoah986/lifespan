@@ -2,8 +2,8 @@
  * Household finance for Milestone 1: weekly income minus living costs, all in exact money.
  * Children live off their parents (no personal finance until 16 or leaving school).
  */
-import { add, compare, multiply, sub, type Money } from '../engine/money';
-import { addMoney, gbp, isAlive, playerAge, weeklyWage, type Sim } from '../engine/sim';
+import { add, compare, multiply, scale, sub, type Money } from '../engine/money';
+import { addMoney, gbp, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
 
 export function weeklyIncome(sim: Sim): Money {
   const p = sim.state.player;
@@ -23,8 +23,11 @@ export function weeklyCosts(sim: Sim): Money {
   const income = weeklyIncome(sim);
   const children = Object.values(sim.state.npcs).filter((n) => n.relation === 'child' && isAlive(n) && n.birthDay > sim.state.day - 18 * 365).length;
   // Housing: rent or a mortgage while working age; mostly paid off in retirement; housing benefit when out of work.
+  const assets = p.assets;
   const housingShare = p.retired ? 0.05 : p.job ? 0.18 : p.education.stage === 'university' ? 0.1 : 0.08;
-  const housing = multiply(awe, housingShare);
+  const rent = multiply(awe, housingShare);
+  const mortgage = assets?.housing.tenure === 'mortgaged' ? mortgageWeeklyPayment(assets.housing.mortgageBalance, assets.housing.rateType === 'fixed' ? assets.housing.fixedRateBp ?? 600 : sim.economy.rateBp('UK', 'bank_rate', sim.state.day) ?? 500, assets.housing.yearsLeft) : gbp(0n);
+  const housing = assets?.housing.tenure === 'owned' ? gbp(0n) : assets?.housing.tenure === 'mortgaged' ? mortgage : rent;
   // Everything else: most of what comes in goes out (a typical saving rate is under 10%), with a subsistence floor.
   const floor = multiply(awe, 0.15);
   const lifestyle = multiply(income, 0.72);
@@ -32,11 +35,79 @@ export function weeklyCosts(sim: Sim): Money {
   return add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost);
 }
 
+/** A level-payment estimate in exact pennies, with a transparent straight-line principal schedule. */
+export function mortgageWeeklyPayment(balance: Money, rateBp: number, yearsLeft: number): Money {
+  if (balance.units <= 0n || yearsLeft <= 0) return gbp(0n);
+  const weeks = BigInt(Math.max(1, Math.round(yearsLeft * 52)));
+  return add(scale(balance, 1n, weeks), scale(balance, BigInt(Math.max(0, rateBp)), 520_000n));
+}
+
+export function homePrice(sim: Sim): Money {
+  // A modest first home benchmark of 4.2 years of current national earnings, indexed with the wage series.
+  return multiply(sim.economy.averageWeeklyEarnings('UK', sim.state.day), 4.2 * 52);
+}
+
+export function buyHome(sim: Sim, rateType: 'fixed' | 'variable'): boolean {
+  const p = sim.state.player, a = p.assets;
+  if (!a || a.housing.tenure !== 'renting') return false;
+  const price = homePrice(sim), deposit = scale(price, 1n, 10n);
+  if (p.money.units < deposit.units) return false;
+  p.money = sub(p.money, deposit);
+  const balance = sub(price, deposit);
+  a.housing = { tenure: 'mortgaged', homeValue: price, mortgageBalance: balance, rateType, ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}), yearsLeft: 25 };
+  return true;
+}
+
+export function sellHome(sim: Sim): boolean {
+  const a = sim.state.player.assets;
+  if (!a || a.housing.tenure === 'renting') return false;
+  sim.state.player.money = add(sim.state.player.money, sub(a.housing.homeValue, a.housing.mortgageBalance));
+  a.housing = { tenure: 'renting', homeValue: gbp(0n), mortgageBalance: gbp(0n), rateType: 'variable', yearsLeft: 0 };
+  return true;
+}
+
+export function contribute(sim: Sim, pot: 'savings' | 'indexFund' | 'pensionPot', amount: Money): boolean {
+  const assets = sim.state.player.assets;
+  if (!assets || amount.units <= 0n || sim.state.player.money.units < amount.units) return false;
+  sim.state.player.money = sub(sim.state.player.money, amount);
+  assets[pot] = add(assets[pot], amount);
+  return true;
+}
+
 /** Apply `weeks` of income and costs. */
 export function tickFinance(sim: Sim, weeks: number): void {
   if (weeks <= 0) return;
   const net = sub(weeklyIncome(sim), weeklyCosts(sim));
   addMoney(sim, multiply(net, weeks));
+  const assets = sim.state.player.assets;
+  if (assets) {
+    const oldCpi = sim.economy.priceIndex('UK', assets.lastValuationDay);
+    const newCpi = sim.economy.priceIndex('UK', sim.state.day);
+    const aweBefore = sim.economy.averageWeeklyEarnings('UK', assets.lastValuationDay);
+    const aweNow = sim.economy.averageWeeklyEarnings('UK', sim.state.day);
+    const inflate = (value: Money, numerator: bigint, denominator: bigint) => scale(value, numerator, denominator);
+    if (oldCpi && newCpi) {
+      const n = BigInt(Math.max(1, Math.round(newCpi * 1_000_000)));
+      const d = BigInt(Math.max(1, Math.round(oldCpi * 1_000_000)));
+      assets.savings = inflate(assets.savings, n, d);
+      assets.pensionPot = inflate(assets.pensionPot, n, d);
+      // Broad equity growth tracks inflation plus a modest real return (4% nominal annualized).
+      const growth = (newCpi / oldCpi) * Math.pow(1.04, weeks / 52);
+      assets.indexFund = multiply(assets.indexFund, growth);
+    }
+    if (assets.housing.tenure !== 'renting' && aweBefore.units > 0n) {
+      assets.housing.homeValue = scale(assets.housing.homeValue, aweNow.units, aweBefore.units);
+    }
+    if (assets.housing.tenure === 'mortgaged' && weeks >= 1) {
+      const principal = scale(assets.housing.mortgageBalance, BigInt(Math.max(1, Math.round(weeks * 1000))), BigInt(Math.max(1, Math.round(assets.housing.yearsLeft * 52 * 1000))));
+      assets.housing.mortgageBalance = principal.units >= assets.housing.mortgageBalance.units ? gbp(0n) : sub(assets.housing.mortgageBalance, principal);
+      assets.housing.yearsLeft = Math.max(0, assets.housing.yearsLeft - weeks / 52);
+      if (assets.housing.mortgageBalance.units === 0n) assets.housing.tenure = 'owned';
+    }
+    assets.lastValuationDay = sim.state.day;
+    const worth = netWorth(sim.state.player);
+    if (compare(worth, sim.state.player.peakMoney) > 0) sim.state.player.peakMoney = worth;
+  }
   const p = sim.state.player;
   if (p.money.units < 0n) p.stress = Math.min(100, p.stress + Math.round(weeks / 4));
 }

@@ -80,7 +80,7 @@ export function startJob(sim: Sim, careerId: string): string {
   const s = sim.state;
   const c = careerById(careerId);
   if (!c) return '';
-  s.player.job = { careerId, level: 0, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0 };
+  s.player.job = { careerId, level: 0, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, reviews: 0 };
   // A boss and a couple of colleagues — future karma.
   const rng = sim.rng.npc;
   createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(35, 58)), context: 'work', isBoss: true });
@@ -188,9 +188,21 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   if (job.intensity === 'intense') p.stress = clamp(p.stress + 2, 0, 100);
   job.monthsPoor = job.performance < 0.3 ? job.monthsPoor + 1 : 0;
 
+  // Annual appraisal folds a supervisor's relationship into the written review and promotion outlook.
+  if (yearsBetween(job.startDay, s.day) > (job.reviews ?? 0)) {
+    job.reviews = (job.reviews ?? 0) + 1;
+    const boss = Object.values(s.npcs).find((n) => n.isBoss && n.deathDay === undefined && n.context === 'work');
+    const officePolitics = boss ? Math.max(-0.1, Math.min(0.1, boss.relationship / 1000)) : 0;
+    job.performance = clamp(job.performance + officePolitics, 0, 1);
+    const review = job.performance >= 0.7 ? 'Your review praises reliable work and sound judgement.' : job.performance >= 0.45 ? 'Your review recognises steady work and asks you to keep building experience.' : 'Your review calls for improvement and clearer communication with the team.';
+    addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: `Annual review: ${c.titles[job.level]}`, body: review });
+  }
+
   const cards: Card[] = [];
   const yearsAtLevel = yearsBetween(job.levelSince, s.day);
-  if (job.level < 2 && yearsAtLevel >= PROMOTION_MIN_YEARS && job.performance > PROMOTION_THRESHOLD && sim.rng.events.chance(0.02 + (job.performance - PROMOTION_THRESHOLD) * 0.3)) {
+  const boss = Object.values(s.npcs).find((n) => n.isBoss && n.deathDay === undefined && n.context === 'work');
+  const politicsBonus = boss ? Math.max(-0.01, Math.min(0.02, boss.relationship / 5000)) : 0;
+  if (job.level < 2 && yearsAtLevel >= PROMOTION_MIN_YEARS && job.performance > PROMOTION_THRESHOLD && sim.rng.events.chance(Math.max(0, 0.02 + (job.performance - PROMOTION_THRESHOLD) * 0.3 + politicsBonus))) {
     job.level = (job.level + 1) as 0 | 1 | 2;
     job.levelSince = s.day;
     p.happiness = clamp(p.happiness + 8, 0, 100);

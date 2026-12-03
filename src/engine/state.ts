@@ -91,6 +91,7 @@ export interface Job {
   mastery: number;
   intensity: Intensity;
   monthsPoor: number;
+  reviews?: number;
   /** Session id handed to the UI for a shift the player is playing right now. */
   openSession?: string;
   /** Shifts the player actually played since the last monthly tick (used instead of auto-resolve). */
@@ -125,6 +126,16 @@ export interface Player extends Person {
   memoryCards: MemoryCard[];
   /** Peak net worth (for the Chronicle). */
   peakMoney: Money;
+  /** Household balance sheet; absent only in saves created before the finance update. */
+  assets?: HouseholdAssets;
+}
+
+export interface HouseholdAssets {
+  housing: { tenure: 'renting' | 'mortgaged' | 'owned'; homeValue: Money; mortgageBalance: Money; rateType: 'fixed' | 'variable'; fixedRateBp?: number; yearsLeft: number };
+  savings: Money;
+  indexFund: Money;
+  pensionPot: Money;
+  lastValuationDay: Day;
 }
 
 export interface CardChoice {
@@ -220,5 +231,9 @@ export function deserialiseState(json: string): GameState {
   ) as GameState;
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
   state.inbox ??= [];
+  state.player.assets ??= {
+    housing: { tenure: 'renting', homeValue: { currency: 'GBP', units: 0n }, mortgageBalance: { currency: 'GBP', units: 0n }, rateType: 'variable', yearsLeft: 0 },
+    savings: { currency: 'GBP', units: 0n }, indexFund: { currency: 'GBP', units: 0n }, pensionPot: { currency: 'GBP', units: 0n }, lastValuationDay: state.day,
+  };
   return state;
 }

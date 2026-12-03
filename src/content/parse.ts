@@ -65,6 +65,13 @@ interface ParsedDoc {
   lineCounter: LineCounter;
 }
 
+/** Grammar roots invoked from engine code rather than content templates. Keep in sync with system calls to `write()`. */
+const RUNTIME_GRAMMAR_ROOTS = new Set([
+  'birth_line', 'new_school_feeling', 'parent_pride', 'eleven_plus_fail_reaction', 'leaving_school_mood',
+  'job_search_intro', 'first_day_at_work', 'keep_looking_line', 'promotion_line', 'dismissal_line',
+  'retirement_line', 'grief_line', 'death_line',
+]);
+
 /** Find the closest YAML node for a path and return its 1-based line/column. */
 function locate(parsed: ParsedDoc, path: readonly PathKey[]): { line?: number; column?: number } {
   for (let len = path.length; len >= 0; len--) {
@@ -245,14 +252,22 @@ export function crossCheck(
   }
 
   // Grammar references and follow-up events must exist.
+  const usedRules = new Set<string>();
   for (const f of files) {
     for (const { path, text } of templatesOf(f.pack)) {
       for (const rule of referencedRules(text)) {
+        usedRules.add(rule);
         if (!content.grammarRules.has(rule)) err(f, path, `unknown grammar rule "{{@${rule}}}"`);
       }
     }
     if (f.pack.kind === 'events') {
       f.pack.events.forEach((ev, ei) => {
+        if (ev.age) {
+          const bands: Record<string, [number, number]> = { early_childhood: [0, 5], childhood: [6, 12], adolescence: [13, 17], adulthood: [18, 64], old_age: [65, 130] };
+          if (!ev.stages.some((stage) => { const [lo, hi] = bands[stage]!; return ev.age!.min <= hi && ev.age!.max >= lo; })) {
+            err(f, ['events', ei, 'when', 'age'], 'age bounds do not overlap any enabled life stage');
+          }
+        }
         ev.choices.forEach((c, ci) =>
           c.outcomes.forEach((o, oi) =>
             o.effects.forEach((fx, fi) => {
@@ -264,6 +279,22 @@ export function crossCheck(
         );
       });
     }
+  }
+
+  // Grammar rules must be referenced by content or an explicit runtime template root.
+  for (const rule of content.grammarRules.keys()) {
+    if (!usedRules.has(rule) && !RUNTIME_GRAMMAR_ROOTS.has(rule)) {
+      const owner = files.find((f) => f.file === ruleOwner.get(rule));
+      if (owner) err(owner, ['rules', rule], `unreferenced grammar rule "${rule}"`);
+    }
+  }
+  const officeAnchors = new Set(content.offices.flatMap((pack) => pack.holders.map((holder) => holder.anchor)));
+  for (const f of files) if (f.pack.kind === 'timeline') {
+    f.pack.events.forEach((event, i) => {
+      if (event.divergence.mode === 'conditional' && !officeAnchors.has(event.divergence.anchor)) {
+        err(f, ['events', i, 'divergence', 'anchor'], `conditional timeline anchor "${event.divergence.anchor}" has no office-holder producer`);
+      }
+    });
   }
 
   return { content, errors };

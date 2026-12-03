@@ -8,7 +8,7 @@ import { evalCondition, type ConditionScope } from './conditions';
 import type { Condition } from './conditionTypes';
 import { add, compare, money, type Money } from './money';
 import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStream } from './rng';
-import type { GameState, Npc, Person, Pronouns, Sex } from './state';
+import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
 import { careerById } from '../data/careers';
 import { givenName, surname as randomSurname } from '../data/names';
 import type { LoadedContent } from '../content/loader';
@@ -133,7 +133,14 @@ export function birthDayForAge(sim: Sim, rng: RandomStream, age: number): Day {
 export function addMoney(sim: Sim, delta: Money): void {
   const p = sim.state.player;
   p.money = add(p.money, delta);
-  if (compare(p.money, p.peakMoney) > 0) p.peakMoney = p.money;
+  const worth = netWorth(p);
+  if (compare(worth, p.peakMoney) > 0) p.peakMoney = worth;
+}
+
+export function netWorth(player: Player): Money {
+  const assets = player.assets;
+  if (!assets) return player.money;
+  return add(add(add(player.money, assets.savings), assets.indexFund), add(assets.pensionPot, { currency: 'GBP', units: assets.housing.homeValue.units - assets.housing.mortgageBalance.units }));
 }
 
 export const gbp = (units: bigint): Money => money('GBP', units);

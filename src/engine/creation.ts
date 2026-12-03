@@ -162,6 +162,10 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     flags: [],
     memoryCards: [],
     peakMoney: zero,
+    assets: {
+      housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },
+      savings: zero, indexFund: zero, pensionPot: zero, lastValuationDay: birthDay,
+    },
   };
   for (const name of Object.keys(rng) as RngStreamName[]) state.rng[name] = rng[name].getState();
   return state;

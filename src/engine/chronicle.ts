@@ -7,7 +7,7 @@
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
 import { formatDate, yearOfDay } from './calendar';
 import { formatMoney } from './money';
-import { ageOf, fullName, isAlive } from './sim';
+import { ageOf, fullName, isAlive, netWorth } from './sim';
 import type { GameState, LogEntry, MemoryCard, Npc } from './state';
 import { causeLabel } from '../systems/health';
 
@@ -87,7 +87,7 @@ export function buildChronicle(state: GameState): Chronicle {
     ...(lastJobTitle ? [{ label: 'Occupation', value: lastJobTitle }] : []),
     ...(spouses.length ? [{ label: 'Spouse', value: spouses.map(fullName).join(', ') }] : []),
     { label: 'Children', value: String(children.length) },
-    { label: 'Net worth at death', value: formatMoney(p.money, { date: end }) },
+    { label: 'Net worth at death', value: formatMoney(netWorth(p), { date: end }) },
   ];
 
   const parents = npcs.filter((n) => n.relation === 'mother' || n.relation === 'father');

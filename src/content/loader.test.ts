@@ -75,6 +75,21 @@ events:
     expect(messages).toContain('duplicate event id "one"');
   });
 
+  it('flags dead era rules, impossible age gates, and conditional anchors without producers', () => {
+    const grammar = parseContentFile('g.json', JSON.stringify({ kind: 'grammar', id: 'g', rules: { unused_line: ['A line'] } }));
+    const events = parseContentFile('e.json', JSON.stringify({ kind: 'events', id: 'e', events: [{ id: 'unreachable', category: 'work', title: 'T', body: 'B', stages: ['adulthood'], age: { min: 0, max: 5 } }] }));
+    const timeline = parseContentFile('t.json', JSON.stringify({ kind: 'timeline', id: 't', events: [{ id: 'conditional_event', date: '1970-01-01', scope: 'national', countries: ['UK'], category: 'politics', title: 'T', description: 'D', divergence: { mode: 'conditional', anchor: 'uk_pm_missing' }, sources: [{ title: 'A cited source' }] }] }));
+    const { errors } = crossCheck([
+      { file: 'g.json', pack: grammar.pack! },
+      { file: 'e.json', pack: events.pack! },
+      { file: 't.json', pack: timeline.pack! },
+    ]);
+    const messages = errors.map((e) => e.message).join('\n');
+    expect(messages).toContain('unreferenced grammar rule "unused_line"');
+    expect(messages).toContain('age bounds do not overlap any enabled life stage');
+    expect(messages).toContain('conditional timeline anchor "uk_pm_missing" has no office-holder producer');
+  });
+
   it('throws a ContentValidationError listing everything', () => {
     const dir = mkdtempSync(join(tmpdir(), 'lifespan-content-'));
     writeFileSync(join(dir, 'e.json'), eventsJson); // references {{@hello}} which is missing

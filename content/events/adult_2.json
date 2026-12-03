@@ -1,0 +1,2447 @@
+{
+  "kind": "events",
+  "id": "adult_2",
+  "description": "Phase 2 housing, household finance, career progression, neighbourhood and family events.",
+  "events": [
+    {
+      "id": "phase2_life_01",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A First Flat",
+      "body": "A letting agent has a small place available, and the numbers on the page look just about possible. {{@street_weather}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_news_medium}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_02",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Deposit Account",
+      "body": "The post brings an account offer with a modest rate and a lock-in period. {{@era_high_street}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_food_home}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_03",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "The Fixed-Rate Offer",
+      "body": "A lender offers certainty on repayments for a few years, at a rate that feels steep today. {{@era_domestic_detail}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_transport}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_04",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Variable Rate Letter",
+      "body": "A letter explains that payments may move with the bank rate; the next change could go either way. {{@era_news_medium}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_slang_good}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_05",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Roommate Moves In",
+      "body": "Someone you trust asks to share the rent and the chores. {{@era_food_home}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_street_smell}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_06",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Landlord Sells Up",
+      "body": "The owner plans to sell, leaving you time to find somewhere else. {{@era_transport}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_weather}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_07",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Boiler on the Blink",
+      "body": "The heating has stopped, and the repairer wants payment before ordering a part. {{@era_slang_good}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_high_street}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_08",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Rent Review",
+      "body": "A new rent figure arrives with a short note saying costs have risen. {{@era_street_smell}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_domestic_detail}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_09",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Tenancy Deposit Dispute",
+      "body": "The old landlord has kept part of the deposit for a mark you barely remember. {{@era_weather}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_news_medium}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_10",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Council Tax Rebate",
+      "body": "A council letter says a small adjustment has put money back in your account. {{@era_high_street}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_food_home}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_11",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Lodger in the Spare Room",
+      "body": "The spare room could bring in extra money, though it would no longer be entirely yours. {{@era_domestic_detail}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_transport}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_12",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "The Housing Association List",
+      "body": "Your name has moved up the waiting list, but there is still no date for a place. {{@era_news_medium}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_slang_good}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_13",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Mortgage Appointment",
+      "body": "At the appointment, the lender asks how much you can put down and how steady your work is. {{@era_food_home}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_street_smell}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_14",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Surveyor Calls",
+      "body": "The survey finds sound foundations and a list of repairs to budget for. {{@era_transport}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_weather}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_15",
+      "category": "housing",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Roof Needs Work",
+      "body": "Rain has found its way through the roof; a roofer offers a repair and a full replacement. {{@era_slang_good}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_high_street}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_16",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Home Insurance Renewal",
+      "body": "The renewal quote is higher than last year, with a larger excess for claims. {{@era_street_smell}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_domestic_detail}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_17",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Savings Bond Matures",
+      "body": "A savings bond has reached its end date and the bank asks what you want to do next. {{@era_weather}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_news_medium}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_18",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Sharesave Scheme",
+      "body": "The workplace scheme offers shares at a discount if you set money aside each payday. {{@era_high_street}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_food_home}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_19",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Pension Statement",
+      "body": "The pension statement shows a pot built from small contributions over many years. {{@era_domestic_detail}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_transport}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_20",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Workplace Pension",
+      "body": "Your employer will add to the pension if you begin paying in too. {{@era_news_medium}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_slang_good}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_21",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Redundancy Consultation",
+      "body": "Management says a restructure may remove posts; nobody has a firm answer yet. {{@era_food_home}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_street_smell}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_22",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A New Supervisor",
+      "body": "A new supervisor takes over and wants to know how the team works day to day. {{@era_transport}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_weather}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_23",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Training Course",
+      "body": "A short course could open doors, though it means evenings away from home. {{@era_slang_good}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_high_street}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_24",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "An Internal Vacancy",
+      "body": "A vacancy has appeared one rung up, and the closing date is Friday. {{@era_street_smell}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_domestic_detail}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_25",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Reference Request",
+      "body": "A former manager asks what you would like them to say about your work. {{@era_weather}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_news_medium}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_26",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Difficult Appraisal",
+      "body": "The appraisal is blunt about missed deadlines but recognises the extra shifts you covered. {{@era_high_street}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_food_home}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_27",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "An Apprenticeship Mentor",
+      "body": "An experienced colleague offers to show you the parts of the job nobody writes down. {{@era_domestic_detail}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_transport}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_28",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Commute Changes",
+      "body": "A timetable change makes the journey longer but removes one awkward connection. {{@era_news_medium}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_slang_good}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_29",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Union Meeting",
+      "body": "Colleagues are meeting after work to discuss pay and the new rota. {{@era_food_home}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_street_smell}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_30",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Second Job",
+      "body": "A second job would ease the bills but leave little time to rest. {{@era_transport}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_weather}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_31",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Colleague Needs Cover",
+      "body": "A colleague asks you to cover a shift while they deal with a family emergency. {{@era_slang_good}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_high_street}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_32",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Local Shop Closes",
+      "body": "The corner shop is closing after decades; its notice is already in the window. {{@era_street_smell}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_domestic_detail}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_33",
+      "category": "leisure",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Library Card",
+      "body": "The local library has a new card scheme and a shelf of books you have been meaning to read. {{@era_weather}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_news_medium}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_34",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Neighbourhood Festival",
+      "body": "A street festival is looking for volunteers and a table for local groups. {{@era_high_street}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_food_home}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_35",
+      "category": "leisure",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Club Subscription",
+      "body": "A club nearby has space for one more member, with a fee due each month. {{@era_domestic_detail}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_transport}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_36",
+      "category": "leisure",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Weekend Course",
+      "body": "A weekend class offers a chance to learn something with your hands. {{@era_news_medium}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_slang_good}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_37",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Long-Distance Call",
+      "body": "A relative calls from far away, and the conversation lasts longer than either planned. {{@era_food_home}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_street_smell}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_38",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Family Loan",
+      "body": "A family member asks to borrow money until their next pay packet. {{@era_transport}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_weather}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_39",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [
+        { "id": "parent", "select": "parent", "createIfMissing": false }
+      ],
+      "title": "A Parent Needs Care",
+      "body": "{{role.parent.firstName}} needs regular help getting to appointments and managing the house. {{@parent_reaction}} {{@era_slang_good}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_high_street}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_40",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Wedding Invitation",
+      "body": "An invitation arrives with a date, a venue, and a hint about the dress code. {{@era_street_smell}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_domestic_detail}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_41",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A New Baby in the Family",
+      "body": "The family gathers to welcome a new baby and pass around food and advice. {{@era_weather}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_news_medium}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_42",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Family Photograph Album",
+      "body": "An old album surfaces, full of names and faces that nobody has labelled. {{@era_high_street}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_food_home}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_43",
+      "category": "leisure",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Holiday Paid in Instalments",
+      "body": "A travel firm offers monthly instalments for a week by the sea. {{@era_domestic_detail}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_transport}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_44",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Broken Washing Machine",
+      "body": "The washing machine has stopped mid-cycle, leaving the kitchen floor wet. {{@era_news_medium}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_slang_good}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_45",
+      "category": "leisure",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Charity Collection",
+      "body": "A neighbour is collecting for a cause close to the street. {{@era_food_home}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_street_smell}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase2_life_46",
+      "category": "leisure",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "weight": 0.7,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Quiet Sunday",
+      "body": "For once, the diary is empty and the morning has nowhere to be. {{@era_transport}}",
+      "choices": [
+        {
+          "id": "take_the_step",
+          "label": "Make a practical plan",
+          "outcomes": [
+            {
+              "text": "You take stock and decide what you can manage. {{@era_weather}}",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_see",
+          "label": "Give it more thought",
+          "outcomes": [
+            {
+              "text": "The decision can wait a little longer, though it stays on your mind.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
