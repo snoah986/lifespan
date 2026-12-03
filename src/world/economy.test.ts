@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { dayFromIso } from '../engine/calendar';
+import { formatMoney, pounds, toMajor } from '../engine/money';
+import { loadContentDir } from '../content/loader';
+import { Economy } from './economy';
+
+const economy = new Economy(loadContentDir('content').economics);
+const d = dayFromIso;
+
+describe('Economy (placeholder UK data)', () => {
+  it('interpolates average earnings and formats them in the right era', () => {
+    const aweMid1960 = economy.averageWeeklyEarnings('UK', d('1960-07-01'));
+    expect(toMajor(aweMid1960)).toBeCloseTo(14, 1);
+    expect(formatMoney(pounds(14), { date: d('1960-07-01') })).toBe('£14');
+    const between = toMajor(economy.averageWeeklyEarnings('UK', d('1962-07-01')));
+    expect(between).toBeGreaterThan(14);
+    expect(between).toBeLessThan(18);
+  });
+
+  it('inflates prices between eras and projects into the future', () => {
+    const then = pounds(1);
+    const now = toMajor(economy.inflate(then, d('1950-07-01'), d('2023-07-01')));
+    expect(now).toBeCloseTo(33.3, 0);
+    const future = toMajor(economy.inflate(pounds(100), d('2024-07-01'), d('2034-07-01')));
+    expect(future).toBeCloseTo(100 * 1.025 ** 10, 0);
+  });
+
+  it('is identity for currencies without data', () => {
+    expect(economy.inflate({ currency: 'USD', units: 100n }, d('1950'), d('2000'))).toEqual({ currency: 'USD', units: 100n });
+  });
+});

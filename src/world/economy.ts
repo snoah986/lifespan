@@ -1,0 +1,111 @@
+/**
+ * Economy lookups built from `economics` content packs: price index, average earnings, any money series, with
+ * log-linear interpolation between data points and projection beyond the last point (the simulated future).
+ * Pure; money stays exact except where a series is interpolated (then rounded to the base unit).
+ */
+import { fractionalYear, type Day } from '../engine/calendar';
+import { fromContent, money, type Currency, type Money } from '../engine/money';
+import type { Country, EconomicMetric, EconomicsPack, MoneyUnit } from './historyTypes';
+
+export interface EconomyOptions {
+  /** Annual price inflation used after the last data point (and by the future simulation until it takes over). */
+  futureInflation: number;
+  /** Annual nominal wage growth after the last data point. */
+  futureWageGrowth: number;
+}
+
+const DEFAULTS: EconomyOptions = { futureInflation: 0.025, futureWageGrowth: 0.03 };
+
+interface Point {
+  year: number; // mid-year of the data point
+  value: number; // money base units, basis points, or index ×1000
+}
+
+export const currencyOf = (country: Country): Currency => (country === 'US' ? 'USD' : 'GBP');
+
+function key(country: Country, metric: EconomicMetric, occupation?: string): string {
+  return `${country}:${metric}:${occupation ?? ''}`;
+}
+
+export class Economy {
+  private readonly series = new Map<string, Point[]>();
+  private readonly opts: EconomyOptions;
+
+  constructor(packs: readonly EconomicsPack[], opts: Partial<EconomyOptions> = {}) {
+    this.opts = { ...DEFAULTS, ...opts };
+    for (const pack of packs) {
+      if (pack.city !== undefined) continue; // city-specific series are looked up separately (later milestone)
+      const pts: Point[] = pack.points.map((p) => {
+        const unit = p.unit ?? pack.unit;
+        const isMoney = unit === 'old_pence' || unit === 'pence' || unit === 'cents';
+        const value = isMoney ? Number(fromContent({ amount: p.value, unit: unit as MoneyUnit }).units) : p.value;
+        return { year: p.year + 0.5, value };
+      });
+      this.series.set(key(pack.country, pack.metric, pack.occupation), pts);
+    }
+  }
+
+  has(country: Country, metric: EconomicMetric, occupation?: string): boolean {
+    return this.series.has(key(country, metric, occupation));
+  }
+
+  /** Raw interpolated value (base units / bp / index×1000) at a fractional year, or undefined if no data. */
+  private valueAt(k: string, fy: number, growth: number): number | undefined {
+    const pts = this.series.get(k);
+    if (!pts || pts.length === 0) return undefined;
+    const first = pts[0]!;
+    const last = pts[pts.length - 1]!;
+    if (fy <= first.year) {
+      if (pts.length === 1) return first.value;
+      // Extrapolate backwards using the first segment's growth rate.
+      const second = pts[1]!;
+      const rate = Math.log(second.value / first.value) / (second.year - first.year);
+      return first.value * Math.exp(rate * (fy - first.year));
+    }
+    if (fy >= last.year) return last.value * Math.pow(1 + growth, fy - last.year);
+    for (let i = 1; i < pts.length; i++) {
+      const b = pts[i]!;
+      if (fy <= b.year) {
+        const a = pts[i - 1]!;
+        const t = (fy - a.year) / (b.year - a.year);
+        if (a.value <= 0 || b.value <= 0) return a.value + (b.value - a.value) * t;
+        return Math.exp(Math.log(a.value) + (Math.log(b.value) - Math.log(a.value)) * t);
+      }
+    }
+    return last.value;
+  }
+
+  /** Price index at a date (arbitrary base). Undefined without CPI data. */
+  priceIndex(country: Country, date: Day): number | undefined {
+    return this.valueAt(key(country, 'consumer_price_index'), fractionalYear(date), this.opts.futureInflation);
+  }
+
+  /** Inflate (or deflate) an amount from one date to another using the price index. Identity without data. */
+  inflate(m: Money, from: Day, to: Day, country: Country = m.currency === 'USD' ? 'US' : 'UK'): Money {
+    const a = this.priceIndex(country, from);
+    const b = this.priceIndex(country, to);
+    if (a === undefined || b === undefined || a <= 0) return m;
+    const factor = b / a;
+    return money(m.currency, BigInt(Math.round(Number(m.units) * factor)));
+  }
+
+  /** Any money series at a date. */
+  moneySeries(country: Country, metric: EconomicMetric, date: Day, occupation?: string): Money | undefined {
+    const growth = metric.endsWith('earnings') || metric.endsWith('wage') ? this.opts.futureWageGrowth : this.opts.futureInflation;
+    const v = this.valueAt(key(country, metric, occupation), fractionalYear(date), growth);
+    return v === undefined ? undefined : money(currencyOf(country), BigInt(Math.round(v)));
+  }
+
+  /** Average weekly earnings — the yardstick for "weeks of income" effects and job wages. */
+  averageWeeklyEarnings(country: Country, date: Day): Money {
+    const v = this.moneySeries(country, 'average_weekly_earnings', date);
+    if (v) return v;
+    throw new Error(`no average_weekly_earnings data for ${country} — add an economics pack to content/`);
+  }
+
+  /** Rate series (basis points) at a date. */
+  rateBp(country: Country, metric: 'bank_rate' | 'unemployment_rate', date: Day): number | undefined {
+    const v = this.valueAt(key(country, metric), fractionalYear(date), 0);
+    return v === undefined ? undefined : Math.round(v);
+  }
+}

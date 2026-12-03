@@ -1,0 +1,98 @@
+# PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1).
+kind: economics
+id: uk_cpi_placeholder
+description: UK consumer price index, 2023 = 100 (index x1000). Placeholder.
+country: UK
+metric: consumer_price_index
+unit: index_x1000
+points:
+  - year: 1945
+    value: 2400
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1950
+    value: 3000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1955
+    value: 3800
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1960
+    value: 4300
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1965
+    value: 5000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1970
+    value: 6300
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1975
+    value: 11500
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1980
+    value: 21000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1985
+    value: 29000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1990
+    value: 38000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 1995
+    value: 45000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 2000
+    value: 52000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 2005
+    value: 57000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 2010
+    value: 66000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 2015
+    value: 75000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 2020
+    value: 81000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 2023
+    value: 100000
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
+  - year: 2024
+    value: 102500
+    sources:
+      - { title: "A millennium of macroeconomic data", publisher: "Bank of England", note: "PLACEHOLDER written by Claude from general knowledge so the game can run. Approximate. Replace with a verified, sourced pack (see docs/AI_WORKFLOW.md, Gemini task G1)." }
+    confidence: low
