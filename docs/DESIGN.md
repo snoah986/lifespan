@@ -522,7 +522,7 @@ Status (✅ done · ◐ started, thin · ☐ not started):
 - ✅ GitHub Actions Windows build → portable .exe artifact
 - ◐ Event library: ~22 starter events (target ~150) — Gemini
 - ◐ London history: 12 world events — Gemini
-- ◐ One real minigame: **factory conveyor** — host and work-loop hand-off done ("Work a shift"); Freebuff builds the module
+- ✅ One real minigame: **factory conveyor** (Freebuff, `src/minigames/factory_conveyor/`) — playable from "Work a shift" as a factory worker; three era looks; stat-based auto-resolve capped at 0.7
 - ☐ Dashboard street view (PixiJS, one neighbourhood type, era changes, seasons)
 - ☐ A basic era Desk (letters → email)
 

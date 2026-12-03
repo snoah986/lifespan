@@ -16,6 +16,7 @@ set in real London and New York from 1945 into a simulated future. Built for Win
 
 Controls: arrows / D-pad / left stick move, Enter / A chooses, Esc / B goes back, 1–5 pick a choice,
 [ ] or LB/RB switch side tabs.
+On the conveyor: ← / A-key / pad B reject, → / D-key / pad A accept, X pass, P / Start pause; hold Esc / B to walk off.
 
 ## Development
 
@@ -30,5 +31,5 @@ npm run observe -- --lives 1 --chronicle   # print one life's Chronicle
 npm run dist:win          # build the Windows portable .exe (on Windows, or let CI do it)
 ```
 
-Status: Milestone 1 — one full London life is playable end to end (creation → life → death → Chronicle). Still to
-come in M1: the factory conveyor minigame, the street view, the Desk, and ~130 more events. See `docs/DESIGN.md` §17.
+Status: Milestone 1 — one full London life is playable end to end (creation → life → death → Chronicle). Factory workers can
+play their shifts on the conveyor ("Work a shift"). Still to come in M1: the street view, the Desk, and ~130 more events. See `docs/DESIGN.md` §17.

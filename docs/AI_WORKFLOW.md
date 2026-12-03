@@ -35,14 +35,13 @@ The Milestone 1 engine, content pipeline, Electron/React shell and Windows build
 
 Next, in order:
 1. Merge in any feat/* or content/* branches I point you at: review them first, run every check, fix what fails.
-2. When feat/factory-conveyor is merged, play a shift on the play screen ("Work a shift" — the host is already
-   built in src/ui/MinigameHost.tsx) and fix anything in the hand-off.
+2. ✅ Factory conveyor integrated (rewired to the real contract, HUD fixes, engine hand-off test).
 3. Street view v1 (PixiJS, src/render/): one London terraced street, era palette changes, seasons.
 4. A basic era Desk (letters → email) showing the life's correspondence.
 5. Run `npm run observe -- --lives 500` and rebalance anything that looks wrong; report the numbers.
 ```
 
-## Prompt: Freebuff — factory conveyor minigame
+## Prompt: Freebuff — factory conveyor minigame ✅ (done, integrated)
 
 ```
 Follow AGENTS.md strictly. Your scope in this session is ONLY src/minigames/factory_conveyor/.
