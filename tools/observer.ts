@@ -5,6 +5,7 @@
  *   npm run observe -- --lives 1 --chronicle        # print one full Chronicle
  */
 import { loadContentDir } from '../src/content/loader';
+import { dayFromYmd } from '../src/engine/calendar';
 import { createLifeState } from '../src/engine/creation';
 import { buildChronicle, chronicleToText } from '../src/engine/chronicle';
 import { Game, hashPolicy, playToEnd } from '../src/engine/game';
@@ -37,6 +38,7 @@ let missing = 0;
 let employed = 0;
 let graduates = 0;
 let married = 0;
+const wealth: number[] = [];
 
 for (let i = 0; i < lives; i++) {
   const year = from + (i % (to - from + 1));
@@ -53,6 +55,9 @@ for (let i = 0; i < lives; i++) {
   if (s.log.some((l) => l.title === 'New job')) employed++;
   if (s.player.education.level === 3) graduates++;
   if (s.log.some((l) => l.title === 'Married')) married++;
+  // Net worth at death in 2023 pounds, so lives from different eras compare.
+  const end = s.player.deathDay ?? s.day;
+  wealth.push(Number(economy.inflate(s.player.money, end, dayFromYmd(2023, 7, 1), 'UK').units) / 4800);
   if (showChronicle && i === 0) console.log(chronicleToText(buildChronicle(s)), '\n');
 }
 
@@ -65,6 +70,9 @@ console.log(`LIFESPAN observer — ${lives} lives, born ${from}–${to}, seed "$
 console.log(`Speed:            ${(ms / lives).toFixed(1)} ms per life (${(ms / 1000).toFixed(1)} s total)`);
 console.log(`Lifespan:         mean ${mean.toFixed(1)}, median ${ages[Math.floor(ages.length / 2)]}, min ${ages[0]}, max ${ages.at(-1)}`);
 console.log(`Ever employed:    ${pct(employed)}   graduates: ${pct(graduates)}   ever married: ${pct(married)}`);
+wealth.sort((a, b) => a - b);
+const q = (f: number) => `£${Math.round(wealth[Math.floor(f * (wealth.length - 1))]!).toLocaleString('en-GB')}`;
+console.log(`Net worth at death (2023 £): median ${q(0.5)}, 10th pct ${q(0.1)}, 90th pct ${q(0.9)}`);
 console.log(`Karma events:     ${(karma / lives).toFixed(2)} per life   nemeses: ${(nemeses / lives).toFixed(2)} per life`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);
 console.log('Causes of death:');

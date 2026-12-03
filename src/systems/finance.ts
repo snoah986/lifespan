@@ -22,10 +22,14 @@ export function weeklyCosts(sim: Sim): Money {
   if (age < 16 || (p.education.stage !== 'finished' && p.education.stage !== 'university')) return gbp(0n);
   const income = weeklyIncome(sim);
   const children = Object.values(sim.state.npcs).filter((n) => n.relation === 'child' && isAlive(n) && n.birthDay > sim.state.day - 18 * 365).length;
-  const base = multiply(awe, 0.2);
-  const lifestyle = multiply(income, 0.75);
+  // Housing: rent or a mortgage while working age; mostly paid off in retirement; housing benefit when out of work.
+  const housingShare = p.retired ? 0.05 : p.job ? 0.18 : p.education.stage === 'university' ? 0.1 : 0.08;
+  const housing = multiply(awe, housingShare);
+  // Everything else: most of what comes in goes out (a typical saving rate is under 10%), with a subsistence floor.
+  const floor = multiply(awe, 0.15);
+  const lifestyle = multiply(income, 0.72);
   const childCost = multiply(awe, 0.08 * children);
-  return add(compare(lifestyle, base) > 0 ? lifestyle : base, childCost);
+  return add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost);
 }
 
 /** Apply `weeks` of income and costs. */

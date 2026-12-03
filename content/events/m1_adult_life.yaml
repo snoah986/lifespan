@@ -7,7 +7,7 @@ events:
     category: romance
     stages: [adulthood]
     age: { min: 17, max: 55 }
-    weight: 1.5
+    weight: 2
     cooldownYears: 1
     when: { path: player.hasPartner, op: "==", value: false }
     roles:
@@ -20,7 +20,7 @@ events:
       - id: ask_out
         label: Ask to see {{role.stranger:him}} again
         outcomes:
-          - weight: 3
+          - weight: 2
             text: "{{role.stranger.firstName}} says yes before you've finished asking."
             effects:
               - { type: bond, role: stranger, bond: partner }
@@ -28,7 +28,8 @@ events:
               - { type: memory, role: stranger, interaction: courted_them, domain: romantic, valence: 2, severity: 4 }
               - { type: life_stat, stat: happiness, delta: 10 }
               - { type: follow_up, event: proposal, afterWeeks: { min: 52, max: 200 }, roles: { partner: stranger } }
-          - text: "{{role.stranger.firstName}} is flattered, and seeing someone. It was a nice conversation anyway."
+          - weight: 2
+            text: "{{role.stranger.firstName}} is flattered, and seeing someone. It was a nice conversation anyway."
       - id: let_it_go
         label: Let it go
         outcomes:
@@ -50,7 +51,7 @@ events:
       - id: propose
         label: Propose
         outcomes:
-          - weight: 4
+          - weight: 3
             text: "{{role.partner.firstName}} says yes, and then laughs, and then cries a bit. You set a date."
             effects:
               - { type: bond, role: partner, bond: spouse }
@@ -268,3 +269,39 @@ events:
     immediate:
       - { type: relationship, role: child, delta: 5 }
       - { type: life_stat, stat: happiness, delta: 6 }
+
+  - id: drifting_apart
+    category: romance
+    stages: [adulthood]
+    age: { min: 17, max: 60 }
+    weight: 0.5
+    cooldownYears: 3
+    when: { all: [{ path: player.hasPartner, op: "==", value: true }, { path: player.married, op: "==", value: false }] }
+    roles:
+      - { id: partner, select: partner, when: { path: role.partner.bond, op: "==", value: partner } }
+    title: Drifting
+    body: >-
+      You and {{role.partner.firstName}} have started having the same conversation about {{where this is
+      going|whether to move in|money|nothing much}}, and neither of you enjoys it.
+    choices:
+      - id: talk
+        label: Talk it through properly
+        outcomes:
+          - weight: 3
+            text: It takes all night. Something gets mended that you hadn't known was broken.
+            effects:
+              - { type: relationship, role: partner, delta: 15 }
+          - text: "It takes all night, and by the morning you both know. {{role.partner.firstName}} takes {{role.partner:his}} records."
+            effects:
+              - { type: bond, role: partner, bond: ex_partner }
+              - { type: life_stat, stat: happiness, delta: -10 }
+              - { type: memory, role: partner, interaction: parted_ways, domain: romantic, valence: -1, severity: 4 }
+      - id: end_it
+        label: End it
+        outcomes:
+          - text: "It's kinder this way, you tell yourself. {{role.partner.firstName}} doesn't argue, which hurts more than you expected."
+            effects:
+              - { type: bond, role: partner, bond: ex_partner }
+              - { type: life_stat, stat: happiness, delta: -6 }
+              - { type: memory, role: partner, interaction: ended_it, domain: romantic, valence: -2, severity: 5 }
+              - { type: ledger, role: partner, grudge: 2 }
