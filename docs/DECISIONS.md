@@ -100,14 +100,13 @@ design questions and ideas were put to the owner (46–53).
 | 60 | Branch names | **`main`** (integration: engine/DB/CI, owner merges) · **`claude/*`** (Claude Code) · **`feat/<module>`** (Freebuff) · **`content/<topic>`** (Gemini). | Supersedes `freebuff/*` in #58. CI runs on all of them. Owner-approved. |
 | 61 | Contract locations | Contracts live beside their systems: `src/minigames/types.ts`, `src/engine/eventTypes.ts`, `src/writing/types.ts`, `src/world/historyTypes.ts` (+ `conditionTypes.ts`, `attributes.ts`, `rng.ts`). Zod is the single source of truth; JSON Schemas generated into `docs/schemas/`. | Replaces the planned `src/contracts/` folder. Owner-approved. |
 | 62 | Legacy prototype | Attributes harvested into `src/engine/attributes.ts`, world events into `content/history/legacy_world_events.yaml` (sources added; the corrupted Soviet-collapse text rewritten). Old JS files removed. | |
+| 63 | Engine money unit | **GBP stored as bigint 1/4800ths of a pound** (farthing 5, old ½d 10, old 1d 20, new ½p 24, new 1p 48, 1s 240, £1 4800); **USD as bigint cents.** Display rounds to the smallest coin in circulation (farthing to 1960, old ½d to Jul 1969, 1d to Decimal Day, new ½p to 1984, then 1p) using banker's rounding, which reproduces the official Decimal Day conversion table. | Owner-approved; 1/4800 chosen over 1/2400 so 1945–60 farthings are exact. Implemented in `src/engine/money.ts`. |
 
 ---
 
 ## Open questions (to resolve during review)
 
 - ~~Legacy code in `src/`~~ — resolved by #62.
-- **Canonical money unit inside the engine.** Content uses old pence / pence / cents. Converting old pence to new
-  pence isn't a whole number (1d = 0.41666p). Proposal: engine stores GBP internally in 1/2400ths of a pound
-  (old penny = 10, new penny = 24, old halfpenny = 5, new halfpenny = 12 — all exact) and USD in cents. Awaiting owner OK.
+- ~~Canonical money unit~~ — resolved by #63.
 - ~~Private repo + public release~~ — resolved by T5.
 - The documentary MP4 export needs ffmpeg bundled with the app (LGPL build) — confirm acceptable size (~80 MB).

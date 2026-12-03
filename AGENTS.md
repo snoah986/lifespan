@@ -26,8 +26,9 @@ Read this first, then `docs/DECISIONS.md` and `docs/DESIGN.md`.
 2. **Seeded RNG streams only.** Never call `Math.random()` (or use `Date.now()` for gameplay). Use the injected streams
    from `src/engine/rng.ts` (`creation`, `world`, `events`, `karma`, `npc`, `health`, `minigame`, `text`) so text
    variation or opening a UI panel can never shift a gameplay roll.
-3. **Money is integers.** Integer minor units only, never floats. In content: `old_pence` (UK before 15 Feb 1971),
-   `pence` (UK after), `cents` (US). Display only via the era currency formatter.
+3. **Money is integers.** Use the `Money` type from `src/engine/money.ts` (bigint; GBP in 1/4800ths of a pound, USD in
+   cents) — never floats. In content: `old_pence` (UK before 15 Feb 1971), `pence` (UK after), `cents` (US). Display
+   only via `formatMoney` (£sd before Decimal Day, coins rounded to what was in circulation).
 4. **Offline, no AI at runtime.** No LLMs, no network APIs, no cloud dependencies. All text comes from the procedural
    writing engine (`src/writing/`) and content packs (`content/`).
 5. **NPCs persist; karma is slow.** Never delete an NPC. Dead NPCs are frozen read-only. Active circle ticks every player
@@ -74,6 +75,7 @@ Read this first, then `docs/DECISIONS.md` and `docs/DESIGN.md`.
 | History, economics, laws, office holders | `src/world/historyTypes.ts` | `docs/schemas/pack.timeline/economics/laws/office_holders.schema.json` |
 | Attributes (visible / hidden) | `src/engine/attributes.ts` | — |
 | RNG streams | `src/engine/rng.ts` | — |
+| Money + calendar | `src/engine/money.ts`, `src/engine/calendar.ts` | — |
 
 - Changing a contract needs the owner's OK. After any change run `npm run schemas` and commit `docs/schemas/`
   (CI fails if they are stale). JSON Schemas cover structure; cross-field rules (Decimal Day units, role references,
