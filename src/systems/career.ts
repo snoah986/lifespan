@@ -7,6 +7,7 @@ import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
+import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import {
   INTENSITY_RULES,
@@ -85,6 +86,7 @@ export function startJob(sim: Sim, careerId: string): string {
   createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(35, 58)), context: 'work', isBoss: true });
   for (let i = 0; i < 2; i++) createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(17, 55)), context: 'work' });
   log(sim, { kind: 'milestone', title: 'New job', text: `Started work as a ${c.titles[0].toLowerCase()}.`, significance: 3 });
+  addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Appointment confirmed', body: `Your appointment as ${c.titles[0].toLowerCase()} is confirmed. Your first day is today.` });
   return write(sim, `{{@first_day_at_work}}`);
 }
 

@@ -5,12 +5,15 @@ import { HIDDEN_ATTRIBUTE_IDS } from './attributes';
 import { buildChronicle } from './chronicle';
 import { createLifeState, rollBabies } from './creation';
 import { Game, hashPolicy, playToEnd } from './game';
-import { ageOf } from './sim';
+import { ageOf, createNpc } from './sim';
+import { applyEffects, castRoles } from './events';
+import type { Effect } from './eventTypes';
 import { loadContentDir } from '../content/loader';
 import { minDelayYears, timeFactor } from '../npc/reappearance';
 import { baseAnnualMortality, eraFactor } from '../systems/health';
 import { gradeForScore, MinigameInputSchema } from '../minigames/types';
 import { schoolLeavingAge } from '../systems/education';
+import { startJob } from '../systems/career';
 
 const content = loadContentDir('content');
 
@@ -111,6 +114,65 @@ describe('a whole life, headless', () => {
     const ids = Object.keys(g.state.npcs);
     expect(ids.length).toBeGreaterThan(1);
     for (const npc of Object.values(g.state.npcs)) expect(npc.tier).toBe('frozen');
+  });
+});
+
+describe('relationships and the Desk', () => {
+  it('tracks partner, spouse, former partner, child, and correspondence state', () => {
+    const game = Game.start(createLifeState('relationships', { year: 1980 }, content), content);
+    const partner = createNpc(game.sim, game.sim.rng.npc, { birthDay: game.state.day, context: 'romance' });
+    const bind = { partner: partner.id };
+    const apply = (bond: Effect): void => applyEffects(game.sim, [bond], bind);
+    apply({ type: 'bond', role: 'partner', bond: 'partner' });
+    expect(partner.bond).toBe('partner');
+    apply({ type: 'bond', role: 'partner', bond: 'spouse' });
+    expect(partner.bond).toBe('spouse');
+    expect(game.state.log.some((entry) => entry.title === 'Married' && entry.npcIds?.includes(partner.id))).toBe(true);
+    apply({ type: 'bond', role: 'partner', bond: 'ex_partner' });
+    expect(partner.bond).toBe('ex_partner');
+    const child = createNpc(game.sim, game.sim.rng.npc, { birthDay: game.state.day, context: 'family' });
+    applyEffects(game.sim, [{ type: 'bond', role: 'child', bond: 'child' }], { child: child.id });
+    expect(child.relation).toBe('child');
+    expect(child.bond).toBe('family');
+    expect(game.state.inbox.some((item) => item.subject === 'A new arrival')).toBe(true);
+    const chronicle = buildChronicle(game.state);
+    expect(chronicle.infobox).toContainEqual({ label: 'Children', value: '1' });
+    expect(chronicle.score.breakdown.find((part) => part.label === 'Family')?.points).toBeGreaterThanOrEqual(175);
+    const legacy = JSON.parse(game.save()) as Record<string, unknown>;
+    delete legacy.inbox;
+    expect(Game.load(JSON.stringify(legacy), content).state.inbox).toEqual([]);
+  });
+
+  it('can spawn a child role for a content event that explicitly allows it', () => {
+    const game = Game.start(createLifeState('child-role', { year: 1980 }, content), content);
+    const source = content.events.get('family_child_day_out')!;
+    const event = { ...source, roles: [{ id: 'child', select: 'child' as const, createIfMissing: true }] };
+    const roles = castRoles(game.sim, event);
+    expect(roles).toBeDefined();
+    const childId = roles?.child
+    expect(childId).toBeDefined();
+    expect(Object.values(game.state.npcs).find((npc) => npc.id === childId)?.relation).toBe('child');
+  });
+
+  it('puts appointment notices and quarterly household statements on the Desk', () => {
+    const preEmail = Game.start(createLifeState('job-notice', { year: 1980 }, content), content);
+    startJob(preEmail.sim, 'office_clerk');
+    expect(preEmail.state.inbox.some((item) => item.kind === 'job_notice')).toBe(true);
+
+    const modern = Game.start(createLifeState('quarterly-bill', { year: 1980 }, content), content);
+    modern.state.player.education.stage = 'finished';
+    modern.state.day = Math.ceil((modern.state.player.birthDay + 20 * 365) / 91) * 91 - 7;
+    modern.step();
+    expect(modern.state.inbox.some((item) => item.kind === 'email' && item.subject === 'Quarterly household account')).toBe(true);
+  });
+
+  it('creates a child through the have-child effect and records their family milestone', () => {
+    const game = Game.start(createLifeState('child', { year: 1980 }, content), content);
+    applyEffects(game.sim, [{ type: 'have_child' }], {});
+    const child = Object.values(game.state.npcs).find((npc) => npc.relation === 'child');
+    expect(child).toBeDefined();
+    expect(game.state.log.some((entry) => entry.title === 'A child is born')).toBe(true);
+    expect(game.state.inbox.some((item) => item.subject === 'A new arrival')).toBe(true);
   });
 });
 

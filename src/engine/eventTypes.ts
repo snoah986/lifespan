@@ -148,7 +148,7 @@ export const EffectSchema = z.discriminatedUnion('type', [
   z.strictObject({
     type: z.literal('bond'),
     role: RoleIdSchema,
-    bond: z.enum(['friend', 'partner', 'spouse', 'ex_partner', 'acquaintance']),
+    bond: z.enum(['friend', 'partner', 'spouse', 'ex_partner', 'child', 'acquaintance']),
   }),
   /** The player has a child (with their current partner/spouse if any). */
   z.strictObject({ type: z.literal('have_child') }),

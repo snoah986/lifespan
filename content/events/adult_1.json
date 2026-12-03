@@ -3475,6 +3475,389 @@
           ]
         }
       ]
+    },
+    {
+      "id": "romance_first_meeting",
+      "category": "romance",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 65
+      },
+      "cooldownYears": 5,
+      "when": {
+        "path": "player.hasPartner",
+        "op": "==",
+        "value": false
+      },
+      "roles": [
+        {
+          "id": "stranger",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Face You Remember",
+      "body": "You meet {{role.stranger.fullName}} in the queue outside the {{@era_high_street}}. The conversation finds its feet over {{@era_food_out}} and turns into a plan for another evening.",
+      "choices": [
+        {
+          "id": "meet_again",
+          "label": "Ask to see {{role.stranger:him}} again",
+          "outcomes": [
+            {
+              "text": "The next meeting is easier. By the time you part, neither of you is in a hurry to go home.",
+              "effects": [
+                {
+                  "type": "bond",
+                  "role": "stranger",
+                  "bond": "partner"
+                },
+                {
+                  "type": "relationship",
+                  "role": "stranger",
+                  "delta": 20
+                },
+                {
+                  "type": "memory",
+                  "role": "stranger",
+                  "interaction": "began_relationship",
+                  "domain": "romantic",
+                  "valence": 2,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave_as_friendly",
+          "label": "Part as friends",
+          "outcomes": [
+            {
+              "text": "You exchange numbers and part on good terms, leaving the possibility open without making promises.",
+              "effects": [
+                {
+                  "type": "bond",
+                  "role": "stranger",
+                  "bond": "friend"
+                },
+                {
+                  "type": "relationship",
+                  "role": "stranger",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "weight": 5
+    },
+    {
+      "id": "romance_marriage_proposal",
+      "category": "romance",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 20,
+        "max": 75
+      },
+      "cooldownYears": 8,
+      "when": {
+        "all": [
+          {
+            "path": "player.hasPartner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.married",
+            "op": "==",
+            "value": false
+          }
+        ]
+      },
+      "roles": [
+        {
+          "id": "partner",
+          "select": "partner",
+          "when": {
+            "path": "role.partner.bond",
+            "op": "==",
+            "value": "partner"
+          }
+        }
+      ],
+      "title": "The Question",
+      "body": "{{role.partner.firstName}} has been carrying a small box in {{role.partner:his}} coat pocket all evening. At last, over tea and {{@era_food_home}}, {{role.partner:he}} asks if you can imagine growing old together.",
+      "choices": [
+        {
+          "id": "say_yes",
+          "label": "Say yes",
+          "outcomes": [
+            {
+              "text": "The answer comes out before the nerves can get in the way. The two of you begin talking about dates and who must be told first.",
+              "effects": [
+                {
+                  "type": "bond",
+                  "role": "partner",
+                  "bond": "spouse"
+                },
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": 15
+                },
+                {
+                  "type": "memory",
+                  "role": "partner",
+                  "interaction": "agreed_to_marry",
+                  "domain": "romantic",
+                  "valence": 3,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "not_yet",
+          "label": "Ask for more time",
+          "outcomes": [
+            {
+              "text": "You ask to let the question sit for a while. {{role.partner.firstName}} looks disappointed, then takes your hand.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "romance_parting_ways",
+      "category": "romance",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 20,
+        "max": 85
+      },
+      "cooldownYears": 6,
+      "when": {
+        "path": "player.hasPartner",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "partner",
+          "select": "partner"
+        }
+      ],
+      "title": "The Conversation Neither Wanted",
+      "body": "After months of missed calls and careful silences, you and {{role.partner.firstName}} sit down together. There is no row, only the recognition that your shared life has become two separate ones.",
+      "choices": [
+        {
+          "id": "part_gently",
+          "label": "End the relationship kindly",
+          "outcomes": [
+            {
+              "text": "You give each other time to say what needs saying. The goodbye hurts, but neither of you tries to make it cruel.",
+              "effects": [
+                {
+                  "type": "bond",
+                  "role": "partner",
+                  "bond": "ex_partner"
+                },
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": -8
+                },
+                {
+                  "type": "memory",
+                  "role": "partner",
+                  "interaction": "ended_relationship",
+                  "domain": "romantic",
+                  "valence": -1,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "try_again",
+          "label": "Agree to work on it",
+          "outcomes": [
+            {
+              "text": "You make a list of small promises rather than grand ones, and agree to try for another season.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": 8
+                },
+                {
+                  "type": "memory",
+                  "role": "partner",
+                  "interaction": "chose_to_reconcile",
+                  "domain": "romantic",
+                  "valence": 1,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "family_consider_child",
+      "category": "family",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 20,
+        "max": 45
+      },
+      "cooldownYears": 4,
+      "when": {
+        "path": "player.hasPartner",
+        "op": "==",
+        "value": true
+      },
+      "title": "A Room for Someone Else",
+      "body": "The subject comes up in the ordinary way: a borrowed pram, a cousin's baby asleep against your shoulder, or a spare room used for storage. You and your partner talk about whether there might be room for a child in your life.",
+      "choices": [
+        {
+          "id": "have_child",
+          "label": "Try to start a family",
+          "outcomes": [
+            {
+              "text": "The decision brings equal measures of hope and nerves. Some months later, a new voice changes the scale of every room in the house.",
+              "effects": [
+                {
+                  "type": "have_child"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "label": "Wait until life is steadier",
+          "outcomes": [
+            {
+              "text": "You leave the question open, but agree to speak about it again next year.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "weight": 4
+    },
+    {
+      "id": "family_child_day_out",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 24,
+        "max": 80
+      },
+      "cooldownYears": 5,
+      "when": {
+        "path": "player.childrenCount",
+        "op": ">",
+        "value": 0
+      },
+      "roles": [
+        {
+          "id": "child",
+          "select": "child"
+        }
+      ],
+      "title": "An Afternoon Together",
+      "body": "You and {{role.child.firstName}} get an afternoon to yourselves. The plan is simple: a walk, something to eat, and a little time without either of you watching the clock. {{@era_weather}}",
+      "choices": [
+        {
+          "id": "listen",
+          "label": "Let {{role.child:him}} choose what to do",
+          "outcomes": [
+            {
+              "text": "The afternoon takes a turn you would never have planned. On the way home, {{role.child.firstName}} tells you more than usual.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": 8
+                },
+                {
+                  "type": "memory",
+                  "role": "child",
+                  "interaction": "shared_afternoon",
+                  "domain": "family",
+                  "valence": 2,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_to_plan",
+          "label": "Stick to the plan",
+          "outcomes": [
+            {
+              "text": "You make it back on time, full of food and small observations about the neighbourhood.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "weight": 1.5
     }
   ]
 }

@@ -55,6 +55,18 @@ export interface Npc extends Person {
   tier: 'active' | 'background' | 'frozen';
 }
 
+export type CorrespondenceKind = 'letter' | 'bill' | 'job_notice' | 'email';
+
+export interface Correspondence {
+  id: string;
+  day: Day;
+  kind: CorrespondenceKind;
+  sender: string;
+  subject: string;
+  body: string;
+  read: boolean;
+}
+
 export interface MemoryEntry {
   id: string;
   npcId: string;
@@ -184,6 +196,7 @@ export interface GameState {
   scheduled: ScheduledEvent[];
   queue: Card[];
   log: LogEntry[];
+  inbox: Correspondence[];
   rng: Record<RngStreamName, RngState>;
   textMemory: Record<string, number[]>;
   nextId: number;
@@ -206,5 +219,6 @@ export function deserialiseState(json: string): GameState {
     v !== null && typeof v === 'object' && '$bigint' in v ? BigInt((v as { $bigint: string }).$bigint) : v,
   ) as GameState;
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
+  state.inbox ??= [];
   return state;
 }

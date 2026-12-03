@@ -534,6 +534,7 @@
                                     "partner",
                                     "spouse",
                                     "ex_partner",
+                                    "child",
                                     "acquaintance"
                                   ]
                                 }
@@ -989,6 +990,7 @@
                         "partner",
                         "spouse",
                         "ex_partner",
+                        "child",
                         "acquaintance"
                       ]
                     }

@@ -1,14 +1,13 @@
 /**
  * The main play screen: character sidebar, the current card (or time controls), and tabbed side panels
- * (people, life log, settings). Only VISIBLE attributes are ever shown here (AGENTS.md invariant 6).
+ * (People, life log, Desk, settings). Only VISIBLE attributes are ever shown here (AGENTS.md invariant 6).
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import type { Game, AdvanceMode } from '../engine/game';
 import { formatMoney } from '../engine/money';
 import { ageOf, fullName, isAlive, weeklyWage } from '../engine/sim';
-import type { StreetLocation } from '../contracts/render';
 import type { Npc } from '../engine/state';
 import { careerById } from '../data/careers';
 import { INTENSITIES, type Intensity } from '../minigames/types';
@@ -16,9 +15,8 @@ import type { RandomStream } from '../engine/rng';
 import type { MinigameInput, MinigameModule } from '../minigames/types';
 import { findMinigame } from './minigames';
 import { MinigameHost } from './MinigameHost';
+import { Desk } from './Desk';
 import { focusFirst, useNav } from './nav';
-import { StreetViewPanel } from './StreetViewPanel';
-import { streetPropsFor } from './streetView';
 import { saveIdFor, saves } from './platform';
 
 interface ActiveShift {
@@ -27,8 +25,8 @@ interface ActiveShift {
   rng: RandomStream;
 }
 
-type Tab = 'people' | 'log' | 'settings';
-const TABS: Tab[] = ['people', 'log', 'settings'];
+type Tab = 'people' | 'log' | 'career' | 'desk' | 'settings';
+const TABS: Tab[] = ['people', 'log', 'career', 'desk', 'settings'];
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -41,32 +39,11 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const s = game.state;
   const card = game.currentCard;
 
-  // Street view: live save state → contract view-model. Neighbour cues come from the neighbourhood
-  // NPCs the simulation already tracks; everything else is derived in ui/streetView.ts.
-  const streetNeighbours = Object.values(s.npcs)
-    .filter((n) => isAlive(n) && n.context === 'neighbourhood')
-    .sort((a, b) => b.relationship - a.relationship)
-    .map((n) => ({ relationship: n.relationship, alive: true }));
-  const street = streetPropsFor({
-    seed: s.seed,
-    day: s.day,
-    socialClass: s.player.socialClass,
-    neighbourhood: s.player.neighbourhood,
-    happiness: s.player.happiness,
-    health: s.player.health,
-    city: s.city,
-    neighbours: streetNeighbours,
-  });
-  // Street selections arrive here. The simulation has no travel/shop/school actions yet, so the
-  // dashboard reports what it knows about the place; when those systems land they are called here.
-  const visitStreet = (location: StreetLocation) => setStreetNote(streetNoteFor(game, location));
-
   // "Work a shift": only offered when a minigame module exists for this job's archetype.
   const archetype = game.shiftArchetype;
   const [shiftModule, setShiftModule] = useState<MinigameModule<HTMLElement>>();
   const [shift, setShift] = useState<ActiveShift>();
   const [shiftNote, setShiftNote] = useState<string>();
-  const [streetNote, setStreetNote] = useState<string>();
   useEffect(() => {
     let live = true;
     setShiftModule(undefined);
@@ -103,12 +80,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     if (wasDeath) onDeath();
   };
 
-  // On the first card (entering Play) keep the street view in view; focus scrolling would hide it.
-  const firstFocus = useRef(true);
-  useEffect(() => {
-    focusFirst('.card [data-nav], .time [data-nav]', firstFocus.current);
-    firstFocus.current = false;
-  }, [card?.id, card?.outcome]);
+  useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome]);
   useNav(
     {
       back: onQuit,
@@ -146,12 +118,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     <div className="play">
       <Sidebar game={game} />
       <main className="stage">
-        <StreetViewPanel seed={s.seed} snapshot={street} onSelectLocation={visitStreet} />
-        {streetNote && (
-          <p className="street-note" role="status">
-            {streetNote}
-          </p>
-        )}
         {card ? (
           <article className={`card card-${card.source}`}>
             <p className="card-kicker">
@@ -216,12 +182,14 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         <div className="tabs" role="tablist">
           {TABS.map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-              {t === 'people' ? 'People' : t === 'log' ? 'Life' : 'Settings'}
+              {t === 'people' ? 'People' : t === 'log' ? 'Life' : t === 'career' ? 'Career' : t === 'desk' ? 'Desk' : 'Settings'}
             </button>
           ))}
         </div>
         {tab === 'people' && <People game={game} />}
         {tab === 'log' && <LifeLog game={game} />}
+        {tab === 'career' && <CareerLedger game={game} />}
+        {tab === 'desk' && <Desk game={game} onChange={refresh} />}
         {tab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
       </aside>
     </div>
@@ -344,7 +312,7 @@ function relationWord(n: Npc): string {
   }
   if (n.bond === 'spouse') return f ? 'Wife' : 'Husband';
   if (n.bond === 'partner') return 'Partner';
-  if (n.bond === 'ex_partner') return 'Ex';
+  if (n.bond === 'ex_partner') return 'Former partner';
   if (n.bond === 'friend') return 'Friend';
   if (n.isBoss) return 'Boss';
   if (n.context === 'work') return 'Colleague';
@@ -358,22 +326,64 @@ function People({ game }: { game: Game }) {
   const known = new Set(s.memory.map((m) => m.npcId));
   const people = Object.values(s.npcs)
     .filter((n) => n.relation || n.bond !== 'acquaintance' || known.has(n.id) || (n.context === 'work' && isAlive(n)))
-    .sort((a, b) => Number(isAlive(b)) - Number(isAlive(a)) || (b.relation ? 1 : 0) - (a.relation ? 1 : 0) || b.relationship - a.relationship);
+    .sort((a, b) => Number(isAlive(b)) - Number(isAlive(a)) || b.relationship - a.relationship);
+  const groups = [
+    { title: 'Family', members: people.filter((n) => n.relation) },
+    { title: 'Partners', members: people.filter((n) => !n.relation && (n.bond === 'partner' || n.bond === 'spouse' || n.bond === 'ex_partner')) },
+    { title: 'Friends and circle', members: people.filter((n) => !n.relation && !['partner', 'spouse', 'ex_partner', 'acquaintance'].includes(n.bond)) },
+    { title: 'Others', members: people.filter((n) => !n.relation && n.bond === 'acquaintance') },
+  ].filter((group) => group.members.length > 0);
   if (people.length === 0) return <p className="empty">Nobody yet.</p>;
   return (
-    <ul className="people">
-      {people.map((n) => (
-        <li key={n.id} className={isAlive(n) ? '' : 'dead'}>
-          <div>
-            <strong>{fullName(n)}</strong>
-            <span className="meta">
-              {relationWord(n)} · {isAlive(n) ? `${ageOf(n, s.day)}` : `died ${yearOfDay(n.deathDay!)}`}
-            </span>
-          </div>
-          {isAlive(n) && <span className="opinion">{opinionWord(n.relationship)}</span>}
-        </li>
+    <div className="people-groups">
+      {groups.map((group) => (
+        <section key={group.title} className="people-group">
+          <h3>{group.title}</h3>
+          <ul className="people">
+            {group.members.map((n) => (
+              <li key={n.id} className={isAlive(n) ? '' : 'dead'}>
+                <div>
+                  <strong>{fullName(n)}</strong>
+                  <span className="meta">{relationWord(n)} · {isAlive(n) ? `${ageOf(n, s.day)}${n.occupation ? ` · ${n.occupation}` : ''}` : `died ${yearOfDay(n.deathDay!)}`}</span>
+                </div>
+                {isAlive(n) && <span className="opinion">{opinionWord(n.relationship)}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+    </div>
+  );
+}
+
+
+function CareerLedger({ game }: { game: Game }) {
+  const state = game.state;
+  const job = state.player.job;
+  const career = job && careerById(job.careerId);
+  const history = state.log.filter((entry) => ['New job', 'Promotion', 'Let Go', 'Retirement'].includes(entry.title)).slice(-30).reverse();
+  return (
+    <div className="career-ledger">
+      <section className="career-current">
+        <h3>Current work</h3>
+        {job && career ? (
+          <>
+            <h2>{career.titles[job.level]}</h2>
+            <p className="meta">Since {yearOfDay(job.startDay)} · {formatMoney(weeklyWage(game.sim), { date: state.day })} a week</p>
+            <Bar label="Performance" value={Math.round(job.performance * 100)} tone="good" />
+            <Bar label="Mastery" value={Math.round(job.mastery * 100)} tone="good" />
+          </>
+        ) : <p className="meta">{state.player.retired ? 'Retired from work.' : 'No current job.'}</p>}
+      </section>
+      <section className="career-history">
+        <h3>Career history</h3>
+        {history.length ? (
+          <ol className="career-entries">
+            {history.map((entry, i) => <li key={`${entry.day}-${i}`}><span className="meta">{yearOfDay(entry.day)} · age {entry.age}</span><strong>{entry.title}</strong><p>{entry.text}</p></li>)}
+          </ol>
+        ) : <p className="empty">Your work history will collect here.</p>}
+      </section>
+    </div>
   );
 }
 
@@ -444,31 +454,4 @@ function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void
       </button>
     </div>
   );
-}
-
-function streetNoteFor(game: Game, location: StreetLocation): string {
-  const s = game.state;
-  switch (location.kind) {
-    case 'home':
-      return `${location.name} — home, ${s.player.neighbourhood}.`;
-    case 'neighbour':
-      return `${location.name} — ${neighbourNote(s.npcs)}.`;
-    case 'school':
-      return `${location.name} — ${educationText(game).toLowerCase()}.`;
-    case 'shop':
-      return `${location.name} — the shop on the corner.`;
-    case 'bus_stop':
-      return `${location.name} — buses into town every few minutes.`;
-    case 'park':
-      return `${location.name} — the park at the end of the street.`;
-    default:
-      return location.name;
-  }
-}
-
-function neighbourNote(npcs: Record<string, Npc>): string {
-  const next = Object.values(npcs)
-    .filter((n) => isAlive(n) && n.context === 'neighbourhood')
-    .sort((a, b) => b.relationship - a.relationship)[0];
-  return next ? `${fullName(next)}, ${opinionWord(next.relationship).toLowerCase()}` : 'curtains drawn';
 }

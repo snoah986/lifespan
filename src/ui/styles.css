@@ -310,7 +310,7 @@ button.link {
 .card {
   background: var(--bg-card);
   color: var(--ink-card);
-  max-width: 46rem;
+  max-width: 58rem;
   width: 100%;
   padding: 2.5rem 3rem;
   border-radius: 0.3rem;
@@ -721,60 +721,10 @@ button.link {
   font-style: italic;
 }
 
-/* ---------- Street view ---------- */
-.stage {
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.street {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  width: 100%;
-  max-width: 46rem;
-  border-radius: 0.3rem;
-  outline: none;
-}
-
-.street-canvas {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 42vh;
-  min-height: 15rem;
-  overflow: hidden;
-  border: 2px solid var(--line);
-  border-radius: 0.3rem;
-  background: #0d1114;
-}
-
-.street-canvas canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.street:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.street-hint,
-.street-note {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--ink-dim);
-}
-
-.street-note {
-  font-size: 0.9rem;
-  text-align: center;
-}
+/* ---------- Live play ---------- */
 
 /* Narrow preview windows / browser panels: stack the dashboard.
-   The three-column grid needs ~56rem; below that the card, street view and side panels are
-   each given the full width instead of being squeezed into slivers. */
+   The three-column grid needs ~56rem; below that the card and tabs use the available width. */
 @media (max-width: 1000px) {
   body {
     overflow: auto;
@@ -804,13 +754,6 @@ button.link {
     height: 22rem;
     border-top: 1px solid var(--line);
   }
-  .street {
-    max-width: none;
-  }
-  .street-canvas {
-    max-height: 38vh;
-    min-height: 11rem;
-  }
   .card {
     padding: 1.5rem;
   }
@@ -835,9 +778,29 @@ button.link {
   }
 }
 
-/* Short screens (the Preview panel, a docked handheld): keep the card readable below the street. */
-@media (max-height: 820px) {
-  .street-canvas {
-    max-height: 32vh;
-  }
+
+
+.people-groups,
+.desk,
+.career-ledger {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 1rem 1rem;
 }
+
+.people-group { margin-top: 1rem; }
+.people-group h3 { color: var(--ink-dim); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+.desk-item { border-top: 1px solid var(--line); padding: .75rem 0; }
+.desk-item.unread { border-left: .2rem solid var(--accent); padding-left: .6rem; }
+.desk-item h3 { font-family: var(--serif); font-size: 1.1rem; margin: .2rem 0; }
+.desk-item p { margin: .25rem 0; }
+.desk-item-head { display: flex; justify-content: space-between; gap: .5rem; }
+.desk-kind { color: var(--accent); font-size: .75rem; text-transform: uppercase; }
+
+.career-ledger section { padding: 0 1rem .8rem; }
+.career-ledger h2 { font-size: 1.35rem; }
+.career-entries { list-style: none; padding: 0; margin: 0; }
+.career-entries li { border-top: 1px solid var(--line); padding: .5rem 0; }
+.career-entries span, .career-entries strong { display: block; }
+.career-entries p { margin: .2rem 0; font-size: .9rem; }

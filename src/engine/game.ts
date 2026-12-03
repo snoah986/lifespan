@@ -18,7 +18,9 @@ import { onBirthdayEducation, resolveEducationChoice } from '../systems/educatio
 import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
-import { tickFinance } from '../systems/finance';
+import { tickFinance, weeklyCosts } from '../systems/finance';
+import { addCorrespondence } from './desk';
+import { formatMoney, multiply } from './money';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { HistoricalEvent } from '../world/historyTypes';
@@ -243,6 +245,21 @@ export class Game {
     const months = monthIndex(to) - monthIndex(from);
     for (let m = 0; m < months; m++) this.push(...monthlyWork(sim, this.runner));
     tickFinance(sim, stepDays / 7);
+    // Send a household account statement per quarter, separate from the costs already debited.
+    if (ageNow >= 16) {
+      for (let quarter = Math.floor(from / 91) + 1; quarter <= Math.floor(to / 91); quarter++) {
+        const statementDay = Math.min(to, quarter * 91);
+        const amount = formatMoney(multiply(weeklyCosts(sim), 13), { date: statementDay });
+        const modern = yearOfDay(statementDay) >= 1995;
+        addCorrespondence(sim, {
+          kind: modern ? 'email' : 'bill',
+          sender: modern ? 'Household accounts' : 'Household account book',
+          subject: 'Quarterly household account',
+          body: `The rent, food and household accounts for the past quarter come to ${amount}. These regular costs are already reflected in your balance.`,
+          day: statementDay,
+        });
+      }
+    }
 
     // 6. Random content events (Poisson, at most two per step)
     const stepYears = stepDays / 365.25;

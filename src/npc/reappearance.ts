@@ -126,7 +126,13 @@ export function tryReappearance(sim: Sim): Card | undefined {
     const firstRole = (e: EventDef) => e.roles[0]!;
     const fitting = events.filter((e) => {
       const r = firstRole(e);
-      const binds = r.select === 'any_known' || (r.select === 'nemesis' && cand.npc.nemesis) || (r.select === 'ally' && cand.npc.favour >= 3);
+      const binds =
+        (r.select === 'any_known' && sim.state.memory.some((m) => m.npcId === cand.npc.id)) ||
+        (r.select === 'nemesis' && cand.npc.nemesis) ||
+        (r.select === 'ally' && cand.npc.favour >= 3) ||
+        (r.select === 'partner' && (cand.npc.bond === 'partner' || cand.npc.bond === 'spouse')) ||
+        (r.select === 'ex_partner' && cand.npc.bond === 'ex_partner') ||
+        (r.select === 'child' && cand.npc.relation === 'child');
       return binds && check(sim, r.when, { [r.id]: cand.npc.id });
     });
     if (fitting.length === 0) continue;

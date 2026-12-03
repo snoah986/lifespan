@@ -60,6 +60,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free'): GameState {
     scheduled: [],
     queue: [],
     log: [],
+    inbox: [],
     rng: {} as GameState['rng'],
     textMemory: {},
     nextId: 1,

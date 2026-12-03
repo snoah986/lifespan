@@ -10,6 +10,7 @@ import {
   check,
   clamp,
   createNpc,
+  fullName,
   isAlive,
   newId,
   playerAge,
@@ -20,6 +21,7 @@ import {
   type Sim,
 } from './sim';
 import type { Card, LogEntry, Npc } from './state';
+import { addCorrespondence, correspondenceKind } from './desk';
 import { ATTRIBUTES } from './attributes';
 
 
@@ -122,6 +124,12 @@ function createForRole(sim: Sim, role: Role): Npc | undefined {
       return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(24, 60)), context: 'school', occupation: 'teacher' });
     case 'friend':
       return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, peerAge), bond: 'friend', context: age < 18 ? 'school' : 'other', relationship: 30 });
+    case 'partner':
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age), bond: 'partner', context: 'romance', relationship: 30 });
+    case 'ex_partner':
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age), bond: 'ex_partner', context: 'romance', relationship: 10 });
+    case 'child':
+      return createNpc(sim, rng, { birthDay: sim.state.day, parents: [sim.state.player], relation: 'child', bond: 'family', context: 'family', relationship: 60 });
     case 'colleague':
       return sim.state.player.job || sim.state.player.retired
         ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(18, 60)), context: 'work', occupation: sim.state.player.retired ? 'former colleague' : undefined })
@@ -349,14 +357,34 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         const npc = s.npcs[roles[fx.role] ?? ''];
         if (!npc) break;
         if (fx.bond === 'spouse' || fx.bond === 'partner') {
-          // Only one partner at a time in Milestone 1: the previous one becomes an ex.
+          // A new relationship closes the previous one while keeping the former partner in the NPC record.
           for (const other of Object.values(s.npcs)) {
-            if (other.id !== npc.id && (other.bond === 'partner' || other.bond === 'spouse') && isAlive(other)) other.bond = 'ex_partner';
+            if (other.id !== npc.id && (other.bond === 'partner' || other.bond === 'spouse') && isAlive(other)) {
+              other.bond = 'ex_partner';
+              addCorrespondence(sim, { kind: correspondenceKind(sim), sender: fullName(other), subject: 'A change of plans', body: `You and ${fullName(other)} have decided to part ways.` });
+            }
           }
-          npc.context = npc.context === 'other' ? 'romance' : npc.context;
+          npc.context = 'romance';
+        }
+        if (fx.bond === 'child') {
+          npc.relation = 'child';
+          npc.bond = 'family';
+          npc.context = 'family';
+          npc.birthDay = s.day;
+          npc.surname = npc.surname || s.player.surname;
+          log(sim, { kind: 'milestone', title: 'A child is born', text: `${npc.firstName} ${npc.surname} joined the family.`, significance: 5, npcIds: [npc.id] });
+          addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${npc.firstName} ${npc.surname} has been entered in the family record.` });
+          break;
         }
         npc.bond = fx.bond;
-        if (fx.bond === 'spouse') log(sim, { kind: 'milestone', title: 'Married', text: `Married ${npc.firstName} ${npc.surname}.`, significance: 5, npcIds: [npc.id] });
+        if (fx.bond === 'spouse') {
+          log(sim, { kind: 'milestone', title: 'Married', text: `Married ${npc.firstName} ${npc.surname}.`, significance: 5, npcIds: [npc.id] });
+          addCorrespondence(sim, { kind: correspondenceKind(sim), sender: fullName(npc), subject: 'The wedding photographs', body: `A note from ${fullName(npc)} says the photographs should be ready soon. The day still feels slightly unreal.` });
+        } else if (fx.bond === 'partner') {
+          addCorrespondence(sim, { kind: correspondenceKind(sim), sender: fullName(npc), subject: 'A note from someone new', body: `A short note from ${fullName(npc)} asks when you might meet again.` });
+        } else if (fx.bond === 'ex_partner') {
+          addCorrespondence(sim, { kind: correspondenceKind(sim), sender: fullName(npc), subject: 'A final note', body: `A note from ${fullName(npc)} confirms that you have gone your separate ways.` });
+        }
         break;
       }
       case 'have_child': {
@@ -372,6 +400,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           relationship: 60,
         });
         log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
+        addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${child.firstName} ${child.surname} has been entered in the family record.` });
         break;
       }
       case 'set_flag':
