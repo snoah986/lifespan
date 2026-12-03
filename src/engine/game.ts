@@ -8,7 +8,7 @@
  */
 import { yearOfDay, ymdFromDay, dayFromIso, type Day } from './calendar';
 import { EVENTS_PER_YEAR, STEP_DAYS, cardFromEvent, dueScheduled, log, pickContentEvent, resolveContentChoice, stageForAge, systemCard } from './events';
-import { ageOf, attachRng, clamp, check, isAlive, playerAge, syncRng, write, type Sim } from './sim';
+import { ageOf, attachRng, clamp, check, isAlive, netWorth, playerAge, syncRng, write, type Sim } from './sim';
 import { deserialiseState, serialiseState, type Card, type GameState, type Npc } from './state';
 import type { Intensity, MinigameInput } from '../minigames/types';
 import type { LoadedContent } from '../content/loader';
@@ -20,7 +20,8 @@ import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
 import { tickFinance, weeklyCosts } from '../systems/finance';
 import { addCorrespondence } from './desk';
-import { formatMoney, multiply } from './money';
+import { add, formatMoney, multiply, scale } from './money';
+import { givenName, surname } from '../data/names';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { HistoricalEvent } from '../world/historyTypes';
@@ -313,6 +314,23 @@ export class Game {
         p.happiness = clamp(p.happiness - 5, 0, 100);
       }
     }
+    for (const member of s.legacy) {
+      const relative = s.npcs[member.id];
+      if (relative?.deathDay !== undefined) member.deathDay = relative.deathDay;
+    }
+
+    for (const child of Object.values(s.npcs).filter((npc) => npc.relation === 'child' && isAlive(npc) && ageOf(npc, s.day) >= 22)) {
+      if (s.legacy.some((member) => member.relation === 'grandchild' && member.parentId === child.id)) continue;
+      if (!sim.rng.npc.chance(0.72)) continue;
+      const count = sim.rng.npc.int(1, 2);
+      for (let i = 0; i < count; i++) {
+        const sex = sim.rng.npc.chance(0.5) ? 'female' : 'male';
+        const birthYear = yearOfDay(s.day);
+        const firstName = givenName(s.region, sex, birthYear, sim.rng.npc);
+        const lastName = surname(s.region, sim.rng.npc);
+        s.legacy.push({ id: `desc-${child.id}-${i + 1}`, name: `${firstName} ${lastName}`, relation: 'grandchild', generation: 2, birthDay: s.day, parentId: child.id });
+      }
+    }
 
     this.push(...onBirthdayEducation(sim));
 
@@ -418,6 +436,19 @@ export class Game {
     p.deathDay = s.day;
     p.deathCause = cause;
     s.ended = true;
+    const heirs = (p.will?.beneficiaries ?? Object.values(s.npcs).filter((npc) => npc.relation === 'child').map((npc) => npc.id))
+      .filter((id, index, all) => all.indexOf(id) === index && Boolean(s.npcs[id]));
+    const estate = netWorth(p);
+    heirs.forEach((id) => {
+      const person = s.npcs[id]!;
+      const record = s.legacy.find((member) => member.id === id);
+      const share = scale(estate, 1n, BigInt(heirs.length));
+      person.inheritance = person.inheritance ? add(person.inheritance, share) : share;
+      if (record) record.inherited = record.inherited ? add(record.inherited, share) : share;
+      addCorrespondence(this.sim, { kind: 'letter', sender: 'Estate solicitor', subject: `Inheritance for ${person.firstName} ${person.surname}`, body: `${person.firstName} ${person.surname} is named in the estate record. The will and household accounts have been settled.` });
+    });
+    const founder = s.legacy.find((member) => member.id === p.id);
+    if (founder) founder.deathDay = s.day;
     s.queue = [
       systemCard(sim, 'death', {
         title: 'The End',

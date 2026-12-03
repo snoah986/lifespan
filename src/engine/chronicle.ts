@@ -35,6 +35,7 @@ export interface Chronicle {
   hiddenTraits: { id: string; label: string; value: number }[];
   causality: ChronicleLink[];
   people: { name: string; relation: string; alive: boolean; opinion: number; nemesis: boolean }[];
+  legacyMap: { name: string; relation: string; generation: number; inherited?: string }[];
   score: { total: number; breakdown: { label: string; points: number }[] };
 }
 
@@ -115,6 +116,8 @@ export function buildChronicle(state: GameState): Chronicle {
     .map((l) => `${yearOfDay(l.day)} (age ${l.age}): ${l.text}`);
 
   const history = byKind(state.log, ['history']).map((l) => `${yearOfDay(l.day)}, aged ${l.age}: ${l.title}.`);
+  const pathSummary = `The surviving records show a criminal record of ${p.paths.crime}, public profile of ${p.paths.fame}, service record of ${p.paths.military}, and intelligence career of ${p.paths.intelligence}.`;
+  const documentaryMoments = state.log.filter((entry) => entry.significance >= 4 && entry.eventId !== 'death').slice(-8);
 
   const sections: ChronicleSection[] = [
     { heading: 'Early life', paragraphs: early },
@@ -122,6 +125,10 @@ export function buildChronicle(state: GameState): Chronicle {
     { heading: 'Career', paragraphs: career.length ? career : ['Never held a regular job.'] },
     { heading: 'Personal life', paragraphs: personal.length ? personal : ['A quiet life, as far as the record shows.'] },
     { heading: 'Lived through', paragraphs: history.length ? history : ['Nothing that made the papers.'] },
+    { heading: 'Documentary: a life in the record', paragraphs: [pathSummary, ...documentaryMoments.map((entry) => `${yearOfDay(entry.day)}, age ${entry.age}: ${entry.title}. ${entry.text}`)] },
+    { heading: 'Estate record', paragraphs: [
+      p.will ? `A will was signed in ${yearOfDay(p.will.signedDay)} for ${p.will.beneficiaries.length} named beneficiary${p.will.beneficiaries.length === 1 ? '' : 'ies'}.` : 'No signed will was found in the surviving papers.',
+    ] },
   ];
 
   const memById = new Map(state.memory.map((m) => [m.id, m]));
@@ -177,6 +184,7 @@ export function buildChronicle(state: GameState): Chronicle {
     hiddenTraits,
     causality,
     people,
+    legacyMap: state.legacy.map((member) => ({ name: member.name, relation: member.relation, generation: member.generation, ...(member.inherited ? { inherited: formatMoney(member.inherited, { date: end }) } : {}) })),
     score: { total, breakdown },
   };
 }

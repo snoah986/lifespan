@@ -63,6 +63,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free', city: City): GameSta
     brokenAnchors: [],
     activeLaws: [],
     policyModifiers: { housingCostBp: 0, incomeTaxBp: 0 },
+    legacy: [],
     scheduled: [],
     queue: [],
     log: [],
@@ -171,11 +172,18 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     flags: [],
     memoryCards: [],
     peakMoney: zero,
+    paths: { crime: 0, fame: 0, military: 0, intelligence: 0 },
     assets: {
       housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },
       savings: zero, indexFund: zero, pensionPot: zero, lastValuationDay: birthDay,
     },
   };
+  state.legacy.push({ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay });
+  for (const npc of Object.values(state.npcs).filter((person) => person.relation)) {
+    const relation = npc.relation === 'sibling' ? 'sibling' : 'ancestor';
+    const generation = npc.relation === 'grandparent' ? -2 : npc.relation === 'sibling' ? 0 : -1;
+    state.legacy.push({ id: npc.id, name: fullName(npc), relation, generation, birthDay: npc.birthDay, parentId: state.player.id });
+  }
   for (const name of Object.keys(rng) as RngStreamName[]) state.rng[name] = rng[name].getState();
   return state;
 }

@@ -38,6 +38,9 @@ let missing = 0;
 let employed = 0;
 let graduates = 0;
 let married = 0;
+let willsSigned = 0;
+let descendantRecords = 0;
+const pathTotals = { crime: 0, fame: 0, military: 0, intelligence: 0 };
 const wealth: number[] = [];
 const cityCounts = new Map<string, number>();
 
@@ -58,6 +61,9 @@ for (let i = 0; i < lives; i++) {
   if (s.log.some((l) => l.title === 'New job')) employed++;
   if (s.player.education.level === 3) graduates++;
   if (s.log.some((l) => l.title === 'Married')) married++;
+  if (s.player.will) willsSigned++;
+  descendantRecords += s.legacy.filter((member) => member.generation > 0).length;
+  for (const path of Object.keys(pathTotals) as (keyof typeof pathTotals)[]) pathTotals[path] += s.player.paths[path];
   // Net worth at death in 2023 pounds, so lives from different eras compare.
   const end = s.player.deathDay ?? s.day;
   const wealthInGbp = economy.convert(s.player.money, 'GBP', end);
@@ -79,6 +85,8 @@ wealth.sort((a, b) => a - b);
 const q = (f: number) => `£${Math.round(wealth[Math.floor(f * (wealth.length - 1))]!).toLocaleString('en-GB')}`;
 console.log(`Net worth at death (2023 £): median ${q(0.5)}, 10th pct ${q(0.1)}, 90th pct ${q(0.9)}`);
 console.log(`Karma events:     ${(karma / lives).toFixed(2)} per life   nemeses: ${(nemeses / lives).toFixed(2)} per life`);
+console.log(`Legacy records:   ${(descendantRecords / lives).toFixed(2)} descendants per life   wills: ${pct(willsSigned)}`);
+console.log(`Upper-tier paths: crime ${(pathTotals.crime / lives).toFixed(1)} · fame ${(pathTotals.fame / lives).toFixed(1)} · military ${(pathTotals.military / lives).toFixed(1)} · intelligence ${(pathTotals.intelligence / lives).toFixed(1)} (mean 0–100)`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);
 console.log('Causes of death:');
 for (const [cause, n] of [...causes].sort((a, b) => b[1] - a[1])) console.log(`  ${cause.padEnd(30)} ${pct(n)}`);

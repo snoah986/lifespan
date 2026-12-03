@@ -37,6 +37,19 @@ export function ChronicleView({ state, onDone }: { state: GameState; onDone: () 
             ))}
           </section>
         ))}
+        <section>
+          <h2>Legacy map</h2>
+          {c.legacyMap.length ? (
+            <ul className="legacy-map">
+              {c.legacyMap.map((member) => (
+                <li key={`${member.generation}-${member.name}`} style={{ marginInlineStart: `${Math.max(0, member.generation) * 1.5}rem` }}>
+                  <strong>{member.name}</strong> · {member.relation}, generation {member.generation}
+                  {member.inherited ? ` · inherited ${member.inherited}` : ''}
+                </li>
+              ))}
+            </ul>
+          ) : <p>No family records survived.</p>}
+        </section>
         {c.causality.length > 0 && (
           <section>
             <h2>What came back</h2>

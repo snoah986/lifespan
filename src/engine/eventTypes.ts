@@ -181,6 +181,8 @@ export const EffectSchema = z.discriminatedUnion('type', [
      */
     roles: z.record(RoleIdSchema, RoleIdSchema).optional(),
   }),
+  z.strictObject({ type: z.literal('life_path'), path: z.enum(['crime', 'fame', 'military', 'intelligence']), delta: z.int().min(-10).max(10), flag: FlagNameSchema.optional() }),
+  z.strictObject({ type: z.literal('sign_will'), beneficiaries: z.array(RoleIdSchema).max(8) }),
 ]);
 export type Effect = z.infer<typeof EffectSchema>;
 

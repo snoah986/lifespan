@@ -375,6 +375,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           npc.context = 'family';
           npc.birthDay = s.day;
           npc.surname = npc.surname || s.player.surname;
+          if (!s.legacy.some((member) => member.id === npc.id)) s.legacy.push({ id: npc.id, name: fullName(npc), relation: 'child', generation: 1, birthDay: npc.birthDay, parentId: s.player.id });
           log(sim, { kind: 'milestone', title: 'A child is born', text: `${npc.firstName} ${npc.surname} joined the family.`, significance: 5, npcIds: [npc.id] });
           addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${npc.firstName} ${npc.surname} has been entered in the family record.` });
           break;
@@ -404,6 +405,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         });
         log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
         addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${child.firstName} ${child.surname} has been entered in the family record.` });
+        s.legacy.push({ id: child.id, name: fullName(child), relation: 'child', generation: 1, birthDay: child.birthDay, parentId: s.player.id });
         break;
       }
       case 'set_flag':
@@ -478,6 +480,19 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           ? Object.fromEntries(Object.entries(fx.roles).flatMap(([next, here]) => (roles[here] ? [[next, roles[here]]] : [])))
           : { ...roles };
         s.scheduled.push({ eventId: fx.event, day: s.day + weeks * 7, roles: carried });
+        break;
+      }
+      case 'life_path': {
+        s.player.paths[fx.path] = clamp(s.player.paths[fx.path] + fx.delta, 0, 100);
+        if (fx.flag && !s.player.flags.includes(fx.flag)) s.player.flags.push(fx.flag);
+        const labels = { crime: 'criminal record', fame: 'public profile', military: 'service record', intelligence: 'intelligence career' };
+        log(sim, { kind: 'milestone', title: `${labels[fx.path][0]!.toUpperCase()}${labels[fx.path].slice(1)} updated`, text: `${labels[fx.path]} now stands at ${s.player.paths[fx.path]}.`, significance: fx.path === 'crime' || fx.path === 'military' ? 4 : 3 });
+        break;
+      }
+      case 'sign_will': {
+        const beneficiaries = fx.beneficiaries.map((role) => roles[role]).filter((id): id is string => Boolean(id));
+        s.player.will = { beneficiaries: [...new Set(beneficiaries)], signedDay: s.day };
+        addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Solicitor', subject: 'Signed will and estate instructions', body: `Your instructions have been recorded for ${beneficiaries.length} named beneficiary${beneficiaries.length === 1 ? '' : 'ies'}. You can revisit them as your family changes.` });
         break;
       }
     }

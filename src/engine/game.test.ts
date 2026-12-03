@@ -222,6 +222,28 @@ describe('relationships and the Desk', () => {
     expect(game.state.log.some((entry) => entry.title === 'A child is born')).toBe(true);
     expect(game.state.inbox.some((item) => item.subject === 'A new arrival')).toBe(true);
   });
+
+  it('records a will, distributes the estate to the heir, and adds upper-tier paths to the documentary Chronicle', () => {
+    const game = Game.start(createLifeState('estate-paths', { year: 1980 }, content), content);
+    const child = createNpc(game.sim, game.sim.rng.npc, { birthDay: game.state.day, context: 'family' });
+    applyEffects(game.sim, [{ type: 'bond', role: 'child', bond: 'child' }], { child: child.id });
+    applyEffects(game.sim, [
+      { type: 'life_path', path: 'crime', delta: 8, flag: 'conviction' },
+      { type: 'life_path', path: 'fame', delta: 6 },
+      { type: 'life_path', path: 'military', delta: 5 },
+      { type: 'life_path', path: 'intelligence', delta: 4 },
+      { type: 'sign_will', beneficiaries: ['child'] },
+    ], { child: child.id });
+    game.state.player.money = pounds(900);
+    (game as unknown as { die: (cause: string) => void }).die('old age');
+    const heir = game.state.legacy.find((member) => member.id === child.id);
+    expect(heir?.inherited?.units).toBeGreaterThan(0n);
+    expect(child.inheritance?.units).toBe(heir?.inherited?.units);
+    expect(game.state.inbox.some((item) => item.sender === 'Estate solicitor')).toBe(true);
+    const chronicle = buildChronicle(game.state);
+    expect(chronicle.legacyMap.some((member) => member.name === `${child.firstName} ${child.surname}`)).toBe(true);
+    expect(chronicle.sections.find((section) => section.heading.startsWith('Documentary'))?.paragraphs[0]).toContain('criminal record of 8');
+  });
 });
 
 describe('the Chronicle', () => {

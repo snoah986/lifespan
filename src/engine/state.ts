@@ -37,6 +37,7 @@ export type FamilyRelation = 'mother' | 'father' | 'sibling' | 'child' | 'grandp
 export type MetContext = 'family' | 'school' | 'work' | 'neighbourhood' | 'romance' | 'other';
 
 export interface Npc extends Person {
+  inheritance?: Money;
   relation?: FamilyRelation;
   bond: Bond;
   context: MetContext;
@@ -128,6 +129,8 @@ export interface Player extends Person {
   /** Peak net worth (for the Chronicle). */
   peakMoney: Money;
   office?: PlayerOffice;
+  paths: { crime: number; fame: number; military: number; intelligence: number };
+  will?: { beneficiaries: string[]; signedDay: Day };
   /** Household balance sheet; absent only in saves created before the finance update. */
   assets?: HouseholdAssets;
 }
@@ -144,6 +147,17 @@ export interface PlayerOffice {
   office: 'uk_prime_minister' | 'us_president' | 'nyc_mayor' | 'london_mayor';
   party: string;
   from: Day;
+}
+
+export interface LegacyRecord {
+  id: string;
+  name: string;
+  relation: 'founder' | 'ancestor' | 'child' | 'grandchild' | 'sibling' | 'spouse';
+  generation: number;
+  birthDay: Day;
+  parentId?: string;
+  deathDay?: Day;
+  inherited?: Money;
 }
 
 export interface CardChoice {
@@ -214,6 +228,7 @@ export interface GameState {
   brokenAnchors: string[];
   activeLaws: string[];
   policyModifiers: { housingCostBp: number; incomeTaxBp: number };
+  legacy: LegacyRecord[];
   scheduled: ScheduledEvent[];
   queue: Card[];
   log: LogEntry[];
@@ -243,6 +258,8 @@ export function deserialiseState(json: string): GameState {
   state.inbox ??= [];
   state.activeLaws ??= [];
   state.policyModifiers ??= { housingCostBp: 0, incomeTaxBp: 0 };
+  state.legacy ??= [{ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay: state.player.birthDay }];
+  state.player.paths ??= { crime: 0, fame: 0, military: 0, intelligence: 0 };
   const zero: Money = { currency: state.country === 'US' ? 'USD' : 'GBP', units: 0n };
   state.player.assets ??= {
     housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },
