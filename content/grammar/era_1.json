@@ -1,0 +1,399 @@
+{
+  "kind": "grammar",
+  "id": "era_1",
+  "description": "Era-specific London vocabulary rules (1945-2026+) covering weather, streets, food, drink, radio/TV, music, slang, and transport.",
+  "rules": {
+    "era_weather": [
+      {
+        "text": "Coal smoke hangs low between the chimney pots, tasting faintly of sulphur.",
+        "years": {
+          "to": 1962
+        },
+        "region": "uk"
+      },
+      {
+        "text": "Yellow-grey fog clings to the railings along {{neighbourhood.name}} before noon.",
+        "years": {
+          "to": 1965
+        },
+        "region": "uk"
+      },
+      {
+        "text": "Frost feathers the inside of the bedroom glass until the coal fire takes.",
+        "years": {
+          "to": 1972
+        }
+      },
+      {
+        "text": "A sharp east wind drives horizontal drizzle down the terrace.",
+        "years": {
+          "from": 1945,
+          "to": 1995
+        }
+      },
+      {
+        "text": "The air smells of damp brick and cool rain after a week of muggy grey.",
+        "years": {
+          "from": 1965
+        }
+      },
+      {
+        "text": "Heavy clouds sit low enough to scrape the tower blocks in {{neighbourhood.name}}.",
+        "years": {
+          "from": 1970
+        }
+      },
+      {
+        "text": "Unseasonably warm rain steams off the tarmac while windscreens smear in the glare.",
+        "years": {
+          "from": 1995
+        }
+      },
+      {
+        "text": "Warm stale air settles between the brickwork after a sudden summer downpour.",
+        "years": {
+          "from": 2010
+        }
+      },
+      "It is the kind of London drizzle that never looks heavy enough for an umbrella until your shoulders are soaked."
+    ],
+    "era_street_scene": [
+      {
+        "text": "Women with string shopping bags queue patiently outside the butcher's while an errand boy whistles past on a heavy bike.",
+        "years": {
+          "to": 1956
+        },
+        "region": "uk"
+      },
+      {
+        "text": "Corrugated iron fences still hide the rubble gap at the end of the street, thick with rosebay willowherb.",
+        "years": {
+          "to": 1960
+        },
+        "region": "uk"
+      },
+      {
+        "text": "Polished saloon cars sit along the kerb beside freshly painted front doors and transistor music drifting from an upstairs sash window.",
+        "years": {
+          "from": 1957,
+          "to": 1972
+        }
+      },
+      {
+        "text": "Orange sodium streetlamps buzz to life in the dusk above rusting Cortina roofs and wet evening papers.",
+        "years": {
+          "from": 1970,
+          "to": 1988
+        },
+        "region": "uk"
+      },
+      {
+        "text": "A house alarm wails unanswered down the terrace while white vans mount the kerb and satellite dishes dot the bay windows.",
+        "years": {
+          "from": 1986,
+          "to": 2005
+        }
+      },
+      {
+        "text": "Scaffolding wraps every third terrace for a loft conversion while estate agent boards lean over rows of wheelie bins.",
+        "years": {
+          "from": 2000,
+          "to": 2018
+        },
+        "region": "uk"
+      },
+      {
+        "text": "Delivery mopeds weave past cycle lanes under stark white LED streetlamps while dog-walkers stare down at glowing screens.",
+        "years": {
+          "from": 2015
+        }
+      },
+      "Buses hiss at the stop on the corner of {{neighbourhood.name}}, spraying dirty puddles onto passing ankles."
+    ],
+    "era_street_smell": [
+      {
+        "text": "coal soot, damp wool, and carbolic soap",
+        "years": {
+          "to": 1962
+        }
+      },
+      {
+        "text": "warm chip-shop vinegar, leaded petrol, and wet privet",
+        "years": {
+          "from": 1955,
+          "to": 1988
+        },
+        "region": "uk"
+      },
+      {
+        "text": "diesel fumes, frying onions, and cold rain on paving slabs",
+        "years": {
+          "from": 1980,
+          "to": 2010
+        }
+      },
+      {
+        "text": "roasted coffee, warm asphalt, and spiced street food",
+        "years": {
+          "from": 2005
+        }
+      },
+      "wet brick and bus exhaust"
+    ],
+    "era_food_home": [
+      {
+        "text": "{{fried corned beef and cabbage|dripping on thick white toast|tinned spam with mashed potato|bread and jam}}",
+        "years": {
+          "to": 1956
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{Sunday roast beef and Yorkshire pudding|fish fingers and baked beans|tinned peaches with evaporated milk|steamed jam roly-poly}}",
+        "years": {
+          "from": 1955,
+          "to": 1975
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{spaghetti hoops on toast|shepherd's pie|tinned curry with sultanas|arctic roll out of the freezer}}",
+        "years": {
+          "from": 1970,
+          "to": 1988
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{oven chips and garlic bread|microwave lasagne|quick stir-fry|pesto pasta}}",
+        "years": {
+          "from": 1986,
+          "to": 2008
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{sourdough toast and smashed avocado|air-fryer chicken thighs|takeaway ramen|roast traybake}}",
+        "years": {
+          "from": 2008
+        }
+      },
+      "buttered toast and a hot mug of tea"
+    ],
+    "era_drink_pub": [
+      {
+        "text": "{{a half of mild|a pint of bitter|a brown ale|a port and lemon}}",
+        "years": {
+          "to": 1972
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a pint of lager and lime|a double vodka and tonic|a Babycham|a pint of best}}",
+        "years": {
+          "from": 1968,
+          "to": 1995
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a pint of cold continental lager|a large Pinot Grigio|an alcopop|a gin and tonic}}",
+        "years": {
+          "from": 1992,
+          "to": 2014
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a hazy craft IPA|an oat flat white|a zero-percent lager|an Aperol spritz}}",
+        "years": {
+          "from": 2012
+        }
+      },
+      "a pint at the local"
+    ],
+    "era_radio_tv": [
+      {
+        "text": "{{the wireless on the sideboard|the Light Programme|nine-inch black-and-white BBC}}",
+        "years": {
+          "to": 1964
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{Top of the Pops in black and white|Radio 1 on a transistor|the nine o'clock news}}",
+        "years": {
+          "from": 1964,
+          "to": 1982
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{Ceefax pages|a rented VHS tape|Channel 4 on a portable telly}}",
+        "years": {
+          "from": 1980,
+          "to": 1998
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{Sky Sports in the corner|Freeview repeats|a DVD box set}}",
+        "years": {
+          "from": 1998,
+          "to": 2014
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a true-crime podcast|a streaming series on autoplay|short clips on a phone screen}}",
+        "years": {
+          "from": 2013
+        }
+      },
+      "the evening news"
+    ],
+    "era_music_format": [
+      {
+        "text": "{{a 78rpm shellac disc|a dance-band broadcast|a sheet-music singalong}}",
+        "years": {
+          "to": 1958
+        }
+      },
+      {
+        "text": "{{a seven-inch vinyl single|a scratched LP on the radiogram|a pirate radio station}}",
+        "years": {
+          "from": 1956,
+          "to": 1976
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a C90 cassette tape|a Walkman with foam headphones|a twelve-inch club mix}}",
+        "years": {
+          "from": 1975,
+          "to": 1994
+        }
+      },
+      {
+        "text": "{{a burned CD-R|an MP3 player|pirate garage on FM}}",
+        "years": {
+          "from": 1993,
+          "to": 2010
+        }
+      },
+      {
+        "text": "{{a streaming playlist|wireless earbuds|a drill track echoing off a speaker}}",
+        "years": {
+          "from": 2010
+        }
+      },
+      "a familiar tune"
+    ],
+    "era_slang_good": [
+      {
+        "text": "{{smashing|wizard|first-rate}}",
+        "years": {
+          "to": 1963
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{fab|gear|groovier than usual}}",
+        "years": {
+          "from": 1962,
+          "to": 1975
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{ace|brilliant|top-notch}}",
+        "years": {
+          "from": 1974,
+          "to": 1992
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{wicked|sorted|proper mint}}",
+        "years": {
+          "from": 1990,
+          "to": 2008
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{sick|heavy|proper cold}}",
+        "years": {
+          "from": 2008
+        },
+        "region": "uk"
+      },
+      "solid"
+    ],
+    "era_slang_bad": [
+      {
+        "text": "{{a right carry-on|a proper washout|bally nuisance}}",
+        "years": {
+          "to": 1965
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{dodgy|a right palaver|a shambles}}",
+        "years": {
+          "from": 1964,
+          "to": 1988
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{naff|pants|a total nightmare}}",
+        "years": {
+          "from": 1985,
+          "to": 2006
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{peak|dead|a violation}}",
+        "years": {
+          "from": 2006
+        },
+        "region": "uk"
+      },
+      "a mess"
+    ],
+    "era_transport": [
+      {
+        "text": "{{an open-platform Routemaster|a trolleybus|a second-hand Austin}}",
+        "years": {
+          "to": 1972
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a rusty Ford Cortina|a smoky Tube carriage|a late-night minicab}}",
+        "years": {
+          "from": 1970,
+          "to": 1995
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{an Oyster card tap|a night bus down the high road|a rattling District line train}}",
+        "years": {
+          "from": 1995,
+          "to": 2015
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a contactless tap at the gate|an app cab|a hired electric bike}}",
+        "years": {
+          "from": 2014
+        }
+      },
+      "the local bus"
+    ]
+  }
+}
