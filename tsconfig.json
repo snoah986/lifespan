@@ -1,6 +1,7 @@
 {
   // Simulation core + tools: NO DOM types, so `window`, `document` etc. are compile errors here (AGENTS.md invariant 1).
-  // The UI and Electron code is checked separately by tsconfig.ui.json.
+  // The UI, Electron and minigame module folders (src/minigames/<name>/) are checked by tsconfig.ui.json.
+  // The minigame contract, src/minigames/types.ts, stays here: it must remain pure.
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
@@ -18,5 +19,5 @@
     "noEmit": true
   },
   "include": ["src/**/*.ts", "tools/**/*.ts", "vitest.config.ts"],
-  "exclude": ["src/ui/**", "src/render/**", "src/audio/**"]
+  "exclude": ["src/ui/**", "src/render/**", "src/audio/**", "src/minigames/*/**"]
 }

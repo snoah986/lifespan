@@ -1,11 +1,11 @@
 {
-  // UI (React, PixiJS later) and Electron: DOM types allowed.
+  // UI (React), minigame modules (PixiJS), render, audio and Electron: DOM types allowed.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],
     "jsx": "react-jsx"
   },
-  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx", "src/render/**/*.ts", "src/audio/**/*.ts", "electron/**/*.ts", "vite.config.ts"],
+  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx", "src/minigames/*/**/*.ts", "src/render/**/*.ts", "src/audio/**/*.ts", "electron/**/*.ts", "vite.config.ts"],
   "exclude": []
 }

@@ -688,3 +688,35 @@ button.link {
   white-space: pre-wrap;
   color: var(--bad);
 }
+
+/* ---------- Minigame host ---------- */
+.minigame-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+
+.minigame-host {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.minigame-hud {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.6rem 1.2rem;
+  background: var(--bg-raised);
+  border-top: 1px solid var(--line);
+}
+
+.shift-note {
+  font-family: var(--serif);
+  font-style: italic;
+}

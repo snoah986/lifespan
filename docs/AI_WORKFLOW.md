@@ -35,9 +35,8 @@ The Milestone 1 engine, content pipeline, Electron/React shell and Windows build
 
 Next, in order:
 1. Merge in any feat/* or content/* branches I point you at: review them first, run every check, fix what fails.
-2. Wire the factory conveyor minigame (src/minigames/factory_conveyor/) into the work loop: a "Work a shift"
-   action on the play screen that mounts it full-screen, then feeds the MinigameResult into the next month's
-   work session instead of the auto-resolve.
+2. When feat/factory-conveyor is merged, play a shift on the play screen ("Work a shift" — the host is already
+   built in src/ui/MinigameHost.tsx) and fix anything in the hand-off.
 3. Street view v1 (PixiJS, src/render/): one London terraced street, era palette changes, seasons.
 4. A basic era Desk (letters → email) showing the life's correspondence.
 5. Run `npm run observe -- --lives 500` and rebalance anything that looks wrong; report the numbers.
@@ -56,10 +55,14 @@ already installed. If the contract is missing something you need, stop and descr
 Build the Factory Conveyor minigame:
 - Implement MinigameModule<HTMLElement> from src/minigames/types.ts with id "factory_conveyor" and archetype
   "conveyor_rhythm". Export it as the default export of src/minigames/factory_conveyor/index.ts.
+- The game already has a host for you (src/ui/MinigameHost.tsx — read it, don't edit it): it finds your module
+  automatically through the default export of index.ts, mounts it full-screen when the player picks "Work a shift",
+  forwards keyboard/gamepad/mouse as actions and pointer events, calls resize/pause/resume/destroy, and lets the
+  player hold Esc/B for 1.5 s to walk off (it then treats the shift as abandoned).
 - mount(host, input, callbacks): create a PixiJS Application inside `host` (an empty div filling the screen).
   Items ride a conveyor; the player inspects/sorts them in rhythm (accept / reject / pass). Speed and fault rate
-  come from input.difficulty and input.intensity (suggested session lengths: minimal ≈ 30 s, standard
-  ≈ 60–90 s, intense ≈ 2–3 min; INTENSITY_RULES holds the reward multipliers — don't change it). Good play raises the score 0–1; finish by calling callbacks.onFinish once with a valid
+  come from input.difficulty and input.intensity; aim for input.targetDurationSec (30 s minimal, 75 s standard,
+  150 s intense). INTENSITY_RULES holds the reward multipliers — don't change it. Good play raises the score 0–1; finish by calling callbacks.onFinish once with a valid
   MinigameResult (use gradeForScore; put counts like itemsSorted/mistakes in metrics; masteryGain 0.2–0.6).
 - Era skins: input.skin.palette is a decade like "1950s" … "2020s". At least three looks: 1950s–60s
   (cream/green enamel, Bakelite, belt-driven), 1970s–80s (orange/brown, strip lights), 1990s+ (grey/blue, hi-vis,
@@ -76,6 +79,7 @@ Build the Factory Conveyor minigame:
   autoResolve determinism and the cap, and that results pass MinigameResultSchema.
 - A preview page so I can try it: src/minigames/factory_conveyor/preview.html + preview.ts that mounts the game
   with a sample input, runnable with `npx vite src/minigames/factory_conveyor`.
+- Your folder is type-checked with DOM types (tsconfig.ui.json); src/minigames/types.ts is not, and must stay pure.
 - Before finishing: npm run typecheck, npm test, npm run validate:content must all pass.
 ```
 

@@ -79,6 +79,10 @@ export interface Job {
   mastery: number;
   intensity: Intensity;
   monthsPoor: number;
+  /** Session id handed to the UI for a shift the player is playing right now. */
+  openSession?: string;
+  /** Shifts the player actually played since the last monthly tick (used instead of auto-resolve). */
+  playedShifts?: { score: number; masteryGain: number; completed: boolean }[];
 }
 
 export type SchoolType = 'primary' | 'grammar' | 'secondary_modern' | 'comprehensive' | 'private';

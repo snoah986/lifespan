@@ -9,6 +9,7 @@ import { ageOf } from './sim';
 import { loadContentDir } from '../content/loader';
 import { minDelayYears, timeFactor } from '../npc/reappearance';
 import { baseAnnualMortality, eraFactor } from '../systems/health';
+import { gradeForScore, MinigameInputSchema } from '../minigames/types';
 import { schoolLeavingAge } from '../systems/education';
 
 const content = loadContentDir('content');
@@ -158,5 +159,81 @@ describe('engine text', () => {
     for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/\{\{@([a-z0-9_]+)\}\}/g)) used.add(m[1]!);
     const missing = [...used].filter((r) => !content.grammarRules.has(r));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('played shifts', () => {
+  function employedGame(): Game {
+    const g = Game.start(createLifeState('shift', { year: 1955 }, content), content);
+    // Play (always taking a job when offered) until employed.
+    for (let i = 0; i < 5000 && !g.state.player.job && !g.state.ended; i++) {
+      while (g.currentCard) {
+        const c = g.currentCard;
+        if (c.choices.length && !c.outcome) g.choose(c.choices.find((x) => x.id.startsWith('job:'))?.id ?? c.choices[0]!.id);
+        g.acknowledge();
+      }
+      if (!g.state.player.job) g.advance('step');
+    }
+    expect(g.state.player.job).toBeDefined();
+    return g;
+  }
+
+  const resultFor = (sessionId: string, archetype: string, score: number, completed = true) => ({
+    sessionId,
+    archetype,
+    score,
+    grade: gradeForScore(score),
+    completed,
+    autoResolved: false,
+    durationMs: 60000,
+    attributeGains: {},
+    masteryGain: 0.5,
+    metrics: {},
+    incidents: [],
+  });
+
+  it('hands out a valid input and a dedicated RNG, then counts the played score', () => {
+    const g = employedGame();
+    const shift = g.beginShift()!;
+    expect(MinigameInputSchema.parse(shift.input)).toBeTruthy();
+    expect(Object.keys(shift.input.attributes).every((a) => !['integrity', 'paranoia'].includes(a))).toBe(true);
+    const before = g.state.player.job!.mastery;
+    g.recordShift(resultFor(shift.input.sessionId, shift.input.archetype, 0.95));
+    expect(g.state.player.job!.playedShifts).toHaveLength(1);
+    // Next monthly tick consumes it (a played 0.95 beats any auto-resolve, capped at 0.7).
+    const perfBefore = g.state.player.job!.performance;
+    for (let i = 0; i < 10 && (g.state.player.job?.playedShifts?.length ?? 0) > 0; i++) {
+      while (g.currentCard) {
+        const c = g.currentCard;
+        if (c.choices.length && !c.outcome) g.choose(c.choices[0]!.id);
+        g.acknowledge();
+      }
+      g.advance('step');
+    }
+    if (g.state.player.job) {
+      expect(g.state.player.job.mastery).toBeGreaterThan(before);
+      expect(g.state.player.job.performance).toBeGreaterThan(perfBefore);
+    }
+  });
+
+  it('rejects results for the wrong session, archetype or auto-resolve', () => {
+    const g = employedGame();
+    const shift = g.beginShift()!;
+    expect(() => g.recordShift(resultFor('nope', shift.input.archetype, 0.5))).toThrow();
+    expect(() => g.recordShift({ ...resultFor(shift.input.sessionId, shift.input.archetype, 0.5), autoResolved: true })).toThrow();
+    expect(() => g.recordShift({ ...resultFor(shift.input.sessionId, shift.input.archetype, 0.5), grade: 'excellent' })).toThrow();
+    g.cancelShift();
+    expect(() => g.recordShift(resultFor(shift.input.sessionId, shift.input.archetype, 0.5))).toThrow();
+  });
+
+  it('playing a shift does not change any other gameplay roll', () => {
+    const a = employedGame();
+    const b = employedGame();
+    const shift = b.beginShift()!;
+    for (let i = 0; i < 50; i++) shift.rng.next(); // the module uses its own stream
+    b.cancelShift();
+    a.advance('year');
+    b.advance('year');
+    expect(b.save()).toBe(a.save());
   });
 });

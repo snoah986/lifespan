@@ -10,12 +10,14 @@ import { yearOfDay, ymdFromDay, dayFromIso, type Day } from './calendar';
 import { EVENTS_PER_YEAR, STEP_DAYS, cardFromEvent, dueScheduled, log, pickContentEvent, resolveContentChoice, stageForAge, systemCard } from './events';
 import { ageOf, attachRng, clamp, check, isAlive, playerAge, syncRng, write, type Sim } from './sim';
 import { deserialiseState, serialiseState, type Card, type GameState, type Npc } from './state';
-import type { Intensity } from '../minigames/types';
+import type { Intensity, MinigameInput } from '../minigames/types';
 import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
 import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
 import { onBirthdayEducation, resolveEducationChoice } from '../systems/education';
-import { canLookForWork, jobSearchCard, monthlyWork, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
+import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
+import { careerById } from '../data/careers';
+import { createRng, type RandomStream } from './rng';
 import { tickFinance } from '../systems/finance';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
@@ -127,6 +129,37 @@ export class Game {
     const text = card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId);
     card.outcome = { choiceId, text };
     return text;
+  }
+
+  /** The minigame archetype for the player's job (the UI checks whether a module exists for it). */
+  get shiftArchetype(): MinigameInput['archetype'] | undefined {
+    const job = this.state.player.job;
+    return job ? careerById(job.careerId)?.archetype : undefined;
+  }
+
+  /**
+   * Start a shift the player will play. Returns the module input plus a fresh RNG stream for the session (seeded from
+   * the save and session id, so playing a shift never shifts any other gameplay roll).
+   */
+  beginShift(): { input: MinigameInput; rng: RandomStream } | undefined {
+    if (this.state.ended || this.blocked) return undefined;
+    const input = beginShift(this.sim);
+    return input && { input, rng: createRng(`${this.state.seed}:${input.sessionId}`, 'minigame') };
+  }
+
+  /** Hand back the module's result. Validated; returns a one-line summary for the UI. */
+  recordShift(result: unknown): string {
+    return recordShift(this.sim, result);
+  }
+
+  /** The player quit the shift part-way. */
+  abandonShift(): string {
+    return abandonShift(this.sim);
+  }
+
+  /** Close a shift without it counting (e.g. the module failed to load). */
+  cancelShift(): void {
+    cancelShift(this.sim);
   }
 
   setIntensity(intensity: Intensity): void {

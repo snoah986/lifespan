@@ -11,6 +11,8 @@ import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import {
   INTENSITY_RULES,
   MinigameInputSchema,
+  MinigameResultSchema,
+  type Intensity,
   autoResolveScore,
   capAutoResolve,
   type MinigameInput,
@@ -86,14 +88,17 @@ export function startJob(sim: Sim, careerId: string): string {
   return write(sim, `{{@first_day_at_work}}`);
 }
 
-/** One work session. Uses the real minigame if a runner returns a result, otherwise auto-resolves (capped). */
-function workSession(sim: Sim, runner?: MinigameRunner): MinigameResult {
+/** Suggested session length per intensity (seconds). */
+const SHIFT_SECONDS: Record<Intensity, number> = { minimal: 30, standard: 75, intense: 150 };
+
+/** The minigame input for one work session in the player's current job (visible attributes only). */
+export function workInput(sim: Sim, sessionId: string = newId(sim, 'mg')): MinigameInput {
   const s = sim.state;
   const job = s.player.job!;
   const c = careerById(job.careerId)!;
   const attrs = Object.fromEntries(c.attributes.map((a) => [a, s.player.attributes[a]]));
-  const input = MinigameInputSchema.parse({
-    sessionId: newId(sim, 'mg'),
+  return MinigameInputSchema.parse({
+    sessionId,
     archetype: c.archetype,
     skin: { id: `${c.skin}_${Math.floor(yearOfDay(s.day) / 10) * 10}s`, jobId: c.id, label: c.titles[job.level], palette: `${Math.floor(yearOfDay(s.day) / 10) * 10}s` },
     intensity: job.intensity,
@@ -102,11 +107,68 @@ function workSession(sim: Sim, runner?: MinigameRunner): MinigameResult {
     city: s.city,
     attributes: attrs,
     mastery: job.mastery,
+    targetDurationSec: SHIFT_SECONDS[job.intensity],
   });
+}
+
+/** Score for an abandoned shift: what you'd done so far counts, but walking off the line is noticed. */
+const ABANDON_FACTOR = 0.5;
+
+/** One month's work. Played shifts take priority; then a runner (tests/tools); otherwise auto-resolve (capped). */
+function workSession(sim: Sim, runner?: MinigameRunner): { score: number; masteryGain: number } {
+  const s = sim.state;
+  const job = s.player.job!;
+  const c = careerById(job.careerId)!;
   s.stats.minigameSessions++;
-  const played = runner?.(input);
-  if (played) return played;
-  return capAutoResolve(input, autoResolveScore(input, c.attributes, sim.rng.minigame), { masteryGain: 0.15 });
+  const played = job.playedShifts ?? [];
+  if (played.length > 0) {
+    job.playedShifts = [];
+    const score = played.reduce((t, r) => t + (r.completed ? r.score : r.score * ABANDON_FACTOR), 0) / played.length;
+    const masteryGain = Math.min(1, played.reduce((t, r) => t + r.masteryGain, 0));
+    return { score, masteryGain };
+  }
+  const input = workInput(sim);
+  const result = runner?.(input) ?? capAutoResolve(input, autoResolveScore(input, c.attributes, sim.rng.minigame), { masteryGain: 0.15 });
+  return { score: result.score, masteryGain: result.masteryGain };
+}
+
+/** Start a shift the player will play: returns the input for the minigame module. */
+export function beginShift(sim: Sim): MinigameInput | undefined {
+  const job = sim.state.player.job;
+  if (!job) return undefined;
+  // Its own id (not from the shared id counter), so starting or cancelling a shift changes nothing else in the save.
+  const input = workInput(sim, `shift-${sim.state.day}`);
+  job.openSession = input.sessionId;
+  return input;
+}
+
+/** Record a played shift. Validates the result against the contract and the open session. Returns a summary line. */
+export function recordShift(sim: Sim, raw: unknown): string {
+  const job = sim.state.player.job;
+  if (!job) throw new Error('no job to record a shift for');
+  const result = MinigameResultSchema.parse(raw);
+  if (!job.openSession || result.sessionId !== job.openSession) throw new Error('result is not for the open shift');
+  if (result.autoResolved) throw new Error('auto-resolved results are not played shifts');
+  const c = careerById(job.careerId)!;
+  if (result.archetype !== c.archetype) throw new Error(`expected a ${c.archetype} result`);
+  job.openSession = undefined;
+  (job.playedShifts ??= []).push({ score: result.score, masteryGain: result.masteryGain, completed: result.completed });
+  const grade: Record<string, string> = { fail: 'A disaster', poor: 'A poor shift', fair: 'A fair shift', good: 'A good shift', excellent: 'An excellent shift' };
+  return result.completed ? `${grade[result.grade]}. It will count towards this month's work.` : 'You walked off before the end. It will be noticed.';
+}
+
+/** The player quit mid-shift (module called onAbandon, or the host's hold-to-quit). Counts as a poor session. */
+export function abandonShift(sim: Sim): string {
+  const job = sim.state.player.job;
+  if (!job?.openSession) return '';
+  job.openSession = undefined;
+  (job.playedShifts ??= []).push({ score: 0.4, masteryGain: 0, completed: false });
+  return 'You walked off before the end. It will be noticed.';
+}
+
+export function cancelShift(sim: Sim): void {
+  const job = sim.state.player.job;
+  if (job) job.openSession = undefined;
 }
 
 /** Monthly work tick. Returns any cards (promotion, dismissal). */

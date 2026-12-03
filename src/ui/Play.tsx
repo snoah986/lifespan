@@ -11,8 +11,18 @@ import { ageOf, fullName, isAlive, weeklyWage } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { careerById } from '../data/careers';
 import { INTENSITIES, type Intensity } from '../minigames/types';
+import type { RandomStream } from '../engine/rng';
+import type { MinigameInput, MinigameModule } from '../minigames/types';
+import { findMinigame } from './minigames';
+import { MinigameHost } from './MinigameHost';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
+
+interface ActiveShift {
+  module: MinigameModule<HTMLElement>;
+  input: MinigameInput;
+  rng: RandomStream;
+}
 
 type Tab = 'people' | 'log' | 'settings';
 const TABS: Tab[] = ['people', 'log', 'settings'];
@@ -27,6 +37,32 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   const s = game.state;
   const card = game.currentCard;
+
+  // "Work a shift": only offered when a minigame module exists for this job's archetype.
+  const archetype = game.shiftArchetype;
+  const [shiftModule, setShiftModule] = useState<MinigameModule<HTMLElement>>();
+  const [shift, setShift] = useState<ActiveShift>();
+  const [shiftNote, setShiftNote] = useState<string>();
+  useEffect(() => {
+    let live = true;
+    setShiftModule(undefined);
+    if (archetype) void findMinigame(archetype).then((m) => live && setShiftModule(m));
+    return () => {
+      live = false;
+    };
+  }, [archetype]);
+  const startShift = () => {
+    const begun = shiftModule && game.beginShift();
+    if (!begun || !shiftModule) return;
+    setShiftNote(undefined);
+    setShift({ module: shiftModule, ...begun });
+  };
+  const endShift = (note: string) => {
+    setShift(undefined);
+    setShiftNote(note);
+    refresh();
+    focusFirst('.time [data-nav]');
+  };
 
   const advance = (mode: AdvanceMode) => {
     game.advance(mode);
@@ -44,13 +80,38 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   };
 
   useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome]);
-  useNav({
-    back: onQuit,
-    bumper: (d) => setTab((t) => TABS[(TABS.indexOf(t) + d + TABS.length) % TABS.length]!),
-    digit: (n) => {
-      if (card && !card.outcome && card.choices[n - 1]) choose(card.choices[n - 1]!.id);
+  useNav(
+    {
+      back: onQuit,
+      bumper: (d) => setTab((t) => TABS[(TABS.indexOf(t) + d + TABS.length) % TABS.length]!),
+      digit: (n) => {
+        if (card && !card.outcome && card.choices[n - 1]) choose(card.choices[n - 1]!.id);
+      },
     },
-  });
+    !shift,
+  );
+
+  if (shift) {
+    return (
+      <MinigameHost
+        module={shift.module}
+        input={shift.input}
+        rng={shift.rng}
+        onFinish={(result) => {
+          let note: string;
+          try {
+            note = game.recordShift(result);
+          } catch (e) {
+            console.error('invalid minigame result', e);
+            game.cancelShift();
+            note = 'The shift could not be counted (the minigame returned an invalid result).';
+          }
+          endShift(note);
+        }}
+        onAbandon={() => endShift(game.abandonShift())}
+      />
+    );
+  }
 
   return (
     <div className="play">
@@ -105,7 +166,13 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               <button data-nav onClick={() => advance('year')}>
                 A year
               </button>
+              {shiftModule && s.player.job && (
+                <button data-nav onClick={startShift}>
+                  Work a shift
+                </button>
+              )}
             </div>
+            {shiftNote && <p className="shift-note">{shiftNote}</p>}
             <p className="hint">Fast-forward stops for choices and for anything you've asked to be told about.</p>
           </section>
         )}

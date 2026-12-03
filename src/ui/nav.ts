@@ -42,11 +42,12 @@ export function focusFirst(selector = '[data-nav][data-autofocus], [data-nav]'):
 const BUTTON = { A: 0, B: 1, LB: 4, RB: 5, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
 const REPEAT_MS = 180;
 
-export function useNav(handlers: NavHandlers): void {
+export function useNav(handlers: NavHandlers, enabled = true): void {
   const ref = useRef(handlers);
   ref.current = handlers;
 
   useEffect(() => {
+    if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range' && !e.key.startsWith('Arrow')) return;
@@ -96,5 +97,5 @@ export function useNav(handlers: NavHandlers): void {
       window.removeEventListener('keydown', onKey);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [enabled]);
 }
