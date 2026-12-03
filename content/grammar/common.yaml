@@ -4,6 +4,8 @@ id: common
 description: Small reusable phrases used across many events.
 rules:
   street_weather:
+    - "{{@era_weather}}"
+    - "The air smells of {{@era_street_smell}}."
     - "The {{uk:pavement|us:sidewalk}} is still wet from the morning's rain."
     - "It is the kind of grey afternoon that never quite decides to rain."
     - { text: "Coal smoke hangs low over the rooftops.", years: { to: 1962 }, region: uk }

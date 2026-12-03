@@ -22,6 +22,7 @@ import { tickFinance } from '../systems/finance';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { HistoricalEvent } from '../world/historyTypes';
+import { primeMinisterOn } from '../world/offices';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -345,10 +346,16 @@ export class Game {
         p.stress = clamp(p.stress + (h.playerEffects.stress ?? 0), 0, 100);
       }
       const title = write(sim, h.headline ?? h.title);
-      const body = write(sim, h.description);
+      const body = write(sim, this.historyBody(h));
       log(sim, { kind: 'history', title, text: body, eventId: h.id, significance: 2 });
       this.push({ id: `c${(s.nextId++).toString(36)}`, day: s.day, source: 'history', eventId: h.id, category: h.category, interrupt: 'history', title, body, choices: [], roles: {} });
     }
+  }
+
+  /** Politics news names the sitting Prime Minister, looked up from content/offices for the event's date. */
+  private historyBody(h: HistoricalEvent): string {
+    const pm = h.category === 'politics' && this.state.country === 'UK' ? primeMinisterOn(this.sim.content.offices, h.date) : undefined;
+    return pm ? `${h.description} At No. 10, ${pm.name} (${pm.party}) is Prime Minister.` : h.description;
   }
 
   private historyApplies(h: HistoricalEvent, age: number): boolean {

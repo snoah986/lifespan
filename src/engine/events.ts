@@ -52,6 +52,9 @@ export const EVENTS_PER_YEAR: Record<LifeStage, number> = {
   old_age: 3.5,
 };
 
+/** A life creates at most this many nemeses, however many grudges the ledger collects. */
+export const MAX_NEMESES_PER_LIFE = 2;
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Logging
 
@@ -328,7 +331,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         if (!npc) break;
         if (fx.favour !== undefined) npc.favour = clamp(npc.favour + fx.favour, 0, 20);
         if (fx.grudge !== undefined) npc.grudge = clamp(npc.grudge + fx.grudge, 0, 20);
-        if (npc.grudge >= 7 && !npc.nemesis) {
+        if (npc.grudge >= 7 && !npc.nemesis && s.stats.nemesesCreated < MAX_NEMESES_PER_LIFE) {
           npc.nemesis = true;
           s.stats.nemesesCreated++;
         }

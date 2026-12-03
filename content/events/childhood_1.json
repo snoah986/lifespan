@@ -131,7 +131,7 @@
         }
       ],
       "title": "The Deepest Puddle",
-      "body": "After morning rain in {{neighbourhood.name}}, a wide brown puddle fills the dipped flagstone right across the {{uk:pavement|us:sidewalk}}. {{role.parent.firstName}} has a shopping bag in one hand and yours in the other.",
+      "body": "After morning rain in {{neighbourhood.name}}, a wide brown puddle fills the dipped flagstone right across the {{uk:pavement|us:sidewalk}}. {{role.parent.firstName}} has a shopping bag in one hand and yours in the other. {{@era_weather}}",
       "choices": [
         {
           "id": "jump_both_feet",
@@ -190,7 +190,7 @@
         }
       ],
       "title": "The Iron Gate",
-      "body": "Everything smells of {{paint, floor polish, and boiled cabbage|crayon wax and wet coats}}. {{role.parent.firstName}} crouches down by the playground railings to straighten your collar before leaving you for the morning.",
+      "body": "Everything smells of {{paint, floor polish, and boiled cabbage|crayon wax and wet coats}}. {{role.parent.firstName}} crouches down by the playground railings to straighten your collar before leaving you for the morning. The room smells of boiled milk and {{@era_street_smell}}.",
       "choices": [
         {
           "id": "march_through_door",
@@ -300,7 +300,7 @@
         }
       ],
       "title": "By the Haberdashery Counter",
-      "body": "You reach up and grab a brown woollen coat in the crowded high-street store — and look up to find a complete stranger staring down at you. {{role.mother.firstName}} is nowhere in sight.",
+      "body": "You reach up and grab a brown woollen coat in the crowded high-street store — and look up to find a complete stranger staring down at you. {{role.mother.firstName}} is nowhere in sight. The high street is {{@era_high_street}}.",
       "choices": [
         {
           "id": "stay_put_and_bawl",
@@ -422,7 +422,7 @@
         }
       ],
       "title": "Behind the Corrugated Tin",
-      "body": "Past a bent sheet of iron on the corner lot, rosebay willowherb grows six feet high over broken cellar steps and old fireplace tiles. {{role.friend.firstName}} dares you to climb inside.",
+      "body": "Past a bent sheet of iron on the corner lot, rosebay willowherb grows six feet high over broken cellar steps and old fireplace tiles. {{role.friend.firstName}} dares you to climb inside. {{@era_street_scene}}",
       "choices": [
         {
           "id": "build_rubble_den",
@@ -503,7 +503,7 @@
         }
       ],
       "title": "Milk Monitor",
-      "body": "{{role.teacher.firstName}} puts you in charge of the wire crate of third-pint milk bottles sitting beside the radiator. Somebody is away sick, leaving one spare bottle with the foil cap untouched.",
+      "body": "{{role.teacher.firstName}} puts you in charge of the wire crate of third-pint milk bottles sitting beside the radiator. Somebody is away sick, leaving one spare bottle with the foil cap untouched. Later there is {{@era_drink_cup}}.",
       "choices": [
         {
           "id": "give_spare_to_classmate",
@@ -657,7 +657,7 @@
         }
       ],
       "title": "Blue Glow in the Front Room",
-      "body": "Two men in brown coats carry a gleaming walnut television set into the parlour and wrestle an aerial up into the loft. By five o'clock, half the kids in {{neighbourhood.name}} are peering over the garden gate.",
+      "body": "Two men in brown coats carry a gleaming walnut television set into the parlour and wrestle an aerial up into the loft. By five o'clock, half the kids in {{neighbourhood.name}} are peering over the garden gate. {{@era_radio_tv}}",
       "choices": [
         {
           "id": "invite_neighbourhood_kids",
@@ -726,7 +726,7 @@
         }
       ],
       "title": "Penny for the Guy",
-      "body": "Early November dusk: you and {{role.friend.firstName}} have stuffed an old pair of trousers with newspaper, stuck a cardboard mask on top, and parked him in a borrowed pram outside the station.",
+      "body": "Early November dusk: you and {{role.friend.firstName}} have stuffed an old pair of trousers with newspaper, stuck a cardboard mask on top, and parked him in a borrowed pram outside the station. Later there is {{@era_food_out}}.",
       "choices": [
         {
           "id": "split_cap_evenly",
@@ -942,7 +942,7 @@
         }
       ],
       "title": "Three Books at a Time",
-      "body": "{{role.parent.firstName}} takes you down to the {{neighbourhood.name}} public library, where the air smells of oak varnish and wet macintoshes, and signs for your very own borrower's card.",
+      "body": "{{role.parent.firstName}} takes you down to the {{neighbourhood.name}} public library, where the air smells of oak varnish and wet macintoshes, and signs for your very own borrower's card. You make the journey on {{@era_transport}}.",
       "choices": [
         {
           "id": "pick_histories_and_novels",
@@ -1576,7 +1576,7 @@
         }
       ],
       "title": "Six-Thirty Morning Round",
-      "body": "The newsagent needs someone reliable before school for the {{neighbourhood.name}} round: heavy canvas bag biting your collarbone, frosty gates, and one terrier behind number nine that hates letterboxes.",
+      "body": "The newsagent needs someone reliable before school for the {{neighbourhood.name}} round: heavy canvas bag biting your collarbone, frosty gates, and one terrier behind number nine that hates letterboxes. At the shop there is {{@era_news_medium}}.",
       "choices": [
         {
           "id": "stick_out_winter",
@@ -1723,7 +1723,7 @@
         }
       ],
       "title": "Fingers on Pause and Record",
-      "body": "Sunday evening chart countdown on the radio. You have a C90 cassette primed in the deck, waiting for the single at number three, praying the DJ shuts up before the guitars kick in — while {{role.sibling.firstName}} walks in singing loudly.",
+      "body": "Sunday evening chart countdown on the radio. You have a C90 cassette primed in the deck, waiting for the single at number three, praying the DJ shuts up before the guitars kick in — while {{role.sibling.firstName}} walks in singing loudly. {{@era_radio_tv}}",
       "choices": [
         {
           "id": "shush_sibling_nail_recording",
@@ -1783,7 +1783,7 @@
         }
       ],
       "title": "Trying to Look Twenty-One",
-      "body": "{{role.friend.firstName}} marches into the dim back bar of a pub in {{neighbourhood.name}} and nods toward the optics. The landlord dries a glass and squints straight at your collar.",
+      "body": "{{role.friend.firstName}} marches into the dim back bar of a pub in {{neighbourhood.name}} and nods toward the optics. The landlord dries a glass and squints straight at your collar. The round is {{@era_drink_cup}}.",
       "choices": [
         {
           "id": "order_a_pint",
@@ -2026,7 +2026,7 @@
         }
       ],
       "title": "Last Sleeve in the Rack",
-      "body": "In the dusty secondhand record shop off the high street, both your hand and {{role.friend.firstName}}'s land on the sleeve of the same pressing at the exact same second.",
+      "body": "In the dusty secondhand record shop off the high street, both your hand and {{role.friend.firstName}}'s land on the sleeve of the same pressing at the exact same second. The high street is {{@era_high_street}}.",
       "choices": [
         {
           "id": "let_friend_buy_it",

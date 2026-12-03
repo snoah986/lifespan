@@ -27,7 +27,7 @@
         }
       ],
       "title": "Five Past Five on Friday",
-      "body": "You already have your coat on when {{role.boss.firstName}} leans against the doorframe. {{A big order has come in late|Someone has gone sick on the morning shift|Head office wants the figures by Monday}} and {{role.boss:he}} needs a pair of hands tomorrow morning.",
+      "body": "You already have your coat on when {{role.boss.firstName}} leans against the doorframe. {{A big order has come in late|Someone has gone sick on the morning shift|Head office wants the figures by Monday}} and {{role.boss:he}} needs a pair of hands tomorrow morning. {{@era_weather}}",
       "choices": [
         {
           "id": "come_in_saturday",
@@ -280,7 +280,7 @@
         }
       ],
       "title": "The New Starter",
-      "body": "{{role.colleague.firstName}} is three days into the job and already falling foul of every unwritten rule in the place, from {{whose mug is whose|how the filing is actually done|who not to bother before ten}}. Everyone else is quietly watching {{role.colleague:him}} flounder.",
+      "body": "{{role.colleague.firstName}} is three days into the job and already falling foul of every unwritten rule in the place, from {{whose mug is whose|how the filing is actually done|who not to bother before ten}}. Everyone else is quietly watching {{role.colleague:him}} flounder. Somebody sets down {{@era_drink_cup}} beside you.",
       "choices": [
         {
           "id": "show_ropes",
@@ -737,7 +737,7 @@
         }
       ],
       "title": "Above the Pub in December",
-      "body": "Tinsel droops over a lukewarm buffet. By nine o'clock, {{role.boss.firstName}} is three drinks in and telling anybody still listening about {{a broken marriage|how nobody appreciates management|what head office really earns}}.",
+      "body": "Tinsel droops over a lukewarm buffet. By nine o'clock, {{role.boss.firstName}} is three drinks in and telling anybody still listening about {{a broken marriage|how nobody appreciates management|what head office really earns}}. Somebody has brought {{@era_drink_cup}} in from the bar.",
       "choices": [
         {
           "id": "nod_and_listen",
@@ -816,6 +816,7 @@
       "id": "retirement_carriage_clock",
       "category": "work",
       "stages": [
+        "adulthood",
         "old_age"
       ],
       "age": {
@@ -824,7 +825,7 @@
       },
       "oncePerLife": true,
       "when": {
-        "path": "player.employed",
+        "path": "player.retired",
         "op": "==",
         "value": true
       },
@@ -841,7 +842,7 @@
         }
       ],
       "title": "A Card Passed Round",
-      "body": "Everybody clusters round a table with {{paper cups and sausage rolls|a supermarket sponge cake|a quick pint at lunch}}. {{role.boss.firstName}} clears {{role.boss:his}} throat and hands over a heavy card and a boxed gift.",
+      "body": "Everybody clusters round a table with {{paper cups and sausage rolls|a supermarket sponge cake|a quick pint at lunch}}. {{role.boss.firstName}} clears {{role.boss:his}} throat and hands over a heavy card and a boxed gift. Afterwards there is {{@era_food_out}}.",
       "choices": [
         {
           "id": "proper_farewell",
@@ -908,7 +909,7 @@
         }
       ],
       "title": "A Small Surprise",
-      "body": "{{A forgotten Premium Bond letter|An overpaid utility rebate|Notes folded into the lining of an old winter coat|A lucky draw at the local club}} puts unexpected money in your hand.",
+      "body": "{{A forgotten Premium Bond letter|An overpaid utility rebate|Notes folded into the lining of an old winter coat|A lucky draw at the local club}} puts unexpected money in your hand. All in all, {{@era_slang_good}}.",
       "choices": [
         {
           "id": "put_it_away",
@@ -1213,7 +1214,7 @@
         }
       ],
       "title": "A Dead Cert",
-      "body": "{{role.friend.firstName}} drops {{role.friend:his}} voice near the bar. A cousin's mate has {{a horse running at Kempton|a tip on a small engineering share|a crate of clearance goods going cheap}} — 'Can't lose, {{player.firstName}}, I swear.'",
+      "body": "{{role.friend.firstName}} drops {{role.friend:his}} voice near the bar. A cousin's mate has {{a horse running at Kempton|a tip on a small engineering share|a crate of clearance goods going cheap}} — 'Can't lose, {{player.firstName}}, I swear.' Somebody sets down {{@era_drink_cup}} without being asked.",
       "choices": [
         {
           "id": "put_money_in",
@@ -1386,7 +1387,7 @@
       "cooldownYears": 7,
       "interrupt": "money",
       "title": "Cold Pipes in January",
-      "body": "On the coldest morning of the winter, the {{boiler|water heater|immersion tank}} gives one rattling sigh and dies. You can see your breath in the kitchen before the kettle boils.",
+      "body": "On the coldest morning of the winter, the {{boiler|water heater|immersion tank}} gives one rattling sigh and dies. You can see your breath in the kitchen before the kettle boils. {{@era_weather}} The hall has {{@era_domestic_detail}}.",
       "choices": [
         {
           "id": "proper_repair",
@@ -1568,7 +1569,7 @@
       },
       "cooldownYears": 5,
       "title": "Watching the Till Roll",
-      "body": "The weekly shopping looks no bigger in the basket, yet the total at the counter jumps again. Even the cashier gives a weary shrug as she rings up the butter and tea.",
+      "body": "The weekly shopping looks no bigger in the basket, yet the total at the counter jumps again. Even the cashier gives a weary shrug as she rings up the butter and tea. At home, supper is {{@era_food_home}}.",
       "choices": [
         {
           "id": "switch_cheaper_brands",
@@ -1633,7 +1634,7 @@
         }
       ],
       "title": "Three Flights in the Rain",
-      "body": "{{role.friend.firstName}} is moving into a third-floor flat with no lift and a wardrobe built like a battleship. 'Fish and chips on me when it's done,' {{role.friend:he}} promises on the phone.",
+      "body": "{{role.friend.firstName}} is moving into a third-floor flat with no lift and a wardrobe built like a battleship. 'Fish and chips on me when it's done,' {{role.friend:he}} promises on the phone. The last trip is made on {{@era_transport}}.",
       "choices": [
         {
           "id": "turn_up_early",
@@ -2044,7 +2045,7 @@
         }
       ],
       "title": "Nothing in Common Anymore",
-      "body": "Meeting {{role.friend.firstName}} used to need no planning. Now you live in different worlds — different hours, different money, different worries — and the conversation stalls after twenty minutes.",
+      "body": "Meeting {{role.friend.firstName}} used to need no planning. Now you live in different worlds — different hours, different money, different worries — and the conversation stalls after twenty minutes. You make the journey on {{@era_transport}}.",
       "choices": [
         {
           "id": "find_neutral_ground",
@@ -2191,7 +2192,7 @@
         }
       ],
       "title": "By the Paper Stand",
-      "body": "You reach for the morning paper at the corner shop and look up straight into {{role.friend.firstName}}'s face. Both of you are slower on your feet than you used to be, and neither expected to see the other today.",
+      "body": "You reach for the morning paper at the corner shop and look up straight into {{role.friend.firstName}}'s face. Both of you are slower on your feet than you used to be, and neither expected to see the other today. The high street is {{@era_high_street}}.",
       "choices": [
         {
           "id": "sit_in_caff",
@@ -2252,7 +2253,7 @@
         }
       ],
       "title": "Two in the Morning",
-      "body": "A steady thump of {{music|late-night shouting|furniture dragging}} travels right through the party wall from {{role.neighbour.firstName}}'s place at two in the morning, and your alarm goes off at half six.",
+      "body": "A steady thump of {{music|late-night shouting|furniture dragging}} travels right through the party wall from {{role.neighbour.firstName}}'s place at two in the morning, and your alarm goes off at half six. {{@era_radio_tv}}",
       "choices": [
         {
           "id": "knock_next_door",
@@ -2566,7 +2567,7 @@
         }
       ],
       "title": "Lights Out Down the Road",
-      "body": "A substation fault cuts the streetlamps and television all along your half of {{neighbourhood.name}} at seven on a rainy evening. Within ten minutes, doors open along the pavement as neighbours compare torches.",
+      "body": "A substation fault cuts the streetlamps and television all along your half of {{neighbourhood.name}} at seven on a rainy evening. Within ten minutes, doors open along the pavement as neighbours compare torches. {{@era_radio_tv}} The whole business is {{@era_slang_bad}}.",
       "choices": [
         {
           "id": "invite_neighbour_for_candles",
@@ -2635,7 +2636,7 @@
         }
       ],
       "title": "Over the Gate",
-      "body": "{{role.neighbour.firstName}} corners you while you are bringing in the empty bottles, dropping {{role.neighbour:his}} voice to pass on an unverified rumour about the new family two doors down.",
+      "body": "{{role.neighbour.firstName}} corners you while you are bringing in the empty bottles, dropping {{role.neighbour:his}} voice to pass on an unverified rumour about the new family two doors down. A {{@era_slang_person}} from the next street joins in.",
       "choices": [
         {
           "id": "cut_it_short",
@@ -2863,7 +2864,7 @@
         }
       ],
       "title": "Expected for One o'Clock",
-      "body": "{{role.mother.firstName}} assumes you are coming round every Sunday for dinner, same as when you were twelve, even though you have {{your own washing to do|work piling up|your own life across town}}.",
+      "body": "{{role.mother.firstName}} assumes you are coming round every Sunday for dinner, same as when you were twelve, even though you have {{your own washing to do|work piling up|your own life across town}}. You can hear {{@era_broadcast_background}} from the kitchen.",
       "choices": [
         {
           "id": "go_every_sunday",

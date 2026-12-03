@@ -9,7 +9,7 @@
  */
 import { yearsBetween } from '../engine/calendar';
 import type { EventDef, MemoryDomain } from '../engine/eventTypes';
-import { castRoles, cardFromEvent, isEligible } from '../engine/events';
+import { MAX_NEMESES_PER_LIFE, castRoles, cardFromEvent, isEligible } from '../engine/events';
 import { isAlive, check, type Sim } from '../engine/sim';
 import type { Card, MemoryEntry, Npc } from '../engine/state';
 
@@ -25,11 +25,15 @@ export function maxResurfacing(severity: number): number {
 
 /** Chance that a ready candidate actually produces a karma card when checked (weak histories rarely do). */
 export function fireChance(weight: number): number {
-  return Math.min(0.6, weight / 25);
+  return Math.min(0.45, weight / 30);
 }
 
 /** Years before the same person can come back again. */
-export const NPC_REAPPEARANCE_COOLDOWN_YEARS = 5;
+export const NPC_REAPPEARANCE_COOLDOWN_YEARS = 8;
+
+/** Years that must pass between any two karma/nemesis cards, so consequence stays rare rather than constant. */
+export const KARMA_GAP_YEARS = 7;
+
 
 /** 0 before the minimum delay, ramps to 1 at twice the delay, then fades very slowly over decades. */
 export function timeFactor(elapsedYears: number, severity: number): number {
@@ -84,15 +88,36 @@ export function karmaCandidates(sim: Sim): KarmaCandidate[] {
   return out;
 }
 
+/** True while the last karma card is too recent to allow another. */
+function withinKarmaGap(sim: Sim): boolean {
+  for (let i = sim.state.log.length - 1; i >= 0; i--) {
+    const entry = sim.state.log[i]!;
+    if (entry.kind === 'karma') return yearsBetween(entry.day, sim.state.day) < KARMA_GAP_YEARS;
+  }
+  return false;
+}
+
+/** Nemesis cards already produced this life. */
+function nemesisCards(sim: Sim): number {
+  let count = 0;
+  for (const entry of sim.state.log) {
+    if (entry.kind !== 'karma' || !entry.eventId) continue;
+    if (sim.content.events.get(entry.eventId)?.category === 'nemesis') count++;
+  }
+  return count;
+}
+
 function karmaEvents(sim: Sim): EventDef[] {
   return [...sim.content.events.values()].filter((e) => (e.category === 'karma' || e.category === 'nemesis') && e.roles.length > 0);
 }
 
 /** Try to produce one karma card. Returns undefined if nothing plausible is ready. */
 export function tryReappearance(sim: Sim): Card | undefined {
+  if (withinKarmaGap(sim)) return undefined;
   const cands = karmaCandidates(sim);
   if (cands.length === 0) return undefined;
-  const events = karmaEvents(sim).filter((e) => isEligible(sim, e));
+  const nemesisBudget = MAX_NEMESES_PER_LIFE - nemesisCards(sim);
+  const events = karmaEvents(sim).filter((e) => isEligible(sim, e) && (e.category !== 'nemesis' || nemesisBudget > 0));
   if (events.length === 0) return undefined;
 
   for (let attempt = 0; attempt < 3; attempt++) {

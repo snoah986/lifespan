@@ -5,6 +5,7 @@ id: system_lines
 description: Grammar rules referenced by engine code (school, work, family, death).
 rules:
   birth_line:
+    - { text: "The room smells of boiled milk and {{@era_street_smell}}." }
     - "Seven pounds and some ounces, and a voice to match."
     - "The midwife says you have a good pair of lungs. Nobody in the house sleeps for a month."
     - { text: "Rationing is still on, but somebody finds a tin of peaches for the occasion.", years: { to: 1954 } }
@@ -12,6 +13,7 @@ rules:
     - "Your arrival is announced to the street by a neighbour who happened to be passing."
 
   new_school_feeling:
+    - "{{@era_street_scene}}"
     - "The first night, nobody cries where anyone else can hear."
     - "Everyone else seems to know the rules already."
     - "You learn quickly which corridors to avoid."
@@ -22,6 +24,7 @@ rules:
     - "Someone buys a satchel you are not allowed to scuff."
 
   eleven_plus_fail_reaction:
+    - "The walk home takes you past {{@era_high_street}}."
     - "Nobody says the word failed, which is how you know."
     - "Your {{uk:mum|us:mom}} says it was a stupid test anyway, a little too quickly."
     - "Your best friend passed. The summer feels different after that."
@@ -32,12 +35,14 @@ rules:
     - "It does not feel like the end of anything. That comes later."
 
   job_search_intro:
+    - "You check {{@era_news_medium}} for anything going."
     - { text: "You go through the Situations Vacant column with a pencil.", years: { to: 1994 } }
     - { text: "The Jobcentre has cards pinned to boards, sorted by the hope of the people reading them.", years: { from: 1974 } }
     - { text: "You scroll through listings that all want two years' experience for a starting job.", years: { from: 2000 } }
     - "A few possibilities, none of them exactly a calling."
 
   first_day_at_work:
+    - "You get there on {{@era_transport}}."
     - "Someone shows you where the kettle is. Everything else, you will have to work out."
     - "The first day is mostly being told where not to stand."
     - "By lunchtime you know everybody's name and nobody's job."
@@ -48,27 +53,33 @@ rules:
     - "Something better will turn up. Probably."
 
   promotion_line:
+    - "Afterwards there is {{@era_food_out}}."
+    - "The whole business is {{@era_slang_good}}."
     - "Your name goes up on a door, or at least on a list."
     - "Somebody shakes your hand and means it."
     - "There is a small rise and a larger sense of being watched."
 
   dismissal_line:
+    - "The whole business is {{@era_slang_bad}}."
     - "They are very sorry. They have to let you go. They hope you understand."
     - "Your cards are handed to you in an envelope, along with a week's money."
     - "It takes ten minutes. You spend longer on the bus home."
 
   retirement_line:
+    - "There is {{@era_drink_cup}} and a plate of sandwiches."
     - "There is a cake, a card signed by people you hardly know, and a speech that gets your years slightly wrong."
     - "They give you a clock, which seems pointed."
     - "On the last day you leave a little early, because you can."
 
   grief_line:
+    - "You can hear {{@era_broadcast_background}} through the wall."
     - "The funeral is on a Thursday. It rains, which feels about right."
     - "For weeks you keep picking up the phone to tell {{role.deceased:him}} something."
     - "The house smells of {{role.deceased:his}} coat for a long time afterwards."
     - "You find yourself, absurdly, angry with the weather."
 
   death_line:
+    - "Everything is where it was left: {{@era_domestic_detail}}."
     - "The kettle in the kitchen was still warm."
     - "Somewhere a radio went on playing to nobody."
     - "The world carried on, as it does, with one fewer person to notice it."
