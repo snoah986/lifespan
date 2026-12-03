@@ -1,7 +1,7 @@
 {
   "kind": "grammar",
   "id": "era_1",
-  "description": "Era-specific London vocabulary rules (1945-2026+) covering weather, streets, food, drink, radio/TV, music, slang, and transport.",
+  "description": "Era-specific London vocabulary rules (1945-2026+) covering weather, streets, food, radio/TV, slang, transport, and domestic life.",
   "rules": {
     "era_weather": [
       {
@@ -165,235 +165,459 @@
         "region": "uk"
       },
       {
-        "text": "{{oven chips and garlic bread|microwave lasagne|quick stir-fry|pesto pasta}}",
+        "text": "{{oven chips and garlic bread|microwave lasagne|quick stir-fry out of a packet|chicken Kiev and peas}}",
         "years": {
-          "from": 1986,
-          "to": 2008
+          "from": 1985,
+          "to": 2004
+        }
+      },
+      {
+        "text": "{{penne with jarred pesto|Thai green curry|oven-roasted chicken thighs|a takeaway pizza eaten off cardboard}}",
+        "years": {
+          "from": 2000,
+          "to": 2018
+        }
+      },
+      {
+        "text": "{{a traybake of spiced vegetables|sourdough toast and eggs|air-fryer chips|noodles tossed together in ten minutes}}",
+        "years": {
+          "from": 2015
+        }
+      },
+      "a plain hot dinner on chipped plates"
+    ],
+    "era_food_out": [
+      {
+        "text": "{{pie, mash, and green liquor|fried bread and mugs of brown tea at the corner café|a pennyworth of chips in newspaper}}",
+        "years": {
+          "to": 1966
         },
         "region": "uk"
       },
       {
-        "text": "{{sourdough toast and smashed avocado|air-fryer chicken thighs|takeaway ramen|roast traybake}}",
+        "text": "{{a high-street grill burger served on a plate|steak and chips with a prawn cocktail starter|cod and chips wrapped hot in newsprint}}",
         "years": {
-          "from": 2008
+          "from": 1964,
+          "to": 1984
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a late-night doner kebab|chicken tikka masala in a flock-walled curry house|sweet-and-sour pork in foil trays}}",
+        "years": {
+          "from": 1980,
+          "to": 2004
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{a toasted panini in a chain café|noodle soup on a side street|wood-fired pizza with rocket on top}}",
+        "years": {
+          "from": 2000,
+          "to": 2018
         }
       },
-      "buttered toast and a hot mug of tea"
-    ],
-    "era_drink_pub": [
       {
-        "text": "{{a half of mild|a pint of bitter|a brown ale|a port and lemon}}",
+        "text": "{{sourdough pizza from a converted railway arch|a cardboard box from a street-food market|spicy dumplings delivered in brown paper}}",
+        "years": {
+          "from": 2014
+        }
+      },
+      "something hot from the counter round the corner"
+    ],
+    "era_drink_cup": [
+      {
+        "text": "{{a pot of stewed brown tea|a half of mild|sweet dark stout|warm orange squash}}",
         "years": {
           "to": 1972
         },
         "region": "uk"
       },
       {
-        "text": "{{a pint of lager and lime|a double vodka and tonic|a Babycham|a pint of best}}",
+        "text": "{{a pint of bitter|lager and lime|instant coffee in a brown mug|sweet white wine}}",
         "years": {
-          "from": 1968,
-          "to": 1995
+          "from": 1970,
+          "to": 1994
         },
         "region": "uk"
       },
       {
-        "text": "{{a pint of cold continental lager|a large Pinot Grigio|an alcopop|a gin and tonic}}",
+        "text": "{{a cold pint of lager|a heavy glass of pinot grigio|filter coffee in a paper cup|builder's tea}}",
         "years": {
-          "from": 1992,
+          "from": 1990,
           "to": 2014
         },
         "region": "uk"
       },
       {
-        "text": "{{a hazy craft IPA|an oat flat white|a zero-percent lager|an Aperol spritz}}",
+        "text": "{{an oat flat white|a hazy pale ale|zero-alcohol lager|mint tea in a stoneware mug}}",
         "years": {
           "from": 2012
         }
       },
-      "a pint at the local"
+      "a strong cup of tea"
     ],
     "era_radio_tv": [
       {
-        "text": "{{the wireless on the sideboard|the Light Programme|nine-inch black-and-white BBC}}",
+        "text": "The bakelite wireless warms up on the sideboard, filling the parlour with dance bands and the five o'clock football results.",
+        "years": {
+          "to": 1955
+        },
+        "region": "uk"
+      },
+      {
+        "text": "A nine-inch television glows grey in the corner while somebody adjusts the indoor aerial with tin foil.",
+        "years": {
+          "from": 1953,
+          "to": 1969
+        }
+      },
+      {
+        "text": "Three channels shut down after the national anthem at midnight, leaving only a whistling white dot in the dark.",
+        "years": {
+          "from": 1966,
+          "to": 1982
+        },
+        "region": "uk"
+      },
+      {
+        "text": "Rented VHS tapes stack beside the television while teletext football scores load line by slow line.",
+        "years": {
+          "from": 1982,
+          "to": 1998
+        },
+        "region": "uk"
+      },
+      {
+        "text": "Eighty satellite channels cycle past while an unpaused DVD menu loops endlessly to a sleeping room.",
+        "years": {
+          "from": 1997,
+          "to": 2012
+        }
+      },
+      {
+        "text": "A wall-mounted screen streams a box set nobody is properly watching because everyone is scrolling on their phones.",
+        "years": {
+          "from": 2012
+        }
+      },
+      "The evening news murmurs from the corner of the front room."
+    ],
+    "era_broadcast_background": [
+      {
+        "text": "the wireless murmuring the shipping forecast",
         "years": {
           "to": 1964
         },
         "region": "uk"
       },
       {
-        "text": "{{Top of the Pops in black and white|Radio 1 on a transistor|the nine o'clock news}}",
+        "text": "a transistor radio rattling out pop music from the kitchen",
         "years": {
-          "from": 1964,
-          "to": 1982
-        },
-        "region": "uk"
-      },
-      {
-        "text": "{{Ceefax pages|a rented VHS tape|Channel 4 on a portable telly}}",
-        "years": {
-          "from": 1980,
-          "to": 1998
-        },
-        "region": "uk"
-      },
-      {
-        "text": "{{Sky Sports in the corner|Freeview repeats|a DVD box set}}",
-        "years": {
-          "from": 1998,
-          "to": 2014
-        },
-        "region": "uk"
-      },
-      {
-        "text": "{{a true-crime podcast|a streaming series on autoplay|short clips on a phone screen}}",
-        "years": {
-          "from": 2013
+          "from": 1960,
+          "to": 1985
         }
       },
-      "the evening news"
+      {
+        "text": "evening television babbling behind closed curtains",
+        "years": {
+          "from": 1975,
+          "to": 2008
+        }
+      },
+      {
+        "text": "a podcast playing softly from a speaker on the shelf",
+        "years": {
+          "from": 2008
+        }
+      },
+      "the low murmur of news in the next room"
     ],
-    "era_music_format": [
+    "era_slang_good": [
       {
-        "text": "{{a 78rpm shellac disc|a dance-band broadcast|a sheet-music singalong}}",
+        "text": "{{smashing|first-rate|grand|a proper treat}}",
         "years": {
-          "to": 1958
-        }
+          "to": 1962
+        },
+        "region": "uk"
       },
       {
-        "text": "{{a seven-inch vinyl single|a scratched LP on the radiogram|a pirate radio station}}",
+        "text": "{{fab|gear|spot-on|dead good}}",
         "years": {
-          "from": 1956,
+          "from": 1960,
           "to": 1976
         },
         "region": "uk"
       },
       {
-        "text": "{{a C90 cassette tape|a Walkman with foam headphones|a twelve-inch club mix}}",
+        "text": "{{ace|brilliant|sound|proper decent}}",
         "years": {
           "from": 1975,
-          "to": 1994
-        }
-      },
-      {
-        "text": "{{a burned CD-R|an MP3 player|pirate garage on FM}}",
-        "years": {
-          "from": 1993,
-          "to": 2010
-        }
-      },
-      {
-        "text": "{{a streaming playlist|wireless earbuds|a drill track echoing off a speaker}}",
-        "years": {
-          "from": 2010
-        }
-      },
-      "a familiar tune"
-    ],
-    "era_slang_good": [
-      {
-        "text": "{{smashing|wizard|first-rate}}",
-        "years": {
-          "to": 1963
-        },
-        "region": "uk"
-      },
-      {
-        "text": "{{fab|gear|groovier than usual}}",
-        "years": {
-          "from": 1962,
-          "to": 1975
-        },
-        "region": "uk"
-      },
-      {
-        "text": "{{ace|brilliant|top-notch}}",
-        "years": {
-          "from": 1974,
           "to": 1992
         },
         "region": "uk"
       },
       {
-        "text": "{{wicked|sorted|proper mint}}",
+        "text": "{{sorted|wicked|mint|top drawer}}",
         "years": {
           "from": 1990,
-          "to": 2008
+          "to": 2006
         },
         "region": "uk"
       },
       {
-        "text": "{{sick|heavy|proper cold}}",
+        "text": "{{solid|class|proper good|bang-on}}",
         "years": {
-          "from": 2008
+          "from": 2005,
+          "to": 2018
         },
         "region": "uk"
       },
-      "solid"
+      {
+        "text": "{{unreal|elite|proper decent|spot-on}}",
+        "years": {
+          "from": 2017
+        },
+        "region": "uk"
+      },
+      "better than expected"
     ],
     "era_slang_bad": [
       {
-        "text": "{{a right carry-on|a proper washout|bally nuisance}}",
+        "text": "{{rotten|shabby|a right washout|grim}}",
+        "years": {
+          "to": 1962
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{dire|chronic|naff|a complete shambles}}",
+        "years": {
+          "from": 1960,
+          "to": 1978
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{rubbish|dodgy|a right pain|grim}}",
+        "years": {
+          "from": 1975,
+          "to": 1992
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{pants|shambolic|a total nightmare|minging}}",
+        "years": {
+          "from": 1990,
+          "to": 2006
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{grim|a complete joke|dead|rough}}",
+        "years": {
+          "from": 2005,
+          "to": 2018
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{brutal|grim|an absolute joke|bleak}}",
+        "years": {
+          "from": 2017
+        },
+        "region": "uk"
+      },
+      "a proper mess"
+    ],
+    "era_slang_person": [
+      {
+        "text": "{{chap|bloke|pal|mate}}",
+        "years": {
+          "to": 1966
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{bloke|mate|fella|pal}}",
+        "years": {
+          "from": 1964,
+          "to": 1994
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{mate|geezer|pal|lad}}",
+        "years": {
+          "from": 1990,
+          "to": 2012
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{mate|pal|fella|neighbour}}",
+        "years": {
+          "from": 2010
+        },
+        "region": "uk"
+      },
+      "friend"
+    ],
+    "era_transport": [
+      {
+        "text": "{{a green trolleybus|the open platform of a red double-decker|a rattling District line carriage|a pushbike with a whining dynamo}}",
         "years": {
           "to": 1965
         },
         "region": "uk"
       },
       {
-        "text": "{{dodgy|a right palaver|a shambles}}",
+        "text": "{{a crowded Underground carriage|a red bus in heavy rain|an old saloon coughing at the lights|a black cab}}",
         "years": {
           "from": 1964,
-          "to": 1988
+          "to": 1986
         },
         "region": "uk"
       },
       {
-        "text": "{{naff|pants|a total nightmare}}",
+        "text": "{{a smoky night bus|the Docklands Light Railway|a jammed Tube door|a beat-up hatchback}}",
         "years": {
           "from": 1985,
-          "to": 2006
+          "to": 2004
         },
         "region": "uk"
       },
       {
-        "text": "{{peak|dead|a violation}}",
+        "text": "{{the Overground|a Victoria line train packed to the glass|an Oyster-beeped bus|a heavy hire bike}}",
         "years": {
-          "from": 2006
+          "from": 2003,
+          "to": 2021
         },
         "region": "uk"
       },
-      "a mess"
+      {
+        "text": "{{the Elizabeth line|a contactless tap at the bus door|a hired electric bike weaving through traffic|a quiet electric cab}}",
+        "years": {
+          "from": 2020
+        },
+        "region": "uk"
+      },
+      "the bus down the main road"
     ],
-    "era_transport": [
+    "era_news_medium": [
       {
-        "text": "{{an open-platform Routemaster|a trolleybus|a second-hand Austin}}",
+        "text": "{{the evening paper folded on the hall mat|the six o'clock news on the wireless}}",
         "years": {
-          "to": 1972
-        },
-        "region": "uk"
-      },
-      {
-        "text": "{{a rusty Ford Cortina|a smoky Tube carriage|a late-night minicab}}",
-        "years": {
-          "from": 1970,
-          "to": 1995
-        },
-        "region": "uk"
-      },
-      {
-        "text": "{{an Oyster card tap|a night bus down the high road|a rattling District line train}}",
-        "years": {
-          "from": 1995,
-          "to": 2015
-        },
-        "region": "uk"
-      },
-      {
-        "text": "{{a contactless tap at the gate|an app cab|a hired electric bike}}",
-        "years": {
-          "from": 2014
+          "to": 1962
         }
       },
-      "the local bus"
+      {
+        "text": "{{the nine o'clock television bulletin|a morning paper propped against the milk bottle}}",
+        "years": {
+          "from": 1960,
+          "to": 1988
+        }
+      },
+      {
+        "text": "{{teletext headlines over breakfast|a free paper left on a Tube seat}}",
+        "years": {
+          "from": 1985,
+          "to": 2005
+        },
+        "region": "uk"
+      },
+      {
+        "text": "{{rolling news headlines on a work screen|a free commuter paper snatched at the barrier}}",
+        "years": {
+          "from": 2003,
+          "to": 2016
+        }
+      },
+      {
+        "text": "{{a push alert lighting up your phone|a half-read screenshot forwarded in a group chat}}",
+        "years": {
+          "from": 2015
+        }
+      },
+      "the morning headlines"
+    ],
+    "era_high_street": [
+      {
+        "text": "the corner butcher, the haberdasher, and the damp grey brick of the coal yard",
+        "years": {
+          "to": 1966
+        },
+        "region": "uk"
+      },
+      {
+        "text": "record sleeves in shop windows, grill bars, and tobacco-stained betting shops",
+        "years": {
+          "from": 1965,
+          "to": 1986
+        },
+        "region": "uk"
+      },
+      {
+        "text": "video-rental shelves, building society counters, and bright minicab offices",
+        "years": {
+          "from": 1984,
+          "to": 2004
+        },
+        "region": "uk"
+      },
+      {
+        "text": "glass coffee chains, estate agents, and corner discount supermarkets",
+        "years": {
+          "from": 2002,
+          "to": 2017
+        },
+        "region": "uk"
+      },
+      {
+        "text": "barber shops, artisan bakeries, charity shops, and glowing courier tablets behind the counter",
+        "years": {
+          "from": 2016
+        },
+        "region": "uk"
+      },
+      "the shops along the parade"
+    ],
+    "era_domestic_detail": [
+      {
+        "text": "{{a paraffin stove warming the hall|starched net curtains|a round bakelite light switch}}",
+        "years": {
+          "to": 1964
+        }
+      },
+      {
+        "text": "{{brown swirling carpet|a three-bar electric fire|an electric kettle with a thick braided cord}}",
+        "years": {
+          "from": 1962,
+          "to": 1984
+        }
+      },
+      {
+        "text": "{{a crackling cordless phone|a VHS tape rewinding on the rug|freshly fitted double glazing}}",
+        "years": {
+          "from": 1983,
+          "to": 2004
+        }
+      },
+      {
+        "text": "{{a broadband router blinking behind the sofa|flat-pack bookshelves|a radiator ticking at dawn}}",
+        "years": {
+          "from": 2002,
+          "to": 2017
+        }
+      },
+      {
+        "text": "{{a smart meter humming on the worktop|flattened parcel boxes by the door|warm LED bulbs}}",
+        "years": {
+          "from": 2016
+        }
+      },
+      "a familiar clutter on the mantelpiece"
     ]
   }
 }
