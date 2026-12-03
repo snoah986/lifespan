@@ -7,14 +7,16 @@ import { Economy } from './economy';
 const economy = new Economy(loadContentDir('content').economics);
 const d = dayFromIso;
 
-describe('Economy (placeholder UK data)', () => {
-  it('interpolates average earnings and formats them in the right era', () => {
-    const aweMid1960 = economy.averageWeeklyEarnings('UK', d('1960-07-01'));
-    expect(toMajor(aweMid1960)).toBeCloseTo(14, 1);
+describe('Economy (UK data from content/economics)', () => {
+  it('interpolates average earnings between data points and formats them in the right era', () => {
+    const pack = loadContentDir('content').economics.find((p) => p.metric === 'average_weekly_earnings')!;
+    const point = (y: number) => pack.points.find((p) => p.year === y)!.value / 240; // old pence → £ (pre-1971)
+    // Data points sit mid-year, so 1 July lands on the point itself.
+    expect(toMajor(economy.averageWeeklyEarnings('UK', d('1960-07-01')))).toBeCloseTo(point(1960), 1);
+    const between = toMajor(economy.averageWeeklyEarnings('UK', d('1962-01-01')));
+    expect(between).toBeGreaterThan(point(1961));
+    expect(between).toBeLessThan(point(1962));
     expect(formatMoney(pounds(14), { date: d('1960-07-01') })).toBe('£14');
-    const between = toMajor(economy.averageWeeklyEarnings('UK', d('1962-07-01')));
-    expect(between).toBeGreaterThan(14);
-    expect(between).toBeLessThan(18);
   });
 
   it('inflates prices between eras and projects into the future', () => {

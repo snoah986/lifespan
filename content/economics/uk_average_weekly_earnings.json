@@ -1,0 +1,1076 @@
+{
+  "kind": "economics",
+  "id": "uk_average_weekly_earnings",
+  "description": "Mean gross average weekly earnings per employee job across the whole economy (all industries, full-time and part-time, including bonuses and overtime, excluding self-employed and arrears). Series breaks: 1945-1962 is the Bank of England spliced historical series (AWEPPUKQ) backcast from Feinstein (1972) and Ministry of Labour earnings enquiries; 1963-1999 splices the ONS Average Earnings Index onto AWE; 2000-2026 uses the ONS Monthly Wages and Salaries Survey (series KAB9, Great Britain whole economy, seasonally adjusted total pay excluding arrears, published in whole pounds). Values for 1945-1970 are in pre-decimal old pence (240d = £1); values from 1971 onwards are in decimal pence (100p = £1).",
+  "country": "UK",
+  "metric": "average_weekly_earnings",
+  "unit": "pence",
+  "points": [
+    {
+      "year": 1945,
+      "value": 989,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£4.12/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1946,
+      "value": 1077,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£4.49/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1947,
+      "value": 1169,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£4.87/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1948,
+      "value": 1249,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£5.20/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1949,
+      "value": 1286,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£5.36/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1950,
+      "value": 1312,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£5.47/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1951,
+      "value": 1422,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£5.92/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1952,
+      "value": 1540,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£6.42/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1953,
+      "value": 1612,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£6.72/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1954,
+      "value": 1682,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£7.01/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1955,
+      "value": 1797,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£7.49/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1956,
+      "value": 1940,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£8.08/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1957,
+      "value": 2040,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£8.50/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1958,
+      "value": 2118,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£8.82/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1959,
+      "value": 2176,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£9.07/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1960,
+      "value": 2269,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£9.45/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1961,
+      "value": 2413,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£10.05/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1962,
+      "value": 2524,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£10.52/wk), backcast using Feinstein (1972) and Ministry of Labour Gazette earnings enquiries."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1963,
+      "value": 2627,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£10.95/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1964,
+      "value": 2851,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£11.88/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1965,
+      "value": 3043,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£12.68/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1966,
+      "value": 3239,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£13.50/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1967,
+      "value": 3361,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£14.00/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1968,
+      "value": 3644,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£15.18/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1969,
+      "value": 3925,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£16.35/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1970,
+      "value": 4424,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£18.43/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1971,
+      "value": 2065,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£20.65/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1972,
+      "value": 2325,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£23.25/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1973,
+      "value": 2662,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£26.62/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1974,
+      "value": 3166,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£31.66/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1975,
+      "value": 4082,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£40.82/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1976,
+      "value": 4756,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£47.56/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1977,
+      "value": 5230,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£52.30/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1978,
+      "value": 5923,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£59.23/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1979,
+      "value": 6914,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£69.14/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1980,
+      "value": 8399,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£83.99/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1981,
+      "value": 9556,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£95.56/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1982,
+      "value": 10483,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£104.83/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1983,
+      "value": 11391,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£113.91/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1984,
+      "value": 12102,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£121.02/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1985,
+      "value": 13179,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£131.79/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1986,
+      "value": 14228,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£142.28/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1987,
+      "value": 15354,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£153.54/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1988,
+      "value": 16766,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£167.66/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1989,
+      "value": 18373,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£183.73/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1990,
+      "value": 20312,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£203.12/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1991,
+      "value": 21893,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£218.93/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1992,
+      "value": 23205,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£232.05/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1993,
+      "value": 23897,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£238.97/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1994,
+      "value": 24798,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£247.98/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1995,
+      "value": 25608,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£256.08/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1996,
+      "value": 26537,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£265.37/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1997,
+      "value": 27708,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£277.08/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1998,
+      "value": 29150,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£291.50/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1999,
+      "value": 30484,
+      "sources": [
+        {
+          "title": "A millennium of macroeconomic data for the UK (series AWEPPUKQ)",
+          "publisher": "Bank of England",
+          "year": 2017,
+          "note": "Annual mean of four seasonally adjusted quarters (£304.84/wk), spliced onto the ONS Average Earnings Index."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2000,
+      "value": 31300,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2001,
+      "value": 32900,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2002,
+      "value": 33900,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2003,
+      "value": 35000,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2004,
+      "value": 36500,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2005,
+      "value": 38200,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2006,
+      "value": 40000,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2007,
+      "value": 42000,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2008,
+      "value": 43400,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2009,
+      "value": 43400,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2010,
+      "value": 44400,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2011,
+      "value": 45500,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2012,
+      "value": 46100,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2013,
+      "value": 46600,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2014,
+      "value": 47100,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2015,
+      "value": 48200,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2016,
+      "value": 49400,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2017,
+      "value": 50500,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2018,
+      "value": 52000,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2019,
+      "value": 53800,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2020,
+      "value": 54700,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2021,
+      "value": 58000,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2022,
+      "value": 61600,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2023,
+      "value": 65900,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2024,
+      "value": 69400,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2025,
+      "value": 72800,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2026,
+      "value": 75500,
+      "sources": [
+        {
+          "title": "Average weekly earnings time series (EMP, series KAB9: Whole Economy Level, Seasonally Adjusted Total Pay Excluding Arrears)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Estimated full-year figure from published Jan-Sep 2026 monthly KAB9 outturns (mean £753/wk, rising to £761/wk in Sep 2026) with Oct-Dec 2026 projected pending final release."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}
