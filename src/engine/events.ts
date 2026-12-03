@@ -16,13 +16,14 @@ import {
   playerAge,
   weeklyWage,
   write,
-  gbp,
   ageOf,
   type Sim,
 } from './sim';
 import type { Card, LogEntry, Npc } from './state';
 import { addCorrespondence, correspondenceKind } from './desk';
 import { ATTRIBUTES } from './attributes';
+import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
+import { LONDON_NEIGHBOURHOODS } from '../data/london';
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -286,14 +287,16 @@ function target(sim: Sim, who: string, roles: Record<string, string>) {
 function moneyAmount(sim: Sim, amount: Extract<Effect, { type: 'money' }>['amount']): Money {
   if ('weeksOfIncome' in amount) {
     const wage = weeklyWage(sim);
-    const awe = sim.economy.averageWeeklyEarnings('UK', sim.state.day);
+    const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
     // Children and the unemployed: scale to a fraction of the average wage.
-    const base = wage.units > 0n ? wage : gbp(awe.units / 4n);
+    const base = wage.units > 0n ? wage : { currency: awe.currency, units: awe.units / 4n };
     return multiply(base, amount.weeksOfIncome);
   }
   const m = fromContent(amount.fixed);
   const from = amount.fixed.date ? dayFromIso(amount.fixed.date) : dayFromIso(`${amount.fixed.year}-07-01`);
-  return sim.economy.inflate(m, from, sim.state.day, 'UK');
+  const sourceCountry = m.currency === 'USD' ? 'US' : 'UK';
+  const inflated = sim.economy.inflate(m, from, sim.state.day, sourceCountry);
+  return sim.economy.convert(inflated, sim.state.player.money.currency, sim.state.day);
 }
 
 export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record<string, string>, eventId?: string): void {
@@ -408,6 +411,57 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         break;
       case 'clear_flag':
         s.player.flags = s.player.flags.filter((f) => f !== fx.flag);
+        break;
+      case 'break_anchor':
+        if (!s.brokenAnchors.includes(fx.anchor)) s.brokenAnchors.push(fx.anchor);
+        break;
+      case 'law': {
+        const law = sim.content.laws.get(fx.law);
+        if (!law) break;
+        const i = s.activeLaws.indexOf(fx.law);
+        if (fx.action === 'enact' && i < 0) {
+          s.activeLaws.push(fx.law);
+          s.player.flags.push(`law_${fx.law}`);
+          if (law.tags.includes('rent_control')) s.policyModifiers.housingCostBp = clamp(s.policyModifiers.housingCostBp - 500, -5000, 5000);
+          if (law.tags.includes('income_tax_cut')) s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp - 500, 0, 5000);
+          if (law.tags.includes('income_tax_rise')) s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp + 500, 0, 5000);
+        } else if (fx.action === 'repeal' && i >= 0) {
+          s.activeLaws.splice(i, 1);
+          s.player.flags = s.player.flags.filter((flag) => flag !== `law_${fx.law}`);
+          if (law.tags.includes('rent_control')) s.policyModifiers.housingCostBp = clamp(s.policyModifiers.housingCostBp + 500, -5000, 5000);
+          if (law.tags.includes('income_tax_cut')) s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp + 500, 0, 5000);
+          if (law.tags.includes('income_tax_rise')) s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp - 500, 0, 5000);
+        }
+        break;
+      }
+      case 'policy':
+        s.policyModifiers[fx.key] = clamp(s.policyModifiers[fx.key] + fx.deltaBp, fx.key === 'housingCostBp' ? -5000 : 0, 5000);
+        break;
+      case 'emigrate': {
+        if (fx.city === s.city) break;
+        const country = fx.city === 'new_york' ? 'US' : 'UK';
+        const currency = country === 'US' ? 'USD' : 'GBP';
+        const convert = (value: Money) => sim.economy.convert(value, currency, s.day);
+        s.player.money = convert(s.player.money);
+        s.player.peakMoney = convert(s.player.peakMoney);
+        if (s.player.assets) {
+          s.player.assets.savings = convert(s.player.assets.savings);
+          s.player.assets.indexFund = convert(s.player.assets.indexFund);
+          s.player.assets.pensionPot = convert(s.player.assets.pensionPot);
+          s.player.assets.housing.homeValue = convert(s.player.assets.housing.homeValue);
+          s.player.assets.housing.mortgageBalance = convert(s.player.assets.housing.mortgageBalance);
+          s.player.assets.lastValuationDay = s.day;
+        }
+        s.city = fx.city;
+        s.country = country;
+        s.region = country === 'US' ? 'us' : 'uk';
+        s.player.neighbourhood = sim.rng.events.pick((country === 'US' ? NEW_YORK_NEIGHBOURHOODS : LONDON_NEIGHBOURHOODS)[s.player.socialClass]);
+        addCorrespondence(sim, { kind: correspondenceKind(sim), sender: country === 'US' ? 'Immigration services' : 'Home Office', subject: `Move to ${fx.city === 'new_york' ? 'New York' : 'London'} recorded`, body: `Your move to ${fx.city === 'new_york' ? 'New York' : 'London'} is complete. Household accounts have been converted at the historical exchange-rate estimate.` });
+        break;
+      }
+      case 'political_office':
+        s.player.office = { office: fx.office, party: fx.party, from: s.day };
+        if (!s.brokenAnchors.includes(fx.anchor)) s.brokenAnchors.push(fx.anchor);
         break;
       case 'memory_card':
         s.player.memoryCards.push({

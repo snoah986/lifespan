@@ -1,0 +1,15 @@
+{
+  "kind": "economics", "id": "usd_per_gbp", "description": "Selected historical USD per GBP exchange-rate points for asset conversion on emigration.", "country": "UK", "metric": "usd_per_gbp", "unit": "basis_points",
+  "points": [
+    { "year": 1945, "value": 40000, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 1950, "value": 28000, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 1967, "value": 24000, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 1970, "value": 24000, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 1980, "value": 23000, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 1990, "value": 18000, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 2000, "value": 15500, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 2010, "value": 15500, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 2020, "value": 12700, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Selected annual historical exchange-rate reference." }], "confidence": "medium" },
+    { "year": 2025, "value": 13500, "sources": [{ "title": "A millennium of macroeconomic data for the UK", "publisher": "Bank of England", "year": 2017, "note": "Projected recent reference for game conversion, not a trading quote." }], "confidence": "low" }
+  ]
+}

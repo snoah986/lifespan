@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayFromIso } from '../engine/calendar';
-import { formatMoney, pounds, toMajor } from '../engine/money';
+import { formatMoney, money, pounds, toMajor } from '../engine/money';
 import { loadContentDir } from '../content/loader';
 import { Economy } from './economy';
 
@@ -31,6 +31,11 @@ describe('Economy (UK data from content/economics)', () => {
   });
 
   it('is identity for currencies without data', () => {
-    expect(economy.inflate({ currency: 'USD', units: 100n }, d('1950'), d('2000'))).toEqual({ currency: 'USD', units: 100n });
+    expect(new Economy([]).inflate({ currency: 'USD', units: 100n }, d('1950'), d('2000'))).toEqual({ currency: 'USD', units: 100n });
+  });
+
+  it('uses the historical exchange series when converting currencies', () => {
+    expect(economy.convert(pounds(1), 'USD', d('2000-07-01'))).toEqual(money('USD', 155n));
+    expect(economy.convert(money('USD', 155n), 'GBP', d('2000-07-01'))).toEqual(pounds(1));
   });
 });

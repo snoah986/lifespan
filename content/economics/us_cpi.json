@@ -1,0 +1,15 @@
+{
+  "kind": "economics", "id": "us_cpi", "description": "US urban-consumer CPI annual reference points (1982–84=100), with future extrapolation.", "country": "US", "metric": "consumer_price_index", "unit": "index_x1000",
+  "points": [
+    { "year": 1947, "value": 21480, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "high" },
+    { "year": 1950, "value": 24000, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" },
+    { "year": 1960, "value": 29600, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" },
+    { "year": 1970, "value": 38800, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" },
+    { "year": 1980, "value": 82400, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" },
+    { "year": 1990, "value": 130700, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" },
+    { "year": 2000, "value": 172200, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" },
+    { "year": 2010, "value": 218100, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" },
+    { "year": 2020, "value": 258800, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" },
+    { "year": 2025, "value": 321900, "sources": [{ "title": "Consumer Price Index for All Urban Consumers (CPIAUCSL)", "publisher": "U.S. Bureau of Labor Statistics via FRED", "year": 2025, "url": "https://fred.stlouisfed.org/data/CPIAUCSL" }], "confidence": "medium" }
+  ]
+}

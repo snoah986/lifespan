@@ -87,8 +87,8 @@ export function createPerson(sim: Pick<Sim, 'state'>, rng: RandomStream, opts: N
   const sex = opts.sex ?? (rng.chance(0.5) ? 'female' : 'male');
   return {
     id: `p${(sim.state.nextId++).toString(36)}`,
-    firstName: givenName('uk', sex, yearOfDay(opts.birthDay), rng),
-    surname: opts.surname ?? randomSurname('uk', rng),
+    firstName: givenName(sim.state.region, sex, yearOfDay(opts.birthDay), rng),
+    surname: opts.surname ?? randomSurname(sim.state.region, rng),
     sex,
     pronouns: pronounsFor(sex),
     birthDay: opts.birthDay,
@@ -140,7 +140,7 @@ export function addMoney(sim: Sim, delta: Money): void {
 export function netWorth(player: Player): Money {
   const assets = player.assets;
   if (!assets) return player.money;
-  return add(add(add(player.money, assets.savings), assets.indexFund), add(assets.pensionPot, { currency: 'GBP', units: assets.housing.homeValue.units - assets.housing.mortgageBalance.units }));
+  return add(add(add(player.money, assets.savings), assets.indexFund), add(assets.pensionPot, { currency: player.money.currency, units: assets.housing.homeValue.units - assets.housing.mortgageBalance.units }));
 }
 
 export const gbp = (units: bigint): Money => money('GBP', units);
@@ -148,11 +148,11 @@ export const gbp = (units: bigint): Money => money('GBP', units);
 /** The player's weekly wage (0 if not working). */
 export function weeklyWage(sim: Sim): Money {
   const job = sim.state.player.job;
-  const awe = sim.economy.averageWeeklyEarnings('UK', sim.state.day);
-  if (!job) return gbp(0n);
+  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+  if (!job) return money(awe.currency, 0n);
   const career = careerById(job.careerId);
   const mult = career ? career.wage[job.level] : 1;
-  return gbp(BigInt(Math.round(Number(awe.units) * mult)));
+  return money(awe.currency, BigInt(Math.round(Number(awe.units) * mult)));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -264,7 +264,7 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
     case 'neighbourhood':
       return parts[1] === 'name' ? s.player.neighbourhood : undefined;
     case 'city':
-      return parts[1] === 'name' ? 'London' : undefined;
+      return parts[1] === 'name' ? (s.city === 'london' ? 'London' : 'New York') : undefined;
     case 'country':
       return parts[1] === 'name' ? 'Britain' : undefined;
     case 'year':
@@ -274,7 +274,7 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
     case 'date':
       return s.day;
     case 'world':
-      return parts[1] === 'averageWage' ? sim.economy.averageWeeklyEarnings('UK', s.day) : undefined;
+      return parts[1] === 'averageWage' ? sim.economy.averageWeeklyEarnings(s.country, s.day) : undefined;
     default:
       return undefined;
   }

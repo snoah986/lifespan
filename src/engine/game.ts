@@ -24,7 +24,7 @@ import { formatMoney, multiply } from './money';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { HistoricalEvent } from '../world/historyTypes';
-import { primeMinisterOn } from '../world/offices';
+import { holderOn, primeMinisterOn } from '../world/offices';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -371,8 +371,32 @@ export class Game {
 
   /** Politics news names the sitting Prime Minister, looked up from content/offices for the event's date. */
   private historyBody(h: HistoricalEvent): string {
-    const pm = h.category === 'politics' && this.state.country === 'UK' ? primeMinisterOn(this.sim.content.offices, h.date) : undefined;
-    return pm ? `${h.description} At No. 10, ${pm.name} (${pm.party}) is Prime Minister.` : h.description;
+    if (h.category !== 'politics') return h.description;
+    const offices: string[] = [];
+    const at = dayFromIso(h.date);
+    const playerOffice = this.state.player.office;
+    const playerName = `${this.state.player.firstName} ${this.state.player.surname}`;
+    if (this.state.country === 'UK') {
+      if (playerOffice?.office === 'uk_prime_minister' && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is Prime Minister`);
+      else {
+        const pm = primeMinisterOn(this.sim.content.offices, h.date);
+        if (pm) offices.push(`${pm.name} (${pm.party}) is Prime Minister`);
+      }
+    } else {
+      if (playerOffice?.office === 'us_president' && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is President`);
+      else {
+        const president = holderOn(this.sim.content.offices, 'us_president', h.date);
+        if (president) offices.push(`${president.name} (${president.party}) is President`);
+      }
+      if (this.state.city === 'new_york') {
+        if (playerOffice?.office === 'nyc_mayor' && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is Mayor of New York City`);
+        else {
+          const mayor = holderOn(this.sim.content.offices, 'nyc_mayor', h.date);
+          if (mayor) offices.push(`${mayor.name} (${mayor.party}) is Mayor of New York City`);
+        }
+      }
+    }
+    return offices.length ? `${h.description} ${offices.join('; ')}.` : h.description;
   }
 
   private historyApplies(h: HistoricalEvent, age: number): boolean {

@@ -1,0 +1,11 @@
+{
+  "kind": "laws",
+  "id": "uk_us_laws_1",
+  "description": "Selected postwar housing, equality, and employment laws used by policy events.",
+  "laws": [
+    { "id": "uk_rent_act_1977", "country": "UK", "jurisdiction": "uk", "title": "Rent Act 1977", "enacted": "1977-07-22", "summary": "The Act consolidates rent regulation and security of tenure for many private tenants.", "tags": ["rent_control"], "sources": [{ "title": "Rent Act 1977", "publisher": "UK Parliament / legislation.gov.uk", "year": 1977, "url": "https://www.legislation.gov.uk/ukpga/1977/42/contents" }], "confidence": "high" },
+    { "id": "uk_employment_act_1980", "country": "UK", "jurisdiction": "uk", "title": "Employment Act 1980", "enacted": "1980-07-01", "summary": "The Act changes rules affecting picketing, industrial action, and trade unions.", "tags": ["industrial_relations"], "sources": [{ "title": "Employment Act 1980", "publisher": "UK Parliament / legislation.gov.uk", "year": 1980, "url": "https://www.legislation.gov.uk/ukpga/1980/42/contents" }], "confidence": "high" },
+    { "id": "us_fair_housing_act_1968", "country": "US", "jurisdiction": "us_federal", "title": "Fair Housing Act", "enacted": "1968-04-11", "summary": "Federal law prohibits discrimination in the sale, rental, and financing of housing.", "tags": ["fair_housing"], "sources": [{ "title": "The Fair Housing Act", "publisher": "U.S. Department of Housing and Urban Development", "url": "https://www.hud.gov/program_offices/fair_housing_equal_opp/fair_housing_act_overview" }], "confidence": "high" },
+    { "id": "us_civil_rights_act_1964", "country": "US", "jurisdiction": "us_federal", "title": "Civil Rights Act of 1964", "enacted": "1964-07-02", "summary": "The Act bars discrimination in several areas of public life and creates federal enforcement powers.", "tags": ["civil_rights"], "sources": [{ "title": "Civil Rights Act of 1964", "publisher": "U.S. National Archives", "year": 1964, "url": "https://www.archives.gov/milestone-documents/civil-rights-act" }], "confidence": "high" }
+  ]
+}

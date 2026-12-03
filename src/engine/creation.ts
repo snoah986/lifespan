@@ -9,15 +9,18 @@ import { ageOf, createNpc, createPerson, fullName, birthDayForAge, type Sim } fr
 import { SAVE_VERSION, type GameState, type Npc, type Player, type Sex } from './state';
 import type { LoadedContent } from '../content/loader';
 import { LONDON_NEIGHBOURHOODS, parentOccupation, type SocialClass } from '../data/london';
+import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
 import { givenName, surname as randomSurname } from '../data/names';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
+import type { City, Country } from '../world/historyTypes';
 
 export const MIN_BIRTH_YEAR = 1945;
 export const MAX_BIRTH_YEAR = 2010;
 
 export interface CreationOptions {
   year: number;
+  city?: City;
   sex?: Sex;
   socialClass?: SocialClass;
   mode?: 'ironman' | 'free';
@@ -42,14 +45,15 @@ export interface BabyOption {
   state: GameState;
 }
 
-function emptyState(seed: string, mode: 'ironman' | 'free'): GameState {
+function emptyState(seed: string, mode: 'ironman' | 'free', city: City): GameState {
+  const country: Country = city === 'new_york' ? 'US' : 'UK';
   return {
     version: SAVE_VERSION,
     seed,
     mode,
-    city: 'london',
-    country: 'UK',
-    region: 'uk',
+    city,
+    country,
+    region: country === 'US' ? 'us' : 'uk',
     day: 0,
     player: undefined as unknown as Player,
     npcs: {},
@@ -57,6 +61,8 @@ function emptyState(seed: string, mode: 'ironman' | 'free'): GameState {
     eventHistory: {},
     firedHistory: [],
     brokenAnchors: [],
+    activeLaws: [],
+    policyModifiers: { housingCostBp: 0, incomeTaxBp: 0 },
     scheduled: [],
     queue: [],
     log: [],
@@ -73,7 +79,10 @@ function emptyState(seed: string, mode: 'ironman' | 'free'): GameState {
 /** Build a complete starting state for one baby. Deterministic in `seed` + options. */
 export function createLifeState(seed: string, opts: CreationOptions, content: LoadedContent, economy?: Economy): GameState {
   if (opts.year < MIN_BIRTH_YEAR || opts.year > MAX_BIRTH_YEAR) throw new Error(`birth year must be ${MIN_BIRTH_YEAR}–${MAX_BIRTH_YEAR}`);
-  const state = emptyState(seed, opts.mode ?? 'ironman');
+  const city = opts.city ?? 'london';
+  const region = city === 'new_york' ? 'us' : 'uk';
+  const country: Country = region === 'us' ? 'US' : 'UK';
+  const state = emptyState(seed, opts.mode ?? 'ironman', city);
   const rng = createRngSet(seed);
   const sim: Sim = { state, content, economy: economy ?? new Economy(content.economics), rng, textMemory: new RepetitionMemory() };
   const r = rng.creation;
@@ -87,8 +96,8 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
       { item: 'middle', weight: 35 },
       { item: 'upper', weight: 10 },
     ]);
-  const neighbourhood = r.pick(LONDON_NEIGHBOURHOODS[socialClass]);
-  const familyName = randomSurname('uk', r);
+  const neighbourhood = r.pick((city === 'new_york' ? NEW_YORK_NEIGHBOURHOODS : LONDON_NEIGHBOURHOODS)[socialClass]);
+  const familyName = randomSurname(region, r);
   const year = yearOfDay(birthDay);
 
   const motherAge = r.int(socialClass === 'working' ? 18 : 22, socialClass === 'working' ? 36 : 39);
@@ -100,7 +109,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     bond: 'family',
     context: 'family',
     relationship: 60,
-    occupation: parentOccupation(socialClass, 'female', year, r),
+    occupation: region === 'uk' ? parentOccupation(socialClass, 'female', year, r) : r.pick(['nurse', 'teacher', 'shop worker', 'factory worker', 'office clerk', 'home health aide', 'transit worker']),
   });
   const parents: Npc[] = [mother];
   if (r.chance(year < 1970 ? 0.94 : 0.85)) {
@@ -113,7 +122,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
         bond: 'family',
         context: 'family',
         relationship: 55,
-        occupation: parentOccupation(socialClass, 'male', year, r),
+        occupation: region === 'uk' ? parentOccupation(socialClass, 'male', year, r) : r.pick(['driver', 'teacher', 'machinist', 'office clerk', 'postal worker', 'construction worker', 'shopkeeper']),
       }),
     );
   }
@@ -132,7 +141,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
       context: 'family',
       relationship: 40,
     });
-    for (let tries = 0; usedNames.has(sib.firstName) && tries < 10; tries++) sib.firstName = givenName('uk', sib.sex, yearOfDay(sib.birthDay), r);
+    for (let tries = 0; usedNames.has(sib.firstName) && tries < 10; tries++) sib.firstName = givenName(region, sib.sex, yearOfDay(sib.birthDay), r);
     usedNames.add(sib.firstName);
   }
 
@@ -150,8 +159,8 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
   }
 
   const person = createPerson(sim, r, { sex: opts.sex, birthDay, surname: familyName, parents });
-  for (let tries = 0; usedNames.has(person.firstName) && tries < 10; tries++) person.firstName = givenName('uk', person.sex, year, r);
-  const zero = money('GBP', 0n);
+  for (let tries = 0; usedNames.has(person.firstName) && tries < 10; tries++) person.firstName = givenName(region, person.sex, year, r);
+  const zero = money(country === 'US' ? 'USD' : 'GBP', 0n);
   state.player = {
     ...person,
     socialClass,

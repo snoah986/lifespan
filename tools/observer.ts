@@ -39,10 +39,13 @@ let employed = 0;
 let graduates = 0;
 let married = 0;
 const wealth: number[] = [];
+const cityCounts = new Map<string, number>();
 
 for (let i = 0; i < lives; i++) {
   const year = from + (i % (to - from + 1));
-  const state = createLifeState(`${seed}:${i}`, { year }, content, economy);
+  const city = i % 2 === 0 ? 'london' : 'new_york';
+  const state = createLifeState(`${seed}:${i}`, { year, city }, content, economy);
+  cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
   const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed));
   const s = game.state;
   ages.push(ageOf(s.player, s.player.deathDay ?? s.day));
@@ -57,7 +60,8 @@ for (let i = 0; i < lives; i++) {
   if (s.log.some((l) => l.title === 'Married')) married++;
   // Net worth at death in 2023 pounds, so lives from different eras compare.
   const end = s.player.deathDay ?? s.day;
-  wealth.push(Number(economy.inflate(s.player.money, end, dayFromYmd(2023, 7, 1), 'UK').units) / 4800);
+  const wealthInGbp = economy.convert(s.player.money, 'GBP', end);
+  wealth.push(Number(economy.inflate(wealthInGbp, end, dayFromYmd(2023, 7, 1), 'UK').units) / 4800);
   if (showChronicle && i === 0) console.log(chronicleToText(buildChronicle(s)), '\n');
 }
 
@@ -67,6 +71,7 @@ const mean = ages.reduce((a, b) => a + b, 0) / ages.length;
 const pct = (n: number) => `${((n / lives) * 100).toFixed(1)}%`;
 
 console.log(`LIFESPAN observer — ${lives} lives, born ${from}–${to}, seed "${seed}"`);
+console.log(`Cities:           ${cityCounts.get('london') ?? 0} London / ${cityCounts.get('new_york') ?? 0} New York`);
 console.log(`Speed:            ${(ms / lives).toFixed(1)} ms per life (${(ms / 1000).toFixed(1)} s total)`);
 console.log(`Lifespan:         mean ${mean.toFixed(1)}, median ${ages[Math.floor(ages.length / 2)]}, min ${ages[0]}, max ${ages.at(-1)}`);
 console.log(`Ever employed:    ${pct(employed)}   graduates: ${pct(graduates)}   ever married: ${pct(married)}`);

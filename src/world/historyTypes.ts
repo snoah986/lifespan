@@ -226,6 +226,8 @@ export const ECONOMIC_METRICS = {
   consumer_price_index: 'index',
   bank_rate: 'rate',
   unemployment_rate: 'rate',
+  /** Basis points of USD per GBP (e.g. 12500 = $1.25 per £1). */
+  usd_per_gbp: 'rate',
 } as const;
 export type EconomicMetric = keyof typeof ECONOMIC_METRICS;
 export const EconomicMetricSchema = z.enum(Object.keys(ECONOMIC_METRICS) as [EconomicMetric, ...EconomicMetric[]]);

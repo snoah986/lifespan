@@ -4,7 +4,7 @@
  * Pure; money stays exact except where a series is interpolated (then rounded to the base unit).
  */
 import { fractionalYear, type Day } from '../engine/calendar';
-import { fromContent, money, type Currency, type Money } from '../engine/money';
+import { GBP, USD, divRound, fromContent, money, type Currency, type Money } from '../engine/money';
 import type { Country, EconomicMetric, EconomicsPack, MoneyUnit } from './historyTypes';
 
 export interface EconomyOptions {
@@ -104,8 +104,16 @@ export class Economy {
   }
 
   /** Rate series (basis points) at a date. */
-  rateBp(country: Country, metric: 'bank_rate' | 'unemployment_rate', date: Day): number | undefined {
+  rateBp(country: Country, metric: 'bank_rate' | 'unemployment_rate' | 'usd_per_gbp', date: Day): number | undefined {
     const v = this.valueAt(key(country, metric), fractionalYear(date), 0);
     return v === undefined ? undefined : Math.round(v);
+  }
+
+  /** Convert between the two supported currencies using the historical USD-per-GBP series. */
+  convert(amount: Money, currency: Currency, date: Day): Money {
+    if (amount.currency === currency) return amount;
+    const usdPerGbpBp = BigInt(this.rateBp('UK', 'usd_per_gbp', date) ?? 12_000);
+    if (amount.currency === 'GBP') return money('USD', divRound(amount.units * usdPerGbpBp * USD.DOLLAR, GBP.POUND * 10_000n));
+    return money('GBP', divRound(amount.units * 10_000n * GBP.POUND, USD.DOLLAR * usdPerGbpBp));
   }
 }

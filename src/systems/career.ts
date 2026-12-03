@@ -53,7 +53,7 @@ export function canLookForWork(sim: Sim): boolean {
 }
 
 function wageText(sim: Sim, c: CareerDef, level: 0 | 1 | 2): string {
-  const awe = sim.economy.averageWeeklyEarnings('UK', sim.state.day);
+  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   return `${formatMoney(multiply(awe, c.wage[level]), { date: sim.state.day })} a week`;
 }
 

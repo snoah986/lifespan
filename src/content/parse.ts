@@ -253,6 +253,8 @@ export function crossCheck(
 
   // Grammar references and follow-up events must exist.
   const usedRules = new Set<string>();
+  const officeAnchors = new Set(content.offices.flatMap((pack) => pack.holders.map((holder) => holder.anchor)));
+  const knownAnchors = new Set([...officeAnchors, ...[...content.timeline.values()].flatMap((event) => event.divergence.mode === 'conditional' ? [event.divergence.anchor] : [])]);
   for (const f of files) {
     for (const { path, text } of templatesOf(f.pack)) {
       for (const rule of referencedRules(text)) {
@@ -274,6 +276,15 @@ export function crossCheck(
               if (fx.type === 'follow_up' && !content.events.has(fx.event)) {
                 err(f, ['events', ei, 'choices', ci, 'outcomes', oi, 'effects', fi, 'event'], `follow_up to unknown event "${fx.event}"`);
               }
+              if (fx.type === 'law' && !content.laws.has(fx.law)) {
+                err(f, ['events', ei, 'choices', ci, 'outcomes', oi, 'effects', fi, 'law'], `effect refers to unknown law "${fx.law}"`);
+              }
+              if (fx.type === 'break_anchor' && !knownAnchors.has(fx.anchor)) {
+                err(f, ['events', ei, 'choices', ci, 'outcomes', oi, 'effects', fi, 'anchor'], `effect breaks unknown history anchor "${fx.anchor}"`);
+              }
+              if (fx.type === 'political_office' && !knownAnchors.has(fx.anchor)) {
+                err(f, ['events', ei, 'choices', ci, 'outcomes', oi, 'effects', fi, 'anchor'], `political office effect uses unknown history anchor "${fx.anchor}"`);
+              }
             }),
           ),
         );
@@ -288,7 +299,6 @@ export function crossCheck(
       if (owner) err(owner, ['rules', rule], `unreferenced grammar rule "${rule}"`);
     }
   }
-  const officeAnchors = new Set(content.offices.flatMap((pack) => pack.holders.map((holder) => holder.anchor)));
   for (const f of files) if (f.pack.kind === 'timeline') {
     f.pack.events.forEach((event, i) => {
       if (event.divergence.mode === 'conditional' && !officeAnchors.has(event.divergence.anchor)) {

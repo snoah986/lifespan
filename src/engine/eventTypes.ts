@@ -154,6 +154,14 @@ export const EffectSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('have_child') }),
   z.strictObject({ type: z.literal('set_flag'), flag: FlagNameSchema }),
   z.strictObject({ type: z.literal('clear_flag'), flag: FlagNameSchema }),
+  /** Break a history anchor so its conditional timeline branch no longer runs. */
+  z.strictObject({ type: z.literal('break_anchor'), anchor: IdSchema }),
+  /** Enact or repeal a law defined in a laws pack. */
+  z.strictObject({ type: z.literal('law'), law: IdSchema, action: z.enum(['enact', 'repeal']) }),
+  /** Persistent household-policy shifts in basis points, triggered by a law or major event. */
+  z.strictObject({ type: z.literal('policy'), key: z.enum(['housingCostBp', 'incomeTaxBp']), deltaBp: z.int().min(-5000).max(5000) }),
+  z.strictObject({ type: z.literal('emigrate'), city: z.enum(['london', 'new_york']) }),
+  z.strictObject({ type: z.literal('political_office'), office: z.enum(['uk_prime_minister', 'us_president', 'nyc_mayor', 'london_mayor']), party: z.string().min(2), anchor: IdSchema }),
   /** Create a Memory Card (emotional album only — no gameplay effect, DECISIONS.md #21). */
   z.strictObject({
     type: z.literal('memory_card'),

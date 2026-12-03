@@ -8,7 +8,7 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
   const items = [...game.state.inbox].reverse();
   const assets = game.state.player.assets!;
   const price = homePrice(game.sim);
-  const contribution = multiply(game.sim.economy.averageWeeklyEarnings('UK', game.state.day), 4);
+  const contribution = multiply(game.sim.economy.averageWeeklyEarnings(game.state.country, game.state.day), 4);
   return (
     <div className="desk">
       <p className="meta">Letters, bills, job notices and later email.</p>

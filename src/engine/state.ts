@@ -10,6 +10,7 @@ import type { RngState, RngStreamName } from './rng';
 import type { Intensity } from '../minigames/types';
 import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
+import type { City, Country } from '../world/historyTypes';
 
 export const SAVE_VERSION = 1;
 
@@ -126,6 +127,7 @@ export interface Player extends Person {
   memoryCards: MemoryCard[];
   /** Peak net worth (for the Chronicle). */
   peakMoney: Money;
+  office?: PlayerOffice;
   /** Household balance sheet; absent only in saves created before the finance update. */
   assets?: HouseholdAssets;
 }
@@ -136,6 +138,12 @@ export interface HouseholdAssets {
   indexFund: Money;
   pensionPot: Money;
   lastValuationDay: Day;
+}
+
+export interface PlayerOffice {
+  office: 'uk_prime_minister' | 'us_president' | 'nyc_mayor' | 'london_mayor';
+  party: string;
+  from: Day;
 }
 
 export interface CardChoice {
@@ -193,9 +201,9 @@ export interface GameState {
   version: number;
   seed: string;
   mode: 'ironman' | 'free';
-  city: 'london';
-  country: 'UK';
-  region: 'uk';
+  city: City;
+  country: Country;
+  region: 'uk' | 'us';
   day: Day;
   player: Player;
   npcs: Record<string, Npc>;
@@ -204,6 +212,8 @@ export interface GameState {
   eventHistory: Record<string, Day[]>;
   firedHistory: string[];
   brokenAnchors: string[];
+  activeLaws: string[];
+  policyModifiers: { housingCostBp: number; incomeTaxBp: number };
   scheduled: ScheduledEvent[];
   queue: Card[];
   log: LogEntry[];
@@ -231,9 +241,12 @@ export function deserialiseState(json: string): GameState {
   ) as GameState;
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
   state.inbox ??= [];
+  state.activeLaws ??= [];
+  state.policyModifiers ??= { housingCostBp: 0, incomeTaxBp: 0 };
+  const zero: Money = { currency: state.country === 'US' ? 'USD' : 'GBP', units: 0n };
   state.player.assets ??= {
-    housing: { tenure: 'renting', homeValue: { currency: 'GBP', units: 0n }, mortgageBalance: { currency: 'GBP', units: 0n }, rateType: 'variable', yearsLeft: 0 },
-    savings: { currency: 'GBP', units: 0n }, indexFund: { currency: 'GBP', units: 0n }, pensionPot: { currency: 'GBP', units: 0n }, lastValuationDay: state.day,
+    housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },
+    savings: zero, indexFund: zero, pensionPot: zero, lastValuationDay: state.day,
   };
   return state;
 }

@@ -6,6 +6,9 @@ import { buildChronicle } from './chronicle';
 import { createLifeState, rollBabies } from './creation';
 import { Game, hashPolicy, playToEnd } from './game';
 import { ageOf, createNpc } from './sim';
+import { pounds } from './money';
+import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
+import { dayFromIso } from './calendar';
 import { applyEffects, castRoles } from './events';
 import type { Effect } from './eventTypes';
 import { loadContentDir } from '../content/loader';
@@ -28,6 +31,51 @@ describe('character creation', () => {
     expect(JSON.stringify(a, (_k, v: unknown) => (typeof v === 'bigint' ? String(v) : v))).toBe(
       JSON.stringify(b, (_k, v: unknown) => (typeof v === 'bigint' ? String(v) : v)),
     );
+  });
+
+  it('can start in New York with US names, neighbourhoods, economy, and currency', () => {
+    const state = createLifeState('new-york-start', { year: 1975, city: 'new_york' }, content);
+    expect(state.country).toBe('US');
+    expect(state.region).toBe('us');
+    expect(state.player.money.currency).toBe('USD');
+    expect(Object.values(NEW_YORK_NEIGHBOURHOODS).flat()).toContain(state.player.neighbourhood);
+    expect(Game.start(state, content).sim.economy.averageWeeklyEarnings('US', state.day).currency).toBe('USD');
+  });
+
+  it('emigrating converts the balance sheet and refreshes local identity', () => {
+    const state = createLifeState('move-city', { year: 1990 }, content);
+    state.player.money = pounds(100);
+    state.player.assets!.savings = pounds(20);
+    state.player.assets!.housing.homeValue = pounds(200);
+    state.player.assets!.housing.mortgageBalance = pounds(100);
+    const game = Game.start(state, content);
+    applyEffects(game.sim, [{ type: 'emigrate', city: 'new_york' }], {});
+    expect(game.state.city).toBe('new_york');
+    expect(game.state.country).toBe('US');
+    expect(game.state.player.money).toEqual(game.sim.economy.convert(pounds(100), 'USD', game.state.day));
+    expect(game.state.player.assets!.savings).toEqual(game.sim.economy.convert(pounds(20), 'USD', game.state.day));
+    expect(game.state.player.assets!.housing.homeValue.currency).toBe('USD');
+    expect(game.state.inbox.at(-1)?.subject).toContain('New York');
+  });
+
+  it('shows the date-correct US President and New York Mayor on political history cards', () => {
+    const state = createLifeState('ny-office', { year: 1945, city: 'new_york' }, content);
+    const game = Game.start(state, content);
+    game.acknowledge();
+    game.state.day = dayFromIso('1964-07-01');
+    game.state.player.birthDay = dayFromIso('1945-01-01');
+    game.advance('next');
+    const act = game.state.log.find((entry) => entry.eventId === 'civil_rights_act_1964');
+    expect(act?.text).toContain('Lyndon B. Johnson (Democratic) is President');
+    expect(act?.text).toContain('Robert F. Wagner Jr. (Democratic) is Mayor of New York City');
+  });
+
+  it('enacts a law through event effects and records its housing-policy impact', () => {
+    const game = Game.start(createLifeState('law-effect', { year: 1977 }, content), content);
+    applyEffects(game.sim, [{ type: 'law', law: 'uk_rent_act_1977', action: 'enact' }], {});
+    expect(game.state.activeLaws).toContain('uk_rent_act_1977');
+    expect(game.state.player.flags).toContain('law_uk_rent_act_1977');
+    expect(game.state.policyModifiers.housingCostBp).toBe(-500);
   });
 
   it('rolls distinct babies with a mother and a London neighbourhood', () => {

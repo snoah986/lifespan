@@ -8,6 +8,7 @@ import { Game } from '../engine/game';
 import { formatDate } from '../engine/calendar';
 import type { Sex } from '../engine/state';
 import type { SocialClass } from '../data/london';
+import type { City } from '../world/historyTypes';
 import { gameContent } from './content';
 import { focusFirst, useNav } from './nav';
 import { isElectron, quitGame, saveIdFor, saves, toggleFullscreen, type SaveInfo } from './platform';
@@ -50,7 +51,7 @@ export function App() {
       return (
         <Create
           onBack={() => setScreen({ name: 'title' })}
-          roll={(seed, year, sex, cls) => rollBabies(seed, { year, sex, socialClass: cls }, content)}
+          roll={(seed, year, sex, cls, city) => rollBabies(seed, { year, sex, socialClass: cls, city }, content)}
           onPick={(baby) => {
             const game = Game.start(baby.state, content);
             void saves.write(saveIdFor(baby.seed), game.save());
@@ -75,7 +76,7 @@ function Title({ onNew, onContinue }: { onNew: () => void; onContinue: (id: stri
   return (
     <main className="title-screen">
       <h1 className="logo">LIFESPAN</h1>
-      <p className="tagline">London, 1945 onwards. One life at a time.</p>
+      <p className="tagline">London and New York, 1945 onwards. One life at a time.</p>
       <nav className="title-menu">
         <button data-nav data-autofocus className="primary" onClick={onNew}>
           New life
@@ -101,7 +102,9 @@ function Title({ onNew, onContinue }: { onNew: () => void; onContinue: (id: stri
 
 const CLASSES: (SocialClass | undefined)[] = [undefined, 'working', 'middle', 'upper'];
 const SEXES: (Sex | undefined)[] = [undefined, 'female', 'male'];
+const CITIES: City[] = ['london', 'new_york'];
 const label = (v: string | undefined) => (v ? v[0]!.toUpperCase() + v.slice(1) : 'Any');
+const cityLabel = (v: City) => (v === 'london' ? 'London' : 'New York');
 
 function Create({
   onBack,
@@ -109,16 +112,17 @@ function Create({
   onPick,
 }: {
   onBack: () => void;
-  roll: (seed: string, year: number, sex?: Sex, cls?: SocialClass) => BabyOption[];
+  roll: (seed: string, year: number, sex: Sex | undefined, cls: SocialClass | undefined, city: City) => BabyOption[];
   onPick: (b: BabyOption) => void;
 }) {
   const [year, setYear] = useState(1960);
   const [sex, setSex] = useState<Sex>();
   const [cls, setCls] = useState<SocialClass>();
+  const [city, setCity] = useState<City>('london');
   const [rollNo, setRollNo] = useState(0);
   // A fresh seed per visit; the clock is only used to vary the seed, never for gameplay.
   const [base] = useState(() => `life-${Date.now().toString(36)}`);
-  const babies = useMemo(() => roll(`${base}-${year}-${rollNo}`, year, sex, cls), [base, year, sex, cls, rollNo, roll]);
+  const babies = useMemo(() => roll(`${base}-${year}-${rollNo}-${city}`, year, sex, cls, city), [base, year, sex, cls, city, rollNo, roll]);
   useNav({ back: onBack });
   useEffect(() => focusFirst(), []);
   const cycle = <T,>(list: T[], v: T) => list[(list.indexOf(v) + 1) % list.length]!;
@@ -148,6 +152,9 @@ function Create({
           <button data-nav onClick={() => setCls(cycle(CLASSES, cls))}>
             Family: {label(cls)}
           </button>
+          <button data-nav onClick={() => setCity((c) => CITIES[(CITIES.indexOf(c) + 1) % CITIES.length]!)}>
+            City: {cityLabel(city)}
+          </button>
           <button data-nav onClick={() => setRollNo((n) => n + 1)}>
             Roll again
           </button>
@@ -161,7 +168,7 @@ function Create({
           <button data-nav key={b.seed} className="baby" onClick={() => onPick(b)}>
             <h2>{b.name}</h2>
             <p className="meta">
-              Born {formatDate(b.birthDay, 'uk')} · {b.neighbourhood} · {b.socialClass} class
+              Born {formatDate(b.birthDay, b.state.region)} · {cityLabel(b.state.city)} · {b.neighbourhood} · {b.socialClass} class
             </p>
             <ul>
               {b.family.map((f) => (

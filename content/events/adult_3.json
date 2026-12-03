@@ -1,0 +1,74 @@
+{
+  "kind": "events",
+  "id": "adult_3",
+  "description": "Phase 3 migration, civic campaigns, laws, and history divergence.",
+  "events": [
+    {
+      "id": "move_london_to_new_york", "category": "work", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "cities": ["london"], "oncePerLife": true, "weight": 0.25, "roles": [],
+      "title": "A Job Across the Atlantic", "body": "A New York employer offers a position, and the paperwork begins to look possible. {{@era_news_medium}}",
+      "choices": [
+        { "id": "make_the_move", "label": "Take the job and emigrate", "outcomes": [{ "text": "You leave London for New York, carrying what you can and learning a new set of streets.", "effects": [{ "type": "money", "direction": "out", "amount": { "weeksOfIncome": 12 } }, { "type": "emigrate", "city": "new_york" }, { "type": "life_stat", "stat": "stress", "delta": 5 }] }] },
+        { "id": "stay_put", "label": "Stay in London", "outcomes": [{ "text": "The offer passes, and your familiar routines remain close at hand.", "effects": [{ "type": "life_stat", "stat": "happiness", "delta": 1 }] }] }
+      ]
+    },
+    {
+      "id": "move_new_york_to_london", "category": "work", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "cities": ["new_york"], "oncePerLife": true, "weight": 0.25, "roles": [],
+      "title": "A London Posting", "body": "A London office wants you for a long assignment. The move would mean leaving friends and starting again across the ocean.",
+      "choices": [
+        { "id": "take_the_posting", "label": "Take the posting", "outcomes": [{ "text": "You settle in London, adjust your accounts, and learn the local routes.", "effects": [{ "type": "money", "direction": "out", "amount": { "weeksOfIncome": 12 } }, { "type": "emigrate", "city": "london" }, { "type": "life_stat", "stat": "stress", "delta": 5 }] }] },
+        { "id": "decline_the_posting", "label": "Stay in New York", "outcomes": [{ "text": "The posting goes to someone else, and your life keeps its New York shape.", "effects": [{ "type": "life_stat", "stat": "happiness", "delta": 1 }] }] }
+      ]
+    },
+    {
+      "id": "tenants_union_campaign_1977", "category": "housing", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1977, "to": 1978 }, "cities": ["london"], "oncePerLife": true, "weight": 0.4, "roles": [],
+      "title": "The Tenants' Association", "body": "Neighbours meet in a draughty hall to argue over repairs and rent rises. Someone asks you to help make the case for stronger tenant protections.",
+      "choices": [
+        { "id": "organise", "label": "Help organise the campaign", "outcomes": [{ "text": "The campaign wins a place in the local debate. Rent rules change, and future governments face a different housing settlement.", "effects": [{ "type": "law", "law": "uk_rent_act_1977", "action": "enact" }, { "type": "policy", "key": "housingCostBp", "deltaBp": -500 }, { "type": "break_anchor", "anchor": "uk_pm_1979" }, { "type": "life_stat", "stat": "stress", "delta": 2 }] }] },
+        { "id": "keep_out", "label": "Keep out of the campaign", "outcomes": [{ "text": "You keep your head down, though the meeting carries on in the next room.", "effects": [{ "type": "life_stat", "stat": "stress", "delta": -1 }] }] }
+      ]
+    },
+    {
+      "id": "fair_housing_campaign_1968", "category": "politics", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1968, "to": 1968 }, "cities": ["new_york"], "oncePerLife": true, "weight": 0.6, "roles": [],
+      "title": "A Fair Housing Meeting", "body": "A neighbourhood group meets about discrimination in rentals and mortgages. The new federal law is on the books; the question is whether local practice will change.",
+      "choices": [
+        { "id": "organise_locally", "label": "Help tenants document refusals", "outcomes": [{ "text": "The records give organisers something concrete to take to the city and the courts.", "effects": [{ "type": "law", "law": "us_fair_housing_act_1968", "action": "enact" }, { "type": "break_anchor", "anchor": "us_pres_1969" }, { "type": "life_stat", "stat": "happiness", "delta": 3 }] }] },
+        { "id": "stay_home", "label": "Stay home", "outcomes": [{ "text": "The meeting goes on without you, and the same arguments return next week.", "effects": [{ "type": "life_stat", "stat": "happiness", "delta": -1 }] }] }
+      ]
+    },
+    {
+      "id": "uk_strike_ballot_1979", "category": "work", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1978, "to": 1980 }, "cities": ["london"], "oncePerLife": true, "weight": 0.5,
+      "roles": [{ "id": "colleague", "select": "colleague", "createIfMissing": true }],
+      "title": "A Ballot in the Canteen", "body": "{{role.colleague.firstName}} slides the ballot paper across the table. Pay, picket lines, and the right to strike are suddenly part of every break-room conversation.",
+      "choices": [
+        { "id": "support_strike", "label": "Back the strike action", "outcomes": [{ "text": "The walkout changes the balance at work and brings pressure for new employment rules.", "effects": [{ "type": "law", "law": "uk_employment_act_1980", "action": "enact" }, { "type": "break_anchor", "anchor": "uk_pm_1979" }, { "type": "memory", "role": "colleague", "interaction": "stood_with_strike", "domain": "professional", "valence": 2, "severity": 5 }, { "type": "life_stat", "stat": "stress", "delta": 4 }] }] },
+        { "id": "oppose_strike", "label": "Vote against the walkout", "outcomes": [{ "text": "You vote for talks instead. Some colleagues understand; others do not.", "effects": [{ "type": "relationship", "role": "colleague", "delta": -5 }, { "type": "life_stat", "stat": "stress", "delta": 1 }] }] }
+      ]
+    },
+    {
+      "id": "nyc_mayoral_campaign_2025", "category": "politics", "stages": ["adulthood", "old_age"], "age": { "min": 21, "max": 99 }, "years": { "from": 2025, "to": 2025 }, "cities": ["new_york"], "oncePerLife": true, "weight": 0.2, "roles": [],
+      "title": "A Mayoral Campaign", "body": "A coalition asks you to run for Mayor. The campaign would consume your savings, your evenings, and a good deal of your nerve.",
+      "choices": [
+        { "id": "run_for_mayor", "label": "Stand as an independent", "outcomes": [{ "text": "You announce your candidacy and spend the autumn knocking on doors across the boroughs.", "effects": [{ "type": "set_flag", "flag": "nyc_mayoral_candidate" }, { "type": "follow_up", "event": "nyc_mayoral_result_2025", "afterWeeks": { "min": 3, "max": 6 } }, { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 8 } }] }] },
+        { "id": "help_campaign", "label": "Volunteer for someone else", "outcomes": [{ "text": "You spend a few evenings canvassing and learn how hard it is to turn a promise into a vote.", "effects": [{ "type": "life_stat", "stat": "stress", "delta": 2 }] }] }
+      ]
+    },
+    {
+      "id": "nyc_mayoral_result_2025", "category": "politics", "stages": ["adulthood", "old_age"], "age": { "min": 21, "max": 99 }, "years": { "from": 2025, "to": 2026 }, "cities": ["new_york"], "oncePerLife": true, "weight": 1, "roles": [],
+      "title": "The Election Count", "body": "The final boxes are opened and the city waits for the result. Your name is on the ballot beside the established parties.",
+      "choices": [
+        { "id": "read_the_count", "label": "Read the final count", "outcomes": [
+          { "weight": 1, "text": "The result is close, but your coalition has won. You take office with a mandate that will be tested immediately.", "effects": [{ "type": "political_office", "office": "nyc_mayor", "party": "Independent", "anchor": "nyc_mayor_2026" }, { "type": "policy", "key": "housingCostBp", "deltaBp": -300 }, { "type": "life_stat", "stat": "happiness", "delta": 12 }] },
+          { "weight": 4, "text": "The count goes against you. You thank the volunteers and return to a life that now includes a very large pile of campaign leaflets.", "effects": [{ "type": "life_stat", "stat": "happiness", "delta": -3 }, { "type": "life_stat", "stat": "stress", "delta": 3 }] }
+        ] }
+      ]
+    },
+    {
+      "id": "small_business_redevelopment_2022", "category": "money", "stages": ["adulthood"], "age": { "min": 18, "max": 75 }, "years": { "from": 2022, "to": 2022 }, "cities": ["london"], "oncePerLife": true, "weight": 0.15, "roles": [],
+      "title": "A Redevelopment Offer", "body": "A local business group offers to fund a high-street refit, if you help persuade the council and nearby owners to sign on.",
+      "choices": [
+        { "id": "back_the_plan", "label": "Invest time and savings", "outcomes": [{ "text": "The scheme attracts new shops, but rents climb and familiar traders start looking elsewhere.", "effects": [{ "type": "money", "direction": "out", "amount": { "weeksOfIncome": 12 } }, { "type": "policy", "key": "housingCostBp", "deltaBp": 400 }, { "type": "break_anchor", "anchor": "uk_pm_2022" }, { "type": "life_stat", "stat": "happiness", "delta": 2 }] }] },
+        { "id": "reject_the_plan", "label": "Oppose the scheme", "outcomes": [{ "text": "The proposal stalls. The old shops remain for now, though the buildings need work.", "effects": [{ "type": "life_stat", "stat": "happiness", "delta": 1 }] }] }
+      ]
+    }
+  ]
+}
