@@ -507,22 +507,27 @@ seconds for balancing.
 
 Scope lock: **one London neighbourhood archetype, 4–5 starter careers, ~150 core events.**
 
-- **Step 0 ✅** shared contracts (`src/minigames/types.ts`, `src/engine/eventTypes.ts`, `src/writing/types.ts`,
-  `src/world/historyTypes.ts`), content loader + `npm run validate:content`, generated JSON Schemas, CI checks
+Status (✅ done · ◐ started, thin · ☐ not started):
 
-- Electron shell, save/load (Ironman), SQLite schema
-- Character creation (choose basics → pick from rolled babies)
-- Life-stage time loop with Continue / fast-forward and auto-stops
-- Event engine + first event library (childhood, school, work, family, London history 1945–2026+)
-- NPC model, memory log, reappearance engine, favour/grudge ledger
-- Basic education (UK system), a few careers, simple finance with historical wages/prices
-- Dashboard + street view (one neighbourhood type, era changes, seasons)
-- One real minigame: **factory conveyor** (with intensity and auto-resolve)
-- A basic era Desk (letters → email)
-- Death → Chronicle wiki page + obituary
-- Procedural writing engine v1 + YAML content packs
-- Headless observer CLI for balancing
-- GitHub Actions Windows build → downloadable .exe
+- ✅ Step 0: shared contracts, content loader + `npm run validate:content`, generated JSON Schemas, CI checks
+- ✅ Money (exact £sd/decimal/USD) and calendar; economy lookups (wages, prices — placeholder data until Gemini G1)
+- ✅ Character creation (choose year/sex/class → pick from four rolled babies)
+- ✅ Life-stage time loop with Continue / month / year fast-forward and auto-stops (interrupt categories)
+- ✅ Event engine, NPC model, memory log, reappearance engine, favour/grudge ledger, nemesis
+- ✅ Basic education (UK, incl. eleven-plus and ROSLA), six careers, retirement, simple finance, era-aware mortality
+- ✅ Death → Chronicle page + obituary (hidden traits revealed only here)
+- ✅ Procedural writing engine v1 + YAML/JSON content packs
+- ✅ Headless observer CLI (`npm run observe`)
+- ✅ Electron + React shell, gamepad/keyboard navigation, Ironman autosave (JSON files — see note)
+- ✅ GitHub Actions Windows build → portable .exe artifact
+- ◐ Event library: ~22 starter events (target ~150) — Gemini
+- ◐ London history: 12 world events — Gemini
+- ☐ One real minigame: **factory conveyor** — Freebuff builds the module; Claude wires it into the work loop
+- ☐ Dashboard street view (PixiJS, one neighbourhood type, era changes, seasons)
+- ☐ A basic era Desk (letters → email)
+
+Note on saves: Milestone 1 stores each life as one JSON file in the app-data folder (written atomically). SQLite
+(better-sqlite3) is deferred until saves need querying (multi-generation worlds, Milestone 2) — pending owner OK.
 
 ### Milestone 2 — Generations
 Inheritance, will, fully simulated descendants, World State, Legacy Map, sealed ancestor folder, heirlooms,

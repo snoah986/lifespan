@@ -33,6 +33,36 @@ No code needed. Run `npm run validate:content` after any change — it lists eve
 
 Braces can't nest. If you want variety *around* data, make a grammar rule and use `{{@rule}}`.
 
+### Data paths that work today (Milestone 1)
+
+Anything else renders as blank and is counted as "missing text" by `npm run observe`.
+
+| Path | Value |
+|------|-------|
+| `player.firstName` `surname` `fullName` `age` `sex` `health` `happiness` `stress` `money` `neighbourhood` `socialClass` `retired` | The player |
+| `player.attributes.<id>` | A 1–20 attribute (use in conditions; never print hidden ones) |
+| `player.employed` `job` `jobTitle` `jobLevel` `wage` | Work (`job` is the career id, e.g. `factory_worker`) |
+| `player.educationLevel` (0–3) `educationStage` `school` | Schooling |
+| `player.married` `hasPartner` `childrenCount` | Family |
+| `role.<id>.firstName` `surname` `fullName` `age` `sex` `alive` `relationship` (−100…100) `favour` `grudge` `nemesis` `bond` `relation` `context` `occupation` `yearsKnown` `memories` | One of the event's people |
+| `npc.<field>` | Same fields, for the event's first role |
+| `family.surname` · `neighbourhood.name` · `city.name` · `country.name` · `year` · `age` · `date` · `world.averageWage` | Setting |
+
+Pronouns: put the filter on the person, not a field — `{{role.mother:he}}` → "she", `{{role.mother:his}}` → "her",
+`{{role.boss:him}}` → "her"/"him". Add `:cap` for the start of a sentence: `{{role.boss:he:cap}}`.
+
+### Events: a few rules
+
+- A `follow_up` effect schedules another event. Roles with the same id carry over; to rename, map them:
+  `{ type: follow_up, event: proposal, afterWeeks: { min: 52, max: 200 }, roles: { partner: stranger } }`
+  (the next event's `partner` is this event's `stranger`).
+- `category: karma` and `category: nemesis` events never fire at random — only the reappearance engine fires them,
+  and it binds their **first role** to the person from the past. Make that role `select: any_known`, `nemesis` or
+  `ally`, and say in its `when` what kind of history fits (e.g. `role.them.relationship <= -5`).
+- `memory` effects are what karma feeds on: severity 1–10 decides how long and how hard it echoes. Most everyday
+  moments are 2–4; reserve 7+ for things a person would bring up at your funeral.
+- Keep labels short (they're buttons on a controller). Hints must never reveal hidden traits.
+
 ## History rules
 
 - Every historical fact needs `sources:` (at least one, with a `title`) and a `confidence:` of `high`, `medium` or `low`.

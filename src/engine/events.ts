@@ -358,7 +358,8 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         const partner = Object.values(s.npcs).find((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n));
         const child = createNpc(sim, sim.rng.npc, {
           birthDay: s.day,
-          surname: s.player.surname,
+          // Children took their father's surname in almost every family of the period.
+          surname: partner && partner.sex === 'male' && s.player.sex === 'female' ? partner.surname : s.player.surname,
           parents: partner ? [s.player, partner] : [s.player],
           relation: 'child',
           bond: 'family',

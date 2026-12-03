@@ -9,7 +9,7 @@ import { ageOf, createNpc, createPerson, fullName, birthDayForAge, type Sim } fr
 import { SAVE_VERSION, type GameState, type Npc, type Player, type Sex } from './state';
 import type { LoadedContent } from '../content/loader';
 import { LONDON_NEIGHBOURHOODS, parentOccupation, type SocialClass } from '../data/london';
-import { surname as randomSurname } from '../data/names';
+import { givenName, surname as randomSurname } from '../data/names';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 
@@ -120,8 +120,9 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
   // Older siblings (family size shrinks over the decades).
   const maxSiblings = Math.min(motherAge - 18 < 2 ? 0 : 4, year < 1965 ? 4 : year < 1985 ? 3 : 2);
   const siblingCount = maxSiblings > 0 ? r.int(0, maxSiblings) : 0;
+  const usedNames = new Set<string>();
   for (let i = 0; i < siblingCount; i++) {
-    createNpc(sim, r, {
+    const sib = createNpc(sim, r, {
       birthDay: birthDayForAge(sim, r, r.int(1, Math.max(1, motherAge - 18))),
       surname: familyName,
       parents,
@@ -130,6 +131,8 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
       context: 'family',
       relationship: 40,
     });
+    for (let tries = 0; usedNames.has(sib.firstName) && tries < 10; tries++) sib.firstName = givenName('uk', sib.sex, yearOfDay(sib.birthDay), r);
+    usedNames.add(sib.firstName);
   }
 
   // A grandparent or two still around.
@@ -146,6 +149,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
   }
 
   const person = createPerson(sim, r, { sex: opts.sex, birthDay, surname: familyName, parents });
+  for (let tries = 0; usedNames.has(person.firstName) && tries < 10; tries++) person.firstName = givenName('uk', person.sex, year, r);
   const zero = money('GBP', 0n);
   state.player = {
     ...person,

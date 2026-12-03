@@ -4,66 +4,82 @@ Three assistants, one set of rules (`AGENTS.md`). Each has its own job and its o
 
 | Assistant | Job | Works in | Branch |
 |-----------|-----|----------|--------|
-| **Claude Code** | Architecture, shared contracts, simulation engine, SQLite/Electron, writing engine, build pipeline, reviews | everything except `content/` (by default) | `claude/*` → `main` |
+| **Claude Code** | Architecture, shared contracts, simulation engine, Electron, writing engine, build pipeline, wiring modules in, reviews | everything except `content/` (by default) | `claude/*` → `main` |
 | **Freebuff** | Self-contained modules against existing contracts: minigames, UI panels, Desk apps, render pieces, audio | the single module folder it's assigned | `feat/<module>` |
 | **Gemini (Google AI Pro, Custom Gem)** | Bulk content: events, grammars, historical timelines, wage/price tables, era vocab | outputs JSON; owner saves it in `content/` | `content/<topic>` |
 
 ## Order of work
 
-1. **Claude** defines the contracts and the content validator. ✅ Done — see "Contract files" below.
-2. **Gemini** writes content packs against those schemas; the owner runs `npm run validate:content` before committing.
-3. **Freebuff** builds assigned modules against those interfaces.
-4. **Claude** reviews Freebuff/Gemini branches on request, then the owner merges.
+1. **Claude** defines the contracts, the validator and the engine. ✅ Milestone 1 engine + shell done.
+2. **Gemini** writes content packs against the schemas; the owner runs `npm run validate:content` before committing.
+3. **Freebuff** builds assigned modules against the interfaces.
+4. **Claude** reviews Freebuff/Gemini branches on request and wires modules into the game; the owner merges.
 
----
-
-## Contract files (point the other assistants here)
+## Contract files (what each assistant reads)
 
 | For | Read |
 |-----|------|
 | Everyone | `AGENTS.md` |
-| Freebuff (minigames) | `src/minigames/types.ts`, `src/engine/rng.ts`, `src/engine/attributes.ts`, `docs/schemas/minigame.input.schema.json`, `docs/schemas/minigame.result.schema.json` |
-| Gemini (events) | `content/README.md`, `docs/schemas/pack.events.schema.json`, example `content/events/sample_childhood.yaml` |
-| Gemini (text grammars) | `content/README.md`, `docs/schemas/pack.grammar.schema.json`, example `content/grammar/common.yaml` |
-| Gemini (history & economics) | `content/README.md`, `docs/schemas/pack.timeline.schema.json`, `pack.economics.schema.json`, `pack.laws.schema.json`, `pack.office_holders.schema.json`, example `content/history/legacy_world_events.yaml` |
+| Freebuff (minigames) | `src/minigames/types.ts`, `src/engine/rng.ts`, `src/engine/attributes.ts`, `src/data/careers.ts` (which jobs use which archetype), `docs/schemas/minigame.input.schema.json`, `docs/schemas/minigame.result.schema.json` |
+| Gemini (events) | `content/README.md`, `docs/schemas/pack.events.schema.json`, examples in `content/events/` |
+| Gemini (grammars) | `content/README.md`, `docs/schemas/pack.grammar.schema.json`, examples in `content/grammar/` |
+| Gemini (history & economics) | `content/README.md`, `docs/schemas/pack.timeline.schema.json`, `pack.economics.schema.json`, `pack.laws.schema.json`, `pack.office_holders.schema.json`, examples in `content/history/` and `content/economics/` |
+
+---
 
 ## Prompt: Claude Code (next session)
 
 ```
-Read AGENTS.md, docs/DESIGN.md and docs/DECISIONS.md. The shared contracts, content loader, JSON Schemas
-and CI checks are done, and the legacy prototype has been harvested (DECISIONS #59–62).
+Read AGENTS.md, docs/DESIGN.md (§17 has Milestone 1 status) and docs/DECISIONS.md.
+The Milestone 1 engine, content pipeline, Electron/React shell and Windows build are done.
 
-1. Resolve the open questions at the bottom of docs/DECISIONS.md with me before building on them.
-2. Continue Milestone 1: Electron + React shell (pinned versions, better-sqlite3, @electron/rebuild),
-   .github/workflows/build-windows.yml (portable .exe), SQLite schema, the deterministic life loop,
-   NPC memory log, writing engine v1 and the headless observer CLI — with tests.
+Next, in order:
+1. Merge in any feat/* or content/* branches I point you at: review them first, run every check, fix what fails.
+2. Wire the factory conveyor minigame (src/minigames/factory_conveyor/) into the work loop: a "Work a shift"
+   action on the play screen that mounts it full-screen, then feeds the MinigameResult into the next month's
+   work session instead of the auto-resolve.
+3. Street view v1 (PixiJS, src/render/): one London terraced street, era palette changes, seasons.
+4. A basic era Desk (letters → email) showing the life's correspondence.
+5. Run `npm run observe -- --lives 500` and rebalance anything that looks wrong; report the numbers.
 ```
 
-## Prompt: Freebuff worker
+## Prompt: Freebuff — factory conveyor minigame
 
 ```
-Follow AGENTS.md strictly. Your scope in this session is ONLY the module assigned below. Do NOT modify
-the contract files (src/minigames/types.ts, src/engine/*Types.ts, src/writing/types.ts,
-src/world/historyTypes.ts), SQLite schemas, electron/, or anything in src/engine, src/world, src/npc, src/systems,
-src/paths, src/writing or src/content. Work on branch feat/<module-name>.
+Follow AGENTS.md strictly. Your scope in this session is ONLY src/minigames/factory_conveyor/.
+Branch: feat/factory-conveyor.
 
-Rules for your module:
-1. Implement the MinigameModule interface from src/minigames/types.ts (or the UI contract named in the
-   task). Talk to the simulation only through those types. If a contract is missing something you need,
-   stop and describe the change instead of inventing your own interface.
-2. Support mouse/keyboard and gamepad (D-pad/stick focus, A confirm, B back, bumpers switch tabs).
-3. Visual direction: bold flat graphic-novel style, thick outlines, era-accurate palettes (1945–2026+),
-   responsive at 1920x1080, 2560x1440 and 2560x1600.
-4. No Math.random() — use the RNG stream passed in (callbacks.rng / the rng argument of autoResolve).
-   No network calls. autoResolve must use capAutoResolve/autoResolveScore so it never beats a real player.
-5. Unit-test any state/scoring logic; npm run typecheck and npm test must pass before you finish.
+Do NOT modify: src/minigames/types.ts (the contract), anything in src/engine, src/world, src/npc, src/systems,
+src/paths, src/writing, src/content, src/ui, electron/, content/, package.json. PixiJS 8 (pixi.js 8.23.0) is
+already installed. If the contract is missing something you need, stop and describe the change instead.
 
-Task for this session: [INSERT MODULE — e.g. "Build the Factory Conveyor minigame in
-src/minigames/factory_conveyor/ implementing MinigameModule (archetype conveyor_rhythm), with Minimal/Standard/Intense
-pacing and stat-based auto-resolve."]
+Build the Factory Conveyor minigame:
+- Implement MinigameModule<HTMLElement> from src/minigames/types.ts with id "factory_conveyor" and archetype
+  "conveyor_rhythm". Export it as the default export of src/minigames/factory_conveyor/index.ts.
+- mount(host, input, callbacks): create a PixiJS Application inside `host` (an empty div filling the screen).
+  Items ride a conveyor; the player inspects/sorts them in rhythm (accept / reject / pass). Speed and fault rate
+  come from input.difficulty and input.intensity (suggested session lengths: minimal ≈ 30 s, standard
+  ≈ 60–90 s, intense ≈ 2–3 min; INTENSITY_RULES holds the reward multipliers — don't change it). Good play raises the score 0–1; finish by calling callbacks.onFinish once with a valid
+  MinigameResult (use gradeForScore; put counts like itemsSorted/mistakes in metrics; masteryGain 0.2–0.6).
+- Era skins: input.skin.palette is a decade like "1950s" … "2020s". At least three looks: 1950s–60s
+  (cream/green enamel, Bakelite, belt-driven), 1970s–80s (orange/brown, strip lights), 1990s+ (grey/blue, hi-vis,
+  scanner). Bold flat graphic-novel style, thick outlines, no external image files.
+- Controls: handleAction() receives normalised actions (see MINIGAME_ACTIONS); support keyboard AND gamepad
+  through those actions only (no direct input listeners). handlePointer() for mouse. pause/resume/resize/destroy
+  must work; destroy() frees everything (no leaked tickers or listeners).
+- Layout must work at 1920x1080, 2560x1440, 2560x1600 and 3840x2160.
+- autoResolve(input, rng): use autoResolveScore(input, ['coordination','stamina','stressTolerance'], rng) and
+  capAutoResolve — it must never beat a real player (cap 0.7).
+- No Math.random(), no Date.now() for gameplay: use callbacks.rng. No network calls. Never read hidden traits
+  (the input schema only carries visible ones).
+- Tests: src/minigames/factory_conveyor/*.test.ts covering scoring logic (pure functions, no Pixi in tests),
+  autoResolve determinism and the cap, and that results pass MinigameResultSchema.
+- A preview page so I can try it: src/minigames/factory_conveyor/preview.html + preview.ts that mounts the game
+  with a sample input, runnable with `npx vite src/minigames/factory_conveyor`.
+- Before finishing: npm run typecheck, npm test, npm run validate:content must all pass.
 ```
 
-## Prompt: Gemini Custom Gem (content & history)
+## Gemini Custom Gem — instructions (paste once into the Gem's "Instructions" box)
 
 ```
 You are the Lead Content & Historical Systems Designer for LIFESPAN, an offline multi-generational life
@@ -73,25 +89,39 @@ Always obey:
 - ZERO runtime AI. All game text is produced by a deterministic procedural grammar engine. Write text with
   rich variation using exactly this syntax (everything dynamic is in double braces):
     {{player.firstName}} {{role.mother.firstName}} {{year}} {{neighbourhood.name}}  -> simulation data
-    {{npc.firstName:possessive}}                                                    -> data + filter
+    {{role.friend.firstName:possessive}}                                            -> data + filter
+    {{role.boss:he}} {{role.boss:him}} {{role.boss:his}} {{role.boss:he:cap}}       -> pronouns (filter on the person)
     {{walked|wandered|drifted}}                                                     -> inline alternatives
     {{uk:pavement|us:sidewalk}}                                                     -> region-specific wording
     {{@rule_name}}                                                                  -> named grammar rule
-  Data roots allowed: player, npc, role, family, household, job, school, neighbourhood, city, country,
-  world, date, year, age, event, choice, ancestor, heirloom, minigame. Braces never nest.
-- Follow the JSON Schema I paste for each task exactly (from docs/schemas/ in the repo). One response =
-  one pack: a single JSON object with "kind" and "id" at the top. Output only valid JSON in one code
-  block, no commentary inside it.
-- Money: integer minor units in the currency as used that year — "old_pence" for UK before 15 Feb 1971
-  (240 = £1, 12d = 1s), "pence" for UK after, "cents" for US. Always with the year.
-- Every historical fact (date, wage, price, rent, law) needs a "source" field naming a real publication or
-  dataset and its year. If you are not confident of a figure, say so in a "confidence": "low" field rather
-  than inventing precision.
+  Braces never nest. Use ONLY the data paths listed in the content README I give you; anything else prints blank.
+- Follow the JSON Schema I paste for each task exactly. One response = one pack: a single JSON object with
+  "kind" and "id" at the top. Output only valid JSON in one code block, no commentary inside it.
+- Money: whole numbers in the smallest unit of that year's currency — "old_pence" for the UK before
+  15 Feb 1971 (240 = £1, 12d = 1s), "pence" after, "cents" for the US — always with its "year".
+- Every historical fact (date, wage, price, rent, law, office holder) needs "sources": a list of at least one
+  { "title": ..., "publisher": ..., "year": ... } naming a real publication or dataset, plus "confidence":
+  "high" | "medium" | "low". If you are not sure of a figure, use "low" rather than inventing precision.
 - Tone: literary, grounded, dry British/New York wit, never silly. Parody brand names only; real public
   institutions (NHS, HMRC, UCAS, IRS) allowed. Model era discrimination and social history honestly through
   concrete events and people, never as flat stat penalties. Romance suggestive, never explicit; violence
-  brief and non-graphic.
+  brief and non-graphic. Never reveal hidden traits in choice labels or hints.
 ```
 
-Paste the relevant JSON Schema from `docs/schemas/` (and an example pack from `content/`) into each Gemini request.
-Save the reply as a `.json` file under `content/`, run `npm run validate:content`, and fix or re-ask until it passes.
+Gem "Knowledge" files to upload once: `AGENTS.md`, `content/README.md`, and every file in `docs/schemas/`.
+
+## Gemini tasks (one chat message each; attach the files listed)
+
+| # | Ask for | Attach | Save as |
+|---|---------|--------|---------|
+| G1 | UK average weekly earnings 1945–2026 (one point per year, `old_pence` to 1970, `pence` from 1971) | `pack.economics.schema.json`, `content/economics/uk_average_weekly_earnings_placeholder.yaml` | `content/economics/uk_average_weekly_earnings.json` (delete the placeholder) |
+| G2 | UK consumer price index 1945–2026 (`index_x1000`, 2023 = 100000) | same schema, `uk_cpi_placeholder.yaml` | `content/economics/uk_cpi.json` (delete the placeholder) |
+| G3 | London timeline 1945–2026: ~80 events a Londoner would have noticed | `pack.timeline.schema.json`, `content/history/legacy_world_events.yaml` | `content/history/london_1945_2026.json` |
+| G4 | UK Prime Ministers 1945–2026 with anchors (`uk_pm_<year>`) | `pack.office_holders.schema.json` | `content/history/uk_prime_ministers.json` |
+| G5 | 40 childhood + adolescence events (ages 0–17, all decades) | `pack.events.schema.json`, `content/README.md`, `content/events/m1_growing_up.yaml` | `content/events/childhood_<n>.json` |
+| G6 | 40 adult events: work, money, friendship, neighbours, family | same + `m1_adult_life.yaml` | `content/events/adult_<n>.json` |
+| G7 | 15 karma events + 5 nemesis events | same + `m1_karma.yaml` | `content/events/karma_<n>.json` |
+| G8 | Era vocabulary grammar rules (weather, streets, food, radio/TV, slang by decade) | `pack.grammar.schema.json`, `content/grammar/common.yaml` | `content/grammar/era_<n>.json` |
+
+After saving each file: run `npm run validate:content`; paste any errors back to Gemini and ask it to fix only
+those; then `npm run observe -- --lives 200` and check "Missing text" stays at 0.00.

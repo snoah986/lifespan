@@ -2,27 +2,66 @@
   "name": "lifespan",
   "version": "0.0.1",
   "private": true,
-  "description": "LIFESPAN \u2014 a multi-generational life simulation (London & New York, 1945 onwards).",
+  "description": "LIFESPAN — a multi-generational life simulation (London & New York, 1945 onwards).",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ui.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:content": "tsx tools/validate-content.ts content",
     "schemas": "tsx tools/export-schemas.ts docs/schemas",
-    "observe": "tsx tools/observer.ts"
-  },
-  "dependencies": {
-    "yaml": "2.8.1",
-    "zod": "4.1.12"
+    "observe": "tsx tools/observer.ts",
+    "dev": "vite",
+    "build:ui": "vite build",
+    "build:electron": "tsx tools/build-electron.ts",
+    "build": "npm run build:ui && npm run build:electron",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win portable --x64"
   },
   "devDependencies": {
     "@types/node": "22.18.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "pixi.js": "8.23.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
-    "vitest": "3.2.4"
+    "vite": "7.3.8",
+    "vitest": "3.2.4",
+    "yaml": "2.8.1",
+    "zod": "4.1.12"
+  },
+  "main": "dist-electron/main.cjs",
+  "build": {
+    "appId": "app.lifespan.game",
+    "productName": "LIFESPAN",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/renderer/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "LIFESPAN-${version}-portable.exe"
+    }
   }
 }

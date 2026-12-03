@@ -14,6 +14,9 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      # The Electron binary isn't needed to typecheck/test/build the UI.
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +28,8 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
+      - name: Build UI and Electron bundles
+        run: npm run build
       - name: Validate content packs
         run: npm run validate:content
       - name: JSON Schemas are up to date

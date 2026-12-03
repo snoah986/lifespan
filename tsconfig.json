@@ -1,4 +1,6 @@
 {
+  // Simulation core + tools: NO DOM types, so `window`, `document` etc. are compile errors here (AGENTS.md invariant 1).
+  // The UI and Electron code is checked separately by tsconfig.ui.json.
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
@@ -15,5 +17,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "tools/**/*.ts", "vitest.config.ts"]
+  "include": ["src/**/*.ts", "tools/**/*.ts", "vitest.config.ts"],
+  "exclude": ["src/ui/**", "src/render/**", "src/audio/**"]
 }
