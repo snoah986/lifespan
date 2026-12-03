@@ -13,6 +13,7 @@ import { careerById } from '../data/careers';
 import { INTENSITIES, type Intensity, type MinigameInput } from '../minigames/types';
 import { playableFor } from '../minigames/registry';
 import { MinigameHost } from './MinigameHost';
+import { StreetPanel } from './StreetPanel';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
 
@@ -79,6 +80,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     <div className="play">
       <Sidebar game={game} />
       <main className="stage">
+        <StreetPanel game={game} />
+        <div className="stage-body">
         {card ? (
           <article className={`card card-${card.source}`}>
             <p className="card-kicker">
@@ -140,6 +143,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             <p className="hint">Fast-forward stops for choices and for anything you've asked to be told about.</p>
           </section>
         )}
+        </div>
       </main>
       <aside className="panel">
         <div className="tabs" role="tablist">
