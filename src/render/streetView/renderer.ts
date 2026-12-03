@@ -9,6 +9,7 @@
  * the street plan is built once from it, and every later derivation is seeded from a value drawn
  * from it. Resizing never consumes RNG or reshuffles the street.
  */
+import 'pixi.js/unsafe-eval';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { Ticker } from 'pixi.js';
 import type {
@@ -238,8 +239,12 @@ export class StreetView implements StreetViewHandle {
     );
     app.stage.addChild(this.skyLayer, this.cloudLayer, this.farLayer, this.world, this.weatherLayer);
 
-    this.size = measured;
-    app.renderer.resize(measured.width, measured.height);
+    // A ResizeObserver may already have measured the laid-out host while init() was awaited;
+    // keep that size rather than overwriting it with the pre-init measurement.
+    const finalSize = this.size.width > 0 && this.size.height > 0 ? this.size : measured;
+    this.size = finalSize;
+    this.layout = computeSceneLayout(finalSize.width, finalSize.height);
+    app.renderer.resize(finalSize.width, finalSize.height);
     // The constructor already planned the street from the injected stream; keep that plan.
     this.rebuild(false);
 
@@ -249,6 +254,9 @@ export class StreetView implements StreetViewHandle {
     }
 
     app.ticker.add(this.tick);
+
+    // Layout can settle one frame after mount (fonts, the card above the street); measure once more.
+    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => this.resizeFromHost());
   }
 
   update(props: StreetViewProps): void {

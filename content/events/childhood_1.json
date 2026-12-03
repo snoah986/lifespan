@@ -118,7 +118,7 @@
         "min": 2,
         "max": 5
       },
-      "cooldownYears": 3,
+      "cooldownYears": 8,
       "roles": [
         {
           "id": "parent",
@@ -351,7 +351,7 @@
         "min": 3,
         "max": 5
       },
-      "cooldownYears": 3,
+      "cooldownYears": 8,
       "roles": [
         {
           "id": "neighbour",
@@ -413,7 +413,7 @@
       "cities": [
         "london"
       ],
-      "cooldownYears": 4,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "friend",
@@ -717,7 +717,7 @@
         "from": 1945,
         "to": 1970
       },
-      "cooldownYears": 4,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "friend",
@@ -794,7 +794,7 @@
         "min": 7,
         "max": 11
       },
-      "cooldownYears": 4,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "teacher",
@@ -864,7 +864,7 @@
         "min": 7,
         "max": 12
       },
-      "cooldownYears": 5,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "classmate",
@@ -1003,7 +1003,7 @@
         "min": 8,
         "max": 12
       },
-      "cooldownYears": 4,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "friend",
@@ -1071,7 +1071,7 @@
         "min": 8,
         "max": 12
       },
-      "cooldownYears": 4,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "classmate",
@@ -1225,7 +1225,7 @@
         "from": 1945,
         "to": 2005
       },
-      "cooldownYears": 4,
+      "cooldownYears": 12,
       "roles": [
         {
           "id": "classmate",
@@ -1294,7 +1294,7 @@
         "from": 1945,
         "to": 1982
       },
-      "cooldownYears": 4,
+      "cooldownYears": 12,
       "roles": [
         {
           "id": "friend",
@@ -1370,7 +1370,7 @@
         "from": 1982,
         "to": 2012
       },
-      "cooldownYears": 4,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "sibling",
@@ -1443,7 +1443,7 @@
         "min": 7,
         "max": 12
       },
-      "cooldownYears": 5,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "friend",
@@ -1521,7 +1521,7 @@
         "min": 6,
         "max": 12
       },
-      "cooldownYears": 6,
+      "cooldownYears": 10,
       "roles": [
         {
           "id": "parent",

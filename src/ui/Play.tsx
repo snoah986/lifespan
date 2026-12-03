@@ -2,7 +2,7 @@
  * The main play screen: character sidebar, the current card (or time controls), and tabbed side panels
  * (people, life log, settings). Only VISIBLE attributes are ever shown here (AGENTS.md invariant 6).
  */
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import type { Game, AdvanceMode } from '../engine/game';
@@ -103,7 +103,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     if (wasDeath) onDeath();
   };
 
-  useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome]);
+  // On the first card (entering Play) keep the street view in view; focus scrolling would hide it.
+  const firstFocus = useRef(true);
+  useEffect(() => {
+    focusFirst('.card [data-nav], .time [data-nav]', firstFocus.current);
+    firstFocus.current = false;
+  }, [card?.id, card?.outcome]);
   useNav(
     {
       back: onQuit,

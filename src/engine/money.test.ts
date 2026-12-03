@@ -140,3 +140,22 @@ describe('formatMoney', () => {
     expect(formatMoney({ currency: 'GBP', units: -pounds(20).units }, modern)).toBe('−£20');
   });
 });
+
+describe('Decimal Day conversion (18s 4d)', () => {
+  const eighteenAndFour = lsd(0, 18, 4); // 220 old pence
+
+  it('is exact before Decimal Day', () => {
+    expect(formatMoney(eighteenAndFour, { date: d('1971-02-14') })).toBe('18s 4d');
+  });
+
+  it('converts 220d to 91.666...p, rounded to the halfpenny in circulation', () => {
+    // 220 x 100 / 240 = 91.666...p -> 91 1/2p, i.e. 92p to the nearest penny.
+    expect(decimalise(eighteenAndFour).units).toBe(183n * GBP.NEW_HALFPENNY);
+    expect(decimalise(eighteenAndFour).units).toBe(91n * GBP.NEW_PENNY + GBP.NEW_HALFPENNY);
+    expect(formatMoney(eighteenAndFour, { date: d('1971-02-15') })).toBe('91½p');
+  });
+
+  it('rounds to the whole penny once the halfpenny is withdrawn', () => {
+    expect(formatMoney(decimalise(eighteenAndFour, d('1985-01-01')), { date: d('1985-01-01') })).toBe('92p');
+  });
+});

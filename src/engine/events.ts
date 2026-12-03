@@ -45,8 +45,8 @@ export const STEP_DAYS: Record<LifeStage, number> = {
 
 /** Expected content events per year, per stage. */
 export const EVENTS_PER_YEAR: Record<LifeStage, number> = {
-  early_childhood: 2.5,
-  childhood: 4,
+  early_childhood: 1.2,
+  childhood: 2,
   adolescence: 6,
   adulthood: 5,
   old_age: 3.5,

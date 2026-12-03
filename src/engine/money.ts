@@ -215,10 +215,10 @@ export function roundToCoin(a: Money, date: Day, mode: RoundingMode = 'half_even
   return money(a.currency, divRound(a.units, step, mode) * step);
 }
 
-/** Convert an old-money amount to what it was in new money on Decimal Day (exact value, then rounded to ½p). */
-export function decimalise(a: Money): Money {
+/** Convert an old-money amount to new money at `date` (default Decimal Day), rounded to that day’s smallest coin. */
+export function decimalise(a: Money, date: Day = DECIMAL_DAY): Money {
   if (a.currency !== 'GBP') return a;
-  return roundToCoin(a, DECIMAL_DAY);
+  return roundToCoin(a, date);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

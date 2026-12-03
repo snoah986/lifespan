@@ -301,8 +301,8 @@ button.link {
 
 .stage {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: safe center;
+  justify-content: safe center;
   padding: 3rem;
   overflow: auto;
 }
@@ -770,4 +770,74 @@ button.link {
 .street-note {
   font-size: 0.9rem;
   text-align: center;
+}
+
+/* Narrow preview windows / browser panels: stack the dashboard.
+   The three-column grid needs ~56rem; below that the card, street view and side panels are
+   each given the full width instead of being squeezed into slivers. */
+@media (max-width: 1000px) {
+  body {
+    overflow: auto;
+  }
+  #root {
+    height: auto;
+    min-height: 100vh;
+  }
+  .play {
+    height: auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage {
+    order: 1;
+    padding: 1rem;
+    justify-content: flex-start;
+  }
+  .sidebar {
+    order: 2;
+    border-right: none;
+    border-top: 1px solid var(--line);
+  }
+  .panel {
+    order: 3;
+    height: 22rem;
+    border-top: 1px solid var(--line);
+  }
+  .street {
+    max-width: none;
+  }
+  .street-canvas {
+    max-height: 38vh;
+    min-height: 11rem;
+  }
+  .card {
+    padding: 1.5rem;
+  }
+  .card h2 {
+    font-size: 1.6rem;
+  }
+  .card-body,
+  .card-outcome {
+    font-size: 1.05rem;
+  }
+  .title-screen,
+  .create-screen {
+    height: auto;
+    min-height: 100vh;
+  }
+  .title-menu {
+    min-width: 0;
+    width: min(100%, 22rem);
+  }
+  .logo {
+    font-size: 3rem;
+  }
+}
+
+/* Short screens (the Preview panel, a docked handheld): keep the card readable below the street. */
+@media (max-height: 820px) {
+  .street-canvas {
+    max-height: 32vh;
+  }
 }

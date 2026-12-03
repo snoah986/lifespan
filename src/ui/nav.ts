@@ -38,10 +38,10 @@ export function moveFocus(dir: -1 | 1): void {
 }
 
 /** Focus the first navigable element (call after a screen or card changes). */
-export function focusFirst(selector = '[data-nav][data-autofocus], [data-nav]'): void {
+export function focusFirst(selector = '[data-nav][data-autofocus], [data-nav]', preventScroll = false): void {
   requestAnimationFrame(() => {
     const el = [...document.querySelectorAll<HTMLElement>(selector)].find((e) => !(e as HTMLButtonElement).disabled);
-    el?.focus();
+    el?.focus({ preventScroll });
   });
 }
 
