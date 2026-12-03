@@ -123,7 +123,7 @@ Gem "Knowledge" files to upload once: `AGENTS.md`, `content/README.md`, and ever
 | G4 ✅ | UK Prime Ministers 1945–2026 with anchors (`uk_pm_<year>`) | `pack.office_holders.schema.json` | `content/history/uk_prime_ministers.json` |
 | G5 | 40 childhood + adolescence events (ages 0–17, all decades) | `pack.events.schema.json`, `content/README.md`, `content/events/m1_growing_up.yaml` | `content/events/childhood_<n>.json` |
 | G6 ✅ | 40 adult events: work, money, friendship, neighbours, family | same + `content/events/adult_1.json` | `content/events/adult_<n>.json` |
-| G7 | 15 karma events + 5 nemesis events | same + `m1_karma.yaml` | `content/events/karma_<n>.json` |
+| G7 ✅ | 15 karma events + 5 nemesis events | same + `content/events/karma_1.json` | `content/events/karma_<n>.json` |
 | G8 | Era vocabulary grammar rules (weather, streets, food, radio/TV, slang by decade) | `pack.grammar.schema.json`, `content/grammar/common.yaml` | `content/grammar/era_<n>.json` |
 
 After saving each file: run `npm run validate:content`; paste any errors back to Gemini and ask it to fix only

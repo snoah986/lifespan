@@ -1,0 +1,1661 @@
+{
+  "kind": "events",
+  "id": "karma_1",
+  "description": "Milestone 1 karma and nemesis events (15 karma, 5 nemesis) fired by the reappearance engine as past actions return through people.",
+  "events": [
+    {
+      "id": "karma_unexpected_reference",
+      "category": "karma",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 20,
+        "max": 64
+      },
+      "cooldownYears": 8,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.favour",
+                "op": ">=",
+                "value": 2
+              },
+              {
+                "path": "role.them.relationship",
+                "op": ">=",
+                "value": 10
+              }
+            ]
+          }
+        }
+      ],
+      "title": "A Name on the Panel",
+      "body": "You expect an ordinary interview or application review — and find {{role.them.fullName}} sitting across the table. {{role.them:he:cap}} hasn't seen you in {{role.them.yearsKnown}} years, yet {{role.them:his}} face brightens the instant your name is read out.",
+      "choices": [
+        {
+          "id": "accept_leg_up",
+          "label": "Let {{role.them:him}} put in a word",
+          "outcomes": [
+            {
+              "text": "Afterwards, {{role.them.firstName}} catches you by the stairs. 'You did me a good turn when it mattered, {{player.firstName}}. Call this even.'",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "favour": -2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_for_fair_shake_only",
+          "label": "Ask {{role.them:him}} to keep it strictly by merit",
+          "outcomes": [
+            {
+              "text": "{{role.them.firstName}} laughs, nods respectfully, and leaves the room beaming. You get a fair hearing and an old friend back.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 12
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_quiet_loan_repaid",
+      "category": "karma",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 24,
+        "max": 90
+      },
+      "cooldownYears": 10,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.favour",
+                "op": ">=",
+                "value": 2
+              },
+              {
+                "path": "role.them.yearsKnown",
+                "op": ">=",
+                "value": 4
+              }
+            ]
+          }
+        }
+      ],
+      "title": "An Envelope Through the Door",
+      "body": "A thick envelope with no return address drops onto the mat in {{neighbourhood.name}}. Inside is crisp cash and a short handwritten note from {{role.them.fullName}}: 'I'm back on my feet at last, {{player.firstName}}. With interest, and thank you.'",
+      "choices": [
+        {
+          "id": "bank_it_and_write_thanks",
+          "label": "Send a warm note back",
+          "outcomes": [
+            {
+              "text": "You bank the money and drop a card in the post saying you never expected a penny of it. It warms your whole week.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 2.5
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "favour": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "send_half_back",
+          "label": "Keep the principal, return the extra",
+          "outcomes": [
+            {
+              "text": "{{role.them.firstName}} rings a few days later sounding half amused, half moved, and insists on taking you for dinner instead.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 1.5
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "favour": -1
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 20
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_closed_door_at_bank",
+      "category": "karma",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 22,
+        "max": 68
+      },
+      "cooldownYears": 8,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.grudge",
+                "op": ">=",
+                "value": 2
+              },
+              {
+                "path": "role.them.context",
+                "op": "!=",
+                "value": "family"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Behind the Glass Partition",
+      "body": "You sit down to sort out {{a loan application|a lease renewal|a trade reference|a permit}} — and look up to see {{role.them.fullName}} holding your file. Neither of you has forgotten how you parted {{role.them.yearsKnown}} years ago.",
+      "choices": [
+        {
+          "id": "address_it_quietly",
+          "label": "Acknowledge the past first",
+          "outcomes": [
+            {
+              "weight": 2,
+              "when": {
+                "path": "role.them.grudge",
+                "op": "<",
+                "value": 5
+              },
+              "text": "{{role.them.firstName}} studies your face, sighs once, and stamps the papers cleanly. 'Don't make me regret it, {{player.firstName}}.'",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "text": "{{role.them.firstName}} says briskly that personal history has nothing to do with it — then finds three technical reasons to reject the paperwork anyway.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1.5
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 12
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say_nothing_walk_out",
+          "label": "Take your papers and go elsewhere",
+          "outcomes": [
+            {
+              "text": "You save your pride and lose a fortnight starting from scratch down the road.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.8
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 7
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_witness_in_uniform",
+      "category": "karma",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 16,
+        "max": 85
+      },
+      "cooldownYears": 8,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.relationship",
+                "op": ">=",
+                "value": 10
+              },
+              {
+                "path": "role.them.context",
+                "op": "!=",
+                "value": "family"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "A Quiet Word on the Kerb",
+      "body": "Caught in a petty muddle over {{an expired ticket|a council fine|a misplaced permit}}, an official reaches for a pen — then pauses, looks again, and turns out to be {{role.them.fullName}}.",
+      "choices": [
+        {
+          "id": "accept_break",
+          "label": "Accept the quiet warning",
+          "outcomes": [
+            {
+              "text": "{{role.them.firstName}} clicks the pen shut and taps your shoulder. 'Get it sorted by Friday, {{player.firstName}}, and we never saw each other.'",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "insist_on_paying",
+          "label": "Tell {{role.them:him}} to write the ticket fairly",
+          "outcomes": [
+            {
+              "text": "{{role.them.firstName}} raises an eyebrow, writes the minimum sum possible, and buys you a tea round the corner off shift.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.25
+                  }
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_hospital_corridor_echo",
+      "category": "karma",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 25,
+        "max": 95
+      },
+      "cooldownYears": 10,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.relationship",
+                "op": ">=",
+                "value": 5
+              },
+              {
+                "path": "role.them.yearsKnown",
+                "op": ">=",
+                "value": 6
+              },
+              {
+                "path": "role.them.context",
+                "op": "!=",
+                "value": "family"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Tea in the Waiting Room",
+      "body": "Hours into a grey afternoon on plastic hospital chairs, someone brings out two real mugs of tea and pulls up a seat beside you. It is {{role.them.fullName}}, working the ward desk after all these years, making sure you aren't left staring at the wall alone.",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "stat": "stress",
+          "delta": -8
+        },
+        {
+          "type": "life_stat",
+          "stat": "happiness",
+          "delta": 6
+        },
+        {
+          "type": "relationship",
+          "role": "them",
+          "delta": 12
+        }
+      ]
+    },
+    {
+      "id": "karma_wedding_speech_truth",
+      "category": "karma",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 22,
+        "max": 75
+      },
+      "cooldownYears": 8,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.grudge",
+                "op": ">=",
+                "value": 2
+              },
+              {
+                "path": "role.them.relationship",
+                "op": "<=",
+                "value": -5
+              }
+            ]
+          }
+        }
+      ],
+      "title": "A Quiet Remark Across the Table",
+      "body": "In the middle of a crowded party in {{neighbourhood.name}}, {{role.them.fullName}} appears at the edge of your circle, smiles thinly, and drops a pointed remark about what you did years ago — just loud enough for everyone holding a glass to hear.",
+      "choices": [
+        {
+          "id": "own_it_plainly",
+          "label": "Admit it plainly and take the sting out",
+          "outcomes": [
+            {
+              "text": "'Yes, I handled that badly,' you say evenly. The air clears faster than {{role.them.firstName}} hoped, though your cheeks burn on the walk home.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "integrity",
+                  "delta": 1
+                },
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": -2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "snap_back_hard",
+          "label": "Snap back in front of everybody",
+          "outcomes": [
+            {
+              "text": "Ten loud seconds ruin the evening for the host and leave both of you looking small.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_tenant_reference_veto",
+      "category": "karma",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 21,
+        "max": 68
+      },
+      "cooldownYears": 9,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.relationship",
+                "op": "<=",
+                "value": -10
+              },
+              {
+                "path": "role.them.context",
+                "op": "!=",
+                "value": "family"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "A Word in the Agent's Ear",
+      "body": "You are ready to sign for {{a decent flat|a garage lock-up|a local allotment plot}} when the clerk calls back to say a character query came up. One surname in the conversation gives it away: {{role.them.fullName}}.",
+      "choices": [
+        {
+          "id": "call_them_and_square_it",
+          "label": "Ring {{role.them.firstName}} and ask to bury it",
+          "outcomes": [
+            {
+              "weight": 1,
+              "when": {
+                "path": "role.them.grudge",
+                "op": "<",
+                "value": 6
+              },
+              "text": "After an awkward silence on the line, {{role.them.firstName}} agrees to withdraw the remark. It costs you pride and saves the agreement.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "{{role.them.firstName}} says sweetly that {{role.them:he}} only told the truth as {{role.them:he}} saw it, and puts the phone down.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_it_go_look_elsewhere",
+          "label": "Walk away and search another street",
+          "outcomes": [
+            {
+              "text": "You eat the wasted fees and find something slightly dearer two stops further down the line.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1.2
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_ally_calls_in_favour",
+      "category": "karma",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 22,
+        "max": 85
+      },
+      "cooldownYears": 7,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "ally",
+          "select": "ally"
+        }
+      ],
+      "title": "{{role.ally.firstName}} Needs a Hand",
+      "body": "{{role.ally.firstName}} rings late in the afternoon sounding unusually rattled. {{role.ally:he:cap}} needs {{a short-notice loan|a character witness tomorrow morning|a spare room for three nights}} and hasn't anyone else left to ask.",
+      "choices": [
+        {
+          "id": "step_up_without_hesitation",
+          "label": "Say yes before {{role.ally:he}} finishes asking",
+          "outcomes": [
+            {
+              "text": "It puts your week out of joint and costs you time and spare cash, yet {{role.ally.firstName}} grips your hand tightly and says you never change.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "ally",
+                  "favour": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "ally",
+                  "delta": 15
+                },
+                {
+                  "type": "memory",
+                  "role": "ally",
+                  "interaction": "answered_urgent_call",
+                  "domain": "social",
+                  "valence": 3,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say_you_cannot_this_time",
+          "label": "Make an apology and turn {{role.ally:him}} down",
+          "outcomes": [
+            {
+              "text": "{{role.ally.firstName}} says 'Right, sorry to bother you,' in a flat voice and hangs up quickly. Something cools between you for years.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "ally",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "ally",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "ally",
+                  "interaction": "refused_urgent_help",
+                  "domain": "social",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_old_friction_diminished",
+      "category": "karma",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 28,
+        "max": 90
+      },
+      "cooldownYears": 10,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.relationship",
+                "op": "<=",
+                "value": -10
+              },
+              {
+                "path": "role.them.yearsKnown",
+                "op": ">=",
+                "value": 10
+              },
+              {
+                "path": "role.them.context",
+                "op": "!=",
+                "value": "family"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Smaller Than You Remembered",
+      "body": "After {{role.them.yearsKnown}} years, you end up standing behind {{role.them.fullName}} in a drizzle-soaked queue — someone who once loomed large in your bad memories, now looking older, shabbier, and distinctly nervous to meet your eye.",
+      "choices": [
+        {
+          "id": "treat_with_decency",
+          "label": "Greet {{role.them:him}} decently and let it go",
+          "outcomes": [
+            {
+              "text": "The relief in {{role.them.firstName}}'s shoulders is visible. You walk away feeling strangely taller for having left an old score unpaid.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "forgiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": -3
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ice_them_out",
+          "label": "Look straight through {{role.them:him}}",
+          "outcomes": [
+            {
+              "text": "You hold the silence until {{role.them.firstName}} looks away first. It feels satisfying for roughly four minutes.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_ally_puts_word_in",
+      "category": "karma",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 22,
+        "max": 62
+      },
+      "cooldownYears": 8,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "ally",
+          "select": "ally"
+        }
+      ],
+      "title": "A Quiet Introduction",
+      "body": "{{role.ally.firstName}} drops by with a card and a name: someone {{role.ally:he}} knows is looking for a reliable pair of hands for {{a tidy piece of side work|a step up in pay|a short contract}}. 'I already told them you're straight as a die.'",
+      "choices": [
+        {
+          "id": "follow_up_lead",
+          "label": "Follow up the introduction",
+          "outcomes": [
+            {
+              "text": "The work turns out steady and clean, paying properly on the nail. {{role.ally.firstName}} refuses a drink for the trouble.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 3.5
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "ally",
+                  "favour": -2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pass_it_on",
+          "label": "Thank {{role.ally:him}}, though you're flat out",
+          "outcomes": [
+            {
+              "text": "{{role.ally.firstName}} nods easily and promises to keep your name handy if anything quieter turns up.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "ally",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_workplace_audit_echo",
+      "category": "karma",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 22,
+        "max": 64
+      },
+      "cooldownYears": 9,
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.grudge",
+                "op": ">=",
+                "value": 3
+              },
+              {
+                "path": "role.them.context",
+                "op": "!=",
+                "value": "family"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "The New Inspector",
+      "body": "Word goes round the floor that {{an outside auditor|the new supplier liaison|head office's troubleshooter}} is coming through every file with a fine comb — and when the door opens, it is {{role.them.fullName}}.",
+      "choices": [
+        {
+          "id": "keep_books_spotless",
+          "label": "Hand over every sheet politely and stay late",
+          "outcomes": [
+            {
+              "text": "{{role.them.firstName}} hunts hard for a fault, finds only one minor clerical slip, and has to sign you off with cold politeness.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 9
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "stressTolerance",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "appeal_to_boss_over_head",
+          "label": "Flag the history to management first",
+          "outcomes": [
+            {
+              "text": "The complaint buys you distance, though whispers about 'personality clashes' follow your file for the rest of the year.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 11
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_ex_partner_box_of_letters",
+      "category": "karma",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 25,
+        "max": 90
+      },
+      "cooldownYears": 12,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.bond",
+                "op": "==",
+                "value": "ex_partner"
+              },
+              {
+                "path": "role.them.yearsKnown",
+                "op": ">=",
+                "value": 5
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Found During a Clear-Out",
+      "body": "A parcel arrives in the post from {{role.them.fullName}}: three blurred snapshots, a spare brass key, and a handful of old letters turned up while moving house. The slip inside reads only: 'Thought you might want these back. Hope life's been kind.'",
+      "choices": [
+        {
+          "id": "write_warm_reply",
+          "label": "Write back wishing {{role.them:him}} well",
+          "outcomes": [
+            {
+              "text": "You spend twenty minutes on a fair, honest note and post it on the corner. Whatever bruised you both once seems softer at this distance.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "put_parcel_in_drawer",
+          "label": "Tuck the bundle in a drawer without replying",
+          "outcomes": [
+            {
+              "text": "Some doors work better left closed. You sit with the kettle for ten quiet minutes and then get on with the evening.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_ally_catches_leak",
+      "category": "karma",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 22,
+        "max": 95
+      },
+      "cooldownYears": 10,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "ally",
+          "select": "ally"
+        }
+      ],
+      "title": "A Spare Key Worth Gold",
+      "body": "Returning home late from away, you find {{role.ally.firstName}} waiting on your step with towels and a wrench: {{role.ally:he}} spotted water seeping under the front sill, used the spare key you trusted {{role.ally:him}} with years ago, and turned the stopcock before the ceiling came down.",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "stat": "stress",
+          "delta": -6
+        },
+        {
+          "type": "life_stat",
+          "stat": "happiness",
+          "delta": 8
+        },
+        {
+          "type": "relationship",
+          "role": "ally",
+          "delta": 12
+        },
+        {
+          "type": "ledger",
+          "role": "ally",
+          "favour": -1
+        }
+      ]
+    },
+    {
+      "id": "karma_pub_memory_of_slight",
+      "category": "karma",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 24,
+        "max": 85
+      },
+      "cooldownYears": 9,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.grudge",
+                "op": ">=",
+                "value": 2
+              },
+              {
+                "path": "role.them.context",
+                "op": "!=",
+                "value": "family"
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Short Memory, Long Ledger",
+      "body": "In front of half the regulars in {{neighbourhood.name}}, {{role.them.fullName}} steps up to the bar beside you and reminds everyone cleanly that you still owe {{role.them:him}} for the mess you left {{role.them.yearsKnown}} years ago.",
+      "choices": [
+        {
+          "id": "settle_on_the_spot",
+          "label": "Settle it cleanly then and there",
+          "outcomes": [
+            {
+              "text": "You put the money on the wood and refuse to argue. The room nods once; {{role.them.firstName}} pockets it and says no more.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": -3
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_to_be_shamed",
+          "label": "Tell {{role.them:him}} to take a running jump",
+          "outcomes": [
+            {
+              "text": "You keep your cash and finish your drink alone while two tables near the door quietly swap glances.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karma_late_apology_at_dusk",
+      "category": "karma",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 32,
+        "max": 95
+      },
+      "cooldownYears": 12,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "them",
+          "select": "any_known",
+          "when": {
+            "all": [
+              {
+                "path": "role.them.relationship",
+                "op": "<=",
+                "value": -5
+              },
+              {
+                "path": "role.them.yearsKnown",
+                "op": ">=",
+                "value": 10
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Ten Years Too Late, Perhaps",
+      "body": "Outside the station in {{neighbourhood.name}}, {{role.them.fullName}} touches your sleeve hesitantly. Looking older and tired, {{role.them:he}} says {{role.them:he}} has wanted to apologise for years and couldn't walk past one more time without saying so.",
+      "choices": [
+        {
+          "id": "accept_the_apology",
+          "label": "Shake hands and let it drop",
+          "outcomes": [
+            {
+              "text": "Neither of you pretends the past didn't hurt, yet standing there in the rain it finally stops feeling heavy.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "them",
+                  "grudge": -5
+                },
+                {
+                  "type": "relationship",
+                  "role": "them",
+                  "delta": 25
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "forgiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say_too_late",
+          "label": "Say 'Fair enough,' and walk on",
+          "outcomes": [
+            {
+              "text": "You leave {{role.them.firstName}} standing under the station awning. Honest, cold, and clean.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nemesis_poisoned_reference",
+      "category": "nemesis",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 22,
+        "max": 68
+      },
+      "cooldownYears": 5,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "nemesis",
+          "select": "nemesis"
+        }
+      ],
+      "title": "A Quiet Knife in the Post",
+      "body": "An opportunity you had practically sewn up vanishes overnight after somebody sends an anonymous letter full of sharp half-truths — details only {{role.nemesis.fullName}} would know how to twist.",
+      "choices": [
+        {
+          "id": "confront_nemesis_directly",
+          "label": "Corner {{role.nemesis.firstName}} over it",
+          "outcomes": [
+            {
+              "text": "{{role.nemesis.firstName}} raises both palms with a mock-innocent grin: 'Prove it, {{player.firstName}}.' Knowing {{role.nemesis:he}} got under your skin was half the point.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "ledger",
+                  "role": "nemesis",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rebuild_without_reacting",
+          "label": "Say nothing and start rebuilding",
+          "outcomes": [
+            {
+              "text": "It sets you back weeks of wages and patience, yet refusing to bite leaves {{role.nemesis.firstName}} waiting for a reaction that never comes.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -7
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nemesis_poached_circle",
+      "category": "nemesis",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 20,
+        "max": 85
+      },
+      "cooldownYears": 6,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "nemesis",
+          "select": "nemesis"
+        }
+      ],
+      "title": "Cooling Chairs",
+      "body": "Over a month, people you used to nod to along {{neighbourhood.name}} begin crossing the road early or cancelling plans. Then you spot {{role.nemesis.fullName}} buying drinks in the corner with two of them, leaning in eagerly.",
+      "choices": [
+        {
+          "id": "clear_air_with_friends",
+          "label": "Speak calmly to your own friends",
+          "outcomes": [
+            {
+              "weight": 2,
+              "when": {
+                "path": "player.attributes.socialAwareness",
+                "op": ">=",
+                "value": 10
+              },
+              "text": "Without sounding frantic, you ask outright what they've heard. Half the nonsense collapses in five minutes once dragged into daylight.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "text": "They insist nothing is wrong while still glancing nervously at their watches. Poison works slow and sticks fast.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_your_dignity",
+          "label": "Let anyone foolish enough believe it",
+          "outcomes": [
+            {
+              "text": "Your circle thins for a season, leaving only the people who actually know you.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nemesis_official_tipoff",
+      "category": "nemesis",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 24,
+        "max": 85
+      },
+      "cooldownYears": 6,
+      "interrupt": "danger",
+      "roles": [
+        {
+          "id": "nemesis",
+          "select": "nemesis"
+        }
+      ],
+      "title": "Someone Made a Phone Call",
+      "body": "Out of nowhere, {{a council enforcement officer|a licensing inspector|an aggressive debt query}} arrives asking pointed questions phrased almost word for word like an old quarrel you had with {{role.nemesis.fullName}}.",
+      "choices": [
+        {
+          "id": "fight_clean_paperwork",
+          "label": "Produce every receipt and contest it",
+          "outcomes": [
+            {
+              "text": "It eats three evenings and a small pile of cash on copies and advice, yet the complaint collapses for lack of evidence.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1.2
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "analytical",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pay_fine_fast",
+          "label": "Pay the administrative fee to end the fuss",
+          "outcomes": [
+            {
+              "text": "You settle quickly to keep inspectors off your doorstep, knowing {{role.nemesis.firstName}} will toast your bill tonight.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2.2
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nemesis_doorstep_scene",
+      "category": "nemesis",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 20,
+        "max": 85
+      },
+      "cooldownYears": 5,
+      "interrupt": "danger",
+      "roles": [
+        {
+          "id": "nemesis",
+          "select": "nemesis"
+        }
+      ],
+      "title": "On Your Own Street",
+      "body": "Coming up the pavement in {{neighbourhood.name}}, you find {{role.nemesis.fullName}} waiting near your gate, voice raised just enough for twitching curtains up and down the terrace to catch every word.",
+      "choices": [
+        {
+          "id": "stay_ice_cold_shut_door",
+          "label": "Say nothing and close the front door",
+          "outcomes": [
+            {
+              "text": "Deprived of an audience, {{role.nemesis.firstName}} shouts one parting insult at the letterbox and stalks off down the road.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "stressTolerance",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tell_them_clear_off",
+          "label": "Tell {{role.nemesis:him}} to clear off now",
+          "outcomes": [
+            {
+              "text": "Voices carry across four gardens before {{role.nemesis.firstName}} backs away laughing. Half the street watches you both over tea.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "ledger",
+                  "role": "nemesis",
+                  "grudge": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 14
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nemesis_final_truce_offer",
+      "category": "nemesis",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 38,
+        "max": 95
+      },
+      "cooldownYears": 10,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "nemesis",
+          "select": "nemesis"
+        }
+      ],
+      "title": "A Note Through a Mutual Face",
+      "body": "After {{role.nemesis.yearsKnown}} years of cold war, word reaches you that {{role.nemesis.fullName}} wants twenty minutes in a quiet café — 'Too old for this, {{player.firstName}}. Let's draw a line under it, or keep swinging.'",
+      "choices": [
+        {
+          "id": "meet_and_draw_line",
+          "label": "Meet in daylight and draw a line",
+          "outcomes": [
+            {
+              "weight": 2,
+              "when": {
+                "path": "role.nemesis.grudge",
+                "op": "<",
+                "value": 12
+              },
+              "text": "Two stiff cups of tea, no false warmth, and a flat agreement to leave each other's lives alone from Tuesday onwards. Both of you look ten pounds lighter leaving the café.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "nemesis",
+                  "grudge": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "nemesis",
+                  "delta": 20
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -10
+                }
+              ]
+            },
+            {
+              "text": "You turn up on time; {{role.nemesis.firstName}} doesn't bother coming, sending only a grinning waiter with the bill for an empty pot.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.1
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_to_sit_down",
+          "label": "Send word back: not in this lifetime",
+          "outcomes": [
+            {
+              "text": "Some things don't wrap up neatly over tea. You finish your evening in peace and keep both eyes open on the street.",
+              "effects": [
+                {
+                  "type": "ledger",
+                  "role": "nemesis",
+                  "grudge": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
