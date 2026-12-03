@@ -1,0 +1,71 @@
+# LIFESPAN — Decisions Log
+
+Every design decision made, in order, with the reason. Newest decisions go at the bottom.
+When this file and an older design document disagree, **this file wins**.
+
+Sources consolidated: Master Design Document v2 (Legacy & the Desktop), Master Design Document v5
+(Visual Answer, Niche Paths, Documentary Engine), Master Project Context v1.0.
+
+---
+
+## Session 1 — Foundation Q&A (2026-12-03)
+
+| # | Topic | Decision | Notes / reason |
+|---|-------|----------|----------------|
+| 0 | Platform | **PC only — Lenovo Legion Go (gen 1), docked, Windows.** | The iOS / Swift / Swift Playgrounds plan in the Master Context is dropped entirely. Only its design pillars, principles and layered build order are kept. |
+| 1 | Tech stack | **Electron + React**, SQLite, 2D canvas (e.g. PixiJS) for street view & minigames. | Matches v5 and the existing React code. UI-heavy systems (desk OS, documents, Chronicle) are natural in web tech. |
+| 2 | Who builds | **Claude builds it in the repo**; owner plays builds on the Legion Go and gives feedback. | |
+| 3 | Countries | **UK + USA.** | |
+| 4 | Cities | **Real cities.** | |
+| 5 | Which cities | **London + New York.** | |
+| 6 | Start year | **Player picks the start (birth) year.** | |
+| 7 | Start-year range | **1945 – 2010.** | Post-war onwards. Earliest visual/price/event content needed: late 1940s. |
+| 8 | After 2026 | **The simulation continues into a procedurally generated future, driven by the save's own laws, economy and politics.** | Two dynasties reaching 2040 can live in very different worlds. |
+| 9 | Time flow | **Pace changes by life stage.** | Childhood moves fast (yearly), adulthood finer (weeks), old age speeds up again. |
+| 10 | Length of a life | **Player controls it** (via minigame intensity + fast-forward). | Roughly 2 hours to 20+ hours per life depending on choices. |
+| 11 | AI | **No AI at all — but text must be as dynamic as possible.** | No Ollama, no LLMs, no AI TTS. All writing is procedural: deep template grammars fed by real simulation data. |
+| 12 | Art | **Procedural code-drawn art.** | Bold flat graphic-novel style, thick outlines, era palettes; buildings, cars, people assembled from parts. |
+| 13 | City map | **Real neighbourhoods, stylised.** | Real neighbourhood names and rough geography (rivers, parks, landmarks), drawn as an illustrated map. Each neighbourhood has evolving stats. |
+| 14 | Character creation | **Mix: choose basics, then pick from rolled babies.** | Player sets year, city, optional sex and class/neighbourhood → game rolls 3–5 babies matching → pick one → name them (or keep the parents' choice). |
+| 15 | Era social history | **Model it honestly.** | Era-accurate discrimination and law (race, sex, sexuality, class) shown through specific events and NPCs, not flat penalties. Eases with time and can be shifted by player actions in the save's world. |
+| 16 | Violence depiction | **Some depiction.** | Brief, non-graphic text descriptions of acts; combat minigames allowed for military/gang conflict. Never gratuitous. |
+| 17 | Real history | **Real until you diverge.** | Real events and leaders happen unless the player's actions make them impossible. Global events (moon landing, 9/11) always happen; national politics bends when the player changes it. |
+| 18 | Controls | **Keyboard + mouse first, full controller support.** | |
+| 19 | Main screen | **FM-style dashboard with a street-view window.** | |
+| 20 | Childhood | **Watched, then gradually playable.** | 0–5 watched as moments with small choices; 6–12 school + simple choices; 13–17 full choices incl. risky ones. |
+| 21 | Memory Cards | **Purely an emotional album.** | Illustrated keepsakes of key moments. No stat effects. Feed the Chronicle and documentary. |
+| 22 | Nemesis system | **Grudge layer + two-way favour economy.** | Every NPC keeps a favour/grudge ledger. Allies' debts can be called in. Badly wronged NPCs become active enemies who scheme, grow and return; Perception helps spot their plans. Sits on top of the karma/reappearance engine. |
+| 23 | Pre-computer life | **Era-specific "Desk".** | One consistent interface slot that evolves: letters, newspaper job ads, bank passbook, landline + address book → typewriter → home computer → internet. |
+| 24 | Brands | **Parody look-alikes.** | Original names evoking real brands (no real trademarks). Public institutions (NHS, UCAS, IRS, etc.) stay real. |
+| 25 | Skipping minigames | **Auto-resolve with a penalty.** | Any minigame can be simulated from stats, capped below a good player's result. |
+| 26 | Saving | **Ironman by default; optional Free mode.** | Free mode (manual saves/reloads) chosen at world creation; its Chronicle is marked as such. |
+| 27 | Documentary narration | **Captions + music, no voice.** | Title cards, subtitles, clippings, maps, stat cards over a procedural score. |
+| 28 | Audio | **Freesound SFX + procedural music.** | CC-licensed ambience/effects with a credits file; era- and mood-reactive music generated in code. |
+| 29 | First playable build | **One full life, thin but complete — London.** | Creation → childhood → school → a few jobs (one real minigame) → relationships with NPC memory + karma → death → Chronicle. Street view + dashboard working. |
+| 30 | Distribution | **Downloadable Windows .exe via GitHub Releases** (built by GitHub Actions). | No dev tools needed on the Legion Go. |
+| 31 | Stat visibility | **Only the "right" stats visible; the rest hidden.** | Claude decides. Rule: things a person would know about themselves are visible; deep traits (paranoia, manipulation, addiction vulnerability, dark triad, etc.) are hidden and only revealed in the Chronicle. |
+| 32 | Romance / sex | **Suggestive.** | Brief non-explicit romantic descriptions. |
+| 33 | v5 "Ideas to bounce" (Rival, Mentor, Addiction arc, Health scare, Generational trauma, Late bloomer, Moment of Grace, Newspaper Archive) | **All rejected.** | Not built as dedicated systems. v2's genetic/psychological inheritance stays; no dedicated "Cycle Broken" system unless revisited. |
+| 34 | Niche paths | **All four are must-haves:** Politics (incl. dictator & war), Military + intelligence, Celebrity/fame, Crime (gang + serial killer). | |
+| 35 | First niche path | **Politics** first, after the core game works. | Also drives the "save shapes the future" world simulation. |
+| 36 | Moving | **Emigrate London ↔ New York + abstract travel.** | Era-accurate visas/difficulty. Families can span both cities. Other countries are travel/war/diplomacy destinations, not playable cities. |
+| 37 | Chronicle format | **Wikipedia-style page.** | In-world encyclopedia article with obituary, letters, case files etc. as linked pages. |
+| 38 | Audience | **Free public release.** | Everything must be licence-clean. |
+| 39 | Display | **Unknown — tune for 1080p–1440p, scale to anything** (incl. 4K and the Go's 2560×1600 screen). | |
+| 40 | Tone | **Literary, grounded, dry wit.** | Serious and humane, understated British / New York humour. Never silly. |
+| 41 | Player agency | **Event-led.** | BitLife-style stream of events with choices; a small proactive action set (street locations, Desk, activity menus). |
+| 42 | Dashboard style | **Football Manager style, but easier to use and responsive.** | FM depth, fewer nested menus, everything 1–2 clicks away, instant animated feedback, explanatory tooltips. |
+| 43 | Source code | **Keep the repo private.** | Only builds are public. |
+| 44 | Desk apps | **All of them:** spreadsheet + trading terminal, hacking interface, government portal, dark web + evidence seizure (plus email, browser, files, messaging). | **Guiding reminder from the owner: "it's a simulation game based on BitLife aiming to be as in-depth as FM."** |
+| 45 | Next step | **Write the spec; owner reviews before any code is written.** | |
+
+---
+
+## Open questions (to resolve during review)
+
+- Existing code in `src/` (character template, EventEngine, WorldEvents, App.js) is broken/incomplete and
+  doesn't run (no `package.json`, truncated file, stray quote, missing components). Plan: keep the data
+  (attribute list, world event entries) and rewrite the code inside the new structure.
+- Private repo + "free public release": GitHub Releases on a private repo are only visible to the owner.
+  For public distribution later, use itch.io (or make a separate public releases-only repo).
+- The documentary MP4 export needs ffmpeg bundled with the app (LGPL build) — confirm acceptable size (~80 MB).
