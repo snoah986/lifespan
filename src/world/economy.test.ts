@@ -20,10 +20,13 @@ describe('Economy (UK data from content/economics)', () => {
   });
 
   it('inflates prices between eras and projects into the future', () => {
-    const then = pounds(1);
-    const now = toMajor(economy.inflate(then, d('1950-07-01'), d('2023-07-01')));
-    expect(now).toBeCloseTo(33.3, 0);
-    const future = toMajor(economy.inflate(pounds(100), d('2024-07-01'), d('2034-07-01')));
+    const pack = loadContentDir('content').economics.find((p) => p.metric === 'consumer_price_index')!;
+    const cpi = (y: number) => pack.points.find((p) => p.year === y)!.value;
+    const now = toMajor(economy.inflate(pounds(1), d('1950-07-01'), d('2023-07-01')));
+    expect(now).toBeCloseTo(cpi(2023) / cpi(1950), 1);
+    // Past the last data point prices are projected at 2.5% a year.
+    const last = Math.max(...pack.points.map((p) => p.year));
+    const future = toMajor(economy.inflate(pounds(100), d(`${last}-07-01`), d(`${last + 10}-07-01`)));
     expect(future).toBeCloseTo(100 * 1.025 ** 10, 0);
   });
 

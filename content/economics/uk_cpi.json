@@ -1,0 +1,1076 @@
+{
+  "kind": "economics",
+  "id": "uk_cpi",
+  "description": "UK Consumer Prices Index (CPI, All Items), annual averages 1945-2026, rebased to 2023 = 100 and expressed as index_x1000 (so 2023 = 100000). Series construction and breaks: 1945-1948 is spliced at 1949 from the ONS Composite Price Index / long-run RPI predecessor (series CDKO, Jan 1974 = 100, from O'Donoghue, Goulding & Allen 2004 'Consumer Price Inflation since 1750'); 1949-1987 uses the ONS modelled historical CPI estimates (May 2022 release, chained onto 2015 = 100; indicative estimates, not accredited National Statistics); 1988-2026 uses official ONS CPI series D7BT (dataset MM23, 2015 = 100, where 1988-1996 is constructed historical CPI, 1997-2025 is full National Statistics, and 2026 averages Jan-Oct 2026 published D7BT outturns with Nov-Dec 2026 estimated). All points on the 2015 = 100 scale are rebased using the 2023 D7BT level of 130.5.",
+  "country": "UK",
+  "metric": "consumer_price_index",
+  "unit": "index_x1000",
+  "points": [
+    {
+      "year": 1945,
+      "value": 2823,
+      "sources": [
+        {
+          "title": "Consumer Price Inflation since 1750 (Economic Trends No. 604) / ONS Long-run series CDKO",
+          "publisher": "Office for National Statistics",
+          "year": 2004,
+          "note": "Composite price index (CDKO Jan 1974=100) value 26.2 spliced at 1949 (CDKO 32.0 = 2015=100 index 4.5) and rebased to 2023=100 (130.5), giving 2.823 (value 2823)."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1946,
+      "value": 2909,
+      "sources": [
+        {
+          "title": "Consumer Price Inflation since 1750 (Economic Trends No. 604) / ONS Long-run series CDKO",
+          "publisher": "Office for National Statistics",
+          "year": 2004,
+          "note": "Composite price index (CDKO Jan 1974=100) value 27.0 spliced at 1949 (CDKO 32.0 = 2015=100 index 4.5) and rebased to 2023=100 (130.5), giving 2.909 (value 2909)."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1947,
+      "value": 3114,
+      "sources": [
+        {
+          "title": "Consumer Price Inflation since 1750 (Economic Trends No. 604) / ONS Long-run series CDKO",
+          "publisher": "Office for National Statistics",
+          "year": 2004,
+          "note": "Composite price index (CDKO Jan 1974=100) value 28.9 spliced at 1949 (CDKO 32.0 = 2015=100 index 4.5) and rebased to 2023=100 (130.5), giving 3.114 (value 3114)."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1948,
+      "value": 3351,
+      "sources": [
+        {
+          "title": "Consumer Price Inflation since 1750 (Economic Trends No. 604) / ONS Long-run series CDKO",
+          "publisher": "Office for National Statistics",
+          "year": 2004,
+          "note": "Composite price index (CDKO Jan 1974=100) value 31.1 spliced at 1949 (CDKO 32.0 = 2015=100 index 4.5) and rebased to 2023=100 (130.5), giving 3.351 (value 3351)."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1949,
+      "value": 3448,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 4.5 rebased to 2023=100 (130.5), giving 3.448 (value 3448)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1950,
+      "value": 3602,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 4.7 rebased to 2023=100 (130.5), giving 3.602 (value 3602)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1951,
+      "value": 3908,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 5.1 rebased to 2023=100 (130.5), giving 3.908 (value 3908)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1952,
+      "value": 4215,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 5.5 rebased to 2023=100 (130.5), giving 4.215 (value 4215)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1953,
+      "value": 4368,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 5.7 rebased to 2023=100 (130.5), giving 4.368 (value 4368)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1954,
+      "value": 4444,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 5.8 rebased to 2023=100 (130.5), giving 4.444 (value 4444)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1955,
+      "value": 4674,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 6.1 rebased to 2023=100 (130.5), giving 4.674 (value 4674)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1956,
+      "value": 4904,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 6.4 rebased to 2023=100 (130.5), giving 4.904 (value 4904)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1957,
+      "value": 5057,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 6.6 rebased to 2023=100 (130.5), giving 5.057 (value 5057)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1958,
+      "value": 5211,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 6.8 rebased to 2023=100 (130.5), giving 5.211 (value 5211)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1959,
+      "value": 5211,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 6.8 rebased to 2023=100 (130.5), giving 5.211 (value 5211)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1960,
+      "value": 5287,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 6.9 rebased to 2023=100 (130.5), giving 5.287 (value 5287)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1961,
+      "value": 5441,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 7.1 rebased to 2023=100 (130.5), giving 5.441 (value 5441)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1962,
+      "value": 5670,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 7.4 rebased to 2023=100 (130.5), giving 5.670 (value 5670)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1963,
+      "value": 5824,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 7.6 rebased to 2023=100 (130.5), giving 5.824 (value 5824)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1964,
+      "value": 5977,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 7.8 rebased to 2023=100 (130.5), giving 5.977 (value 5977)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1965,
+      "value": 6284,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 8.2 rebased to 2023=100 (130.5), giving 6.284 (value 6284)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1966,
+      "value": 6513,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 8.5 rebased to 2023=100 (130.5), giving 6.513 (value 6513)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1967,
+      "value": 6667,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 8.7 rebased to 2023=100 (130.5), giving 6.667 (value 6667)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1968,
+      "value": 6897,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 9.0 rebased to 2023=100 (130.5), giving 6.897 (value 6897)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1969,
+      "value": 7280,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 9.5 rebased to 2023=100 (130.5), giving 7.280 (value 7280)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1970,
+      "value": 7739,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 10.1 rebased to 2023=100 (130.5), giving 7.739 (value 7739)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1971,
+      "value": 8352,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 10.9 rebased to 2023=100 (130.5), giving 8.352 (value 8352)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1972,
+      "value": 8966,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 11.7 rebased to 2023=100 (130.5), giving 8.966 (value 8966)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1973,
+      "value": 9732,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 12.7 rebased to 2023=100 (130.5), giving 9.732 (value 9732)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1974,
+      "value": 11188,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 14.6 rebased to 2023=100 (130.5), giving 11.188 (value 11188)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1975,
+      "value": 13640,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 17.8 rebased to 2023=100 (130.5), giving 13.640 (value 13640)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1976,
+      "value": 15709,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 20.5 rebased to 2023=100 (130.5), giving 15.709 (value 15709)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1977,
+      "value": 18008,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 23.5 rebased to 2023=100 (130.5), giving 18.008 (value 18008)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1978,
+      "value": 19387,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 25.3 rebased to 2023=100 (130.5), giving 19.387 (value 19387)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1979,
+      "value": 21456,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 28.0 rebased to 2023=100 (130.5), giving 21.456 (value 21456)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1980,
+      "value": 24674,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 32.2 rebased to 2023=100 (130.5), giving 24.674 (value 24674)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1981,
+      "value": 27433,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 35.8 rebased to 2023=100 (130.5), giving 27.433 (value 27433)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1982,
+      "value": 29655,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 38.7 rebased to 2023=100 (130.5), giving 29.655 (value 29655)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1983,
+      "value": 31111,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 40.6 rebased to 2023=100 (130.5), giving 31.111 (value 31111)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1984,
+      "value": 32490,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 42.4 rebased to 2023=100 (130.5), giving 32.490 (value 32490)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1985,
+      "value": 34176,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 44.6 rebased to 2023=100 (130.5), giving 34.176 (value 34176)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1986,
+      "value": 35402,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 46.2 rebased to 2023=100 (130.5), giving 35.402 (value 35402)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1987,
+      "value": 36552,
+      "sources": [
+        {
+          "title": "Consumer price inflation, historical estimates and recent trends, UK: 1950 to 2022 (modelled CPI, 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2022,
+          "note": "Modelled CPI (2015=100) index 47.7 rebased to 2023=100 (130.5), giving 36.552 (value 36552)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1988,
+      "value": 38008,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 49.6 rebased to 2023=100 (130.5), giving 38.008 (value 38008)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1989,
+      "value": 40000,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 52.2 rebased to 2023=100 (130.5), giving 40.000 (value 40000)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1990,
+      "value": 42835,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 55.9 rebased to 2023=100 (130.5), giving 42.835 (value 42835)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1991,
+      "value": 46054,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 60.1 rebased to 2023=100 (130.5), giving 46.054 (value 46054)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1992,
+      "value": 47969,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 62.6 rebased to 2023=100 (130.5), giving 47.969 (value 47969)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1993,
+      "value": 49195,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 64.2 rebased to 2023=100 (130.5), giving 49.195 (value 49195)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1994,
+      "value": 50192,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 65.5 rebased to 2023=100 (130.5), giving 50.192 (value 50192)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1995,
+      "value": 51494,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 67.2 rebased to 2023=100 (130.5), giving 51.494 (value 51494)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1996,
+      "value": 52720,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 68.8 rebased to 2023=100 (130.5), giving 52.720 (value 52720)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1997,
+      "value": 53716,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 70.1 rebased to 2023=100 (130.5), giving 53.716 (value 53716)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1998,
+      "value": 54559,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 71.2 rebased to 2023=100 (130.5), giving 54.559 (value 54559)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1999,
+      "value": 55249,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 72.1 rebased to 2023=100 (130.5), giving 55.249 (value 55249)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2000,
+      "value": 55709,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 72.7 rebased to 2023=100 (130.5), giving 55.709 (value 55709)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2001,
+      "value": 56398,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 73.6 rebased to 2023=100 (130.5), giving 56.398 (value 56398)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2002,
+      "value": 57088,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 74.5 rebased to 2023=100 (130.5), giving 57.088 (value 57088)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2003,
+      "value": 57854,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 75.5 rebased to 2023=100 (130.5), giving 57.854 (value 57854)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2004,
+      "value": 58621,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 76.5 rebased to 2023=100 (130.5), giving 58.621 (value 58621)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2005,
+      "value": 59847,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 78.1 rebased to 2023=100 (130.5), giving 59.847 (value 59847)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2006,
+      "value": 61226,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 79.9 rebased to 2023=100 (130.5), giving 61.226 (value 61226)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2007,
+      "value": 62682,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 81.8 rebased to 2023=100 (130.5), giving 62.682 (value 62682)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2008,
+      "value": 64904,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 84.7 rebased to 2023=100 (130.5), giving 64.904 (value 64904)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2009,
+      "value": 66360,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 86.6 rebased to 2023=100 (130.5), giving 66.360 (value 66360)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2010,
+      "value": 68506,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 89.4 rebased to 2023=100 (130.5), giving 68.506 (value 68506)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2011,
+      "value": 71571,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 93.4 rebased to 2023=100 (130.5), giving 71.571 (value 71571)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2012,
+      "value": 73640,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 96.1 rebased to 2023=100 (130.5), giving 73.640 (value 73640)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2013,
+      "value": 75479,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 98.5 rebased to 2023=100 (130.5), giving 75.479 (value 75479)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2014,
+      "value": 76628,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 100.0 rebased to 2023=100 (130.5), giving 76.628 (value 76628)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2015,
+      "value": 76628,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 100.0 rebased to 2023=100 (130.5), giving 76.628 (value 76628)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2016,
+      "value": 77165,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 100.7 rebased to 2023=100 (130.5), giving 77.165 (value 77165)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2017,
+      "value": 79234,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 103.4 rebased to 2023=100 (130.5), giving 79.234 (value 79234)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2018,
+      "value": 81149,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 105.9 rebased to 2023=100 (130.5), giving 81.149 (value 81149)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2019,
+      "value": 82605,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 107.8 rebased to 2023=100 (130.5), giving 82.605 (value 82605)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2020,
+      "value": 83295,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 108.7 rebased to 2023=100 (130.5), giving 83.295 (value 83295)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2021,
+      "value": 85517,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 111.6 rebased to 2023=100 (130.5), giving 85.517 (value 85517)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2022,
+      "value": 93257,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 121.7 rebased to 2023=100 (130.5), giving 93.257 (value 93257)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2023,
+      "value": 100000,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 130.5; base year for this pack, giving 100.000 (value 100000)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2024,
+      "value": 102605,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 133.9 rebased to 2023=100 (130.5), giving 102.605 (value 102605)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2025,
+      "value": 106054,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Published D7BT (2015=100) annual value 138.4 rebased to 2023=100 (130.5), giving 106.054 (value 106054)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2026,
+      "value": 109425,
+      "sources": [
+        {
+          "title": "Consumer price inflation time series (MM23, series D7BT: CPI INDEX 00: ALL ITEMS 2015=100)",
+          "publisher": "Office for National Statistics",
+          "year": 2026,
+          "note": "Estimated 2026 annual average (2015=100) of 142.8 from published Jan-Oct 2026 D7BT outturns (139.5 to 144.9, mean 142.31) plus projected Nov-Dec 2026 (~145.3), rebased to 2023=100 (130.5), giving 109.425 (value 109425)."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}
