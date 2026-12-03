@@ -65,7 +65,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free'): GameState {
     nextId: 1,
     settings: { interrupts: { danger: true, people: true, money: true, history: true } },
     ended: false,
-    stats: { karmaEvents: 0, nemesesCreated: 0, minigameSessions: 0, missingText: 0 },
+    stats: { karmaEvents: 0, nemesesCreated: 0, minigameSessions: 0, playedSessions: 0, missingText: 0 },
   };
 }
 

@@ -14,7 +14,19 @@ export interface NavHandlers {
   digit?: (n: number) => void;
   /** Bumpers LB/RB, or [ and ] (switch tabs). */
   bumper?: (dir: -1 | 1) => void;
+  /**
+   * The component reads input itself (e.g. a minigame): while it is the top layer, generic navigation is off —
+   * no focus moves, no A-to-click, no handlers.
+   */
+  capture?: boolean;
 }
+
+/**
+ * Only the most recently mounted `useNav` (the top layer: a full-screen overlay over the play screen) reacts to
+ * input, so Escape in an overlay never also quits the screen underneath it.
+ */
+const layers: symbol[] = [];
+const isTop = (id: symbol): boolean => layers[layers.length - 1] === id;
 
 function navigables(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('[data-nav]')].filter(
@@ -39,7 +51,7 @@ export function focusFirst(selector = '[data-nav][data-autofocus], [data-nav]'):
   });
 }
 
-const BUTTON = { A: 0, B: 1, LB: 4, RB: 5, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
+export const BUTTON = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
 const REPEAT_MS = 180;
 
 export function useNav(handlers: NavHandlers): void {
@@ -47,7 +59,10 @@ export function useNav(handlers: NavHandlers): void {
   ref.current = handlers;
 
   useEffect(() => {
+    const id = Symbol('nav');
+    layers.push(id);
     const onKey = (e: KeyboardEvent) => {
+      if (!isTop(id) || ref.current.capture) return;
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range' && !e.key.startsWith('Arrow')) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -70,7 +85,11 @@ export function useNav(handlers: NavHandlers): void {
     let lastMove = 0;
     const poll = (t: number) => {
       const pad = navigator.getGamepads?.().find((p) => p && p.connected);
-      if (pad) {
+      if (pad && (!isTop(id) || ref.current.capture)) {
+        // Not ours: just track button state so nothing fires when we become the top layer again.
+        prev = pad.buttons.map((b) => b.pressed);
+        lastMove = t;
+      } else if (pad) {
         const pressed = pad.buttons.map((b) => b.pressed);
         const down = (i: number) => pressed[i] && !prev[i];
         const stickY = pad.axes[1] ?? 0;
@@ -95,6 +114,7 @@ export function useNav(handlers: NavHandlers): void {
     return () => {
       window.removeEventListener('keydown', onKey);
       cancelAnimationFrame(raf);
+      layers.splice(layers.indexOf(id), 1);
     };
   }, []);
 }

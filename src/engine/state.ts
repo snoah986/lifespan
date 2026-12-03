@@ -7,7 +7,7 @@ import type { Day } from './calendar';
 import type { InterruptCategory, MemoryDomain } from './eventTypes';
 import type { Money } from './money';
 import type { RngState, RngStreamName } from './rng';
-import type { Intensity } from '../minigames/types';
+import type { Intensity, MinigameResult } from '../minigames/types';
 import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
 
@@ -79,6 +79,8 @@ export interface Job {
   mastery: number;
   intensity: Intensity;
   monthsPoor: number;
+  /** A shift the player played themselves this month; the next monthly work session uses it instead of auto-resolve. */
+  bankedShift?: MinigameResult;
 }
 
 export type SchoolType = 'primary' | 'grammar' | 'secondary_modern' | 'comprehensive' | 'private';
@@ -187,7 +189,7 @@ export interface GameState {
   /** Set when the player has died. */
   ended: boolean;
   /** Counters for balancing (observer CLI). */
-  stats: { karmaEvents: number; nemesesCreated: number; minigameSessions: number; missingText: number };
+  stats: { karmaEvents: number; nemesesCreated: number; minigameSessions: number; playedSessions: number; missingText: number };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -202,5 +204,7 @@ export function deserialiseState(json: string): GameState {
     v !== null && typeof v === 'object' && '$bigint' in v ? BigInt((v as { $bigint: string }).$bigint) : v,
   ) as GameState;
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
+  // Fields added after the first Milestone 1 builds (additive, so no version bump).
+  state.stats.playedSessions ??= 0;
   return state;
 }

@@ -10,12 +10,13 @@ import { yearOfDay, ymdFromDay, dayFromIso, type Day } from './calendar';
 import { EVENTS_PER_YEAR, STEP_DAYS, cardFromEvent, dueScheduled, log, pickContentEvent, resolveContentChoice, stageForAge, systemCard } from './events';
 import { ageOf, attachRng, clamp, check, isAlive, playerAge, syncRng, write, type Sim } from './sim';
 import { deserialiseState, serialiseState, type Card, type GameState, type Npc } from './state';
-import type { Intensity } from '../minigames/types';
+import { MinigameResultSchema, type Intensity, type MinigameInput, type MinigameResult } from '../minigames/types';
 import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
 import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
 import { onBirthdayEducation, resolveEducationChoice } from '../systems/education';
-import { canLookForWork, jobSearchCard, monthlyWork, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
+import { canLookForWork, jobSearchCard, monthlyWork, retire, retirementAge, startJob, workInput, type MinigameRunner } from '../systems/career';
+import { careerById } from '../data/careers';
 import { tickFinance } from '../systems/finance';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
@@ -131,6 +132,43 @@ export class Game {
 
   setIntensity(intensity: Intensity): void {
     if (this.state.player.job) this.state.player.job.intensity = intensity;
+  }
+
+  /**
+   * Can the player work a shift themselves right now? Returns the minigame input if so, or the reason not.
+   * One played shift per month: it is banked on the job and replaces the next monthly auto-resolved session.
+   * Building the input touches no RNG and no state, so opening (or backing out of) a shift changes nothing.
+   */
+  shiftStatus(): { ok: true; input: MinigameInput } | { ok: false; reason: string } {
+    const s = this.state;
+    const job = s.player.job;
+    if (s.ended) return { ok: false, reason: 'This life is over.' };
+    if (!job) return { ok: false, reason: 'You are not working.' };
+    if (this.blocked) return { ok: false, reason: 'Deal with what is in front of you first.' };
+    if (job.bankedShift) return { ok: false, reason: 'You have already worked a shift this month.' };
+    return { ok: true, input: workInput(this.sim, `shift_${job.careerId}_${s.day}`) };
+  }
+
+  /** The career archetype of the current job, if any (for the UI to find a playable module). */
+  get jobArchetype() {
+    const job = this.state.player.job;
+    return job ? careerById(job.careerId)?.archetype : undefined;
+  }
+
+  /**
+   * Bank a shift the player played. Validated against the contract (so a module can't report an impossible result);
+   * it counts towards the next month's work session.
+   */
+  bankShift(result: MinigameResult): void {
+    const status = this.shiftStatus();
+    if (!status.ok) throw new Error(status.reason);
+    const parsed = MinigameResultSchema.parse(result);
+    if (parsed.sessionId !== status.input.sessionId) throw new Error(`shift result is for session "${parsed.sessionId}", expected "${status.input.sessionId}"`);
+    if (parsed.autoResolved) throw new Error('a banked shift must be a played session');
+    this.state.player.job!.bankedShift = parsed;
+    const career = careerById(this.state.player.job!.careerId);
+    const grade = parsed.completed ? `a ${parsed.grade} shift` : 'walked off the line before the end';
+    log(this.sim, { kind: 'system', title: 'Worked a shift', text: `${career?.titles[this.state.player.job!.level] ?? 'Work'}: ${grade}.`, eventId: 'played_shift', significance: 1 });
   }
 
   /**

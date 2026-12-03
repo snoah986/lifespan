@@ -6,6 +6,6 @@
     "types": ["node", "vite/client"],
     "jsx": "react-jsx"
   },
-  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx", "src/render/**/*.ts", "src/audio/**/*.ts", "electron/**/*.ts", "vite.config.ts"],
+  "include": ["src/ui/**/*.ts", "src/ui/**/*.tsx", "src/render/**/*.ts", "src/audio/**/*.ts", "src/minigames/*/view.ts", "src/minigames/*/module.ts", "src/minigames/registry.ts", "electron/**/*.ts", "vite.config.ts"],
   "exclude": []
 }

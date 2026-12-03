@@ -16,6 +16,7 @@ import {
   type MinigameInput,
   type MinigameResult,
 } from '../minigames/types';
+import { AUTO_RESOLVERS } from '../minigames/autoResolvers';
 
 /** Auto-resolved sessions cap at 0.7, so a steady, average worker (~0.5) can still be promoted — just slowly. */
 const PROMOTION_THRESHOLD = 0.45;
@@ -86,26 +87,61 @@ export function startJob(sim: Sim, careerId: string): string {
   return write(sim, `{{@first_day_at_work}}`);
 }
 
-/** One work session. Uses the real minigame if a runner returns a result, otherwise auto-resolves (capped). */
-function workSession(sim: Sim, runner?: MinigameRunner): MinigameResult {
+/** The minigame input for a work session in the player's current job (pure: no RNG, no state change). */
+export function workInput(sim: Sim, sessionId: string): MinigameInput {
   const s = sim.state;
-  const job = s.player.job!;
+  const job = s.player.job;
+  if (!job) throw new Error('workInput: the player has no job');
   const c = careerById(job.careerId)!;
+  const decade = `${Math.floor(yearOfDay(s.day) / 10) * 10}s`;
   const attrs = Object.fromEntries(c.attributes.map((a) => [a, s.player.attributes[a]]));
-  const input = MinigameInputSchema.parse({
-    sessionId: newId(sim, 'mg'),
+  return MinigameInputSchema.parse({
+    sessionId,
     archetype: c.archetype,
-    skin: { id: `${c.skin}_${Math.floor(yearOfDay(s.day) / 10) * 10}s`, jobId: c.id, label: c.titles[job.level], palette: `${Math.floor(yearOfDay(s.day) / 10) * 10}s` },
+    skin: { id: `${c.skin}_${decade}`, jobId: c.id, label: c.titles[job.level], palette: decade },
     intensity: job.intensity,
-    difficulty: clamp(0.25 + job.level * 0.2, 0, 1),
+    difficulty: clamp(0.25 + job.level * 0.2 + (job.intensity === 'intense' ? 0.1 : 0), 0, 1),
     year: yearOfDay(s.day),
     city: s.city,
     attributes: attrs,
     mastery: job.mastery,
+    targetDurationSec: SHIFT_SECONDS,
   });
+}
+
+/** Length of a played shift (seconds). Short enough to play monthly without it becoming a chore. */
+export const SHIFT_SECONDS = 75;
+
+/** Practice from a session: each suggested gain is a chance of +1 to that (visible) attribute. */
+function applyPractice(sim: Sim, result: MinigameResult): void {
+  const a = sim.state.player.attributes;
+  for (const [id, gain] of Object.entries(result.attributeGains) as [keyof typeof a, number][]) {
+    if (gain > 0 && sim.rng.minigame.chance(gain * 0.25)) a[id] = clamp(a[id] + 1, 1, 20);
+  }
+}
+
+/**
+ * One work session. Priority: a shift the player played this month (banked on the job) → a runner-supplied result
+ * (tests, future hosts) → the module's own auto-resolver → the generic stat-based auto-resolve. Auto-resolved
+ * sessions are capped below a good player's score (DECISIONS.md #25).
+ */
+function workSession(sim: Sim, runner?: MinigameRunner): MinigameResult {
+  const s = sim.state;
+  const job = s.player.job!;
+  const c = careerById(job.careerId)!;
   s.stats.minigameSessions++;
+  const banked = job.bankedShift;
+  if (banked) {
+    job.bankedShift = undefined;
+    s.stats.playedSessions++;
+    applyPractice(sim, banked);
+    return banked;
+  }
+  const input = workInput(sim, newId(sim, 'mg'));
   const played = runner?.(input);
   if (played) return played;
+  const auto = AUTO_RESOLVERS[c.archetype];
+  if (auto) return auto(input, sim.rng.minigame);
   return capAutoResolve(input, autoResolveScore(input, c.attributes, sim.rng.minigame), { masteryGain: 0.15 });
 }
 

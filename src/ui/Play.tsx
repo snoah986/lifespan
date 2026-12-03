@@ -10,7 +10,9 @@ import { formatMoney } from '../engine/money';
 import { ageOf, fullName, isAlive, weeklyWage } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { careerById } from '../data/careers';
-import { INTENSITIES, type Intensity } from '../minigames/types';
+import { INTENSITIES, type Intensity, type MinigameInput } from '../minigames/types';
+import { playableFor } from '../minigames/registry';
+import { MinigameHost } from './MinigameHost';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
 
@@ -20,6 +22,7 @@ const TABS: Tab[] = ['people', 'log', 'settings'];
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
   const [tab, setTab] = useState<Tab>('people');
+  const [shift, setShift] = useState<MinigameInput>();
   const refresh = useCallback(() => {
     setTick((t) => t + 1);
     void saves.write(saveIdFor(game.state.seed), game.save());
@@ -43,7 +46,13 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     if (wasDeath) onDeath();
   };
 
-  useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome]);
+  const playable = playableFor(game.jobArchetype);
+  const shiftStatus = playable ? game.shiftStatus() : undefined;
+  const startShift = () => {
+    if (shiftStatus?.ok) setShift(shiftStatus.input);
+  };
+
+  useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome, shift]);
   useNav({
     back: onQuit,
     bumper: (d) => setTab((t) => TABS[(TABS.indexOf(t) + d + TABS.length) % TABS.length]!),
@@ -51,6 +60,20 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       if (card && !card.outcome && card.choices[n - 1]) choose(card.choices[n - 1]!.id);
     },
   });
+
+  if (shift && playable) {
+    return (
+      <MinigameHost
+        game={game}
+        playable={playable}
+        input={shift}
+        onClose={(played) => {
+          setShift(undefined);
+          if (played) refresh();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="play">
@@ -106,6 +129,14 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                 A year
               </button>
             </div>
+            {shiftStatus && (
+              <div className="work-action">
+                <button data-nav disabled={!shiftStatus.ok} onClick={startShift}>
+                  Work a shift
+                </button>
+                <span className="meta">{shiftStatus.ok ? 'Play this month\'s work yourself.' : shiftStatus.reason}</span>
+              </div>
+            )}
             <p className="hint">Fast-forward stops for choices and for anything you've asked to be told about.</p>
           </section>
         )}
