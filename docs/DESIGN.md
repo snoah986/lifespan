@@ -421,9 +421,10 @@ The final shot is always the character's street in the following generation.
 
 ## 12. Procedural writing (no AI)
 
-Events and grammars live in **human-readable YAML content packs** under `content/` (e.g.
-`You [walk|wander] past #npc.name#'s old shop`), validated on load with clear error messages, so the owner can add or
-rewrite writing without touching code.
+Events and grammars live in **content packs** under `content/` — `.yaml` (hand-edited) or `.json` (Gemini output),
+validated on load with clear error messages, so the owner can add or rewrite writing without touching code.
+One syntax: `{{npc.fullName}}` (data), `[walk|wander]` (alternatives), `<rule_name>` (grammar rule),
+`{{uk:pavement|us:sidewalk}}` (region). Historical figures must carry a `source`.
 
 All text — events, letters, emails, news articles, obituaries, Chronicle sections, NPC dialogue, forum posts,
 interview transcripts — is produced by a **procedural writing engine**:
@@ -466,9 +467,11 @@ interview transcripts — is produced by a **procedural writing engine**:
 
 ```
 lifespan/
-  docs/                 DESIGN.md, DECISIONS.md, source design docs
+  AGENTS.md             rules for every AI assistant (CLAUDE.md points here)
+  docs/                 DESIGN.md, DECISIONS.md, AI_WORKFLOW.md, source design docs
   electron/             main process: window, saves, SQLite, ffmpeg export
   src/
+    contracts/          shared TypeScript interfaces + content-pack schemas (the only way modules talk)
     engine/             time loop, life stages, event scheduler, consequence resolver
     world/              cities, neighbourhoods, history timeline, future sim, legacy World State
     npc/                NPC model, memory log, reappearance engine, Nemesis/favours, gossip
@@ -480,8 +483,8 @@ lifespan/
     render/             PixiJS street view, zooms, city map, procedural art
     minigames/          one self-contained module per minigame
     audio/              SFX player, procedural music
-  content/              YAML content packs: events, text grammars, era/region vocab
-  tools/                headless observer CLI (batch-simulate lives, output balance stats)
+  content/              content packs (.yaml / .json): events, grammars, timeline, wages/prices, vocab
+  tools/                headless observer CLI, content validator
   assets/               fonts, Freesound SFX (+ CREDITS)
 ```
 
@@ -502,6 +505,9 @@ seconds for balancing.
 ### Milestone 1 — First playable: one full life in London (thin but complete)
 
 Scope lock: **one London neighbourhood archetype, 4–5 starter careers, ~150 core events.**
+
+- **Step 0 (before anything is handed to Freebuff or Gemini):** `src/contracts/` (event format, minigame interface,
+  content-pack schemas, text syntax, UI view-models) + `npm run validate:content`
 
 - Electron shell, save/load (Ironman), SQLite schema
 - Character creation (choose basics → pick from rolled babies)

@@ -87,6 +87,18 @@ design questions and ideas were put to the owner (46–53).
 
 ---
 
+## Session 3 — Multi-AI workflow (2026-12-03)
+
+| # | Topic | Decision | Notes / reason |
+|---|-------|----------|----------------|
+| 54 | AI roles | **Three assistants, separate jobs:** Claude Code (architecture, contracts, engine, persistence, build, reviews), Freebuff (isolated modules: minigames, UI panels, Desk apps, audio), Gemini Custom Gem (bulk content and historical data). | Rules in `AGENTS.md`, prompts in `docs/AI_WORKFLOW.md`. Approved by owner. |
+| 55 | Content format | **Content packs in `content/`, `.yaml` or `.json`** (one loader reads both). One text syntax: `{{data.path}}`, `[a|b]`, `<rule>`, `{{uk:x|us:y}}`. | Refines #51 so Gemini (JSON) and the owner (YAML) share one format. |
+| 56 | Historical data | **Every historical figure carries a `source`;** the validator rejects unsourced figures. | Guards against invented wages/prices/dates. |
+| 57 | Contracts first | **Milestone 1 starts with `src/contracts/` + content validator** before any work is handed to Freebuff or Gemini. | Prevents interface drift between agents. |
+| 58 | Branching | **One branch per agent** (`claude/*`, `freebuff/<module>`, `content/<topic>`); owner merges. `DECISIONS.md` is append-only, owner-approved rows only. | |
+
+---
+
 ## Open questions (to resolve during review)
 
 - Existing code in `src/` (character template, EventEngine, WorldEvents, App.js) is broken/incomplete and
