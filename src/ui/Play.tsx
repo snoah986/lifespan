@@ -8,6 +8,7 @@ import { formatDate, yearOfDay } from '../engine/calendar';
 import type { Game, AdvanceMode } from '../engine/game';
 import { formatMoney } from '../engine/money';
 import { ageOf, fullName, isAlive, weeklyWage } from '../engine/sim';
+import type { StreetLocation } from '../contracts/render';
 import type { Npc } from '../engine/state';
 import { careerById } from '../data/careers';
 import { INTENSITIES, type Intensity } from '../minigames/types';
@@ -16,6 +17,8 @@ import type { MinigameInput, MinigameModule } from '../minigames/types';
 import { findMinigame } from './minigames';
 import { MinigameHost } from './MinigameHost';
 import { focusFirst, useNav } from './nav';
+import { StreetViewPanel } from './StreetViewPanel';
+import { streetPropsFor } from './streetView';
 import { saveIdFor, saves } from './platform';
 
 interface ActiveShift {
@@ -38,11 +41,32 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const s = game.state;
   const card = game.currentCard;
 
+  // Street view: live save state → contract view-model. Neighbour cues come from the neighbourhood
+  // NPCs the simulation already tracks; everything else is derived in ui/streetView.ts.
+  const streetNeighbours = Object.values(s.npcs)
+    .filter((n) => isAlive(n) && n.context === 'neighbourhood')
+    .sort((a, b) => b.relationship - a.relationship)
+    .map((n) => ({ relationship: n.relationship, alive: true }));
+  const street = streetPropsFor({
+    seed: s.seed,
+    day: s.day,
+    socialClass: s.player.socialClass,
+    neighbourhood: s.player.neighbourhood,
+    happiness: s.player.happiness,
+    health: s.player.health,
+    city: s.city,
+    neighbours: streetNeighbours,
+  });
+  // Street selections arrive here. The simulation has no travel/shop/school actions yet, so the
+  // dashboard reports what it knows about the place; when those systems land they are called here.
+  const visitStreet = (location: StreetLocation) => setStreetNote(streetNoteFor(game, location));
+
   // "Work a shift": only offered when a minigame module exists for this job's archetype.
   const archetype = game.shiftArchetype;
   const [shiftModule, setShiftModule] = useState<MinigameModule<HTMLElement>>();
   const [shift, setShift] = useState<ActiveShift>();
   const [shiftNote, setShiftNote] = useState<string>();
+  const [streetNote, setStreetNote] = useState<string>();
   useEffect(() => {
     let live = true;
     setShiftModule(undefined);
@@ -117,6 +141,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     <div className="play">
       <Sidebar game={game} />
       <main className="stage">
+        <StreetViewPanel seed={s.seed} snapshot={street} onSelectLocation={visitStreet} />
+        {streetNote && (
+          <p className="street-note" role="status">
+            {streetNote}
+          </p>
+        )}
         {card ? (
           <article className={`card card-${card.source}`}>
             <p className="card-kicker">
@@ -409,4 +439,31 @@ function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void
       </button>
     </div>
   );
+}
+
+function streetNoteFor(game: Game, location: StreetLocation): string {
+  const s = game.state;
+  switch (location.kind) {
+    case 'home':
+      return `${location.name} — home, ${s.player.neighbourhood}.`;
+    case 'neighbour':
+      return `${location.name} — ${neighbourNote(s.npcs)}.`;
+    case 'school':
+      return `${location.name} — ${educationText(game).toLowerCase()}.`;
+    case 'shop':
+      return `${location.name} — the shop on the corner.`;
+    case 'bus_stop':
+      return `${location.name} — buses into town every few minutes.`;
+    case 'park':
+      return `${location.name} — the park at the end of the street.`;
+    default:
+      return location.name;
+  }
+}
+
+function neighbourNote(npcs: Record<string, Npc>): string {
+  const next = Object.values(npcs)
+    .filter((n) => isAlive(n) && n.context === 'neighbourhood')
+    .sort((a, b) => b.relationship - a.relationship)[0];
+  return next ? `${fullName(next)}, ${opinionWord(next.relationship).toLowerCase()}` : 'curtains drawn';
 }

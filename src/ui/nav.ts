@@ -22,6 +22,12 @@ function navigables(): HTMLElement[] {
   );
 }
 
+/** The street-view panel translates its own arrows/D-pad while it has focus (see StreetViewPanel). */
+function streetOwnsInput(): boolean {
+  const active = document.activeElement;
+  return active instanceof HTMLElement && active.closest('[data-street]') !== null;
+}
+
 export function moveFocus(dir: -1 | 1): void {
   const els = navigables();
   if (els.length === 0) return;
@@ -51,6 +57,8 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range' && !e.key.startsWith('Arrow')) return;
+      // The street panel owns the pad and arrows while it is focused; Esc/B there hands focus back.
+      if (streetOwnsInput()) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         if (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'range' && e.key === 'ArrowRight') return;
         e.preventDefault();
@@ -76,15 +84,16 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
         const down = (i: number) => pressed[i] && !prev[i];
         const stickY = pad.axes[1] ?? 0;
         const stickX = pad.axes[0] ?? 0;
-        const wantNext = pressed[BUTTON.DOWN] || pressed[BUTTON.RIGHT] || stickY > 0.6 || stickX > 0.6;
-        const wantPrev = pressed[BUTTON.UP] || pressed[BUTTON.LEFT] || stickY < -0.6 || stickX < -0.6;
+        const street = streetOwnsInput();
+        const wantNext = !street && (pressed[BUTTON.DOWN] || pressed[BUTTON.RIGHT] || stickY > 0.6 || stickX > 0.6);
+        const wantPrev = !street && (pressed[BUTTON.UP] || pressed[BUTTON.LEFT] || stickY < -0.6 || stickX < -0.6);
         if ((wantNext || wantPrev) && t - lastMove > REPEAT_MS) {
           moveFocus(wantNext ? 1 : -1);
           lastMove = t;
         }
         if (!wantNext && !wantPrev) lastMove = 0;
-        if (down(BUTTON.A)) (document.activeElement as HTMLElement | null)?.click();
-        if (down(BUTTON.B)) ref.current.back?.();
+        if (!street && down(BUTTON.A)) (document.activeElement as HTMLElement | null)?.click();
+        if (!street && down(BUTTON.B)) ref.current.back?.();
         if (down(BUTTON.START)) ref.current.menu?.();
         if (down(BUTTON.LB)) ref.current.bumper?.(-1);
         if (down(BUTTON.RB)) ref.current.bumper?.(1);
