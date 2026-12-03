@@ -61,11 +61,36 @@ Sources consolidated: Master Design Document v2 (Legacy & the Desktop), Master D
 
 ---
 
+## Session 2 — Review follow-up (2026-12-03)
+
+Triggered by an external review of the spec. Technical recommendations were adopted directly (T1–T7);
+design questions and ideas were put to the owner (46–53).
+
+| # | Topic | Decision | Notes / reason |
+|---|-------|----------|----------------|
+| 46 | Taking over an adult descendant | **Fully simulated from birth.** | Children in the household get a real school record, friends, grudges and hidden traumas, shaped by the player's parenting. Handover shows a short "their life so far" recap. |
+| 47 | Fast-forward interrupts | **All categories stop it:** danger & crises, people & karma, money & markets, history & milestones (plus any decision needing a choice). | Each category gets its own on/off toggle in Settings; all default on. |
+| 48 | Combining niche paths | **Free chaining; history follows you.** | e.g. officer → PM, gang → rap celebrity → politician. Past paths carry baggage (war record helps a campaign; criminal past is a latent scandal). |
+| 49 | Minigame coverage | **~12–15 archetypes reskinned per job/era, plus bespoke minigames for headline careers** (doctor, lawyer, hacker, musician, athlete, etc.). | |
+| 50 | Gamepad on dense screens | **Hybrid:** focus-snapping everywhere + toggleable virtual cursor for dense Desk apps; cell-by-cell grid navigation. | |
+| 51 | Writing format | **Human-readable YAML content packs** in `content/`, validated on load with clear errors. | Owner can add/rewrite events and grammars without touching code. |
+| 52 | Review ideas | **Accepted all four:** Contacts & Leverage book, Causality web in the Chronicle, Named heirlooms, Divergence front pages. | |
+| 53 | Era broadcasts | **Accepted:** radio / news ticker on the Desk, era-styled, covering real history and the player's notoriety. | Text/visual + procedural jingles + SFX; no voice. |
+| T1 | Money | Integer minor units (64-bit / BigInt-safe); era currency formatter incl. pre-decimal £sd before 15 Feb 1971. | No float drift; survives long compound inflation. |
+| T2 | Randomness | Independent seeded RNG streams per subsystem (world, karma, health, minigame, text…). | Cosmetic randomness can never shift gameplay rolls. |
+| T3 | NPC scaling | Dead NPCs frozen read-only; distant NPCs tick yearly; household/workplace/neighbourhood/active Nemeses & allies tick weekly. | Targets 10,000+ NPCs per dynasty. |
+| T4 | Native modules | Pin the exact Electron version; run `@electron/rebuild` in the Windows CI build. | Prevents NODE_MODULE_VERSION crashes on the Legion Go. |
+| T5 | Public builds | CI pushes tagged builds from the private repo to a separate public releases-only repo and/or itch.io. | Resolves the private-repo Releases issue. |
+| T6 | Balancing | Headless "observer mode" CLI in Milestone 1: simulate 1,000+ lives, output distributions (lifespan, wage-to-rent by decade, reappearance/Nemesis rates). | |
+| T7 | Milestone 1 scope | Locked to one London neighbourhood archetype, 4–5 starter careers, ~150 core events. | Get a playable .exe quickly to feel the pacing. |
+| T8 | Language | TypeScript throughout (engine, UI, Electron main). | Type safety matters for a large deterministic engine; decided by Claude. |
+
+---
+
 ## Open questions (to resolve during review)
 
 - Existing code in `src/` (character template, EventEngine, WorldEvents, App.js) is broken/incomplete and
   doesn't run (no `package.json`, truncated file, stray quote, missing components). Plan: keep the data
   (attribute list, world event entries) and rewrite the code inside the new structure.
-- Private repo + "free public release": GitHub Releases on a private repo are only visible to the owner.
-  For public distribution later, use itch.io (or make a separate public releases-only repo).
+- ~~Private repo + public release~~ — resolved by T5.
 - The documentary MP4 export needs ffmpeg bundled with the app (LGPL build) — confirm acceptable size (~80 MB).

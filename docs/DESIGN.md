@@ -39,14 +39,15 @@ where this document and `DECISIONS.md` conflict, `DECISIONS.md` wins.
 |------|----------|
 | Target | Lenovo Legion Go (gen 1, Z1 Extreme), docked to an external display, Windows 11 |
 | Display | Responsive layout; tuned for 1920×1080 and 2560×1440, scales to 4K and 2560×1600 |
-| Input | Keyboard + mouse first; every screen fully navigable by gamepad (incl. Legion Go controllers) |
+| Input | Keyboard + mouse first; full gamepad support (incl. Legion Go controllers): focus-snapping everywhere, bumpers switch tabs, cell-by-cell grids, plus a toggleable virtual cursor (right stick + trigger) for dense Desk apps |
 | Shell | Electron (main process: file system, database, saves, video export) |
+| Language | TypeScript throughout |
 | UI | React (dashboard, Desk, documents, Chronicle) |
 | 2D rendering | Canvas/WebGL via PixiJS (street view, city map, minigames, procedural art) |
 | Data | SQLite via better-sqlite3, one database file per save |
 | Video export | Bundled ffmpeg (for the documentary MP4) |
 | AI | **None.** No LLMs, no AI TTS, no network required to play |
-| Distribution | Windows installer / portable .exe built by GitHub Actions on every release |
+| Distribution | Windows installer / portable .exe built by GitHub Actions (Electron version pinned, `@electron/rebuild` for native modules). Tagged builds are pushed from the private repo to a public releases-only repo and/or itch.io |
 
 ---
 
@@ -74,6 +75,8 @@ where this document and `DECISIONS.md` conflict, `DECISIONS.md` wins.
 - **National and local events** are conditional. If the player's actions make a real event impossible (e.g. the player
   wins the 1979 election), that thread switches to procedural simulation from that point.
 - Real leaders appear in news and events until displaced.
+- Every divergence triggers a **Divergence front page**: a full-screen parody broadsheet or tabloid recording the date
+  and cause of the timeline split. Front pages are archived and appear in the Chronicle.
 
 ### 3.4 The simulated future
 
@@ -103,7 +106,14 @@ player's own actions (activism, solidarity, politics) can shift them in their sa
 | Old age | ~65+ | ~1 season → 1 year | Slower life, legacy decisions, will |
 
 "Continue" advances to the next step and **auto-stops** for events, decisions, mail and minigames. Fast-forward options
-skip ahead and auto-resolve anything not urgent. This, plus minigame intensity, gives the **player-controlled length**
+skip ahead and auto-resolve anything not urgent, but are **interrupted** by:
+
+- **Danger & crises:** health crisis, arrest, a Nemesis scheme landing, a death in the family, disaster or war affecting you
+- **People & karma:** an NPC reappearance, a favour being called in, a relationship about to break down
+- **Money & markets:** limit/stop orders filled, overdraft or bankruptcy warnings, a market crash, an inheritance
+- **History & milestones:** a major historical event, a timeline divergence, a birthday milestone, a new Memory Card
+
+Each category can be switched off in Settings (all on by default). This, plus minigame intensity, gives the **player-controlled length**
 (roughly 2 to 20+ hours per life).
 
 ### 4.2 Event-led play
@@ -122,9 +132,13 @@ menus (relationships, job, money, health, leisure, crime).
 
 ### 4.3 Minigames
 
-Each job has its own 2D minigame (factory conveyor rhythm game, construction placement puzzle, delivery route optimiser,
-security camera monitor, kitchen order juggling, diagnostic puzzle, legal evidence builder, network node puzzle,
-source-verification journalism, music composition, athletic training circuit, seasonal farming).
+Jobs map onto **~12–15 minigame archetypes**, each polished deeply and then reskinned and retuned per industry and era
+(e.g. "order juggling" is a 1950s café, a 1980s kitchen or a 2020s delivery dispatcher). Archetypes include conveyor
+rhythm, placement puzzle, route optimiser, surveillance monitor, order juggling, evidence builder, node/logic puzzle,
+source verification, negotiation/social, resource management and training circuit.
+
+**Headline careers get bespoke minigames:** doctor (diagnostic puzzle), lawyer (argument builder), hacker/programmer,
+musician (composition, saved and replayable), athlete (training + match events), plus others as they prove worth it.
 
 - **Intensity:** Minimal (monthly) / Standard (weekly) / Intense (daily, bonus to a unique stat).
 - **Auto-resolve:** any minigame can be simulated from the character's stats, with results capped below a good player's.
@@ -140,7 +154,10 @@ source-verification journalism, music composition, athletic training circuit, se
    and personalities), a home, a street, genetics and a starting temperament.
 3. Pick one. Keep the name their parents gave them, or rename them.
 
-Later characters come from the **Inheritance screen** (section 10).
+Later characters come from the **Inheritance screen** (section 10). Children in the player's household are
+**simulated in full from birth** — school record, friendships, grudges, hidden traumas — shaped by how they were
+parented, so a 28-year-old heir arrives with a real, already-tangled life (introduced by a short "their life so far"
+recap).
 
 ### 5.2 Attributes (1–20 scale)
 
@@ -173,8 +190,15 @@ when unlocked.
 ### 6.1 NPC model
 
 Every NPC has an identity, personality, career, family, home neighbourhood, life stats and their own simulated life
-(they age, work, marry, move, die). Simulation detail is tiered: close NPCs are simulated in full, distant ones in
-summary — but **none is ever deleted**.
+(they age, work, marry, move, die). Simulation is tiered — **none is ever deleted**:
+
+| Tier | Who | Ticks |
+|------|-----|-------|
+| Active | Household, workplace, close friends, neighbourhood, active Nemeses and allies | Every player step |
+| Background | Everyone else alive the family has met | Yearly |
+| Frozen | The dead | Read-only rows (still referenced by memory log, Chronicle, legacy) |
+
+Target: 10,000+ NPCs per dynasty without slowdown.
 
 ### 6.2 Memory log
 
@@ -200,7 +224,15 @@ enough variance that identical histories don't always give identical results.
   years, schemes, and returns repeatedly. Nemeses can pass to their children.
 - High **Perception** gives hints about hidden schemes.
 
-### 6.6 Gossip
+### 6.6 Contacts & Leverage book
+
+An address book on the Desk that evolves with the era (leather notebook → Rolodex → contacts app/CRM) listing every NPC
+the character knows. FM-style filtering and sorting by favour owed, grudge level, career/influence, neighbourhood,
+relationship and active rumours. Direct actions: *Get in touch*, *Ask for an introduction*, *Call in a favour*,
+*Make amends*, *Dig for dirt*. This turns karma from a passive surprise into an optional strategic layer — the
+reappearance engine still delivers the surprises.
+
+### 6.7 Gossip
 
 Notable acts spread through the NPC network and change how strangers treat the character. This feeds street mythology
 and celebrity reputation.
@@ -256,6 +288,10 @@ logic puzzles, trace/detection; also algorithmic trading) · Dark web + encrypte
 **Evidence seizure** (timed minigame to delete files before police take the machine) · **Legacy archive** (sealed
 folder of an ancestor's files, letters, photos and diary).
 
+**Broadcasts:** a radio / news ticker on the Desk that changes with era and city (BBC-style pips and shipping
+forecast in 1950s London, pirate radio in the 1980s, cable-news chyrons in 2000s New York), reporting real history,
+the simulated future and the player's own notoriety. Text/visual with procedural jingles and SFX; no voice.
+
 Depth is always optional: a player can just open and close the letters; an FM-type player can live in the spreadsheet.
 
 ---
@@ -283,7 +319,9 @@ Built in this order inside the core game (all flowing through events, the dashbo
 
 ## 9. Niche paths (build order)
 
-All four are must-haves. Each is a complete second game that only unlocks for characters who reach it.
+All four are must-haves. Each is a complete second game that only unlocks for characters who reach it. **Paths chain freely** within one life
+(officer → PM; gang → rap celebrity → politician), and each carries its baggage forward: a war record helps a
+campaign; a criminal past is a scandal waiting for a tabloid journalist or a Nemesis.
 
 1. **Politics** *(first)* — councillor → MP/Congress → minister → PM/President. Policy sliders with modelled outcomes,
    budget, coalition maths, demographic approval, elections, international relations. **Authoritarian slide** as a
@@ -329,7 +367,14 @@ Violence: **some depiction** — brief, non-graphic text descriptions; combat mi
    same city who inherits the world but not the assets.
 5. The ancestor's files appear as a sealed folder on the new character's Desk.
 
-### 10.3 Legacy Map
+### 10.3 Named heirlooms
+
+Persistent physical objects a character can acquire or make (a 1952 watch, an unregistered revolver, a black-cab badge,
+a master tape, a wedding ring). They sit visibly in the Room view or on the Desk, keep a **provenance record** of every
+owner and what happened with them, can be pawned, sold, stolen, lost or fought over in wills, and appear in the
+Chronicle.
+
+### 10.4 Legacy Map
 
 The City zoom with a historical overlay: family tree, properties and institutions across generations, a timeline of
 family and world events, and the **Legacy Score** (influence, not goodness).
@@ -348,6 +393,10 @@ The Chronicle is a **Wikipedia-style article** about the character (in-world, pa
 - **Linked pages:** the obituary, private letters from NPCs, the Memory Card album, newspaper clippings, and
   path-specific documents (police case file, fan forum, victim impact statements, interview transcripts)
 - Links to relatives' pages, so the family across generations becomes a small wiki.
+
+**Causality web:** major milestones in the article (e.g. "Bankrupt, 1994", "Killed by a former associate") are
+clickable and show the 4–6-step chain of people, interactions and choices that led back to an earlier, often minor
+decision. Built directly from the memory log and consequence resolver records, so it is always true.
 
 **Chronicle Score** measures narrative weight (fullness of the life), not morality.
 
@@ -371,6 +420,10 @@ The final shot is always the character's street in the following generation.
 ---
 
 ## 12. Procedural writing (no AI)
+
+Events and grammars live in **human-readable YAML content packs** under `content/` (e.g.
+`You [walk|wander] past #npc.name#'s old shop`), validated on load with clear error messages, so the owner can add or
+rewrite writing without touching code.
 
 All text — events, letters, emails, news articles, obituaries, Chronicle sections, NPC dialogue, forum posts,
 interview transcripts — is produced by a **procedural writing engine**:
@@ -427,17 +480,28 @@ lifespan/
     render/             PixiJS street view, zooms, city map, procedural art
     minigames/          one self-contained module per minigame
     audio/              SFX player, procedural music
+  content/              YAML content packs: events, text grammars, era/region vocab
+  tools/                headless observer CLI (batch-simulate lives, output balance stats)
   assets/               fonts, Freesound SFX (+ CREDITS)
 ```
 
-Engine code is **pure and deterministic** (seeded RNG, no UI dependencies), so it can be tested headlessly and run a
-whole life in seconds for balancing.
+Engine code is **pure and deterministic** (no UI dependencies), so it can be tested headlessly and run a whole life in
+seconds for balancing.
+
+- **Seeded RNG streams per subsystem** (world, karma, health, NPC life, minigame auto-resolve, text…), so cosmetic
+  randomness or opening a panel never shifts a gameplay roll.
+- **Money** is stored as 64-bit integer minor units (BigInt-safe) and displayed by an era currency formatter,
+  including pre-decimal £sd before 15 February 1971 and dollars in New York.
+- **Observer mode:** a headless CLI simulates 1,000+ lives in batch and reports distributions (lifespans, wage-to-rent
+  ratio by decade, reappearance and Nemesis rates, death causes) to catch balance bugs before playtesting.
 
 ---
 
 ## 17. Build plan
 
 ### Milestone 1 — First playable: one full life in London (thin but complete)
+
+Scope lock: **one London neighbourhood archetype, 4–5 starter careers, ~150 core events.**
 
 - Electron shell, save/load (Ironman), SQLite schema
 - Character creation (choose basics → pick from rolled babies)
@@ -449,11 +513,13 @@ whole life in seconds for balancing.
 - One real minigame: **factory conveyor** (with intensity and auto-resolve)
 - A basic era Desk (letters → email)
 - Death → Chronicle wiki page + obituary
-- Procedural writing engine v1
+- Procedural writing engine v1 + YAML content packs
+- Headless observer CLI for balancing
 - GitHub Actions Windows build → downloadable .exe
 
 ### Milestone 2 — Generations
-Inheritance, will, descendants, World State, Legacy Map, sealed ancestor folder.
+Inheritance, will, fully simulated descendants, World State, Legacy Map, sealed ancestor folder, heirlooms,
+Contacts & Leverage book, Chronicle causality web.
 
 ### Milestone 3 — Depth of core systems
 Full education (UK + US), careers + more minigames, full finance (property, stocks, spreadsheet, trading terminal),
@@ -461,7 +527,7 @@ relationships and parenting, health, housing, the neighbourhood and city zooms.
 
 ### Milestone 4 — New York + emigration
 
-### Milestone 5 — Politics path (+ future simulation driven by laws/economy)
+### Milestone 5 — Politics path (+ future simulation driven by laws/economy, divergence front pages)
 
 ### Milestone 6 — Military & intelligence · Milestone 7 — Celebrity · Milestone 8 — Crime (gang + serial killer)
 
