@@ -13,6 +13,15 @@ import type {
   MinigameSessionCallbacks,
 } from '../types';
 import { splitHudColumns } from '../shared/hud';
+import {
+  createFlash,
+  flashActive,
+  flashEnvelope,
+  streakGlow,
+  tickFlash,
+  timingLabel,
+  triggerFlash,
+} from '../shared/flash';
 import { renderFameRadar, renderSportsPitch } from '../widgets';
 import { resolveLiveSkin, type LiveSkin } from './skins';
 import {
@@ -22,11 +31,16 @@ import {
   clamp,
   clamp01,
   createLiveState,
+  crowdLabel,
+  crowdTier,
+  cueTiming,
   executeLiveMove,
   liveMoveLabel,
   liveRiskLabel,
   liveScore,
   liveTagLine,
+  rivalName,
+  rivalTelegraph,
   summarizeLive,
   tickLive,
   toggleLiveSpeed,
@@ -145,6 +159,7 @@ export class LivePerformanceGame implements MinigameHandle {
   private destroyed = false;
   private size = { width: 0, height: 0 };
   private flashLife = 2200;
+  private readonly flash = createFlash();
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
     this.host = host;
@@ -265,6 +280,10 @@ export class LivePerformanceGame implements MinigameHandle {
 
   private perform(move: LiveMove): void {
     executeLiveMove(this.state, move, this.callbacks.rng);
+    triggerFlash(
+      this.flash,
+      this.state.lastOutcome === 'bad' ? 'bad' : this.state.lastOutcome === 'good' ? 'good' : 'neutral',
+    );
     this.flashLife = 1900;
   }
 
@@ -299,6 +318,7 @@ export class LivePerformanceGame implements MinigameHandle {
         remaining -= step;
       }
       this.flashLife = Math.max(0, this.flashLife - dt);
+      tickFlash(this.flash, dt);
       this.callbacks.onProgress?.(clamp01(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)));
       if (this.state.finished) this.finish();
     }
@@ -446,6 +466,13 @@ export class LivePerformanceGame implements MinigameHandle {
     this.text(ctx, this.skin.stageLabel, stage.x + 12, stage.y + fonts.small + 6, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.accentSoft,
+      maxWidth: stage.w * 0.6,
+    });
+    this.text(ctx, `CROWD · ${crowdLabel(this.state.hype)}`, stage.x + stage.w - 12, stage.y + stage.h - 10, {
+      font: `800 ${fonts.tiny}px "Courier New", monospace`,
+      color: crowdTier(this.state.hype) === 'hostile' ? p.bad : crowdTier(this.state.hype) === 'cold' ? p.dim : p.accentSoft,
+      align: 'right',
+      maxWidth: stage.w * 0.45,
     });
     if (this.skin.id === 'live_broadcast') {
       this.text(ctx, '● ON AIR', stage.x + stage.w - 12, stage.y + fonts.small + 6, {
@@ -475,21 +502,25 @@ export class LivePerformanceGame implements MinigameHandle {
 
   private drawCrowd(ctx: CanvasRenderingContext2D, stage: Rect): void {
     const p = this.skin.palette;
+    // The crowd is the meter: heads bounce, swell and change colour with the room's mood.
+    const tier = crowdTier(this.state.hype);
+    const energy = tier === 'ecstatic' ? 1 : tier === 'hot' ? 0.8 : tier === 'warm' ? 0.55 : tier === 'cold' ? 0.3 : 0.15;
+    const warmth = tier === 'hostile' ? p.bad : tier === 'cold' ? p.dim : p.accentSoft;
     const crowdY = stage.y + stage.h * 0.83;
     const count = Math.max(9, Math.floor(stage.w / 34));
     for (let index = 0; index < count; index++) {
       const x = stage.x + (index + 0.5) * (stage.w / count);
-      const bounce = Math.sin(this.state.elapsedMs / 260 + index * 1.7) * (2 + this.state.hype / 35);
+      const bounce = Math.sin(this.state.elapsedMs / 260 + index * 1.7) * (1 + energy * 6);
       const headY = crowdY + bounce;
       ctx.beginPath();
-      ctx.arc(x, headY, Math.max(3, stage.w * 0.012), 0, Math.PI * 2);
-      ctx.fillStyle = this.alpha(p.dim, 0.48);
+      ctx.arc(x, headY, Math.max(3, stage.w * 0.012) * (0.85 + energy * 0.4), 0, Math.PI * 2);
+      ctx.fillStyle = this.alpha(warmth, 0.28 + energy * 0.42);
       ctx.fill();
       ctx.beginPath();
       ctx.moveTo(x - 7, headY + 11);
       ctx.lineTo(x, headY + 4);
       ctx.lineTo(x + 7, headY + 11);
-      ctx.strokeStyle = this.alpha(p.accent, 0.36);
+      ctx.strokeStyle = this.alpha(tier === 'hostile' ? p.bad : p.accent, 0.18 + energy * 0.4);
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -672,7 +703,7 @@ export class LivePerformanceGame implements MinigameHandle {
         maxWidth: barW,
       });
     }
-    this.text(ctx, `${liveRiskLabel(this.state)} · BEST ×${this.state.risk.bestStreak} · SCORE ${pct(liveScore(this.state) * 100)}`, side.x + 11, statY + fonts.small + 4, {
+    this.text(ctx, `CROWD ${crowdLabel(this.state.hype)} · ${liveRiskLabel(this.state)} · SCORE ${pct(liveScore(this.state) * 100)}`, side.x + 11, statY + fonts.small + 4, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.dim,
       maxWidth: barW,
@@ -735,6 +766,22 @@ export class LivePerformanceGame implements MinigameHandle {
       font: `800 ${fonts.tiny}px Arial, sans-serif`,
       color: active ? p.accent : p.dim,
     });
+    // Rival pressure lives on the cue deck: this is the tension the next cue has to answer.
+    const rival = rivalTelegraph(this.state);
+    const gaugeW = Math.min(cue.w * 0.3, 210);
+    const gaugeX = cue.x + cue.w - 12 - gaugeW;
+    this.text(ctx, `${rivalName(this.state)} ${Math.round(rival.pressure)}%`, gaugeX + gaugeW, cue.y + fonts.small + 5, {
+      font: `800 ${fonts.tiny}px "Courier New", monospace`,
+      color: rival.imminent ? p.bad : p.dim,
+      align: 'right',
+      maxWidth: gaugeW + 4,
+    });
+    ctx.fillStyle = p.bgDeep;
+    this.roundRect(ctx, gaugeX, cue.y + fonts.small + 9, gaugeW, 4, 2);
+    ctx.fill();
+    ctx.fillStyle = rival.imminent ? p.bad : p.warn;
+    this.roundRect(ctx, gaugeX, cue.y + fonts.small + 9, gaugeW * (rival.pressure / 100), 4, 2);
+    ctx.fill();
     if (!active) {
       this.text(ctx, 'Take a breath. The next cue is coming.', cue.x + 12, cue.y + fonts.small + fonts.body + 8, {
         font: `700 ${fonts.body}px Georgia, serif`,
@@ -765,16 +812,31 @@ export class LivePerformanceGame implements MinigameHandle {
     });
     const frac = clamp01(active.windowMs / Math.max(1, active.windowTotalMs));
     const barY = cue.y + cue.h - 17;
+    const trackX = cue.x + 12;
+    const trackW = cue.w - 24;
+    // The perfect band sits at the right end of the window: hit the cue early for the bonus.
+    ctx.fillStyle = this.alpha(p.warn, 0.16);
+    this.roundRect(ctx, trackX + trackW * 0.72, barY, trackW * 0.28, 7, 4);
+    ctx.fill();
     ctx.fillStyle = p.bgDeep;
-    this.roundRect(ctx, cue.x + 12, barY, cue.w - 24, 7, 4);
+    this.roundRect(ctx, trackX, barY, trackW, 7, 4);
     ctx.fill();
-    ctx.fillStyle = frac > 0.35 ? p.accent : p.bad;
-    this.roundRect(ctx, cue.x + 12, barY, (cue.w - 24) * frac, 7, 4);
+    ctx.fillStyle = frac >= 0.72 ? p.warn : frac > 0.35 ? p.accent : p.bad;
+    this.roundRect(ctx, trackX, barY, trackW * frac, 7, 4);
     ctx.fill();
-    this.text(ctx, `WINDOW ${(active.windowMs / 1000).toFixed(1)}s`, cue.x + 12, barY - 4, {
+    this.text(ctx, `WINDOW ${(active.windowMs / 1000).toFixed(1)}s`, trackX, barY - 4, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: frac > 0.35 ? p.accentSoft : p.bad,
+      maxWidth: trackW * 0.62,
     });
+    if (flashActive(this.flash)) {
+      this.text(ctx, timingLabel(this.state.lastTiming), trackX + trackW, barY - 4, {
+        font: `800 ${fonts.tiny}px "Courier New", monospace`,
+        color: this.state.lastTiming === 'perfect' ? p.warn : this.state.lastTiming === 'clean' ? p.accentSoft : p.dim,
+        align: 'right',
+        maxWidth: trackW * 0.3,
+      });
+    }
   }
 
   private drawFooter(ctx: CanvasRenderingContext2D): void {
@@ -783,9 +845,16 @@ export class LivePerformanceGame implements MinigameHandle {
     ctx.fillStyle = p.bgDeep;
     this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
     ctx.fill();
+    if (flashActive(this.flash)) {
+      ctx.fillStyle = this.alpha(
+        this.flash.kind === 'bad' ? p.bad : this.flash.kind === 'good' ? p.good : p.warn,
+        flashEnvelope(this.flash) * 0.12,
+      );
+      this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
+      ctx.fill();
+    }
     const moves = availableLiveMoves();
     const hints: Record<LiveMove, string> = { safe: 'ENTER', showstopper: 'X', gamble: '↑', recover: 'B' };
-    const pulse = 0.55 + Math.sin(this.state.elapsedMs / 220) * 0.2;
     moves.forEach((move, index) => {
       const rect = actions[index];
       if (!rect) return;
@@ -800,7 +869,8 @@ export class LivePerformanceGame implements MinigameHandle {
         ctx.stroke();
       }
       if (move === 'gamble' && !disabled) {
-        ctx.strokeStyle = this.alpha(this.state.risk.streak >= 4 ? p.accentSoft : p.warn, pulse);
+        const glow = 0.4 + streakGlow(this.state.risk.streak, this.state.elapsedMs) * 0.6;
+        ctx.strokeStyle = this.alpha(this.state.risk.streak >= 4 ? p.accentSoft : p.warn, glow);
         ctx.lineWidth = this.state.risk.streak >= 4 ? 2 : 1;
         ctx.stroke();
       }

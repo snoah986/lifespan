@@ -14,17 +14,34 @@ import type {
 } from '../types';
 import { splitHudColumns } from '../shared/hud';
 import { riskLabel, riskTier } from '../shared/risk';
+import {
+  createFlash,
+  flashActive,
+  flashEnvelope,
+  flashRise,
+  tickFlash,
+  triggerFlash,
+} from '../shared/flash';
 import { resolveInterrogationSkin, stanceLabel, type InterrogationSkin, type InterrogationStance } from './skins';
 import {
+  CONSISTENCY_DANGER,
+  LEDGER_DANGER,
   MAX_INTERROGATION_STEP_MS,
+  SUSPICION_DANGER,
   availableStances,
+  bluffRead,
+  boldBluffChance,
   buildInterrogationResult,
+  calculatedBluffChance,
   clamp,
   clamp01,
   createInterrogationState,
   executeStance,
   interrogationScore,
   interrogationTagLine,
+  leverageTag,
+  subjectComposure,
+  subjectTell,
   summarizeInterrogation,
   tickInterrogation,
   toggleInterrogationSpeed,
@@ -135,6 +152,8 @@ export class InterrogationVettingGame implements MinigameHandle {
   private destroyed = false;
   private size = { width: 0, height: 0 };
   private flashLife = 2200;
+  private readonly flash = createFlash();
+  private flashSlot: number | null = null;
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
     this.host = host;
@@ -258,7 +277,12 @@ export class InterrogationVettingGame implements MinigameHandle {
   }
 
   private perform(stance: InterrogationStance): void {
+    this.flashSlot = availableStances().indexOf(stance);
     executeStance(this.state, stance, this.callbacks.rng);
+    triggerFlash(
+      this.flash,
+      this.state.lastOutcome === 'bad' ? 'bad' : this.state.lastOutcome === 'good' ? 'good' : 'neutral',
+    );
     this.flashLife = 1900;
   }
 
@@ -293,6 +317,7 @@ export class InterrogationVettingGame implements MinigameHandle {
         remaining -= step;
       }
       this.flashLife = Math.max(0, this.flashLife - dt);
+      tickFlash(this.flash, dt);
       this.callbacks.onProgress?.(clamp01(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)));
       if (this.state.finished) this.finish();
     }
@@ -443,6 +468,15 @@ export class InterrogationVettingGame implements MinigameHandle {
     this.text(ctx, active ? 'QUESTION ON THE TABLE' : 'RECESS', cardX + 10, cardY + fonts.small + 4, {
       font: `800 ${fonts.tiny}px Arial, sans-serif`,
       color: active ? p.accent : p.dim,
+      maxWidth: cardW * 0.5,
+    });
+    // The subject's tell, at the table where the player is looking.
+    const tell = subjectTell(this.state);
+    this.text(ctx, `${tell.label} · ${tell.composure} CMP`, cardX + cardW - 10, cardY + fonts.small + 4, {
+      font: `800 ${fonts.tiny}px "Courier New", monospace`,
+      color: tell.tone === 'sweating' ? p.bad : tell.tone === 'guarded' ? p.warn : p.good,
+      align: 'right',
+      maxWidth: cardW * 0.48,
     });
     if (!active) {
       this.text(ctx, 'The investigator writes. The next question is coming.', cardX + 10, cardY + fonts.small + fonts.body + 8, {
@@ -460,9 +494,10 @@ export class InterrogationVettingGame implements MinigameHandle {
         color: p.text,
         maxWidth: cardW - 20,
       });
-      this.text(ctx, active.hasProof ? `PROOF: ${active.proofHint.toUpperCase()}` : `NO HARD PROOF · ${active.kind.toUpperCase()}`, cardX + 10, cardY + fonts.small + fonts.body * 2 + 12, {
+      const read = bluffRead(calculatedBluffChance(this.state, active), active.hasProof);
+      this.text(ctx, `${leverageTag(this.state, active)} · BLUFF ${read.toUpperCase()}`, cardX + 10, cardY + fonts.small + fonts.body * 2 + 12, {
         font: `700 ${fonts.tiny}px "Courier New", monospace`,
-        color: active.hasProof ? p.warn : p.good,
+        color: active.hasProof ? p.warn : read === 'strong' ? p.good : read === 'thin' ? p.dim : p.accentSoft,
         maxWidth: cardW - 20,
       });
       const frac = clamp01(active.patienceMs / Math.max(1, active.patienceTotalMs));
@@ -531,13 +566,24 @@ export class InterrogationVettingGame implements MinigameHandle {
     const compactSide = side.h < 230;
     const barStep = fonts.body + (compactSide ? 8 : 18);
     let y = side.y + fonts.heading + fonts.body + fonts.tiny + 16;
-    this.bar(ctx, 'STORY CONSISTENCY', this.state.consistency, 100, side.x + 11, y, barW, p.good, p);
+    this.bar(ctx, 'STORY CONSISTENCY', this.state.consistency, 100, side.x + 11, y, barW, this.state.consistency <= CONSISTENCY_DANGER ? p.bad : p.good, p, {
+      tickAt: CONSISTENCY_DANGER,
+      capLabel: 'COLLAPSE 0',
+    });
     y += barStep;
-    this.bar(ctx, 'STRESS / PULSE', this.state.stress, 100, side.x + 11, y, barW, p.warn, p);
+    this.bar(ctx, 'COMPOSURE', subjectComposure(this.state), 100, side.x + 11, y, barW, p.accent, p, {
+      capLabel: `STRESS ${pct(this.state.stress)}`,
+    });
     y += barStep;
-    this.bar(ctx, 'INVESTIGATOR SUSPICION', this.state.suspicion, 100, side.x + 11, y, barW, p.bad, p);
+    this.bar(ctx, 'INVESTIGATOR SUSPICION', this.state.suspicion, 100, side.x + 11, y, barW, this.state.suspicion >= SUSPICION_DANGER ? p.bad : p.warn, p, {
+      tickAt: SUSPICION_DANGER,
+      capLabel: 'EXPOSED 100',
+    });
     y += barStep;
-    this.bar(ctx, 'QUID-PRO-QUO TRAIL', this.state.quidProQuo, 100, side.x + 11, y, barW, this.state.quidProQuo > 55 ? p.bad : p.warn, p);
+    this.bar(ctx, 'QUID-PRO-QUO TRAIL', this.state.quidProQuo, 100, side.x + 11, y, barW, this.state.quidProQuo > LEDGER_DANGER ? p.bad : p.warn, p, {
+      tickAt: LEDGER_DANGER,
+      capLabel: 'EXPOSED 100',
+    });
 
     // Bottom block: stats, the streak line and the last answer, laid out on one line grid.
     const lineH = compactSide ? fonts.tiny + 2 : fonts.small;
@@ -579,14 +625,30 @@ export class InterrogationVettingGame implements MinigameHandle {
     width: number,
     color: string,
     palette: InterrogationSkin['palette'],
+    options: { tickAt?: number; capLabel?: string } = {},
   ): void {
+    // Narrow rails keep the meter label readable and drop the threshold caption.
+    const cap = width >= 150 ? options.capLabel : undefined;
     this.text(ctx, `${label} ${pct(value)}`, x, y, {
       font: `700 ${this.layout.fonts.tiny}px Arial, sans-serif`,
       color: palette.dim,
+      maxWidth: cap ? Math.max(24, width - 62) : width,
     });
+    if (cap) {
+      this.text(ctx, cap, x + width, y, {
+        font: `700 ${this.layout.fonts.tiny}px "Courier New", monospace`,
+        color: this.alpha(palette.dim, 0.75),
+        align: 'right',
+      });
+    }
     ctx.fillStyle = palette.bgDeep;
     this.roundRect(ctx, x, y + 4, width, 7, 4);
     ctx.fill();
+    // Danger tick: the point where the meter becomes an ending.
+    if (options.tickAt !== undefined) {
+      ctx.fillStyle = this.alpha(palette.text, 0.6);
+      ctx.fillRect(x + width * clamp01(options.tickAt / Math.max(1, max)) - 1, y + 2, 1.5, 11);
+    }
     ctx.fillStyle = color;
     this.roundRect(ctx, x, y + 4, width * clamp01(value / max), 7, 4);
     ctx.fill();
@@ -598,6 +660,14 @@ export class InterrogationVettingGame implements MinigameHandle {
     ctx.fillStyle = p.bgDeep;
     this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
     ctx.fill();
+    if (flashActive(this.flash)) {
+      ctx.fillStyle = this.alpha(
+        this.flash.kind === 'bad' ? p.bad : this.flash.kind === 'good' ? p.good : p.warn,
+        flashEnvelope(this.flash) * 0.12,
+      );
+      this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
+      ctx.fill();
+    }
     const stances = availableStances();
     const hints: Record<InterrogationStance, string> = {
       no_comment: 'B',
@@ -608,10 +678,11 @@ export class InterrogationVettingGame implements MinigameHandle {
       trade_favor: '↓',
     };
     const hot = riskTier(this.state.risk) === 'blazing';
+    const prompt = this.state.activePrompt;
     stances.forEach((stance, index) => {
       const rect = actions[index];
       if (!rect) return;
-      const disabled = !this.state.activePrompt;
+      const disabled = !prompt;
       const gamble = stance === 'calculated_bluff' || stance === 'bluff';
       ctx.fillStyle = disabled ? p.panel : gamble ? p.panelAlt : p.panel;
       this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
@@ -620,6 +691,29 @@ export class InterrogationVettingGame implements MinigameHandle {
         ctx.strokeStyle = this.alpha(stance === 'bluff' ? p.bad : p.warn, stance === 'bluff' && hot ? 0.95 : 0.7);
         ctx.lineWidth = stance === 'bluff' && hot ? 2 : 1;
         ctx.stroke();
+      }
+      // The real odds, drawn on the button: a bluff is never a hidden die roll.
+      const odds = gamble && prompt
+        ? stance === 'calculated_bluff'
+          ? calculatedBluffChance(this.state, prompt)
+          : boldBluffChance(this.state, prompt)
+        : null;
+      if (odds !== null && prompt) {
+        const read = bluffRead(odds, prompt.hasProof);
+        if (read === 'strong') {
+          ctx.strokeStyle = p.good;
+          ctx.lineWidth = 1.6;
+          this.roundRect(ctx, rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2, 4);
+          ctx.stroke();
+          ctx.lineWidth = 1;
+        }
+        if (rect.w >= 72) {
+          this.text(ctx, `${Math.round(odds * 100)}%`, rect.x + 7, rect.y + rect.h - 5, {
+            font: `800 ${fonts.tiny}px "Courier New", monospace`,
+            color: read === 'suicidal' ? p.bad : read === 'strong' ? p.good : p.dim,
+            maxWidth: rect.w * 0.45,
+          });
+        }
       }
       this.text(ctx, stanceLabel(stance), rect.x + 7, rect.y + fonts.body + 6, {
         font: `800 ${fonts.tiny}px Arial, sans-serif`,
@@ -633,6 +727,17 @@ export class InterrogationVettingGame implements MinigameHandle {
           color: p.dim,
           align: 'right',
         });
+      }
+      if (this.flashSlot === index && flashActive(this.flash)) {
+        const rise = flashRise(this.flash);
+        ctx.strokeStyle = this.alpha(
+          this.flash.kind === 'bad' ? p.bad : this.flash.kind === 'good' ? p.good : p.warn,
+          0.3 + flashEnvelope(this.flash) * 0.6,
+        );
+        ctx.lineWidth = 1 + rise * 2;
+        this.roundRect(ctx, rect.x - 1, rect.y - 1, rect.w + 2, rect.h + 2, 5);
+        ctx.stroke();
+        ctx.lineWidth = 1;
       }
     });
 

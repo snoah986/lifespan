@@ -112,6 +112,10 @@ export interface CourtStats {
   witnessBreaks: number;
   swings: number;
   swingsLanded: number;
+  /** Objections made inside the gold band of the window. */
+  goldObjections: number;
+  /** Exhibits tied to a witness already slipping. */
+  tellPunished: number;
 }
 
 export interface CourtState {
@@ -125,6 +129,8 @@ export interface CourtState {
   readonly claims: CourtClaimState[];
   activeClaim: CourtClaimState | null;
   jurySway: number;
+  /** Signed sway change from the last action, for the momentum readout. */
+  lastSwayDelta: number;
   composure: number;
   speed: 1 | 2;
   claimTimerMs: number;
@@ -211,6 +217,7 @@ export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: Ran
     claims: [],
     activeClaim: null,
     jurySway: 50,
+    lastSwayDelta: 0,
     composure: 100,
     speed: 1,
     claimTimerMs: config.claimIntervalMs * 0.45,
@@ -230,6 +237,8 @@ export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: Ran
       witnessBreaks: 0,
       swings: 0,
       swingsLanded: 0,
+      goldObjections: 0,
+      tellPunished: 0,
     },
     status: `${skin.role} rises. ${caseLabel} is called.`,
     lastOutcome: 'neutral',
@@ -263,6 +272,41 @@ export function currentSelection(state: CourtState): CourtExhibitState | CourtWi
 /** Header tag: the case label plus the witness and clue count behind it. */
 export function courtTagLine(state: CourtState): string {
   return `${state.caseLabel} · WIT ${state.caseFile.witnessIds.length} · CLUE ${state.caseFile.forensicClues.length}`;
+}
+
+export type WitnessTellState = 'none' | 'slipping' | 'cracked';
+
+export interface WitnessTell {
+  readonly state: WitnessTellState;
+  /** Pressure as a share of the witness resistance, clamped to 0–1. */
+  readonly ratio: number;
+  readonly label: string;
+}
+
+/**
+ * A witness starts to slip at 60% of their resistance. That is the window where a matching exhibit
+ * reads as a contradiction instead of a document, so the HUD must say so before the player uses it.
+ */
+export function witnessTell(witness: CourtWitnessState): WitnessTell {
+  const ratio = clamp01(witness.pressure / Math.max(1, witness.resistance));
+  if (witness.broken) return { state: 'cracked', ratio, label: 'CONCEDED' };
+  if (ratio >= 0.6) return { state: 'slipping', ratio, label: 'SLIPPING — PRESENT NOW' };
+  return { state: 'none', ratio, label: 'STEADY' };
+}
+
+export type ObjectionBand = 'gold' | 'clean' | 'late' | 'closed';
+
+/** The objection window is banded: gold is the first third, and it is worth the most. */
+export function objectionBand(claim: CourtClaimState | null): ObjectionBand {
+  if (!claim || claim.resolved || claim.windowMs <= 0) return 'closed';
+  const fraction = clamp01(claim.windowMs / Math.max(1, claim.windowTotalMs));
+  if (fraction >= 0.62) return 'gold';
+  if (fraction >= 0.3) return 'clean';
+  return 'late';
+}
+
+export function objectionSway(band: ObjectionBand): number {
+  return band === 'gold' ? 9 : band === 'clean' ? 6 : band === 'late' ? 3 : 0;
 }
 
 export function availableCourtActions(state?: CourtState): readonly CourtAction[] {
@@ -307,7 +351,9 @@ export function spawnClaim(state: CourtState, rng: RandomStream): CourtClaimStat
 }
 
 function shiftSway(state: CourtState, amount: number): void {
-  state.jurySway = clamp(state.jurySway + amount, 0, 100);
+  const next = clamp(state.jurySway + amount, 0, 100);
+  state.lastSwayDelta = Math.round((next - state.jurySway) * 10) / 10;
+  state.jurySway = next;
 }
 
 function shiftComposure(state: CourtState, amount: number): void {
@@ -336,10 +382,17 @@ export function presentExhibit(state: CourtState): CourtActionOutcome {
   exhibit.used = true;
   state.stats.presented += 1;
   const quality = exhibit.strength * exhibit.relevance;
-  const move = (quality - 0.32) * 18;
+  // A witness who is already slipping gives the document a contradiction to land on.
+  const witness = selectedWitness(state);
+  const tell = witnessTell(witness);
+  const synergy = tell.state === 'slipping' ? 4 : tell.state === 'cracked' ? 2 : 0;
+  if (tell.state === 'slipping') state.stats.tellPunished += 1;
+  const move = (quality - 0.32) * 18 + synergy;
   shiftSway(state, move);
-  state.caseFile.evidenceStrength = clamp(state.caseFile.evidenceStrength + quality * 22, 0, 100);
-  state.status = `${exhibit.label} entered. ${quality > 0.55 ? 'The jury leans in.' : 'The judge looks unimpressed.'}`;
+  state.caseFile.evidenceStrength = clamp(state.caseFile.evidenceStrength + quality * 22 + synergy * 2, 0, 100);
+  state.status = synergy > 0
+    ? `${exhibit.label} entered against ${witness.name}, who is already slipping.`
+    : `${exhibit.label} entered. ${quality > 0.55 ? 'The jury leans in.' : 'The judge looks unimpressed.'}`;
   state.lastOutcome = move >= 0 ? 'good' : 'bad';
   if (quality > 0.55) awardStreak(state.risk, 0.9);
   else if (move < 0) breakStreak(state.risk, 0.7);
@@ -389,7 +442,7 @@ export function objectToClaim(state: CourtState): CourtActionOutcome {
   if (!claim || claim.resolved) return reject(state, 'object', 'There is nothing to object to.');
   if (claim.windowMs <= 0) return reject(state, 'object', 'The window has closed — the point stands.');
   state.stats.objections += 1;
-  const early = claim.windowMs / Math.max(1, claim.windowTotalMs);
+  const band = objectionBand(claim);
   if (!claim.objectionable) {
     state.stats.overruled += 1;
     shiftSway(state, -4);
@@ -402,11 +455,14 @@ export function objectToClaim(state: CourtState): CourtActionOutcome {
     return { ok: true, action: 'object', message: state.status };
   }
   state.stats.sustained += 1;
-  shiftSway(state, 4 + early * 4);
+  if (band === 'gold') state.stats.goldObjections += 1;
+  shiftSway(state, objectionSway(band));
   awardStreak(state.risk, 0.7);
   claim.resolved = true;
   state.activeClaim = null;
-  state.status = 'Objection sustained. The point is struck from the record.';
+  state.status = band === 'gold'
+    ? 'Objection sustained before the point lands. The jury heard it struck.'
+    : 'Objection sustained. The point is struck from the record.';
   state.lastOutcome = 'good';
   return { ok: true, action: 'object', message: state.status };
 }
@@ -671,6 +727,9 @@ export function summarizeCourt(state: CourtState): CourtSummary {
       claimsLanded: state.stats.claimsLanded,
       claimsMissed: state.stats.claimsMissed,
       witnessBreaks: state.stats.witnessBreaks,
+      goldObjections: state.stats.goldObjections,
+      tellPunished: state.stats.tellPunished,
+      lastSwayDelta: round2(state.lastSwayDelta),
       swings: state.stats.swings,
       swingsLanded: state.stats.swingsLanded,
       ...riskMetrics(state.risk),

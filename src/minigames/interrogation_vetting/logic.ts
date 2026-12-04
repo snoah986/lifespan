@@ -264,6 +264,86 @@ export function interrogationTagLine(state: InterrogationState): string {
   return `${state.caseRef} · ${state.sceneLabel}`;
 }
 
+/** Suspicion at or above this is close to enough; the HUD marks it. */
+export const SUSPICION_DANGER = 70;
+/** Consistency at or below this is close to collapse; the HUD marks it. */
+export const CONSISTENCY_DANGER = 30;
+/** At this trail length the ledger itself exposes the room. */
+export const LEDGER_DANGER = 60;
+
+export type SubjectTone = 'steady' | 'guarded' | 'sweating';
+
+export interface SubjectTell {
+  readonly tone: SubjectTone;
+  readonly label: string;
+  /** Composure, 0–100: the inverse of stress. */
+  readonly composure: number;
+}
+
+/** Composure is how much of the story the subject can still hold together under pressure. */
+export function subjectComposure(state: InterrogationState): number {
+  return Math.round(clamp(100 - state.stress, 0, 100));
+}
+
+/** The subject's tell: the read that decides whether a bluff is worth playing. */
+export function subjectTell(state: InterrogationState): SubjectTell {
+  const composure = subjectComposure(state);
+  if (state.stress >= 66 || state.suspicion >= 66) {
+    return { tone: 'sweating', label: 'SWEATING', composure };
+  }
+  if (state.stress >= 42 || state.suspicion >= 45) {
+    return { tone: 'guarded', label: 'GUARDED', composure };
+  }
+  return { tone: 'steady', label: 'STEADY', composure };
+}
+
+/** Chance a calculated bluff lands. The canvas shows this exact number, so the HUD cannot lie. */
+export function calculatedBluffChance(state: InterrogationState, prompt: PromptState): number {
+  const timing = clamp01(prompt.patienceMs / Math.max(1, prompt.patienceTotalMs));
+  const base =
+    0.12 +
+    ((100 - state.stress) / 100) * 0.32 +
+    (state.consistency / 100) * 0.2 +
+    (state.config.mastery / 20) * 0.1 +
+    (1 - state.config.difficulty) * 0.08 +
+    timing * 0.05 -
+    prompt.pressure * 0.18;
+  return clamp01(prompt.hasProof ? base * 0.12 : base);
+}
+
+/** Chance the bold bluff lands, before the streak lift is applied. */
+export function boldBluffChance(state: InterrogationState, prompt: PromptState): number {
+  const leverage = state.context.clout / 100;
+  const base =
+    0.3 +
+    leverage * 0.12 +
+    (state.stress / 100) * 0.08 -
+    prompt.pressure * 0.26 -
+    (prompt.hasProof ? 0.26 : 0) -
+    state.config.difficulty * 0.08;
+  return clamp01(base);
+}
+
+export type BluffRead = 'strong' | 'even' | 'thin' | 'suicidal';
+
+/** Plain read of a bluff chance, and whether hard proof turns it into a trap. */
+export function bluffRead(chance: number, hasProof = false): BluffRead {
+  if (hasProof) return 'suicidal';
+  if (chance >= 0.55) return 'strong';
+  if (chance >= 0.32) return 'even';
+  return 'thin';
+}
+
+/** Leverage line: the proof, clauses and ledger the room can actually see. */
+export function leverageTag(state: InterrogationState, prompt: PromptState | null): string {
+  const parts: string[] = [];
+  if (prompt?.hasProof) parts.push(`PROOF ${prompt.proofHint.toUpperCase()}`);
+  else parts.push('NO PROOF');
+  if (state.skin.id === 'backroom_lobby') parts.push(`${state.context.billClauses.length} CLAUSES`);
+  parts.push(state.quidProQuo >= LEDGER_DANGER ? 'LEDGER HOT' : 'LEDGER CLEAN');
+  return parts.join(' · ');
+}
+
 export function availableStances(): readonly InterrogationStance[] {
   return ['no_comment', 'measured_truth', 'deflect', 'calculated_bluff', 'bluff', 'trade_favor'];
 }
@@ -383,16 +463,7 @@ export function calculatedBluff(state: InterrogationState, rng: RandomStream): S
   if (state.finished) return reject(state, 'calculated_bluff', 'The interview is over.');
   const prompt = state.activePrompt;
   if (!prompt) return reject(state, 'calculated_bluff', 'No question is live.');
-  const timing = clamp01(prompt.patienceMs / Math.max(1, prompt.patienceTotalMs));
-  const base =
-    0.12 +
-    ((100 - state.stress) / 100) * 0.32 +
-    (state.consistency / 100) * 0.2 +
-    (state.config.mastery / 20) * 0.1 +
-    (1 - state.config.difficulty) * 0.08 +
-    timing * 0.05 -
-    prompt.pressure * 0.18;
-  const chance = clamp01(prompt.hasProof ? base * 0.12 : base);
+  const chance = calculatedBluffChance(state, prompt);
   state.stats.bluffs += 1;
   if (rng.next() < chance) {
     shift(state, 'suspicion', -9);
@@ -460,15 +531,7 @@ export function boldBluff(state: InterrogationState, rng: RandomStream): StanceO
   if (!prompt) return reject(state, 'bluff', 'No question is live.');
   if (state.consistency < 18) return reject(state, 'bluff', 'The account is too thin to bluff.');
 
-  const leverage = state.context.clout / 100;
-  const base =
-    0.3 +
-    leverage * 0.12 +
-    (state.stress / 100) * 0.08 -
-    prompt.pressure * 0.26 -
-    (prompt.hasProof ? 0.26 : 0) -
-    state.config.difficulty * 0.08;
-  const roll = resolveGamble(state.risk, rng, base, { floor: 0.18, ceiling: 0.7 });
+  const roll = resolveGamble(state.risk, rng, boldBluffChance(state, prompt), { floor: 0.18, ceiling: 0.7 });
   state.stats.boldBluffs += 1;
 
   if (roll.win) {

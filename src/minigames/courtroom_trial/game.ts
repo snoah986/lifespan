@@ -12,6 +12,14 @@ import type {
 } from '../types';
 import { splitHudColumns } from '../shared/hud';
 import { riskLabel, riskTier } from '../shared/risk';
+import {
+  createFlash,
+  flashActive,
+  flashEnvelope,
+  streakGlow,
+  tickFlash,
+  triggerFlash,
+} from '../shared/flash';
 import { resolveCourtSkin, type CourtSkin } from './skins';
 import {
   MAX_COURT_STEP_MS,
@@ -23,6 +31,8 @@ import {
   courtScore,
   courtTagLine,
   createCourtState,
+  objectionBand,
+  objectionSway,
   currentSelection,
   executeCourtAction,
   selectedExhibit,
@@ -32,6 +42,7 @@ import {
   summarizeCourt,
   tickCourt,
   toggleCourtSpeed,
+  witnessTell,
   type CourtAction,
   type CourtPanel,
   type CourtState,
@@ -149,6 +160,7 @@ export class CourtroomTrialGame implements MinigameHandle {
   private destroyed = false;
   private size = { width: 0, height: 0 };
   private flashLife = 2000;
+  private readonly flash = createFlash();
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
     this.host = host;
@@ -285,6 +297,10 @@ export class CourtroomTrialGame implements MinigameHandle {
 
   private perform(action: CourtAction): void {
     executeCourtAction(this.state, action, this.callbacks.rng);
+    triggerFlash(
+      this.flash,
+      this.state.lastOutcome === 'bad' ? 'bad' : this.state.lastOutcome === 'good' ? 'good' : 'neutral',
+    );
     this.flashLife = 1800;
   }
 
@@ -319,6 +335,7 @@ export class CourtroomTrialGame implements MinigameHandle {
         remaining -= step;
       }
       this.flashLife = Math.max(0, this.flashLife - dt);
+      tickFlash(this.flash, dt);
       this.callbacks.onProgress?.(clamp01(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)));
       if (this.state.finished) this.finish();
     }
@@ -403,6 +420,14 @@ export class CourtroomTrialGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, header.x, header.y, header.w, header.h, 8);
     ctx.fill();
+    const glow = streakGlow(this.state.risk.streak, this.state.elapsedMs);
+    if (glow > 0) {
+      ctx.strokeStyle = this.alpha(p.warn, glow * 0.7);
+      ctx.lineWidth = 1.4;
+      this.roundRect(ctx, header.x + 0.5, header.y + 0.5, header.w - 1, header.h - 1, 8);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
     const cols = courtHeaderColumns(header.w);
     this.text(ctx, this.skin.venue, header.x + 11, header.y + fonts.small + 4, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
@@ -492,10 +517,24 @@ export class CourtroomTrialGame implements MinigameHandle {
     this.roundRect(ctx, court.x + 12, claimY, court.w - 24, court.h - (claimY - court.y) - 10, 6);
     ctx.fill();
     if (claim) {
+      const band = objectionBand(claim);
+      // Only a wide court has room for the momentum aside next to the claim label.
+      const showDelta = flashActive(this.flash) && Math.abs(this.state.lastSwayDelta) >= 0.1 && court.w >= 420;
       this.text(ctx, `OPPOSING · ${claim.kind.toUpperCase()}`, court.x + 20, claimY + fonts.small + 3, {
         font: `800 ${fonts.tiny}px Arial, sans-serif`,
         color: claim.objectionable ? p.warn : p.dim,
+        maxWidth: showDelta ? court.w - 130 : court.w - 40,
       });
+      // Jury momentum: the signed sway change of the last play, while its pulse is alive.
+      if (showDelta) {
+        const delta = this.state.lastSwayDelta;
+        this.text(ctx, `${delta > 0 ? '▲ +' : '▼ '}${delta.toFixed(1)} JURY`, court.x + court.w - 20, claimY + fonts.small + 3, {
+          font: `800 ${fonts.tiny}px "Courier New", monospace`,
+          color: delta > 0 ? p.good : p.bad,
+          align: 'right',
+          maxWidth: court.w * 0.4,
+        });
+      }
       this.text(ctx, claim.text, court.x + 20, claimY + fonts.small + fonts.body + 7, {
         font: `700 ${fonts.body}px Georgia, serif`,
         color: p.text,
@@ -503,16 +542,31 @@ export class CourtroomTrialGame implements MinigameHandle {
       });
       const barY = claimY + court.h - (claimY - court.y) - 19;
       const frac = clamp01(claim.windowMs / Math.max(1, claim.windowTotalMs));
+      const trackX = court.x + 20;
+      const trackW = court.w - 40;
+      // The gold band is the opening third of the window: object there for the biggest swing.
+      ctx.fillStyle = this.alpha(p.warn, 0.18);
+      this.roundRect(ctx, trackX + trackW * 0.62, barY, trackW * 0.38, 7, 4);
+      ctx.fill();
       ctx.fillStyle = p.bgDeep;
-      this.roundRect(ctx, court.x + 20, barY, court.w - 40, 7, 4);
+      this.roundRect(ctx, trackX, barY, trackW, 7, 4);
       ctx.fill();
-      ctx.fillStyle = frac > 0.35 ? p.accent : p.bad;
-      this.roundRect(ctx, court.x + 20, barY, (court.w - 40) * frac, 7, 4);
+      ctx.fillStyle = frac >= 0.62 ? p.warn : frac > 0.35 ? p.accent : p.bad;
+      this.roundRect(ctx, trackX, barY, trackW * frac, 7, 4);
       ctx.fill();
-      this.text(ctx, frac > 0 ? `OBJECTION WINDOW ${(claim.windowMs / 1000).toFixed(1)}s` : 'THE POINT STANDS', court.x + 20, barY - 5, {
+      this.text(ctx, frac > 0 ? `OBJECTION WINDOW ${(claim.windowMs / 1000).toFixed(1)}s` : 'THE POINT STANDS', trackX, barY - 5, {
         font: `800 ${fonts.tiny}px "Courier New", monospace`,
         color: frac > 0 ? p.accentSoft : p.bad,
+        maxWidth: trackW * 0.66,
       });
+      if (frac > 0 && court.w >= 380) {
+        this.text(ctx, `${band.toUpperCase()} +${objectionSway(band)}`, trackX + trackW, barY - 5, {
+          font: `800 ${fonts.tiny}px "Courier New", monospace`,
+          color: band === 'gold' ? p.warn : band === 'clean' ? p.accentSoft : p.dim,
+          align: 'right',
+          maxWidth: trackW * 0.32,
+        });
+      }
     } else {
       this.text(ctx, 'No live objection. Build the record.', court.x + 20, claimY + fonts.heading + 8, {
         font: `700 ${fonts.body}px Georgia, serif`,
@@ -528,17 +582,26 @@ export class CourtroomTrialGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 8);
     ctx.fill();
-    this.text(ctx, 'WITNESS STAND', rect.x + 11, rect.y + fonts.heading + 4, {
+    const tell = witnessTell(witness);
+    this.text(ctx, rect.w < 240 ? 'STAND' : 'WITNESS STAND', rect.x + 11, rect.y + fonts.heading + 4, {
       font: `800 ${fonts.heading}px Arial, sans-serif`,
       color: p.text,
+    });
+    this.text(ctx, tell.label, rect.x + rect.w - 11, rect.y + fonts.heading + 4, {
+      font: `800 ${fonts.tiny}px Arial, sans-serif`,
+      color: tell.state === 'slipping' ? p.warn : tell.state === 'cracked' ? p.good : p.dim,
+      align: 'right',
+      maxWidth: rect.w * 0.52,
     });
     this.text(ctx, witness.name, rect.x + 11, rect.y + fonts.heading + fonts.body + 12, {
       font: `800 ${fonts.body}px Georgia, serif`,
       color: p.accentSoft,
+      maxWidth: rect.w - 22,
     });
     this.text(ctx, witness.role.toUpperCase(), rect.x + 11, rect.y + fonts.heading + fonts.body * 2 + 14, {
       font: `700 ${fonts.tiny}px Arial, sans-serif`,
       color: p.dim,
+      maxWidth: rect.w - 22,
     });
 
     const barX = rect.x + 11;
@@ -546,11 +609,23 @@ export class CourtroomTrialGame implements MinigameHandle {
     const credibilityY = rect.y + fonts.heading + fonts.body * 2 + 26;
     this.bar(ctx, 'CREDIBILITY', witness.credibilityNow, 100, barX, credibilityY, barW, p.good, p);
     const pressureY = credibilityY + fonts.small + 14;
-    this.bar(ctx, 'PRESSURE', witness.pressure, 100, barX, pressureY, barW, p.warn, p);
+    // The tick marks where the witness starts to slip; pressure past it is a contradiction window.
+    this.bar(
+      ctx,
+      'PRESSURE',
+      witness.pressure,
+      100,
+      barX,
+      pressureY,
+      barW,
+      tell.state === 'slipping' ? p.bad : p.warn,
+      p,
+      witness.resistance * 0.6,
+    );
     const resistanceY = rect.y + rect.h - fonts.small * 2.5;
     this.text(ctx, `RESISTANCE ${Math.round(witness.resistance)} · EXAMS ${witness.examined}`, barX, resistanceY, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
-      color: p.dim,
+      color: tell.state === 'slipping' ? p.warn : p.dim,
       maxWidth: barW,
     });
     if (witness.broken) {
@@ -572,14 +647,20 @@ export class CourtroomTrialGame implements MinigameHandle {
     width: number,
     color: string,
     palette: CourtSkin['palette'],
+    markerAt?: number,
   ): void {
     this.text(ctx, `${label} ${pct(value)}`, x, y, {
       font: `700 ${this.layout.fonts.tiny}px Arial, sans-serif`,
       color: palette.dim,
+      maxWidth: width,
     });
     ctx.fillStyle = palette.bgDeep;
     this.roundRect(ctx, x, y + 4, width, 7, 4);
     ctx.fill();
+    if (markerAt !== undefined) {
+      ctx.fillStyle = this.alpha(palette.text, 0.6);
+      ctx.fillRect(x + width * clamp01(markerAt / Math.max(1, max)) - 1, y + 2, 1.5, 11);
+    }
     ctx.fillStyle = color;
     this.roundRect(ctx, x, y + 4, width * clamp01(value / max), 7, 4);
     ctx.fill();
@@ -673,6 +754,14 @@ export class CourtroomTrialGame implements MinigameHandle {
     ctx.fillStyle = p.bgDeep;
     this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
     ctx.fill();
+    if (flashActive(this.flash)) {
+      ctx.fillStyle = this.alpha(
+        this.flash.kind === 'bad' ? p.bad : this.flash.kind === 'good' ? p.good : p.warn,
+        flashEnvelope(this.flash) * 0.12,
+      );
+      this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
+      ctx.fill();
+    }
     const options = availableCourtActions(this.state);
     options.forEach((action, index) => {
       const rect = actions[index];
@@ -684,6 +773,14 @@ export class CourtroomTrialGame implements MinigameHandle {
       ctx.fillStyle = disabled ? p.panel : p.panelAlt;
       this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
       ctx.fill();
+      if (action === 'object' && !disabled && objectionBand(this.state.activeClaim) === 'gold') {
+        // The gold window: the objection is worth the most right now.
+        ctx.strokeStyle = p.warn;
+        ctx.lineWidth = 1.6;
+        this.roundRect(ctx, rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2, 4);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
       this.text(ctx, courtActionLabel(action), rect.x + 7, rect.y + fonts.body + 6, {
         font: `800 ${fonts.tiny}px Arial, sans-serif`,
         color: disabled ? p.dim : p.text,
@@ -732,6 +829,14 @@ export class CourtroomTrialGame implements MinigameHandle {
     let text = value;
     while (text.length > 1 && ctx.measureText(`${text}…`).width > maxWidth) text = text.slice(0, -1);
     return `${text}…`;
+  }
+
+  private alpha(hex: string, value: number): string {
+    const raw = hex.replace('#', '');
+    const expanded = raw.length === 3 ? raw.split('').map((part) => part + part).join('') : raw;
+    const number = Number.parseInt(expanded, 16);
+    if (!Number.isFinite(number)) return `rgba(255,255,255,${clamp01(value)})`;
+    return `rgba(${(number >> 16) & 255},${(number >> 8) & 255},${number & 255},${clamp01(value)})`;
   }
 
   private roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number): void {

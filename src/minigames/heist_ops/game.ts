@@ -13,6 +13,15 @@ import type {
 } from '../types';
 import { splitHudColumns } from '../shared/hud';
 import { riskLabel } from '../shared/risk';
+import {
+  createFlash,
+  flashActive,
+  flashEnvelope,
+  flashRise,
+  streakGlow,
+  tickFlash,
+  triggerFlash,
+} from '../shared/flash';
 import { resolveHeistSkin, type HeistSkin } from './skins';
 import {
   MAX_HEIST_STEP_MS,
@@ -24,7 +33,12 @@ import {
   executeHeistAction,
   heistActionLabel,
   heistScore,
+  heistSightlines,
   heistTagLine,
+  nodeBounty,
+  nodeExposure,
+  nodeRiskBand,
+  noiseTelegraph,
   pushChance,
   requiredObjectives,
   selectHeistCrew,
@@ -87,10 +101,24 @@ export function computeHeistLayout(width: number, height: number): HeistLayout {
     actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
   }
 
-  const slotH = clamp(side.h * 0.072, 18, 34);
+  // Short panels stack the four crew slots in two columns, so the meters never run into them.
+  const compactSide = side.h < 220;
+  const slotH = compactSide ? clamp(side.h * 0.1, 14, 20) : clamp(side.h * 0.072, 18, 34);
+  const slotGap = 4;
+  const rows = compactSide ? 2 : 4;
+  const columns = compactSide ? 2 : 1;
+  const columnW = compactSide ? (side.w - 26) / 2 : side.w - 20;
+  const slotsTop = compactSide ? side.y + side.h - rows * (slotH + slotGap) - 4 : side.y + side.h * 0.52;
   const crewSlots: Rect[] = [];
   for (let index = 0; index < 4; index++) {
-    crewSlots.push({ x: side.x + 10, y: side.y + side.h * 0.52 + index * (slotH + 4), w: side.w - 20, h: slotH });
+    const row = compactSide ? Math.floor(index / columns) : index;
+    const column = compactSide ? index % columns : 0;
+    crewSlots.push({
+      x: side.x + 10 + column * (columnW + 6),
+      y: slotsTop + row * (slotH + slotGap),
+      w: columnW,
+      h: slotH,
+    });
   }
   const pauseButton: Rect = { x: header.x + header.w - 126, y: header.y + 8, w: 55, h: header.h - 16 };
   const speedButton: Rect = { x: header.x + header.w - 65, y: header.y + 8, w: 55, h: header.h - 16 };
@@ -154,6 +182,8 @@ export class HeistOpsGame implements MinigameHandle {
   private destroyed = false;
   private size = { width: 0, height: 0 };
   private flashLife = 2200;
+  private readonly flash = createFlash();
+  private flashNodeId: string | null = null;
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
     this.host = host;
@@ -298,7 +328,13 @@ export class HeistOpsGame implements MinigameHandle {
   }
 
   private perform(action: HeistAction): void {
+    const node = selectedHeistNode(this.state);
     executeHeistAction(this.state, action, this.callbacks.rng);
+    this.flashNodeId = node.id;
+    triggerFlash(
+      this.flash,
+      this.state.lastOutcome === 'bad' ? 'bad' : this.state.lastOutcome === 'good' ? 'good' : 'neutral',
+    );
     this.flashLife = 1800;
   }
 
@@ -328,6 +364,7 @@ export class HeistOpsGame implements MinigameHandle {
         remaining -= step;
       }
       this.flashLife = Math.max(0, this.flashLife - dt);
+      tickFlash(this.flash, dt);
       this.callbacks.onProgress?.(clamp01(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)));
       if (this.state.finished) this.finish();
     }
@@ -443,6 +480,14 @@ export class HeistOpsGame implements MinigameHandle {
     ctx.fillStyle = p.map;
     this.roundRect(ctx, map.x, map.y, map.w, map.h, 8);
     ctx.fill();
+    const glow = streakGlow(this.state.risk.streak, this.state.elapsedMs);
+    if (glow > 0) {
+      ctx.strokeStyle = this.alpha(p.accentSoft, glow * 0.75);
+      ctx.lineWidth = 1.5;
+      this.roundRect(ctx, map.x + 0.5, map.y + 0.5, map.w - 1, map.h - 1, 8);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
     ctx.save();
     ctx.beginPath();
     ctx.rect(map.x + 1, map.y + 1, map.w - 2, map.h - 2);
@@ -464,6 +509,8 @@ export class HeistOpsGame implements MinigameHandle {
       ctx.stroke();
     }
 
+    this.drawSightlines(ctx, map);
+
     ctx.strokeStyle = this.alpha(p.road, 0.6);
     ctx.lineWidth = Math.max(3, map.w * 0.008);
     this.state.nodes.forEach((node, index) => {
@@ -479,7 +526,7 @@ export class HeistOpsGame implements MinigameHandle {
     this.text(ctx, `${this.skin.role.toUpperCase()} · ${this.state.context.city.toUpperCase()} · ${this.state.context.year}`, map.x + 12, map.y + fonts.small + 5, {
       font: `800 ${fonts.tiny}px "Courier New", monospace`,
       color: p.accentSoft,
-      maxWidth: map.w * 0.7,
+      maxWidth: map.w * 0.55,
     });
     this.text(ctx, `OBJECTIVES ${this.state.stats.collected}/${requiredObjectives(this.state)}`, map.x + map.w - 12, map.y + fonts.small + 5, {
       font: `800 ${fonts.tiny}px "Courier New", monospace`,
@@ -491,12 +538,50 @@ export class HeistOpsGame implements MinigameHandle {
     ctx.restore();
   }
 
+  /** Camera and patrol cones, so the floorplan reads as watched space instead of a grid of boxes. */
+  private drawSightlines(ctx: CanvasRenderingContext2D, map: Rect): void {
+    const p = this.skin.palette;
+    const span = Math.min(map.w - 20, map.h - 20);
+    for (const line of heistSightlines(this.state)) {
+      const ox = map.x + 10 + line.x * (map.w - 20);
+      const oy = map.y + 10 + line.y * (map.h - 20);
+      const radius = line.range * span;
+      const sway = Math.sin((this.state.elapsedMs + line.x * 1200) / 1500) * 0.14;
+      const start = line.heading - line.spread + sway;
+      const end = line.heading + line.spread + sway;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.arc(ox, oy, radius, start, end);
+      ctx.closePath();
+      ctx.fillStyle = this.alpha(p.warn, this.state.alarm ? 0.2 : 0.1);
+      ctx.fill();
+      ctx.strokeStyle = this.alpha(p.warn, 0.28);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      const scan = line.heading + Math.sin((this.state.elapsedMs + line.y * 900) / 900) * line.spread;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + Math.cos(scan) * radius, oy + Math.sin(scan) * radius);
+      ctx.strokeStyle = this.alpha(p.bad, 0.55);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ox, oy, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = p.bad;
+      ctx.fill();
+    }
+    ctx.lineWidth = 1;
+  }
+
   private drawNode(ctx: CanvasRenderingContext2D, node: HeistNodeState, index: number): void {
     const p = this.skin.palette;
     const { fonts } = this.layout;
     const rect = nodeRect(this.layout, node);
     const selected = index === this.state.selectedNode;
     const assigned = stateCrewName(this.state, node.assignedCrewId);
+    const exposure = nodeExposure(this.state, node);
+    const watched = exposure >= 0.3 && !node.secured;
+    const band = nodeRiskBand(node);
+    const pips = band === 'high' ? 3 : band === 'mid' ? 2 : 1;
     ctx.fillStyle = selected ? p.panelAlt : p.bgDeep;
     this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
     ctx.fill();
@@ -506,29 +591,81 @@ export class HeistOpsGame implements MinigameHandle {
       ctx.stroke();
       ctx.lineWidth = 1;
     }
-    this.text(ctx, `${node.kind.toUpperCase()} · ${node.role.toUpperCase()}`, rect.x + 6, rect.y + fonts.tiny + 3, {
+    if (watched) {
+      ctx.fillStyle = this.alpha(p.bad, 0.55 + exposure * 0.4);
+      ctx.fillRect(rect.x + 1, rect.y + 5, 2.5, rect.h - 10);
+    }
+    this.text(ctx, `${node.kind.toUpperCase()} · ${node.role.toUpperCase()}`, rect.x + 7, rect.y + fonts.tiny + 3, {
       font: `700 ${fonts.tiny}px Arial, sans-serif`,
       color: node.secured ? p.good : node.collected ? p.dim : p.accent,
-      maxWidth: rect.w - 12,
+      maxWidth: rect.w - 34,
     });
-    this.text(ctx, node.label, rect.x + 6, rect.y + fonts.tiny + fonts.small + 5, {
+    // Risk pips: one to three dots, green through amber to red, read at a glance.
+    for (let pip = 0; pip < 3; pip++) {
+      ctx.beginPath();
+      ctx.arc(rect.x + rect.w - 7 - pip * 6, rect.y + fonts.tiny, 2.1, 0, Math.PI * 2);
+      ctx.fillStyle = pip < pips
+        ? band === 'high'
+          ? p.bad
+          : band === 'mid'
+            ? p.warn
+            : p.good
+        : this.alpha(p.line, 0.55);
+      ctx.fill();
+    }
+    const bounty = rect.w >= 96 ? nodeBounty(this.state, node) : '';
+    const bountyW = bounty ? rect.w * 0.4 : 0;
+    this.text(ctx, node.label, rect.x + 7, rect.y + fonts.tiny + fonts.small + 5, {
       font: `800 ${fonts.small}px Georgia, serif`,
       color: node.collected ? p.dim : p.text,
-      maxWidth: rect.w - 12,
+      maxWidth: rect.w - 14 - bountyW,
     });
+    if (bounty) {
+      this.text(ctx, bounty, rect.x + rect.w - 7, rect.y + fonts.tiny + fonts.small + 5, {
+        font: `800 ${fonts.tiny}px "Courier New", monospace`,
+        color: node.collected ? p.dim : node.evidence > node.loot ? p.accentSoft : p.good,
+        align: 'right',
+        maxWidth: bountyW,
+      });
+    }
     const barY = rect.y + rect.h - fonts.tiny - 12;
     ctx.fillStyle = p.bgDeep;
-    this.roundRect(ctx, rect.x + 6, barY, rect.w - 12, 5, 3);
+    this.roundRect(ctx, rect.x + 7, barY, rect.w - 14, 5, 3);
     ctx.fill();
-    ctx.fillStyle = node.secured ? p.good : p.accent;
-    this.roundRect(ctx, rect.x + 6, barY, (rect.w - 12) * clamp01(node.progress / Math.max(1, node.required)), 5, 3);
+    ctx.fillStyle = node.secured ? p.good : watched ? p.warn : p.accent;
+    this.roundRect(ctx, rect.x + 7, barY, (rect.w - 14) * clamp01(node.progress / Math.max(1, node.required)), 5, 3);
     ctx.fill();
     const detail = node.collected ? 'TAKEN' : node.secured ? 'SECURED' : assigned ? assigned : `${Math.round(node.progress)}/${node.required}`;
-    this.text(ctx, detail, rect.x + 6, rect.y + rect.h - 4, {
+    this.text(ctx, detail, rect.x + 7, rect.y + rect.h - 4, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: node.collected ? p.dim : node.secured ? p.good : assigned ? p.accentSoft : p.dim,
-      maxWidth: rect.w - 12,
+      maxWidth: watched ? rect.w * 0.52 : rect.w - 14,
     });
+    if (watched) {
+      this.text(ctx, `WATCH ${Math.round(exposure * 100)}`, rect.x + rect.w - 7, rect.y + rect.h - 4, {
+        font: `700 ${fonts.tiny}px "Courier New", monospace`,
+        color: this.alpha(p.bad, 0.55 + exposure * 0.45),
+        align: 'right',
+        maxWidth: rect.w * 0.44,
+      });
+    }
+    if (this.flashNodeId === node.id && flashActive(this.flash)) {
+      const rise = flashRise(this.flash);
+      const colour = this.flash.kind === 'bad' ? p.bad : this.flash.kind === 'good' ? p.good : p.warn;
+      const grow = 2 + rise * 6;
+      ctx.strokeStyle = this.alpha(colour, 0.25 + flashEnvelope(this.flash) * 0.55);
+      ctx.lineWidth = 1 + rise * 2.2;
+      this.roundRect(ctx, rect.x - grow, rect.y - grow, rect.w + grow * 2, rect.h + grow * 2, 7);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      if (this.flash.kind !== 'neutral') {
+        this.text(ctx, this.flash.kind === 'bad' ? 'MISS' : 'HIT', rect.x + rect.w / 2, rect.y - 3 - rise * 7, {
+          font: `900 ${fonts.tiny}px "Courier New", monospace`,
+          color: this.alpha(colour, 0.95 - rise * 0.5),
+          align: 'center',
+        });
+      }
+    }
   }
 
   private drawSide(ctx: CanvasRenderingContext2D): void {
@@ -550,13 +687,23 @@ export class HeistOpsGame implements MinigameHandle {
     const barX = side.x + 10;
     const barW = side.w - 20;
     let y = side.y + fonts.heading + fonts.body + 7;
-    this.bar(ctx, 'NOISE', this.state.noise, barX, y, barW, p.warn, p);
+    const noise = noiseTelegraph(this.state);
+    this.bar(ctx, 'NOISE', this.state.noise, barX, y, barW, noise.imminent ? p.bad : p.warn, p, {
+      tickAt: 78,
+      capLabel: noise.alarm ? 'ALARM' : 'SPIKE 100',
+    });
     y += fonts.small + 13;
-    this.bar(ctx, 'HEAT', this.state.heat, barX, y, barW, p.bad, p);
+    this.bar(ctx, 'HEAT', this.state.heat, barX, y, barW, p.bad, p, { tickAt: 82, capLabel: 'BUST 100' });
     y += fonts.small + 13;
-    this.bar(ctx, 'TRACE', this.state.trace, barX, y, barW, p.accent, p);
+    this.bar(ctx, 'TRACE', this.state.trace, barX, y, barW, p.accent, p, {
+      tickAt: 80,
+      capLabel: this.skin.id === 'turf_launder' ? 'AUDIT 100' : '100',
+    });
 
-    const trackerY = side.y + side.h * 0.43;
+    const compactSide = side.h < 220;
+    const trackerY = compactSide
+      ? y + fonts.small + 16
+      : Math.max(side.y + side.h * 0.43, y + fonts.small + 12);
     const loot = this.skin.id === 'detective_case' ? this.state.evidence : this.state.loot;
     const target = this.skin.id === 'detective_case' ? this.skin.caseThreshold : totalPotentialLoot(this.state);
     this.text(ctx, this.skin.id === 'detective_case' ? `EVIDENCE ${Math.round(loot)}/${target}` : `LOOT £${Math.round(loot).toLocaleString('en-GB')}`, side.x + 10, trackerY, {
@@ -569,14 +716,17 @@ export class HeistOpsGame implements MinigameHandle {
       color: p.dim,
       maxWidth: barW,
     });
-    if (this.skin.id === 'detective_case') {
+    if (compactSide) {
+      // Short panels keep one tracker line: the status bar carries the rest.
+    } else if (this.skin.id === 'detective_case') {
       this.text(ctx, `WITNESSES ${this.state.caseFile.witnessIds.length} · CLUES ${this.state.caseFile.forensicClues.length} · WARRANTS ${this.state.caseFile.warrants}`, side.x + 10, trackerY + fonts.small * 2 + 6, {
         font: `700 ${fonts.tiny}px Arial, sans-serif`,
         color: p.dim,
         maxWidth: barW,
       });
     } else {
-      this.text(ctx, `SECURED ${this.state.stats.secured} · SPECIALS ${this.state.stats.specials}${this.skin.id === 'turf_launder' ? ` · BRIBES ${this.state.stats.bribes}` : ''}`, side.x + 10, trackerY + fonts.small * 2 + 6, {
+      const watched = this.state.nodes.filter((node) => nodeExposure(this.state, node) >= 0.3).length;
+      this.text(ctx, `SECURED ${this.state.stats.secured} · SPECIALS ${this.state.stats.specials} · WATCH ${watched}${this.skin.id === 'turf_launder' ? ` · BRIBES ${this.state.stats.bribes}` : ''}`, side.x + 10, trackerY + fonts.small * 2 + 6, {
         font: `700 ${fonts.tiny}px "Courier New", monospace`,
         color: p.dim,
         maxWidth: barW,
@@ -620,14 +770,31 @@ export class HeistOpsGame implements MinigameHandle {
     width: number,
     color: string,
     palette: HeistSkin['palette'],
+    options: { tickAt?: number; capLabel?: string } = {},
   ): void {
+    // Narrow rails keep the meter label readable and drop the threshold caption.
+    const cap = width >= 150 ? options.capLabel : undefined;
     this.text(ctx, `${label} ${pct(value)}`, x, y, {
       font: `700 ${this.layout.fonts.tiny}px Arial, sans-serif`,
       color: palette.dim,
+      maxWidth: cap ? Math.max(20, width - 44) : width,
     });
+    if (cap) {
+      this.text(ctx, cap, x + width, y, {
+        font: `700 ${this.layout.fonts.tiny}px "Courier New", monospace`,
+        color: this.alpha(palette.dim, 0.75),
+        align: 'right',
+      });
+    }
     ctx.fillStyle = palette.bgDeep;
     this.roundRect(ctx, x, y + 4, width, 6, 3);
     ctx.fill();
+    // Threshold tick: where the meter turns into a consequence.
+    if (options.tickAt !== undefined) {
+      const tick = x + width * clamp01(options.tickAt / 100);
+      ctx.fillStyle = this.alpha(palette.text, 0.55);
+      ctx.fillRect(tick - 1, y + 2, 1.5, 10);
+    }
     ctx.fillStyle = color;
     this.roundRect(ctx, x, y + 4, width * clamp01(value / 100), 6, 3);
     ctx.fill();
@@ -639,6 +806,14 @@ export class HeistOpsGame implements MinigameHandle {
     ctx.fillStyle = p.bgDeep;
     this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
     ctx.fill();
+    if (flashActive(this.flash)) {
+      ctx.fillStyle = this.alpha(
+        this.flash.kind === 'bad' ? p.bad : this.flash.kind === 'good' ? p.good : p.warn,
+        flashEnvelope(this.flash) * 0.12,
+      );
+      this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
+      ctx.fill();
+    }
     const options = availableHeistActions();
     const hints: Record<HeistAction, string> = { assign: 'ENTER', special: 'X', push: 'S-TAB', abort: 'B', speed: 'TAB' };
     const node = selectedHeistNode(this.state);
@@ -653,8 +828,9 @@ export class HeistOpsGame implements MinigameHandle {
       this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
       ctx.fill();
       if (action === 'push' && hot && !disabled) {
-        ctx.strokeStyle = p.accentSoft;
-        ctx.lineWidth = 1.5;
+        const glow = streakGlow(risk.streak, this.state.elapsedMs);
+        ctx.strokeStyle = this.alpha(p.accentSoft, 0.45 + glow * 0.5);
+        ctx.lineWidth = 1 + glow;
         this.roundRect(ctx, rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2, 4);
         ctx.stroke();
       }

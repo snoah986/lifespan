@@ -29,6 +29,7 @@ import {
   riskMetrics,
   type RiskTrack,
 } from '../shared/risk';
+import { timingBonus, timingGrade, type TimingGrade } from '../shared/flash';
 import { resolveLiveSkin, type LiveSkin, type PerformanceCue } from './skins';
 
 export const LIVE_PERFORMANCE_ID = 'live_performance';
@@ -84,6 +85,8 @@ export interface LiveStats {
   promised: number;
   streak: number;
   bestStreak: number;
+  /** Times the opposition took the room outright. */
+  rivalSurges: number;
 }
 
 export interface LiveState {
@@ -96,6 +99,10 @@ export interface LiveState {
   hype: number;
   composure: number;
   stamina: number;
+  /** 0–100 pressure from the rival act; it builds until the room is taken outright. */
+  rivalPressure: number;
+  /** Timing grade of the last answered beat, for the HUD flash. */
+  lastTiming: TimingGrade;
   /** 0–100 cost of promises made against the budget; only the debate really spends it. */
   budgetRisk: number;
   speed: 1 | 2;
@@ -175,6 +182,61 @@ export function liveTagLine(state: LiveState): string {
     : `${state.showLabel} · ${state.context.crew.length} CREW`;
 }
 
+export type CrowdTier = 'hostile' | 'cold' | 'warm' | 'hot' | 'ecstatic';
+
+/** Lowest to highest, the order used by the numeric crowd metric. */
+export const CROWD_TIERS: readonly CrowdTier[] = ['hostile', 'cold', 'warm', 'hot', 'ecstatic'];
+
+/** The room's mood band, shared by the stage art and the crowd readout. */
+export function crowdTier(hype: number): CrowdTier {
+  const value = clamp(hype, 0, 100);
+  if (value >= 78) return 'ecstatic';
+  if (value >= 60) return 'hot';
+  if (value >= 42) return 'warm';
+  if (value >= 22) return 'cold';
+  return 'hostile';
+}
+
+export function crowdLabel(hype: number): string {
+  const tier = crowdTier(hype);
+  return tier === 'ecstatic'
+    ? 'ECSTATIC'
+    : tier === 'hot'
+      ? 'LIFTED'
+      : tier === 'warm'
+        ? 'WARM'
+        : tier === 'cold'
+          ? 'COOLING'
+          : 'TURNING';
+}
+
+/** Who the room is measuring you against: the named rival, or the other act on the bill. */
+export function rivalName(state: LiveState): string {
+  const rival = state.context.rivals[0];
+  if (rival) return humanizeId(rival).toUpperCase();
+  return state.skin.id === 'championship_match' ? 'THE OPPOSITION' : 'THE ROOM';
+}
+
+export interface RivalTelegraph {
+  readonly pressure: number;
+  readonly headroom: number;
+  readonly imminent: boolean;
+}
+
+/** Pressure readout: the opposition takes the room outright at 100, and warns from 75. */
+export function rivalTelegraph(state: LiveState): RivalTelegraph {
+  const pressure = clamp(state.rivalPressure, 0, 100);
+  return { pressure, headroom: Math.max(0, 100 - pressure), imminent: pressure >= 75 };
+}
+
+/** Grade the live cue's remaining window, so the HUD and the payout agree. */
+export function cueTiming(cue: LiveCueState | null): TimingGrade {
+  if (!cue) return 'closed';
+  return timingGrade(cue.windowMs / Math.max(1, cue.windowTotalMs));
+}
+
+const TIMING_CODES: Readonly<Record<TimingGrade, number>> = { perfect: 0, clean: 1, late: 2, closed: 3 };
+
 export function createLiveState(input: MinigameInput, skin: LiveSkin, rng: RandomStream): LiveState {
   const config = createLiveConfig(input);
   const context = readWorldContext(input);
@@ -193,6 +255,8 @@ export function createLiveState(input: MinigameInput, skin: LiveSkin, rng: Rando
     hype: meters.hype,
     composure: meters.composure,
     stamina: 88,
+    rivalPressure: 34,
+    lastTiming: 'clean',
     budgetRisk: 0,
     speed: 1,
     cueTimerMs: config.cueIntervalMs * 0.35,
@@ -208,6 +272,7 @@ export function createLiveState(input: MinigameInput, skin: LiveSkin, rng: Rando
       promised: 0,
       streak: 0,
       bestStreak: 0,
+      rivalSurges: 0,
     },
     risk: createRiskTrack(),
     momentum: [0],
@@ -288,8 +353,12 @@ export function safeMove(state: LiveState): LiveOutcome {
   const cue = state.activeCue;
   if (!cue) return reject(state, 'safe', 'No cue is live yet.');
   const timing = clamp01(cue.windowMs / Math.max(1, cue.windowTotalMs));
-  const gain = 5 + timing * 6 + (state.stamina > 40 ? 1 : 0);
+  const grade = timingGrade(timing);
+  state.lastTiming = grade;
+  const gain = 5 + timing * 6 + (state.stamina > 40 ? 1 : 0) + timingBonus(grade);
   shift(state, 'hype', gain);
+  // Taking the safe beat holds the room against the rival act.
+  state.rivalPressure = clamp(state.rivalPressure - 4, 0, 100);
   shift(state, 'composure', 1.5);
   shift(state, 'stamina', -(4 + (1 - timing) * 3));
   state.stats.safe += 1;
@@ -308,6 +377,8 @@ export function showstopperMove(state: LiveState, rng: RandomStream): LiveOutcom
   const cue = state.activeCue;
   if (!cue) return reject(state, 'showstopper', 'No cue is live yet.');
   const timing = clamp01(cue.windowMs / Math.max(1, cue.windowTotalMs));
+  const grade = timingGrade(timing);
+  state.lastTiming = grade;
   const chance = clamp01(
     0.16 +
       (state.composure / 100) * 0.34 +
@@ -319,10 +390,11 @@ export function showstopperMove(state: LiveState, rng: RandomStream): LiveOutcom
   state.stats.showstoppers += 1;
   state.activeCue = null;
   if (rng.next() < chance) {
-    const gain = 11 + timing * 8;
+    const gain = 11 + timing * 8 + timingBonus(grade);
     shift(state, 'hype', gain);
     shift(state, 'composure', -6);
     shift(state, 'stamina', -16);
+    state.rivalPressure = clamp(state.rivalPressure - 10, 0, 100);
     applyPromise(state, cue, true);
     state.stats.showstopperHits += 1;
     state.stats.streak += 1;
@@ -336,6 +408,7 @@ export function showstopperMove(state: LiveState, rng: RandomStream): LiveOutcom
   shift(state, 'hype', -6);
   shift(state, 'composure', -14);
   shift(state, 'stamina', -8);
+  state.rivalPressure = clamp(state.rivalPressure + 8, 0, 100);
   state.stats.showstopperMisses += 1;
   state.stats.streak = 0;
   breakStreak(state.risk, 1.2);
@@ -357,6 +430,7 @@ export function gambleMove(state: LiveState, rng: RandomStream): LiveOutcome {
   if (state.composure < 15) return reject(state, 'gamble', 'The nerves are gone; play it safe.');
 
   const timing = clamp01(cue.windowMs / Math.max(1, cue.windowTotalMs));
+  state.lastTiming = timingGrade(timing);
   const answered = state.stats.safe + state.stats.showstopperHits + state.stats.showstopperMisses;
   const consistency = clamp01(state.stats.safe / Math.max(1, answered));
   const baseChance = clamp01(
@@ -373,9 +447,10 @@ export function gambleMove(state: LiveState, rng: RandomStream): LiveOutcome {
   const outcome = resolveGamble(state.risk, rng, baseChance, { floor: 0.14, ceiling: 0.74 });
 
   if (outcome.win) {
-    const surge = 12 + timing * 6 + momentumMultiplier(state.risk) * 5;
+    const surge = 12 + timing * 6 + momentumMultiplier(state.risk) * 5 + timingBonus(state.lastTiming);
     shift(state, 'hype', surge);
     shift(state, 'composure', -4);
+    state.rivalPressure = clamp(state.rivalPressure - 14, 0, 100);
     applyPromise(state, cue, true);
     state.stats.showstopperHits += 1;
     state.stats.streak += 1;
@@ -389,6 +464,7 @@ export function gambleMove(state: LiveState, rng: RandomStream): LiveOutcome {
   shift(state, 'hype', -13);
   shift(state, 'composure', -16);
   shift(state, 'stamina', -6);
+  state.rivalPressure = clamp(state.rivalPressure + 12, 0, 100);
   state.stats.showstopperMisses += 1;
   state.stats.streak = 0;
   recordMomentum(state);
@@ -405,6 +481,8 @@ export function recoverMove(state: LiveState): LiveOutcome {
   shift(state, 'composure', 15);
   shift(state, 'stamina', 12);
   shift(state, 'hype', hadCue ? -3 : -1.5);
+  // A breath gives the other act the floor for a moment.
+  state.rivalPressure = clamp(state.rivalPressure + 4, 0, 100);
   state.stats.recovered += 1;
   recordMomentum(state);
   state.status = hadCue ? 'You let the cue pass and reset the room.' : 'You take a breath between beats.';
@@ -440,6 +518,7 @@ function missCue(state: LiveState): void {
   shift(state, 'hype', -4);
   shift(state, 'composure', -7);
   shift(state, 'stamina', -3);
+  state.rivalPressure = clamp(state.rivalPressure + 7, 0, 100);
   state.stats.missed += 1;
   breakStreak(state.risk, 0.8);
   recordMomentum(state);
@@ -464,6 +543,18 @@ export function tickLive(
   if (step <= 0) return { finished: false, reason: null };
   state.elapsedMs += step;
   decayMomentum(state.risk, (step / 1000) * 0.02);
+
+  // The opposition never stops working the room; answering cues is what holds it back.
+  const presence = state.activeCue ? 1 : 0.4;
+  const growth = (0.55 + state.config.difficulty * 0.7) * (step / 1000) * presence;
+  state.rivalPressure = clamp(state.rivalPressure + growth, 0, 100);
+  if (state.rivalPressure >= 100) {
+    state.rivalPressure = 52;
+    state.stats.rivalSurges += 1;
+    shift(state, 'hype', -6);
+    state.status = `${rivalName(state)} takes the room. Answer the next cue.`;
+    state.lastOutcome = 'bad';
+  }
 
   if (state.activeCue) {
     state.activeCue.windowMs = Math.max(0, state.activeCue.windowMs - step);
@@ -540,6 +631,10 @@ export function summarizeLive(state: LiveState): LiveSummary {
       recovered: state.stats.recovered,
       promised: state.stats.promised,
       budgetRisk: round2(state.budgetRisk),
+      rivalPressure: round2(state.rivalPressure),
+      rivalSurges: state.stats.rivalSurges,
+      crowd: CROWD_TIERS.indexOf(crowdTier(state.hype)),
+      lastTiming: TIMING_CODES[state.lastTiming],
       voterSwing: state.skin.id === 'election_debate' ? voterSwing(state) : 0,
       clout: state.context.clout,
       reputation: state.context.reputation,

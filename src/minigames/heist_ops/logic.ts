@@ -274,8 +274,10 @@ export function heistActionLabel(action: HeistAction): string {
 export function pushChance(state: HeistState, node: HeistNodeState = selectedHeistNode(state)): number {
   const crew = state.crew.find((entry) => entry.id === node.assignedCrewId);
   const skill = crew ? clamp01((crew.skill - 40) / 40) : 0.4;
+  // A node inside a camera or patrol cone is harder to push cleanly.
   return clamp(
-    0.56 - node.risk * 0.38 - state.config.difficulty * 0.1 + skill * 0.12 - state.heat * 0.0012,
+    0.56 - node.risk * 0.38 - state.config.difficulty * 0.1 + skill * 0.12 - state.heat * 0.0012 -
+      nodeExposure(state, node) * 0.14,
     0.2,
     0.68,
   );
@@ -295,6 +297,113 @@ export function totalPotentialLoot(state: HeistState): number {
 
 export function totalPotentialEvidence(state: HeistState): number {
   return Math.max(1, state.nodes.reduce((sum, node) => sum + node.evidence, 0));
+}
+
+/** Node kinds that watch the floor instead of holding the haul. */
+const WATCH_KINDS: ReadonlySet<string> = new Set(['sightline', 'security', 'surveillance', 'cctv', 'audit']);
+/** Half-angle of a watcher cone in radians. */
+const SIGHT_SPREAD = 0.62;
+/** Cone reach in normalised floorplan units. */
+const SIGHT_RANGE = 0.55;
+/** Exposure at or above this reads as watched on the HUD. */
+export const WATCH_EXPOSURE = 0.3;
+
+export interface HeistSightline {
+  readonly nodeId: string;
+  readonly label: string;
+  readonly x: number;
+  readonly y: number;
+  /** Cone centre, pointing toward the middle of the floor. */
+  readonly heading: number;
+  readonly spread: number;
+  readonly range: number;
+}
+
+/** The camera and patrol cones on this floor, in normalised coordinates. */
+export function heistSightlines(state: HeistState): HeistSightline[] {
+  return state.nodes
+    .filter((node) => WATCH_KINDS.has(node.kind))
+    .map((node) => {
+      const dx = 0.5 - node.x;
+      const dy = 0.5 - node.y;
+      const heading = Math.abs(dx) + Math.abs(dy) < 1e-6 ? Math.PI / 4 : Math.atan2(dy, dx);
+      return {
+        nodeId: node.id,
+        label: node.label,
+        x: node.x,
+        y: node.y,
+        heading,
+        spread: SIGHT_SPREAD,
+        range: SIGHT_RANGE,
+      };
+    });
+}
+
+function angleDelta(a: number, b: number): number {
+  let delta = a - b;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  return Math.abs(delta);
+}
+
+/**
+ * How much of a node sits in a watcher cone, 0–1. Secured nodes are already locked down, so they
+ * only carry a quarter of the exposure.
+ */
+export function nodeExposure(state: HeistState, node: HeistNodeState): number {
+  let exposure = 0;
+  for (const line of heistSightlines(state)) {
+    if (line.nodeId === node.id) continue;
+    const dx = node.x - line.x;
+    const dy = node.y - line.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance > line.range || distance < 1e-6) continue;
+    const delta = angleDelta(Math.atan2(dy, dx), line.heading);
+    if (delta > line.spread) continue;
+    const reach = 1 - distance / line.range;
+    const aim = 1 - delta / line.spread;
+    exposure = Math.max(exposure, clamp01(reach * (0.4 + aim * 0.6)));
+  }
+  return node.secured ? exposure * 0.25 : exposure;
+}
+
+export function nodeWatched(state: HeistState, node: HeistNodeState): boolean {
+  return nodeExposure(state, node) >= WATCH_EXPOSURE;
+}
+
+export interface NoiseTelegraph {
+  readonly level: number;
+  /** Points of noise left before the patrols converge. */
+  readonly headroom: number;
+  /** True once the spike is close enough to warn about. */
+  readonly imminent: boolean;
+  readonly alarm: boolean;
+}
+
+/** Noise readout for the HUD: the spike lands at 100 and warns from 78. */
+export function noiseTelegraph(state: HeistState): NoiseTelegraph {
+  const level = clamp(state.noise, 0, 100);
+  return {
+    level,
+    headroom: Math.max(0, 100 - level),
+    imminent: state.alarm || level >= 78,
+    alarm: state.alarm,
+  };
+}
+
+export type NodeRiskBand = 'low' | 'mid' | 'high';
+
+/** Three-band risk readout for the node card. */
+export function nodeRiskBand(node: HeistNodeTemplate): NodeRiskBand {
+  return node.risk >= 0.55 ? 'high' : node.risk >= 0.32 ? 'mid' : 'low';
+}
+
+/** What taking this node is worth, in the skin's own currency. */
+export function nodeBounty(state: HeistState, node: HeistNodeState): string {
+  if (state.skin.id === 'detective_case' || node.evidence > node.loot) {
+    return node.evidence > 0 ? `+${node.evidence} EV` : 'NO PROOF';
+  }
+  return node.loot > 0 ? `£${Math.round(node.loot).toLocaleString('en-GB')}` : 'NO HAUL';
 }
 
 function shift(state: HeistState, key: 'noise' | 'heat' | 'trace' | 'loot' | 'evidence', amount: number): void {
@@ -587,9 +696,11 @@ export function tickHeist(
     crew.stress = clamp01(crew.stress - 0.01 * seconds);
     const rate = (12 * (crew.skill / 70) * roleMatch * PACING[state.config.intensity].work * stressDrag) /
       (1 + state.config.difficulty * 0.3);
+    // Working in a watcher cone is loud and hot: the camera sees the crew do it.
+    const watched = 1 + nodeExposure(state, node) * 0.7;
     node.progress = clamp(node.progress + rate * seconds, 0, node.required);
-    shift(state, 'noise', node.risk * 1.05 * seconds);
-    shift(state, 'heat', node.risk * 0.55 * seconds);
+    shift(state, 'noise', node.risk * 1.05 * seconds * watched);
+    shift(state, 'heat', node.risk * 0.55 * seconds * watched);
     shift(state, 'trace', (state.skin.id === 'turf_launder' ? 0.34 : 0.16) * seconds);
     if (node.progress >= node.required) secureNode(state, node);
   }
@@ -670,6 +781,8 @@ export function summarizeHeist(state: HeistState): HeistSummary {
       objectives: requiredObjectives(state),
       objectiveTotal: objectiveTotal(state),
       secured: state.stats.secured,
+      watched: state.nodes.filter((node) => nodeExposure(state, node) >= WATCH_EXPOSURE).length,
+      sightlines: heistSightlines(state).length,
       assignments: state.stats.assignments,
       specials: state.stats.specials,
       bribes: state.stats.bribes,
