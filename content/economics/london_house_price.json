@@ -1,0 +1,165 @@
+{
+  "kind": "economics",
+  "id": "london_house_price",
+  "description": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates.",
+  "country": "UK",
+  "city": "london",
+  "metric": "average_house_price",
+  "unit": "old_pence",
+  "points": [
+    {
+      "year": 1945,
+      "value": 408000,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1950,
+      "value": 552000,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1960,
+      "value": 840000,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1970,
+      "value": 1872000,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1980,
+      "value": 3500000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1990,
+      "value": 8200000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2000,
+      "value": 21000000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2010,
+      "value": 34000000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2020,
+      "value": 50000000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2025,
+      "value": 55000000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2026,
+      "value": 57500000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "London dwelling price curve, anchored to Land Registry/ONS HPI from 1968 and later London series; 1945-1967 backcast using the Nationwide national index and London premium estimates."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}

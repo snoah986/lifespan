@@ -53,4 +53,15 @@ describe('Economy (UK data from content/economics)', () => {
     expect(economy.convert(pounds(1), 'USD', d('2000-07-01'))).toEqual(money('USD', 155n));
     expect(economy.convert(money('USD', 155n), 'GBP', d('2000-07-01'))).toEqual(pounds(1));
   });
+
+  it('loads city rent and house-price curves across the postwar decades', () => {
+    const local = new Economy(loadContentDir('content').economics);
+    for (const [city, country] of [['london', 'UK'], ['new_york', 'US']] as const) {
+      for (const year of [1945, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2025, 2026]) {
+        expect(local.weeklyRent(country, d(`${year}-07-01`), city)?.units).toBeGreaterThan(0n);
+        expect(local.averageHousePrice(country, d(`${year}-07-01`), city)?.units).toBeGreaterThan(0n);
+      }
+    }
+    expect(local.weeklyRent('UK', d('2025-07-01'), 'london')?.units).toBeGreaterThan(local.weeklyRent('UK', d('1950-07-01'), 'london')!.units);
+  });
 });

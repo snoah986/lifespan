@@ -1,0 +1,165 @@
+{
+  "kind": "economics",
+  "id": "new_york_house_price",
+  "description": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates.",
+  "country": "US",
+  "city": "new_york",
+  "metric": "average_house_price",
+  "unit": "cents",
+  "points": [
+    {
+      "year": 1945,
+      "value": 950000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1950,
+      "value": 1200000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1960,
+      "value": 1900000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1970,
+      "value": 3500000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1980,
+      "value": 9000000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1990,
+      "value": 22000000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2000,
+      "value": 30000000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2010,
+      "value": 39000000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2020,
+      "value": 63500000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2025,
+      "value": 82000000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2026,
+      "value": 85000000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "New York City dwelling-value curve, anchored to decennial Census New York housing values through 2000 and later ACS/HPI-era estimates; early points are modeled city estimates."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}

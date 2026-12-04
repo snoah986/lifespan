@@ -1,0 +1,165 @@
+{
+  "kind": "economics",
+  "id": "london_weekly_rent",
+  "description": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates.",
+  "country": "UK",
+  "city": "london",
+  "metric": "weekly_rent",
+  "unit": "old_pence",
+  "points": [
+    {
+      "year": 1945,
+      "value": 216,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1950,
+      "value": 288,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1960,
+      "value": 600,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1970,
+      "value": 1440,
+      "unit": "old_pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1980,
+      "value": 2500,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1990,
+      "value": 8700,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2000,
+      "value": 17000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2010,
+      "value": 23000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2020,
+      "value": 36000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2025,
+      "value": 52000,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2026,
+      "value": 53500,
+      "unit": "pence",
+      "sources": [
+        {
+          "title": "ONS Price Index of Private Rents and UK House Price Index; Nationwide historic house price series",
+          "publisher": "Office for National Statistics / Nationwide",
+          "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/privaterentandhousepricesuk/latest",
+          "note": "Weekly private rent curve for Greater London, anchored to the ONS 2015-2025 London rent series and backcast with historical CPI and earnings; pre-2015 values are model estimates."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}
