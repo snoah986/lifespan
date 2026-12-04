@@ -34,6 +34,10 @@ export interface PathState {
   operations: number;
   successes: number;
   setbacks: number;
+  /** Practice from played or auto-resolved minigame sessions on this path, 0–20 (feeds session difficulty). */
+  mastery?: number;
+  /** Quality (0–1) of the session that opened the current busy spell (tour, deployment, assignment). */
+  prepared?: number;
 
   // Crime
   /** Illicit cash that has not been laundered yet (seized on arrest). */

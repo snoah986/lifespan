@@ -822,3 +822,6 @@ button.link {
 .path-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
 .path-summary { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
 .path-summary li { display: flex; flex-direction: column; }
+.path-action { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem; align-items: stretch; }
+.path-action button.play { align-self: stretch; display: flex; align-items: center; border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.path-action button.play:disabled { opacity: 0.5; cursor: not-allowed; }

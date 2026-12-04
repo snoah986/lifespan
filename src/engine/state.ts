@@ -162,6 +162,21 @@ export interface LegacyRecord {
   inherited?: Money;
 }
 
+/** One minigame session (played or auto-resolved), for the Career view and the Chronicle. */
+export interface SessionRecord {
+  day: Day;
+  kind: 'shift' | 'path';
+  /** Job career id, or path action id. */
+  ref: string;
+  path?: 'crime' | 'fame' | 'military' | 'intelligence';
+  label: string;
+  archetype: string;
+  score: number;
+  grade: 'fail' | 'poor' | 'fair' | 'good' | 'excellent';
+  played: boolean;
+  completed: boolean;
+}
+
 export interface CardChoice {
   id: string;
   label: string;
@@ -231,6 +246,10 @@ export interface GameState {
   activeLaws: string[];
   policyModifiers: { housingCostBp: number; incomeTaxBp: number; wageBp: number; employmentAccessBp: number; housingAccessBp: number; unrestBp: number };
   lawOverrides: Record<string, 'on' | 'off'>;
+  /** Minigame sessions (sessions.ts); absent in older saves. */
+  sessions?: SessionRecord[];
+  /** A path action being played right now (cleared on load: a session never survives a reload). */
+  openPathSession?: { actionId: string; sessionId: string; archetype: string };
   legacy: LegacyRecord[];
   scheduled: ScheduledEvent[];
   queue: Card[];
@@ -266,6 +285,8 @@ export function deserialiseState(json: string): GameState {
   state.policyModifiers.housingAccessBp ??= 0;
   state.policyModifiers.unrestBp ??= 0;
   state.lawOverrides ??= {};
+  state.sessions ??= [];
+  state.openPathSession = undefined;
   state.legacy ??= [{ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay: state.player.birthDay }];
   state.player.paths = migratePaths(state.player.paths);
   const zero: Money = { currency: state.country === 'US' ? 'USD' : 'GBP', units: 0n };

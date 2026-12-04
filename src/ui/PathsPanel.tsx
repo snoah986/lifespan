@@ -2,7 +2,9 @@
  * Upper-tier path dashboards (src/paths/): status, rank, risks and the actions the player can take on each path.
  * Shows only what the character would know — heat is "how hot things feel", never a hidden trait.
  */
+import { useEffect, useState } from 'react';
 import type { Game } from '../engine/game';
+import { findPlayable } from './minigames';
 import { yearOfDay } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
 import { CLEARANCE_LABELS, PATH_IDS, PATH_LABELS, rankTitle, type PathId, type PathState } from '../paths/types';
@@ -79,7 +81,30 @@ function details(game: Game, id: PathId, path: PathState): string[] {
   return out;
 }
 
-function PathCard({ game, id, actions, onAct }: { game: Game; id: PathId; actions: PathActionView[]; onAct: (id: string) => void }) {
+/** For each playable path action: the archetype of the real module it would launch, or null (auto-resolves). */
+function usePlayable(game: Game, ids: string[]): Record<string, string | null> {
+  const [found, setFound] = useState<Record<string, string | null>>({});
+  const key = ids.join(',');
+  useEffect(() => {
+    let live = true;
+    void Promise.all(
+      ids.map(async (id) => {
+        const archetypes = game.pathSessionArchetypes(id);
+        if (archetypes.length === 0) return [id, undefined] as const;
+        const hit = await findPlayable(archetypes);
+        return [id, hit ? hit.archetype : null] as const;
+      }),
+    ).then((pairs) => {
+      if (live) setFound(Object.fromEntries(pairs.filter(([, v]) => v !== undefined)) as Record<string, string | null>);
+    });
+    return () => {
+      live = false;
+    };
+  }, [game, key]);
+  return found;
+}
+
+function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; id: PathId; actions: PathActionView[]; onAct: (id: string) => void; onPlay?: (id: string) => void; playable: Record<string, string | null> }) {
   const path = game.state.player.paths[id];
   const label = PATH_LABELS[id];
   const touched = path.active || path.joinedDay !== undefined || path.peakRank > 0 || (path.convictions ?? 0) > 0;
@@ -112,12 +137,25 @@ function PathCard({ game, id, actions, onAct }: { game: Game; id: PathId; action
       )}
       {actions.length > 0 && (
         <div className="path-actions">
-          {actions.map((a) => (
-            <button data-nav key={a.id} disabled={!a.available} title={a.reason ?? a.hint} onClick={() => onAct(a.id)}>
-              <strong>{a.label}</strong>
-              <span className="hint">{a.available ? a.hint : a.reason}</span>
-            </button>
-          ))}
+          {actions.map((a) => {
+            const session = playable[a.id];
+            return (
+              <div className="path-action" key={a.id}>
+                <button data-nav disabled={!a.available} title={a.reason ?? a.hint} onClick={() => onAct(a.id)}>
+                  <strong>{a.label}</strong>
+                  <span className="hint">
+                    {a.available ? a.hint : a.reason}
+                    {a.available && session === null ? ' Left to chance: no minigame for this yet.' : ''}
+                  </span>
+                </button>
+                {session && onPlay && (
+                  <button data-nav className="play" disabled={!a.available} title="Play it yourself: how well you do decides how it goes." onClick={() => onPlay(a.id)}>
+                    Play it
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </section>
@@ -125,8 +163,9 @@ function PathCard({ game, id, actions, onAct }: { game: Game; id: PathId; action
 }
 
 /** The four path dashboards with their actions (Career tab). */
-export function PathsPanel({ game, onChange }: { game: Game; onChange: () => void }) {
+export function PathsPanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay?: (actionId: string) => void }) {
   const actions = game.pathActions();
+  const playable = usePlayable(game, actions.map((a) => a.id));
   const locked = game.blocked || game.state.ended;
   const act = (id: string) => {
     if (game.takePathAction(id)) onChange();
@@ -140,7 +179,7 @@ export function PathsPanel({ game, onChange }: { game: Game; onChange: () => voi
       </p>
       <div className="path-grid">
         {PATH_IDS.map((id) => (
-          <PathCard key={id} game={game} id={id} actions={actions.filter((a) => a.path === id).map((a) => (locked ? { ...a, available: false, reason: a.reason ?? 'Answer the current card first.' } : a))} onAct={act} />
+          <PathCard key={id} game={game} id={id} actions={actions.filter((a) => a.path === id).map((a) => (locked ? { ...a, available: false, reason: a.reason ?? 'Answer the current card first.' } : a))} onAct={act} onPlay={locked ? undefined : onPlay} playable={playable} />
         ))}
       </div>
       {record.length > 0 && (

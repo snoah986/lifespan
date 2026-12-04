@@ -26,7 +26,9 @@ import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { HistoricalEvent } from '../world/historyTypes';
 import { holderOn, primeMinisterOn } from '../world/offices';
-import { listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView } from '../paths/paths';
+import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
+import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
+import { MinigameResultSchema, gradeForScore, type MinigameArchetype } from '../minigames/types';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -155,7 +157,12 @@ export class Game {
 
   /** Hand back the module's result. Validated; returns a one-line summary for the UI. */
   recordShift(result: unknown): string {
-    return recordShift(this.sim, result);
+    const summary = recordShift(this.sim, result);
+    const r = MinigameResultSchema.parse(result);
+    const job = this.state.player.job;
+    const c = job && careerById(job.careerId);
+    if (job && c) recordSession(this.sim, { kind: 'shift', ref: c.id, label: `A shift as ${c.titles[job.level].toLowerCase()}`, archetype: r.archetype, score: r.score, grade: r.grade, played: true, completed: r.completed });
+    return summary;
   }
 
   /** The player quit the shift part-way. */
@@ -179,8 +186,67 @@ export class Game {
    */
   takePathAction(id: string): boolean {
     if (this.state.ended || this.blocked) return false;
-    const cards = runPathAction(this.sim, id);
+    const view = listPathActions(this.sim).find((a) => a.id === id);
+    if (!view?.available) return false;
+    // Playable actions that aren't played are auto-resolved through the session bridge (capped score).
+    const perf = autoPathPerformance(this.sim, id, view.path, this.runner);
+    return this.finishPathAction(id, perf, perf && pathSessionDef(id)!.archetypes[0]!);
+  }
+
+  /** Archetypes a path action can be played as, in order of preference (empty = it always resolves directly). */
+  pathSessionArchetypes(id: string): MinigameArchetype[] {
+    return [...(pathSessionDef(id)?.archetypes ?? [])];
+  }
+
+  /**
+   * Start playing a path action as a minigame. The UI passes the archetype it found a real module for. Nothing in the
+   * save changes except the open-session marker, so starting or cancelling shifts no gameplay roll.
+   */
+  beginPathSession(id: string, archetype: MinigameArchetype): { input: MinigameInput; rng: RandomStream } | undefined {
+    if (this.state.ended || this.blocked || this.state.openPathSession) return undefined;
+    const view = listPathActions(this.sim).find((a) => a.id === id);
+    if (!view?.available || !pathSessionDef(id)?.archetypes.includes(archetype)) return undefined;
+    const sessionId = `path-${id}-${this.state.day}`;
+    const input = pathSessionInput(this.sim, id, view.path, archetype, sessionId);
+    this.state.openPathSession = { actionId: id, sessionId, archetype };
+    return { input, rng: createRng(`${this.state.seed}:${sessionId}`, 'minigame') };
+  }
+
+  /** Hand back a played path session's result: validated, then the action runs with that performance. */
+  recordPathSession(raw: unknown): string {
+    const open = this.state.openPathSession;
+    if (!open) throw new Error('no path session is open');
+    const result = MinigameResultSchema.parse(raw);
+    if (result.sessionId !== open.sessionId) throw new Error('result is not for the open path session');
+    if (result.archetype !== open.archetype) throw new Error(`expected a ${open.archetype} result`);
+    if (result.autoResolved) throw new Error('auto-resolved results are not played sessions');
+    this.state.openPathSession = undefined;
+    const perf: PathPerformance = { score: result.score, completed: result.completed, played: true, masteryGain: result.masteryGain, incidents: result.incidents };
+    if (!this.finishPathAction(open.actionId, perf, open.archetype)) return 'The moment has passed; nothing came of it.';
+    return result.completed ? `It went ${result.grade === 'excellent' ? 'superbly' : result.grade === 'good' ? 'well' : result.grade === 'fair' ? 'fairly well' : 'badly'}.` : 'You walked away before the end.';
+  }
+
+  /** The player quit a path session part-way: the action still happens, botched. */
+  abandonPathSession(): string {
+    const open = this.state.openPathSession;
+    if (!open) return '';
+    this.state.openPathSession = undefined;
+    this.finishPathAction(open.actionId, { score: 0.15, completed: false, played: true, masteryGain: 0, incidents: [] }, open.archetype);
+    return 'You walked away before the end, and it shows.';
+  }
+
+  /** Close a path session without it counting (e.g. the module failed to load). */
+  cancelPathSession(): void {
+    this.state.openPathSession = undefined;
+  }
+
+  private finishPathAction(id: string, perf: PathPerformance | undefined, archetype: string | undefined): boolean {
+    const cards = runPathAction(this.sim, id, perf);
     if (cards.length === 0) return false;
+    if (perf && archetype) {
+      const score = clamp(perf.score, 0, 1);
+      recordSession(this.sim, { kind: 'path', ref: id, path: actionPath(id), label: pathSessionDef(id)!.label, archetype, score, grade: gradeForScore(score), played: perf.played, completed: perf.completed });
+    }
     this.state.queue.unshift(...cards);
     return true;
   }

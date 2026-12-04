@@ -8,7 +8,7 @@ import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
 import { formatDate, yearOfDay } from './calendar';
 import { formatMoney } from './money';
 import { ageOf, fullName, isAlive, netWorth } from './sim';
-import type { GameState, LogEntry, MemoryCard, Npc } from './state';
+import type { GameState, LogEntry, MemoryCard, Npc, SessionRecord } from './state';
 import { causeLabel } from '../systems/health';
 import type { PathState, PathsState } from '../paths/types';
 
@@ -113,8 +113,11 @@ export function buildChronicle(state: GameState): Chronicle {
     .map((l) => `${yearOfDay(l.day)} (age ${l.age}): ${l.title === 'New job' ? l.text : `${l.title}. ${l.text}`}`);
 
   const personal = byKind(state.log, ['milestone', 'event', 'karma', 'system'], 3)
-    .filter((l) => l.age >= 16 && !['New job', 'Retirement'].includes(l.title) && l.eventId !== 'promotion' && l.eventId !== 'retirement' && l.eventId !== 'death')
+    .filter((l) => l.age >= 16 && !['New job', 'Retirement'].includes(l.title) && l.eventId !== 'promotion' && l.eventId !== 'retirement' && l.eventId !== 'death' && !l.eventId?.startsWith('session_'))
     .map((l) => `${yearOfDay(l.day)} (age ${l.age}): ${l.text}`);
+
+  const sessionSummary = describeSessions(state.sessions ?? []);
+  if (sessionSummary) career.push(sessionSummary);
 
   const history = byKind(state.log, ['history']).map((l) => `${yearOfDay(l.day)}, aged ${l.age}: ${l.title}.`);
   const pathSummary = describePaths(p.paths, state.region);
@@ -248,4 +251,16 @@ export function describePaths(paths: PathsState, region: 'uk' | 'us'): string | 
   if (parts.length === 0) return undefined;
   const list = parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
   return `The surviving records show ${list}.`;
+}
+
+/** One line on the work the player did with their own hands (played sessions), for the Career section. */
+export function describeSessions(sessions: readonly SessionRecord[]): string | undefined {
+  const played = sessions.filter((r) => r.played);
+  if (played.length === 0) return undefined;
+  const shifts = played.filter((r) => r.kind === 'shift').length;
+  const other = played.length - shifts;
+  const best = played.reduce((a, b) => (b.score > a.score ? b : a));
+  const parts = [shifts ? `${shifts} shift${shifts === 1 ? '' : 's'}` : '', other ? `${other} other piece${other === 1 ? '' : 's'} of work` : ''].filter(Boolean);
+  const finest = best.grade === 'excellent' || best.grade === 'good' ? ` The finest: ${best.label.toLowerCase()}, in ${yearOfDay(best.day)}.` : '';
+  return `Saw to ${parts.join(' and ')} personally rather than leaving it to chance.${finest}`;
 }

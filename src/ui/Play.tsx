@@ -13,7 +13,7 @@ import { careerById } from '../data/careers';
 import { INTENSITIES, type Intensity } from '../minigames/types';
 import type { RandomStream } from '../engine/rng';
 import type { MinigameInput, MinigameModule } from '../minigames/types';
-import { findMinigame } from './minigames';
+import { findMinigame, findPlayable } from './minigames';
 import { MinigameHost } from './MinigameHost';
 import { Desk } from './Desk';
 import { PathSummary, PathsPanel } from './PathsPanel';
@@ -23,10 +23,12 @@ import { inPrison, serviceWage } from '../paths/paths';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
 
+/** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
 interface ActiveShift {
   module: MinigameModule<HTMLElement>;
   input: MinigameInput;
   rng: RandomStream;
+  kind: 'shift' | 'path';
 }
 
 type Tab = 'people' | 'log' | 'career' | 'desk' | 'settings';
@@ -60,7 +62,15 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     const begun = shiftModule && game.beginShift();
     if (!begun || !shiftModule) return;
     setShiftNote(undefined);
-    setShift({ module: shiftModule, ...begun });
+    setShift({ module: shiftModule, ...begun, kind: 'shift' });
+  };
+  const startPathSession = (actionId: string) => {
+    void findPlayable(game.pathSessionArchetypes(actionId)).then((found) => {
+      const begun = found && game.beginPathSession(actionId, found.archetype);
+      if (!found || !begun) return;
+      setShiftNote(undefined);
+      setShift({ module: found.module, ...begun, kind: 'path' });
+    });
   };
   const endShift = (note: string) => {
     setShift(undefined);
@@ -105,15 +115,16 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         onFinish={(result) => {
           let note: string;
           try {
-            note = game.recordShift(result);
+            note = shift.kind === 'path' ? game.recordPathSession(result) : game.recordShift(result);
           } catch (e) {
             console.error('invalid minigame result', e);
-            game.cancelShift();
-            note = 'The shift could not be counted (the minigame returned an invalid result).';
+            if (shift.kind === 'path') game.cancelPathSession();
+            else game.cancelShift();
+            note = 'The session could not be counted (the minigame returned an invalid result).';
           }
           endShift(note);
         }}
-        onAbandon={() => endShift(game.abandonShift())}
+        onAbandon={() => endShift(shift.kind === 'path' ? game.abandonPathSession() : game.abandonShift())}
       />
     );
   }
@@ -192,7 +203,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         </div>
         {tab === 'people' && <People game={game} />}
         {tab === 'log' && <LifeLog game={game} />}
-        {tab === 'career' && <CareerLedger game={game} onChange={refresh} />}
+        {tab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
         {tab === 'desk' && <Desk game={game} onChange={refresh} />}
         {tab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
       </aside>
@@ -377,7 +388,7 @@ function notWorkingText(game: Game): string {
   return p.retired ? 'Retired' : p.education.stage === 'finished' ? 'Not working' : educationText(game);
 }
 
-function CareerLedger({ game, onChange }: { game: Game; onChange: () => void }) {
+function CareerLedger({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
   const state = game.state;
   const paths = state.player.paths;
   const servicePath = paths.military.active ? 'military' : paths.intelligence.active ? 'intelligence' : undefined;
@@ -402,7 +413,8 @@ function CareerLedger({ game, onChange }: { game: Game; onChange: () => void }) 
           </>
         ) : <p className="meta">{inPrison(game.sim) ? 'Serving a prison sentence.' : state.player.retired ? 'Retired from work.' : 'No current job.'}</p>}
       </section>
-      <PathsPanel game={game} onChange={onChange} />
+      <SessionHistory game={game} />
+      <PathsPanel game={game} onChange={onChange} onPlay={onPlay} />
       <section className="career-history">
         <h3>Career history</h3>
         {history.length ? (
@@ -412,6 +424,30 @@ function CareerLedger({ game, onChange }: { game: Game; onChange: () => void }) 
         ) : <p className="empty">Your work history will collect here.</p>}
       </section>
     </div>
+  );
+}
+
+const GRADE_LABEL: Record<string, string> = { fail: 'Disaster', poor: 'Poor', fair: 'Fair', good: 'Good', excellent: 'Excellent' };
+
+/** Recent minigame sessions (played and auto-resolved) from the session bridge. */
+function SessionHistory({ game }: { game: Game }) {
+  const recent = (game.state.sessions ?? []).slice(-8).reverse();
+  if (recent.length === 0) return null;
+  return (
+    <section className="career-history session-history">
+      <h3>Recent sessions</h3>
+      <ol className="career-entries">
+        {recent.map((r, i) => (
+          <li key={`${r.day}-${i}`}>
+            <span className="meta">
+              {yearOfDay(r.day)} · {r.played ? 'played' : 'left to chance'}
+            </span>
+            <strong>{r.label}</strong>
+            <p>{r.completed ? GRADE_LABEL[r.grade] : 'Walked away'}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 

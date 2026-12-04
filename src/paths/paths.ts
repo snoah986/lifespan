@@ -192,6 +192,28 @@ const CLEARANCE_FOR_RANK = [0, 0, 1, 2, 2, 3];
 // ---------------------------------------------------------------------------------------------------------------------
 // Player actions
 
+/** How a played (or auto-resolved) minigame session went, fed into a path action in place of pure dice. */
+export interface PathPerformance {
+  score: number;
+  completed: boolean;
+  played: boolean;
+  masteryGain: number;
+  incidents: string[];
+}
+
+/** A success roll; a played session moves the odds by how well it went. */
+function roll(sim: Sim, odds: number, perf?: PathPerformance): boolean {
+  if (!perf) return sim.rng.events.chance(odds);
+  const p = clamp(odds + (perf.score - 0.5) * 0.8 - (perf.completed ? 0 : 0.2), 0.03, 0.97);
+  return sim.rng.events.chance(p);
+}
+
+/** Rewards scale with the quality of the work (1 when nothing was played). */
+const yieldOf = (perf?: PathPerformance): number => (perf ? 0.7 + perf.score * 0.6 : 1);
+
+/** Clean work draws less attention; sloppy work draws more. */
+const heatOf = (heat: number, perf?: PathPerformance): number => Math.round(perf ? heat * (1.3 - perf.score * 0.6) : heat);
+
 interface ActionDef {
   id: string;
   path: PathId;
@@ -201,7 +223,7 @@ interface ActionDef {
   show: (sim: Sim) => boolean;
   /** Why it's greyed out, beyond the shared checks. */
   blocker?: (sim: Sim) => string | undefined;
-  run: (sim: Sim) => Card[];
+  run: (sim: Sim, perf?: PathPerformance) => Card[];
 }
 
 const active = (id: PathId) => (sim: Sim) => paths(sim)[id].active;
@@ -220,19 +242,19 @@ const ACTIONS: ActionDef[] = [
     hint: 'Carry a parcel, keep a lookout, ask no questions. A first step into the trade.',
     show: notActive('crime'),
     blocker: (sim) => joinBlocker(sim, 'crime'),
-    run: (sim) => {
+    run: (sim, perf) => {
       joinPath(sim, 'crime');
       const c = paths(sim).crime;
       c.operations++;
-      if (sim.rng.events.chance(0.72 + skill(sim, ['courage', 'coordination', 'assertiveness']) * 0.15)) {
-        const take = multiply(awe(sim), sim.rng.events.int(30, 90) / 100);
+      if (roll(sim, 0.72 + skill(sim, ['courage', 'coordination', 'assertiveness']) * 0.15, perf)) {
+        const take = multiply(awe(sim), (sim.rng.events.int(30, 90) / 100) * yieldOf(perf));
         addToStash(sim, c, take);
         c.successes++;
-        nudge(c, { standing: progress(c, 22), heat: 6 });
+        nudge(c, { standing: progress(c, 22), heat: heatOf(6, perf) });
         return [card(sim, 'path_crime', 'A small job', `A man in a {{car coat|sheepskin|leather jacket}} needed something moved and nobody asked what it was. It went where it was going, and ${cash(sim, take)} came back the other way, in notes that had been somewhere damp.`)];
       }
       c.setbacks++;
-      nudge(c, { standing: 8, heat: 14 });
+      nudge(c, { standing: 8, heat: heatOf(14, perf) });
       return [card(sim, 'path_crime', 'A small job, badly done', 'The parcel arrived. So, a few minutes later, did a {{uk:panda car|us:patrol car}}, slowing to look. Nothing came of it, except that someone now knows your face.')];
     },
   },
@@ -242,19 +264,19 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Take on a job',
     hint: 'A burglary, a lorry that falls off the back of something, a debt collected. Money into the stash, heat onto you.',
     show: active('crime'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const c = paths(sim).crime;
       c.operations++;
       const odds = 0.7 + skill(sim, ['courage', 'coordination', 'analytical']) * 0.2 - c.heat / 300;
-      if (sim.rng.events.chance(odds)) {
-        const take = multiply(awe(sim), (sim.rng.events.int(50, 150) / 100) * (c.rank + 1));
+      if (roll(sim, odds, perf)) {
+        const take = multiply(awe(sim), (sim.rng.events.int(50, 150) / 100) * (c.rank + 1) * yieldOf(perf));
         addToStash(sim, c, take);
         c.successes++;
-        nudge(c, { standing: progress(c, sim.rng.events.int(12, 18)), heat: 9 });
+        nudge(c, { standing: progress(c, sim.rng.events.int(12, 18)), heat: heatOf(9, perf) });
         return [card(sim, 'path_crime', 'A job', `It went the way these things are supposed to and rarely do. Your share is ${cash(sim, take)}, which is not yet money anyone can be seen spending.`)];
       }
       c.setbacks++;
-      nudge(c, { standing: -5, heat: 18 });
+      nudge(c, { standing: -5, heat: heatOf(18, perf) });
       return [card(sim, 'path_crime', 'A job gone wrong', 'An alarm nobody had mentioned, a dog nobody had mentioned, and a long walk home by the back roads with nothing to show for it but a description now pinned up in a station somewhere.')];
     },
   },
@@ -264,19 +286,19 @@ const ACTIONS: ActionDef[] = [
     label: (sim) => (sim.state.region === 'uk' ? 'Run an operation for the firm' : 'Run an operation for the crew'),
     hint: 'Planned, staffed, profitable — and the kind of thing detectives build careers on.',
     show: (sim) => paths(sim).crime.active && paths(sim).crime.rank >= 2,
-    run: (sim) => {
+    run: (sim, perf) => {
       const c = paths(sim).crime;
       c.operations++;
       const odds = 0.6 + skill(sim, ['analytical', 'assertiveness', 'networking', 'manipulation']) * 0.2 + c.rank * 0.03 - c.heat / 250;
-      if (sim.rng.events.chance(odds)) {
-        const take = multiply(awe(sim), sim.rng.events.int(3, 8) * c.rank);
+      if (roll(sim, odds, perf)) {
+        const take = multiply(awe(sim), sim.rng.events.int(3, 8) * c.rank * yieldOf(perf));
         addToStash(sim, c, take);
         c.successes++;
-        nudge(c, { standing: progress(c, sim.rng.events.int(18, 26)), heat: 14 });
+        nudge(c, { standing: progress(c, sim.rng.events.int(18, 26)), heat: heatOf(14, perf) });
         return [card(sim, 'path_crime', 'An operation', `Weeks of planning, one long night, and ${cash(sim, take)} to divide after everyone else has had theirs. People in your line of work are starting to say your name carefully.`, { significance: 4 })];
       }
       c.setbacks++;
-      nudge(c, { standing: -8, heat: 25 });
+      nudge(c, { standing: -8, heat: heatOf(25, perf) });
       return [card(sim, 'path_crime', 'An operation that fell apart', 'Someone talked, or someone was followed, or someone was simply unlucky. Two of the crew are helping police with their enquiries, and you are wondering how much help they intend to be.', { significance: 4 })];
     },
   },
@@ -287,11 +309,11 @@ const ACTIONS: ActionDef[] = [
     hint: 'Pass the cash through a business that takes cash. Some of it sticks to the fingers on the way.',
     show: active('crime'),
     blocker: (sim) => ((paths(sim).crime.stash?.units ?? 0n) > 0n ? undefined : 'Nothing in the stash.'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const s = sim.state;
       const c = paths(sim).crime;
       const stash = own(sim, c.stash!);
-      const keep = c.rank >= 3 ? 0.85 : 0.7;
+      const keep = clamp((c.rank >= 3 ? 0.85 : 0.7) + (perf ? (perf.score - 0.5) * 0.2 : 0), 0.5, 0.95);
       const clean = multiply(stash, keep);
       pay(sim, clean);
       c.stash = money(stash.currency, 0n);
@@ -307,7 +329,7 @@ const ACTIONS: ActionDef[] = [
     hint: 'Stay in, keep your head down, let the heat drain away. The trade does not wait for anyone.',
     show: active('crime'),
     blocker: (sim) => (paths(sim).crime.heat > 0 ? undefined : 'No heat to shake off.'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const c = paths(sim).crime;
       nudge(c, { heat: -20, standing: -6 });
       return [card(sim, 'path_crime', 'Lying low', 'A month of early nights, telly and answering the door to nobody. The police find someone else to think about. So, unfortunately, do your associates.', { significance: 2 })];
@@ -319,7 +341,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Go straight',
     hint: 'Walk away from the trade. The record stays; the heat fades slowly.',
     show: active('crime'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const s = sim.state;
       const c = paths(sim).crime;
       const stash = own(sim, c.stash ?? money(s.player.money.currency, 0n));
@@ -339,7 +361,7 @@ const ACTIONS: ActionDef[] = [
     hint: 'Open mics, auditions, unsolicited manuscripts. Put yourself in front of people.',
     show: (sim) => !paths(sim).fame.active && !paths(sim).fame.fallen,
     blocker: (sim) => joinBlocker(sim, 'fame'),
-    run: (sim) => {
+    run: (sim, perf) => {
       joinPath(sim, 'fame');
       const f = paths(sim).fame;
       f.operations++;
@@ -353,14 +375,14 @@ const ACTIONS: ActionDef[] = [
     label: (sim) => (paths(sim).fame.rank >= 3 ? 'Release something new' : 'Play a gig or put something out'),
     hint: 'A show, a record, a column, a piece of work with your name on it. Builds momentum; draws some attention.',
     show: active('fame'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const f = paths(sim).fame;
       f.operations++;
       // The bar rises with every rung: what impressed a pub does not impress a stadium.
       const odds = 0.55 + skill(sim, ['creativity', 'charisma', 'publicSpeaking', 'appearance']) * 0.25 + (f.reputation! - 50) / 400 - f.rank * 0.07;
-      const fee = multiply(awe(sim), 0.3 * (f.rank + 1));
+      const fee = multiply(awe(sim), 0.3 * (f.rank + 1) * yieldOf(perf));
       pay(sim, fee);
-      if (sim.rng.events.chance(odds)) {
+      if (roll(sim, odds, perf)) {
         f.successes++;
         nudge(f, { standing: progress(f, sim.rng.events.int(12, 22)), heat: 2 + f.rank * 2 });
         return [card(sim, 'path_fame', 'Well received', `It lands. A good notice, a queue that goes round the corner, ${cash(sim, fee)} in fees and a sense — new, and slightly alarming — that people are starting to talk about you without being prompted.`)];
@@ -377,16 +399,17 @@ const ACTIONS: ActionDef[] = [
     label: (sim) => (yearOfDay(sim.state.day) >= 1960 ? 'Go on tour' : 'Take the show on the road'),
     hint: 'Two months away: big money, big momentum, and the press following you from town to town.',
     show: (sim) => paths(sim).fame.active && paths(sim).fame.rank >= 2,
-    run: (sim) => {
+    run: (sim, perf) => {
       const s = sim.state;
       const f = paths(sim).fame;
       f.operations++;
       f.busy = 'tour';
       f.busyUntil = s.day + 60;
-      const fee = multiply(awe(sim), sim.rng.events.int(2, 5) * f.rank);
+      const fee = multiply(awe(sim), sim.rng.events.int(2, 5) * f.rank * yieldOf(perf));
       pay(sim, fee);
       s.player.stress = clamp(s.player.stress + 10, 0, 100);
-      nudge(f, { heat: 8 });
+      nudge(f, { heat: heatOf(8, perf) });
+      f.prepared = perf?.score;
       return [card(sim, 'path_fame', 'On the road', `Contracts signed, ${cash(sim, fee)} guaranteed, and a schedule that has you in a different town every night for two months. The hotel rooms will all look the same by the second week.`)];
     },
   },
@@ -396,10 +419,10 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Take an endorsement deal',
     hint: 'Lend your face to a product. Very good money. Not everyone will think better of you for it.',
     show: (sim) => paths(sim).fame.active && paths(sim).fame.rank >= 2,
-    run: (sim) => {
+    run: (sim, perf) => {
       const s = sim.state;
       const f = paths(sim).fame;
-      const fee = multiply(awe(sim), f.rank * f.rank * 1.5);
+      const fee = multiply(awe(sim), f.rank * f.rank * 1.5 * yieldOf(perf));
       pay(sim, fee);
       nudge(f, { reputation: -8, standing: 4 });
       const year = yearOfDay(s.day);
@@ -413,7 +436,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Lend your name to a cause',
     hint: 'A benefit, a campaign, a hospital appeal. Repairs your reputation and cools the press.',
     show: (sim) => paths(sim).fame.active && paths(sim).fame.rank >= 1,
-    run: (sim) => {
+    run: (sim, perf) => {
       const f = paths(sim).fame;
       nudge(f, { reputation: 10, heat: -6, standing: 4 });
       const cause = sim.rng.text.pick(['a children’s hospital appeal', 'a famine relief concert', 'a campaign to save a local library', 'a hospice', 'a literacy charity']);
@@ -427,12 +450,12 @@ const ACTIONS: ActionDef[] = [
     hint: 'The public loves a second act — sometimes. Charm and resilience help.',
     show: (sim) => paths(sim).fame.fallen === true,
     blocker: (sim) => (playerAge(sim) < 14 ? 'Too young.' : undefined),
-    run: (sim) => {
+    run: (sim, perf) => {
       const f = paths(sim).fame;
       if (!f.active) joinPath(sim, 'fame');
       f.operations++;
       const odds = 0.32 + skill(sim, ['charisma', 'resilience', 'creativity']) * 0.3;
-      if (sim.rng.events.chance(odds)) {
+      if (roll(sim, odds, perf)) {
         setRank(sim, 'fame', Math.min(f.peakRank, f.rank + 1));
         f.fallen = false;
         f.successes++;
@@ -453,7 +476,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Step out of the limelight',
     hint: 'Stop. Old work keeps paying a little; the press loses interest eventually.',
     show: active('fame'),
-    run: (sim) => {
+    run: (sim, perf) => {
       leavePath(sim, 'fame');
       return [card(sim, 'path_fame', 'Out of the limelight', 'You turn down the next thing, and the thing after that. Within a year the phone has stopped ringing, and you discover you can walk to the shops again.', { significance: 3 })];
     },
@@ -476,9 +499,9 @@ const ACTIONS: ActionDef[] = [
     hint: 'Officer training, then a platoon of your own. Wants qualifications and a clean record.',
     show: notActive('military'),
     blocker: (sim) => joinBlocker(sim, 'military', 'officer'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const odds = 0.55 + skill(sim, ['intelligence', 'assertiveness', 'fitness', 'publicSpeaking']) * 0.3;
-      if (!sim.rng.events.chance(odds)) {
+      if (!roll(sim, odds, perf)) {
         paths(sim).military.setbacks++;
         return [card(sim, 'path_military', 'Not selected', `Three days of ${sim.state.region === 'uk' ? 'tests at the Regular Commissions Board' : 'interviews and assessments'}, and a thin letter at the end of it. The board thanks you for your interest. The ranks, it notes, are always recruiting.`, { significance: 2 })];
       }
@@ -491,7 +514,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Volunteer for an overseas posting',
     hint: 'Six months away. The fastest road to promotion, and in wartime the most dangerous.',
     show: active('military'),
-    run: (sim) => [deploy(sim, 'volunteered for')],
+    run: (sim, perf) => [deploy(sim, 'volunteered for', perf)],
   },
   {
     id: 'military_course',
@@ -499,10 +522,10 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Go on a course',
     hint: 'Signals, leadership, a weapons course. Steady progress towards promotion.',
     show: active('military'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const m = paths(sim).military;
       const p = sim.state.player;
-      nudge(m, { standing: 14 });
+      nudge(m, { standing: Math.round(14 * yieldOf(perf)) });
       const attr = sim.rng.events.pick(['fitness', 'analytical', 'assertiveness'] as const);
       p.attributes[attr] = clamp(p.attributes[attr] + 1, 1, 20);
       const course = sim.rng.text.pick(['a signals course', 'a junior leadership course', 'a weapons instructor’s course', 'a driving and maintenance course', 'an advanced first-aid course']);
@@ -531,12 +554,12 @@ const ACTIONS: ActionDef[] = [
       if (i.joinedDay === undefined && i.setbacks >= 2) return 'They have said no twice. They will not say it a third time; they will simply not reply.';
       return joinBlocker(sim, 'intelligence');
     },
-    run: (sim) => {
+    run: (sim, perf) => {
       const s = sim.state;
       const i = paths(sim).intelligence;
       const served = paths(sim).military.peakRank >= 2 ? 0.12 : 0;
       const odds = 0.32 + skill(sim, ['intelligence', 'analytical', 'languageAptitude', 'stressTolerance', 'trustworthiness']) * 0.3 + served;
-      if (!sim.rng.events.chance(odds)) {
+      if (!roll(sim, odds, perf)) {
         i.setbacks++;
         return [card(sim, 'path_intelligence', 'Thank you for your interest', 'Two interviews in an office with no name on the door, a man who asked about your uncle, and then a letter regretting that there is no suitable vacancy. There was never, you suspect, a vacancy at all.', { significance: 2 })];
       }
@@ -551,11 +574,11 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Put in for higher clearance',
     hint: 'A deeper vetting. Promotions above the first rungs need it. Anything in your past will be found.',
     show: (sim) => paths(sim).intelligence.active && (paths(sim).intelligence.clearance ?? 0) < 3,
-    run: (sim) => {
+    run: (sim, perf) => {
       const p = paths(sim);
       const i = p.intelligence;
       const odds = 0.55 + skill(sim, ['integrity', 'trustworthiness', 'emotionalStability']) * 0.25 - p.fame.heat / 200 - (p.crime.heat > 0 ? 0.2 : 0);
-      if (sim.rng.events.chance(odds)) {
+      if (roll(sim, odds, perf)) {
         i.clearance = Math.min(3, (i.clearance ?? 0) + 1);
         letter(sim, 'Personnel Security', 'Vetting outcome', `Your clearance has been reviewed and raised to ${CLEARANCE_LABELS[i.clearance]}. This letter should be kept securely.`);
         return [card(sim, 'path_intelligence', 'Cleared', `Months of interviews with people who knew you at school. At the end of it, a new pass and a new word on your file: ${CLEARANCE_LABELS[i.clearance]}.`, { significance: 2 })];
@@ -571,13 +594,14 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Take a field assignment',
     hint: 'Three months under cover. Success builds a career; exposure ends one.',
     show: active('intelligence'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const s = sim.state;
       const i = paths(sim).intelligence;
       i.operations++;
       i.busy = 'assignment';
       i.busyUntil = s.day + 91;
-      nudge(i, { heat: 15 });
+      nudge(i, { heat: heatOf(15, perf) });
+      i.prepared = perf?.score;
       const place = sim.rng.text.pick(s.day < dayFromIso('1991-12-26') ? ['East Berlin', 'Vienna', 'Helsinki', 'Prague', 'a trade delegation in Moscow', 'a hotel in Beirut'] : ['Istanbul', 'Vienna', 'a conference in Geneva', 'Islamabad', 'a port city you are not to name', 'Kyiv']);
       return [card(sim, 'path_intelligence', 'An assignment', `A new name, a cover job, a flight to ${place}. You are to meet someone, listen, and come home. You are not to be noticed.`)];
     },
@@ -589,7 +613,7 @@ const ACTIONS: ActionDef[] = [
     hint: 'Analysis back at headquarters. Exposure fades; promotion creeps.',
     show: active('intelligence'),
     blocker: (sim) => (paths(sim).intelligence.heat > 0 ? undefined : 'Nothing to let cool.'),
-    run: (sim) => {
+    run: (sim, perf) => {
       const i = paths(sim).intelligence;
       nudge(i, { heat: -20, standing: 5 });
       return [card(sim, 'path_intelligence', 'A desk posting', 'Three months of reading other people’s reports in a room without windows. Dull, safe and, in its way, the most important work the building does.', { significance: 2 })];
@@ -618,7 +642,7 @@ function enlist(sim: Sim, track: 'enlisted' | 'officer'): Card[] {
   return [card(sim, 'path_military', track === 'officer' ? 'Commissioned' : 'Joined up', body, { significance: 4 })];
 }
 
-function deploy(sim: Sim, how: string): Card {
+function deploy(sim: Sim, how: string, perf?: PathPerformance): Card {
   const s = sim.state;
   const m = paths(sim).military;
   const t = pickTheatre(sim);
@@ -628,6 +652,7 @@ function deploy(sim: Sim, how: string): Card {
   m.busyUntil = s.day + 182;
   m.heat = t.risk === 'war' ? 70 : t.risk === 'insurgency' ? 40 : 10;
   m.theatre = t.name;
+  m.prepared = perf?.score;
   const tone =
     t.risk === 'war'
       ? 'There is a war on there. Nobody says so in the briefing, which is how you know.'
@@ -701,14 +726,37 @@ const BUSY_TEXT: Record<NonNullable<PathState['busy']>, string> = {
   tour: 'On tour.',
 };
 
+/** The path an action belongs to (undefined for an unknown id). */
+export function actionPath(id: string): PathId | undefined {
+  return ACTIONS.find((a) => a.id === id)?.path;
+}
+
+/**
+ * Practice and incidents from a session: mastery grows; a reported injury hurts; being spotted adds heat.
+ * Incident ids come from minigame modules; the engine only reacts to a few broad words in them.
+ */
+function applyIncidents(sim: Sim, id: PathId, perf: PathPerformance): Card[] {
+  const path = sim.state.player.paths[id];
+  path.mastery = clamp((path.mastery ?? 0) + perf.masteryGain * (perf.played ? 1 : 0.5), 0, 20);
+  const cards: Card[] = [];
+  const p = sim.state.player;
+  if (perf.incidents.some((x) => /injur|accident|hurt/.test(x))) {
+    p.health = clamp(p.health - sim.rng.health.int(3, 10), 1, 100);
+    cards.push(card(sim, 'path_incident', 'Hurt on the job', 'Something went wrong in the middle of it — a fall, a crush, a hand where it should not have been. You carry on, and feel it for weeks.', { significance: 2 }));
+  }
+  if (perf.incidents.some((x) => /spotted|alarm|caught|witness|exposed|complaint/.test(x)) && id !== 'military') nudge(path, { heat: 8 });
+  return cards;
+}
+
 /** Take a path action. Returns the cards it raised (empty if it isn't available). */
-export function runPathAction(sim: Sim, id: string): Card[] {
+export function runPathAction(sim: Sim, id: string, perf?: PathPerformance): Card[] {
   const view = listPathActions(sim).find((v) => v.id === id);
   if (!view?.available) return [];
   const def = ACTIONS.find((a) => a.id === id)!;
-  const cards = def.run(sim);
+  const cards = def.run(sim, perf);
   const path = sim.state.player.paths[def.path];
   path.lastActionDay = sim.state.day;
+  if (perf) cards.push(...applyIncidents(sim, def.path, perf));
   const promotion = maybePromote(sim, def.path, true);
   return promotion ? [...cards, promotion] : cards;
 }
@@ -838,7 +886,8 @@ function tickFame(sim: Sim): Card | undefined {
     f.busy = undefined;
     f.busyUntil = undefined;
     f.successes++;
-    nudge(f, { standing: progress(f, sim.rng.events.int(30, 45)) });
+    nudge(f, { standing: progress(f, sim.rng.events.int(30, 45) * yieldOf(f.prepared === undefined ? undefined : { score: f.prepared, completed: true, played: true, masteryGain: 0, incidents: [] })) });
+    f.prepared = undefined;
     return card(sim, 'path_fame', 'Home from the road', 'Sixty nights, more towns than you can name, a voice like gravel and a following that will buy whatever comes next. You sleep for most of a week.', { significance: 3 });
   }
   nudge(f, { heat: -5 });
@@ -892,7 +941,8 @@ function tickMilitary(sim: Sim): Card[] {
   }
   if (m.busy === 'deployment') {
     const war = m.heat >= 60;
-    const risk = (m.heat / 100) * 0.012 * (1 - skill(sim, ['fitness', 'courage', 'coordination']) * 0.3);
+    const drilled = m.prepared === undefined ? 1 : 1.3 - m.prepared * 0.6;
+    const risk = (m.heat / 100) * 0.012 * (1 - skill(sim, ['fitness', 'courage', 'coordination']) * 0.3) * drilled;
     if (sim.rng.events.chance(risk)) {
       m.injuries = (m.injuries ?? 0) + 1;
       const hurt = sim.rng.health.int(6, 28);
@@ -935,7 +985,8 @@ function tickIntelligence(sim: Sim): Card[] {
     if ((i.busyUntil ?? 0) > s.day) return [];
     i.busy = undefined;
     i.busyUntil = undefined;
-    const odds = 0.58 + skill(sim, ['intelligence', 'stressTolerance', 'languageAptitude', 'manipulation']) * 0.25 - i.heat / 200;
+    const odds = 0.58 + skill(sim, ['intelligence', 'stressTolerance', 'languageAptitude', 'manipulation']) * 0.25 - i.heat / 200 + (i.prepared === undefined ? 0 : (i.prepared - 0.5) * 0.6);
+    i.prepared = undefined;
     if (sim.rng.events.chance(odds)) {
       i.successes++;
       nudge(i, { standing: sim.rng.events.int(25, 40) });

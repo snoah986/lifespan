@@ -65,6 +65,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free', city: City): GameSta
     activeLaws: [],
     policyModifiers: { housingCostBp: 0, incomeTaxBp: 0, wageBp: 0, employmentAccessBp: 0, housingAccessBp: 0, unrestBp: 0 },
     lawOverrides: {},
+    sessions: [],
     legacy: [],
     scheduled: [],
     queue: [],
