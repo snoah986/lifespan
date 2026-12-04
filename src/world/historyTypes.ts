@@ -397,6 +397,26 @@ export const EducationPackSchema = z.strictObject({
     note: z.string().optional(),
     ...sourced,
   })).min(2),
+  courses: z.array(z.strictObject({
+    id: IdSchema,
+    title: z.string().min(3),
+    degreeCredential: IdSchema,
+    durationYears: z.number().min(1).max(12),
+    entryThresholds: z.array(z.strictObject({
+      fromYear: z.int().min(1945).max(2200),
+      toYear: z.int().min(1945).max(2200).optional(),
+      minimumIntelligence: z.int().min(0).max(100),
+      minimumSchoolCertificatePasses: z.int().min(0).max(12).optional(),
+      minimumOLevelPasses: z.int().min(0).max(12).optional(),
+      minimumGCSEPasses: z.int().min(0).max(12).optional(),
+      minimumALevelPoints: z.int().min(0).max(200).optional(),
+      minimumGpaHundredths: z.int().min(0).max(400).optional(),
+      note: z.string().optional(),
+    })).min(1),
+    careerMultipliers: z.array(z.strictObject({ career: CareerTrackIdSchema, multiplier: z.number().min(0.25).max(3) })).min(1),
+    note: z.string().optional(),
+    ...sourced,
+  })).optional(),
 }).superRefine((pack, ctx) => {
   for (let i = 1; i < pack.finance.length; i++) if (pack.finance[i]!.year <= pack.finance[i - 1]!.year) {
     ctx.addIssue({ code: 'custom', path: ['finance', i, 'year'], message: 'finance years must be in strictly increasing order' });
@@ -404,6 +424,12 @@ export const EducationPackSchema = z.strictObject({
   pack.finance.forEach((point, i) => {
     if (point.tuitionFee.year !== point.year) ctx.addIssue({ code: 'custom', path: ['finance', i, 'tuitionFee', 'year'], message: 'tuitionFee year must match finance year' });
   });
+  for (const [courseIndex, course] of (pack.courses ?? []).entries()) {
+    for (const [i, threshold] of course.entryThresholds.entries()) {
+      if (threshold.toYear !== undefined && threshold.toYear < threshold.fromYear) ctx.addIssue({ code: 'custom', path: ['courses', courseIndex, 'entryThresholds', i, 'toYear'], message: 'toYear is before fromYear' });
+      if (i > 0 && threshold.fromYear <= course.entryThresholds[i - 1]!.fromYear) ctx.addIssue({ code: 'custom', path: ['courses', courseIndex, 'entryThresholds', i, 'fromYear'], message: 'course threshold years must be strictly increasing' });
+    }
+  }
 });
 export type EducationPack = z.infer<typeof EducationPackSchema>;
 
@@ -533,7 +559,24 @@ export const WorldRulesPackSchema = z.strictObject({
     ...sourced,
   }).superRefine((r, ctx) => {
     if (r.toYear !== undefined && r.toYear < r.fromYear) ctx.addIssue({ code: 'custom', path: ['toYear'], message: 'toYear is before fromYear' });
-  })).min(1),
+  })).default([]),
+  jobMarkets: z.array(z.strictObject({
+    country: CountrySchema,
+    career: CareerTrackIdSchema,
+    sector: z.enum(['manufacturing', 'retail', 'transport', 'healthcare', 'education', 'administration']),
+    eras: z.array(z.strictObject({
+      fromYear: z.int().min(1945).max(2200),
+      toYear: z.int().min(1945).max(2200).optional(),
+      tiers: z.strictObject({
+        entry: z.strictObject({ salaryMultiplier: z.number().min(0.1).max(20), minimumExperienceYears: z.int().min(0).max(60), minimumQualificationLevel: z.int().min(0).max(3) }),
+        mid: z.strictObject({ salaryMultiplier: z.number().min(0.1).max(20), minimumExperienceYears: z.int().min(0).max(60), minimumQualificationLevel: z.int().min(0).max(3) }),
+        senior: z.strictObject({ salaryMultiplier: z.number().min(0.1).max(20), minimumExperienceYears: z.int().min(0).max(60), minimumQualificationLevel: z.int().min(0).max(3) }),
+        executiveSpecialist: z.strictObject({ salaryMultiplier: z.number().min(0.1).max(20), minimumExperienceYears: z.int().min(0).max(60), minimumQualificationLevel: z.int().min(0).max(3) }),
+      }),
+      vetting: z.strictObject({ recordCheck: z.enum(['none', 'basic', 'enhanced', 'licensed_profession']), unspentRecordBarrierBp: PercentBpSchema, spentRecordBarrierBp: PercentBpSchema, reviewRequired: z.boolean() }),
+      note: z.string().optional(),
+    })).min(1),
+  })).optional(),
 });
 export type WorldRulesPack = z.infer<typeof WorldRulesPackSchema>;
 

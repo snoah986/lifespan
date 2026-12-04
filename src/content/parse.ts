@@ -287,6 +287,12 @@ export function crossCheck(
   }
 
   const educationCredentials = new Set(content.education.flatMap((pack) => pack.stages.flatMap((stage) => stage.credentials.map((id) => `${pack.country}:${id}`))));
+  for (const f of files) if (f.pack.kind === 'education') {
+    const educationPack = f.pack;
+    educationPack.courses?.forEach((course, i) => {
+      if (!educationCredentials.has(`${educationPack.country}:${course.degreeCredential}`)) err(f, ['courses', i, 'degreeCredential'], `degree credential "${course.degreeCredential}" is not declared by the ${educationPack.country} education system`);
+    });
+  }
   for (const f of files) if (f.pack.kind === 'qualifications') {
     const pack = f.pack;
     pack.mappings.forEach((mapping, i) => {

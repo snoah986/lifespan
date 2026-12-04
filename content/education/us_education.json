@@ -382,5 +382,175 @@
       ],
       "confidence": "low"
     }
+  ],
+  "courses": [
+    {
+      "id": "nursing_and_health",
+      "title": "Nursing and health sciences",
+      "degreeCredential": "nursing_registration",
+      "durationYears": 4,
+      "entryThresholds": [
+        {
+          "fromYear": 1945,
+          "toYear": 1965,
+          "minimumIntelligence": 62,
+          "minimumGpaHundredths": 250
+        },
+        {
+          "fromYear": 1966,
+          "toYear": 1999,
+          "minimumIntelligence": 62,
+          "minimumGpaHundredths": 280
+        },
+        {
+          "fromYear": 2000,
+          "minimumIntelligence": 62,
+          "minimumGpaHundredths": 300
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "nurse",
+          "multiplier": 1.4
+        }
+      ],
+      "note": "GPA thresholds are broad model bands, not national admissions standards; colleges set institution- and course-specific requirements.",
+      "sources": [
+        {
+          "title": "What colleges look for in high school coursework",
+          "publisher": "College Board BigFuture",
+          "url": "https://bigfuture.collegeboard.org/plan-for-college/stand-out-in-high-school/high-school-classes-colleges-look-for-faq"
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "degreeCredential": "teaching_license",
+      "durationYears": 4,
+      "entryThresholds": [
+        {
+          "fromYear": 1945,
+          "toYear": 1965,
+          "minimumIntelligence": 55,
+          "minimumGpaHundredths": 240
+        },
+        {
+          "fromYear": 1966,
+          "toYear": 1999,
+          "minimumIntelligence": 55,
+          "minimumGpaHundredths": 260
+        },
+        {
+          "fromYear": 2000,
+          "minimumIntelligence": 55,
+          "minimumGpaHundredths": 280
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "teacher",
+          "multiplier": 1.4
+        }
+      ],
+      "note": "GPA thresholds are broad model bands, not national admissions standards; colleges set institution- and course-specific requirements.",
+      "sources": [
+        {
+          "title": "What colleges look for in high school coursework",
+          "publisher": "College Board BigFuture",
+          "url": "https://bigfuture.collegeboard.org/plan-for-college/stand-out-in-high-school/high-school-classes-colleges-look-for-faq"
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "business_administration",
+      "title": "Business administration",
+      "degreeCredential": "bachelors_degree",
+      "durationYears": 4,
+      "entryThresholds": [
+        {
+          "fromYear": 1945,
+          "toYear": 1965,
+          "minimumIntelligence": 50,
+          "minimumGpaHundredths": 230
+        },
+        {
+          "fromYear": 1966,
+          "toYear": 1999,
+          "minimumIntelligence": 50,
+          "minimumGpaHundredths": 250
+        },
+        {
+          "fromYear": 2000,
+          "minimumIntelligence": 50,
+          "minimumGpaHundredths": 270
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "office_clerk",
+          "multiplier": 1.3
+        },
+        {
+          "career": "shop_assistant",
+          "multiplier": 1.05
+        }
+      ],
+      "note": "GPA thresholds are broad model bands, not national admissions standards; colleges set institution- and course-specific requirements.",
+      "sources": [
+        {
+          "title": "What colleges look for in high school coursework",
+          "publisher": "College Board BigFuture",
+          "url": "https://bigfuture.collegeboard.org/plan-for-college/stand-out-in-high-school/high-school-classes-colleges-look-for-faq"
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "engineering",
+      "title": "Engineering",
+      "degreeCredential": "bachelors_degree",
+      "durationYears": 4,
+      "entryThresholds": [
+        {
+          "fromYear": 1945,
+          "toYear": 1965,
+          "minimumIntelligence": 60,
+          "minimumGpaHundredths": 260
+        },
+        {
+          "fromYear": 1966,
+          "toYear": 1999,
+          "minimumIntelligence": 60,
+          "minimumGpaHundredths": 280
+        },
+        {
+          "fromYear": 2000,
+          "minimumIntelligence": 60,
+          "minimumGpaHundredths": 300
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "factory_worker",
+          "multiplier": 1.25
+        },
+        {
+          "career": "office_clerk",
+          "multiplier": 1.1
+        }
+      ],
+      "note": "GPA thresholds are broad model bands, not national admissions standards; colleges set institution- and course-specific requirements.",
+      "sources": [
+        {
+          "title": "What colleges look for in high school coursework",
+          "publisher": "College Board BigFuture",
+          "url": "https://bigfuture.collegeboard.org/plan-for-college/stand-out-in-high-school/high-school-classes-colleges-look-for-faq"
+        }
+      ],
+      "confidence": "low"
+    }
   ]
 }

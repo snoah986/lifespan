@@ -459,5 +459,183 @@
       ],
       "confidence": "medium"
     }
+  ],
+  "courses": [
+    {
+      "id": "medicine_and_nursing",
+      "title": "Medicine and nursing",
+      "degreeCredential": "nursing_registration",
+      "durationYears": 4,
+      "entryThresholds": [
+        {
+          "fromYear": 1945,
+          "toYear": 1950,
+          "minimumIntelligence": 65,
+          "minimumSchoolCertificatePasses": 6
+        },
+        {
+          "fromYear": 1951,
+          "toYear": 1987,
+          "minimumIntelligence": 65,
+          "minimumOLevelPasses": 5,
+          "minimumALevelPoints": 12
+        },
+        {
+          "fromYear": 1988,
+          "minimumIntelligence": 65,
+          "minimumGCSEPasses": 5,
+          "minimumALevelPoints": 12
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "nurse",
+          "multiplier": 1.4
+        }
+      ],
+      "note": "Entry grades are modeled thresholds; nursing and medical registration routes change over time and are not interchangeable. Admission bands are broad simulation estimates: individual universities and courses set their own requirements.",
+      "sources": [
+        {
+          "title": "University entry requirements and qualifications",
+          "publisher": "UCAS",
+          "url": "https://www.ucas.com/undergraduate/applying-university/entry-requirements"
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "teacher_education",
+      "title": "Teacher education",
+      "degreeCredential": "bachelors_degree",
+      "durationYears": 3,
+      "entryThresholds": [
+        {
+          "fromYear": 1945,
+          "toYear": 1950,
+          "minimumIntelligence": 55,
+          "minimumSchoolCertificatePasses": 5
+        },
+        {
+          "fromYear": 1951,
+          "toYear": 1987,
+          "minimumIntelligence": 55,
+          "minimumOLevelPasses": 5,
+          "minimumALevelPoints": 8
+        },
+        {
+          "fromYear": 1988,
+          "minimumIntelligence": 55,
+          "minimumGCSEPasses": 5,
+          "minimumALevelPoints": 8
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "teacher",
+          "multiplier": 1.45
+        }
+      ],
+      "note": "Admission bands are broad simulation estimates: individual universities and courses set their own requirements.",
+      "sources": [
+        {
+          "title": "University entry requirements and qualifications",
+          "publisher": "UCAS",
+          "url": "https://www.ucas.com/undergraduate/applying-university/entry-requirements"
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "business_and_accounting",
+      "title": "Business and accounting",
+      "degreeCredential": "bachelors_degree",
+      "durationYears": 3,
+      "entryThresholds": [
+        {
+          "fromYear": 1945,
+          "toYear": 1950,
+          "minimumIntelligence": 50,
+          "minimumSchoolCertificatePasses": 5
+        },
+        {
+          "fromYear": 1951,
+          "toYear": 1987,
+          "minimumIntelligence": 50,
+          "minimumOLevelPasses": 5,
+          "minimumALevelPoints": 6
+        },
+        {
+          "fromYear": 1988,
+          "minimumIntelligence": 50,
+          "minimumGCSEPasses": 5,
+          "minimumALevelPoints": 6
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "office_clerk",
+          "multiplier": 1.3
+        },
+        {
+          "career": "shop_assistant",
+          "multiplier": 1.05
+        }
+      ],
+      "note": "Admission bands are broad simulation estimates: individual universities and courses set their own requirements.",
+      "sources": [
+        {
+          "title": "University entry requirements and qualifications",
+          "publisher": "UCAS",
+          "url": "https://www.ucas.com/undergraduate/applying-university/entry-requirements"
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "engineering",
+      "title": "Engineering",
+      "degreeCredential": "bachelors_degree",
+      "durationYears": 4,
+      "entryThresholds": [
+        {
+          "fromYear": 1945,
+          "toYear": 1950,
+          "minimumIntelligence": 60,
+          "minimumSchoolCertificatePasses": 6
+        },
+        {
+          "fromYear": 1951,
+          "toYear": 1987,
+          "minimumIntelligence": 60,
+          "minimumOLevelPasses": 6,
+          "minimumALevelPoints": 10
+        },
+        {
+          "fromYear": 1988,
+          "minimumIntelligence": 60,
+          "minimumGCSEPasses": 6,
+          "minimumALevelPoints": 10
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "factory_worker",
+          "multiplier": 1.2
+        },
+        {
+          "career": "office_clerk",
+          "multiplier": 1.1
+        }
+      ],
+      "note": "Admission bands are broad simulation estimates: individual universities and courses set their own requirements.",
+      "sources": [
+        {
+          "title": "University entry requirements and qualifications",
+          "publisher": "UCAS",
+          "url": "https://www.ucas.com/undergraduate/applying-university/entry-requirements"
+        }
+      ],
+      "confidence": "low"
+    }
   ]
 }

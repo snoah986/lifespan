@@ -1,0 +1,89 @@
+import type { Day } from '../engine/calendar';
+import { multiply, type Money } from '../engine/money';
+import type { Country, EducationPack, WorldRulesPack } from './historyTypes';
+import type { Economy } from './economy';
+import { educationFinanceAt } from './historicalRuntime';
+
+export type UniversityCourse = NonNullable<EducationPack['courses']>[number];
+export type JobTier = 'entry' | 'mid' | 'senior' | 'executiveSpecialist';
+type JobMarketProfile = NonNullable<WorldRulesPack['jobMarkets']>[number];
+
+export interface AdmissionEvidence {
+  intelligence: number;
+  schoolCertificatePasses?: number;
+  oLevelPasses?: number;
+  gcsePasses?: number;
+  aLevelPoints?: number;
+  gpaHundredths?: number;
+}
+
+/** Courses currently admitting under the historically appropriate threshold profile. */
+export function universityCoursesAt(packs: readonly EducationPack[], country: Country, year: number): UniversityCourse[] {
+  return (packs.find((pack) => pack.country === country)?.courses ?? []).filter((course) =>
+    course.entryThresholds.some((rule) => rule.fromYear <= year && (rule.toYear === undefined || year <= rule.toYear)),
+  );
+}
+
+export function assessUniversityAdmission(course: UniversityCourse, year: number, evidence: AdmissionEvidence): { eligible: boolean; missing: string[] } {
+  const rule = course.entryThresholds.find((candidate) => candidate.fromYear <= year && (candidate.toYear === undefined || year <= candidate.toYear));
+  if (!rule) return { eligible: false, missing: ['No admissions profile for this year'] };
+  const missing: string[] = [];
+  if (evidence.intelligence < rule.minimumIntelligence) missing.push('intelligence threshold');
+  if (rule.minimumSchoolCertificatePasses !== undefined && (evidence.schoolCertificatePasses ?? 0) < rule.minimumSchoolCertificatePasses) missing.push('school certificate passes');
+  if (rule.minimumOLevelPasses !== undefined && (evidence.oLevelPasses ?? 0) < rule.minimumOLevelPasses) missing.push('O-level passes');
+  if (rule.minimumGCSEPasses !== undefined && (evidence.gcsePasses ?? 0) < rule.minimumGCSEPasses) missing.push('GCSE passes');
+  if (rule.minimumALevelPoints !== undefined && (evidence.aLevelPoints ?? 0) < rule.minimumALevelPoints) missing.push('A-level points');
+  if (rule.minimumGpaHundredths !== undefined && (evidence.gpaHundredths ?? 0) < rule.minimumGpaHundredths) missing.push('GPA');
+  return { eligible: missing.length === 0, missing };
+}
+
+/** Admission result and the dated fee/grant/loan profile that applies to the applicant's country and year. */
+export function universityAdmissionAt(packs: readonly EducationPack[], country: Country, courseId: string, year: number, evidence: AdmissionEvidence) {
+  const course = universityCoursesAt(packs, country, year).find((candidate) => candidate.id === courseId);
+  const finance = educationFinanceAt(packs, country, year);
+  if (!course) return { course: undefined, finance, eligible: false, missing: ['No course admissions profile for this year'] };
+  return { course, finance, ...assessUniversityAdmission(course, year, evidence) };
+}
+
+/** Degree lift used when mapping a completed course into an existing career track. */
+export function degreeCareerMultiplier(packs: readonly EducationPack[], country: Country, year: number, courseId: string, careerId: string): number {
+  const course = universityCoursesAt(packs, country, year).find((candidate) => candidate.id === courseId);
+  return course?.careerMultipliers.find((entry) => entry.career === careerId)?.multiplier ?? 1;
+}
+
+export function jobMarketAt(packs: readonly WorldRulesPack[], country: Country, career: string, year: number) {
+  for (const profile of packs.flatMap((pack) => pack.jobMarkets ?? [])) {
+    if (profile.country !== country || profile.career !== career) continue;
+    const era = profile.eras.find((candidate) => candidate.fromYear <= year && (candidate.toYear === undefined || year <= candidate.toYear));
+    if (era) return { profile, era };
+  }
+  return undefined;
+}
+
+export function weeklySalaryEstimate(packs: readonly WorldRulesPack[], economy: Economy, country: Country, career: string, tier: JobTier, year: number, date: Day): Money | undefined {
+  const market = jobMarketAt(packs, country, career, year);
+  if (!market) return undefined;
+  return multiply(economy.averageWeeklyEarnings(country, date), market.era.tiers[tier].salaryMultiplier);
+}
+
+/** Qualification, experience and record checks shape hiring odds, without making a conviction a universal ban. */
+export function assessJobOffer(
+  packs: readonly WorldRulesPack[],
+  country: Country,
+  career: string,
+  tier: JobTier,
+  year: number,
+  experienceYears: number,
+  qualificationLevel: number,
+  record: 'none' | 'spent' | 'unspent',
+): { eligible: boolean; hiringChanceBp: number; reviewRequired: boolean; reason?: string } {
+  const market = jobMarketAt(packs, country, career, year);
+  if (!market) return { eligible: false, hiringChanceBp: 0, reviewRequired: false, reason: 'No dated job-market profile is available.' };
+  const requirements = market.era.tiers[tier];
+  if (experienceYears < requirements.minimumExperienceYears) return { eligible: false, hiringChanceBp: 0, reviewRequired: market.era.vetting.reviewRequired, reason: 'Experience requirement not met.' };
+  if (qualificationLevel < requirements.minimumQualificationLevel) return { eligible: false, hiringChanceBp: 0, reviewRequired: market.era.vetting.reviewRequired, reason: 'Qualification requirement not met.' };
+  const barrier = market.era.vetting.recordCheck === 'none' ? 0
+    : record === 'unspent' ? market.era.vetting.unspentRecordBarrierBp
+      : record === 'spent' ? market.era.vetting.spentRecordBarrierBp : 0;
+  return { eligible: true, hiringChanceBp: Math.max(0, 10_000 - barrier), reviewRequired: market.era.vetting.reviewRequired };
+}
