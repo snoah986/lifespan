@@ -17,6 +17,7 @@ import { findMinigame } from './minigames';
 import { MinigameHost } from './MinigameHost';
 import { Desk } from './Desk';
 import { PathSummary, PathsPanel } from './PathsPanel';
+import { UpdatesPanel } from './UpdatesPanel';
 import { PATH_LABELS, rankTitle } from '../paths/types';
 import { inPrison, serviceWage } from '../paths/paths';
 import { focusFirst, useNav } from './nav';
@@ -479,6 +480,7 @@ function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void
       <button data-nav onClick={onQuit}>
         Save and return to title
       </button>
+      <UpdatesPanel beforeInstall={onChange} />
     </div>
   );
 }

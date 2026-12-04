@@ -17,7 +17,25 @@ interface Bridge {
   };
   toggleFullscreen(): Promise<void>;
   quit(): Promise<void>;
+  /** Absent in older builds and in the browser. */
+  updates?: {
+    get(): Promise<UpdateState>;
+    check(): Promise<UpdateState>;
+    install(): Promise<boolean>;
+    onStatus(listener: (status: UpdateState) => void): () => void;
+  };
 }
+
+/** Mirrors `UpdateState` in electron/updater.ts (the renderer can't import from the main process). */
+export type UpdateState =
+  | { state: 'disabled'; reason: string }
+  | { state: 'idle'; lastChecked?: number }
+  | { state: 'checking' }
+  | { state: 'available'; version: string }
+  | { state: 'downloading'; version: string; percent: number }
+  | { state: 'downloaded'; version: string }
+  | { state: 'up-to-date'; version: string; lastChecked: number }
+  | { state: 'error'; message: string; lastChecked?: number };
 
 declare global {
   interface Window {
@@ -79,3 +97,13 @@ export const quitGame = (): void => {
 
 /** Save ids are file names: keep them safe. */
 export const saveIdFor = (seed: string): string => seed.replace(/[^a-z0-9_-]/gi, '_').slice(0, 80);
+
+const NO_UPDATES: UpdateState = { state: 'disabled', reason: 'Updates are only available in the installed Windows game.' };
+
+/** Update status and controls; safe to call in the browser (always "disabled"). */
+export const updates = {
+  get: (): Promise<UpdateState> => window.lifespan?.updates?.get() ?? Promise.resolve(NO_UPDATES),
+  check: (): Promise<UpdateState> => window.lifespan?.updates?.check() ?? Promise.resolve(NO_UPDATES),
+  install: (): Promise<boolean> => window.lifespan?.updates?.install() ?? Promise.resolve(false),
+  onStatus: (listener: (status: UpdateState) => void): (() => void) => window.lifespan?.updates?.onStatus(listener) ?? (() => undefined),
+};

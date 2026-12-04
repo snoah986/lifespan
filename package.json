@@ -19,7 +19,8 @@
     "build:electron": "tsx tools/build-electron.ts",
     "build": "npm run build:ui && npm run build:electron",
     "start": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win portable --x64"
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
+    "release:win": "npm run build && electron-builder --win --x64 --publish always"
   },
   "devDependencies": {
     "@types/node": "22.18.0",
@@ -55,13 +56,44 @@
     "win": {
       "target": [
         {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
           "target": "portable",
           "arch": [
             "x64"
           ]
         }
       ],
-      "artifactName": "LIFESPAN-${version}-portable.exe"
-    }
+      "artifactName": "LIFESPAN-${version}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "LIFESPAN",
+      "artifactName": "LIFESPAN-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "snoah986",
+        "repo": "lifespan",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/snoah986/lifespan.git"
   }
 }

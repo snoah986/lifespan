@@ -7,6 +7,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setupAutoUpdates } from './updater';
 
 const SAVE_ID = /^[a-z0-9_-]{1,80}$/i;
 
@@ -78,6 +79,7 @@ function createWindow(): void {
 }
 
 void app.whenReady().then(() => {
+  setupAutoUpdates();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
