@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   AUTO_RESOLVE_SCORE_CAP,
@@ -182,6 +183,21 @@ describe('registered minigame contract', () => {
         expect(first.attributeGains).toEqual({});
         expect(first.sessionId).toBe(input.sessionId);
       });
+    }
+  });
+
+  it('keeps every runtime module free of window/document event listeners', () => {
+    const runtimeFiles = ['game.ts', 'logic.ts', 'index.ts', 'autoResolve.ts'] as const;
+    for (const game of HARNESS_GAMES) {
+      for (const file of runtimeFiles) {
+        const source = readFileSync(new URL(`../${game.moduleId}/${file}`, import.meta.url), 'utf8');
+        expect(source, `${game.moduleId}/${file} registers a DOM listener`).not.toMatch(
+          /\b(?:window|document|globalThis)\s*\.\s*addEventListener\s*\(/,
+        );
+        expect(source, `${game.moduleId}/${file} assigns a DOM event handler`).not.toMatch(
+          /\b(?:window|document|globalThis)\s*\.\s*on[a-z]+\s*=/,
+        );
+      }
     }
   });
 
