@@ -1,9 +1,10 @@
 /**
- * Context-filtered life events (LifeEventDefinition): trigger conditions, weighted selection that avoids repeating the
- * previous life's sequence, and a delayed-callback queue for consequences that land later.
+ * Context-filtered life events (LifeEventDefinition): triggers, weighted selection that avoids repeating the previous
+ * life, choice cards with enforced requirements, and a delayed-callback queue that links each consequence back to the
+ * decision that caused it.
  *
- * Content lives in `kind: life_events` packs. This module validates the definitions, decides which ones the current
- * life qualifies for, presents one as a card, and settles callbacks when their day arrives.
+ * Content lives in `kind: life_events` packs. The older shape (title/body/effects, no choices) is still valid; the newer
+ * shape adds headline, stage, wildcard shocks, choices, reputation tags and stat deltas.
  */
 import { z } from 'zod';
 import { yearOfDay, yearsBetween, type Day } from './calendar';
@@ -11,15 +12,59 @@ import { applyEffects, log, stageForAge, systemCard } from './events';
 import { ConditionSchema } from './conditionTypes';
 import { CitySchema, IdSchema } from '../world/historyTypes';
 import { TextTemplateSchema } from '../writing/types';
-import { check, playerAge, write, type Sim } from './sim';
-import type { Card } from './state';
+import { addMoney, check, clamp, playerAge, write, type Sim } from './sim';
+import { money, neg, type Money } from './money';
+import type { Card, CardChoice } from './state';
 import { EVENT_CATEGORIES, INTERRUPT_CATEGORIES, LIFE_STAGES, EffectSchema } from './eventTypes';
+
+const hubFor = (sim: Sim): string => {
+  const travel = sim.state.travel?.hub;
+  if (travel === 'london') return 'LONDON';
+  if (travel === 'new_york') return 'US_METRO';
+  if (travel === 'dubai') return 'DUBAI';
+  if (travel === 'marbella') return 'MARBELLA';
+  if (travel === 'safe_haven') return 'NON_EXTRADITION';
+  return sim.state.country === 'US' ? 'US_METRO' : 'LONDON';
+};
+
+const gbp = (amount: number): Money => money('GBP', BigInt(Math.round(Math.abs(amount) * 100)));
+
+const inPurse = (sim: Sim, amount: number): Money => {
+  const converted = sim.economy.convert(gbp(amount), sim.state.player.money.currency, sim.state.day);
+  return amount < 0 ? neg(converted) : converted;
+};
+
+const partnerOf = (sim: Sim) =>
+  Object.values(sim.state.npcs).find((npc) => npc.deathDay === undefined && (npc.bond === 'spouse' || npc.bond === 'partner'));
+
+const childrenOf = (sim: Sim) => Object.values(sim.state.npcs).filter((npc) => npc.relation === 'child' && npc.deathDay === undefined);
+
+const moneyWeeks = (sim: Sim): number => {
+  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+  if (awe.units <= 0n) return 0;
+  return Number(sim.state.player.money.units) / Number(awe.units);
+};
 
 const TriggerSchema = z
   .strictObject({
     stages: z.array(z.enum(LIFE_STAGES)).optional(),
+    /** Single-stage shorthand used by the newer batches. */
+    stage: z.enum(LIFE_STAGES).optional(),
     age: z.strictObject({ min: z.int().min(0).max(130), max: z.int().min(0).max(130) }).optional(),
+    minAge: z.int().min(0).max(130).optional(),
+    maxAge: z.int().min(0).max(130).optional(),
     cities: z.array(CitySchema).optional(),
+    /** UK/US jurisdiction shorthand. */
+    jurisdiction: z.enum(['uk', 'us', 'any']).optional(),
+    cityHub: z.enum(['LONDON', 'US_METRO', 'DUBAI', 'MARBELLA', 'NON_EXTRADITION', 'ANY']).optional(),
+    /** Cash in pounds (major units), enforced against the player's purse at today's exchange rate. */
+    minCash: z.number().nonnegative().optional(),
+    maxCash: z.number().nonnegative().optional(),
+    requiresPartner: z.boolean().optional(),
+    requiresKids: z.boolean().optional(),
+    requiresInPrison: z.boolean().optional(),
+    minFame: z.int().min(0).max(5).optional(),
+    minCrimeHeat: z.int().min(0).max(100).optional(),
     /** Every condition must hold. */
     all: z.array(ConditionSchema).default([]),
     /** At least one must hold (empty = no requirement). */
@@ -29,35 +74,107 @@ const TriggerSchema = z
     maxMoneyWeeks: z.number().nonnegative().optional(),
   })
   .superRefine((t, ctx) => {
-    if (t.age && t.age.min > t.age.max) ctx.addIssue({ code: 'custom', message: 'age.min must be <= age.max', path: ['age'] });
+    const min = t.age?.min ?? t.minAge ?? 0;
+    const max = t.age?.max ?? t.maxAge ?? 130;
+    if (min > max) ctx.addIssue({ code: 'custom', message: 'minimum age must be <= maximum age', path: ['age'] });
   });
 
-const DelayedCallbackSchema = z.strictObject({
-  /** Stable id for the callback, unique within the event (and the pack, by convention). */
-  id: IdSchema,
-  afterDays: z.int().min(1).max(3650),
-  title: TextTemplateSchema,
-  body: TextTemplateSchema,
-  effects: z.array(EffectSchema).default([]),
+const CallbackDeltasSchema = z.strictObject({
+  cashDelta: z.number().optional(),
+  fameDelta: z.number().optional(),
+  heatDelta: z.number().optional(),
+  stressDelta: z.number().optional(),
+  healthDelta: z.number().optional(),
 });
 
-export const LifeEventDefinitionSchema = z.strictObject({
+const DelayedCallbackSchema = z
+  .strictObject({
+    /** Stable id for the callback, unique within the event (and the pack, by convention). */
+    id: IdSchema.optional(),
+    afterDays: z.int().min(1).max(3650).optional(),
+    yearsLater: z.number().min(1).max(5).optional(),
+    title: TextTemplateSchema.optional(),
+    callbackHeadline: TextTemplateSchema.optional(),
+    body: TextTemplateSchema.optional(),
+    callbackBody: TextTemplateSchema.optional(),
+    effects: z.array(EffectSchema).default([]),
+    ...CallbackDeltasSchema.shape,
+  })
+  .superRefine((value, ctx) => {
+    if (value.afterDays === undefined && value.yearsLater === undefined) {
+      ctx.addIssue({ code: 'custom', message: 'a delayed callback needs afterDays or yearsLater', path: ['afterDays'] });
+    }
+    if (!value.title && !value.callbackHeadline) ctx.addIssue({ code: 'custom', message: 'a delayed callback needs a title', path: ['title'] });
+    if (!value.body && !value.callbackBody) ctx.addIssue({ code: 'custom', message: 'a delayed callback needs a body', path: ['body'] });
+  });
+
+const ChoiceEffectsSchema = z.strictObject({
+  cashDelta: z.number().optional(),
+  fameDelta: z.number().optional(),
+  heatDelta: z.number().optional(),
+  stressDelta: z.number().optional(),
+  healthDelta: z.number().optional(),
+  partnerLoveDelta: z.number().optional(),
+  crewLoyaltyDelta: z.number().optional(),
+  reputationTag: IdSchema.optional(),
+});
+
+const ChoiceRequirementSchema = z.strictObject({
+  minCash: z.number().nonnegative().optional(),
+  minMoneyWeeks: z.number().nonnegative().optional(),
+  minFame: z.int().min(0).max(5).optional(),
+  minCrimeHeat: z.int().min(0).max(100).optional(),
+  requiresPartner: z.boolean().optional(),
+  requiresInPrison: z.boolean().optional(),
+});
+
+const LifeEventChoiceSchema = z.strictObject({
   id: IdSchema,
-  category: z.enum(EVENT_CATEGORIES),
-  title: TextTemplateSchema,
-  body: TextTemplateSchema,
-  /** Relative frequency among the events this life qualifies for. */
-  weight: z.number().positive().default(1),
-  /** Minimum years before it can fire again in the same life. */
-  cooldownYears: z.number().nonnegative().optional(),
-  oncePerLife: z.boolean().default(false),
-  interrupt: z.enum(INTERRUPT_CATEGORIES).default('none'),
-  triggers: TriggerSchema,
-  /** Applied when the event is presented. */
-  effects: z.array(EffectSchema).default([]),
-  /** A consequence that lands after a delay, queued in the save. */
+  label: TextTemplateSchema,
+  requirementsText: z.string().max(160).optional(),
+  requires: ChoiceRequirementSchema.optional(),
+  /** Newer batch shape nests the stat deltas here. */
+  effects: ChoiceEffectsSchema.optional(),
+  /** Flat deltas are accepted too, for hand-authored packs. */
+  ...ChoiceEffectsSchema.shape,
+  outcome: TextTemplateSchema.optional(),
   delayedCallback: DelayedCallbackSchema.optional(),
 });
+
+export const LifeEventDefinitionSchema = z
+  .strictObject({
+    id: IdSchema,
+    category: z.enum(EVENT_CATEGORIES),
+    title: TextTemplateSchema.optional(),
+    headline: TextTemplateSchema.optional(),
+    body: TextTemplateSchema,
+    /** Single-stage shorthand. */
+    stage: z.enum(LIFE_STAGES).optional(),
+    /** A once-in-a-life shock: the card UI calls it out. */
+    isWildcardShock: z.boolean().default(false),
+    /** Relative frequency among the events this life qualifies for. */
+    weight: z.number().positive().default(1),
+    /** Minimum years before it can fire again in the same life. */
+    cooldownYears: z.number().nonnegative().optional(),
+    oncePerLife: z.boolean().default(false),
+    interrupt: z.enum(INTERRUPT_CATEGORIES).default('none'),
+    triggers: TriggerSchema,
+    /** Applied immediately only when the event has no choices (older shape). */
+    effects: z.array(EffectSchema).default([]),
+    /** Preferred shape: the player picks, and only then do effects land. */
+    choices: z.array(LifeEventChoiceSchema).min(1).optional(),
+    delayedCallback: DelayedCallbackSchema.optional(),
+  })
+  .superRefine((def, ctx) => {
+    if (!def.title && !def.headline) ctx.addIssue({ code: 'custom', message: 'an event needs a title or headline', path: ['title'] });
+    if (def.choices) {
+      const ids = new Set<string>();
+      def.choices.forEach((choice, index) => {
+        if (ids.has(choice.id)) ctx.addIssue({ code: 'custom', message: `duplicate choice id ${choice.id}`, path: ['choices', index, 'id'] });
+        ids.add(choice.id);
+      });
+    }
+  });
 
 export const LifeEventsPackSchema = z.strictObject({
   kind: z.literal('life_events'),
@@ -69,6 +186,7 @@ export const LifeEventsPackSchema = z.strictObject({
 export type LifeEventDefinition = z.infer<typeof LifeEventDefinitionSchema>;
 export type LifeEventsPack = z.infer<typeof LifeEventsPackSchema>;
 export type DelayedCallback = z.infer<typeof DelayedCallbackSchema>;
+export type LifeEventChoice = z.infer<typeof LifeEventChoiceSchema>;
 
 export interface DelayedCallbackInstance {
   id: string;
@@ -78,6 +196,11 @@ export interface DelayedCallbackInstance {
   title: string;
   body: string;
   effects: DelayedCallback['effects'];
+  /** The decision that caused it, for the UI's reminder line. */
+  sourceTitle?: string;
+  sourceDay?: Day;
+  choiceLabel?: string;
+  deltas?: z.infer<typeof CallbackDeltasSchema>;
 }
 
 export interface LifeEventMemory {
@@ -87,14 +210,58 @@ export interface LifeEventMemory {
   recent: string[];
 }
 
+export const REPUTATION_TAGS: Record<string, string> = {
+  ride_or_die: 'Ride or die',
+  snitch: 'Snitch',
+  grade_finesser: 'Grade finesser',
+  pro_prospect: 'Pro prospect',
+  young_landlord: 'Young landlord',
+  dropout_founder: 'Dropout founder',
+  wildcard: 'Wildcard',
+  party_fixture: 'Party fixture',
+  clean_money: 'Clean money',
+  family_first: 'Family first',
+};
+
+/** Human-readable tag, never a raw snake_case string in the UI. */
+export function reputationTagLabel(tag: string): string {
+  return REPUTATION_TAGS[tag] ?? tag.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  lifestyle_vip_parties: 'VIP parties',
+  health_vices: 'Health & vices',
+  youth_education: 'Youth & education',
+  finance_shocks: 'Money shocks',
+  travel_relocation: 'Travel',
+  crew_memory: 'Crew',
+  endgame_legacy: 'Legacy',
+};
+
+/** Card kicker label, never a raw snake_case category. */
+export function categoryLabel(category: string): string {
+  return CATEGORY_LABELS[category] ?? category.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+export function lifeEventTitle(def: LifeEventDefinition): string {
+  return def.title ?? def.headline ?? def.id;
+}
+
 function memoryOf(sim: Sim): LifeEventMemory {
   return (sim.state.lifeEvents ??= { fired: {}, recent: [] });
 }
 
-function weeksOfCash(sim: Sim): number {
-  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
-  if (awe.units <= 0n) return 0;
-  return Number(sim.state.player.money.units) / Number(awe.units);
+function stageList(def: LifeEventDefinition): readonly string[] | undefined {
+  return def.triggers.stages ?? (def.stage ? [def.stage] : def.triggers.stage ? [def.triggers.stage] : undefined);
+}
+
+function ageRange(def: LifeEventDefinition): { min: number; max: number } | undefined {
+  const age = def.triggers.age;
+  if (age) return age;
+  if (def.triggers.minAge !== undefined || def.triggers.maxAge !== undefined) {
+    return { min: def.triggers.minAge ?? 0, max: def.triggers.maxAge ?? 130 };
+  }
+  return undefined;
 }
 
 /** Does the current life meet this definition's triggers right now? */
@@ -102,12 +269,32 @@ export function lifeEventEligible(sim: Sim, def: LifeEventDefinition): boolean {
   const s = sim.state;
   const { triggers } = def;
   const age = playerAge(sim);
-  if (triggers.stages && !triggers.stages.includes(stageForAge(age))) return false;
-  if (triggers.age && (age < triggers.age.min || age > triggers.age.max)) return false;
+  const stages = stageList(def);
+  if (stages && !stages.includes(stageForAge(age))) return false;
+  const range = ageRange(def);
+  if (range && (age < range.min || age > range.max)) return false;
   if (triggers.cities && !triggers.cities.includes(s.city)) return false;
-  const weeks = weeksOfCash(sim);
+  if (triggers.jurisdiction && triggers.jurisdiction !== 'any' && triggers.jurisdiction !== s.region) return false;
+  if (triggers.cityHub && triggers.cityHub !== 'ANY' && triggers.cityHub !== hubFor(sim)) return false;
+  const weeks = moneyWeeks(sim);
   if (triggers.minMoneyWeeks !== undefined && weeks < triggers.minMoneyWeeks) return false;
   if (triggers.maxMoneyWeeks !== undefined && weeks > triggers.maxMoneyWeeks) return false;
+  if (triggers.minCash !== undefined) {
+    const required = sim.economy.convert(gbp(triggers.minCash), s.player.money.currency, s.day);
+    if (s.player.money.units < required.units) return false;
+  }
+  if (triggers.maxCash !== undefined) {
+    const cap = sim.economy.convert(gbp(triggers.maxCash), s.player.money.currency, s.day);
+    if (s.player.money.units > cap.units) return false;
+  }
+  if (triggers.requiresPartner && !partnerOf(sim)) return false;
+  if (triggers.requiresKids && childrenOf(sim).length === 0) return false;
+  if (triggers.requiresInPrison && s.player.paths.crime.busy !== 'prison') return false;
+  if (triggers.minFame !== undefined) {
+    const rank = s.player.paths.fame.active ? s.player.paths.fame.rank : 0;
+    if (rank < triggers.minFame) return false;
+  }
+  if (triggers.minCrimeHeat !== undefined && s.player.paths.crime.heat < triggers.minCrimeHeat) return false;
   if (!triggers.all.every((cond) => check(sim, cond))) return false;
   if (triggers.any.length > 0 && !triggers.any.some((cond) => check(sim, cond))) return false;
   const fired = memoryOf(sim).fired[def.id];
@@ -140,32 +327,160 @@ export function pickLifeEvent(sim: Sim, defs: readonly LifeEventDefinition[], re
   return candidates[candidates.length - 1]!.def;
 }
 
-/** Present a definition: record it, apply immediate effects and schedule its delayed callback. */
+/** Why a choice is locked, or undefined when it can be taken. */
+export function choiceBlocker(sim: Sim, choice: LifeEventChoice): string | undefined {
+  const req = choice.requires;
+  if (!req) return undefined;
+  const s = sim.state;
+  let reason: string | undefined;
+  if (req.minCash !== undefined) {
+    const required = sim.economy.convert(gbp(req.minCash), s.player.money.currency, s.day);
+    if (s.player.money.units < required.units) reason = `Requires ${formatCash(sim, req.minCash)} cash.`;
+  }
+  if (!reason && req.minMoneyWeeks !== undefined && moneyWeeks(sim) < req.minMoneyWeeks) reason = `Requires ${req.minMoneyWeeks} weeks of income.`;
+  if (!reason && req.minFame !== undefined) {
+    const rank = s.player.paths.fame.active ? s.player.paths.fame.rank : 0;
+    if (rank < req.minFame) reason = 'Not famous enough yet.';
+  }
+  if (!reason && req.minCrimeHeat !== undefined && s.player.paths.crime.heat < req.minCrimeHeat) reason = 'Not enough heat on you for that.';
+  if (!reason && req.requiresPartner && !partnerOf(sim)) reason = 'Requires a partner.';
+  if (!reason && req.requiresInPrison && s.player.paths.crime.busy !== 'prison') reason = 'Only available inside.';
+  return reason ? choice.requirementsText ?? reason : undefined;
+}
+
+function formatCash(sim: Sim, pounds: number): string {
+  try {
+    return new Intl.NumberFormat(sim.state.region === 'us' ? 'en-US' : 'en-GB', {
+      style: 'currency',
+      currency: sim.state.player.money.currency === 'USD' ? 'USD' : 'GBP',
+      maximumFractionDigits: 0,
+    }).format(pounds);
+  } catch {
+    return `£${Math.round(pounds)}`;
+  }
+}
+
+function choiceDeltas(choice: LifeEventChoice): z.infer<typeof ChoiceEffectsSchema> {
+  return { ...choice.effects, ...Object.fromEntries(Object.entries({
+    cashDelta: choice.cashDelta,
+    fameDelta: choice.fameDelta,
+    heatDelta: choice.heatDelta,
+    stressDelta: choice.stressDelta,
+    healthDelta: choice.healthDelta,
+    partnerLoveDelta: choice.partnerLoveDelta,
+    crewLoyaltyDelta: choice.crewLoyaltyDelta,
+    reputationTag: choice.reputationTag,
+  }).filter(([, value]) => value !== undefined)) };
+}
+
+function applyDeltas(sim: Sim, deltas: z.infer<typeof ChoiceEffectsSchema>): void {
+  const s = sim.state;
+  const p = s.player;
+  if (deltas.cashDelta !== undefined && deltas.cashDelta !== 0) addMoney(sim, inPurse(sim, deltas.cashDelta));
+  if (deltas.stressDelta !== undefined) p.stress = clamp(p.stress + deltas.stressDelta, 0, 100);
+  if (deltas.healthDelta !== undefined) p.health = clamp(p.health + deltas.healthDelta, 0, 100);
+  if (deltas.fameDelta !== undefined && p.paths.fame.active) {
+    p.paths.fame.reputation = clamp((p.paths.fame.reputation ?? 50) + deltas.fameDelta, 0, 100);
+  }
+  if (deltas.heatDelta !== undefined) p.paths.crime.heat = clamp(p.paths.crime.heat + deltas.heatDelta, 0, 100);
+  if (deltas.partnerLoveDelta !== undefined) {
+    const partner = partnerOf(sim);
+    if (partner) partner.relationship = clamp(partner.relationship + deltas.partnerLoveDelta, -100, 100);
+  }
+  if (deltas.crewLoyaltyDelta !== undefined) {
+    for (const member of p.paths.crime.crew ?? []) member.loyalty = clamp(member.loyalty + deltas.crewLoyaltyDelta, 0, 100);
+  }
+  if (deltas.reputationTag) {
+    p.reputationTags ??= [];
+    if (!p.reputationTags.includes(deltas.reputationTag)) p.reputationTags.push(deltas.reputationTag);
+  }
+}
+
+function scheduleCallback(sim: Sim, def: LifeEventDefinition, callback: DelayedCallback | undefined, choice?: LifeEventChoice): void {
+  if (!callback) return;
+  const s = sim.state;
+  const afterDays = callback.afterDays ?? Math.round((callback.yearsLater ?? 1) * 365.25);
+  const title = callback.title ?? callback.callbackHeadline ?? 'A consequence';
+  const body = callback.body ?? callback.callbackBody ?? '';
+  const id = callback.id ?? `${def.id}_${choice?.id ?? 'callback'}`;
+  const instance: DelayedCallbackInstance = {
+    id,
+    eventId: def.id,
+    callbackId: id,
+    dueDay: s.day + afterDays,
+    title: write(sim, title),
+    body: write(sim, body),
+    effects: callback.effects,
+    sourceTitle: lifeEventTitle(def),
+    sourceDay: s.day,
+    ...(choice ? { choiceLabel: write(sim, choice.label) } : {}),
+    deltas: {
+      cashDelta: callback.cashDelta,
+      fameDelta: callback.fameDelta,
+      heatDelta: callback.heatDelta,
+      stressDelta: callback.stressDelta,
+      healthDelta: callback.healthDelta,
+    },
+  };
+  (s.delayedCallbacks ??= []).push(instance);
+}
+
+function presentedChoices(sim: Sim, def: LifeEventDefinition): CardChoice[] {
+  return (def.choices ?? []).map((choice) => {
+    const blocker = choiceBlocker(sim, choice);
+    const hint = blocker ?? choice.requirementsText ?? (() => {
+      const deltas = choiceDeltas(choice);
+      const parts: string[] = [];
+      if (deltas.cashDelta) parts.push(`${deltas.cashDelta > 0 ? '+' : ''}${formatCash(sim, deltas.cashDelta)}`);
+      if (deltas.stressDelta) parts.push(`stress ${deltas.stressDelta > 0 ? '+' : ''}${deltas.stressDelta}`);
+      return parts.join(' · ');
+    })();
+    return { id: choice.id, label: write(sim, choice.label), ...(hint ? { hint } : {}), ...(blocker ? { disabled: true } : {}) };
+  });
+}
+
+/** Present a definition: record it, and either settle an old-style info event or show its choices. */
 export function presentLifeEvent(sim: Sim, def: LifeEventDefinition): Card {
   const s = sim.state;
   const memory = memoryOf(sim);
   memory.fired[def.id] = s.day;
   memory.recent = [...memory.recent, def.id].slice(-16);
-  applyEffects(sim, def.effects, {}, def.id);
-  if (def.delayedCallback) {
-    (s.delayedCallbacks ??= []).push({
-      id: def.delayedCallback.id,
-      eventId: def.id,
-      callbackId: def.delayedCallback.id,
-      dueDay: s.day + def.delayedCallback.afterDays,
-      title: write(sim, def.delayedCallback.title),
-      body: write(sim, def.delayedCallback.body),
-      effects: def.delayedCallback.effects,
-    });
-  }
-  log(sim, { kind: 'system', title: def.title, text: write(sim, def.body), significance: 2, eventId: `life_event:${def.id}` });
-  return systemCard(sim, 'life_event', {
-    title: write(sim, def.title),
+  const choices = presentedChoices(sim, def);
+  const card = systemCard(sim, 'life_event', {
+    title: write(sim, lifeEventTitle(def)),
     body: write(sim, def.body),
     category: def.category,
     interrupt: def.interrupt,
-    significance: 2,
+    significance: def.isWildcardShock ? 4 : 2,
+    ...(choices.length ? { choices } : {}),
   });
+  card.lifeEventId = def.id;
+  card.wildcard = def.isWildcardShock;
+  if (choices.length === 0) {
+    applyEffects(sim, def.effects, {}, def.id);
+    scheduleCallback(sim, def, def.delayedCallback);
+  }
+  return card;
+}
+
+/** Resolve a choice card created by presentLifeEvent. */
+export function resolveLifeEventChoice(sim: Sim, def: LifeEventDefinition, choiceId: string): string {
+  const choice = def.choices?.find((entry) => entry.id === choiceId);
+  if (!choice) throw new Error(`unknown life-event choice ${choiceId} for ${def.id}`);
+  const blocker = choiceBlocker(sim, choice);
+  if (blocker) throw new Error(blocker);
+  applyEffects(sim, def.effects, {}, def.id);
+  applyDeltas(sim, choiceDeltas(choice));
+  scheduleCallback(sim, def, choice.delayedCallback ?? def.delayedCallback, choice);
+  const text = choice.outcome ? write(sim, choice.outcome) : write(sim, choice.label);
+  log(sim, {
+    kind: 'system',
+    title: write(sim, lifeEventTitle(def)),
+    text: `${write(sim, def.body)} — ${write(sim, choice.label)}. ${text}`,
+    significance: def.isWildcardShock ? 4 : 2,
+    eventId: `life_event:${def.id}`,
+  });
+  return text;
 }
 
 /** Settle callbacks whose day has arrived. Returns the cards to queue (one per callback). */
@@ -178,10 +493,15 @@ export function tickDelayedCallbacks(sim: Sim): Card[] {
   s.delayedCallbacks = queue.filter((item) => item.dueDay > s.day);
   return due.map((item) => {
     applyEffects(sim, item.effects, {}, item.eventId);
-    log(sim, { kind: 'system', title: item.title, text: item.body, significance: 2, eventId: `life_event_callback:${item.callbackId}` });
+    if (item.deltas) applyDeltas(sim, item.deltas);
+    const link = item.sourceDay !== undefined
+      ? `In ${yearOfDay(item.sourceDay)}, “${item.sourceTitle ?? 'a past decision'}”${item.choiceLabel ? ` — ${item.choiceLabel}` : ''}. `
+      : '';
+    const body = `${link}${item.body}`;
+    log(sim, { kind: 'system', title: item.title, text: body, significance: 2, eventId: `life_event_callback:${item.callbackId}` });
     return systemCard(sim, 'life_event_callback', {
       title: item.title,
-      body: item.body,
+      body,
       category: 'family',
       significance: 2,
     });
@@ -195,4 +515,10 @@ export function pendingCallbacks(sim: Sim): DelayedCallbackInstance[] {
 export function lifeEventYear(sim: Sim, def: LifeEventDefinition): number | undefined {
   const day = memoryOf(sim).fired[def.id];
   return day === undefined ? undefined : yearOfDay(day);
+}
+
+/** Cash needed for a choice, for tests and UI copy. */
+export function choiceCashRequirement(sim: Sim, choice: LifeEventChoice): Money | undefined {
+  if (choice.requires?.minCash === undefined) return undefined;
+  return sim.economy.convert(gbp(choice.requires.minCash), sim.state.player.money.currency, sim.state.day);
 }

@@ -59,9 +59,27 @@
             "type": "string",
             "minLength": 1
           },
+          "headline": {
+            "type": "string",
+            "minLength": 1
+          },
           "body": {
             "type": "string",
             "minLength": 1
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "early_childhood",
+              "childhood",
+              "adolescence",
+              "adulthood",
+              "old_age"
+            ]
+          },
+          "isWildcardShock": {
+            "default": false,
+            "type": "boolean"
           },
           "weight": {
             "default": 1,
@@ -103,6 +121,16 @@
                   ]
                 }
               },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "early_childhood",
+                  "childhood",
+                  "adolescence",
+                  "adulthood",
+                  "old_age"
+                ]
+              },
               "age": {
                 "type": "object",
                 "properties": {
@@ -123,6 +151,16 @@
                 ],
                 "additionalProperties": false
               },
+              "minAge": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 130
+              },
+              "maxAge": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 130
+              },
               "cities": {
                 "type": "array",
                 "items": {
@@ -132,6 +170,52 @@
                     "new_york"
                   ]
                 }
+              },
+              "jurisdiction": {
+                "type": "string",
+                "enum": [
+                  "uk",
+                  "us",
+                  "any"
+                ]
+              },
+              "cityHub": {
+                "type": "string",
+                "enum": [
+                  "LONDON",
+                  "US_METRO",
+                  "DUBAI",
+                  "MARBELLA",
+                  "NON_EXTRADITION",
+                  "ANY"
+                ]
+              },
+              "minCash": {
+                "type": "number",
+                "minimum": 0
+              },
+              "maxCash": {
+                "type": "number",
+                "minimum": 0
+              },
+              "requiresPartner": {
+                "type": "boolean"
+              },
+              "requiresKids": {
+                "type": "boolean"
+              },
+              "requiresInPrison": {
+                "type": "boolean"
+              },
+              "minFame": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "minCrimeHeat": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
               },
               "all": {
                 "default": [],
@@ -915,6 +999,930 @@
               ]
             }
           },
+          "choices": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "requirementsText": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "requires": {
+                  "type": "object",
+                  "properties": {
+                    "minCash": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "minMoneyWeeks": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "minFame": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "minCrimeHeat": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "requiresPartner": {
+                      "type": "boolean"
+                    },
+                    "requiresInPrison": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "effects": {
+                  "type": "object",
+                  "properties": {
+                    "cashDelta": {
+                      "type": "number"
+                    },
+                    "fameDelta": {
+                      "type": "number"
+                    },
+                    "heatDelta": {
+                      "type": "number"
+                    },
+                    "stressDelta": {
+                      "type": "number"
+                    },
+                    "healthDelta": {
+                      "type": "number"
+                    },
+                    "partnerLoveDelta": {
+                      "type": "number"
+                    },
+                    "crewLoyaltyDelta": {
+                      "type": "number"
+                    },
+                    "reputationTag": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "cashDelta": {
+                  "type": "number"
+                },
+                "fameDelta": {
+                  "type": "number"
+                },
+                "heatDelta": {
+                  "type": "number"
+                },
+                "stressDelta": {
+                  "type": "number"
+                },
+                "healthDelta": {
+                  "type": "number"
+                },
+                "partnerLoveDelta": {
+                  "type": "number"
+                },
+                "crewLoyaltyDelta": {
+                  "type": "number"
+                },
+                "reputationTag": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "outcome": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "delayedCallback": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "afterDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3650
+                    },
+                    "yearsLater": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "callbackHeadline": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "body": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "callbackBody": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "effects": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "attribute"
+                              },
+                              "target": {
+                                "default": "player",
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "attribute": {
+                                "type": "string",
+                                "enum": [
+                                  "intelligence",
+                                  "memory",
+                                  "creativity",
+                                  "analytical",
+                                  "wisdom",
+                                  "languageAptitude",
+                                  "mathAptitude",
+                                  "charisma",
+                                  "empathy",
+                                  "assertiveness",
+                                  "manipulation",
+                                  "trustworthiness",
+                                  "humour",
+                                  "socialAwareness",
+                                  "networking",
+                                  "publicSpeaking",
+                                  "ambition",
+                                  "resilience",
+                                  "emotionalStability",
+                                  "impulseControl",
+                                  "courage",
+                                  "integrity",
+                                  "adaptability",
+                                  "stressTolerance",
+                                  "forgiveness",
+                                  "paranoia",
+                                  "fitness",
+                                  "strength",
+                                  "stamina",
+                                  "appearance",
+                                  "coordination",
+                                  "healthConstitution",
+                                  "addictionVulnerability",
+                                  "criminalTendency",
+                                  "mentalHealthFragility",
+                                  "loyaltyThreshold",
+                                  "darkTriadPotential"
+                                ]
+                              },
+                              "delta": {
+                                "type": "integer",
+                                "minimum": -5,
+                                "maximum": 5
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "attribute",
+                              "delta"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "life_stat"
+                              },
+                              "target": {
+                                "default": "player",
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "stat": {
+                                "type": "string",
+                                "enum": [
+                                  "health",
+                                  "happiness",
+                                  "stress"
+                                ]
+                              },
+                              "delta": {
+                                "type": "integer",
+                                "minimum": -100,
+                                "maximum": 100
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "stat",
+                              "delta"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "money"
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "in",
+                                  "out"
+                                ]
+                              },
+                              "amount": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "fixed": {
+                                        "type": "object",
+                                        "properties": {
+                                          "amount": {
+                                            "type": "integer",
+                                            "minimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "unit": {
+                                            "type": "string",
+                                            "enum": [
+                                              "old_pence",
+                                              "pence",
+                                              "cents"
+                                            ]
+                                          },
+                                          "year": {
+                                            "type": "integer",
+                                            "minimum": 1900,
+                                            "maximum": 2200
+                                          },
+                                          "date": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "amount",
+                                          "unit",
+                                          "year"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "required": [
+                                      "fixed"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "weeksOfIncome": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 520
+                                      }
+                                    },
+                                    "required": [
+                                      "weeksOfIncome"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "direction",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "memory"
+                              },
+                              "role": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "interaction": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "domain": {
+                                "type": "string",
+                                "enum": [
+                                  "professional",
+                                  "social",
+                                  "romantic",
+                                  "financial",
+                                  "criminal",
+                                  "family"
+                                ]
+                              },
+                              "valence": {
+                                "type": "integer",
+                                "minimum": -3,
+                                "maximum": 3
+                              },
+                              "severity": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 10
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "interaction",
+                              "domain",
+                              "valence",
+                              "severity"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "ledger"
+                              },
+                              "role": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "favour": {
+                                "type": "integer",
+                                "minimum": -10,
+                                "maximum": 10
+                              },
+                              "grudge": {
+                                "type": "integer",
+                                "minimum": -10,
+                                "maximum": 10
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "relationship"
+                              },
+                              "role": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "delta": {
+                                "type": "integer",
+                                "minimum": -100,
+                                "maximum": 100
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "delta"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "bond"
+                              },
+                              "role": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "bond": {
+                                "type": "string",
+                                "enum": [
+                                  "friend",
+                                  "partner",
+                                  "spouse",
+                                  "ex_partner",
+                                  "child",
+                                  "acquaintance"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "role",
+                              "bond"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "have_child"
+                              }
+                            },
+                            "required": [
+                              "type"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "correspondence"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "letter",
+                                  "bill",
+                                  "job_notice",
+                                  "email"
+                                ]
+                              },
+                              "sender": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "subject": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "body": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "sender",
+                              "subject",
+                              "body"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "business_start"
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "sector": {
+                                "type": "string",
+                                "enum": [
+                                  "hospitality",
+                                  "retail",
+                                  "franchise",
+                                  "media",
+                                  "tech",
+                                  "logistics",
+                                  "finance",
+                                  "property"
+                                ]
+                              },
+                              "capitalWeeks": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 520
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "name",
+                              "sector",
+                              "capitalWeeks"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "set_flag"
+                              },
+                              "flag": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "flag"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "clear_flag"
+                              },
+                              "flag": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "flag"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "break_anchor"
+                              },
+                              "anchor": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "anchor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "law"
+                              },
+                              "law": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "action": {
+                                "type": "string",
+                                "enum": [
+                                  "enact",
+                                  "repeal"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "law",
+                              "action"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "policy"
+                              },
+                              "key": {
+                                "type": "string",
+                                "enum": [
+                                  "housingCostBp",
+                                  "incomeTaxBp",
+                                  "wageBp",
+                                  "employmentAccessBp",
+                                  "housingAccessBp",
+                                  "unrestBp"
+                                ]
+                              },
+                              "deltaBp": {
+                                "type": "integer",
+                                "minimum": -5000,
+                                "maximum": 5000
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "key",
+                              "deltaBp"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "emigrate"
+                              },
+                              "city": {
+                                "type": "string",
+                                "enum": [
+                                  "london",
+                                  "new_york"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "city"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "political_office"
+                              },
+                              "office": {
+                                "type": "string",
+                                "enum": [
+                                  "uk_prime_minister",
+                                  "us_president",
+                                  "nyc_mayor",
+                                  "london_mayor"
+                                ]
+                              },
+                              "party": {
+                                "type": "string",
+                                "minLength": 2
+                              },
+                              "anchor": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "office",
+                              "party",
+                              "anchor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "memory_card"
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "title",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "follow_up"
+                              },
+                              "event": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              },
+                              "afterWeeks": {
+                                "type": "object",
+                                "properties": {
+                                  "min": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "max": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "min",
+                                  "max"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "roles": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                },
+                                "additionalProperties": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "event",
+                              "afterWeeks"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "life_path"
+                              },
+                              "path": {
+                                "type": "string",
+                                "enum": [
+                                  "crime",
+                                  "fame",
+                                  "military",
+                                  "intelligence"
+                                ]
+                              },
+                              "delta": {
+                                "type": "integer",
+                                "minimum": -10,
+                                "maximum": 10
+                              },
+                              "flag": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "path",
+                              "delta"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "path"
+                              },
+                              "path": {
+                                "type": "string",
+                                "enum": [
+                                  "crime",
+                                  "fame",
+                                  "military",
+                                  "intelligence"
+                                ]
+                              },
+                              "join": {
+                                "type": "boolean"
+                              },
+                              "track": {
+                                "type": "string",
+                                "enum": [
+                                  "enlisted",
+                                  "officer"
+                                ]
+                              },
+                              "leave": {
+                                "type": "boolean"
+                              },
+                              "standing": {
+                                "type": "integer",
+                                "minimum": -50,
+                                "maximum": 50
+                              },
+                              "heat": {
+                                "type": "integer",
+                                "minimum": -50,
+                                "maximum": 50
+                              },
+                              "reputation": {
+                                "type": "integer",
+                                "minimum": -50,
+                                "maximum": 50
+                              },
+                              "conviction": {
+                                "type": "boolean"
+                              },
+                              "flag": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "path"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "sign_will"
+                              },
+                              "beneficiaries": {
+                                "maxItems": 8,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "beneficiaries"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "cashDelta": {
+                      "type": "number"
+                    },
+                    "fameDelta": {
+                      "type": "number"
+                    },
+                    "heatDelta": {
+                      "type": "number"
+                    },
+                    "stressDelta": {
+                      "type": "number"
+                    },
+                    "healthDelta": {
+                      "type": "number"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
           "delayedCallback": {
             "type": "object",
             "properties": {
@@ -927,11 +1935,24 @@
                 "minimum": 1,
                 "maximum": 3650
               },
+              "yearsLater": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5
+              },
               "title": {
                 "type": "string",
                 "minLength": 1
               },
+              "callbackHeadline": {
+                "type": "string",
+                "minLength": 1
+              },
               "body": {
+                "type": "string",
+                "minLength": 1
+              },
+              "callbackBody": {
                 "type": "string",
                 "minLength": 1
               },
@@ -1691,21 +2712,29 @@
                     }
                   ]
                 }
+              },
+              "cashDelta": {
+                "type": "number"
+              },
+              "fameDelta": {
+                "type": "number"
+              },
+              "heatDelta": {
+                "type": "number"
+              },
+              "stressDelta": {
+                "type": "number"
+              },
+              "healthDelta": {
+                "type": "number"
               }
             },
-            "required": [
-              "id",
-              "afterDays",
-              "title",
-              "body"
-            ],
             "additionalProperties": false
           }
         },
         "required": [
           "id",
           "category",
-          "title",
           "body",
           "triggers"
         ],

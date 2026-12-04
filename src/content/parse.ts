@@ -190,11 +190,19 @@ function* templatesOf(pack: ContentPack): Generator<{ path: PathKey[]; text: str
       break;
     case 'life_events':
       for (const [i, ev] of pack.events.entries()) {
-        yield { path: ['events', i, 'title'], text: ev.title };
+        yield { path: ['events', i, 'title'], text: ev.title ?? ev.headline! };
         yield { path: ['events', i, 'body'], text: ev.body };
         if (ev.delayedCallback) {
-          yield { path: ['events', i, 'delayedCallback', 'title'], text: ev.delayedCallback.title };
-          yield { path: ['events', i, 'delayedCallback', 'body'], text: ev.delayedCallback.body };
+          yield { path: ['events', i, 'delayedCallback', 'title'], text: ev.delayedCallback.title ?? ev.delayedCallback.callbackHeadline! };
+          yield { path: ['events', i, 'delayedCallback', 'body'], text: ev.delayedCallback.body ?? ev.delayedCallback.callbackBody! };
+        }
+        for (const [j, choice] of (ev.choices ?? []).entries()) {
+          yield { path: ['events', i, 'choices', j, 'label'], text: choice.label };
+          if (choice.outcome) yield { path: ['events', i, 'choices', j, 'outcome'], text: choice.outcome };
+          if (choice.delayedCallback) {
+            yield { path: ['events', i, 'choices', j, 'delayedCallback', 'title'], text: choice.delayedCallback.title ?? choice.delayedCallback.callbackHeadline! };
+            yield { path: ['events', i, 'choices', j, 'delayedCallback', 'body'], text: choice.delayedCallback.body ?? choice.delayedCallback.callbackBody! };
+          }
         }
       }
       break;
@@ -301,7 +309,7 @@ export function crossCheck(
         pack.events.forEach((event, i) => {
           if (content.lifeEvents.has(event.id)) err(f, ['events', i, 'id'], `duplicate life event id "${event.id}"`);
           content.lifeEvents.set(event.id, event);
-          if (event.delayedCallback && event.delayedCallback.id === event.id) {
+          if (event.delayedCallback?.id && event.delayedCallback.id === event.id) {
             err(f, ['events', i, 'delayedCallback', 'id'], 'a callback id must differ from its event id');
           }
         });

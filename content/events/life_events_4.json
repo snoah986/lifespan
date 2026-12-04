@@ -1,0 +1,342 @@
+{
+  "kind": "life_events",
+  "id": "event_audit_choices_2",
+  "description": "Choice-first event batch: VIP parties, crew loyalty, relocation hubs and endgame memoirs, with delayed consequences.",
+  "events": [
+    {
+      "id": "audit_vip_list",
+      "category": "celebrity",
+      "headline": "Your name is on the list",
+      "body": "The club is full of people whose names are brands. The list has {{player.firstName}} on it, in the correct font.",
+      "stage": "adulthood",
+      "triggers": { "minAge": 21, "minFame": 1 },
+      "choices": [
+        {
+          "id": "work_the_room",
+          "label": "Work the room",
+          "effects": { "fameDelta": 4, "stressDelta": 4, "reputationTag": "party_fixture" },
+          "outcome": "Three introductions, two photographs and one conversation you will use for years.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The room remembers",
+            "callbackBody": "A promoter calls because of a night you barely remember. The fee is real.",
+            "fameDelta": 3
+          }
+        },
+        {
+          "id": "leave_early",
+          "label": "Leave before midnight",
+          "effects": { "stressDelta": -5, "fameDelta": -1 },
+          "outcome": "You are asleep by eleven. The photos are worse without you."
+        },
+        {
+          "id": "bring_the_crew",
+          "label": "Bring the crew in",
+          "effects": { "crewLoyaltyDelta": 8, "heatDelta": 5, "stressDelta": 2 },
+          "outcome": "The door staff count heads. Your people count for something.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The crew talks",
+            "callbackBody": "A story from that night reaches the wrong table. The wrong table has long memories.",
+            "heatDelta": 8,
+            "stressDelta": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_party_leak",
+      "category": "lifestyle_vip_parties",
+      "headline": "Someone filmed the afterparty",
+      "body": "The footage is thirty seconds long and shows everything. A number with no name wants money before it goes public.",
+      "isWildcardShock": true,
+      "stage": "adulthood",
+      "triggers": { "minAge": 21, "minFame": 2 },
+      "choices": [
+        {
+          "id": "pay_them_off",
+          "label": "Pay for the tape",
+          "requirementsText": "Requires £2,000 cash",
+          "requires": { "minCash": 2000 },
+          "effects": { "cashDelta": -2000, "heatDelta": 3, "stressDelta": 3 },
+          "outcome": "The file disappears. The person who had it does not.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The tape has a cousin",
+            "callbackBody": "A second copy surfaces, priced higher. Of course there was a second copy.",
+            "cashDelta": -500,
+            "stressDelta": 6
+          }
+        },
+        {
+          "id": "deny_it",
+          "label": "Deny everything",
+          "effects": { "fameDelta": -5, "stressDelta": 6 },
+          "outcome": "The statement is firm. The footage is firmer.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The denial ages badly",
+            "callbackBody": "A clip with a timestamp goes viral. The timestamp is the problem.",
+            "fameDelta": -3
+          }
+        },
+        {
+          "id": "own_it",
+          "label": "Own it and sell the story",
+          "effects": { "fameDelta": 6, "stressDelta": 3, "reputationTag": "wildcard" },
+          "outcome": "You tell it first, louder and funnier. The internet decides you are in on the joke.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The story gets a second act",
+            "callbackBody": "A streaming service wants the full version. The cheque has a lot of zeros.",
+            "cashDelta": 5000,
+            "fameDelta": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_crew_wire",
+      "category": "crew_memory",
+      "headline": "The wire is humming",
+      "body": "A name came up in an interview room. Nobody in the crew will say whose. Everybody is being polite about it.",
+      "stage": "adulthood",
+      "triggers": { "minAge": 21, "minCrimeHeat": 30 },
+      "choices": [
+        {
+          "id": "pay_the_lawyer",
+          "label": "Pay the lawyer",
+          "requirementsText": "Requires £5,000 cash",
+          "requires": { "minCash": 5000 },
+          "effects": { "cashDelta": -5000, "heatDelta": -8, "crewLoyaltyDelta": 6 },
+          "outcome": "The lawyer arrives with a folder and no questions. The folder is worth the money.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The lawyer sends an invoice",
+            "callbackBody": "The case is quiet, but the invoice has a page for 'additional attendance'.",
+            "cashDelta": -1500
+          }
+        },
+        {
+          "id": "sit_tight",
+          "label": "Say nothing to anyone",
+          "effects": { "heatDelta": 6, "stressDelta": 8 },
+          "outcome": "You wait. Waiting is a skill until it becomes a symptom.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The silence gets expensive",
+            "callbackBody": "Another interview, another name. The quiet costs more than the lawyer would have.",
+            "heatDelta": 10,
+            "stressDelta": 8
+          }
+        },
+        {
+          "id": "give_them_a_name",
+          "label": "Give them a name",
+          "effects": { "cashDelta": 2500, "heatDelta": -12, "crewLoyaltyDelta": -25, "reputationTag": "snitch" },
+          "outcome": "You say a name. The room relaxes. Somewhere else, a door closes.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The name travels",
+            "callbackBody": "People know what you did. The people who matter stop calling.",
+            "heatDelta": -5,
+            "stressDelta": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_dubai_offer",
+      "category": "travel_relocation",
+      "headline": "A base with no questions",
+      "body": "A fixer sends a photograph of a marina, a price and a sentence: 'Your business travels well.' London is grey and expensive.",
+      "stage": "adulthood",
+      "triggers": { "minAge": 25, "minCash": 20000, "cityHub": "LONDON" },
+      "choices": [
+        {
+          "id": "take_the_base",
+          "label": "Set up in Dubai",
+          "requirementsText": "Requires £20,000 cash",
+          "requires": { "minCash": 20000 },
+          "effects": { "cashDelta": -20000, "heatDelta": -10, "stressDelta": -4 },
+          "outcome": "The view is excellent. The paperwork is a full-time hobby.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The tax year catches up",
+            "callbackBody": "The structure needs another layer. The accountant uses the word 'substance' a lot.",
+            "cashDelta": -6000,
+            "stressDelta": 5
+          }
+        },
+        {
+          "id": "fly_out_for_a_week",
+          "label": "Visit for a week",
+          "requirementsText": "Requires £1,500 cash",
+          "requires": { "minCash": 1500 },
+          "effects": { "cashDelta": -1500, "heatDelta": -3, "stressDelta": -3 },
+          "outcome": "Seven days of sun and one meeting that could have been an email.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The week sends a bill",
+            "callbackBody": "The hotel charges for the minibar and the room service you do not remember ordering.",
+            "cashDelta": -500
+          }
+        },
+        {
+          "id": "stay_put",
+          "label": "Stay in London",
+          "effects": { "stressDelta": 2 },
+          "outcome": "You delete the photograph. The rain does not notice."
+        }
+      ]
+    },
+    {
+      "id": "audit_marbella_raid",
+      "category": "travel_relocation",
+      "headline": "The door goes in at six",
+      "body": "Spanish police, a battering ram and a helicopter that seems excessive for one house. {{player.firstName}} has thirty seconds to decide who to be.",
+      "isWildcardShock": true,
+      "stage": "adulthood",
+      "triggers": { "minAge": 25, "cityHub": "MARBELLA" },
+      "choices": [
+        {
+          "id": "call_the_lawyer",
+          "label": "Call the lawyer",
+          "requirementsText": "Requires £10,000 cash",
+          "requires": { "minCash": 10000 },
+          "effects": { "cashDelta": -10000, "heatDelta": -6, "stressDelta": 4 },
+          "outcome": "The lawyer arrives before the paperwork does. It buys you a corridor and a phone call.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The case crosses a border",
+            "callbackBody": "The file moves to London. The lawyer's invoice follows it first class.",
+            "cashDelta": -2500,
+            "stressDelta": 5
+          }
+        },
+        {
+          "id": "run_for_the_hills",
+          "label": "Run",
+          "effects": { "heatDelta": 10, "stressDelta": 8 },
+          "outcome": "You are over the wall before the second knock. The helicopter follows the wrong car.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The road has a checkpoint",
+            "callbackBody": "A routine stop, a passport and a computer that already knows your face.",
+            "heatDelta": 6,
+            "stressDelta": 8
+          }
+        },
+        {
+          "id": "cooperate",
+          "label": "Cooperate",
+          "effects": { "heatDelta": -15, "stressDelta": 10, "reputationTag": "snitch" },
+          "outcome": "You answer every question. The room is warm and the chair is bolted down.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The statement follows you home",
+            "callbackBody": "Your name is in a file that gets read aloud in another country.",
+            "fameDelta": -4,
+            "stressDelta": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_memoir_deal",
+      "category": "endgame_legacy",
+      "headline": "A publisher wants the whole story",
+      "body": "A serious imprint offers an advance for the unedited version. The lawyer wants names removed. The publisher wants them kept.",
+      "stage": "old_age",
+      "triggers": { "minAge": 55, "minFame": 2 },
+      "choices": [
+        {
+          "id": "tell_all",
+          "label": "Tell all of it",
+          "effects": { "cashDelta": 50000, "fameDelta": 4, "stressDelta": 6 },
+          "outcome": "The manuscript is honest in a way that makes several people cancel lunch.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The lawyers read it too",
+            "callbackBody": "A defamation claim arrives with a bookmark at chapter nine.",
+            "cashDelta": -20000,
+            "stressDelta": 10
+          }
+        },
+        {
+          "id": "clean_version",
+          "label": "Publish the clean version",
+          "effects": { "cashDelta": 20000, "fameDelta": 1, "stressDelta": -3 },
+          "outcome": "The book is respectable. So is the money.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The clean version sells",
+            "callbackBody": "A paperback edition goes out. The advance was not the last cheque.",
+            "cashDelta": 5000,
+            "fameDelta": 1
+          }
+        },
+        {
+          "id": "write_it_yourself",
+          "label": "Write it yourself",
+          "effects": { "stressDelta": 4 },
+          "outcome": "Six months, three notebooks and a printer that jams on the good paragraphs.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The book finds readers",
+            "callbackBody": "Not a bestseller. A quiet, steady seller with your name on the spine.",
+            "cashDelta": 8000,
+            "fameDelta": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_will_room",
+      "category": "endgame_legacy",
+      "headline": "The room where it gets divided",
+      "body": "The solicitor spreads the papers. Your partner is on the other side of the table, and so is everything {{player.firstName}} built.",
+      "stage": "old_age",
+      "triggers": { "minAge": 55, "requiresPartner": true },
+      "choices": [
+        {
+          "id": "split_even",
+          "label": "Split it evenly",
+          "effects": { "partnerLoveDelta": 5, "stressDelta": -5 },
+          "outcome": "Nobody leaves the room happy, which the solicitor says is the mark of a fair will.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The family stays in touch",
+            "callbackBody": "The first Christmas after the reading, everyone still calls. That is the whole inheritance.",
+            "stressDelta": -5
+          }
+        },
+        {
+          "id": "favour_the_eldest",
+          "label": "Favour the eldest",
+          "effects": { "partnerLoveDelta": -8, "stressDelta": 5 },
+          "outcome": "The eldest gets the house. The room gets very quiet.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The will is contested",
+            "callbackBody": "A letter from a solicitor who is not yours. The family has found a second opinion.",
+            "cashDelta": -3000,
+            "stressDelta": 8
+          }
+        },
+        {
+          "id": "leave_it_to_the_cause",
+          "label": "Leave it to the cause",
+          "effects": { "partnerLoveDelta": -4, "fameDelta": 3 },
+          "outcome": "The foundation gets the lot. Your name goes on a plaque before it goes on a gravestone.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The plaque is unveiled",
+            "callbackBody": "The cause names a wing after you. The family comes, mostly.",
+            "fameDelta": 2
+          }
+        }
+      ]
+    }
+  ]
+}

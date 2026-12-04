@@ -1,0 +1,314 @@
+{
+  "kind": "life_events",
+  "id": "event_audit_choices_1",
+  "description": "Choice-first event batch: adolescence decisions, cash requirements, wildcard finance shocks and reputation tags.",
+  "events": [
+    {
+      "id": "audit_grade_finesse",
+      "category": "school",
+      "headline": "The grade that wasn't",
+      "body": "The mark on {{player.firstName}}'s report is a grade too high. The teacher will not check again. Nobody would know.",
+      "stage": "adolescence",
+      "triggers": { "minAge": 14, "maxAge": 18 },
+      "choices": [
+        {
+          "id": "change_it",
+          "label": "Change the grade",
+          "requirementsText": "Requires £30 cash",
+          "requires": { "minCash": 30 },
+          "effects": { "cashDelta": -30, "stressDelta": -2, "reputationTag": "grade_finesser" },
+          "outcome": "The ink dries. The number looks like it was always there.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The transcript calls back",
+            "callbackBody": "A clerk at the admissions office notices the ink is a different shade. The letter is polite and devastating.",
+            "cashDelta": -200,
+            "stressDelta": 8
+          }
+        },
+        {
+          "id": "earn_it",
+          "label": "Earn the grade",
+          "effects": { "stressDelta": 5 },
+          "outcome": "Three weeks of evenings. The real mark is lower, and it is yours."
+        },
+        {
+          "id": "confess",
+          "label": "Tell the teacher",
+          "effects": { "stressDelta": -4 },
+          "outcome": "The teacher sighs, corrects the book and remembers that you told the truth.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "A reference with your name on it",
+            "callbackBody": "The same teacher writes the reference. It is warmer than the grade deserved.",
+            "stressDelta": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_dropout_offer",
+      "category": "youth_education",
+      "headline": "Leave with the idea, not the certificate",
+      "body": "A friend has a van, a name and a plan that needs {{player.firstName}} full-time. School wants another two years.",
+      "stage": "adolescence",
+      "triggers": { "minAge": 16, "maxAge": 18 },
+      "choices": [
+        {
+          "id": "leave_now",
+          "label": "Take the van",
+          "effects": { "stressDelta": -4, "reputationTag": "dropout_founder" },
+          "outcome": "The gate closes behind you. The van smells of petrol and possibility.",
+          "delayedCallback": {
+            "yearsLater": 3,
+            "callbackHeadline": "The bet matures",
+            "callbackBody": "The business is not a business yet, but it pays for itself and one employee: you.",
+            "cashDelta": 1200,
+            "stressDelta": 6
+          }
+        },
+        {
+          "id": "stay",
+          "label": "Finish the qualifications",
+          "effects": { "stressDelta": 2 },
+          "outcome": "The van leaves without you. You keep the timetable.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The certificate pays",
+            "callbackBody": "A job opens because of the piece of paper, not in spite of it.",
+            "cashDelta": 300
+          }
+        },
+        {
+          "id": "ask_for_time",
+          "label": "Ask for one more term",
+          "effects": { "stressDelta": 1 },
+          "outcome": "You buy three months. The van waits, impatiently."
+        }
+      ]
+    },
+    {
+      "id": "audit_first_paycheck",
+      "category": "finance_shocks",
+      "title": "The first real paycheck",
+      "body": "The money lands at midnight. It is more than {{player.firstName}} has ever seen in one place and less than the month costs.",
+      "stage": "adulthood",
+      "triggers": { "minAge": 18, "maxAge": 30, "maxCash": 5000 },
+      "choices": [
+        {
+          "id": "save_it",
+          "label": "Move it straight to savings",
+          "effects": { "stressDelta": -3 },
+          "outcome": "The balance is boring. Boring feels like a door closing on panic.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The cushion holds",
+            "callbackBody": "The boiler dies. For once, it is an inconvenience and not a crisis.",
+            "stressDelta": -5
+          }
+        },
+        {
+          "id": "spend_it",
+          "label": "Spend it on a good night",
+          "effects": { "cashDelta": -400, "stressDelta": -6, "reputationTag": "party_fixture" },
+          "outcome": "The night is excellent. The receipts are not.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The good night sends a bill",
+            "callbackBody": "A card statement arrives with the confidence of someone who knows you have already spent it.",
+            "cashDelta": -200,
+            "stressDelta": 4
+          }
+        },
+        {
+          "id": "send_it_home",
+          "label": "Send most of it home",
+          "effects": { "cashDelta": -250, "partnerLoveDelta": 4, "reputationTag": "family_first" },
+          "outcome": "Someone at home can breathe this month. So can you."
+        }
+      ]
+    },
+    {
+      "id": "audit_loan_shark",
+      "category": "finance_shocks",
+      "headline": "A friend with cash",
+      "body": "The rent is late and the bank has stopped returning calls. A man in a clean coat says he can help today.",
+      "stage": "adulthood",
+      "triggers": { "minAge": 20, "maxCash": 8000 },
+      "choices": [
+        {
+          "id": "take_it",
+          "label": "Take £3,000",
+          "effects": { "cashDelta": 3000, "heatDelta": 6, "stressDelta": 6 },
+          "outcome": "The envelope is thinner than the promise. The handshake is longer.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The friend wants his money",
+            "callbackBody": "He does not shout. He stands in the doorway and looks at everything you own.",
+            "cashDelta": -3600,
+            "stressDelta": 10
+          }
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse and sell something",
+          "effects": { "stressDelta": -2, "heatDelta": -2 },
+          "outcome": "You sell the console and the good coat. The rent is paid in full."
+        },
+        {
+          "id": "negotiate",
+          "label": "Borrow less",
+          "effects": { "cashDelta": 1500, "heatDelta": 3, "stressDelta": 8 },
+          "outcome": "Half the money, all of the attention.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The smaller debt grows teeth",
+            "callbackBody": "The interest is not a number he says out loud, but you can do the arithmetic.",
+            "cashDelta": -1900,
+            "stressDelta": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_insider_tip",
+      "category": "finance_shocks",
+      "headline": "A name you should not know",
+      "body": "A man in the pub mentions a takeover before it is public. He is drunk enough to be careless and sober enough to be right.",
+      "stage": "adulthood",
+      "triggers": { "minAge": 22, "minCash": 500 },
+      "choices": [
+        {
+          "id": "buy_in",
+          "label": "Put £500 in",
+          "requirementsText": "Requires £500 cash",
+          "requires": { "minCash": 500 },
+          "effects": { "cashDelta": -500, "heatDelta": 4 },
+          "outcome": "The order goes through. For three weeks you check the price like a pulse.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The tip was real",
+            "callbackBody": "The takeover lands. The profit is real too, and so is the audit trail.",
+            "cashDelta": 2400,
+            "heatDelta": 3
+          }
+        },
+        {
+          "id": "pass",
+          "label": "Leave it alone",
+          "effects": { "stressDelta": -2, "reputationTag": "clean_money" },
+          "outcome": "You finish the pint. The takeover happens without you."
+        },
+        {
+          "id": "report_it",
+          "label": "Tell the regulator",
+          "effects": { "heatDelta": -3, "stressDelta": 3 },
+          "outcome": "The form takes an hour. The man never speaks to you again.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The regulator remembers",
+            "callbackBody": "A letter thanks you for your assistance. It reads like a warning with better stationery.",
+            "stressDelta": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_crypto_rug",
+      "category": "finance_shocks",
+      "headline": "Everyone is getting rich",
+      "body": "A coin with a dog on it has doubled in a week. The group chat says it cannot go wrong. The group chat is very confident.",
+      "isWildcardShock": true,
+      "stage": "adulthood",
+      "triggers": { "minAge": 22, "minCash": 1000 },
+      "choices": [
+        {
+          "id": "ride",
+          "label": "Ride it to the top",
+          "requirementsText": "Requires £1,000 cash",
+          "requires": { "minCash": 1000 },
+          "effects": { "cashDelta": -1000, "stressDelta": 4 },
+          "outcome": "You buy the top. The coin does not know it is the top.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The token goes to zero",
+            "callbackBody": "The developer deletes the account. The group chat is renamed 'lessons'.",
+            "stressDelta": 15
+          }
+        },
+        {
+          "id": "take_profit",
+          "label": "Take the profit early",
+          "requirementsText": "Requires £1,000 cash",
+          "requires": { "minCash": 1000 },
+          "effects": { "cashDelta": -1000, "stressDelta": -2 },
+          "outcome": "You sell before the music stops. The chat calls you a coward.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The coward was right",
+            "callbackBody": "The coin collapses. Your small profit clears a credit card.",
+            "cashDelta": 1400
+          }
+        },
+        {
+          "id": "warn_the_group",
+          "label": "Tell the group to get out",
+          "effects": { "fameDelta": 3, "stressDelta": 2 },
+          "outcome": "Half the group listens. Half the group buys more.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The half that listened",
+            "callbackBody": "Two people remember who warned them. That is worth more than the coin.",
+            "fameDelta": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_young_landlord",
+      "category": "housing",
+      "headline": "A flat with a For Sale sign",
+      "body": "The flat is small, the mortgage is possible and the estate agent is already spending the commission.",
+      "stage": "adulthood",
+      "triggers": { "minAge": 22, "minCash": 15000 },
+      "choices": [
+        {
+          "id": "buy_flat",
+          "label": "Buy it",
+          "requirementsText": "Requires £15,000 cash",
+          "requires": { "minCash": 15000 },
+          "effects": { "cashDelta": -15000, "stressDelta": 4, "reputationTag": "young_landlord" },
+          "outcome": "The keys are cold and heavier than they look.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The rent arrives",
+            "callbackBody": "The tenant pays on time for a year. The boiler waits until the second year.",
+            "cashDelta": 2400,
+            "stressDelta": 4
+          }
+        },
+        {
+          "id": "wait",
+          "label": "Wait for the market",
+          "effects": { "stressDelta": -1 },
+          "outcome": "The sign comes down. The market does what it wants."
+        },
+        {
+          "id": "go_in_with_friend",
+          "label": "Go in with a friend",
+          "requirementsText": "Requires £7,500 cash",
+          "requires": { "minCash": 7500 },
+          "effects": { "cashDelta": -7500, "stressDelta": 5 },
+          "outcome": "Two names on the deed. Two opinions on the boiler.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The friend wants out",
+            "callbackBody": "He wants his share now, at the price he remembers, not the price the street says.",
+            "cashDelta": 900,
+            "stressDelta": 6
+          }
+        }
+      ]
+    }
+  ]
+}

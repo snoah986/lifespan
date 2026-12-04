@@ -297,6 +297,8 @@ export interface Player extends Person {
   experience?: Record<string, number>;
   retired: boolean;
   flags: string[];
+  /** Short reputation ids earned from life-event choices; the UI renders their labels. */
+  reputationTags?: string[];
   memoryCards: MemoryCard[];
   /** Peak net worth (for the Chronicle). */
   peakMoney: Money;
@@ -410,6 +412,8 @@ export interface CardChoice {
   id: string;
   label: string;
   hint?: string;
+  /** Locked by a cash/fame/partner/prison requirement; the hint says which. */
+  disabled?: boolean;
 }
 
 export interface Card {
@@ -423,6 +427,10 @@ export interface Card {
   title: string;
   body: string;
   choices: CardChoice[];
+  /** A once-in-a-life shock, called out on the card. */
+  wildcard?: boolean;
+  /** Definition id for a life-event card (its eventId stays the generic `life_event`). */
+  lifeEventId?: string;
   /** roleId → npcId */
   roles: Record<string, string>;
   /** Set once a choice is made (or for info cards, never). */
@@ -504,7 +512,19 @@ export interface GameState {
   /** Memoirs, docuseries and the groomed heir. */
   memoir?: MemoirState;
   /** Consequences waiting for their day (engine/lifeEvents.ts). */
-  delayedCallbacks?: { id: string; eventId: string; callbackId: string; dueDay: Day; title: string; body: string; effects: Effect[] }[];
+  delayedCallbacks?: {
+    id: string;
+    eventId: string;
+    callbackId: string;
+    dueDay: Day;
+    title: string;
+    body: string;
+    effects: Effect[];
+    sourceTitle?: string;
+    sourceDay?: Day;
+    choiceLabel?: string;
+    deltas?: { cashDelta?: number; fameDelta?: number; heatDelta?: number; stressDelta?: number; healthDelta?: number };
+  }[];
   creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };
   immigration?: ImmigrationStatus;
   activeLaws: string[];

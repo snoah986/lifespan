@@ -16,6 +16,7 @@ import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } fr
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
+import { categoryLabel, lifeEventTitle, reputationTagLabel } from '../engine/lifeEvents';
 import type { Game, AdvanceMode } from '../engine/game';
 import { formatMoney } from '../engine/money';
 import { ageOf, fullName, isAlive, weeklyWage } from '../engine/sim';
@@ -165,7 +166,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       back: () => (wideBusiness ? setWideBusiness(false) : onQuit()),
       bumper: (d) => setTab((current) => { const menu = imprisoned ? ['custody', 'people', 'log', 'desk'] as Tab[] : TABS; const index = menu.indexOf(current); const next = menu[(Math.max(0, index) + d + menu.length) % menu.length]!; setWideBusiness(next === 'business'); return next; }),
       digit: (n) => {
-        if (card && !card.outcome && card.choices[n - 1]) chooseOrPlay(card.choices[n - 1]!.id);
+        const choice = card && !card.outcome ? card.choices[n - 1] : undefined;
+        if (choice && !choice.disabled) chooseOrPlay(choice.id);
       },
     },
     !shift,
@@ -205,9 +207,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         {card ? (
           <article className={`card card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''}`}>
             <p className="card-kicker">
-              {card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : card.category} ·{' '}
+              {card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : categoryLabel(card.category)} ·{' '}
               {formatDate(cardDay, s.region)}
             </p>
+            {card.wildcard && <p className="card-wildcard">Wildcard shock · this one does not come twice</p>}
             <h2>{card.title}</h2>
             <p className="card-body">{card.body}</p>
             {card.outcome ? (
@@ -220,10 +223,11 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             ) : card.choices.length > 0 ? (
               <div className="choices">
                 {card.choices.map((c, i) => (
-                  <button data-nav key={c.id} onClick={() => chooseOrPlay(c.id)}>
+                  <button data-nav key={c.id} disabled={c.disabled} title={c.disabled ? c.hint : undefined} onClick={() => chooseOrPlay(c.id)}>
                     <span className="key">{i + 1}</span>
                     <span>
                       {c.label}
+                      {c.disabled && <span className="choice-tag">Locked</span>}
                       {game.cardSession(c.id) && <span className="choice-tag">Played</span>}
                       {c.hint && <small>{c.hint}</small>}
                     </span>
@@ -555,6 +559,21 @@ function InnerCircle({ game, onChange }: { game: Game; onChange: () => void }) {
   );
 }
 
+function ReputationTags({ game }: { game: Game }) {
+  const tags = game.state.player.reputationTags ?? [];
+  if (tags.length === 0) return null;
+  return (
+    <section className="reputation-block">
+      <h3 className="drawer-sub">Reputation</h3>
+      <div className="reputation-tags">
+        {tags.map((tag) => (
+          <span className="tag-chip" key={tag}>{reputationTagLabel(tag)}</span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function LifeLog({ game, onChange }: { game: Game; onChange: () => void }) {
   const s = game.state;
   const entries = s.log.slice(-60).reverse();
@@ -562,6 +581,7 @@ function LifeLog({ game, onChange }: { game: Game; onChange: () => void }) {
     <>
     <PanelHead kicker="Life" title="The story so far" />
     <LifeArc state={s} />
+    <ReputationTags game={game} />
     <Vitals game={game} onChange={onChange} />
     <LifeEvents game={game} onChange={onChange} />
     <LegacyDesk game={game} onChange={onChange} />
@@ -660,11 +680,12 @@ function LifeEvents({ game, onChange }: { game: Game; onChange: () => void }) {
       <p className="meta">Small moments this life has earned. They are shaped by who you are and what you have; taking one closes the others for now.</p>
       {pending.map((callback) => (
         <p className="shift-note" key={callback.id}>
-          {callback.title} · {Math.max(0, callback.dueDay - game.state.day)} day{callback.dueDay - game.state.day === 1 ? '' : 's'} away
+          <strong>{callback.title}</strong> · {Math.max(0, callback.dueDay - game.state.day)} day{callback.dueDay - game.state.day === 1 ? '' : 's'} away
+          {callback.sourceTitle && <> · from “{callback.sourceTitle}”{callback.choiceLabel ? ` (${callback.choiceLabel})` : ''}</>}
         </p>
       ))}
       {offers.map((def) => (
-        <Action key={def.id} label={def.title} hint={`A ${def.category} moment.`} onClick={() => take(def.id)} />
+        <Action key={def.id} label={lifeEventTitle(def)} hint={def.isWildcardShock ? 'Wildcard shock' : `A ${def.category} moment.`} onClick={() => take(def.id)} />
       ))}
     </Group>
   );

@@ -49,7 +49,7 @@ import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
 import { sealLegacy } from '../systems/memoir';
-import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
+import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -797,6 +797,11 @@ export class Game {
 
   private resolveSystemChoice(card: Card, choiceId: string): string {
     const sim = this.sim;
+    if (card.eventId === 'life_event') {
+      const def = card.lifeEventId ? this.lifeEventDefs().find((entry) => entry.id === card.lifeEventId) : undefined;
+      if (!def) throw new Error(`unknown life event for card ${card.id}`);
+      return resolveLifeEventChoice(sim, def, choiceId);
+    }
     switch (card.eventId) {
       case 'leave_school':
       case 'a_levels': {
@@ -832,7 +837,9 @@ export function hashPolicy(salt = ''): ChoicePolicy {
   return (card) => {
     let h = 2166136261;
     for (const ch of salt + card.id + card.eventId) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-    return card.choices[(h >>> 0) % card.choices.length]!.id;
+    const open = card.choices.filter((choice) => !choice.disabled);
+    const pool = open.length > 0 ? open : card.choices;
+    return pool[(h >>> 0) % pool.length]!.id;
   };
 }
 
