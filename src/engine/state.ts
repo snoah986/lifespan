@@ -14,6 +14,8 @@ import type { QualificationLevel } from '../data/careers';
 import type { City, Country } from '../world/historyTypes';
 import { migratePaths, type PathsState } from '../paths/types';
 
+import type { AnnalSnapshot } from './annals';
+
 export const SAVE_VERSION = 1;
 
 export type Sex = 'female' | 'male';
@@ -228,6 +230,15 @@ export interface Headline {
   historyId?: string;
 }
 
+/** One cross-system consequence, for the stage ticker and the Chronicle (engine/ripples.ts). */
+export interface RippleNote {
+  day: Day;
+  from: 'justice' | 'business' | 'fame' | 'politics' | 'money' | 'career';
+  to: RippleNote['from'][];
+  title: string;
+  text: string;
+}
+
 export interface SessionRecord {
   day: Day;
   kind: 'shift' | 'path';
@@ -332,6 +343,12 @@ export interface GameState {
   /** A world-bridge minigame session in progress (engine/bridges.ts). Cleared on load. */
   openBridgeSession?: { spec: BridgeSpec; sessionId: string; archetype: string };
   legacy: LegacyRecord[];
+  /** One snapshot per birthday for the analytics views (engine/annals.ts); absent in older saves. */
+  annals?: AnnalSnapshot[];
+  /** Recent cross-system ripples (engine/ripples.ts), newest last. */
+  ripples?: RippleNote[];
+  /** Bookkeeping for one-off ripples and counters already seen. */
+  crossLinks?: { applied: string[]; seen: Record<string, number> };
   scheduled: ScheduledEvent[];
   queue: Card[];
   log: LogEntry[];
@@ -413,6 +430,7 @@ export function deserialiseState(json: string): GameState {
   state.policyModifiers.unrestBp ??= 0;
   state.lawOverrides ??= {};
   state.sessions ??= [];
+  // annals, ripples and crossLinks stay absent until first written (straight play and save→load must match).
   state.anchorLog ??= [];
   state.headlines ??= [];
   state.world ??= {};

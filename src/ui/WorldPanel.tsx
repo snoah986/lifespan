@@ -7,6 +7,7 @@ import { yearOfDay } from '../engine/calendar';
 import { paperName } from '../engine/anchors';
 import { crackdownActive } from '../engine/worldView';
 import { Group, PanelHead, Pill, Pills } from './kit';
+import { DivergenceTimeline } from './Analytics';
 
 const DOMAIN_LABEL: Record<string, string> = { politics: 'Politics', crime: 'Underworld', fame: 'Public life', military: 'Armed forces', intelligence: 'Secret world', history: 'History' };
 
@@ -28,6 +29,7 @@ export function WorldPanel({ game }: { game: Game }) {
           <Pill label="History changed" value={anchors.length} tone={anchors.length ? 'accent' : 'neutral'} />
         </Pills>
       </PanelHead>
+      <DivergenceTimeline state={s} />
       <p className="meta">{anchors.length === 0 ? 'History is running as written.' : `History has gone differently ${anchors.length} time${anchors.length === 1 ? '' : 's'} because of you.`}</p>
       {anchors.length > 0 && (
         <Group title="Where you changed things" meta={`${anchors.length}`} collapsible open>

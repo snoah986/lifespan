@@ -4,6 +4,7 @@ import { formatDate, yearOfDay } from '../engine/calendar';
 import { buildChronicle } from '../engine/chronicle';
 import type { GameState } from '../engine/state';
 import { focusFirst, useNav } from './nav';
+import { LegacyRecap } from './Analytics';
 
 export function ChronicleView({ state, onDone }: { state: GameState; onDone: () => void }) {
   const c = useMemo(() => buildChronicle(state), [state]);
@@ -29,6 +30,7 @@ export function ChronicleView({ state, onDone }: { state: GameState; onDone: () 
             ))}
           </tbody>
         </table>
+        <LegacyRecap state={state} />
         {c.sections.map((s) => (
           <section key={s.heading}>
             <h2>{s.heading}</h2>

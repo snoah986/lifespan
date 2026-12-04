@@ -87,10 +87,12 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   fame_endorse: { archetypes: ['negotiation', 'evidence_builder'], label: 'The deal', attributes: ['charisma', 'assertiveness', 'empathy'], skin: 'fame_deal', seconds: 75 },
   fame_comeback: { archetypes: ['crisis_control', 'live_performance', 'music_composition', 'negotiation', 'order_juggling'], label: 'The comeback', attributes: ['charisma', 'resilience', 'creativity'], skin: 'fame_comeback', seconds: 120, live: { skin: 'comeback_concert', major: true } },
   fame_charity: { archetypes: ['negotiation', 'order_juggling'], label: 'The fundraiser', attributes: ['empathy', 'charisma', 'networking'], skin: 'fame_deal', seconds: 75 },
-  military_commission: { archetypes: ['training_circuit', 'negotiation', 'evidence_builder'], label: 'Selection board', attributes: ['intelligence', 'assertiveness', 'fitness'], skin: 'military_board', seconds: 90 },
+  // Military and intelligence sessions prefer the games whose skins theme them as an ops room or a security interview;
+  // the skin ids carry the words those resolvers look for (military / ops, security / vetting).
+  military_commission: { archetypes: ['training_circuit', 'interrogation_vetting', 'negotiation', 'evidence_builder'], label: 'Selection board', attributes: ['intelligence', 'assertiveness', 'fitness'], skin: 'military_board_security', seconds: 90 },
   military_deploy: { archetypes: ['crisis_control', 'surveillance_monitor', 'route_optimiser'], label: 'The patrol', attributes: ['courage', 'coordination', 'stamina'], skin: 'military_patrol', seconds: 120 },
-  military_course: { archetypes: ['training_circuit', 'conveyor_rhythm', 'evidence_builder'], label: 'The course', attributes: ['fitness', 'stamina', 'analytical'], skin: 'military_course', seconds: 90 },
-  intel_apply: { archetypes: ['negotiation', 'evidence_builder'], label: 'The interview', attributes: ['intelligence', 'empathy', 'stressTolerance'], skin: 'intel_interview', seconds: 90 },
+  military_course: { archetypes: ['training_circuit', 'crisis_control', 'evidence_builder', 'conveyor_rhythm'], label: 'The field exercise', attributes: ['fitness', 'stamina', 'analytical'], skin: 'military_course', seconds: 90 },
+  intel_apply: { archetypes: ['interrogation_vetting', 'negotiation', 'evidence_builder'], label: 'The interview', attributes: ['intelligence', 'empathy', 'stressTolerance'], skin: 'intel_interview_security', seconds: 90 },
   intel_vetting: { archetypes: ['interrogation_vetting', 'negotiation', 'evidence_builder'], label: 'Vetting', attributes: ['stressTolerance', 'empathy', 'memory'], skin: 'intel_vetting', seconds: 75, live: { skin: 'security_vetting', major: true } },
   intel_assignment: { archetypes: ['crisis_control', 'evidence_builder', 'surveillance_monitor', 'route_optimiser'], label: 'The field', attributes: ['intelligence', 'languageAptitude', 'stressTolerance'], skin: 'intel_field', seconds: 120 },
 };

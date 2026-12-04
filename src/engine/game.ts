@@ -35,6 +35,8 @@ import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor
 import { listSchoolActions, recordEducationChange, takeSchoolAction, type SchoolActionView } from './schooling';
 import { MinigameResultSchema, capAutoResolve, gradeForScore, type MinigameArchetype } from '../minigames/types';
 import { tickBusinesses } from '../world/business';
+import { recordAnnal } from './annals';
+import { monthlyRipples } from './ripples';
 import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInput, bridgeUnavailable, cardSessionDef, resolveCardWithSession, type BridgeSpec } from './bridges';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
@@ -449,6 +451,7 @@ export class Game {
       this.push(...monthlyWork(sim, this.runner));
       this.push(...tickPaths(sim));
       tickBusinesses(sim);
+      monthlyRipples(sim);
     }
     tickFinance(sim, stepDays / 7);
     // Send a household account statement per quarter, separate from the costs already debited.
@@ -549,6 +552,7 @@ export class Game {
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
+    recordAnnal(sim, age);
   }
 
   private bereavement(npc: Npc): Card {
@@ -690,6 +694,7 @@ export class Game {
     const p = s.player;
     p.deathDay = s.day;
     p.deathCause = cause;
+    recordAnnal(sim, playerAge(sim));
     s.ended = true;
     this.settleEstate();
     const founder = s.legacy.find((member) => member.id === p.id);

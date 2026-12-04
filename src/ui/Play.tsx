@@ -30,6 +30,8 @@ import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
 import { Group, PanelHead, Pill, Pills, stageWord } from './kit';
 import { ProjectStudio } from './ProjectStudio';
+import { LifeArc, PeopleWeb } from './Analytics';
+import { IdentityLine, ObjectivesBox, PulseStrip, RivalWatch, SceneHeader, StageColumns, Ticker, WaitingOn, nextMilestone, waitingOn } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
@@ -176,9 +178,11 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   return (
     <div className="play">
       <Sidebar game={game} />
-      <main className="stage">
+      <main className={`stage ${card ? 'stage-card' : 'stage-time'}`}>
+        <SceneHeader game={game} compact={Boolean(card)} />
+        <Ticker game={game} />
         {card ? (
-          <article className={`card card-${card.source}`}>
+          <article className={`card card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''}`}>
             <p className="card-kicker">
               {card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : card.category} ·{' '}
               {formatDate(card.day, s.region)}
@@ -212,36 +216,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             )}
           </article>
         ) : (
-          <section className="time">
-            <Pills>
-              <Pill value={stageWord(game.age)} tone="accent" />
-              <Pill label="Age" value={game.age} />
-              <Pill value={s.city === 'london' ? 'London' : 'New York'} />
-              {s.player.job && careerById(s.player.job.careerId) && <Pill value={careerById(s.player.job.careerId)!.titles[s.player.job.level]} />}
-            </Pills>
-            <p className="today">{formatDate(s.day, s.region)}</p>
-            <h2>
-              {s.player.firstName}, aged {game.age}
-            </h2>
-            <div className="time-buttons">
-              <button data-nav className="primary" onClick={() => advance('next')}>
-                Continue
-              </button>
-              <button data-nav onClick={() => advance('month')}>
-                A month
-              </button>
-              <button data-nav onClick={() => advance('year')}>
-                A year
-              </button>
-              {shiftModule && s.player.job && (
-                <button data-nav onClick={startShift}>
-                  Work a shift
-                </button>
-              )}
-            </div>
-            {shiftNote && <p className="shift-note">{shiftNote}</p>}
-            <p className="hint">Fast-forward stops for choices and for anything you've asked to be told about.</p>
-          </section>
+          <TimeDesk game={game} shiftNote={shiftNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onAdvance={advance} onTab={setTab} />
         )}
       </main>
       <aside className="panel">
@@ -275,6 +250,62 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         </div>
       </aside>
     </div>
+  );
+}
+
+/** The command desk between cards: who and when, pulse, the next milestone, time controls, and what needs you. */
+function TimeDesk({ game, shiftNote, canShift, onShift, onAdvance, onTab }: { game: Game; shiftNote?: string; canShift: boolean; onShift: () => void; onAdvance: (m: AdvanceMode) => void; onTab: (t: Tab) => void }) {
+  const s = game.state;
+  const waiting = waitingOn(game);
+  const urgent = waiting.filter((w) => w.urgency === 'high').length;
+  const milestone = nextMilestone(game);
+  return (
+    <section className="time">
+      <div className="time-head">
+        <IdentityLine game={game} />
+        <h2>
+          {s.player.firstName}, aged {game.age}
+        </h2>
+        {milestone && (
+          <div className="milestone" title={`${s.player.firstName} ${milestone.text} at ${milestone.age}`}>
+            <span>
+              Next: {milestone.text} at {milestone.age}
+              <em>{milestone.monthsAway <= 1 ? 'any day now' : milestone.monthsAway < 24 ? `in ${milestone.monthsAway} months` : `in ${Math.round(milestone.monthsAway / 12)} years`}</em>
+            </span>
+            <div className="milestone-track">
+              <div style={{ width: `${Math.max(2, Math.min(100, milestone.progress))}%` }} />
+            </div>
+          </div>
+        )}
+      </div>
+      <PulseStrip game={game} />
+      <div className="time-buttons">
+        <button data-nav data-autofocus className="primary advance" onClick={() => onAdvance('next')}>
+          Continue
+          <small>{urgent ? `${urgent} urgent matter${urgent > 1 ? 's' : ''} waiting` : 'until something happens'}</small>
+        </button>
+        <button data-nav onClick={() => onAdvance('month')}>
+          A month
+          <small>stops for choices</small>
+        </button>
+        <button data-nav onClick={() => onAdvance('year')}>
+          A year
+          <small>stops for choices</small>
+        </button>
+        {canShift && (
+          <button data-nav className="btn-play" onClick={onShift}>
+            Work a shift
+            <small>play it</small>
+          </button>
+        )}
+      </div>
+      {shiftNote && <p className="shift-note">{shiftNote}</p>}
+      <StageColumns>
+        <WaitingOn items={waiting} onTab={onTab} />
+        <ObjectivesBox game={game} />
+        <RivalWatch game={game} />
+      </StageColumns>
+    </section>
   );
 }
 
@@ -435,6 +466,7 @@ function People({ game }: { game: Game }) {
           <Pill label="Living" value={living} />
         </Pills>
       </PanelHead>
+      <PeopleWeb state={s} />
       {groups.map((group) => (
         <section key={group.title} className="people-group">
           <h3>{group.title}</h3>
@@ -536,9 +568,10 @@ function LifeLog({ game }: { game: Game }) {
   const entries = s.log.slice(-60).reverse();
   return (
     <>
-    <PanelHead kicker="Life" title="The story so far">
-      <p className="meta">The latest {entries.length} entries; the whole life is in the Chronicle at the end.</p>
-    </PanelHead>
+    <PanelHead kicker="Life" title="The story so far" />
+    <LifeArc state={s} />
+    <h3 className="drawer-sub">Log</h3>
+    <p className="meta">The latest {entries.length} entries; the whole life is in the Chronicle at the end.</p>
     <ol className="log">
       {entries.map((l, i) => (
         <li key={`${l.day}-${i}`} className={`log-${l.kind}`}>
