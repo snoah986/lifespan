@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evidence Builder — preview</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #171b1e; }
+      body { display: flex; flex-direction: column; font: 12px/1.4 "Helvetica Neue", Arial, sans-serif; color: #e8eef2; }
+      #toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 8px 14px; background: #262d32; border-bottom: 2px solid #0e1113; }
+      #toolbar strong { font: 700 13px/1 "Arial Black", Impact, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+      #toolbar label { display: flex; align-items: center; gap: 6px; color: #9aa9b2; }
+      select, button, input[type="range"] { font: inherit; color: #e8eef2; background: #303940; border: 1px solid #4a565e; border-radius: 6px; padding: 4px 6px; }
+      button { cursor: pointer; }
+      button:hover { border-color: #7db5d8; }
+      #readout { margin-left: auto; display: flex; gap: 16px; align-items: center; color: #9aa9b2; }
+      #live { color: #7db5d8; font-family: "Courier New", monospace; font-weight: 700; }
+      #result { font-family: "Courier New", monospace; }
+      #host { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+      #host canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="toolbar">
+      <strong>Evidence Builder</strong>
+      <label>Desk
+        <select id="skin">
+          <option value="office_ledgers_1950s">Corporate / tax audit</option>
+          <option value="police_caseboard_1950s">Police caseboard</option>
+          <option value="court_brief_1950s">Courtroom brief</option>
+          <option value="newsroom_factcheck_1950s">Newsroom fact-check</option>
+        </select>
+      </label>
+      <label>Intensity
+        <select id="intensity">
+          <option value="minimal">Minimal</option>
+          <option value="standard" selected>Standard</option>
+          <option value="intense">Intense</option>
+        </select>
+      </label>
+      <label>Difficulty
+        <input id="difficulty" type="range" min="0" max="100" value="55" />
+      </label>
+      <button id="restart" type="button">New session</button>
+      <div id="readout">
+        <span>session <span id="live">0%</span></span>
+        <span id="result">idle</span>
+      </div>
+    </div>
+    <div id="host"></div>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>
