@@ -14,6 +14,7 @@ import { focusFirst, useNav } from './nav';
 import { isElectron, quitGame, saveIdFor, saves, toggleFullscreen, type SaveInfo } from './platform';
 import { Play } from './Play';
 import { ChronicleView } from './ChronicleView';
+import { continueAsHeir } from '../engine/heir';
 
 type Screen = { name: 'title' } | { name: 'create' } | { name: 'play'; game: Game } | { name: 'chronicle'; game: Game };
 
@@ -62,7 +63,11 @@ export function App() {
     case 'play':
       return <Play game={screen.game} onDeath={() => setScreen({ name: 'chronicle', game: screen.game })} onQuit={() => setScreen({ name: 'title' })} />;
     case 'chronicle':
-      return <ChronicleView state={screen.game.state} onDone={() => setScreen({ name: 'title' })} />;
+      return <ChronicleView state={screen.game.state} onDone={() => setScreen({ name: 'title' })} onContinueAsHeir={(id) => {
+        const next = Game.start(continueAsHeir(screen.game.state, id), content);
+        void saves.write(saveIdFor(next.state.seed), next.save());
+        setScreen({ name: 'play', game: next });
+      }} />;
   }
 }
 

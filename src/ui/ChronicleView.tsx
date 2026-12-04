@@ -3,13 +3,17 @@ import { useEffect, useMemo } from 'react';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import { buildChronicle } from '../engine/chronicle';
 import type { GameState } from '../engine/state';
+import { ageOf } from '../engine/sim';
 import { focusFirst, useNav } from './nav';
 import { LegacyRecap } from './Analytics';
 
-export function ChronicleView({ state, onDone }: { state: GameState; onDone: () => void }) {
+export function ChronicleView({ state, onDone, onContinueAsHeir }: { state: GameState; onDone: () => void; onContinueAsHeir?: (id: string) => void }) {
   const c = useMemo(() => buildChronicle(state), [state]);
   useNav({ back: onDone });
   useEffect(() => focusFirst(), []);
+  const adultChildren = Object.values(state.npcs).filter((npc) => npc.relation === 'child' && npc.deathDay === undefined && ageOf(npc, state.day) >= 18);
+  const groomed = state.memoir?.heirId;
+  const heirs = adultChildren.sort((a, b) => Number(b.id === groomed) - Number(a.id === groomed) || b.relationship - a.relationship);
   return (
     <main className="chronicle">
       <article>
@@ -110,6 +114,17 @@ export function ChronicleView({ state, onDone }: { state: GameState; onDone: () 
             ))}
           </ul>
         </section>
+        {heirs.length > 0 && onContinueAsHeir && (
+          <section>
+            <h2>Keep the family story going</h2>
+            <p>{groomed && heirs.some((heir) => heir.id === groomed) ? 'Your groomed heir is first in line. Choose any adult child to continue.' : 'Choose an adult child to continue with their inheritance, family and the people they know.'}</p>
+            {heirs.map((heir) => (
+              <button data-nav key={heir.id} onClick={() => onContinueAsHeir(heir.id)}>
+                Continue as {heir.firstName} {heir.surname}{heir.id === groomed ? ' · groomed heir' : ''}
+              </button>
+            ))}
+          </section>
+        )}
         <button data-nav className="primary" onClick={onDone}>
           Back to the title screen
         </button>
