@@ -18,6 +18,7 @@ import { log } from '../engine/events';
 import { mediaDistributionAt } from '../world/historicalRuntime';
 import { multiply, type Money } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
+import { recordCrimeCase, openCases } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { nudge } from './effects';
@@ -58,6 +59,7 @@ export interface FameProfile {
   perks: string[];
   pressure: string;
   credibility: number;
+  brandImage: 'clean' | 'edgy' | 'outlaw';
 }
 
 /** The read a player gets in the Fame panel: tier, what they are known for, love vs heat, perks and pressure. */
@@ -65,6 +67,7 @@ export function fameProfile(sim: Sim): FameProfile {
   const f = fame(sim);
   const tier = Math.max(0, Math.min(TIERS.length - 1, Math.round(((f.rank ?? 0) * 1.6 + (f.fanbase ?? 0) / 25 + (f.clout ?? 0) / 40) / 1.6)));
   const love = Math.round(f.love ?? 50);
+  const brandImage = f.brandImage ?? (f.villain ? 'outlaw' : love >= 65 && f.heat < 35 ? 'clean' : 'edgy');
   const knownFor = (f.scandals ?? 0) >= 3 && (f.reputation ?? 50) < 42
     ? 'Scandal and drama'
     : f.lane
@@ -84,6 +87,7 @@ export function fameProfile(sim: Sim): FameProfile {
     perks: [...TIER_PERKS[tier]!],
     pressure: f.heat >= 70 ? 'No privacy at all. Every mistake is a headline.' : f.heat >= 40 ? 'The press know where you drink.' : f.heat >= 15 ? 'A photographer outside, now and then.' : 'You can still walk to the shop unnoticed.',
     credibility: Math.round(f.credibility ?? 55),
+    brandImage,
   };
 }
 
@@ -209,6 +213,15 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
   f.clout = clamp((f.clout ?? 0) + (hit ? 5 : flop ? 1 : 2) + (m.heat > 8 ? 2 : 0), 0, 100);
   f.love = clamp((f.love ?? 50) + (hit ? 4 : flop ? -3 : 1), 0, 100);
   f.credibility = clamp((f.credibility ?? 55) + (m.work ? 1 : 0), 0, 100);
+  let sportsFallout = '';
+  if (m.lane === 'sports' && s.player.job?.careerId === 'athlete') {
+    if (hit) s.player.job.performance = clamp(s.player.job.performance + 0.04, 0, 1);
+    else if (f.heat >= 50 || f.brandImage === 'outlaw') {
+      s.player.job.performance = clamp(s.player.job.performance - 0.06, 0, 1);
+      pay(sim, multiply(awe(sim), -0.5));
+      sportsFallout = ' The club fines you and leaves you on the bench next match.';
+    }
+  }
   // A moment that travels further than the work itself. Rare, and worth more than the fee.
   if (hit && (f.clout ?? 0) >= 35 && sim.rng.events.chance(0.18)) {
     f.viral = (f.viral ?? 0) + 1;
@@ -246,7 +259,7 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
   }
   if (m.id === 'fame_collab') nudge(f, { reputation: -5 });
   const verdict = hit ? 'It is a hit: the reviews glow, the numbers climb, and strangers start using your first name.' : flop ? 'It sinks. A few kind words, mostly from people who know you.' : 'It does respectably: not a sensation, but it keeps your name in circulation.';
-  return [card(sim, 'path_fame', `${m.label(sim)}${made}`, `${verdict}${fee.units > 0n ? ` ${cash(sim, fee)} after everyone’s cut.` : ''}`, { significance: hit ? 4 : 2 })];
+  return [card(sim, 'path_fame', `${m.label(sim)}${made}`, `${verdict}${sportsFallout}${fee.units > 0n ? ` ${cash(sim, fee)} after everyone’s cut.` : ''}`, { significance: hit ? 4 : 2 })];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -377,7 +390,7 @@ export function fameDeepActions(): ActionDef[] {
     {
       id: 'fame_feud',
       path: 'fame',
-      group: 'Press and PR',
+      group: 'Beefs and scandals',
       label: () => 'Call out a rival',
       hint: 'Pick a public fight with a rival. The papers love it; so, for a while, does the public.',
       show: (sim) => active(sim) && fame(sim).rank >= 2,
@@ -527,6 +540,163 @@ export function fameDeepActions(): ActionDef[] {
         return [card(sim, 'path_fame', 'The villain era', 'No more apologies. The interviews get sharper, the audience gets louder, and the people who loved you first start to leave.', { significance: 4 })];
       },
     },
+    ...(['clean', 'edgy', 'outlaw'] as const).map((image) => ({
+      id: `fame_image_${image}`, path: 'fame' as const, group: 'Brand image', free: true,
+      label: () => image === 'clean' ? 'Keep it family-friendly' : image === 'edgy' ? 'Keep an edge' : 'Lean into the outlaw image',
+      hint: image === 'clean' ? 'Mainstream sponsors feel safer; one scandal can cost more.' : image === 'edgy' ? 'A bit of risk and a bit of reach. Neither side fully trusts you.' : 'Street fans may show up; big brands and police pay closer attention.',
+      show: (sim: Sim) => active(sim) && fame(sim).brandImage !== image,
+      run: (sim: Sim) => {
+        const f = fame(sim); f.brandImage = image;
+        if (image === 'outlaw') { f.clout = clamp((f.clout ?? 0) + 4, 0, 100); f.doubleLifeExposure = clamp((f.doubleLifeExposure ?? 0) + (paths(sim).crime.active ? 8 : 0), 0, 100); }
+        if (image === 'clean') { f.love = clamp((f.love ?? 50) + 3, 0, 100); f.heat = clamp(f.heat - 3, 0, 100); }
+        return [card(sim, 'path_fame', 'A new public image', image === 'clean' ? 'The ads get brighter and the language gets careful. The sponsors relax.' : image === 'edgy' ? 'You stop sanding the rough edges off. Some people like you more; others make a note.' : 'You make the danger part of the story. The right crowd leans in; the police do too.', { significance: 2 })];
+      },
+    })),
+    {
+      id: 'fame_endorse_candidate', path: 'fame', group: 'Politics and causes',
+      label: () => 'Back a candidate in public', hint: 'Your face brings people to the rally. The wrong side can cost fans and deals.',
+      show: (sim) => active(sim) && !!sim.state.politics?.campaign && fame(sim).rank >= 1,
+      run: (sim) => {
+        const f = fame(sim); const campaign = sim.state.politics!.campaign!;
+        const pull = clamp(4 + (f.clout ?? 0) / 10 + ((f.reputation ?? 50) - 50) / 20 - f.heat / 25, -8, 14);
+        campaign.support = clamp(campaign.support + pull, 0, 100);
+        campaign.media = clamp(campaign.media + 8, 0, 100);
+        if ((f.heat > 55 || f.brandImage === 'outlaw') && campaign.planks.some((p) => p === 'crime' || p === 'policing')) {
+          campaign.support = clamp(campaign.support - 5, 0, 100); f.love = clamp((f.love ?? 50) - 4, 0, 100);
+          return [card(sim, 'path_fame', 'The endorsement backfires', 'The crowd came. So did the questions about your friends and your past. The candidate keeps smiling; the sponsors do not.', { significance: 3 })];
+        }
+        f.love = clamp((f.love ?? 50) + 2, 0, 100);
+        return [card(sim, 'path_fame', 'A bigger megaphone', `Your public backing moves campaign support by ${Math.round(pull)} points. A few people will remember which side you chose.`, { significance: 3 })];
+      },
+    },
+    {
+      id: 'fame_business_teamup', path: 'fame', group: 'Deals and empire',
+      label: () => 'Team up with a business', hint: 'Put your name on a product or place. A good fit lifts sales; a bad one sticks to you.',
+      show: (sim) => active(sim) && fame(sim).rank >= 1 && (sim.state.business?.companies ?? []).some((c) => c.playerManaged && c.status === 'operating'),
+      run: (sim) => {
+        const f = fame(sim); const company = [...(sim.state.business?.companies ?? [])].filter((c) => c.playerManaged && c.status === 'operating').sort((a, b) => b.reputation - a.reputation)[0];
+        if (!company) return [card(sim, 'path_fame', 'No deal to make', 'There is no active company to put your name beside.')];
+        const fit = f.brandImage === 'clean' ? 1 : f.brandImage === 'outlaw' ? -1 : 0;
+        company.clout = clamp(company.clout + 8 + (f.clout ?? 0) / 12, 0, 100);
+        company.reputation = clamp(company.reputation + fit * 4 + ((f.reputation ?? 50) - 50) / 15, 0, 100);
+        company.marketingBp = clamp(company.marketingBp + 150, 0, 5000);
+        return [card(sim, 'path_fame', `${company.name} gets a bigger crowd`, `Your name goes on the campaign. The business gets a lift in attention${fit < 0 ? ', and a few customers are uneasy about the outlaw image' : ''}.`, { significance: 3 })];
+      },
+    },
+    {
+      id: 'fame_pundit', path: 'fame', group: 'Deals and empire',
+      label: () => 'Take a pundit job', hint: 'A season in the studio: steady pay, a bigger audience, and every opinion can become a clip.',
+      show: (sim) => active(sim) && fame(sim).lane === 'sports' && fame(sim).rank >= 1 && !(fame(sim).contracts ?? []).some((c) => c.kind === 'pundit' && c.until > sim.state.day),
+      run: (sim) => {
+        const f = fame(sim); const weekly = net(f, multiply(awe(sim), 0.7 + f.rank * 0.15));
+        (f.contracts ??= []).push({ kind: 'pundit', label: 'Sports pundit', weekly, until: addYears(sim.state.day, 1) });
+        f.love = clamp((f.love ?? 50) + 2, 0, 100); f.clout = clamp((f.clout ?? 0) + 4, 0, 100);
+        return [card(sim, 'path_fame', 'From the pitch to the panel', `You are on the match show every week for a year. It pays ${cash(sim, weekly)} a week; the hot takes get replayed all week.`, { significance: 3 })];
+      },
+    },
+    {
+      id: 'fame_own_club', path: 'fame', group: 'Deals and empire',
+      label: () => 'Buy a stake in a local club', hint: 'A costly seat at the table. Fame brings fans; bills and bad seasons still arrive.',
+      show: (sim) => active(sim) && fame(sim).lane === 'sports' && fame(sim).rank >= 3 && !fame(sim).sportsClub,
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 40).units ? undefined : 'Save up about 40 weeks of average pay first.',
+      run: (sim) => {
+        const f = fame(sim); const investment = multiply(awe(sim), 40); pay(sim, multiply(investment, -1));
+        f.sportsClub = { name: `${sim.state.city === 'london' ? 'London' : 'New York'} Athletic`, stakePct: 15, investment };
+        f.clout = clamp((f.clout ?? 0) + 6, 0, 100);
+        return [card(sim, 'path_fame', 'A seat at the club', `You own 15% of ${f.sportsClub.name}. The supporters know your name; so does the accounts department.`, { significance: 4 })];
+      },
+    },
+    {
+      id: 'fame_power_couple', path: 'fame', group: 'Inner circle',
+      label: () => 'Go public as a power couple', hint: 'Joint attention opens deals. A breakup or scandal now hits both of you.',
+      show: (sim) => active(sim) && !fame(sim).powerCoupleId && Object.values(sim.state.npcs).some((n) => ['partner', 'spouse'].includes(n.bond) && n.deathDay === undefined),
+      run: (sim) => {
+        const f = fame(sim); const partner = Object.values(sim.state.npcs).filter((n) => ['partner', 'spouse'].includes(n.bond) && n.deathDay === undefined).sort((a, b) => b.relationship - a.relationship)[0];
+        if (!partner) return [card(sim, 'path_fame', 'No partner to announce', 'There is nobody beside you for the cameras today.')];
+        f.powerCoupleId = partner.id; f.love = clamp((f.love ?? 50) + 8, 0, 100); f.clout = clamp((f.clout ?? 0) + 8, 0, 100);
+        (f.contracts ??= []).push({ kind: 'couple_deal', label: 'Joint public deal', weekly: net(f, multiply(awe(sim), 0.35 + f.rank * 0.1)), until: addYears(sim.state.day, 1) });
+        return [card(sim, 'path_fame', 'Two names, one headline', `${partner.firstName} is beside you at every event. A joint deal pays; private arguments are now public stories.`, { significance: 3 })];
+      },
+    },
+    {
+      id: 'fame_support_partner', path: 'fame', group: 'Inner circle',
+      label: () => 'Put the phones away and talk', hint: 'Show up for your partner away from cameras. It costs time and a little money, but helps the bond.',
+      show: (sim) => active(sim) && !!fame(sim).powerCoupleId && (sim.state.npcs[fame(sim).powerCoupleId!]?.relationship ?? 100) < 85,
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 2).units ? undefined : 'You need about two weeks of pay to clear the time and travel.',
+      run: (sim) => {
+        const f = fame(sim); const partner = f.powerCoupleId ? sim.state.npcs[f.powerCoupleId] : undefined;
+        if (!partner) return [card(sim, 'path_fame', 'A quiet conversation', 'The person you wanted to reach is no longer there.')];
+        pay(sim, multiply(awe(sim), -2)); partner.relationship = clamp(partner.relationship + 16, -100, 100); partner.grudge = Math.max(0, partner.grudge - 1);
+        f.heat = clamp(f.heat - 4, 0, 100); f.love = clamp((f.love ?? 50) + 2, 0, 100);
+        return [card(sim, 'path_fame', 'A night without cameras', `You and ${partner.firstName} talk until the room is empty. The relationship has a little more room to breathe.`, { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_turn_away_chaser', path: 'fame', group: 'Inner circle',
+      label: () => 'Turn away a clout-chaser', hint: 'A new face wants access, not friendship. Say no before they learn too much.',
+      show: (sim) => active(sim) && (fame(sim).clout ?? 0) >= 35 && !(sim.state.player.flags ?? []).includes('fame_chaser_warned'),
+      free: true,
+      run: (sim) => {
+        const f = fame(sim); const rng = sim.rng.npc;
+        const person = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(18, 40)), bond: 'acquaintance', context: 'work', occupation: 'new follower', relationship: -10 });
+        person.grudge = 2; (sim.state.player.flags ??= []).push('fame_chaser_warned');
+        f.credibility = clamp((f.credibility ?? 55) + 2, 0, 100);
+        return [card(sim, 'path_fame', 'Access denied', `${person.firstName} ${person.surname} is turned away from the inner room. They have a story about being snubbed; they do not have your private messages.`, { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_hire_friend', path: 'fame', group: 'Inner circle',
+      label: () => 'Put a day-one friend on payroll', hint: 'Give a loyal friend a paid role. Trust rises; mixing friendship and work can still go wrong.',
+      show: (sim) => active(sim) && !(fame(sim).fameCircle ?? []).some((x) => x.role === 'day_one') && Object.values(sim.state.npcs).some((n) => n.bond === 'friend' && n.deathDay === undefined),
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 2).units ? undefined : 'You need about two weeks of pay for the first month.',
+      run: (sim) => {
+        const f = fame(sim); const friend = Object.values(sim.state.npcs).filter((n) => n.bond === 'friend' && n.deathDay === undefined).sort((a, b) => b.relationship - a.relationship)[0];
+        if (!friend) return [card(sim, 'path_fame', 'No trusted friend', 'The inner circle is empty for now.')];
+        pay(sim, multiply(awe(sim), -2)); (f.fameCircle ??= []).push({ npcId: friend.id, role: 'day_one', loyalty: clamp(friend.relationship, 0, 100) });
+        return [card(sim, 'path_fame', 'A familiar face on the team', `${friend.firstName} joins the team. They know you before the cameras, which can be a strength or a risk.`, { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_ex_leak', path: 'fame', group: 'Inner circle',
+      label: () => 'Pay to settle an ex’s story', hint: 'Make peace before a private story hits the papers. Paying does not erase the memory.',
+      show: (sim) => active(sim) && Object.values(sim.state.npcs).some((n) => n.bond === 'ex_partner' && n.grudge > 0 && n.deathDay === undefined),
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 4).units ? undefined : 'You need about four weeks of pay to make the offer.',
+      run: (sim) => {
+        const ex = Object.values(sim.state.npcs).filter((n) => n.bond === 'ex_partner' && n.grudge > 0 && n.deathDay === undefined).sort((a, b) => b.grudge - a.grudge)[0];
+        if (!ex) return [card(sim, 'path_fame', 'No story to settle', 'Nobody has an old score to sell today.')];
+        pay(sim, multiply(awe(sim), -4)); ex.grudge = Math.max(0, ex.grudge - 3); ex.relationship = clamp(ex.relationship + 12, -100, 100); fame(sim).heat = clamp(fame(sim).heat - 5, 0, 100);
+        return [card(sim, 'path_fame', 'A story stays private', `${ex.firstName} agrees not to sell the messages. You have bought time, not trust.`, { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_diss_track', path: 'fame', group: 'Beefs and scandals',
+      label: () => 'Drop a diss track about the street', hint: 'Clout can jump. If you name real people, lyrics and messages can become evidence.',
+      show: (sim) => active(sim) && fame(sim).lane === 'music' && sim.state.player.paths.crime.active,
+      run: (sim) => {
+        const f = fame(sim); const c = sim.state.player.paths.crime; const crew = c.crew ?? [];
+        f.clout = clamp((f.clout ?? 0) + 12, 0, 100); f.fanbase = clamp((f.fanbase ?? 0) + 4, 0, 100); f.love = clamp((f.love ?? 50) - 3, 0, 100); f.heat = clamp(f.heat + 8, 0, 100);
+        c.heat = clamp(c.heat + 12, 0, 100); f.doubleLifeExposure = clamp((f.doubleLifeExposure ?? 0) + 28, 0, 100);
+        const crewCase = crew.length >= 2 && (f.doubleLifeExposure ?? 0) >= 40 && !openCases(sim).some((caseFile) => caseFile.perpetratorIds.includes(sim.state.player.id) && caseFile.crimeType === 'organised_criminal_enterprise');
+        if (crewCase) {
+          const snitch = [...crew].sort((a, b) => a.loyalty - b.loyalty)[0];
+          const perpetratorIds = [sim.state.player.id, ...crew.map((member) => member.npcId)];
+          recordCrimeCase(sim, { crimeType: 'organised_criminal_enterprise', perpetratorIds, forensicClues: ['Lyrics name a real meeting place', 'Leaked messages link the artist to the crew', 'Money from performances does not match declared income'], witnessIds: snitch && snitch.loyalty < 45 ? [snitch.npcId] : [] });
+          c.heat = clamp(c.heat + 18, 0, 100);
+          return [card(sim, 'path_fame', 'The lyrics become evidence', 'A rival sends a clip to investigators. Messages and money now point to the crew as well as the song. An enterprise case opens.', { significance: 5, interrupt: 'danger' })];
+        }
+        return [card(sim, 'path_fame', 'The track travels', 'The lines are repeated all weekend. The police save a copy, and someone in the crew asks what else you put in the verse.', { significance: 4 })];
+      },
+    },
+    {
+      id: 'fame_hide_paper_trail', path: 'fame', group: 'Beefs and scandals',
+      label: () => 'Clean up the double life', hint: 'Pay an accountant and a lawyer to separate public income from street money. Open cases stay open.',
+      show: (sim) => active(sim) && sim.state.player.paths.crime.active && (fame(sim).doubleLifeExposure ?? 0) > 0,
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 5).units ? undefined : 'You need about five weeks of pay.',
+      run: (sim) => {
+        const f = fame(sim); pay(sim, multiply(awe(sim), -5)); f.doubleLifeExposure = clamp((f.doubleLifeExposure ?? 0) - 25, 0, 100); f.heat = clamp(f.heat - 4, 0, 100); sim.state.player.paths.crime.heat = clamp(sim.state.player.paths.crime.heat - 4, 0, 100);
+        return [card(sim, 'path_fame', 'A cleaner paper trail', 'The money is harder to follow now. It is not gone from the books, and investigators already holding a case will keep looking.', { significance: 3 })];
+      },
+    },
   ];
   return [...lanes, ...moves, ...business];
 }
@@ -592,7 +762,7 @@ export function tickFameDepth(sim: Sim): Card | undefined {
       ],
     };
   }
-  if ((f.reputation ?? 50) < 25 && (f.contracts ?? []).some((c) => c.kind === 'sponsor' && c.until > sim.state.day) && sim.rng.events.chance(0.12)) {
+  if (((f.reputation ?? 50) < 25 || (f.brandImage === 'clean' && f.heat >= 70)) && (f.contracts ?? []).some((c) => c.kind === 'sponsor' && c.until > sim.state.day) && sim.rng.events.chance(0.12)) {
     return {
       ...card(sim, 'path_sponsor_drop', 'The sponsor is reconsidering', write(sim, 'The brand is worried about the photographs and the headlines. Their contract is under review.'), { significance: 3, interrupt: 'money' }),
       choices: [
@@ -611,10 +781,14 @@ export function tickFameDepth(sim: Sim): Card | undefined {
       ],
     };
   }
-  if (f.rank >= 1 && !(f.contracts ?? []).some((c) => c.kind === 'sponsor') && sim.rng.events.chance((f.agent ? 0.07 : 0.035) + (f.fanbase ?? 0) / 500 + (f.reputation ?? 50) / 1000)) {
+  const sponsorImageBoost = f.brandImage === 'clean' ? 0.025 : f.brandImage === 'outlaw' ? -0.015 : 0;
+  const sportsBoost = f.lane === 'sports' && ((f.contracts ?? []).some((c) => c.kind === 'season') || f.sportsClub) ? 0.025 : 0;
+  if (f.rank >= 1 && !(f.contracts ?? []).some((c) => c.kind === 'sponsor') && sim.rng.events.chance((f.agent ? 0.07 : 0.035) + (f.fanbase ?? 0) / 500 + (f.reputation ?? 50) / 1000 + sponsorImageBoost + sportsBoost)) {
     const brand = sim.rng.text.pick(y < 1985 ? ['Brightway margarine', 'Halcyon cigarettes', 'Kestrel cola', 'Vantage motor oil'] : ['Kestrel cola', 'Lumen phones', 'Northgate building society', 'Vantage cars', 'Stride trainers']);
     const tier = (f.reputation ?? 50) < 25 ? 0.6 : (f.reputation ?? 50) >= 75 ? 1.2 : 1;
-    const weekly = multiply(awe(sim), (0.25 + (f.fanbase ?? 0) / 80) * f.rank * tier * (f.agent ? 1.3 : 1));
+    const imageTier = f.brandImage === 'clean' ? 1.15 : f.brandImage === 'outlaw' ? 0.7 : 1;
+    const sportsTier = f.lane === 'sports' && f.sportsClub ? 1.1 : 1;
+    const weekly = multiply(awe(sim), (0.25 + (f.fanbase ?? 0) / 80) * f.rank * tier * imageTier * sportsTier * (f.agent ? 1.3 : 1));
     return {
       ...card(sim, 'path_sponsor', 'An offer', write(sim, `${brand} would like you to be the face of their next campaign: ${cash(sim, weekly)} a week for a year.`), { significance: 2, interrupt: 'money' }),
       choices: [
@@ -662,7 +836,9 @@ export function resolveFameChoice(sim: Sim, kind: string, choiceId: string): str
       return 'Through the kitchens, past a startled pastry chef, into a taxi. For tonight, you got away.';
     case 'path_sponsor': {
       const tier = (f.reputation ?? 50) < 25 ? 0.6 : (f.reputation ?? 50) >= 75 ? 1.2 : 1;
-      const weekly = multiply(awe(sim), (0.25 + (f.fanbase ?? 0) / 80) * Math.max(1, f.rank) * tier * (f.agent ? 1.3 : 1));
+      const imageTier = f.brandImage === 'clean' ? 1.15 : f.brandImage === 'outlaw' ? 0.7 : 1;
+      const sportsTier = f.lane === 'sports' && f.sportsClub ? 1.1 : 1;
+      const weekly = multiply(awe(sim), (0.25 + (f.fanbase ?? 0) / 80) * Math.max(1, f.rank) * tier * imageTier * sportsTier * (f.agent ? 1.3 : 1));
       if (choiceId === 'reject') {
         nudge(f, { reputation: 4 });
         f.clout = clamp((f.clout ?? 0) - 1, 0, 100);

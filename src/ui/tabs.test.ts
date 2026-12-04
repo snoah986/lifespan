@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { CAREER_PATH_TABS, CAREER_TABS, CRIME_TABS, careerTabLabel, crimeTabForGroup, crimeTabLabel } from './tabs';
+import { PUBLIC_LIFE_TABS } from './PublicLifePanel';
 
 describe('career and crime sub-tab navigation', () => {
+  it('keeps Public Life in four focused rooms and routes all its action groups', () => {
+    expect(PUBLIC_LIFE_TABS.map((t) => t.id)).toEqual(['spotlight', 'deals', 'beefs', 'circle']);
+    expect(PUBLIC_LIFE_TABS.map((t) => t.label)).toEqual(['Spotlight & PR', 'Deals & Empire', 'Beefs & Scandals', 'Inner Circle']);
+    const groups = PUBLIC_LIFE_TABS.flatMap((t) => t.groups);
+    expect(groups).toContain('Beefs and scandals');
+    expect(groups).toContain('Inner circle');
+    expect(groups).toContain('Deals and empire');
+  });
+
   it('offers the four career sub-tabs in order, with every label filled', () => {
     expect(CAREER_TABS.map((t) => t.id)).toEqual(['overview', 'market', 'forces', 'receipts']);
     expect(CAREER_TABS.map((t) => t.label)).toEqual(['Overview', 'Job Market', 'Armed Forces & Intelligence', 'Receipts & Reputation']);

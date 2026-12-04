@@ -3,7 +3,10 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
+import { createNpc } from '../engine/sim';
 import { PATH_SESSIONS } from '../engine/sessions';
+import { planCampaign } from './politics';
+import { foundBusiness } from '../world/business';
 import { listPathActions, resolvePathChoice, runPathAction, tickPaths } from './paths';
 import { LANES, fameIncome, tickFameDepth } from './fame';
 
@@ -52,6 +55,64 @@ describe('deep fame: lanes', () => {
 });
 
 describe('deep fame: work, money and press', () => {
+  it('lets fame shift campaign support and lift a real company', () => {
+    const g = star('fame-public-power', 2);
+    const f = g.state.player.paths.fame;
+    f.love = 72; f.clout = 80; f.reputation = 75;
+    planCampaign(g.sim, { office: 'Councillor', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 55, media: 45 });
+    const support = g.state.politics!.campaign!.support;
+    runPathAction(g.sim, 'fame_endorse_candidate');
+    expect(g.state.politics!.campaign!.support).toBeGreaterThan(support);
+
+    g.state.day += 31;
+    const company = foundBusiness(g.sim, 'Corner Records', 'media', multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 80));
+    const before = company.clout;
+    runPathAction(g.sim, 'fame_business_teamup');
+    expect(company.clout).toBeGreaterThan(before);
+    expect(company.marketingBp).toBeGreaterThan(500);
+  });
+
+  it('ties a music star’s street beef to an enterprise case when the crew is large enough', () => {
+    const g = star('fame-crime-crossover', 2);
+    const f = g.state.player.paths.fame;
+    f.lane = 'music'; f.doubleLifeExposure = 20;
+    const crime = g.state.player.paths.crime;
+    crime.active = true; crime.rank = 2;
+    crime.crew = [
+      { npcId: 'crew_a', role: 'lookout', loyalty: 75, nerve: 70 },
+      { npcId: 'crew_b', role: 'fixer', loyalty: 25, nerve: 55 },
+    ];
+    runPathAction(g.sim, 'fame_diss_track');
+    expect(g.state.justiceLedger?.some((caseFile) => caseFile.crimeType === 'organised_criminal_enterprise' && caseFile.perpetratorIds.length === 3)).toBe(true);
+    expect(g.state.justiceLedger?.find((caseFile) => caseFile.crimeType === 'organised_criminal_enterprise')?.witnessIds).toContain('crew_b');
+    expect(f.doubleLifeExposure).toBeGreaterThanOrEqual(40);
+    expect(crime.heat).toBeGreaterThan(20);
+  });
+
+  it('starts a sports star’s move into punditry and a club stake with money at risk', () => {
+    const g = star('fame-sports-pivot', 3);
+    const f = g.state.player.paths.fame;
+    f.lane = 'sports';
+    runPathAction(g.sim, 'fame_pundit');
+    expect(f.contracts?.some((deal) => deal.kind === 'pundit')).toBe(true);
+    g.state.day += 31;
+    const moneyBefore = g.state.player.money.units;
+    runPathAction(g.sim, 'fame_own_club');
+    expect(f.sportsClub?.stakePct).toBe(15);
+    expect(g.state.player.money.units).toBeLessThan(moneyBefore);
+  });
+
+  it('links a real partner to public deals and shows image labels', () => {
+    const g = star('fame-inner-circle', 1);
+    const partner = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.player.birthDay, bond: 'partner', context: 'romance', relationship: 80 });
+    const f = g.state.player.paths.fame;
+    f.brandImage = 'clean';
+    runPathAction(g.sim, 'fame_power_couple');
+    expect(f.powerCoupleId).toBe(partner.id);
+    expect(f.contracts?.some((deal) => deal.kind === 'couple_deal')).toBe(true);
+    expect(Game.load(g.save(), content).state.player.paths.fame.powerCoupleId).toBe(partner.id);
+  });
+
   it('tracks fanbase, clout, reputation, and press heat as separate save fields', () => {
     const g = star('fame-metrics', 0);
     runPathAction(g.sim, 'fame_lane_music');

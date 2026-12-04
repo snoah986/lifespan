@@ -196,7 +196,7 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
 }
 
 /** The path dashboards with their actions. Pass `paths` to scope the panel to one workspace (fame, forces). */
-export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other lives' }: { game: Game; onChange: () => void; onPlay?: (actionId: string) => void; paths?: readonly PathId[]; heading?: string }) {
+export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other lives', actionGroups }: { game: Game; onChange: () => void; onPlay?: (actionId: string) => void; paths?: readonly PathId[]; heading?: string; actionGroups?: readonly string[] }) {
   const actions = game.pathActions();
   const playable = usePlayable(game, actions.map((a) => a.id));
   const locked = game.blocked || game.state.ended;
@@ -205,6 +205,7 @@ export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other liv
   };
   const record = game.state.log.filter((entry) => entry.eventId?.startsWith('path_')).slice(-12).reverse();
   const shown = paths ?? PATH_IDS;
+  const groupAllowed = (a: PathActionView) => !actionGroups || actionGroups.includes(a.group ?? '');
   return (
     <div className="paths-panel">
       <h3 className="drawer-sub">{heading}</h3>
@@ -213,7 +214,7 @@ export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other liv
       </p>
       <div className="path-grid">
         {shown.map((id) => (
-          <PathCard key={id} game={game} id={id} actions={actions.filter((a) => a.path === id).map((a) => (locked ? { ...a, available: false, reason: a.reason ?? 'Answer the current card first.' } : a))} onAct={act} onPlay={locked ? undefined : onPlay} playable={playable} />
+          <PathCard key={id} game={game} id={id} actions={actions.filter((a) => a.path === id && groupAllowed(a)).map((a) => (locked ? { ...a, available: false, reason: a.reason ?? 'Answer the current card first.' } : a))} onAct={act} onPlay={locked ? undefined : onPlay} playable={playable} />
         ))}
       </div>
       {record.length > 0 && (

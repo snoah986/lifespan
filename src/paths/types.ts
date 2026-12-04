@@ -123,6 +123,16 @@ export interface PathState {
   milestones?: number;
   /** Moments that travelled further than you did. */
   viral?: number;
+  /** The face sold to the public, sponsors and the press. */
+  brandImage?: 'clean' | 'edgy' | 'outlaw';
+  /** Exposure from lyrics, messages and money that join fame to organised crime. */
+  doubleLifeExposure?: number;
+  /** A public power-couple deal, linked to a real partner NPC. */
+  powerCoupleId?: string;
+  /** People from the inner circle who have a paid role in the public career. */
+  fameCircle?: { npcId: string; role: 'day_one' | 'manager'; loyalty: number }[];
+  /** Athlete's stake in a club started through public life. */
+  sportsClub?: { name: string; stakePct: number; investment: Money };
   /** Chose the villain era after a fall: attention up, affection down. */
   villain?: boolean;
   /** A merch line paying weekly until this day. */

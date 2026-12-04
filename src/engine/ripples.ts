@@ -177,6 +177,8 @@ function fameRipples(sim: Sim): void {
     const target = clamp(50 + (rep - 50) * 0.6 + clout * 0.25, 0, 100);
     c.reputation = clamp(c.reputation + clamp((target - c.reputation) / 12, -1.5, 1.5), 0, 100);
     c.clout = clamp(c.clout + clamp((clout - c.clout) / 20, -1, 1), 0, 100);
+    if (fame.brandImage === 'outlaw' && ['media', 'tech', 'finance'].includes(c.sector)) c.auditHeat = clamp(c.auditHeat + 0.35, 0, 100);
+    if (fame.brandImage === 'clean' && fame.heat >= 65) c.reputation = clamp(c.reputation - 0.4, 0, 100);
   }
 
   // A campaign rides (or drowns in) the candidate's public standing.
@@ -184,6 +186,35 @@ function fameRipples(sim: Sim): void {
   if (camp) {
     camp.media = clamp(camp.media + clamp((clout - camp.media) / 25, -1, 1.5), 0, 100);
     camp.support = clamp(camp.support + clamp((rep - 50) / 40 - fame.heat / 70, -2, 1.5), 0, 100);
+    if (fame.brandImage === 'outlaw' && camp.planks.some((plank) => plank === 'crime' || plank === 'policing')) camp.support = clamp(camp.support - 0.7, 0, 100);
+  }
+
+  // A sports career's form feeds public love. The player can pivot to pundit work or club ownership in Fame.
+  if (fame.lane === 'sports' && s.player.job?.careerId === 'athlete') {
+    const form = s.player.job.performance;
+    if (form >= 0.78) { fame.love = clamp((fame.love ?? 50) + 0.45, 0, 100); fame.clout = clamp((fame.clout ?? 0) + 0.35, 0, 100); }
+    if (form < 0.3) fame.heat = clamp(fame.heat + 0.25, 0, 100);
+  }
+  if (fame.sportsClub && camp?.planks.includes('sports')) camp.support = clamp(camp.support + 0.3, 0, 100);
+
+  // Partners and exes have their own memories. Being famous changes what a falling-out can cost.
+  const partner = fame.powerCoupleId ? s.npcs[fame.powerCoupleId] : undefined;
+  if (partner && partner.deathDay === undefined && partner.relationship < 15) {
+    fame.love = clamp((fame.love ?? 50) - 0.7, 0, 100);
+    fame.heat = clamp(fame.heat + 0.5, 0, 100);
+    once(sim, `power-couple-row:${yearOfDay(s.day)}`, () => note(sim, 'fame', ['fame', 'money'], 'A private split goes public', `${partner.firstName} and the star are no longer in step. The joint deal is under pressure, and every old photograph gets a new caption.`, 3));
+  }
+  const bitterEx = Object.values(s.npcs).find((npc) => npc.bond === 'ex_partner' && npc.deathDay === undefined && npc.grudge >= 8);
+  if (bitterEx && fame.heat >= 25) {
+    once(sim, `ex-leak:${bitterEx.id}:${yearOfDay(s.day)}`, () => {
+      fame.heat = clamp(fame.heat + 8, 0, 100); fame.love = clamp((fame.love ?? 50) - 5, 0, 100);
+      note(sim, 'fame', ['fame', 'politics'], 'An old message gets out', `${bitterEx.firstName} shares a private story. The details are small; the timing is not.`, 3);
+    });
+  }
+
+  if (s.player.paths.crime.active && fame.rank >= 1 && fame.brandImage === 'outlaw') {
+    fame.doubleLifeExposure = clamp((fame.doubleLifeExposure ?? 0) + 0.5, 0, 100);
+    s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 0.3, 0, 100);
   }
 
   const awards = grew(sim, 'awards', fame.awards ?? 0);

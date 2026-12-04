@@ -1,31 +1,69 @@
-/**
- * Public Life tab: fame is its own system now, with the studio tools beside it. Nothing here is stacked inside Career.
- */
+/** Fame / Public Life: a small set of focused rooms for work, deals, feuds and the people closest to the star. */
+import { useState } from 'react';
 import type { Game } from '../engine/game';
+import { formatMoney } from '../engine/money';
 import { fameProfile } from '../paths/fame';
 import { PathsPanel } from './PathsPanel';
 import { ProjectStudio } from './ProjectStudio';
 import { PanelHead, Pill, Pills } from './kit';
 
+export const PUBLIC_LIFE_TABS = [
+  { id: 'spotlight', label: 'Spotlight & PR', groups: ['', 'Choose a lane', 'Work', 'Press and PR', 'Public life', 'Redemption'] },
+  { id: 'deals', label: 'Deals & Empire', groups: ['Deals', 'Shows and merch', 'Deals and empire', 'Politics and causes', 'Brand image'] },
+  { id: 'beefs', label: 'Beefs & Scandals', groups: ['Beefs and scandals'] },
+  { id: 'circle', label: 'Inner Circle', groups: ['Inner circle'] },
+] as const;
+type TabId = (typeof PUBLIC_LIFE_TABS)[number]['id'];
+
+function brandName(image: 'clean' | 'edgy' | 'outlaw'): string {
+  return image === 'clean' ? 'Clean Star' : image === 'outlaw' ? 'Outlaw / Street' : 'Edgy';
+}
+
 export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
-  const path = game.state.player.paths.fame;
+  const [tab, setTab] = useState<TabId>('spotlight');
+  const s = game.state;
+  const path = s.player.paths.fame;
   const profile = fameProfile(game.sim);
+  const deals = (path.contracts ?? []).filter((deal) => deal.until > s.day);
+  const latestRipples = (s.ripples ?? []).filter((ripple) => ripple.to.includes('fame')).slice(-2).reverse();
+  const partner = path.powerCoupleId ? s.npcs[path.powerCoupleId] : undefined;
+  const dynamicRipples: string[] = [];
+  if (path.active && s.player.paths.crime.active) dynamicRipples.push(`Police heat is ${s.player.paths.crime.heat}. Lyrics, crew messages and public posts can join the two stories.`);
+  if (path.active && s.politics?.campaign) dynamicRipples.push(`Your name is helping the ${s.politics.campaign.district} campaign reach more people. A public row can drag support back down.`);
+  if (path.active && s.player.job?.careerId === 'athlete') dynamicRipples.push('Your match form and your public image now share the same headlines. A bad week can cost both trust and sponsors.');
+  if (path.lane === 'sports' && s.politics?.campaign) dynamicRipples.push('Your political backing is in the sports pages too. Sponsors may like the crowd it brings, or ask you to keep quiet.');
+  if (path.active && (s.business?.companies ?? []).some((company) => company.playerManaged && company.status === 'operating')) dynamicRipples.push('Your name can lift a company’s crowd and sales. Bad press can lower trust in both.');
+  if (partner && path.active) dynamicRipples.push(`${partner.firstName} is part of the public story now. Joint deals can grow; a split can become tomorrow’s headline.`);
+  const rippleLines = [...latestRipples.map((ripple) => `${ripple.title}: ${ripple.text}`), ...dynamicRipples].slice(0, 4);
+
   return (
     <div className="public-life">
-      <PanelHead kicker="Public life" title="Fame, press and the work">
-        <p className="meta">
-          {path.active
-            ? `${profile.tierLabel} · known for ${profile.knownFor.toLowerCase()}. ${profile.loveWord} by the public, ${profile.heatWord.toLowerCase()}.`
-            : 'Not famous yet. Music, sport, scandal or a good story can all start it.'}
-        </p>
-        <Pills>
-          <Pill label="Love" value={`${profile.love}/100`} tone={profile.love >= 50 ? 'good' : 'bad'} />
-          <Pill label="Credibility" value={`${profile.credibility}/100`} tone="accent" />
-          <Pill label="Press" value={profile.heatWord} tone={path.heat >= 60 ? 'bad' : 'neutral'} />
-        </Pills>
+      <PanelHead kicker="Public Life" title="Fame, press and the work">
+        <p className="meta">{path.active ? `${profile.tierLabel} · known for ${profile.knownFor.toLowerCase()}.` : 'Not famous yet. Sport, music, a big story or a bold move can start it.'}</p>
+        <div className="fame-status" aria-label="Fame status">
+          <Pills>
+            <Pill label="Fame tier" value={profile.tierLabel} tone={path.active ? 'accent' : 'neutral'} />
+            <Pill label="Public love" value={`${profile.love}/100`} tone={profile.love >= 50 ? 'good' : 'bad'} />
+            <Pill label="Press heat" value={`${path.heat}/100 · ${profile.heatWord}`} tone={path.heat >= 55 ? 'bad' : 'neutral'} />
+            <Pill label="Brand image" value={brandName(profile.brandImage)} tone={profile.brandImage === 'clean' ? 'good' : profile.brandImage === 'outlaw' ? 'bad' : 'accent'} />
+            <Pill label="Active deals" value={`${deals.length}`} />
+          </Pills>
+        </div>
       </PanelHead>
-      <PathsPanel game={game} onChange={onChange} onPlay={onPlay} paths={['fame']} heading="Fame" />
-      <ProjectStudio game={game} onChange={onChange} />
+      <section className="fame-ripples" aria-live="polite" aria-label="Active Ripples">
+        <strong>Active Ripples</strong>
+        {rippleLines.length ? <ul>{rippleLines.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</ul> : <p>No big crossovers right now. Fame moves quietly until another part of life catches up.</p>}
+      </section>
+      <div className="sub-tabs" role="tablist" aria-label="Public Life sections">
+        {PUBLIC_LIFE_TABS.map((entry) => <button key={entry.id} data-nav role="tab" type="button" aria-selected={tab === entry.id} className={tab === entry.id ? 'sub-tab active' : 'sub-tab'} onClick={() => setTab(entry.id)}>{entry.label}</button>)}
+      </div>
+      <div className="sub-tab-body" role="tabpanel" aria-label={PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)?.label}>
+        <PathsPanel game={game} onChange={onChange} onPlay={onPlay} paths={['fame']} heading={tab === 'spotlight' ? 'Your spotlight' : PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)!.label} actionGroups={PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)!.groups} />
+        {tab === 'spotlight' && <ProjectStudio game={game} onChange={onChange} />}
+        {tab === 'deals' && path.sportsClub && <section className="fame-deals"><h3>Club stake</h3><p>{path.sportsClub.name} · {path.sportsClub.stakePct}% owned · put in {formatMoney(path.sportsClub.investment, { date: s.day })}</p><p>Your sports profile brings fans, but club bills and poor seasons can still bite.</p></section>}
+        {tab === 'deals' && deals.length > 0 && <section className="fame-deals"><h3>Deals running now</h3><ul>{deals.map((deal, index) => <li key={`${deal.kind}-${index}`}>{deal.label} · {deal.kind.replace(/_/g, ' ')}</li>)}</ul></section>}
+        {tab === 'circle' && path.fameCircle?.length ? <section className="fame-deals"><h3>Your team</h3><ul>{path.fameCircle.map((member) => <li key={member.npcId}>{s.npcs[member.npcId] ? `${s.npcs[member.npcId]!.firstName} ${s.npcs[member.npcId]!.surname}` : 'A day-one friend'} · {member.role === 'day_one' ? 'day-one friend' : 'manager'} · loyalty {member.loyalty}/100</li>)}</ul></section> : null}
+      </div>
     </div>
   );
 }
