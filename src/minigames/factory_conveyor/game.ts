@@ -20,6 +20,7 @@ import {
   applyConveyorAction,
   buildResult,
   computeScore,
+  metricsFrom,
   createConveyorConfig,
   createConveyorState,
   summarize,
@@ -215,6 +216,12 @@ export class FactoryConveyorGame implements MinigameHandle {
     this.app.renderer.resize(measured.width, measured.height);
     this.layout = computeLayout(measured.width, measured.height);
     this.rebuild();
+  }
+
+  /** Live read-only view for the shared debug harness. */
+  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+    const summary = summarize(this.state);
+    return { score: computeScore(summary), metrics: metricsFrom(summary) };
   }
 
   destroy(): void {

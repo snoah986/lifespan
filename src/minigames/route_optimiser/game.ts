@@ -15,6 +15,7 @@ import { resolveRouteSkin, type RouteSkin } from './skins';
 import {
   MAX_STEP_MS,
   buildRouteResult,
+  summarizeRoute,
   createRouteState,
   endShift,
   moveVehicle,
@@ -193,6 +194,12 @@ export class RouteOptimiserGame implements MinigameHandle {
       measured.width >= 720 && measured.width / measured.height >= 1.1,
     );
     this.applyCanvasSize();
+  }
+
+  /** Live read-only view for the shared debug harness. */
+  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+    const summary = summarizeRoute(this.state);
+    return { score: summary.score, metrics: summary.metrics };
   }
 
   destroy(): void {

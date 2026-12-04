@@ -23,6 +23,7 @@ import {
   dispatchCrew,
   recallCrew,
   selectIncident,
+  summarizeCrisis,
   tickCrisis,
   type CrisisIncident,
   type CrisisState,
@@ -177,6 +178,12 @@ export class CrisisGame implements MinigameHandle {
     this.size = measured;
     this.layout = computeCrisisLayout(measured.width, measured.height);
     this.applyCanvasSize();
+  }
+
+  /** Live read-only view for the shared debug harness. */
+  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+    const summary = summarizeCrisis(this.state);
+    return { score: summary.score, metrics: summary.metrics };
   }
 
   destroy(): void {

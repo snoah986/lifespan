@@ -17,6 +17,7 @@ import {
   advanceOrder,
   buildResult,
   computeScore,
+  metricsFrom,
   createOrderConfig,
   createOrderState,
   cycleStation,
@@ -184,6 +185,12 @@ export class OrderJugglingGame implements MinigameHandle {
     this.size = measured;
     this.layout = computeLayout(measured.width, measured.height, this.state.config.maxActive);
     this.applyCanvasSize();
+  }
+
+  /** Live read-only view for the shared debug harness. */
+  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+    const summary = summarize(this.state);
+    return { score: computeScore(summary), metrics: metricsFrom(summary) };
   }
 
   destroy(): void {
