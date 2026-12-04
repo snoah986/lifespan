@@ -17,7 +17,7 @@ import { addYears, ymdFromDay, yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { add, multiply, money, sub, zero } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
-import { recordCrimeCase } from '../engine/justiceLedger';
+import { openCases, recordCrimeCase } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { leavePath, nudge } from './effects';
@@ -27,6 +27,7 @@ import {
   CORRUPTION_OFFERS,
   CRIME_TIERS,
   ENDGAME_OPTIONS,
+  FACTIONS,
   PREP_BEATS,
   SUPPLY_ROUTES,
   clearPrep,
@@ -35,6 +36,7 @@ import {
   delegationCapacity,
   endgameOptions,
   ensureScale,
+  factionDiplomacy,
   doctrineOf,
   factionsOf,
   heatStage,
@@ -180,7 +182,7 @@ export function crimeStatus(sim: Sim) {
     dirty: c.stash ?? zero(sim.state.player.money.currency),
     clean: sim.state.player.money,
     laundering: launderingRate(c),
-    factions: factionsOf(c),
+    factions: factionsOf(c, sim.state.day),
     opsec: opsecOf(c),
     prep: prepLevel(c),
     prepBonus: prepBonus(c),
@@ -605,11 +607,11 @@ export function crimeDeepActions(): ActionDef[] {
       label: () => 'Trade with another faction',
       hint: 'A lane, a van, a favour. Clean money and warmer relations.',
       show: (sim) => active(sim) && paths(sim).crime.rank >= 1,
-      blocker: (sim) => (factionsOf(paths(sim).crime).some((f) => f.relation > -10) ? undefined : 'Nobody will take your call.'),
+      blocker: (sim) => (factionsOf(paths(sim).crime, sim.state.day).some((f) => f.relation > -10 && f.diplomacy !== 'truce') ? undefined : 'Nobody will take your call.'),
       run: (sim) => {
         const c = paths(sim).crime;
         const scale = ensureScale(c);
-        const friend = factionsOf(c).filter((f) => f.relation > -10).sort((a, b) => b.relation - a.relation)[0]!;
+        const friend = factionsOf(c, sim.state.day).filter((f) => f.relation > -10 && f.diplomacy !== 'truce').sort((a, b) => b.relation - a.relation)[0]!;
         const gain = multiply(awe(sim), 1.5 + sim.rng.events.next() * 2);
         pay(sim, gain);
         scale.factions[friend.id] = clamp(friend.relation + 12, -100, 100);
@@ -623,11 +625,11 @@ export function crimeDeepActions(): ActionDef[] {
       label: () => 'Poach a lieutenant',
       hint: 'Money and a better title. Their old firm will notice, and will not forget.',
       show: (sim) => active(sim) && paths(sim).crime.rank >= 2 && crimeTier(paths(sim).crime).index >= 1,
-      blocker: (sim) => (factionsOf(paths(sim).crime).some((f) => f.relation > -40) ? undefined : 'Nobody in the trade will meet you.'),
+      blocker: (sim) => (factionsOf(paths(sim).crime, sim.state.day).some((f) => f.relation > -40 && f.diplomacy !== 'truce') ? undefined : 'Nobody in the trade will meet you.'),
       run: (sim, perf) => {
         const c = paths(sim).crime;
         const scale = ensureScale(c);
-        const target = factionsOf(c).sort((a, b) => b.relation - a.relation)[0]!;
+        const target = factionsOf(c, sim.state.day).filter((f) => f.diplomacy !== 'truce').sort((a, b) => b.relation - a.relation)[0]!;
         if (!roll(sim, poachOdds(target, c), perf)) {
           scale.factions[target.id] = clamp(target.relation - 15, -100, 100);
           nudge(c, { heat: 6 });
@@ -649,42 +651,135 @@ export function crimeDeepActions(): ActionDef[] {
       group: 'Crew and turf',
       label: () => 'Push a rival off a corner',
       hint: 'Turf is taken with people and nerve. Failure costs faces, and sometimes teeth.',
-      show: (sim) => active(sim) && paths(sim).crime.rank >= 1 && crimeTier(paths(sim).crime).index >= 1,
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 1 && crimeTier(paths(sim).crime).index >= 1 && factionsOf(paths(sim).crime, sim.state.day).some((f) => f.diplomacy === 'cold_war' || f.diplomacy === 'open_war'),
       run: (sim, perf) => {
         const c = paths(sim).crime;
         const scale = ensureScale(c);
-        const target = factionsOf(c).sort((a, b) => a.relation - b.relation)[0]!;
+        const target = factionsOf(c, sim.state.day).filter((f) => f.diplomacy === 'cold_war' || f.diplomacy === 'open_war').sort((a, b) => a.relation - b.relation)[0]!;
         const odds = 0.4 + crewOf(c).length * 0.05 + (scale.turf ?? 0) / 200 + c.rank * 0.03;
         if (roll(sim, odds, perf)) {
           scale.turf = clamp((scale.turf ?? 0) + 10, 0, 100);
-          scale.factions[target.id] = clamp(target.relation - 20, -100, 100);
-          nudge(c, { heat: 8, standing: 8 });
-          return [card(sim, 'path_crime', 'The corner is yours', `${target.name} pull back from two streets and a stairwell. Nobody calls the police about any of it.`, { significance: 3 })];
+          scale.factions[target.id] = clamp(target.relation - 28, -100, 100);
+          delete scale.factionPacts?.[target.id];
+          nudge(c, { heat: 10, standing: 8 });
+          return [card(sim, 'path_crime', 'The corner is yours', `${target.name} give ground. The feud is now open, and the police, neighbours and crew all know it.`, { significance: 4 })];
         }
         scale.turf = clamp((scale.turf ?? 0) - 8, 0, 100);
-        scale.factions[target.id] = clamp(target.relation - 12, -100, 100);
+        scale.factions[target.id] = clamp(target.relation - 24, -100, 100);
+        delete scale.factionPacts?.[target.id];
         for (const m of c.crew ?? []) m.loyalty = clamp(m.loyalty - 8, 0, 100);
-        nudge(c, { heat: 10 });
+        nudge(c, { heat: 14 });
+        sim.state.player.stress = clamp(sim.state.player.stress + 5, 0, 100);
         if (sim.rng.events.chance(0.35)) sim.state.player.health = clamp(sim.state.player.health - 7, 0, 100);
-        return [card(sim, 'path_crime', 'Pushed back', 'They were more people than you thought, and earlier than you thought. You keep the corner you had and lose a little of the rest.', { significance: 3 })];
+        return [card(sim, 'path_crime', 'Pushed back', 'The push fails. A crew member is hurt, the street is watching, and the police have another reason to ask questions.', { significance: 4, interrupt: 'danger' })];
       },
     },
     {
-      id: 'crime_faction_truce',
+      id: 'crime_faction_defend',
       path: 'crime',
       group: 'Crew and turf',
-      free: true,
-      label: () => 'Call a truce',
-      hint: 'War costs money and attention. A truce costs pride.',
-      show: (sim) => active(sim) && factionsOf(paths(sim).crime).some((f) => f.relation < 0),
+      label: () => 'Defend your turf',
+      hint: 'Keep your people together when a rival pushes back. A win can cool the street; a loss brings more heat.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 1 && factionsOf(paths(sim).crime, sim.state.day).some((f) => f.diplomacy === 'open_war'),
+      run: (sim, perf) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        const rival = factionsOf(c, sim.state.day).filter((f) => f.diplomacy === 'open_war').sort((a, b) => a.relation - b.relation)[0]!;
+        if (roll(sim, 0.58 + crewOf(c).length * 0.025 + skill(sim, ['fitness', 'networking']) * 0.12, perf)) {
+          scale.factions[rival.id] = clamp(rival.relation + 8, -100, 100);
+          scale.turf = clamp((scale.turf ?? 0) + 4, 0, 100);
+          nudge(c, { heat: -3, standing: 5 });
+          return [card(sim, 'path_crime', 'Your crew hold the ground', 'The push is turned back. Your people stay together and neighbours see the street settle for now.', { significance: 3 })];
+        }
+        scale.factions[rival.id] = clamp(rival.relation - 8, -100, 100);
+        scale.turf = clamp((scale.turf ?? 0) - 5, 0, 100);
+        for (const member of crewOf(c)) member.loyalty = clamp(member.loyalty - 5, 0, 100);
+        nudge(c, { heat: 8, standing: -3 });
+        sim.state.player.stress = clamp(sim.state.player.stress + 4, 0, 100);
+        if (sim.rng.health.chance(0.18)) sim.state.player.health = clamp(sim.state.player.health - 6, 0, 100);
+        return [card(sim, 'path_crime', 'The rival takes ground', 'The crew are pushed back. People are shaken, the police are watching and keeping the peace will take more work.', { significance: 4, interrupt: 'danger' })];
+      },
+    },
+    ...FACTIONS.flatMap((faction): ActionDef[] => [
+    {
+      id: `crime_faction_sitdown_${faction.id}`,
+      path: 'crime',
+      group: 'Crew and turf',
+      label: () => `Ask ${faction.name} for a sit-down`,
+      hint: 'Bring a trusted fixer, offer tribute or give up a little turf, and try to stop the feud for a year.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 1 && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) !== 'allied' && (paths(sim).crime.crimeScale?.factions[faction.id] ?? 0) < 0,
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 3).units ? undefined : `A sit-down needs ${cash(sim, multiply(awe(sim), 3))} for tribute and the fixer.`,
       run: (sim) => {
         const c = paths(sim).crime;
         const scale = ensureScale(c);
-        for (const f of factionsOf(c)) scale.factions[f.id] = clamp(f.relation + 20, -100, 100);
-        nudge(c, { heat: -8 });
-        return [card(sim, 'path_crime', 'A quiet table', 'Two cars, a back room and no weapons on the table. Nothing is forgiven; the shooting stops.', { significance: 2 })];
+        const relation = scale.factions[faction.id] ?? 0;
+        const trustedFixer = crewOf(c).some((member) => member.role === 'fixer' && member.loyalty >= 60);
+        pay(sim, multiply(awe(sim), -3));
+        if (roll(sim, 0.48 + relation / 500 + skill(sim, ['charisma', 'networking']) * 0.18 + (trustedFixer ? 0.12 : 0))) {
+          scale.factions[faction.id] = clamp(relation + 38, -100, 100);
+          scale.factionPacts![faction.id] = { kind: 'truce', until: addYears(sim.state.day, 1) };
+          scale.turf = Math.max(0, (scale.turf ?? 20) - 4);
+          nudge(c, { heat: -10 });
+          return [card(sim, 'path_crime', 'A quiet table', `The tribute is paid and ${faction.name} agree to a year's truce. You give up a little ground; the crew gets a quieter stretch.`, { significance: 3 })];
+        }
+        scale.factions[faction.id] = clamp(relation - 12, -100, 100);
+        nudge(c, { heat: 7 });
+        for (const member of crewOf(c)) member.loyalty = clamp(member.loyalty - 3, 0, 100);
+        return [card(sim, 'path_crime', 'The sit-down breaks up', `${faction.name} take the tribute and leave without a deal. Your own crew ask why they should trust the next promise.`, { significance: 3 })];
       },
     },
+    {
+      id: `crime_faction_alliance_${faction.id}`,
+      path: 'crime', group: 'Crew and turf',
+      label: () => `Offer ${faction.name} an alliance`,
+      hint: 'A good relationship can turn into a two-year joint venture. More money, more people tied to the same case.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 1 && (paths(sim).crime.crimeScale?.factions[faction.id] ?? 0) >= 20 && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) !== 'allied',
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 4).units ? undefined : `Needs ${cash(sim, multiply(awe(sim), 4))} for the first shared score.`,
+      run: (sim, perf) => {
+        const c = paths(sim).crime; const scale = ensureScale(c); const relation = scale.factions[faction.id] ?? 0;
+        pay(sim, multiply(awe(sim), -4));
+        if (!roll(sim, 0.5 + relation / 400 + skill(sim, ['charisma', 'networking']) * 0.15, perf)) {
+          scale.factions[faction.id] = clamp(relation - 14, -100, 100); nudge(c, { heat: 4 });
+          return [card(sim, 'path_crime', 'The offer gets turned down', `${faction.name} take the money for the meeting and keep their own people. Trust slips, and the cash is gone.`, { significance: 2 })];
+        }
+        scale.factions[faction.id] = clamp(relation + 30, -100, 100);
+        scale.factionPacts![faction.id] = { kind: 'alliance', until: addYears(sim.state.day, 2) };
+        nudge(c, { standing: 5, heat: 3 });
+        return [card(sim, 'path_crime', 'A deal between crews', `${faction.name} agree to work together for two years. The next shared score can pay well; everyone now shares the same risk.`, { significance: 3 })];
+      },
+    },
+    {
+      id: `crime_faction_joint_${faction.id}`,
+      path: 'crime', group: 'Crew and turf',
+      label: () => `Run a joint score with ${faction.name}`,
+      hint: 'Share the take and the heat. If trust breaks, both crews may end up in the same case file.',
+      show: (sim) => active(sim) && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) === 'allied',
+      run: (sim, perf) => {
+        const c = paths(sim).crime; const scale = ensureScale(c); const relation = scale.factions[faction.id] ?? 50;
+        const gross = multiply(awe(sim), 8 + sim.rng.events.next() * 8);
+        const betrayOdds = clamp(0.12 + c.heat / 400 + (100 - relation) / 300, 0.08, 0.5);
+        if (!roll(sim, 0.72 + skill(sim, ['analytical', 'networking']) * 0.15, perf)) {
+          scale.factions[faction.id] = clamp(relation - 24, -100, 100); delete scale.factionPacts?.[faction.id];
+          nudge(c, { heat: 12, standing: -3 });
+          return [card(sim, 'path_crime', 'The joint score falls apart', 'The crews miss their hand-off, blame each other and leave with nothing. The police hear enough to start asking around.', { significance: 4, interrupt: 'danger' })];
+        }
+        if (sim.rng.events.chance(betrayOdds)) {
+          scale.factions[faction.id] = clamp(relation - 35, -100, 100); delete scale.factionPacts?.[faction.id];
+          nudge(c, { heat: 14 });
+          const witness = [...crewOf(c)].sort((a, b) => a.loyalty - b.loyalty)[0];
+          if (!openCases(sim).some((caseFile) => caseFile.crimeType === 'joint_enterprise' && caseFile.perpetratorIds.includes(sim.state.player.id))) {
+            recordCrimeCase(sim, { crimeType: 'joint_enterprise', perpetratorIds: [sim.state.player.id, ...crewOf(c).map((member) => member.npcId)], forensicClues: ['shared crew messages', 'money trail from a joint score'], witnessIds: witness && witness.loyalty < 45 ? [witness.npcId] : [] });
+          }
+          return [card(sim, 'path_crime', 'The alliance cracks', `${faction.name} take the best share and leave you with a paper trail. The crews are now rivals, and a shared case may follow.`, { significance: 5, interrupt: 'danger' })];
+        }
+        const shared = multiply(gross, 0.5); addToStash(sim, c, shared);
+        scale.factions[faction.id] = clamp(relation + 5, -100, 100);
+        nudge(c, { heat: 5, standing: 8 });
+        if (sim.state.player.paths.fame.active) sim.state.player.paths.fame.doubleLifeExposure = clamp((sim.state.player.paths.fame.doubleLifeExposure ?? 0) + 6, 0, 100);
+        return [card(sim, 'path_crime', 'A shared win', `The crews split the take. Your share adds ${cash(sim, shared)} to the stash. The partnership brings money, attention and more people who can talk.`, { significance: 3 })];
+      },
+    },
+    ]),
   ];
   const supplyOps: ActionDef[] = [
     {
@@ -1385,6 +1480,24 @@ export function tickCrimeDepth(sim: Sim): Card | undefined {
     else addToStash(sim, c, multiply(c.racket.weekly, 4.3));
   }
   if (c.contacts?.length) c.contacts = c.contacts.filter((k) => k.until > s.day);
+  const wars = c.active ? factionsOf(c, s.day).filter((faction) => faction.diplomacy === 'open_war') : [];
+  if (wars.length && (c.crimeScale?.factionConflictLastDay === undefined || s.day - c.crimeScale.factionConflictLastDay >= 90)) {
+    const scale = ensureScale(c);
+    scale.factionConflictLastDay = s.day;
+    if (sim.rng.events.chance(0.18 + Math.min(0.12, c.heat / 700))) {
+      const rival = wars[0]!;
+      nudge(c, { heat: 8, standing: -2 });
+      s.player.stress = clamp(s.player.stress + 5, 0, 100);
+      for (const member of crewOf(c)) member.loyalty = clamp(member.loyalty - 4, 0, 100);
+      if (sim.rng.health.chance(0.12)) s.player.health = clamp(s.player.health - 6, 0, 100);
+      const witness = [...crewOf(c)].sort((a, b) => a.loyalty - b.loyalty)[0];
+      if (sim.rng.events.chance(0.22) && !openCases(sim).some((caseFile) => caseFile.crimeType === 'gang_conflict' && caseFile.perpetratorIds.includes(s.player.id))) {
+        recordCrimeCase(sim, { crimeType: 'gang_conflict', perpetratorIds: [s.player.id, ...crewOf(c).map((member) => member.npcId)], forensicClues: ['A public feud drew attention', 'Witness accounts place the crews together'], witnessIds: witness && witness.loyalty < 45 ? [witness.npcId] : [] });
+        return card(sim, 'path_crime', 'The feud reaches the case file', `${rival.name} strike back. Someone is hurt, police heat jumps and a new case links the crews. A witness may talk.`, { significance: 5, interrupt: 'danger' });
+      }
+      return card(sim, 'path_crime', 'A rough week on the street', `${rival.name} hit back. Your crew lose trust, stress climbs and the police take a closer look.`, { significance: 4, interrupt: 'danger' });
+    }
+  }
   // Clean businesses (fronts' respectable cousins) let the stash be washed through company books.
   c.cleanBusinesses = (s.business?.companies ?? []).filter((co) => co.playerManaged && co.status !== 'exited').length;
   // A taskforce forms when the heat stays high; it disbands only after a long quiet spell.

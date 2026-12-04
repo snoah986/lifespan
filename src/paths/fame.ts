@@ -22,6 +22,7 @@ import { recordCrimeCase, openCases } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { nudge } from './effects';
+import { ensureScale, factionsOf } from './crimeScale';
 import { awe, card, cash, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
 import type { FameLane, PathState } from './types';
 
@@ -676,15 +677,21 @@ export function fameDeepActions(): ActionDef[] {
         const f = fame(sim); const c = sim.state.player.paths.crime; const crew = c.crew ?? [];
         f.clout = clamp((f.clout ?? 0) + 12, 0, 100); f.fanbase = clamp((f.fanbase ?? 0) + 4, 0, 100); f.love = clamp((f.love ?? 50) - 3, 0, 100); f.heat = clamp(f.heat + 8, 0, 100);
         c.heat = clamp(c.heat + 12, 0, 100); f.doubleLifeExposure = clamp((f.doubleLifeExposure ?? 0) + 28, 0, 100);
+        const rival = factionsOf(c, sim.state.day).filter((faction) => faction.diplomacy !== 'allied' && faction.diplomacy !== 'truce').sort((a, b) => a.relation - b.relation)[0];
+        if (rival) {
+          const scale = ensureScale(c);
+          scale.factions[rival.id] = clamp((scale.factions[rival.id] ?? 0) - 28, -100, 100);
+          delete scale.factionPacts?.[rival.id];
+        }
         const crewCase = crew.length >= 2 && (f.doubleLifeExposure ?? 0) >= 40 && !openCases(sim).some((caseFile) => caseFile.perpetratorIds.includes(sim.state.player.id) && caseFile.crimeType === 'organised_criminal_enterprise');
         if (crewCase) {
           const snitch = [...crew].sort((a, b) => a.loyalty - b.loyalty)[0];
           const perpetratorIds = [sim.state.player.id, ...crew.map((member) => member.npcId)];
           recordCrimeCase(sim, { crimeType: 'organised_criminal_enterprise', perpetratorIds, forensicClues: ['Lyrics name a real meeting place', 'Leaked messages link the artist to the crew', 'Money from performances does not match declared income'], witnessIds: snitch && snitch.loyalty < 45 ? [snitch.npcId] : [] });
           c.heat = clamp(c.heat + 18, 0, 100);
-          return [card(sim, 'path_fame', 'The lyrics become evidence', 'A rival sends a clip to investigators. Messages and money now point to the crew as well as the song. An enterprise case opens.', { significance: 5, interrupt: 'danger' })];
+          return [card(sim, 'path_fame', 'The lyrics become evidence', `A rival sends a clip to investigators. ${rival?.name ?? 'The street'} answer the diss, and messages and money point to the crew as well as the song. An enterprise case opens.`, { significance: 5, interrupt: 'danger' })];
         }
-        return [card(sim, 'path_fame', 'The track travels', 'The lines are repeated all weekend. The police save a copy, and someone in the crew asks what else you put in the verse.', { significance: 4 })];
+        return [card(sim, 'path_fame', 'The track travels', `The lines are repeated all weekend. ${rival ? `${rival.name} take it as a public challenge. ` : ''}The police save a copy, and someone in the crew asks what else you put in the verse.`, { significance: 4 })];
       },
     },
     {

@@ -136,7 +136,8 @@ function Crew({ game, onChange, onPlay, actions, playable }: { game: Game; onCha
   const locked = game.blocked || game.state.ended;
   const acts = (id: string) => { if (game.takePathAction(id)) onChange(); };
   const crew = c.crew ?? [];
-  const note = coalition(factionsOf(c));
+  const factions = factionsOf(c, s.day);
+  const note = coalition(factions);
   return (
     <div className="crime-crew">
       <Group title="Your people" meta={`${crew.length} named · ${status.capacity.lieutenants} lieutenant slots`} collapsible open>
@@ -167,15 +168,18 @@ function Crew({ game, onChange, onPlay, actions, playable }: { game: Game; onCha
       <Group title="Factions" meta={note ?? 'Three names worth knowing'} collapsible open>
         <p className="meta">They trade, fight for lanes and form coalitions when someone grows too fast. Warm relations open doors; hostile ones close them.</p>
         <ul className="faction-list">
-          {factionsOf(c).map((f) => (
+          {factions.map((f) => (
             <li key={f.id}>
               <div>
                 <strong>{f.name}</strong>
                 <span className="meta">{f.strength}</span>
                 <span className="meta">Wants: {f.want}</span>
+                <span className="meta">
+                  {f.diplomacy === 'allied' ? 'Allied' : f.diplomacy === 'truce' ? `Truce until ${yearOfDay(f.pactUntil!)}` : f.diplomacy === 'cold_war' ? 'Cold war' : f.diplomacy === 'open_war' ? 'Active beef · open war' : 'No deal'}
+                </span>
               </div>
               <div className="faction-standing">
-                <Meter label="Standing" value={Math.round(50 + f.relation / 2)} tone={f.relation >= 0 ? 'good' : 'bad'} word={f.stance} />
+                <Meter label="Standing" value={Math.round(50 + f.relation / 2)} tone={f.diplomacy === 'allied' || f.diplomacy === 'truce' || f.relation >= 0 ? 'good' : 'bad'} word={f.stance} />
               </div>
             </li>
           ))}

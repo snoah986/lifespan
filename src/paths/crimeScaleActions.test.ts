@@ -143,4 +143,16 @@ describe('crime at scale: heat escalation', () => {
     expect(watched.taskforce).toBe(true);
     expect(watched.raidRisk).toBeGreaterThan(calm);
   });
+
+  it('offers a defensive turf action during open war and resolves the risk', () => {
+    const g = crook('defend-turf');
+    const c = g.state.player.paths.crime;
+    ensureScale(c).factions.brass = -75;
+    const action = view(g, 'crime_faction_defend');
+    expect(action?.available).toBe(true);
+    const cards = runPathAction(g.sim, 'crime_faction_defend', { score: 1, completed: true, played: true, masteryGain: 0, incidents: [] });
+    expect(cards).toHaveLength(1);
+    expect(c.crimeScale?.turf).toBeGreaterThanOrEqual(0);
+    expect(c.crimeScale?.turf).toBeLessThanOrEqual(100);
+  });
 });

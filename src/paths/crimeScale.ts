@@ -7,6 +7,7 @@
  * seeded `events` stream.
  */
 import type { PathState } from './types';
+import type { Day } from '../engine/calendar';
 
 export interface CrimeTier {
   index: number;
@@ -124,17 +125,31 @@ export const FACTIONS: readonly FactionDef[] = [
 export interface FactionView extends FactionDef {
   relation: number;
   stance: 'hostile' | 'wary' | 'neutral' | 'friendly' | 'allied';
+  diplomacy: 'allied' | 'truce' | 'cold_war' | 'open_war' | 'neutral';
+  pactUntil?: Day;
 }
 
 export function factionStance(relation: number): FactionView['stance'] {
   return relation <= -50 ? 'hostile' : relation < -10 ? 'wary' : relation < 20 ? 'neutral' : relation < 50 ? 'friendly' : 'allied';
 }
 
-export function factionsOf(path: PathState): FactionView[] {
+export function factionDiplomacy(path: PathState, factionId: string, day: Day): FactionView['diplomacy'] {
+  const relation = path.crimeScale?.factions[factionId] ?? 0;
+  const pact = path.crimeScale?.factionPacts?.[factionId];
+  if (pact && pact.until > day) return pact.kind === 'alliance' ? 'allied' : 'truce';
+  if (relation <= -60) return 'open_war';
+  if (relation < 0) return 'cold_war';
+  if (relation >= 60) return 'allied';
+  return 'neutral';
+}
+
+export function factionsOf(path: PathState, day: Day = 0): FactionView[] {
   const relations = path.crimeScale?.factions ?? {};
   return FACTIONS.map((f) => {
     const relation = relations[f.id] ?? 0;
-    return { ...f, relation, stance: factionStance(relation) };
+    const pact = path.crimeScale?.factionPacts?.[f.id];
+    const activePact = pact && pact.until > day ? pact : undefined;
+    return { ...f, relation, stance: factionStance(relation), diplomacy: factionDiplomacy(path, f.id, day), ...(activePact ? { pactUntil: activePact.until } : {}) };
   });
 }
 
@@ -181,7 +196,7 @@ export function opsecOf(path: PathState): OpsecState {
 
 /** Fill in the scale block on a path that has never used it, so actions can write to it safely. */
 export function ensureScale(path: PathState): NonNullable<PathState['crimeScale']> {
-  return (path.crimeScale ??= {
+  const scale = (path.crimeScale ??= {
     doctrine: 'balanced',
     lieutenants: 0,
     squads: 0,
@@ -190,7 +205,10 @@ export function ensureScale(path: PathState): NonNullable<PathState['crimeScale'
     opsec: { burners: 0, encryption: 0, sweeps: 0 },
     supply: { route: 'local', quality: 70 },
     factions: {},
+    factionPacts: {},
   });
+  scale.factionPacts ??= {};
+  return scale;
 }
 
 /** 0–1 protection from evidence-led raids; OpSec decays a little every month when it is not maintained. */

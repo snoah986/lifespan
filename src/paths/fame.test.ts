@@ -87,6 +87,7 @@ describe('deep fame: work, money and press', () => {
     expect(g.state.justiceLedger?.find((caseFile) => caseFile.crimeType === 'organised_criminal_enterprise')?.witnessIds).toContain('crew_b');
     expect(f.doubleLifeExposure).toBeGreaterThanOrEqual(40);
     expect(crime.heat).toBeGreaterThan(20);
+    expect(Object.values(crime.crimeScale?.factions ?? {}).some((relation) => relation < 0)).toBe(true);
   });
 
   it('starts a sports star’s move into punditry and a club stake with money at risk', () => {

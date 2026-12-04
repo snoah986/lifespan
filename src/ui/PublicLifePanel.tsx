@@ -3,6 +3,8 @@ import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney } from '../engine/money';
 import { fameProfile } from '../paths/fame';
+import { factionsOf } from '../paths/crimeScale';
+import { openCases } from '../engine/justiceLedger';
 import { PathsPanel } from './PathsPanel';
 import { ProjectStudio } from './ProjectStudio';
 import { PanelHead, Pill, Pills } from './kit';
@@ -27,12 +29,25 @@ export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChan
   const deals = (path.contracts ?? []).filter((deal) => deal.until > s.day);
   const latestRipples = (s.ripples ?? []).filter((ripple) => ripple.to.includes('fame')).slice(-2).reverse();
   const partner = path.powerCoupleId ? s.npcs[path.powerCoupleId] : undefined;
+  const streetRival = factionsOf(s.player.paths.crime, s.day).filter((faction) => faction.diplomacy === 'open_war').sort((a, b) => a.relation - b.relation)[0];
+  const openCase = openCases(game.sim).find((caseFile) => caseFile.perpetratorIds.includes(s.player.id));
   const dynamicRipples: string[] = [];
-  if (path.active && s.player.paths.crime.active) dynamicRipples.push(`Police heat is ${s.player.paths.crime.heat}. Lyrics, crew messages and public posts can join the two stories.`);
-  if (path.active && s.politics?.campaign) dynamicRipples.push(`Your name is helping the ${s.politics.campaign.district} campaign reach more people. A public row can drag support back down.`);
-  if (path.active && s.player.job?.careerId === 'athlete') dynamicRipples.push('Your match form and your public image now share the same headlines. A bad week can cost both trust and sponsors.');
-  if (path.lane === 'sports' && s.politics?.campaign) dynamicRipples.push('Your political backing is in the sports pages too. Sponsors may like the crowd it brings, or ask you to keep quiet.');
-  if (path.active && (s.business?.companies ?? []).some((company) => company.playerManaged && company.status === 'operating')) dynamicRipples.push('Your name can lift a company’s crowd and sales. Bad press can lower trust in both.');
+  if (path.active && s.player.paths.crime.active) dynamicRipples.push(streetRival && path.lane === 'music'
+    ? `${streetRival.name} are at war with your crew. A diss track can bring the police, your rivals and your label into the same story.`
+    : `Police heat is ${s.player.paths.crime.heat}. Lyrics, crew messages and public posts can join the two stories.`);
+  if (path.active && openCase) dynamicRipples.push(`An open ${openCase.crimeType.replace(/_/g, ' ')} case can reach your fans, work and sponsors. Your public name is part of the file.`);
+  if (path.active && s.politics?.campaign) dynamicRipples.push(path.brandImage === 'outlaw'
+    ? `Your ${s.politics.campaign.district} campaign gets a crowd from your name, but your outlaw image is costing support.`
+    : `Your name is helping the ${s.politics.campaign.district} campaign reach more people. A public row can drag support back down.`);
+  if (path.active && s.player.job?.careerId === 'athlete') dynamicRipples.push(s.player.job.performance < 0.35
+    ? 'Your form is dipping. The club may bench you, and sponsors are watching the same headlines.'
+    : 'Your match form and your public image share the headlines. Big wins can lift your fans and sponsor offers.');
+  if (path.lane === 'sports' && s.politics?.campaign) dynamicRipples.push(path.brandImage === 'outlaw'
+    ? 'Your political backing is in the sports pages too. Sponsors are wary of the row around your name.'
+    : 'Your political backing is in the sports pages too. Sponsors may like the crowd it brings, or ask you to keep quiet.');
+  if (path.active && (s.business?.companies ?? []).some((company) => company.playerManaged && company.status === 'operating')) dynamicRipples.push(path.brandImage === 'outlaw'
+    ? 'Your name can bring a bigger crowd to your companies. Clean-image deals may walk if the heat keeps rising.'
+    : 'Your name can lift a company’s crowd and sales. Bad press can lower trust in both.');
   if (partner && path.active) dynamicRipples.push(`${partner.firstName} is part of the public story now. Joint deals can grow; a split can become tomorrow’s headline.`);
   const rippleLines = [...latestRipples.map((ripple) => `${ripple.title}: ${ripple.text}`), ...dynamicRipples].slice(0, 4);
 
@@ -43,8 +58,7 @@ export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChan
         <div className="fame-status" aria-label="Fame status">
           <Pills>
             <Pill label="Fame tier" value={profile.tierLabel} tone={path.active ? 'accent' : 'neutral'} />
-            <Pill label="Public love" value={`${profile.love}/100`} tone={profile.love >= 50 ? 'good' : 'bad'} />
-            <Pill label="Press heat" value={`${path.heat}/100 · ${profile.heatWord}`} tone={path.heat >= 55 ? 'bad' : 'neutral'} />
+            <Pill label="Love vs. heat" value={`${profile.love} love · ${path.heat} heat`} tone={profile.love >= path.heat ? 'good' : 'bad'} />
             <Pill label="Brand image" value={brandName(profile.brandImage)} tone={profile.brandImage === 'clean' ? 'good' : profile.brandImage === 'outlaw' ? 'bad' : 'accent'} />
             <Pill label="Active deals" value={`${deals.length}`} />
           </Pills>

@@ -80,6 +80,10 @@ export interface PathState {
     opsec: { burners: number; encryption: number; sweeps: number };
     supply: { route: 'local' | 'import'; quality: number };
     factions: Record<string, number>;
+    /** Time-limited deals with named city factions. */
+    factionPacts?: Record<string, { kind: 'alliance' | 'truce'; until: Day }>;
+    /** Stops an open feud from raising a new incident every month. */
+    factionConflictLastDay?: Day;
     taskforce?: boolean;
     endgame?: 'legit' | 'exile' | 'evidence' | 'coup' | 'succession';
     legacy?: string[];

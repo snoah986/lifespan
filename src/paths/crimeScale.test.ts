@@ -116,6 +116,21 @@ describe('crime scale: factions, supply and laundering', () => {
     expect(poachOdds(views[0]!, p)).toBeGreaterThan(poachOdds(views[2]!, p));
   });
 
+  it('tracks alliances and truces only until their expiry day', () => {
+    const p = path({ crimeScale: {
+      ...path().crimeScale!,
+      factions: { kestrels: -80, docks: 35 },
+      factionPacts: {
+        kestrels: { kind: 'truce', until: 365 },
+        docks: { kind: 'alliance', until: 730 },
+      },
+    } });
+    expect(factionsOf(p, 364).find((f) => f.id === 'kestrels')!.diplomacy).toBe('truce');
+    expect(factionsOf(p, 365).find((f) => f.id === 'kestrels')!.diplomacy).toBe('open_war');
+    expect(factionsOf(p, 729).find((f) => f.id === 'docks')!.diplomacy).toBe('allied');
+    expect(factionsOf(p, 730).find((f) => f.id === 'docks')!.diplomacy).toBe('neutral');
+  });
+
   it('pays more on an import route, with more blowback on cut product', () => {
     const local = supplyEconomics('local', 80);
     const imported = supplyEconomics('import', 80);
