@@ -1,0 +1,386 @@
+{
+  "kind": "education",
+  "id": "us_education",
+  "country": "US",
+  "systemName": "United States public-school pathway",
+  "stages": [
+    {
+      "id": "elementary",
+      "label": "Elementary school",
+      "age": {
+        "min": 5,
+        "max": 11
+      },
+      "credentials": [
+        "elementary_completion"
+      ],
+      "note": "Age ranges vary by district.",
+      "sources": [
+        {
+          "title": "Federal role in education",
+          "publisher": "U.S. Department of Education",
+          "url": "https://www.ed.gov/about/ed-overview/federal-role-in-education"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "middle_school",
+      "label": "Middle school / junior high",
+      "age": {
+        "min": 11,
+        "max": 14
+      },
+      "credentials": [
+        "middle_school_completion"
+      ],
+      "note": "Local districts set school grade structures.",
+      "sources": [
+        {
+          "title": "Federal role in education",
+          "publisher": "U.S. Department of Education",
+          "url": "https://www.ed.gov/about/ed-overview/federal-role-in-education"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "high_school",
+      "label": "High school",
+      "age": {
+        "min": 14,
+        "max": 18
+      },
+      "credentials": [
+        "high_school_diploma",
+        "ged"
+      ],
+      "note": "State and district standards govern graduation and equivalency.",
+      "sources": [
+        {
+          "title": "Federal role in education",
+          "publisher": "U.S. Department of Education",
+          "url": "https://www.ed.gov/about/ed-overview/federal-role-in-education"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "community_college",
+      "label": "Community college / associate degree",
+      "age": {
+        "min": 18,
+        "max": 30
+      },
+      "credentials": [
+        "associate_degree",
+        "community_college_credential"
+      ],
+      "note": "Two-year public colleges provide transfer and workforce pathways.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs",
+          "publisher": "National Center for Education Statistics",
+          "url": "https://nces.ed.gov/pubs98/yi/youth.pdf"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "university",
+      "label": "University / undergraduate degree",
+      "age": {
+        "min": 18,
+        "max": 35
+      },
+      "credentials": [
+        "bachelors_degree",
+        "nursing_registration",
+        "teaching_license"
+      ],
+      "note": "GI Bill, federal grants and loans expand access; public/private costs diverge.",
+      "sources": [
+        {
+          "title": "Federal role in education",
+          "publisher": "U.S. Department of Education",
+          "url": "https://www.ed.gov/about/ed-overview/federal-role-in-education"
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "finance": [
+    {
+      "year": 1945,
+      "tuitionFee": {
+        "amount": 15000,
+        "unit": "cents",
+        "year": 1945
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 0,
+      "maintenanceLoanShareBp": 10000,
+      "aidPrograms": [
+        "gi_bill_veteran_education"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1959,
+      "tuitionFee": {
+        "amount": 20000,
+        "unit": "cents",
+        "year": 1959
+      },
+      "tuitionLoanShareBp": 500,
+      "maintenanceGrantShareBp": 500,
+      "maintenanceLoanShareBp": 9500,
+      "aidPrograms": [
+        "national_defense_education_act_loans"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1965,
+      "tuitionFee": {
+        "amount": 25500,
+        "unit": "cents",
+        "year": 1965
+      },
+      "tuitionLoanShareBp": 2000,
+      "maintenanceGrantShareBp": 2500,
+      "maintenanceLoanShareBp": 7500,
+      "aidPrograms": [
+        "higher_education_act_eog"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1970,
+      "tuitionFee": {
+        "amount": 35700,
+        "unit": "cents",
+        "year": 1970
+      },
+      "tuitionLoanShareBp": 2500,
+      "maintenanceGrantShareBp": 3500,
+      "maintenanceLoanShareBp": 6500,
+      "aidPrograms": [
+        "federal_student_loans",
+        "educational_opportunity_grants"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1980,
+      "tuitionFee": {
+        "amount": 80400,
+        "unit": "cents",
+        "year": 1980
+      },
+      "tuitionLoanShareBp": 3500,
+      "maintenanceGrantShareBp": 4000,
+      "maintenanceLoanShareBp": 6000,
+      "aidPrograms": [
+        "pell_grants",
+        "federal_student_loans"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1990,
+      "tuitionFee": {
+        "amount": 178000,
+        "unit": "cents",
+        "year": 1990
+      },
+      "tuitionLoanShareBp": 4500,
+      "maintenanceGrantShareBp": 3500,
+      "maintenanceLoanShareBp": 6500,
+      "aidPrograms": [
+        "pell_grants",
+        "federal_student_loans"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2000,
+      "tuitionFee": {
+        "amount": 350000,
+        "unit": "cents",
+        "year": 2000
+      },
+      "tuitionLoanShareBp": 5500,
+      "maintenanceGrantShareBp": 3000,
+      "maintenanceLoanShareBp": 7000,
+      "aidPrograms": [
+        "pell_grants",
+        "federal_student_loans"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2010,
+      "tuitionFee": {
+        "amount": 713600,
+        "unit": "cents",
+        "year": 2010
+      },
+      "tuitionLoanShareBp": 6500,
+      "maintenanceGrantShareBp": 2500,
+      "maintenanceLoanShareBp": 7500,
+      "aidPrograms": [
+        "pell_grants",
+        "federal_student_loans"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2020,
+      "tuitionFee": {
+        "amount": 1038700,
+        "unit": "cents",
+        "year": 2020
+      },
+      "tuitionLoanShareBp": 7500,
+      "maintenanceGrantShareBp": 1800,
+      "maintenanceLoanShareBp": 8200,
+      "aidPrograms": [
+        "pell_grants",
+        "federal_student_loans"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2025,
+      "tuitionFee": {
+        "amount": 1150000,
+        "unit": "cents",
+        "year": 2025
+      },
+      "tuitionLoanShareBp": 7800,
+      "maintenanceGrantShareBp": 1800,
+      "maintenanceLoanShareBp": 8200,
+      "aidPrograms": [
+        "pell_grants",
+        "federal_student_loans"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2026,
+      "tuitionFee": {
+        "amount": 1180000,
+        "unit": "cents",
+        "year": 2026
+      },
+      "tuitionLoanShareBp": 7900,
+      "maintenanceGrantShareBp": 1800,
+      "maintenanceLoanShareBp": 8200,
+      "aidPrograms": [
+        "pell_grants",
+        "federal_student_loans"
+      ],
+      "note": "Grant/loan shares are broad eligible-aid scenario coefficients; actual federal/state/institutional packages vary widely.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics, college costs and tuition; Federal student-aid history",
+          "publisher": "National Center for Education Statistics / U.S. Department of Education",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp",
+          "note": "US public four-year average; annual nominal tuition/fees. Early and post-2020 values are modeled extensions."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}

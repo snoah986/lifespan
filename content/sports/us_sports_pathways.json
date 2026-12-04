@@ -1,0 +1,247 @@
+{
+  "kind": "sports_pathways",
+  "id": "us_sports_pathways",
+  "country": "US",
+  "sports": [
+    {
+      "id": "basketball",
+      "name": "Basketball",
+      "stages": [
+        {
+          "id": "school_team",
+          "label": "School / youth league",
+          "age": {
+            "min": 11,
+            "max": 18
+          },
+          "entryThreshold": 58,
+          "attribute": "coordination",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 600,
+          "burnoutRiskBp": 250,
+          "progression": "school_team"
+        },
+        {
+          "id": "varsity",
+          "label": "College varsity eligibility and scholarship",
+          "age": {
+            "min": 18,
+            "max": 22
+          },
+          "entryThreshold": 82,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1300,
+          "burnoutRiskBp": 950,
+          "progression": "varsity"
+        },
+        {
+          "id": "pro_draft",
+          "label": "Professional draft / roster",
+          "age": {
+            "min": 19,
+            "max": 23
+          },
+          "entryThreshold": 94,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 2200,
+          "burnoutRiskBp": 1400,
+          "progression": "draft"
+        }
+      ],
+      "proMechanism": "college_draft",
+      "proContractThreshold": 94,
+      "note": "College eligibility is academic and athletic; the draft is selective and not a guaranteed progression.",
+      "sources": [
+        {
+          "title": "NCAA eligibility and scholarship guidance; professional league entry structures",
+          "publisher": "NCAA",
+          "url": "https://www.ncaa.org/eligibility-center/initial-eligibility-requirements/",
+          "note": "Varsity eligibility, aid and academic requirements depend on division; thresholds and injury/burnout coefficients are game-balancing values."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "american_football",
+      "name": "American football",
+      "stages": [
+        {
+          "id": "school_team",
+          "label": "School team",
+          "age": {
+            "min": 12,
+            "max": 18
+          },
+          "entryThreshold": 58,
+          "attribute": "strength",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 1500,
+          "burnoutRiskBp": 350,
+          "progression": "school_team"
+        },
+        {
+          "id": "varsity",
+          "label": "College varsity eligibility and scholarship",
+          "age": {
+            "min": 18,
+            "max": 23
+          },
+          "entryThreshold": 84,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 2600,
+          "burnoutRiskBp": 1100,
+          "progression": "varsity"
+        },
+        {
+          "id": "pro_draft",
+          "label": "Professional draft / roster",
+          "age": {
+            "min": 20,
+            "max": 25
+          },
+          "entryThreshold": 95,
+          "attribute": "strength",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 3600,
+          "burnoutRiskBp": 1800,
+          "progression": "draft"
+        }
+      ],
+      "proMechanism": "college_draft",
+      "proContractThreshold": 95,
+      "note": "The college route depends on association eligibility and league draft rules; contact-risk estimates are game parameters.",
+      "sources": [
+        {
+          "title": "NCAA eligibility and scholarship guidance; professional league entry structures",
+          "publisher": "NCAA",
+          "url": "https://www.ncaa.org/eligibility-center/initial-eligibility-requirements/",
+          "note": "Varsity eligibility, aid and academic requirements depend on division; thresholds and injury/burnout coefficients are game-balancing values."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "baseball",
+      "name": "Baseball",
+      "stages": [
+        {
+          "id": "youth_league",
+          "label": "Youth / school baseball",
+          "age": {
+            "min": 8,
+            "max": 18
+          },
+          "entryThreshold": 55,
+          "attribute": "coordination",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 500,
+          "burnoutRiskBp": 200,
+          "progression": "school_team"
+        },
+        {
+          "id": "varsity",
+          "label": "College varsity scholarship",
+          "age": {
+            "min": 18,
+            "max": 22
+          },
+          "entryThreshold": 81,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1200,
+          "burnoutRiskBp": 800,
+          "progression": "varsity"
+        },
+        {
+          "id": "pro_draft",
+          "label": "Professional draft / farm system",
+          "age": {
+            "min": 18,
+            "max": 24
+          },
+          "entryThreshold": 93,
+          "attribute": "coordination",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 2100,
+          "burnoutRiskBp": 1400,
+          "progression": "draft"
+        }
+      ],
+      "proMechanism": "college_draft",
+      "proContractThreshold": 93,
+      "note": "College, junior-college and direct-draft pathways coexist.",
+      "sources": [
+        {
+          "title": "NCAA eligibility and scholarship guidance; professional league entry structures",
+          "publisher": "NCAA",
+          "url": "https://www.ncaa.org/eligibility-center/initial-eligibility-requirements/",
+          "note": "Varsity eligibility, aid and academic requirements depend on division; thresholds and injury/burnout coefficients are game-balancing values."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "track",
+      "name": "Track and field",
+      "stages": [
+        {
+          "id": "school_team",
+          "label": "School athletics",
+          "age": {
+            "min": 10,
+            "max": 18
+          },
+          "entryThreshold": 55,
+          "attribute": "stamina",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 500,
+          "burnoutRiskBp": 180,
+          "progression": "school_team"
+        },
+        {
+          "id": "varsity",
+          "label": "College varsity and scholarship",
+          "age": {
+            "min": 18,
+            "max": 22
+          },
+          "entryThreshold": 80,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1200,
+          "burnoutRiskBp": 750,
+          "progression": "varsity"
+        },
+        {
+          "id": "elite_senior",
+          "label": "Professional / national team",
+          "age": {
+            "min": 20,
+            "max": 32
+          },
+          "entryThreshold": 90,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1700,
+          "burnoutRiskBp": 1100,
+          "progression": "national_team"
+        }
+      ],
+      "proMechanism": "professional_trial",
+      "proContractThreshold": 90,
+      "note": "Performance qualification and scholarship rules vary by event, division and institution.",
+      "sources": [
+        {
+          "title": "NCAA eligibility and scholarship guidance; professional league entry structures",
+          "publisher": "NCAA",
+          "url": "https://www.ncaa.org/eligibility-center/initial-eligibility-requirements/",
+          "note": "Varsity eligibility, aid and academic requirements depend on division; thresholds and injury/burnout coefficients are game-balancing values."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

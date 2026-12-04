@@ -1,0 +1,307 @@
+{
+  "kind": "media_rules",
+  "id": "us_media_rules",
+  "regimes": [
+    {
+      "id": "us_fcc_fairness_1949",
+      "country": "US",
+      "from": "1949",
+      "medium": "radio",
+      "regime": "FCC Fairness Doctrine period",
+      "effects": {
+        "audienceReachBp": 2200,
+        "royaltyOpportunityBp": 900,
+        "pressHeatBp": 1000,
+        "defamationRiskBp": 2000,
+        "disclosureRequired": true,
+        "licenseRequired": true
+      },
+      "note": "FCC policy required coverage of controversial issues and contrasting viewpoints; the doctrine ended in 1987.",
+      "sources": [
+        {
+          "title": "FCC Fairness Doctrine history",
+          "publisher": "Federal Communications Commission",
+          "url": "https://www.fcc.gov/general/fairness-doctrine",
+          "note": "FCC policy required coverage of controversial issues and contrasting viewpoints; the doctrine ended in 1987."
+        }
+      ],
+      "confidence": "medium",
+      "to": "1987"
+    },
+    {
+      "id": "us_payola_disclosure_1960",
+      "country": "US",
+      "from": "1960",
+      "medium": "music",
+      "regime": "Paid-programming disclosure and payola enforcement",
+      "effects": {
+        "audienceReachBp": 3500,
+        "royaltyOpportunityBp": 1800,
+        "pressHeatBp": 2200,
+        "defamationRiskBp": 2600,
+        "disclosureRequired": true,
+        "licenseRequired": true
+      },
+      "note": "Paid consideration in broadcast programming must be identified; royalty and press values are game coefficients.",
+      "sources": [
+        {
+          "title": "Communications Act section 317",
+          "publisher": "U.S. House Office of the Law Revision Counsel",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title47-section317&num=0&edition=prelim",
+          "note": "Paid consideration in broadcast programming must be identified; royalty and press values are game coefficients."
+        }
+      ],
+      "confidence": "medium",
+      "to": "1980"
+    },
+    {
+      "id": "us_cable_mtv_1981",
+      "country": "US",
+      "from": "1981",
+      "medium": "cable",
+      "regime": "Cable television and music video expansion",
+      "effects": {
+        "audienceReachBp": 6500,
+        "royaltyOpportunityBp": 5000,
+        "pressHeatBp": 5200,
+        "defamationRiskBp": 3000,
+        "disclosureRequired": true,
+        "licenseRequired": true
+      },
+      "note": "Cable and music-video outlets add performance/revenue opportunities and public exposure.",
+      "sources": [
+        {
+          "title": "Cable Television Consumer Protection and Competition Act of 1992",
+          "publisher": "U.S. Government Publishing Office",
+          "url": "https://www.govinfo.gov/content/pkg/STATUTE-106/pdf/STATUTE-106-Pg1460.pdf",
+          "note": "Cable and music-video outlets add performance/revenue opportunities and public exposure."
+        }
+      ],
+      "confidence": "low",
+      "to": "1995"
+    },
+    {
+      "id": "us_telecom_internet_1996",
+      "country": "US",
+      "from": "1996",
+      "medium": "internet",
+      "regime": "Telecommunications deregulation and online distribution",
+      "effects": {
+        "audienceReachBp": 10000,
+        "royaltyOpportunityBp": 8000,
+        "pressHeatBp": 8500,
+        "defamationRiskBp": 3600,
+        "disclosureRequired": true,
+        "licenseRequired": false
+      },
+      "note": "Networked distribution expands audience and channels; measures are representative simulation modifiers.",
+      "sources": [
+        {
+          "title": "Telecommunications Act of 1996",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/104/plaws/publ104/PLAW-104publ104.pdf",
+          "note": "Networked distribution expands audience and channels; measures are representative simulation modifiers."
+        }
+      ],
+      "confidence": "medium",
+      "to": "2008"
+    },
+    {
+      "id": "us_creator_platform_2009",
+      "country": "US",
+      "from": "2009",
+      "medium": "social_media",
+      "regime": "Online creators, endorsements and streaming",
+      "effects": {
+        "audienceReachBp": 15000,
+        "royaltyOpportunityBp": 12000,
+        "pressHeatBp": 13000,
+        "defamationRiskBp": 4500,
+        "disclosureRequired": true,
+        "licenseRequired": false
+      },
+      "note": "Endorsement relationships should be disclosed; reach, royalty and press multipliers are model parameters.",
+      "sources": [
+        {
+          "title": "FTC Guides Concerning the Use of Endorsements and Testimonials in Advertising",
+          "publisher": "Federal Trade Commission",
+          "url": "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+          "note": "Endorsement relationships should be disclosed; reach, royalty and press multipliers are model parameters."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "timelineHooks": [
+    {
+      "id": "us_fcc_fairness_policy",
+      "date": "1949-08-01",
+      "title": "FCC Fairness Doctrine is adopted",
+      "regimeId": "us_fcc_fairness_1949",
+      "sources": [
+        {
+          "title": "Fairness Doctrine history",
+          "publisher": "Federal Communications Commission",
+          "url": "https://www.fcc.gov/general/fairness-doctrine",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_payola_disclosure",
+      "date": "1960-09-13",
+      "title": "Federal broadcast payola disclosure rules are enacted",
+      "regimeId": "us_payola_disclosure_1960",
+      "lawId": "us_communications_amendments_payola_1960",
+      "sources": [
+        {
+          "title": "47 U.S.C. § 317 — announcements of advertisements or other matter",
+          "publisher": "U.S. House Office of the Law Revision Counsel",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title47-section317&num=0&edition=prelim",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_mtv_video_era",
+      "date": "1981-08-01",
+      "title": "Music television widens the video-star route",
+      "regimeId": "us_cable_mtv_1981",
+      "sources": [
+        {
+          "title": "Cable Television",
+          "publisher": "Federal Communications Commission",
+          "url": "https://www.fcc.gov/general/cable-television",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_fairness_doctrine_end",
+      "date": "1987-08-04",
+      "title": "FCC ends Fairness Doctrine enforcement",
+      "regimeId": "us_fcc_fairness_1949",
+      "sources": [
+        {
+          "title": "Fairness Doctrine history",
+          "publisher": "Federal Communications Commission",
+          "url": "https://www.fcc.gov/general/fairness-doctrine",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_cable_competition",
+      "date": "1992-10-05",
+      "title": "Cable consumer and competition rules are revised",
+      "regimeId": "us_cable_mtv_1981",
+      "lawId": "us_cable_television_consumer_protection_act_1992",
+      "sources": [
+        {
+          "title": "Cable Television Consumer Protection and Competition Act of 1992",
+          "publisher": "U.S. Government Publishing Office",
+          "url": "https://www.govinfo.gov/content/pkg/STATUTE-106/pdf/STATUTE-106-Pg1460.pdf",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_telecommunications_deregulation",
+      "date": "1996-02-08",
+      "title": "Telecommunications markets are restructured",
+      "regimeId": "us_telecom_internet_1996",
+      "lawId": "us_telecommunications_act_1996",
+      "sources": [
+        {
+          "title": "Telecommunications Act of 1996",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/104/plaws/publ104/PLAW-104publ104.pdf",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_digital_copyright",
+      "date": "1998-10-28",
+      "title": "Digital Millennium Copyright Act becomes law",
+      "regimeId": "us_telecom_internet_1996",
+      "lawId": "us_digital_millennium_copyright_act_1998",
+      "sources": [
+        {
+          "title": "Digital Millennium Copyright Act",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/105/plaws/publ304/PLAW-105publ304.pdf",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_youtube_creator_economy",
+      "date": "2005-02-14",
+      "title": "Online video opens a direct publishing route",
+      "regimeId": "us_creator_platform_2009",
+      "sources": [
+        {
+          "title": "YouTube at 10: a decade of creators",
+          "publisher": "YouTube",
+          "url": "https://blog.youtube/inside-youtube/",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_ftc_endorsement_guides",
+      "date": "2009-10-05",
+      "title": "FTC updates endorsement disclosure guidance",
+      "regimeId": "us_creator_platform_2009",
+      "sources": [
+        {
+          "title": "FTC Endorsement Guides",
+          "publisher": "Federal Trade Commission",
+          "url": "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_streaming_platforms",
+      "date": "2010",
+      "title": "Streaming services reshape music distribution",
+      "regimeId": "us_creator_platform_2009",
+      "sources": [
+        {
+          "title": "Copyright and music licensing overview",
+          "publisher": "U.S. Copyright Office",
+          "url": "https://www.copyright.gov/music-modernization/",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_creator_platform_2026",
+      "date": "2026",
+      "title": "Creator platforms remain a major route to fame",
+      "regimeId": "us_creator_platform_2009",
+      "note": "Open-ended projection hook; effects are model coefficients.",
+      "sources": [
+        {
+          "title": "FTC Endorsement Guides",
+          "publisher": "Federal Trade Commission",
+          "url": "https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking",
+          "note": "Open-ended projection hook; effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "kind": "sports_pathways",
+  "id": "uk_sports_pathways",
+  "country": "UK",
+  "sports": [
+    {
+      "id": "football",
+      "name": "Association football",
+      "stages": [
+        {
+          "id": "school_team",
+          "label": "School and community team",
+          "age": {
+            "min": 8,
+            "max": 12
+          },
+          "entryThreshold": 55,
+          "attribute": "coordination",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 350,
+          "burnoutRiskBp": 180,
+          "progression": "school_team"
+        },
+        {
+          "id": "club_academy",
+          "label": "Club / academy selection",
+          "age": {
+            "min": 12,
+            "max": 16
+          },
+          "entryThreshold": 76,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 800,
+          "burnoutRiskBp": 500,
+          "progression": "academy"
+        },
+        {
+          "id": "professional_phase",
+          "label": "Professional development phase",
+          "age": {
+            "min": 16,
+            "max": 21
+          },
+          "entryThreshold": 90,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1700,
+          "burnoutRiskBp": 1100,
+          "progression": "professional_contract"
+        }
+      ],
+      "proMechanism": "academy_contract",
+      "proContractThreshold": 90,
+      "note": "Premier League academies commonly span U9–U21 and support education alongside development.",
+      "sources": [
+        {
+          "title": "Premier League Youth Development Rules and England Boxing Technical & Competition Rules",
+          "publisher": "Premier League / England Boxing",
+          "url": "https://resources.premierleague.com/premierleague/document/2024/09/02/62fc6f4e-0832-44e1-b066-32e1d1a0f21c/Youth-Development-Phase-Parent-Handbook.pdf",
+          "note": "Age bands and institutional stages are grounded in published youth pathway structures; numeric entry thresholds and risk coefficients are game-balancing values."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "athletics",
+      "name": "Athletics",
+      "stages": [
+        {
+          "id": "school_sport",
+          "label": "School athletics",
+          "age": {
+            "min": 10,
+            "max": 15
+          },
+          "entryThreshold": 55,
+          "attribute": "stamina",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 250,
+          "burnoutRiskBp": 150,
+          "progression": "school_team"
+        },
+        {
+          "id": "club_competition",
+          "label": "Club and county competition",
+          "age": {
+            "min": 14,
+            "max": 19
+          },
+          "entryThreshold": 74,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 900,
+          "burnoutRiskBp": 500,
+          "progression": "club"
+        },
+        {
+          "id": "elite_senior",
+          "label": "Senior elite competition",
+          "age": {
+            "min": 18,
+            "max": 30
+          },
+          "entryThreshold": 89,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1200,
+          "burnoutRiskBp": 900,
+          "progression": "national_team"
+        }
+      ],
+      "proMechanism": "professional_trial",
+      "proContractThreshold": 89,
+      "note": "Competition route through school and athletics clubs; professional opportunities are rare.",
+      "sources": [
+        {
+          "title": "Premier League Youth Development Rules and England Boxing Technical & Competition Rules",
+          "publisher": "Premier League / England Boxing",
+          "url": "https://resources.premierleague.com/premierleague/document/2024/09/02/62fc6f4e-0832-44e1-b066-32e1d1a0f21c/Youth-Development-Phase-Parent-Handbook.pdf",
+          "note": "Age bands and institutional stages are grounded in published youth pathway structures; numeric entry thresholds and risk coefficients are game-balancing values."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "boxing",
+      "name": "Amateur boxing",
+      "stages": [
+        {
+          "id": "club_training",
+          "label": "Registered club training",
+          "age": {
+            "min": 10,
+            "max": 15
+          },
+          "entryThreshold": 55,
+          "attribute": "fitness",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 1000,
+          "burnoutRiskBp": 350,
+          "progression": "club"
+        },
+        {
+          "id": "school_junior",
+          "label": "Schools, junior and youth bouts",
+          "age": {
+            "min": 10,
+            "max": 18
+          },
+          "entryThreshold": 76,
+          "attribute": "strength",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 2400,
+          "burnoutRiskBp": 900,
+          "progression": "club"
+        },
+        {
+          "id": "senior_elite",
+          "label": "Senior elite pathway",
+          "age": {
+            "min": 18,
+            "max": 35
+          },
+          "entryThreshold": 91,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 4200,
+          "burnoutRiskBp": 1800,
+          "progression": "professional_contract"
+        }
+      ],
+      "proMechanism": "professional_trial",
+      "proContractThreshold": 91,
+      "note": "England Boxing rules require registration and medical clearance to compete; competitive bouts begin at age 10.",
+      "sources": [
+        {
+          "title": "Premier League Youth Development Rules and England Boxing Technical & Competition Rules",
+          "publisher": "Premier League / England Boxing",
+          "url": "https://resources.premierleague.com/premierleague/document/2024/09/02/62fc6f4e-0832-44e1-b066-32e1d1a0f21c/Youth-Development-Phase-Parent-Handbook.pdf",
+          "note": "Age bands and institutional stages are grounded in published youth pathway structures; numeric entry thresholds and risk coefficients are game-balancing values."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "rugby",
+      "name": "Rugby union",
+      "stages": [
+        {
+          "id": "school_team",
+          "label": "School and youth club",
+          "age": {
+            "min": 8,
+            "max": 14
+          },
+          "entryThreshold": 55,
+          "attribute": "strength",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 900,
+          "burnoutRiskBp": 250,
+          "progression": "school_team"
+        },
+        {
+          "id": "county_club",
+          "label": "County / club representative",
+          "age": {
+            "min": 14,
+            "max": 18
+          },
+          "entryThreshold": 75,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1700,
+          "burnoutRiskBp": 650,
+          "progression": "club"
+        },
+        {
+          "id": "academy",
+          "label": "Professional academy",
+          "age": {
+            "min": 16,
+            "max": 21
+          },
+          "entryThreshold": 88,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 2600,
+          "burnoutRiskBp": 1200,
+          "progression": "academy"
+        },
+        {
+          "id": "senior_contract",
+          "label": "Senior club contract",
+          "age": {
+            "min": 18,
+            "max": 35
+          },
+          "entryThreshold": 92,
+          "attribute": "strength",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 3300,
+          "burnoutRiskBp": 1600,
+          "progression": "professional_contract"
+        }
+      ],
+      "proMechanism": "club_contract",
+      "proContractThreshold": 92,
+      "note": "Club and academy progression varies among unions and clubs; thresholds are model parameters.",
+      "sources": [
+        {
+          "title": "Premier League Youth Development Rules and England Boxing Technical & Competition Rules",
+          "publisher": "Premier League / England Boxing",
+          "url": "https://resources.premierleague.com/premierleague/document/2024/09/02/62fc6f4e-0832-44e1-b066-32e1d1a0f21c/Youth-Development-Phase-Parent-Handbook.pdf",
+          "note": "Age bands and institutional stages are grounded in published youth pathway structures; numeric entry thresholds and risk coefficients are game-balancing values."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

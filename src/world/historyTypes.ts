@@ -365,3 +365,147 @@ export const OfficeHoldersPackSchema = z.strictObject({
   holders: z.array(OfficeHolderSchema).min(1),
 });
 export type OfficeHoldersPack = z.infer<typeof OfficeHoldersPackSchema>;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Historical education, sports, justice and media systems. These are structured data for simulation systems.
+
+const PercentBpSchema = z.int().min(0).max(10_000);
+const CareerTrackIdSchema = z.enum(['factory_worker', 'shop_assistant', 'office_clerk', 'bus_driver', 'nurse', 'teacher']);
+
+export const EducationPackSchema = z.strictObject({
+  kind: z.literal('education'),
+  id: IdSchema,
+  country: CountrySchema,
+  systemName: z.string().min(3),
+  stages: z.array(z.strictObject({
+    id: IdSchema,
+    label: z.string().min(2),
+    age: z.strictObject({ min: z.int().min(0).max(30), max: z.int().min(0).max(40) }),
+    from: HistoricalDateSchema.optional(),
+    to: HistoricalDateSchema.optional(),
+    credentials: z.array(IdSchema),
+    note: z.string().optional(),
+    ...sourced,
+  })).min(3),
+  finance: z.array(z.strictObject({
+    year: z.int().min(1945).max(2200),
+    tuitionFee: MoneyAmountSchema,
+    tuitionLoanShareBp: PercentBpSchema,
+    maintenanceGrantShareBp: PercentBpSchema,
+    maintenanceLoanShareBp: PercentBpSchema,
+    aidPrograms: z.array(IdSchema),
+    note: z.string().optional(),
+    ...sourced,
+  })).min(2),
+}).superRefine((pack, ctx) => {
+  for (let i = 1; i < pack.finance.length; i++) if (pack.finance[i]!.year <= pack.finance[i - 1]!.year) {
+    ctx.addIssue({ code: 'custom', path: ['finance', i, 'year'], message: 'finance years must be in strictly increasing order' });
+  }
+  pack.finance.forEach((point, i) => {
+    if (point.tuitionFee.year !== point.year) ctx.addIssue({ code: 'custom', path: ['finance', i, 'tuitionFee', 'year'], message: 'tuitionFee year must match finance year' });
+  });
+});
+export type EducationPack = z.infer<typeof EducationPackSchema>;
+
+export const QualificationPackSchema = z.strictObject({
+  kind: z.literal('qualifications'),
+  id: IdSchema,
+  country: CountrySchema,
+  mappings: z.array(z.strictObject({
+    credential: IdSchema,
+    label: z.string().min(2),
+    level: z.enum(['school', 'post16', 'trade', 'undergraduate', 'professional']),
+    careers: z.array(CareerTrackIdSchema).min(1),
+    validFrom: HistoricalDateSchema.optional(),
+    validTo: HistoricalDateSchema.optional(),
+    note: z.string().optional(),
+    ...sourced,
+  })).min(1),
+});
+export type QualificationPack = z.infer<typeof QualificationPackSchema>;
+
+export const SportsPathwayPackSchema = z.strictObject({
+  kind: z.literal('sports_pathways'),
+  id: IdSchema,
+  country: CountrySchema,
+  sports: z.array(z.strictObject({
+    id: IdSchema,
+    name: z.string().min(2),
+    stages: z.array(z.strictObject({
+      id: IdSchema,
+      label: z.string().min(2),
+      age: z.strictObject({ min: z.int().min(4).max(40), max: z.int().min(4).max(45) }),
+      entryThreshold: z.int().min(0).max(100),
+      attribute: z.enum(['fitness', 'strength', 'stamina', 'coordination', 'assertiveness', 'resilience']),
+      scholarshipOrTrial: z.boolean(),
+      injuryRiskBp: PercentBpSchema,
+      burnoutRiskBp: PercentBpSchema,
+      progression: z.enum(['school_team', 'club', 'academy', 'varsity', 'draft', 'professional_contract', 'national_team']),
+    })).min(2),
+    proMechanism: z.enum(['club_contract', 'academy_contract', 'college_draft', 'professional_trial']),
+    proContractThreshold: z.int().min(0).max(100),
+    note: z.string().optional(),
+    ...sourced,
+  })).min(1),
+});
+export type SportsPathwayPack = z.infer<typeof SportsPathwayPackSchema>;
+
+export const JusticePackSchema = z.strictObject({
+  kind: z.literal('justice'),
+  id: IdSchema,
+  systems: z.array(z.strictObject({
+    id: IdSchema,
+    country: CountrySchema,
+    jurisdiction: z.enum(['national', 'england_wales', 'scotland', 'us_federal', 'new_york_state']),
+    from: HistoricalDateSchema,
+    to: HistoricalDateSchema.optional(),
+    name: z.string().min(3),
+    rule: z.enum(['custody_safeguards', 'sentencing', 'capital_punishment', 'record_spending', 'rehabilitation', 'mandatory_minimum', 'repeat_offender', 'record_sealing', 'employment_screening']),
+    effects: z.strictObject({
+      warningAndCounselBp: PercentBpSchema.optional(),
+      sentencingSeverityBp: z.int().min(0).max(30_000).optional(),
+      mandatoryMinimumMonths: z.int().min(0).optional(),
+      recordSpentAfterMonths: z.int().min(0).optional(),
+      recordSealingAvailable: z.boolean().optional(),
+      employmentBarrierBp: PercentBpSchema.optional(),
+      rehabilitationAccessBp: PercentBpSchema.optional(),
+    }),
+    note: z.string().optional(),
+    ...sourced,
+  })).min(1),
+});
+export type JusticePack = z.infer<typeof JusticePackSchema>;
+
+export const MediaRulesPackSchema = z.strictObject({
+  kind: z.literal('media_rules'),
+  id: IdSchema,
+  regimes: z.array(z.strictObject({
+    id: IdSchema,
+    country: CountrySchema,
+    from: HistoricalDateSchema,
+    to: HistoricalDateSchema.optional(),
+    medium: z.enum(['radio', 'television', 'music', 'cable', 'internet', 'social_media', 'press', 'advertising']),
+    regime: z.string().min(3),
+    effects: z.strictObject({
+      audienceReachBp: z.int().min(0).max(50_000),
+      royaltyOpportunityBp: z.int().min(0).max(50_000),
+      pressHeatBp: z.int().min(0).max(50_000),
+      defamationRiskBp: PercentBpSchema,
+      disclosureRequired: z.boolean(),
+      licenseRequired: z.boolean(),
+    }),
+    note: z.string().optional(),
+    ...sourced,
+  })).min(1),
+  /** Dated event hooks for future history-card systems; stored here so they do not perturb unrelated live timelines. */
+  timelineHooks: z.array(z.strictObject({
+    id: IdSchema,
+    date: HistoricalDateSchema,
+    title: z.string().min(3),
+    regimeId: IdSchema.optional(),
+    lawId: IdSchema.optional(),
+    note: z.string().optional(),
+    ...sourced,
+  })).min(1),
+});
+export type MediaRulesPack = z.infer<typeof MediaRulesPackSchema>;

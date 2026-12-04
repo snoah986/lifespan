@@ -1,0 +1,141 @@
+{
+  "kind": "qualifications",
+  "id": "uk_qualifications",
+  "country": "UK",
+  "mappings": [
+    {
+      "credential": "gcse",
+      "label": "GCSEs",
+      "level": "school",
+      "careers": [
+        "factory_worker",
+        "shop_assistant",
+        "bus_driver"
+      ],
+      "validFrom": "1988",
+      "note": "Replaced O-level/CSE routes in England, Wales and Northern Ireland; entry requirements vary by employer.",
+      "sources": [
+        {
+          "title": "GCSE qualification history",
+          "publisher": "Ofqual / GOV.UK",
+          "url": "https://www.gov.uk/government/publications/gcse-qualification-level-and-subjects/gcses"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "o_levels",
+      "label": "GCE O-levels",
+      "level": "school",
+      "careers": [
+        "factory_worker",
+        "shop_assistant",
+        "bus_driver"
+      ],
+      "validTo": "1988",
+      "note": "Legacy academic school-leaving qualification.",
+      "sources": [
+        {
+          "title": "GCSE qualification history",
+          "publisher": "Ofqual / GOV.UK",
+          "url": "https://www.gov.uk/government/publications/gcse-qualification-level-and-subjects/gcses"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "cse",
+      "label": "Certificate of Secondary Education",
+      "level": "school",
+      "careers": [
+        "factory_worker",
+        "shop_assistant",
+        "bus_driver"
+      ],
+      "validTo": "1988",
+      "note": "Legacy school-leaving qualification, replaced alongside O-levels by GCSE.",
+      "sources": [
+        {
+          "title": "GCSE qualification history",
+          "publisher": "Ofqual / GOV.UK",
+          "url": "https://www.gov.uk/government/publications/gcse-qualification-level-and-subjects/gcses"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "a_levels",
+      "label": "A-levels",
+      "level": "post16",
+      "careers": [
+        "office_clerk",
+        "nurse",
+        "teacher"
+      ],
+      "note": "Subject-specific entry requirements and professional qualification routes apply.",
+      "sources": [
+        {
+          "title": "A levels and higher education",
+          "publisher": "UCAS",
+          "url": "https://www.ucas.com/undergraduate/applying-university/entry-requirements/ucas-tariff-points"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "btec_level_3",
+      "label": "BTEC Level 3",
+      "level": "trade",
+      "careers": [
+        "office_clerk",
+        "nurse",
+        "teacher"
+      ],
+      "note": "Vocational routes; regulated/professional progression may require additional qualifications.",
+      "sources": [
+        {
+          "title": "Regulated Qualifications Framework",
+          "publisher": "Ofqual",
+          "url": "https://www.gov.uk/government/publications/regulated-qualifications-framework-a-levels-and-gcse-reforms"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "nursing_registration",
+      "label": "Registered nursing qualification",
+      "level": "professional",
+      "careers": [
+        "nurse"
+      ],
+      "note": "Nursing registration is a professional route; admission rules vary over time.",
+      "sources": [
+        {
+          "title": "Nursing and Midwifery Council standards",
+          "publisher": "NMC",
+          "url": "https://www.nmc.org.uk/standards/standards-for-nurses/"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "bachelors_degree",
+      "label": "Bachelor’s degree",
+      "level": "undergraduate",
+      "careers": [
+        "teacher",
+        "nurse",
+        "office_clerk"
+      ],
+      "note": "Generic credential mapping; subject and registration requirements apply.",
+      "sources": [
+        {
+          "title": "Higher education student support",
+          "publisher": "GOV.UK",
+          "url": "https://www.gov.uk/student-finance"
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

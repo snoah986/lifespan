@@ -9,7 +9,7 @@ import { LineCounter, isNode, parseDocument, type Document } from 'yaml';
 import type { z } from 'zod';
 import type { EventDef } from '../engine/eventTypes';
 import { referencedRules, type GrammarVariant } from '../writing/types';
-import type { EconomicsPack, HistoricalEvent, Law, OfficeHoldersPack } from '../world/historyTypes';
+import type { EconomicsPack, EducationPack, HistoricalEvent, JusticePack, Law, MediaRulesPack, OfficeHoldersPack, QualificationPack, SportsPathwayPack } from '../world/historyTypes';
 import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
 
 export interface ContentError {
@@ -50,6 +50,11 @@ export interface LoadedContent {
   economics: EconomicsPack[];
   laws: Map<string, Law>;
   offices: OfficeHoldersPack[];
+  education: EducationPack[];
+  qualifications: QualificationPack[];
+  sportsPathways: SportsPathwayPack[];
+  justice: JusticePack[];
+  mediaRules: MediaRulesPack[];
 }
 
 type PathKey = string | number;
@@ -199,6 +204,11 @@ export function crossCheck(
     economics: [],
     laws: new Map(),
     offices: [],
+    education: [],
+    qualifications: [],
+    sportsPathways: [],
+    justice: [],
+    mediaRules: [],
   };
 
   const packIds = new Map<string, string>();
@@ -248,7 +258,40 @@ export function crossCheck(
       case 'office_holders':
         content.offices.push(pack);
         break;
+      case 'education':
+        content.education.push(pack);
+        break;
+      case 'qualifications':
+        content.qualifications.push(pack);
+        break;
+      case 'sports_pathways':
+        content.sportsPathways.push(pack);
+        break;
+      case 'justice':
+        content.justice.push(pack);
+        break;
+      case 'media_rules':
+        content.mediaRules.push(pack);
+        break;
     }
+  }
+
+  const educationCredentials = new Set(content.education.flatMap((pack) => pack.stages.flatMap((stage) => stage.credentials.map((id) => `${pack.country}:${id}`))));
+  for (const f of files) if (f.pack.kind === 'qualifications') {
+    const pack = f.pack;
+    pack.mappings.forEach((mapping, i) => {
+      if (!educationCredentials.has(`${pack.country}:${mapping.credential}`)) err(f, ['mappings', i, 'credential'], `credential "${mapping.credential}" is not declared by the ${pack.country} education system`);
+    });
+  }
+  const mediaHookOwner = new Map<string, string>();
+  for (const f of files) if (f.pack.kind === 'media_rules') {
+    const regimeIds = new Set(f.pack.regimes.map((regime) => regime.id));
+    f.pack.timelineHooks.forEach((hook, i) => {
+      if (mediaHookOwner.has(hook.id)) err(f, ['timelineHooks', i, 'id'], `duplicate media timeline hook id "${hook.id}" (also in ${mediaHookOwner.get(hook.id)})`);
+      mediaHookOwner.set(hook.id, f.file);
+      if (hook.regimeId && !regimeIds.has(hook.regimeId)) err(f, ['timelineHooks', i, 'regimeId'], `media timeline hook refers to unknown regime "${hook.regimeId}"`);
+      if (hook.lawId && !content.laws.has(hook.lawId)) err(f, ['timelineHooks', i, 'lawId'], `media timeline hook refers to unknown law "${hook.lawId}"`);
+    });
   }
 
   // Grammar references and follow-up events must exist.

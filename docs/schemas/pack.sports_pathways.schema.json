@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "sports_pathways"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "country": {
+      "type": "string",
+      "enum": [
+        "UK",
+        "US"
+      ]
+    },
+    "sports": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "stages": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "age": {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "integer",
+                      "minimum": 4,
+                      "maximum": 40
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 4,
+                      "maximum": 45
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max"
+                  ],
+                  "additionalProperties": false
+                },
+                "entryThreshold": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "attribute": {
+                  "type": "string",
+                  "enum": [
+                    "fitness",
+                    "strength",
+                    "stamina",
+                    "coordination",
+                    "assertiveness",
+                    "resilience"
+                  ]
+                },
+                "scholarshipOrTrial": {
+                  "type": "boolean"
+                },
+                "injuryRiskBp": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "burnoutRiskBp": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "progression": {
+                  "type": "string",
+                  "enum": [
+                    "school_team",
+                    "club",
+                    "academy",
+                    "varsity",
+                    "draft",
+                    "professional_contract",
+                    "national_team"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "age",
+                "entryThreshold",
+                "attribute",
+                "scholarshipOrTrial",
+                "injuryRiskBp",
+                "burnoutRiskBp",
+                "progression"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "proMechanism": {
+            "type": "string",
+            "enum": [
+              "club_contract",
+              "academy_contract",
+              "college_draft",
+              "professional_trial"
+            ]
+          },
+          "proContractThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stages",
+          "proMechanism",
+          "proContractThreshold",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "country",
+    "sports"
+  ],
+  "additionalProperties": false
+}

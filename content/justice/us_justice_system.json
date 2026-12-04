@@ -1,0 +1,144 @@
+{
+  "kind": "justice",
+  "id": "us_justice_system",
+  "systems": [
+    {
+      "id": "us_miranda_1966",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "from": "1966",
+      "name": "Miranda v. Arizona",
+      "rule": "custody_safeguards",
+      "effects": {
+        "warningAndCounselBp": 10000,
+        "employmentBarrierBp": 9500
+      },
+      "note": "Custodial interrogation warnings are a federal constitutional safeguard; state procedures vary.",
+      "sources": [
+        {
+          "title": "Miranda v. Arizona",
+          "publisher": "U.S. Supreme Court opinion",
+          "url": "https://supreme.justia.com/cases/federal/us/384/436/",
+          "note": "Custodial interrogation warnings are a federal constitutional safeguard; state procedures vary."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_anti_drug_1986",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "from": "1986",
+      "to": "2010",
+      "name": "Anti-Drug Abuse Act mandatory minimums",
+      "rule": "mandatory_minimum",
+      "effects": {
+        "sentencingSeverityBp": 14500,
+        "mandatoryMinimumMonths": 60,
+        "employmentBarrierBp": 10000
+      },
+      "note": "Federal drug mandatory minimums; threshold rules and later amendments are offense-specific.",
+      "sources": [
+        {
+          "title": "Anti-Drug Abuse Act mandatory minimums",
+          "publisher": "U.S. Government Publishing Office",
+          "url": "https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg3207.pdf",
+          "note": "Federal drug mandatory minimums; threshold rules and later amendments are offense-specific."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_three_strikes_1994",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "from": "1994",
+      "name": "Violent Crime Control and Law Enforcement Act — federal three strikes",
+      "rule": "repeat_offender",
+      "effects": {
+        "sentencingSeverityBp": 18000,
+        "mandatoryMinimumMonths": 0,
+        "employmentBarrierBp": 10000
+      },
+      "note": "Federal repeat-offender provision applies narrowly to qualifying serious offenses; state Three Strikes laws differ.",
+      "sources": [
+        {
+          "title": "Violent Crime Control and Law Enforcement Act — federal three strikes",
+          "publisher": "U.S. Department of Justice",
+          "url": "https://www.justice.gov/archives/usam/criminal-resource-manual-1032-sentencing-enhancement-three-strikes-law",
+          "note": "Federal repeat-offender provision applies narrowly to qualifying serious offenses; state Three Strikes laws differ."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_first_step_2018",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "from": "2018",
+      "name": "First Step Act",
+      "rule": "rehabilitation",
+      "effects": {
+        "sentencingSeverityBp": 9000,
+        "rehabilitationAccessBp": 7500,
+        "recordSealingAvailable": false
+      },
+      "note": "Federal earned-time credits, sentencing changes and re-entry supports; it does not provide blanket record expungement.",
+      "sources": [
+        {
+          "title": "First Step Act",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/115/plaws/publ391/PLAW-115publ391.pdf",
+          "note": "Federal earned-time credits, sentencing changes and re-entry supports; it does not provide blanket record expungement."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "ny_clean_slate_2023",
+      "country": "US",
+      "jurisdiction": "new_york_state",
+      "from": "2023",
+      "name": "New York Clean Slate Act",
+      "rule": "record_sealing",
+      "effects": {
+        "recordSpentAfterMonths": 120,
+        "recordSealingAvailable": true,
+        "employmentBarrierBp": 3500,
+        "rehabilitationAccessBp": 7000
+      },
+      "note": "Eligibility, exclusions and implementation timing are statute-specific; model uses a representative waiting period.",
+      "sources": [
+        {
+          "title": "New York Clean Slate Act",
+          "publisher": "New York State",
+          "url": "https://www.ny.gov/programs/clean-slate-act",
+          "note": "Eligibility, exclusions and implementation timing are statute-specific; model uses a representative waiting period."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "us_fair_chance_2019",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "from": "2019",
+      "name": "Fair Chance to Compete for Jobs Act",
+      "rule": "employment_screening",
+      "effects": {
+        "employmentBarrierBp": 5000,
+        "rehabilitationAccessBp": 4000
+      },
+      "note": "Federal hiring timing restriction; it does not prohibit all record-based employment decisions.",
+      "sources": [
+        {
+          "title": "Fair Chance to Compete for Jobs Act",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/116/plaws/publ92/PLAW-116publ92.pdf",
+          "note": "Federal hiring timing restriction; it does not prohibit all record-based employment decisions."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

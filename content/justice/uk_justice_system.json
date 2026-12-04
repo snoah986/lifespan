@@ -1,0 +1,143 @@
+{
+  "kind": "justice",
+  "id": "uk_justice_system",
+  "systems": [
+    {
+      "id": "uk_criminal_justice_act_1948",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "from": "1948",
+      "to": "1964",
+      "name": "Criminal Justice Act 1948",
+      "rule": "sentencing",
+      "effects": {
+        "sentencingSeverityBp": 9000,
+        "rehabilitationAccessBp": 1500
+      },
+      "note": "Post-war sentencing/prison reform marker; this coefficient is a broad game abstraction.",
+      "sources": [
+        {
+          "title": "Criminal Justice Act 1948",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/Geo6/11-12/58/contents/enacted",
+          "note": "Post-war sentencing/prison reform marker; this coefficient is a broad game abstraction."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "uk_murder_abolition_1965",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "from": "1965",
+      "to": "1969",
+      "name": "Murder (Abolition of Death Penalty) Act 1965",
+      "rule": "capital_punishment",
+      "effects": {
+        "sentencingSeverityBp": 10000,
+        "rehabilitationAccessBp": 1000
+      },
+      "note": "Abolished death penalty for murder in Great Britain, initially on a trial basis and later made permanent.",
+      "sources": [
+        {
+          "title": "Murder (Abolition of Death Penalty) Act 1965",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1965/71/enacted",
+          "note": "Abolished death penalty for murder in Great Britain, initially on a trial basis and later made permanent."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "uk_rehabilitation_offenders_1974",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "from": "1974",
+      "name": "Rehabilitation of Offenders Act 1974",
+      "rule": "record_spending",
+      "effects": {
+        "recordSpentAfterMonths": 60,
+        "employmentBarrierBp": 3000,
+        "rehabilitationAccessBp": 6500
+      },
+      "note": "Actual rehabilitation periods depend on sentence, offence and exceptions; 60 months is a representative simulation band.",
+      "sources": [
+        {
+          "title": "Rehabilitation of Offenders Act 1974",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1974/53/body/enacted",
+          "note": "Actual rehabilitation periods depend on sentence, offence and exceptions; 60 months is a representative simulation band."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "uk_pace_1984",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "from": "1984",
+      "name": "Police and Criminal Evidence Act 1984",
+      "rule": "custody_safeguards",
+      "effects": {
+        "warningAndCounselBp": 9000,
+        "employmentBarrierBp": 9000
+      },
+      "note": "Regulates police powers and safeguards, including detention, interviews and evidence.",
+      "sources": [
+        {
+          "title": "Police and Criminal Evidence Act 1984",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1984/60/contents",
+          "note": "Regulates police powers and safeguards, including detention, interviews and evidence."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "uk_criminal_justice_1991",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "from": "1991",
+      "to": "2003",
+      "name": "Criminal Justice Act 1991",
+      "rule": "sentencing",
+      "effects": {
+        "sentencingSeverityBp": 9500,
+        "rehabilitationAccessBp": 3000
+      },
+      "note": "Sentencing framework marker; statutory scope and sentencing guidance vary.",
+      "sources": [
+        {
+          "title": "Criminal Justice Act 1991",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1991/53/contents",
+          "note": "Sentencing framework marker; statutory scope and sentencing guidance vary."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "uk_criminal_justice_2003",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "from": "2003",
+      "name": "Criminal Justice Act 2003",
+      "rule": "repeat_offender",
+      "effects": {
+        "sentencingSeverityBp": 11500,
+        "mandatoryMinimumMonths": 0,
+        "rehabilitationAccessBp": 2500
+      },
+      "note": "Broad sentencing and release reform marker, not a fixed multiplier in real law.",
+      "sources": [
+        {
+          "title": "Criminal Justice Act 2003",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2003/44/contents",
+          "note": "Broad sentencing and release reform marker, not a fixed multiplier in real law."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

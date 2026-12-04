@@ -1,0 +1,539 @@
+{
+  "kind": "laws",
+  "id": "uk_us_laws_3",
+  "description": "Education funding, criminal justice, broadcasting, copyright, defamation and digital-media statutes for the historical systems packs.",
+  "laws": [
+    {
+      "id": "uk_education_act_1944",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Education Act 1944",
+      "enacted": "1944-08-03",
+      "summary": "The settlement reorganises schooling and enables universal state-funded secondary education.",
+      "tags": [
+        "secondary_education",
+        "school_leaving_age"
+      ],
+      "sources": [
+        {
+          "title": "Education Act 1944",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/Geo6/7-8/31/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_education_act_1962",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Education Act 1962",
+      "enacted": "1962-07-26",
+      "summary": "Local education authorities provide mandatory awards for eligible full-time higher-education students.",
+      "tags": [
+        "higher_education_grants",
+        "maintenance_award"
+      ],
+      "sources": [
+        {
+          "title": "Education Act 1962",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/Eliz2/10-11/12/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_criminal_justice_act_1948",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Criminal Justice Act 1948",
+      "enacted": "1948-07-30",
+      "summary": "The Act reforms post-war sentencing and prison administration.",
+      "tags": [
+        "sentencing_reform",
+        "rehabilitation"
+      ],
+      "sources": [
+        {
+          "title": "Criminal Justice Act 1948",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/Geo6/11-12/58/contents/enacted"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_murder_abolition_1965",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Murder (Abolition of Death Penalty) Act 1965",
+      "enacted": "1965-11-08",
+      "summary": "The Act abolishes capital punishment for murder in Great Britain; Parliament later made the change permanent.",
+      "tags": [
+        "abolishes_death_penalty",
+        "life_sentence"
+      ],
+      "sources": [
+        {
+          "title": "Murder (Abolition of Death Penalty) Act 1965",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1965/71/enacted"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_rehabilitation_offenders_act_1974",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Rehabilitation of Offenders Act 1974",
+      "enacted": "1974-07-31",
+      "summary": "After specified rehabilitation periods, eligible convictions become spent subject to statutory exceptions.",
+      "tags": [
+        "spent_convictions",
+        "rehabilitation",
+        "employment_screening"
+      ],
+      "sources": [
+        {
+          "title": "Rehabilitation of Offenders Act 1974",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1974/53/body/enacted"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_police_criminal_evidence_act_1984",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Police and Criminal Evidence Act 1984",
+      "enacted": "1984-10-31",
+      "summary": "The Act places a statutory framework around police powers, detention, interview and evidence safeguards.",
+      "tags": [
+        "custody_safeguards",
+        "police_evidence"
+      ],
+      "sources": [
+        {
+          "title": "Police and Criminal Evidence Act 1984",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1984/60/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_criminal_justice_act_1991",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Criminal Justice Act 1991",
+      "enacted": "1991-07-25",
+      "summary": "The Act reforms sentencing and release arrangements in England and Wales.",
+      "tags": [
+        "sentencing_reform",
+        "release_licence"
+      ],
+      "sources": [
+        {
+          "title": "Criminal Justice Act 1991",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1991/53/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_criminal_justice_act_2003",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Criminal Justice Act 2003",
+      "enacted": "2003-11-20",
+      "summary": "The Act revises sentencing, release, dangerous-offender and criminal-procedure rules.",
+      "tags": [
+        "sentencing_framework",
+        "repeat_offenders",
+        "release_licence"
+      ],
+      "sources": [
+        {
+          "title": "Criminal Justice Act 2003",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2003/44/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_television_act_1954",
+      "country": "UK",
+      "jurisdiction": "uk",
+      "title": "Television Act 1954",
+      "enacted": "1954-07-30",
+      "summary": "The Act creates the framework for commercial television and the Independent Television Authority.",
+      "tags": [
+        "commercial_television",
+        "broadcast_competition"
+      ],
+      "sources": [
+        {
+          "title": "Television Act 1954",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/55/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_marine_broadcasting_offences_act_1967",
+      "country": "UK",
+      "jurisdiction": "uk",
+      "title": "Marine Broadcasting (Offences) Act 1967",
+      "enacted": "1967-07-14",
+      "summary": "The Act makes unauthorised offshore broadcasting an offence and changes the pirate-radio landscape.",
+      "tags": [
+        "broadcast_licensing",
+        "offshore_radio"
+      ],
+      "sources": [
+        {
+          "title": "Marine Broadcasting (Offences) Act 1967",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1967/41/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_copyright_designs_patents_act_1988",
+      "country": "UK",
+      "jurisdiction": "uk",
+      "title": "Copyright, Designs and Patents Act 1988",
+      "enacted": "1988-11-15",
+      "summary": "The Act modernises UK copyright rules for authors, performers, sound recordings and broadcasts.",
+      "tags": [
+        "copyright",
+        "music_royalties",
+        "broadcast_rights"
+      ],
+      "sources": [
+        {
+          "title": "Copyright, Designs and Patents Act 1988",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1988/48/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_broadcasting_act_1990",
+      "country": "UK",
+      "jurisdiction": "uk",
+      "title": "Broadcasting Act 1990",
+      "enacted": "1990-11-01",
+      "summary": "The Act restructures commercial television and radio licensing and broadcasting regulation.",
+      "tags": [
+        "commercial_broadcasting",
+        "broadcast_licensing",
+        "advertising_rules"
+      ],
+      "sources": [
+        {
+          "title": "Broadcasting Act 1990",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1990/42/contents/enacted/data.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_communications_act_2003",
+      "country": "UK",
+      "jurisdiction": "uk",
+      "title": "Communications Act 2003",
+      "enacted": "2003-07-17",
+      "summary": "The Act creates Ofcom and consolidates regulation across electronic communications and broadcasting.",
+      "tags": [
+        "ofcom_regulation",
+        "broadcast_standards",
+        "communications"
+      ],
+      "sources": [
+        {
+          "title": "Communications Act 2003",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2003/21/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_defamation_act_2013",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Defamation Act 2013",
+      "enacted": "2013-04-25",
+      "summary": "The Act reforms defamation law, including a serious-harm requirement and defences for publication.",
+      "tags": [
+        "defamation",
+        "serious_harm_test"
+      ],
+      "sources": [
+        {
+          "title": "Defamation Act 2013",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2013/26/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_online_safety_act_2023",
+      "country": "UK",
+      "jurisdiction": "uk",
+      "title": "Online Safety Act 2023",
+      "enacted": "2023-10-26",
+      "summary": "The Act establishes duties for regulated online services and Ofcom enforcement.",
+      "tags": [
+        "online_platform_duty",
+        "ofcom_regulation"
+      ],
+      "sources": [
+        {
+          "title": "Online Safety Act 2023",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2023/50/contents"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_miranda_v_arizona_1966",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Miranda v. Arizona",
+      "enacted": "1966-06-13",
+      "summary": "The Supreme Court requires procedural safeguards before custodial interrogation.",
+      "tags": [
+        "custodial_warning",
+        "right_to_counsel",
+        "evidence_suppression"
+      ],
+      "sources": [
+        {
+          "title": "Miranda v. Arizona",
+          "publisher": "U.S. Supreme Court",
+          "url": "https://supreme.justia.com/cases/federal/us/384/436/",
+          "note": "Judicial decision, not an Act of Congress."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_anti_drug_abuse_act_1986",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Anti-Drug Abuse Act of 1986",
+      "enacted": "1986-10-27",
+      "summary": "The Act creates federal mandatory minimum penalties for specified drug offenses.",
+      "tags": [
+        "mandatory_minimum",
+        "drug_sentencing",
+        "record_barrier"
+      ],
+      "sources": [
+        {
+          "title": "Anti-Drug Abuse Act of 1986",
+          "publisher": "U.S. Government Publishing Office",
+          "url": "https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg3207.pdf"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_violent_crime_control_act_1994",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Violent Crime Control and Law Enforcement Act of 1994",
+      "enacted": "1994-09-13",
+      "summary": "The federal law includes a narrowly scoped repeat violent offender life-sentence provision.",
+      "tags": [
+        "three_strikes",
+        "repeat_offender",
+        "mandatory_sentence"
+      ],
+      "sources": [
+        {
+          "title": "Violent Crime Control and Law Enforcement Act of 1994",
+          "publisher": "U.S. Department of Justice",
+          "url": "https://www.justice.gov/archives/usam/criminal-resource-manual-1032-sentencing-enhancement-three-strikes-law"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_first_step_act_2018",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "First Step Act",
+      "enacted": "2018-12-21",
+      "summary": "The Act changes some federal sentencing rules and expands earned-time credits and re-entry programming.",
+      "tags": [
+        "sentencing_reform",
+        "earned_time_credit",
+        "rehabilitation"
+      ],
+      "sources": [
+        {
+          "title": "First Step Act",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/115/plaws/publ391/PLAW-115publ391.pdf"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_fair_chance_act_2019",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Fair Chance to Compete for Jobs Act",
+      "enacted": "2019-12-20",
+      "summary": "Federal agencies and contractors generally defer criminal-history inquiries until later in covered hiring.",
+      "tags": [
+        "fair_chance_hiring",
+        "employment_screening"
+      ],
+      "sources": [
+        {
+          "title": "Fair Chance to Compete for Jobs Act",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/116/plaws/publ92/PLAW-116publ92.pdf"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "ny_clean_slate_act_2023",
+      "country": "US",
+      "jurisdiction": "new_york_state",
+      "title": "New York Clean Slate Act",
+      "enacted": "2023-11-16",
+      "summary": "Eligible New York convictions may be automatically sealed after specified waiting periods and conditions.",
+      "tags": [
+        "record_sealing",
+        "rehabilitation",
+        "employment_screening"
+      ],
+      "sources": [
+        {
+          "title": "New York Clean Slate Act",
+          "publisher": "New York State",
+          "url": "https://www.ny.gov/programs/clean-slate-act"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_communications_amendments_payola_1960",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Communications Act amendments on payola",
+      "enacted": "1960-09-13",
+      "summary": "Federal broadcast disclosure rules require identification of paid consideration for programming.",
+      "tags": [
+        "payola_disclosure",
+        "broadcast_sponsorship"
+      ],
+      "sources": [
+        {
+          "title": "Communications Act amendments on payola",
+          "publisher": "U.S. House Office of the Law Revision Counsel",
+          "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title47-section317&num=0&edition=prelim"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_copyright_act_1976",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Copyright Act of 1976",
+      "enacted": "1976-10-19",
+      "summary": "The Act establishes the modern federal copyright framework for authors and sound recordings.",
+      "tags": [
+        "copyright",
+        "music_royalties",
+        "creator_rights"
+      ],
+      "sources": [
+        {
+          "title": "Copyright Act of 1976",
+          "publisher": "U.S. Government Publishing Office",
+          "url": "https://www.govinfo.gov/content/pkg/STATUTE-90/pdf/STATUTE-90-Pg2541.pdf"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_cable_television_consumer_protection_act_1992",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Cable Television Consumer Protection and Competition Act of 1992",
+      "enacted": "1992-10-05",
+      "summary": "The Act revises cable rate regulation and carriage rules during expansion of multichannel television.",
+      "tags": [
+        "cable_competition",
+        "broadcast_carriage"
+      ],
+      "sources": [
+        {
+          "title": "Cable Television Consumer Protection and Competition Act of 1992",
+          "publisher": "U.S. Government Publishing Office",
+          "url": "https://www.govinfo.gov/content/pkg/STATUTE-106/pdf/STATUTE-106-Pg1460.pdf"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_telecommunications_act_1996",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Telecommunications Act of 1996",
+      "enacted": "1996-02-08",
+      "summary": "The Act revises federal communications regulation as cable, broadcast and telecommunications markets converge.",
+      "tags": [
+        "media_consolidation",
+        "communications_competition"
+      ],
+      "sources": [
+        {
+          "title": "Telecommunications Act of 1996",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/104/plaws/publ104/PLAW-104publ104.pdf"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "us_digital_millennium_copyright_act_1998",
+      "country": "US",
+      "jurisdiction": "us_federal",
+      "title": "Digital Millennium Copyright Act",
+      "enacted": "1998-10-28",
+      "summary": "The Act adapts copyright law to digital networks and creates limited online-service safe harbours.",
+      "tags": [
+        "digital_copyright",
+        "online_platform_rules"
+      ],
+      "sources": [
+        {
+          "title": "Digital Millennium Copyright Act",
+          "publisher": "U.S. Congress",
+          "url": "https://www.congress.gov/105/plaws/publ304/PLAW-105publ304.pdf"
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

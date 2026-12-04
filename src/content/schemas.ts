@@ -7,12 +7,22 @@ import { EventPackSchema, type EventPack } from '../engine/eventTypes';
 import { GrammarPackSchema, type GrammarPack } from '../writing/types';
 import {
   EconomicsPackSchema,
+  EducationPackSchema,
+  JusticePackSchema,
   LawsPackSchema,
+  MediaRulesPackSchema,
   OfficeHoldersPackSchema,
+  QualificationPackSchema,
+  SportsPathwayPackSchema,
   TimelinePackSchema,
   type EconomicsPack,
+  type EducationPack,
+  type JusticePack,
   type LawsPack,
+  type MediaRulesPack,
   type OfficeHoldersPack,
+  type QualificationPack,
+  type SportsPathwayPack,
   type TimelinePack,
 } from '../world/historyTypes';
 
@@ -23,12 +33,17 @@ export const PACK_SCHEMAS = {
   economics: EconomicsPackSchema,
   laws: LawsPackSchema,
   office_holders: OfficeHoldersPackSchema,
+  education: EducationPackSchema,
+  qualifications: QualificationPackSchema,
+  sports_pathways: SportsPathwayPackSchema,
+  justice: JusticePackSchema,
+  media_rules: MediaRulesPackSchema,
 } as const;
 
 export type PackKind = keyof typeof PACK_SCHEMAS;
 export const PACK_KINDS = Object.keys(PACK_SCHEMAS) as PackKind[];
 
-export type ContentPack = EventPack | GrammarPack | TimelinePack | EconomicsPack | LawsPack | OfficeHoldersPack;
+export type ContentPack = EventPack | GrammarPack | TimelinePack | EconomicsPack | LawsPack | OfficeHoldersPack | EducationPack | QualificationPack | SportsPathwayPack | JusticePack | MediaRulesPack;
 
 /** Validates `kind` first so errors talk about the right schema. */
 export const PackHeaderSchema = z.looseObject({

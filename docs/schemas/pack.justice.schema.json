@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "justice"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "systems": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US"
+            ]
+          },
+          "jurisdiction": {
+            "type": "string",
+            "enum": [
+              "national",
+              "england_wales",
+              "scotland",
+              "us_federal",
+              "new_york_state"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "custody_safeguards",
+              "sentencing",
+              "capital_punishment",
+              "record_spending",
+              "rehabilitation",
+              "mandatory_minimum",
+              "repeat_offender",
+              "record_sealing",
+              "employment_screening"
+            ]
+          },
+          "effects": {
+            "type": "object",
+            "properties": {
+              "warningAndCounselBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "sentencingSeverityBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 30000
+              },
+              "mandatoryMinimumMonths": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "recordSpentAfterMonths": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "recordSealingAvailable": {
+                "type": "boolean"
+              },
+              "employmentBarrierBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "rehabilitationAccessBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "country",
+          "jurisdiction",
+          "from",
+          "name",
+          "rule",
+          "effects",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "systems"
+  ],
+  "additionalProperties": false
+}

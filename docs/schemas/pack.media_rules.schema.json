@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "media_rules"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "regimes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "medium": {
+            "type": "string",
+            "enum": [
+              "radio",
+              "television",
+              "music",
+              "cable",
+              "internet",
+              "social_media",
+              "press",
+              "advertising"
+            ]
+          },
+          "regime": {
+            "type": "string",
+            "minLength": 3
+          },
+          "effects": {
+            "type": "object",
+            "properties": {
+              "audienceReachBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "royaltyOpportunityBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "pressHeatBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50000
+              },
+              "defamationRiskBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "disclosureRequired": {
+                "type": "boolean"
+              },
+              "licenseRequired": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "audienceReachBp",
+              "royaltyOpportunityBp",
+              "pressHeatBp",
+              "defamationRiskBp",
+              "disclosureRequired",
+              "licenseRequired"
+            ],
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "country",
+          "from",
+          "medium",
+          "regime",
+          "effects",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "timelineHooks": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "date": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "regimeId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "lawId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "title",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "regimes",
+    "timelineHooks"
+  ],
+  "additionalProperties": false
+}

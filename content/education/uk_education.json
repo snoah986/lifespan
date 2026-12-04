@@ -1,0 +1,463 @@
+{
+  "kind": "education",
+  "id": "uk_education",
+  "country": "UK",
+  "systemName": "England and Wales representative pathway (UK funding is devolved)",
+  "stages": [
+    {
+      "id": "primary",
+      "label": "Primary school",
+      "age": {
+        "min": 5,
+        "max": 11
+      },
+      "credentials": [
+        "key_stage_2"
+      ],
+      "note": "National curriculum; school-leaving and assessment systems change over time.",
+      "sources": [
+        {
+          "title": "National Curriculum in England",
+          "publisher": "Department for Education",
+          "url": "https://www.gov.uk/national-curriculum"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "secondary",
+      "label": "Secondary school",
+      "age": {
+        "min": 11,
+        "max": 16
+      },
+      "credentials": [
+        "o_levels",
+        "cse",
+        "gcse"
+      ],
+      "from": "1945",
+      "note": "O-levels and CSE coexist before GCSE replaced them from 1988.",
+      "sources": [
+        {
+          "title": "GCSE qualification history",
+          "publisher": "Ofqual / GOV.UK",
+          "url": "https://www.gov.uk/government/publications/gcse-qualification-level-and-subjects/gcses"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "sixth_form",
+      "label": "Sixth form / further education college",
+      "age": {
+        "min": 16,
+        "max": 19
+      },
+      "credentials": [
+        "a_levels",
+        "btec_level_3"
+      ],
+      "note": "A-level, vocational and technical routes.",
+      "sources": [
+        {
+          "title": "16 to 19 study programmes",
+          "publisher": "Department for Education",
+          "url": "https://www.gov.uk/government/collections/16-to-19-study-programmes-guidance"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "university",
+      "label": "University / higher education",
+      "age": {
+        "min": 18,
+        "max": 30
+      },
+      "credentials": [
+        "bachelors_degree",
+        "masters_degree",
+        "nursing_registration"
+      ],
+      "note": "Means-tested maintenance awards dominated before the 1998 loan/fee transition; rules differ by home nation.",
+      "sources": [
+        {
+          "title": "Student support history",
+          "publisher": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17"
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "finance": [
+    {
+      "year": 1945,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "old_pence",
+        "year": 1945
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 10000,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "local_authority_awards"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1950,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "old_pence",
+        "year": 1950
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 8500,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "local_authority_awards"
+      ],
+      "note": "No general tuition fee; local authority awards represented for eligible higher-education students.",
+      "sources": [
+        {
+          "title": "Education Act 1962 and UK student support history",
+          "publisher": "UK Parliament / Office for National Statistics",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Award coverage is a broad model estimate. Actual means-tested grant awards and eligibility varied."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1962,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "old_pence",
+        "year": 1962
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 8500,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "education_act_1962_mandatory_grants"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1970,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "old_pence",
+        "year": 1970
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 8500,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "means_tested_maintenance_grants"
+      ],
+      "note": "Grant support is modeled as means-tested; no general tuition fee.",
+      "sources": [
+        {
+          "title": "Education Act 1962 and UK student support history",
+          "publisher": "UK Parliament / Office for National Statistics",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Award coverage is a broad model estimate. Actual means-tested grant awards and eligibility varied."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1980,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "pence",
+        "year": 1980
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 8000,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "means_tested_maintenance_grants"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1990,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "pence",
+        "year": 1990
+      },
+      "tuitionLoanShareBp": 1000,
+      "maintenanceGrantShareBp": 7000,
+      "maintenanceLoanShareBp": 9000,
+      "aidPrograms": [
+        "maintenance_loans"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1998,
+      "tuitionFee": {
+        "amount": 100000,
+        "unit": "pence",
+        "year": 1998
+      },
+      "tuitionLoanShareBp": 3000,
+      "maintenanceGrantShareBp": 4000,
+      "maintenanceLoanShareBp": 7000,
+      "aidPrograms": [
+        "tuition_fees",
+        "maintenance_loans"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2000,
+      "tuitionFee": {
+        "amount": 100000,
+        "unit": "pence",
+        "year": 2000
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 3500,
+      "maintenanceLoanShareBp": 6500,
+      "aidPrograms": [
+        "tuition_fees_and_maintenance_loans"
+      ],
+      "note": "England representative annual tuition amount/cap in nominal pounds; maintenance grant and loan coverage are estimated model coefficients and UK nations differ.",
+      "sources": [
+        {
+          "title": "Student-loan and tuition-fee transition history",
+          "publisher": "Office for National Statistics / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "£1,000 introduced in 1998; fees rose in 2006 and 2012; 2020 reflects the £9,250 England cap."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2006,
+      "tuitionFee": {
+        "amount": 300000,
+        "unit": "pence",
+        "year": 2006
+      },
+      "tuitionLoanShareBp": 5000,
+      "maintenanceGrantShareBp": 4500,
+      "maintenanceLoanShareBp": 5000,
+      "aidPrograms": [
+        "tuition_fee_loans",
+        "maintenance_grants"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2010,
+      "tuitionFee": {
+        "amount": 329000,
+        "unit": "pence",
+        "year": 2010
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 5000,
+      "maintenanceLoanShareBp": 5000,
+      "aidPrograms": [
+        "tuition_fee_loans_and_maintenance_grants"
+      ],
+      "note": "England representative annual tuition amount/cap in nominal pounds; maintenance grant and loan coverage are estimated model coefficients and UK nations differ.",
+      "sources": [
+        {
+          "title": "Student-loan and tuition-fee transition history",
+          "publisher": "Office for National Statistics / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "£1,000 introduced in 1998; fees rose in 2006 and 2012; 2020 reflects the £9,250 England cap."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2012,
+      "tuitionFee": {
+        "amount": 900000,
+        "unit": "pence",
+        "year": 2012
+      },
+      "tuitionLoanShareBp": 6500,
+      "maintenanceGrantShareBp": 4500,
+      "maintenanceLoanShareBp": 3500,
+      "aidPrograms": [
+        "tuition_fee_loans",
+        "maintenance_grants",
+        "london_weighted_maintenance_loans"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2017,
+      "tuitionFee": {
+        "amount": 925000,
+        "unit": "pence",
+        "year": 2017
+      },
+      "tuitionLoanShareBp": 10000,
+      "maintenanceGrantShareBp": 0,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "tuition_fee_loans",
+        "maintenance_loans"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2020,
+      "tuitionFee": {
+        "amount": 925000,
+        "unit": "pence",
+        "year": 2020
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 0,
+      "maintenanceLoanShareBp": 10000,
+      "aidPrograms": [
+        "tuition_fee_and_maintenance_loans"
+      ],
+      "note": "England representative annual tuition amount/cap in nominal pounds; maintenance grant and loan coverage are estimated model coefficients and UK nations differ.",
+      "sources": [
+        {
+          "title": "Student-loan and tuition-fee transition history",
+          "publisher": "Office for National Statistics / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "£1,000 introduced in 1998; fees rose in 2006 and 2012; 2020 reflects the £9,250 England cap."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2025,
+      "tuitionFee": {
+        "amount": 953500,
+        "unit": "pence",
+        "year": 2025
+      },
+      "tuitionLoanShareBp": 10000,
+      "maintenanceGrantShareBp": 0,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "tuition_fee_loans",
+        "maintenance_loans"
+      ],
+      "note": "Grant share is an estimated share of eligible students’ assessed living-cost support; means-tested awards and devolved nation rules vary.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2026,
+      "tuitionFee": {
+        "amount": 979000,
+        "unit": "pence",
+        "year": 2026
+      },
+      "tuitionLoanShareBp": 10000,
+      "maintenanceGrantShareBp": 0,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "tuition_fee_loans",
+        "maintenance_loans"
+      ],
+      "note": "2026 fee-cap estimate; 2026/27 England cap £9,790. UK nations differ.",
+      "sources": [
+        {
+          "title": "Student-support and tuition-fee policy history",
+          "publisher": "UK Parliament / GOV.UK",
+          "url": "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/articles/newtreatmentofstudentloansinthepublicsectorfinancesandnationalaccounts/2018-12-17",
+          "note": "Tuition £1,000 cap from 1998, £3,000 from 2006, £9,000 from 2012; current finance support is mainly loans."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

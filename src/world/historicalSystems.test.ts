@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { loadContentDir } from '../content/loader';
+
+const content = loadContentDir('content');
+
+describe('historical education, sport, justice, and media data', () => {
+  it('keeps different UK and US school stages and tuition-support regimes distinct', () => {
+    const uk = content.education.find((pack) => pack.country === 'UK')!;
+    const us = content.education.find((pack) => pack.country === 'US')!;
+    expect(uk.stages.map((stage) => stage.id)).toContain('sixth_form');
+    expect(uk.stages.find((stage) => stage.id === 'secondary')!.credentials).toContain('gcse');
+    expect(us.stages.map((stage) => stage.id)).toContain('community_college');
+    expect(uk.finance.find((point) => point.year === 1998)!.tuitionFee.amount).toBe(100_000);
+    expect(uk.finance.find((point) => point.year === 2012)!.tuitionFee.amount).toBe(900_000);
+    expect(us.finance.find((point) => point.year === 1945)!.aidPrograms).toContain('gi_bill_veteran_education');
+    expect(us.finance.some((point) => point.aidPrograms.includes('pell_grants'))).toBe(true);
+    expect(uk.finance.at(-1)!.year).toBe(2026);
+    expect(us.finance.at(-1)!.year).toBe(2026);
+  });
+
+  it('maps school and post-school credentials into existing career tracks', () => {
+    expect(content.qualifications.find((pack) => pack.country === 'UK')!.mappings.some((map) => map.credential === 'btec_level_3')).toBe(true);
+    expect(content.qualifications.find((pack) => pack.country === 'US')!.mappings.find((map) => map.credential === 'associate_degree')!.careers).toContain('nurse');
+  });
+
+  it('contains the requested sports, safeguarded progression stages, and injury/burnout parameters', () => {
+    const ukSports = content.sportsPathways.find((pack) => pack.country === 'UK')!.sports;
+    const usSports = content.sportsPathways.find((pack) => pack.country === 'US')!.sports;
+    expect(ukSports.map((sport) => sport.id)).toEqual(expect.arrayContaining(['football', 'athletics', 'boxing', 'rugby']));
+    expect(usSports.map((sport) => sport.id)).toEqual(expect.arrayContaining(['basketball', 'american_football', 'baseball', 'track']));
+    for (const sport of [...ukSports, ...usSports]) {
+      expect(sport.stages.at(-1)!.entryThreshold).toBe(sport.proContractThreshold);
+      expect(sport.stages.some((stage) => stage.injuryRiskBp > 0 && stage.burnoutRiskBp > 0)).toBe(true);
+    }
+  });
+
+  it('loads era-sensitive criminal-record and broadcasting regimes with supporting laws', () => {
+    const justice = content.justice.flatMap((pack) => pack.systems);
+    expect(justice.some((rule) => rule.id === 'uk_pace_1984' && rule.effects.warningAndCounselBp === 9000)).toBe(true);
+    expect(justice.some((rule) => rule.id === 'uk_rehabilitation_offenders_1974' && rule.effects.recordSpentAfterMonths === 60)).toBe(true);
+    expect(justice.some((rule) => rule.id === 'us_anti_drug_1986' && rule.effects.mandatoryMinimumMonths === 60)).toBe(true);
+    expect(justice.some((rule) => rule.id === 'ny_clean_slate_2023' && rule.effects.recordSealingAvailable)).toBe(true);
+    expect(content.mediaRules.flatMap((pack) => pack.regimes).some((rule) => rule.id === 'uk_pirate_radio_1964')).toBe(true);
+    expect(content.mediaRules.flatMap((pack) => pack.regimes).some((rule) => rule.id === 'us_creator_platform_2009')).toBe(true);
+    expect(content.mediaRules.flatMap((pack) => pack.timelineHooks).some((hook) => hook.id === 'uk_pirate_radio_peak')).toBe(true);
+    expect(content.mediaRules.flatMap((pack) => pack.timelineHooks).some((hook) => hook.id === 'us_ftc_endorsement_guides')).toBe(true);
+    expect(content.laws.has('uk_defamation_act_2013')).toBe(true);
+    expect(content.laws.has('us_communications_amendments_payola_1960')).toBe(true);
+  });
+});

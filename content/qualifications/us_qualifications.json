@@ -1,0 +1,138 @@
+{
+  "kind": "qualifications",
+  "id": "us_qualifications",
+  "country": "US",
+  "mappings": [
+    {
+      "credential": "high_school_diploma",
+      "label": "High school diploma",
+      "level": "school",
+      "careers": [
+        "factory_worker",
+        "shop_assistant",
+        "bus_driver",
+        "office_clerk"
+      ],
+      "note": "Entry credential; occupations and employers may require further credentials.",
+      "sources": [
+        {
+          "title": "Federal role in education",
+          "publisher": "U.S. Department of Education",
+          "url": "https://www.ed.gov/about/ed-overview/federal-role-in-education"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "ged",
+      "label": "High school equivalency (GED)",
+      "level": "school",
+      "careers": [
+        "factory_worker",
+        "shop_assistant",
+        "bus_driver",
+        "office_clerk"
+      ],
+      "note": "Equivalency recognition and employer policies vary.",
+      "sources": [
+        {
+          "title": "GED and career pathways",
+          "publisher": "U.S. Department of Education",
+          "url": "https://www.ed.gov/about/ed-overview/federal-role-in-education"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "associate_degree",
+      "label": "Associate degree",
+      "level": "undergraduate",
+      "careers": [
+        "nurse",
+        "office_clerk",
+        "teacher"
+      ],
+      "note": "Professional licensing and transfer agreements vary by state.",
+      "sources": [
+        {
+          "title": "Digest of Education Statistics",
+          "publisher": "National Center for Education Statistics",
+          "url": "https://nces.ed.gov/programs/digest/d23/tables/dt23_330.10.asp"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "community_college_credential",
+      "label": "Community college certificate",
+      "level": "trade",
+      "careers": [
+        "bus_driver",
+        "nurse",
+        "office_clerk"
+      ],
+      "note": "Career-specific certificates vary by state and institution.",
+      "sources": [
+        {
+          "title": "College Navigator",
+          "publisher": "National Center for Education Statistics",
+          "url": "https://nces.ed.gov/collegenavigator/"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "bachelors_degree",
+      "label": "Bachelor’s degree",
+      "level": "undergraduate",
+      "careers": [
+        "teacher",
+        "nurse",
+        "office_clerk"
+      ],
+      "note": "Teaching and nursing generally require state licensure or registration in addition to a degree.",
+      "sources": [
+        {
+          "title": "Federal role in education",
+          "publisher": "U.S. Department of Education",
+          "url": "https://www.ed.gov/about/ed-overview/federal-role-in-education"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "nursing_registration",
+      "label": "State-licensed registered nurse",
+      "level": "professional",
+      "careers": [
+        "nurse"
+      ],
+      "note": "Licensure is state-based and subject to examination and continuing requirements.",
+      "sources": [
+        {
+          "title": "Nursing licensure",
+          "publisher": "National Council of State Boards of Nursing",
+          "url": "https://www.ncsbn.org/nursing-regulation/licensure.page"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "teaching_license",
+      "label": "State teaching license",
+      "level": "professional",
+      "careers": [
+        "teacher"
+      ],
+      "note": "Credential rules are state-specific.",
+      "sources": [
+        {
+          "title": "Teacher certification",
+          "publisher": "U.S. Department of Education",
+          "url": "https://www.ed.gov/teaching"
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

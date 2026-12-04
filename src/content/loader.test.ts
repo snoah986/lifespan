@@ -97,6 +97,13 @@ events:
   });
 
   it('validates the real content folder', () => {
-    expect(() => loadContentDir('content')).not.toThrow();
+    const content = loadContentDir('content');
+    expect(content.education.map((pack) => pack.country).sort()).toEqual(['UK', 'US']);
+    expect(content.qualifications.map((pack) => pack.country).sort()).toEqual(['UK', 'US']);
+    expect(content.sportsPathways).toHaveLength(2);
+    expect(content.justice).toHaveLength(2);
+    expect(content.mediaRules).toHaveLength(2);
+    expect(content.mediaRules.flatMap((pack) => pack.timelineHooks).some((hook) => hook.id === 'uk_itv_launch')).toBe(true);
+    expect(content.laws.has('us_first_step_act_2018')).toBe(true);
   });
 });

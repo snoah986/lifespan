@@ -1,0 +1,363 @@
+{
+  "kind": "media_rules",
+  "id": "uk_media_rules",
+  "regimes": [
+    {
+      "id": "uk_public_broadcasting_1945",
+      "country": "UK",
+      "from": "1945",
+      "medium": "radio",
+      "regime": "BBC public-service broadcasting",
+      "effects": {
+        "audienceReachBp": 1500,
+        "royaltyOpportunityBp": 500,
+        "pressHeatBp": 500,
+        "defamationRiskBp": 1000,
+        "disclosureRequired": false,
+        "licenseRequired": true
+      },
+      "note": "Broadcasting reach and royalty values are relative model coefficients; BBC public-service context is documented.",
+      "sources": [
+        {
+          "title": "BBC Charter and annual reports",
+          "publisher": "BBC",
+          "url": "https://www.bbc.com/historyofthebbc/research/",
+          "note": "Broadcasting reach and royalty values are relative model coefficients; BBC public-service context is documented."
+        }
+      ],
+      "confidence": "low",
+      "to": "1954"
+    },
+    {
+      "id": "uk_itv_competition_1955",
+      "country": "UK",
+      "from": "1955",
+      "medium": "television",
+      "regime": "Independent Television begins",
+      "effects": {
+        "audienceReachBp": 3500,
+        "royaltyOpportunityBp": 1300,
+        "pressHeatBp": 1200,
+        "defamationRiskBp": 1200,
+        "disclosureRequired": true,
+        "licenseRequired": true
+      },
+      "note": "Commercial television broadens performance opportunities and sponsorship exposure.",
+      "sources": [
+        {
+          "title": "Television Act 1954",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/55/contents",
+          "note": "Commercial television broadens performance opportunities and sponsorship exposure."
+        }
+      ],
+      "confidence": "medium",
+      "to": "1966"
+    },
+    {
+      "id": "uk_pirate_radio_1964",
+      "country": "UK",
+      "from": "1964",
+      "medium": "radio",
+      "regime": "Offshore pirate radio era",
+      "effects": {
+        "audienceReachBp": 3000,
+        "royaltyOpportunityBp": 1800,
+        "pressHeatBp": 2300,
+        "defamationRiskBp": 1800,
+        "disclosureRequired": true,
+        "licenseRequired": true
+      },
+      "note": "Unauthorised offshore stations raise audience reach before the 1967 licensing/offshore offence settlement.",
+      "sources": [
+        {
+          "title": "Marine Broadcasting (Offences) Act 1967",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1967/41/contents",
+          "note": "Unauthorised offshore stations raise audience reach before the 1967 licensing/offshore offence settlement."
+        }
+      ],
+      "confidence": "medium",
+      "to": "1967"
+    },
+    {
+      "id": "uk_radio_one_commercial_1967",
+      "country": "UK",
+      "from": "1967",
+      "medium": "radio",
+      "regime": "BBC Radio 1 and licensed local radio",
+      "effects": {
+        "audienceReachBp": 4200,
+        "royaltyOpportunityBp": 2200,
+        "pressHeatBp": 1600,
+        "defamationRiskBp": 1500,
+        "disclosureRequired": true,
+        "licenseRequired": true
+      },
+      "note": "Broadcast competition shifts toward licensed national and local radio.",
+      "sources": [
+        {
+          "title": "Marine Broadcasting (Offences) Act 1967",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1967/41/contents",
+          "note": "Broadcast competition shifts toward licensed national and local radio."
+        }
+      ],
+      "confidence": "low",
+      "to": "1989"
+    },
+    {
+      "id": "uk_multichannel_1990",
+      "country": "UK",
+      "from": "1990",
+      "medium": "television",
+      "regime": "Commercial multichannel broadcasting",
+      "effects": {
+        "audienceReachBp": 6000,
+        "royaltyOpportunityBp": 3800,
+        "pressHeatBp": 3000,
+        "defamationRiskBp": 2800,
+        "disclosureRequired": true,
+        "licenseRequired": true
+      },
+      "note": "Independent broadcasters, licensing and advertising provide more routes and more exposure.",
+      "sources": [
+        {
+          "title": "Broadcasting Act 1990",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1990/42/contents/enacted/data.html",
+          "note": "Independent broadcasters, licensing and advertising provide more routes and more exposure."
+        }
+      ],
+      "confidence": "medium",
+      "to": "2002"
+    },
+    {
+      "id": "uk_ofcom_2003",
+      "country": "UK",
+      "from": "2003",
+      "medium": "internet",
+      "regime": "Converged communications regulation",
+      "effects": {
+        "audienceReachBp": 9000,
+        "royaltyOpportunityBp": 6500,
+        "pressHeatBp": 5200,
+        "defamationRiskBp": 3800,
+        "disclosureRequired": true,
+        "licenseRequired": true
+      },
+      "note": "Ofcom framework extends across electronic communications and broadcasting; coefficients are model values.",
+      "sources": [
+        {
+          "title": "Communications Act 2003",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2003/21/contents",
+          "note": "Ofcom framework extends across electronic communications and broadcasting; coefficients are model values."
+        }
+      ],
+      "confidence": "medium",
+      "to": "2022"
+    },
+    {
+      "id": "uk_creator_platform_2023",
+      "country": "UK",
+      "from": "2023",
+      "medium": "social_media",
+      "regime": "Creator economy and regulated online platforms",
+      "effects": {
+        "audienceReachBp": 13000,
+        "royaltyOpportunityBp": 10500,
+        "pressHeatBp": 11000,
+        "defamationRiskBp": 4200,
+        "disclosureRequired": true,
+        "licenseRequired": false
+      },
+      "note": "Online reach and royalties are high; ad disclosure and platform duties apply according to medium and legal scope.",
+      "sources": [
+        {
+          "title": "Online Safety Act 2023 and ASA influencer guidance",
+          "publisher": "UK Parliament / Advertising Standards Authority",
+          "url": "https://www.legislation.gov.uk/ukpga/2023/50/contents",
+          "note": "Online reach and royalties are high; ad disclosure and platform duties apply according to medium and legal scope."
+        }
+      ],
+      "confidence": "low"
+    }
+  ],
+  "timelineHooks": [
+    {
+      "id": "uk_itv_launch",
+      "date": "1955-09-22",
+      "title": "Independent Television begins",
+      "regimeId": "uk_itv_competition_1955",
+      "lawId": "uk_television_act_1954",
+      "sources": [
+        {
+          "title": "Television Act 1954",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/55/contents",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_pirate_radio_peak",
+      "date": "1964-08-14",
+      "title": "Offshore pirate radio reaches Britain",
+      "regimeId": "uk_pirate_radio_1964",
+      "lawId": "uk_marine_broadcasting_offences_act_1967",
+      "sources": [
+        {
+          "title": "Marine Broadcasting (Offences) Act 1967",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1967/41/contents",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_radio_one_launch",
+      "date": "1967-09-30",
+      "title": "BBC Radio 1 starts broadcasting",
+      "regimeId": "uk_radio_one_commercial_1967",
+      "lawId": "uk_marine_broadcasting_offences_act_1967",
+      "sources": [
+        {
+          "title": "The history of BBC Radio 1",
+          "publisher": "BBC",
+          "url": "https://www.bbc.co.uk/programmes/articles/3fQyd8bnF9jtrHxbg4RPbnR/the-history-of-bbc-radio-1",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_commercial_local_radio",
+      "date": "1973-10-08",
+      "title": "Licensed independent local radio begins",
+      "regimeId": "uk_radio_one_commercial_1967",
+      "note": "The date marks the first wave of licensed commercial local radio.",
+      "sources": [
+        {
+          "title": "Independent local radio",
+          "publisher": "Ofcom",
+          "url": "https://www.ofcom.org.uk/tv-radio-and-on-demand/information-for-industry/independent-radio",
+          "note": "The date marks the first wave of licensed commercial local radio."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "uk_channel_four_launch",
+      "date": "1982-11-02",
+      "title": "Channel 4 launches",
+      "regimeId": "uk_multichannel_1990",
+      "sources": [
+        {
+          "title": "Channel 4 corporate history",
+          "publisher": "Channel 4",
+          "url": "https://www.channel4.com/corporate/about/channel-4/history",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "uk_copyright_modernisation",
+      "date": "1988-11-15",
+      "title": "Copyright, Designs and Patents Act modernises creator rights",
+      "regimeId": "uk_multichannel_1990",
+      "lawId": "uk_copyright_designs_patents_act_1988",
+      "sources": [
+        {
+          "title": "Copyright, Designs and Patents Act 1988",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1988/48/contents",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_broadcasting_restructure",
+      "date": "1990-11-01",
+      "title": "Commercial broadcasting is restructured",
+      "regimeId": "uk_multichannel_1990",
+      "lawId": "uk_broadcasting_act_1990",
+      "sources": [
+        {
+          "title": "Broadcasting Act 1990",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/1990/42/contents/enacted/data.html",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_ofcom_convergence",
+      "date": "2003-07-17",
+      "title": "Ofcom framework covers converged communications",
+      "regimeId": "uk_ofcom_2003",
+      "lawId": "uk_communications_act_2003",
+      "sources": [
+        {
+          "title": "Communications Act 2003",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2003/21/contents",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_iplayer_launch",
+      "date": "2007-12-27",
+      "title": "BBC iPlayer brings on-demand television",
+      "regimeId": "uk_ofcom_2003",
+      "sources": [
+        {
+          "title": "BBC iPlayer",
+          "publisher": "BBC",
+          "url": "https://www.bbc.co.uk/aboutthebbc/whatwedo/publicservices/iplayer",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "uk_defamation_reform",
+      "date": "2013-04-25",
+      "title": "Defamation Act 2013 reforms publication claims",
+      "regimeId": "uk_ofcom_2003",
+      "lawId": "uk_defamation_act_2013",
+      "sources": [
+        {
+          "title": "Defamation Act 2013",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2013/26/contents",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_online_safety_framework",
+      "date": "2023-10-26",
+      "title": "Online Safety Act establishes platform duties",
+      "regimeId": "uk_creator_platform_2023",
+      "lawId": "uk_online_safety_act_2023",
+      "sources": [
+        {
+          "title": "Online Safety Act 2023",
+          "publisher": "UK Parliament",
+          "url": "https://www.legislation.gov.uk/ukpga/2023/50/contents",
+          "note": "Dated historical hook. Quantified audience, royalty and press effects are model coefficients."
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}
