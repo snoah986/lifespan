@@ -13,9 +13,9 @@
  *    In prison: keep your head down, join a faction, study, appeal; parole is heard halfway through.
  * Pure: no DOM or React. Rolls use the `events` stream, people come from the `npc` stream.
  */
-import { addYears, yearOfDay } from '../engine/calendar';
+import { addYears, ymdFromDay, yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
-import { multiply } from '../engine/money';
+import { add, multiply, money, zero } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
 import { recordCrimeCase } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
@@ -270,11 +270,77 @@ export function crimeDeepActions(): ActionDef[] {
       run: (sim) => {
         const pr = prisonOf(sim);
         pr.behaviour = clamp(pr.behaviour + 15, 0, 100);
+        pr.wingRep = clamp(pr.wingRep + 3, 0, 100);
+        pr.safety = clamp(pr.safety + 4, 0, 100);
         const s = sim.state;
         s.player.stress = clamp(s.player.stress - 5, 0, 100);
         const c = paths(sim).crime;
-        if (pr.behaviour >= 80 && c.busyUntil) c.busyUntil = Math.max(s.day + 30, c.busyUntil - 30);
-        return [card(sim, 'path_prison', 'Head down', 'Laundry, meals, lights out. The days are identical, which is the point.', { significance: 1 })];
+        if (pr.behaviour >= 80 && c.busyUntil && pr.sentenceMonths > pr.monthsServed + 1) {
+          c.busyUntil = Math.max(s.day + 30, c.busyUntil - 30);
+          pr.sentenceMonths = Math.max(pr.monthsServed + 1, pr.sentenceMonths - 1);
+        }
+        return [card(sim, 'path_prison', 'A steady month', 'You keep your head down, take the work on offer and give the officers nothing to write up. It is dull. Dull is useful here.', { significance: 1 })];
+      },
+    },
+    ...(['workshop', 'kitchen', 'library'] as const).map((job): ActionDef => ({
+      id: `prison_work_${job}`,
+      path: 'crime',
+      group: 'Routine & rehabilitation',
+      inPrison: true,
+      label: () => `Work in the ${job}`,
+      hint: 'A prison job pays a small amount into your commissary and helps establish a good conduct record.',
+      show: inPrisonNow,
+      run: (sim) => {
+        const pr = prisonOf(sim);
+        const payRate = job === 'workshop' ? 0.16 : job === 'kitchen' ? 0.13 : 0.09;
+        const pay = multiply(awe(sim), payRate);
+        pr.commissary = add(pr.commissary ?? zero(pay.currency), pay);
+        pr.prisonJob = job;
+        pr.behaviour = clamp(pr.behaviour + 5, 0, 100);
+        pr.wingRep = clamp(pr.wingRep + 2, 0, 100);
+        pr.safety = clamp(pr.safety + 1, 0, 100);
+        if (job === 'library') pr.educationCredits = (pr.educationCredits ?? 0) + 10;
+        return [card(sim, 'path_prison', `A place on the ${job}`, `A small wage goes to your canteen account. The workday has a shape to it now, and the record says you turned up.`, { significance: 1 })];
+      },
+    })),
+    {
+      id: 'prison_course', path: 'crime', group: 'Routine & rehabilitation', inPrison: true,
+      label: () => 'Take a vocational course',
+      hint: 'Build credits towards a recognised workshop, literacy or Open University certificate.', show: inPrisonNow,
+      run: (sim) => {
+        const pr = prisonOf(sim); pr.educationCredits = (pr.educationCredits ?? 0) + 35;
+        pr.behaviour = clamp(pr.behaviour + 5, 0, 100);
+        const completed = (pr.educationCredits ?? 0) >= 100;
+        if (completed) {
+          pr.educationCredits = (pr.educationCredits ?? 0) - 100;
+          const certificate = sim.state.region === 'uk' ? 'Prison vocational certificate' : 'Prison education certificate';
+          (pr.certificates ??= []).push(certificate);
+          sim.state.player.attributes.intelligence = clamp(sim.state.player.attributes.intelligence + 1, 1, 20);
+        }
+        return [card(sim, 'path_prison', completed ? 'A certificate earned' : 'The education block', completed ? 'You pass the course and a certificate goes into your file. The qualification is modest; finishing it is not.' : 'Lessons twice a week, a workbook that has already been through three wings, and a tutor who expects you back next Thursday.', { significance: completed ? 2 : 1 })];
+      },
+    },
+    {
+      id: 'prison_gym', path: 'crime', group: 'Routine & rehabilitation', inPrison: true,
+      label: () => 'Train in the gym and yard', hint: 'Build fitness and release stress; overtraining carries an injury risk.', show: inPrisonNow,
+      run: (sim) => {
+        const p = sim.state.player; const pr = prisonOf(sim);
+        p.attributes.fitness = clamp(p.attributes.fitness + 1, 1, 20);
+        p.attributes.stamina = clamp(p.attributes.stamina + 1, 1, 20);
+        p.health = clamp(p.health + 2, 0, 100); p.stress = clamp(p.stress - 4, 0, 100);
+        if (sim.rng.health.chance(0.035)) { p.health = clamp(p.health - 7, 0, 100); pr.safety = clamp(pr.safety - 4, 0, 100); }
+        return [card(sim, 'path_prison', 'Yard time', 'The yard is cold, the weights are uneven and the laps are honest. For half an hour, the walls are only walls.', { significance: 1 })];
+      },
+    },
+    {
+      id: 'prison_rehab', path: 'crime', group: 'Routine & rehabilitation', inPrison: true,
+      label: () => 'Attend therapy or rehabilitation', hint: 'A programme takes time and asks you to be plain about what brought you here. It helps at parole.', show: inPrisonNow,
+      run: (sim) => {
+        const pr = prisonOf(sim); const p = sim.state.player;
+        if (!(pr.rehabPrograms ??= []).includes('rehabilitation')) pr.rehabPrograms.push('rehabilitation');
+        pr.behaviour = clamp(pr.behaviour + 8, 0, 100); pr.wingRep = clamp(pr.wingRep + 1, 0, 100);
+        p.stress = clamp(p.stress - 8, 0, 100); p.happiness = clamp(p.happiness + 2, 0, 100);
+        return [card(sim, 'path_prison', 'A programme kept', 'You sit in a circle of plastic chairs and say the thing you have spent years avoiding. It does not make the sentence shorter by itself. It changes what the board can see.', { significance: 2 })];
       },
     },
     {
@@ -289,8 +355,79 @@ export function crimeDeepActions(): ActionDef[] {
         const pr = prisonOf(sim);
         pr.alliance = 'faction';
         pr.behaviour = clamp(pr.behaviour - 15, 0, 100);
+        pr.wingRep = clamp(pr.wingRep + 12, 0, 100); pr.prisonHeat = clamp(pr.prisonHeat + 8, 0, 100);
         nudge(paths(sim).crime, { standing: 12 });
         return [card(sim, 'path_prison', 'Friends inside', 'You sit at a particular table now. Nobody bothers you. Several people want favours, later.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'prison_hustle', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
+      label: () => 'Move contraband', hint: 'Trade favours for a little canteen credit. Extra prison heat makes searches and trouble more likely.', show: inPrisonNow,
+      run: (sim) => {
+        const pr = prisonOf(sim); pr.contraband = clamp(pr.contraband + 1, 0, 5); pr.prisonHeat = clamp(pr.prisonHeat + 18, 0, 100);
+        pr.wingRep = clamp(pr.wingRep + 4, 0, 100);
+        const pay = multiply(awe(sim), 0.2); pr.commissary = add(pr.commissary ?? zero(pay.currency), pay);
+        return [card(sim, 'path_prison', 'A quiet trade', 'A packet changes hands beneath a folded towel. The canteen account improves; so does the chance that somebody searches your cell.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'prison_protection', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
+      label: () => 'Collect protection money', hint: 'A risky racket earns commissary credit and increases heat, resentment and the chance of a confrontation.', show: (sim) => inPrisonNow(sim) && (prisonOf(sim).alliance === 'faction' || paths(sim).crime.rank >= 2),
+      run: (sim) => {
+        const pr = prisonOf(sim); const pay = multiply(awe(sim), 0.35);
+        pr.commissary = add(pr.commissary ?? zero(pay.currency), pay); pr.prisonHeat = clamp(pr.prisonHeat + 22, 0, 100);
+        pr.safety = clamp(pr.safety - 5, 0, 100); pr.behaviour = clamp(pr.behaviour - 5, 0, 100);
+        return [card(sim, 'path_prison', 'A debt called in', 'The money arrives in small denominations. One of the people who paid watches you leave. It will not end there.', { significance: 3, interrupt: 'danger' })];
+      },
+    },
+    {
+      id: 'prison_confrontation', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
+      label: () => 'Answer a yard challenge', hint: 'Stand your ground or let it pass. A poor outcome can mean injury, solitary and more time.', show: inPrisonNow,
+      run: (sim, perf) => {
+        const pr = prisonOf(sim); const success = roll(sim, 0.42 + skill(sim, ['courage', 'assertiveness']) * 0.18 + pr.safety / 500, perf);
+        pr.prisonHeat = clamp(pr.prisonHeat + 12, 0, 100);
+        if (success) { pr.wingRep = clamp(pr.wingRep + 10, 0, 100); pr.safety = clamp(pr.safety - 4, 0, 100); return [card(sim, 'path_prison', 'The challenge passes', 'You answer without making a spectacle of it. People know where you stand. The wing gets quieter around you.', { significance: 3 })]; }
+        sim.state.player.health = clamp(sim.state.player.health - 12, 0, 100); pr.safety = clamp(pr.safety - 15, 0, 100);
+        pr.behaviourRecord.infractions++; pr.behaviour = clamp(pr.behaviour - 12, 0, 100); pr.behaviourRecord.solitaryDays += 7;
+        extendSentence(sim, 1);
+        return [card(sim, 'path_prison', 'The landing turns rough', 'The fight is over quickly. You spend a week in segregation, and the governor adds a month to the warrant.', { significance: 4, interrupt: 'danger' })];
+      },
+    },
+    {
+      id: 'prison_letter', path: 'crime', group: 'People & correspondence', inPrison: true,
+      label: () => 'Write to someone outside', hint: 'Keep a family or partner relationship alive with a letter from the wing.', show: inPrisonNow,
+      run: (sim) => {
+        const pr = prisonOf(sim); const candidates = closeContacts(sim);
+        const recipient = candidates.sort((a, b) => b.relationship - a.relationship)[0];
+        if (recipient) {
+          recipient.relationship = clamp(recipient.relationship + 3, -100, 100);
+          pr.lastContactByNpc![recipient.id] = sim.state.day; pr.lettersSent = (pr.lettersSent ?? 0) + 1;
+          letter(sim, `${recipient.firstName} ${recipient.surname}`, 'A letter from inside', 'The paper is thin and the words careful. They keep it on the mantelpiece for a while.');
+        }
+        sim.state.player.stress = clamp(sim.state.player.stress - 3, 0, 100);
+        return [card(sim, 'path_prison', recipient ? 'A letter sent' : 'No address to write to', recipient ? `You write to ${recipient.firstName}. The envelope takes three days to leave the prison.` : 'There is nobody close enough to send a letter to just now.', { significance: 1 })];
+      },
+    },
+    {
+      id: 'prison_business_remote', path: 'crime', group: 'People & correspondence', inPrison: true,
+      label: () => 'Set up remote business oversight', hint: 'Put an accountant or director in charge. The business runs below normal margins, but neglect and skimming risk fall.',
+      show: (sim) => inPrisonNow(sim) && (sim.state.business?.companies ?? []).some((company) => company.playerManaged && company.status !== 'exited' && company.custodyOversight !== 'remote'),
+      run: (sim) => {
+        for (const company of sim.state.business?.companies ?? []) if (company.playerManaged && company.status !== 'exited') { company.custodyOversight = 'remote'; company.custodyManagerId = undefined; }
+        return [card(sim, 'path_prison', 'Authority delegated', 'An accountant receives limited signing authority and weekly instructions. Every decision now takes longer, but someone is watching the books.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'prison_business_manager', path: 'crime', group: 'People & correspondence', inPrison: true,
+      label: () => 'Delegate to a company director', hint: 'An existing executive takes the running of your businesses. Their competence and loyalty determine how well they do.',
+      show: (sim) => inPrisonNow(sim) && (sim.state.business?.companies ?? []).some((company) => company.playerManaged && company.status !== 'exited' && company.executives.length > 0 && company.custodyOversight !== 'manager'),
+      run: (sim) => {
+        for (const company of sim.state.business?.companies ?? []) {
+          if (!company.playerManaged || company.status === 'exited' || company.executives.length === 0) continue;
+          const manager = [...company.executives].sort((a, b) => (b.competence + b.loyalty) - (a.competence + a.loyalty))[0]!;
+          company.custodyOversight = 'manager'; company.custodyManagerId = manager.npcId;
+        }
+        return [card(sim, 'path_prison', 'A director takes charge', 'A trusted director accepts day-to-day authority. The board is nervous; the staff have someone to ask.', { significance: 2 })];
       },
     },
     {
@@ -334,6 +471,54 @@ export function crimeDeepActions(): ActionDef[] {
         return [card(sim, 'path_prison', 'Appeal dismissed', `The appeal is dismissed in a paragraph. ${cash(sim, cost)} gone, and the same ceiling to look at.`, { significance: 2 })];
       },
     },
+    {
+      id: 'prison_parole_prepare', path: 'crime', group: 'Legal & escape routes', inPrison: true,
+      label: () => 'Prepare for the parole board', hint: 'Practise your account, gather certificates and show a sustained record of change.', show: inPrisonNow,
+      run: (sim) => {
+        const pr = prisonOf(sim); pr.parolePreparation = (pr.parolePreparation ?? 0) + 1;
+        pr.behaviour = clamp(pr.behaviour + 4, 0, 100); sim.state.player.stress = clamp(sim.state.player.stress - 2, 0, 100);
+        return [card(sim, 'path_prison', 'The file takes shape', 'You go over the dates, the course certificates and the things you should have said sooner. The board will have a fuller file now.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'prison_escape', path: 'crime', group: 'Legal & escape routes', inPrison: true,
+      label: () => 'Plan an escape', hint: 'A high-stakes attempt: failure adds time and heat; success makes you a fugitive with a warrant.', show: inPrisonNow,
+      run: (sim, perf) => {
+        const pr = prisonOf(sim); pr.escapeAttempts = (pr.escapeAttempts ?? 0) + 1;
+        const success = roll(sim, 0.08 + skill(sim, ['analytical', 'coordination', 'courage']) * 0.12 - pr.prisonHeat / 300, perf);
+        pr.prisonHeat = clamp(pr.prisonHeat + 25, 0, 100);
+        if (success) {
+          const crime = paths(sim).crime; crime.busy = undefined; crime.busyUntil = undefined; crime.heat = 100;
+          if (!sim.state.player.flags.includes('fugitive')) sim.state.player.flags.push('fugitive');
+          log(sim, { kind: 'milestone', title: 'Escape from custody', text: 'You are outside the walls, but the warrant is already circulating.', significance: 5, eventId: 'prison_escape' });
+          return [card(sim, 'path_prison', 'Beyond the wall', 'For one hour there is only open air. Then the sirens start. You are out, but you are not free.', { significance: 5, interrupt: 'danger' })];
+        }
+        sim.state.player.health = clamp(sim.state.player.health - 8, 0, 100); pr.safety = clamp(pr.safety - 15, 0, 100);
+        pr.behaviourRecord.infractions++; pr.behaviour = clamp(pr.behaviour - 15, 0, 100); pr.behaviourRecord.solitaryDays += 30;
+        extendSentence(sim, 6);
+        return [card(sim, 'path_prison', 'The plan is found', 'The bolt is where you left it. The door opens to officers. Thirty days in segregation, and six months added to the sentence.', { significance: 5, interrupt: 'danger' })];
+      },
+    },
+    {
+      id: 'licence_check_in', path: 'crime', group: 'Licence conditions', free: true,
+      label: () => 'Check in with your supervising officer', hint: 'Confirm your address and report as required. Skipped appointments can become a licence breach.',
+      show: (sim) => Boolean(paths(sim).crime.licence && paths(sim).crime.licence!.monthsRemaining > 0 && monthOrdinal(sim.state.day) > paths(sim).crime.licence!.lastCheckInMonth),
+      run: (sim) => {
+        const c = paths(sim).crime; const licence = c.licence!;
+        licence.lastCheckInMonth = monthOrdinal(sim.state.day);
+        licence.violations = Math.max(0, licence.violations - 1);
+        nudge(c, { heat: -3 });
+        licence.monthsRemaining = Math.max(0, licence.monthsRemaining - 1);
+        if (licence.monthsRemaining === 0) {
+          c.licence = undefined;
+          if (!sim.state.player.flags.includes('licence_completed')) sim.state.player.flags.push('licence_completed');
+          letter(sim, sim.state.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
+          return [card(sim, 'path_prison', 'Licence completed', 'The final appointment is shorter than the others. You leave with the conditions discharged and a copy of the record.', { significance: 3 })];
+        }
+        letter(sim, sim.state.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Check-in recorded', 'Your address and attendance were recorded. Keep to the curfew and report again next month.');
+        return [card(sim, 'path_prison', 'Check-in recorded', 'The officer checks the address, asks the same question about work and makes a note of the answer. The appointment is over.', { significance: 1 })];
+      },
+    },
   ];
   return [...ops, ...people, ...prison];
 }
@@ -345,15 +530,32 @@ function inPrisonNow(sim: Sim): boolean {
   return paths(sim).crime.busy === 'prison' && (paths(sim).crime.busyUntil ?? 0) > sim.state.day;
 }
 
+function monthOrdinal(day: number): number { const { year, month } = ymdFromDay(day); return year * 12 + month - 1; }
+
 function prisonOf(sim: Sim): NonNullable<PathState['prison']> {
   const c = paths(sim).crime;
-  return (c.prison ??= { behaviour: 50, startDay: sim.state.day, sentenceDays: Math.max(30, (c.busyUntil ?? sim.state.day) - sim.state.day) });
+  if (!c.prison) startPrison(sim);
+  return c.prison!;
 }
 
 /** Called when a prison sentence starts (resolveTrial). */
 export function startPrison(sim: Sim): void {
   const c = paths(sim).crime;
-  c.prison = { behaviour: 50, startDay: sim.state.day, sentenceDays: Math.max(30, (c.busyUntil ?? sim.state.day) - sim.state.day), alliance: 'none' };
+  const sentenceDays = Math.max(30, (c.busyUntil ?? sim.state.day) - sim.state.day);
+  const sentenceMonths = Math.max(1, Math.round(sentenceDays / 30.4));
+  const facilityCategory = sentenceMonths >= 60 ? 'high_security' : sentenceMonths >= 18 ? 'regional' : 'local';
+  const securityTier = sentenceMonths >= 60 ? 4 : sentenceMonths >= 36 ? 3 : sentenceMonths >= 18 ? 2 : 1;
+  c.prison = {
+    facilityCategory, securityTier, sentenceMonths, monthsServed: 0, paroleEligibleMonth: sentenceMonths >= 6 ? Math.max(6, Math.floor(sentenceMonths / 2)) : sentenceMonths,
+    wingRep: 50, prisonHeat: 10, safety: 70, behaviour: 50, behaviourRecord: { goodMonths: 0, infractions: 0, solitaryDays: 0 }, contraband: 0,
+    licenceMonths: Math.max(6, Math.min(24, Math.ceil(sentenceMonths / 3))), startDay: sim.state.day, sentenceDays, alliance: 'none', commissary: zero(sim.state.player.money.currency),
+    educationCredits: 0, certificates: [], rehabPrograms: [], visitors: [], visitorCount: 0, lettersSent: 0, lettersReceived: 0, lastContactByNpc: {}, escapeAttempts: 0, parolePreparation: 0,
+  };
+  for (const company of sim.state.business?.companies ?? []) if (company.playerManaged && company.status !== 'exited') {
+    const manager = [...company.executives].sort((a, b) => (b.competence + b.loyalty) - (a.competence + a.loyalty))[0];
+    if (manager && manager.loyalty >= 65) { company.custodyOversight = 'manager'; company.custodyManagerId = manager.npcId; }
+    else { company.custodyOversight = 'unmanaged'; company.custodyManagerId = undefined; }
+  }
 }
 
 /** Monthly while inside: yard danger, and a parole hearing once halfway through. Returns a card if one is due. */
@@ -361,13 +563,32 @@ export function tickPrison(sim: Sim): Card | undefined {
   const s = sim.state;
   if (!inPrisonNow(sim)) return undefined;
   const pr = prisonOf(sim);
-  if (pr.alliance !== 'faction' && sim.rng.events.chance(0.03)) {
-    s.player.health = clamp(s.player.health - 10, 0, 100);
-    log(sim, { kind: 'system', title: 'Trouble on the landing', text: 'Caught alone on the landing.', significance: 3, eventId: 'prison_fight' });
-    return card(sim, 'path_prison', 'On the landing', 'Somebody decides you have been looking at them. Nobody saw anything. The bruises take a fortnight.', { significance: 3, interrupt: 'danger' });
+  const { year, month } = ymdFromDay(s.day); const monthIndex = year * 12 + month - 1;
+  if (pr.lastTickMonth === monthIndex) return undefined;
+  pr.lastTickMonth = monthIndex;
+  const start = ymdFromDay(pr.startDay); pr.monthsServed = clamp((year - start.year) * 12 + month - start.month, 0, pr.sentenceMonths);
+  if (pr.behaviour >= 60) pr.behaviourRecord.goodMonths++;
+  pr.prisonHeat = clamp(pr.prisonHeat - 2, 0, 100);
+  pr.safety = clamp(pr.safety + (pr.behaviour >= 65 ? 1 : -1), 0, 100);
+  tickPrisonRelationships(sim, pr);
+  if (pr.contraband > 0 && sim.rng.events.chance(0.06 + pr.prisonHeat / 500)) {
+    pr.contraband = Math.max(0, pr.contraband - 1); pr.prisonHeat = clamp(pr.prisonHeat + 12, 0, 100);
+    pr.behaviourRecord.infractions++; pr.behaviour = clamp(pr.behaviour - 7, 0, 100); pr.behaviourRecord.solitaryDays += 3;
+    log(sim, { kind: 'system', title: 'A cell search', text: 'Officers find something you should not have had. The canteen account is untouched; the conduct record is not.', significance: 3, eventId: 'prison_search' });
+    return card(sim, 'path_prison', 'A cell search', 'The mattress comes off the frame. The contraband is gone, and three days of association are gone with it.', { significance: 3, interrupt: 'danger' });
   }
-  if (!pr.paroleHeard && s.day - pr.startDay >= pr.sentenceDays / 2 && pr.sentenceDays >= 180) {
+  const danger = clamp(0.015 + pr.prisonHeat / 350 + (70 - pr.safety) / 500 - pr.wingRep / 1000, 0.01, 0.3);
+  if (sim.rng.events.chance(danger)) {
+    s.player.health = clamp(s.player.health - 9, 0, 100); pr.safety = clamp(pr.safety - 12, 0, 100);
+    pr.behaviourRecord.infractions++; pr.behaviour = clamp(pr.behaviour - 8, 0, 100); pr.behaviourRecord.solitaryDays += 7;
+    extendSentence(sim, 1);
+    log(sim, { kind: 'system', title: 'Trouble on the landing', text: 'Caught alone on the landing.', significance: 3, eventId: 'prison_fight' });
+    return card(sim, 'path_prison', 'On the landing', 'Somebody decides you have been looking at them. The landing turns loud, then quiet. You spend a week in segregation and the warrant grows by a month.', { significance: 4, interrupt: 'danger' });
+  }
+  const hearings = pr.paroleHearings ?? 0;
+  if (pr.sentenceMonths >= 6 && pr.monthsServed >= pr.paroleEligibleMonth + hearings * 6 && pr.monthsServed < pr.sentenceMonths) {
     pr.paroleHeard = true;
+    pr.lastParoleMonth = pr.monthsServed;
     return {
       ...card(sim, 'path_parole', 'Parole board', write(sim, 'Three people behind a table, your file in front of them, and twenty minutes to persuade them you are not the person in it.'), { significance: 4, interrupt: 'danger' }),
       choices: [
@@ -379,13 +600,47 @@ export function tickPrison(sim: Sim): Card | undefined {
   return undefined;
 }
 
+function extendSentence(sim: Sim, months: number): void {
+  const c = paths(sim).crime; const pr = prisonOf(sim);
+  pr.sentenceMonths += months; pr.sentenceDays += months * 30.4;
+  c.busyUntil = (c.busyUntil ?? sim.state.day) + months * 30.4;
+}
+
+function closeContacts(sim: Sim) {
+  return Object.values(sim.state.npcs).filter((npc) => npc.deathDay === undefined && npc.relationship >= 20 && (npc.relation !== undefined || npc.bond === 'partner' || npc.bond === 'spouse' || npc.bond === 'family'));
+}
+
+function tickPrisonRelationships(sim: Sim, pr: NonNullable<PathState['prison']>): void {
+  const candidates = closeContacts(sim);
+  pr.visitors = [];
+  if (candidates.length === 0) return;
+  const visitor = candidates.find((npc) => sim.rng.events.chance(clamp(0.08 + npc.relationship / 220, 0.08, 0.55)));
+  if (visitor) {
+    pr.visitors.push(visitor.id); pr.visitorCount = (pr.visitorCount ?? 0) + 1;
+    visitor.relationship = clamp(visitor.relationship + 2, -100, 100); visitor.favour = clamp(visitor.favour + 1, 0, 20);
+    (pr.lastContactByNpc ??= {})[visitor.id] = sim.state.day; pr.lettersReceived = (pr.lettersReceived ?? 0) + 1;
+    letter(sim, `${visitor.firstName} ${visitor.surname}`, 'A visit booked', `${visitor.firstName} has arranged a visit. The prison officer says to arrive early and bring identification.`);
+  }
+  if (pr.monthsServed > 0 && pr.monthsServed % 6 === 0) {
+    for (const npc of candidates) if (sim.state.day - (pr.lastContactByNpc?.[npc.id] ?? pr.startDay) >= 180) npc.relationship = clamp(npc.relationship - 2, -100, 100);
+  }
+}
+
+export function startLicence(sim: Sim): void {
+  const c = paths(sim).crime; const pr = c.prison;
+  if (!pr) return;
+  // Make the first report available immediately; later reports become available at each new month.
+  c.licence = { monthsRemaining: Math.max(1, pr.licenceMonths), startDay: sim.state.day, violations: 0, lastCheckInMonth: monthOrdinal(sim.state.day) - 1 };
+}
+
 /** A parole hearing played as a courtroom_trial (prison_parole) session: the board's decision comes from the module. */
 export function resolveParoleSession(sim: Sim, granted: boolean): string {
   const s = sim.state;
   const c = paths(sim).crime;
   const pr = prisonOf(sim);
   pr.paroleHeard = true;
-  if (!granted) return 'Parole refused. You made your case and the panel wrote it all down; it was not, they say, quite enough. Next time, perhaps.';
+  pr.paroleHearings = (pr.paroleHearings ?? 0) + 1;
+  if (!granted) return 'Parole refused. You made your case and the panel wrote it all down; it was not, they say, quite enough. You may apply again in six months.';
   c.busyUntil = s.day + 1;
   letter(sim, s.region === 'uk' ? 'Parole Board' : 'State Board of Parole', 'Decision', 'The panel directs your release on licence. Conditions apply.');
   return 'Parole granted. You answered every question the panel put to you, and they believed most of it. You will be out within days, on licence.';
@@ -395,12 +650,13 @@ export function resolveParole(sim: Sim, choiceId: string): string {
   const s = sim.state;
   const c = paths(sim).crime;
   const pr = prisonOf(sim);
-  const odds = 0.15 + pr.behaviour / 200 + (choiceId === 'remorse' ? 0.15 : 0) + (pr.alliance === 'faction' ? -0.1 : 0);
+  const odds = 0.12 + pr.behaviour / 200 + pr.behaviourRecord.goodMonths * 0.01 + (pr.certificates?.length ?? 0) * 0.04 + (pr.parolePreparation ?? 0) * 0.05 + (choiceId === 'remorse' ? 0.15 : 0) + (pr.alliance === 'faction' ? -0.1 : 0) - pr.prisonHeat / 400;
   if (sim.rng.events.chance(clamp(odds, 0.05, 0.9))) {
     c.busyUntil = s.day + 1;
     letter(sim, s.region === 'uk' ? 'Parole Board' : 'State Board of Parole', 'Decision', 'The panel directs your release on licence. Conditions apply.');
     return 'Parole granted. You will be out within days, on licence, with conditions you will be reminded of often.';
   }
+  pr.paroleHearings = (pr.paroleHearings ?? 0) + 1;
   return 'Parole refused. The panel is not satisfied that the risk you pose has reduced. Next time, perhaps.';
 }
 

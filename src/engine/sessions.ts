@@ -64,6 +64,7 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   crime_op_smuggling: { archetypes: ['heist_ops', 'route_optimiser', 'crisis_control'], label: 'The shipment', attributes: ['analytical', 'networking', 'stressTolerance'], skin: 'crime_street_hustle_smuggling', seconds: 120 },
   crime_op_syndicate: { archetypes: ['heist_ops', 'crisis_control', 'negotiation'], label: 'The table', attributes: ['assertiveness', 'networking', 'analytical'], skin: 'crime_syndicate_heist_table', seconds: 120 },
   prison_appeal: { archetypes: ['evidence_builder', 'negotiation'], label: 'The appeal', attributes: ['intelligence', 'publicSpeaking', 'analytical'], skin: 'crime_appeal', seconds: 90 },
+  prison_escape: { archetypes: ['heist_ops', 'crisis_control', 'route_optimiser'], label: 'The escape attempt', attributes: ['analytical', 'coordination', 'courage'], skin: 'crime_syndicate_heist', seconds: 120 },
   // Deep fame lanes (src/paths/fame.ts, DECISIONS.md #71).
   fame_single: { archetypes: ['music_composition', 'live_performance', 'order_juggling'], label: 'The single', attributes: ['creativity', 'charisma', 'coordination'], skin: 'fame_studio', seconds: 75, live: { skin: 'music_band_session', major: false } },
   fame_album: { archetypes: ['music_composition', 'live_performance', 'order_juggling'], label: 'The album', attributes: ['creativity', 'resilience', 'coordination'], skin: 'fame_studio', seconds: 120, live: { skin: 'music_band_session', major: true } },

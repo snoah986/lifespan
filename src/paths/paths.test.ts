@@ -114,8 +114,13 @@ describe('crime', () => {
     expect(game.state.inbox.some((m) => m.subject === 'Notice of sentence')).toBe(true);
     game.state.day = c.busyUntil!;
     const released = tickPaths(game.sim).find((card) => card.eventId === 'path_prison');
-    expect(released?.title).toBe('Released');
+    expect(released?.title).toBe('Released on licence');
+    expect(c.licence?.monthsRemaining).toBeGreaterThan(0);
     expect(c.busy).toBeUndefined();
+    const licenceBefore = c.licence!.monthsRemaining;
+    expect(listPathActions(game.sim).find((a) => a.id === 'licence_check_in')?.available).toBe(true);
+    expect(runPathAction(game.sim, 'licence_check_in')).toHaveLength(1);
+    expect(c.licence!.monthsRemaining).toBe(licenceBefore - 1);
   });
 
   it('records a new underworld figure in the World State at the top of the ladder', () => {

@@ -35,6 +35,7 @@ import { ProjectStudio } from './ProjectStudio';
 import { LifeArc, PeopleWeb } from './Analytics';
 import { IdentityLine, ObjectivesBox, PulseStrip, RivalWatch, SceneHeader, StageColumns, Ticker, WaitingOn, nextMilestone, waitingOn } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
+import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
 interface ActiveShift {
@@ -44,9 +45,9 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = 'people' | 'log' | 'school' | 'career' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings';
+type Tab = 'people' | 'log' | 'school' | 'career' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings' | 'custody';
 const TABS: Tab[] = ['people', 'log', 'school', 'career', 'business', 'politics', 'cases', 'world', 'desk', 'settings'];
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', school: 'School', career: 'Career', business: 'Business', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings' };
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', school: 'School', career: 'Career', business: 'Business', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -62,6 +63,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   }, [game]);
 
   const s = game.state;
+  const imprisoned = inPrison(game.sim);
+  const shownTabs: Tab[] = imprisoned ? ['custody', 'people', 'log', 'desk'] : TABS;
+  const activeTab: Tab = imprisoned ? (shownTabs.includes(tab) ? tab : 'custody') : tab === 'custody' ? 'people' : tab;
   const card = game.currentCard;
   // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
   // session's follow-up, a trial after an arrest) never pulls the date shown back behind the sidebar's.
@@ -153,7 +157,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   useNav(
     {
       back: () => (wideBusiness ? setWideBusiness(false) : onQuit()),
-      bumper: (d) => setTab((current) => { const next = TABS[(TABS.indexOf(current) + d + TABS.length) % TABS.length]!; setWideBusiness(next === 'business'); return next; }),
+      bumper: (d) => setTab((current) => { const menu = imprisoned ? ['custody', 'people', 'log', 'desk'] as Tab[] : TABS; const index = menu.indexOf(current); const next = menu[(Math.max(0, index) + d + menu.length) % menu.length]!; setWideBusiness(next === 'business'); return next; }),
       digit: (n) => {
         if (card && !card.outcome && card.choices[n - 1]) chooseOrPlay(card.choices[n - 1]!.id);
       },
@@ -188,11 +192,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   }
 
   return (
-    <div className={`play${wideBusiness && tab === 'business' ? ' play-wide-business' : ''}`}>
+    <div className={`play${wideBusiness && activeTab === 'business' ? ' play-wide-business' : ''}`}>
       <Sidebar game={game} />
       <main className={`stage ${card ? 'stage-card' : 'stage-time'}`}>
-        <SceneHeader game={game} compact={Boolean(card)} />
-        <Ticker game={game} />
+        {imprisoned ? <PrisonBanner game={game} /> : <><SceneHeader game={game} compact={Boolean(card)} /><Ticker game={game} /></>}
         {card ? (
           <article className={`card card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''}`}>
             <p className="card-kicker">
@@ -228,37 +231,38 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             )}
           </article>
         ) : (
-        <TimeDesk game={game} shiftNote={shiftNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onAdvance={advance} onTab={changeTab} />
+          imprisoned ? <PrisonStage game={game} onAdvance={advance} /> : <TimeDesk game={game} shiftNote={shiftNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onAdvance={advance} onTab={changeTab} />
         )}
       </main>
       <aside className="panel">
         <div className="tabs" role="tablist">
-          {TABS.map((t) => {
+          {shownTabs.map((t) => {
             const badge = t === 'desk' ? game.state.inbox.filter((i) => !i.read).length : t === 'cases' ? (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length : 0;
             return (
-              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => changeTab(t)}>
+              <button key={t} role="tab" aria-selected={activeTab === t} className={activeTab === t ? 'active' : ''} onClick={() => changeTab(t)}>
                 {TAB_LABEL[t]}
                 {badge > 0 && <span className="tab-badge">{badge > 99 ? '99+' : badge}</span>}
               </button>
             );
           })}
         </div>
-        <div className="panel-body" key={tab} role="tabpanel" aria-label={TAB_LABEL[tab]}>
-          {tab === 'people' && <People game={game} />}
-          {tab === 'log' && <LifeLog game={game} />}
-          {tab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
-          {tab === 'business' && (
+        <div className="panel-body" key={activeTab} role="tabpanel" aria-label={TAB_LABEL[activeTab]}>
+          {activeTab === 'custody' && <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />}
+          {activeTab === 'people' && <People game={game} />}
+          {activeTab === 'log' && <LifeLog game={game} />}
+          {activeTab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
+          {activeTab === 'business' && (
             <>
               <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onAdvance={advance} onChange={refresh} />
               <ProjectStudio game={game} onChange={refresh} />
             </>
           )}
-          {tab === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-          {tab === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-          {tab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
-          {tab === 'world' && <WorldPanel game={game} />}
-          {tab === 'desk' && <Desk game={game} onChange={refresh} />}
-          {tab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
+          {activeTab === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+          {activeTab === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+          {activeTab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
+          {activeTab === 'world' && <WorldPanel game={game} />}
+          {activeTab === 'desk' && <Desk game={game} onChange={refresh} />}
+          {activeTab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
         </div>
       </aside>
     </div>

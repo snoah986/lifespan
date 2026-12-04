@@ -466,10 +466,31 @@ export function tickBusinesses(sim: Sim): void {
   const year = yearOfDay(sim.state.day);
   const macro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
   for (const c of ledger(sim).companies) {
+    const custody = sim.state.player.paths.crime.busy === 'prison' && c.playerManaged && c.status !== 'exited';
+    let custodyFactor = 1;
+    if (custody) {
+      if (c.custodyOversight === 'remote') custodyFactor = 0.86;
+      else if (c.custodyOversight === 'manager') {
+        const manager = c.executives.find((executive) => executive.npcId === c.custodyManagerId);
+        custodyFactor = manager ? 0.72 + manager.competence / 100 * 0.2 + manager.loyalty / 100 * 0.08 : 0.62;
+        if (manager && sim.rng.world.chance(clamp((100 - manager.loyalty + manager.scandalRisk) / 1000, 0.01, 0.14))) {
+          const skim = multiply(c.treasury, 0.02);
+          c.treasury = money(c.treasury.currency, c.treasury.units > skim.units ? c.treasury.units - skim.units : 0n);
+          manager.loyalty = Math.max(0, manager.loyalty - 3);
+          c.auditHeat = clamp(c.auditHeat + 3, 0, 100);
+          notice(sim, `${manager.title}`, `${c.name} accounts need attention`, 'A bank transfer needs a second approval. The timing does not feel accidental.');
+        }
+      } else {
+        custodyFactor = 0.62;
+        c.reputation = Math.max(0, c.reputation - 1.5);
+        c.marginBp = Math.max(500, c.marginBp - 20);
+        c.auditHeat = clamp(c.auditHeat + 1.5, 0, 100);
+      }
+    }
     const cloutFactor = c.sector === 'media' || c.sector === 'tech' ? 1 + c.clout / 300 : 1;
     const policy = c.sector === 'logistics' || c.sector === 'finance' ? 1 - sim.state.policyModifiers.incomeTaxBp / 50000 : 1;
     const disruption = c.supplierStrategy === 'discount' && sim.rng.world.chance(0.02);
-    const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * Math.max(0.4, policy) * macro * (disruption ? 0.82 : 1)), c.treasury.currency);
+    const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * Math.max(0.4, policy) * macro * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
     if (disruption) c.reputation = Math.max(0, c.reputation - 2);
     const wageMultiplier = c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1;
     const wageCost = convert(sim, multiply(c.weeklyWage, c.staff * 4 * wageMultiplier), c.treasury.currency);

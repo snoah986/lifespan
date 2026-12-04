@@ -399,6 +399,9 @@ export interface BusinessCompany {
   supplierStrategy: 'local' | 'resilient' | 'discount'; staffAgreement: 'standard' | 'union' | 'lean';
   quarterlyRevenue: Money; quarterlyCosts: Money; quarterToDateRevenue: Money; quarterToDateCosts: Money; operatingMonths: number;
   sharePrice: Money; dividendYield: number; ticker?: string; publicFloatPct: number;
+  /** Custody contingency. If the founder is jailed, an assigned manager or remote oversight prevents severe neglect. */
+  custodyOversight?: 'unmanaged' | 'remote' | 'manager';
+  custodyManagerId?: string;
 }
 export interface BusinessExecutive { npcId: string; title: string; competence: number; loyalty: number; scandalRisk: number; }
 export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin' | 'index_fund' | 'sector_stock'; equityPct: number; invested: Money; shares: number; currentValue: Money; assetId?: string; }
@@ -435,6 +438,7 @@ export function deserialiseState(json: string): GameState {
     company.sharePrice ??= { currency, units: company.valuation.units / 1000n || 1n };
     company.dividendYield ??= 0.02;
     company.publicFloatPct ??= company.public ? 20 : 0;
+    company.custodyOversight ??= 'unmanaged';
     company.reputation ??= 60;
     company.status ??= 'operating';
     company.playerManaged ??= true;

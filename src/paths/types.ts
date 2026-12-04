@@ -60,8 +60,10 @@ export interface PathState {
   racket?: { weekly: Money; until: Day };
   /** Lawyer for the case in hand: 0 duty solicitor / public defender, 1 a good brief, 2 the best money can buy. */
   defence?: 0 | 1 | 2;
-  /** Prison life while inside. */
-  prison?: { behaviour: number; alliance?: 'none' | 'faction'; appealed?: boolean; paroleHeard?: boolean; startDay: Day; sentenceDays: number };
+  /** Prison life and its sentence record. Kept after release for the Chronicle. */
+  prison?: PrisonState;
+  /** Supervision after release. */
+  licence?: { monthsRemaining: number; startDay: Day; violations: number; lastCheckInMonth: number };
 
   // Fame
   /** Public standing, 0–100. Separate from rank: a star can be loathed. */
@@ -134,6 +136,41 @@ export interface CrewMember {
 
 export type PathsState = Record<PathId, PathState>;
 
+export interface PrisonState {
+  facilityCategory: 'local' | 'regional' | 'high_security';
+  securityTier: 1 | 2 | 3 | 4;
+  sentenceMonths: number;
+  monthsServed: number;
+  paroleEligibleMonth: number;
+  wingRep: number;
+  prisonHeat: number;
+  safety: number;
+  behaviour: number;
+  behaviourRecord: { goodMonths: number; infractions: number; solitaryDays: number };
+  contraband: number;
+  licenceMonths: number;
+  startDay: Day;
+  sentenceDays: number;
+  alliance?: 'none' | 'faction';
+  appealed?: boolean;
+  paroleHeard?: boolean;
+  paroleHearings?: number;
+  lastParoleMonth?: number;
+  lastTickMonth?: number;
+  commissary?: Money;
+  prisonJob?: 'workshop' | 'kitchen' | 'library';
+  educationCredits?: number;
+  certificates?: string[];
+  rehabPrograms?: string[];
+  visitors?: string[];
+  visitorCount?: number;
+  lettersSent?: number;
+  lettersReceived?: number;
+  lastContactByNpc?: Record<string, Day>;
+  escapeAttempts?: number;
+  parolePreparation?: number;
+}
+
 export function emptyPath(): PathState {
   return { active: false, rank: 0, peakRank: 0, standing: 0, heat: 0, operations: 0, successes: 0, setbacks: 0 };
 }
@@ -155,6 +192,46 @@ export function migratePaths(raw: unknown): PathsState {
       if (value > 0) paths[id] = { ...emptyPath(), ...(id === 'fame' ? { fanbase: 0, clout: 0 } : {}), standing: Math.min(100, value), operations: 1 };
     } else if (value && typeof value === 'object') {
       paths[id] = { ...emptyPath(), ...(value as Partial<PathState>) };
+      if (id === 'crime' && paths.crime.prison) {
+        const prison = paths.crime.prison as Partial<PrisonState>;
+        const startDay = prison.startDay ?? 0;
+        const sentenceDays = prison.sentenceDays ?? Math.max(30, (paths.crime.busyUntil ?? startDay) - startDay);
+        const sentenceMonths = prison.sentenceMonths ?? Math.max(1, Math.round(sentenceDays / 30.4));
+        paths.crime.prison = {
+          facilityCategory: prison.facilityCategory ?? (sentenceMonths >= 60 ? 'high_security' : sentenceMonths >= 18 ? 'regional' : 'local'),
+          securityTier: prison.securityTier ?? (sentenceMonths >= 60 ? 4 : sentenceMonths >= 36 ? 3 : sentenceMonths >= 18 ? 2 : 1),
+          sentenceMonths,
+          monthsServed: prison.monthsServed ?? 0,
+          paroleEligibleMonth: prison.paroleEligibleMonth ?? Math.max(6, Math.floor(sentenceMonths / 2)),
+          wingRep: prison.wingRep ?? prison.behaviour ?? 50,
+          prisonHeat: prison.prisonHeat ?? 0,
+          safety: prison.safety ?? 70,
+          behaviour: prison.behaviour ?? 50,
+          behaviourRecord: prison.behaviourRecord ?? { goodMonths: 0, infractions: 0, solitaryDays: 0 },
+          contraband: prison.contraband ?? 0,
+          licenceMonths: prison.licenceMonths ?? Math.max(6, Math.min(24, Math.ceil(sentenceMonths / 3))),
+          startDay,
+          sentenceDays,
+          ...(prison.alliance ? { alliance: prison.alliance } : {}),
+          ...(prison.appealed !== undefined ? { appealed: prison.appealed } : {}),
+          ...(prison.paroleHeard !== undefined ? { paroleHeard: prison.paroleHeard } : {}),
+          ...(prison.paroleHearings !== undefined ? { paroleHearings: prison.paroleHearings } : {}),
+          ...(prison.lastParoleMonth !== undefined ? { lastParoleMonth: prison.lastParoleMonth } : {}),
+          ...(prison.lastTickMonth !== undefined ? { lastTickMonth: prison.lastTickMonth } : {}),
+          ...(prison.commissary ? { commissary: prison.commissary } : {}),
+          ...(prison.prisonJob ? { prisonJob: prison.prisonJob } : {}),
+          educationCredits: prison.educationCredits ?? 0,
+          certificates: prison.certificates ?? [],
+          rehabPrograms: prison.rehabPrograms ?? [],
+          visitors: prison.visitors ?? [],
+          visitorCount: prison.visitorCount ?? 0,
+          lettersSent: prison.lettersSent ?? 0,
+          lettersReceived: prison.lettersReceived ?? 0,
+          lastContactByNpc: prison.lastContactByNpc ?? {},
+          escapeAttempts: prison.escapeAttempts ?? 0,
+          parolePreparation: prison.parolePreparation ?? 0,
+        };
+      }
       if (id === 'fame') {
         paths.fame.fanbase ??= 0;
         paths.fame.clout ??= 0;

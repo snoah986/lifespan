@@ -2790,3 +2790,32 @@ em.down { color: var(--bad); }
   text-transform: uppercase;
   color: var(--accent);
 }
+
+/* Dedicated custody stage */
+.prison-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem 1.1rem; color: var(--ink); background: #292d36; border-bottom: 1px solid #484d58;
+  font-size: .82rem;
+}
+.prison-banner > span:first-child { color: #f2ad79; font-size: .7rem; font-weight: 800; letter-spacing: .12em; }
+.prison-stage { display: grid; gap: 1.15rem; max-width: 920px; margin: 0 auto; padding: clamp(1rem, 3vw, 2.2rem); }
+.prison-stage-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.prison-stage-heading h1 { margin: .2rem 0; }
+.prison-progress { height: 12px; overflow: hidden; border-radius: 99px; background: #343943; }
+.prison-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #d98554, #e9b775); }
+.prison-progress-caption { margin: -.65rem 0 0; color: var(--muted); font-size: .82rem; }
+.prison-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.3rem; }
+.prison-stage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.prison-stage-grid article { padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.prison-stage-grid strong { display: block; margin: .4rem 0; }
+.prison-stage-grid p { color: var(--muted); font-size: .8rem; }
+.prison-stage-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.prison-stage-footer p { color: var(--muted); font-size: .82rem; }
+.prison-panel .prison-actions { display: grid; gap: .5rem; }
+.prison-panel .prison-action { display: flex; align-items: center; gap: .5rem; }
+.prison-panel .prison-action > :first-child { flex: 1; }
+@media (max-width: 760px) {
+  .prison-stage-grid { grid-template-columns: 1fr; }
+  .prison-banner { align-items: start; flex-direction: column; gap: .25rem; }
+  .prison-stage-footer { align-items: stretch; flex-direction: column; }
+}

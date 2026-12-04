@@ -6,11 +6,24 @@ import { money } from '../engine/money';
 import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { draftBill, planCampaign, whipBill } from '../paths/politics';
+import { imprison } from '../paths/paths';
 
 const content = loadContentDir('content');
 function fresh(seed: string) { const game = Game.start(createLifeState(seed, { year: 1980 }, content), content); game.state.player.money = money(game.state.player.money.currency, 100_000_000n); return game; }
 
 describe('business, campaigns, and justice ledger', () => {
+  it('keeps businesses running during custody with a measurable unmanaged margin penalty', () => {
+    const ordinary = fresh('custody-business'); const inside = fresh('custody-business');
+    const capital = money('GBP', 10_000_000n);
+    const ordinaryCompany = foundBusiness(ordinary.sim, 'Ordinary Shop', 'retail', capital);
+    const custodyCompany = foundBusiness(inside.sim, 'Custody Shop', 'retail', capital);
+    imprison(inside.sim, 12);
+    const ordinaryBefore = ordinaryCompany.treasury.units; const custodyBefore = custodyCompany.treasury.units;
+    tickBusinesses(ordinary.sim); tickBusinesses(inside.sim);
+    expect(custodyCompany.treasury.units - custodyBefore).toBeLessThan(ordinaryCompany.treasury.units - ordinaryBefore);
+    expect(custodyCompany.auditHeat).toBeGreaterThan(ordinaryCompany.auditHeat);
+  });
+
   it('records deterministic, save-friendly monthly market quotes for the workspace chart', () => {
     const g = fresh('market-chart-history');
     const asset = publicAssets(g.sim).find((quote) => quote.id === 'uk_broad_market')!;

@@ -4,7 +4,7 @@ import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { eligibleCareers } from '../systems/career';
-import { listPathActions, resolvePathChoice, runPathAction, tickPaths } from './paths';
+import { imprison, listPathActions, resolvePathChoice, runPathAction, tickPaths } from './paths';
 import { OPERATIONS, arrestCard, trialCard } from './crime';
 import { PATH_SESSIONS } from '../engine/sessions';
 
@@ -101,6 +101,29 @@ describe('deep crime: operations', () => {
 });
 
 describe('deep crime: arrest, trial and prison', () => {
+  it('starts a structured custody term and advances it one month at a time', () => {
+    const g = crook('custody-month-loop', 2);
+    const crime = g.state.player.paths.crime;
+    imprison(g.sim, 12);
+    expect(crime.prison).toMatchObject({ facilityCategory: 'local', securityTier: 1, sentenceMonths: 12, monthsServed: 0, paroleEligibleMonth: 6 });
+    const startDay = g.state.day;
+    g.advance('year');
+    // The adult step is seven days, so the final step may carry the calendar a few days past 30.
+    expect(g.state.day - startDay).toBeLessThanOrEqual(40);
+    expect(crime.prison!.monthsServed).toBeLessThanOrEqual(1);
+    expect(listPathActions(g.sim).find((action) => action.id === 'prison_course')?.available).toBe(true);
+    expect(runPathAction(g.sim, 'prison_course')).toHaveLength(1);
+    expect(crime.prison!.educationCredits).toBe(35);
+    g.state.day = crime.lastActionDay! + 31;
+    expect(runPathAction(g.sim, 'prison_course')).toHaveLength(1);
+    g.state.day = crime.lastActionDay! + 31;
+    expect(runPathAction(g.sim, 'prison_course')).toHaveLength(1);
+    expect(crime.prison!.certificates).toHaveLength(1);
+    const restored = Game.load(g.save(), content).state.player.paths.crime.prison;
+    expect(restored?.facilityCategory).toBe('local');
+    expect(restored?.certificates).toHaveLength(1);
+  });
+
   it('a lawyer first, then the plea; a top lawyer costs money and improves the odds', () => {
     const g = crook('lawyer', 3);
     const c = g.state.player.paths.crime;

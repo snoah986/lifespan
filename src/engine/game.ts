@@ -41,6 +41,7 @@ import { monthlyRipples } from './ripples';
 import { applyForJob, jobMarket, type JobMarketView } from '../systems/jobMarket';
 import { acceptOffer, applicationsView, applyToCourse, closeApplications, declineOffers, tickApplications, type ApplicationsView } from './university';
 import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInput, bridgeUnavailable, cardSessionDef, resolveCardWithSession, type BridgeSpec } from './bridges';
+import { inPrison } from '../paths/paths';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -162,7 +163,7 @@ export class Game {
    * the save and session id, so playing a shift never shifts any other gameplay roll).
    */
   beginShift(): { input: MinigameInput; rng: RandomStream } | undefined {
-    if (this.state.ended || this.blocked) return undefined;
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
     const input = beginShift(this.sim);
     return input && { input, rng: createRng(`${this.state.seed}:${input.sessionId}`, 'minigame') };
   }
@@ -201,12 +202,13 @@ export class Game {
 
   /** School-life actions for the current stage (schooling.ts). */
   schoolActions(): SchoolActionView[] {
+    if (inPrison(this.sim)) return listSchoolActions(this.sim).map((a) => ({ ...a, available: false, reason: 'School and university activity is suspended during custody.' }));
     return this.blocked ? listSchoolActions(this.sim).map((a) => ({ ...a, available: false, reason: a.reason ?? 'Answer the current card first.' })) : listSchoolActions(this.sim);
   }
 
   /** Take a school-life action; returns the outcome text (undefined if unavailable). */
   takeSchoolAction(id: string, option?: string): string | undefined {
-    if (this.state.ended || this.blocked) return undefined;
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
     const before = { stage: this.state.player.education.stage };
     const text = takeSchoolAction(this.sim, id, option);
     onEducationTransition(this.sim, before);
@@ -220,7 +222,7 @@ export class Game {
 
   /** Apply for a vacancy (one a month). Returns the outcome line, or undefined if it can't be made now. */
   applyForJob(careerId: string, level: 0 | 1 | 2): string | undefined {
-    if (this.state.ended || this.blocked) return undefined;
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
     return applyForJob(this.sim, careerId, level);
   }
 
@@ -231,13 +233,13 @@ export class Game {
 
   /** Apply for a course. Returns the confirmation line, or undefined if it can't be sent now. */
   applyToUniversity(courseId: string): string | undefined {
-    if (this.state.ended || this.blocked) return undefined;
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
     return applyToCourse(this.sim, courseId);
   }
 
   /** No more applications: offers can be answered as soon as the decisions are in. */
   closeUniversityApplications(): boolean {
-    if (this.state.ended || this.blocked) return false;
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return false;
     const done = closeApplications(this.sim);
     if (done) this.push(...tickApplications(this.sim));
     return done;
@@ -411,7 +413,9 @@ export class Game {
     if (this.blocked) return { steps: 0, stoppedBy: 'card' };
     this.state.queue = [];
     const start = this.state.day;
-    const target = mode === 'month' ? start + 30 : mode === 'year' ? start + 365 : Infinity;
+    const custodyLimit = inPrison(this.sim) ? start + 30 : Infinity;
+    const requestedTarget = mode === 'month' ? start + 30 : mode === 'year' ? start + 365 : mode === 'next' && inPrison(this.sim) ? start + 30 : Infinity;
+    const target = Math.min(requestedTarget, custodyLimit);
     let steps = 0;
     while (steps < MAX_STEPS) {
       this.step();
@@ -420,6 +424,7 @@ export class Game {
       if (mode === 'step') return { steps, stoppedBy: this.state.queue.length ? 'card' : 'target' };
       if (mode === 'next') {
         if (this.state.queue.length) return { steps, stoppedBy: 'card' };
+        if (this.state.day >= target) return { steps, stoppedBy: 'target' };
         continue;
       }
       // Fast-forward: keep only cards that should interrupt.
@@ -508,7 +513,7 @@ export class Game {
 
     // 6. Random content events (Poisson, at most two per step)
     const stepYears = stepDays / 365.25;
-    const expected = EVENTS_PER_YEAR[stageForAge(ageNow)] * stepYears;
+    const expected = inPrison(sim) ? 0 : EVENTS_PER_YEAR[stageForAge(ageNow)] * stepYears;
     const count = Math.min(2, this.poisson(expected));
     for (let i = 0; i < count; i++) {
       const picked = pickContentEvent(sim);

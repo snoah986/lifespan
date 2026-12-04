@@ -5,7 +5,7 @@
  * Every roll comes from the `events` stream (gameplay) except flavour picks (`text`). Hidden traits steer some rolls
  * but are never named in any card text (AGENTS.md invariant 6).
  */
-import { dayFromIso, yearOfDay, yearsBetween, type Day } from '../engine/calendar';
+import { dayFromIso, ymdFromDay, yearOfDay, yearsBetween, type Day } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { add, formatMoney, money, multiply, type Money } from '../engine/money';
@@ -18,7 +18,7 @@ import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, setCaseStatus } from '../engine/justiceLedger';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
-import { arrestCard, arrestShield, crimeDeepActions, frontBonus, informOn, resolveArrest, resolveParole, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
+import { arrestCard, arrestShield, crimeDeepActions, frontBonus, informOn, resolveArrest, resolveParole, startLicence, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 
 /** One player-initiated action per path per month. */
@@ -831,6 +831,10 @@ export function tickPaths(sim: Sim): Card[] {
   const push = (c: Card | undefined) => {
     if (c) cards.push(c);
   };
+  if (inPrison(sim)) {
+    push(tickCrime(sim));
+    return cards;
+  }
   push(tickCrime(sim));
   push(tickFame(sim));
   for (const c of tickMilitary(sim)) push(c);
@@ -846,12 +850,15 @@ function tickCrime(sim: Sim): Card | undefined {
     if ((c.busyUntil ?? 0) > s.day) return tickPrison(sim);
     c.busy = undefined;
     c.busyUntil = undefined;
-    c.prison = undefined;
     c.defence = undefined;
     s.player.happiness = clamp(s.player.happiness + 10, 0, 100);
-    letter(sim, s.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Conditions of release', 'You are released on licence. You must report to your supervising officer weekly and notify us of any change of address.');
-    return card(sim, 'path_prison', 'Released', 'The gate opens on a morning like any other. Your clothes are out of fashion and so, you suspect, are you. Somebody has to start again from here, and it is going to have to be you.', { significance: 4, interrupt: 'danger' });
+    startLicence(sim);
+    letter(sim, s.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Conditions of release', `You are released on licence for ${c.licence?.monthsRemaining ?? 0} months. Report to your supervising officer monthly, observe the 10 pm curfew, and notify us before changing address.`);
+    log(sim, { kind: 'milestone', title: 'Released on licence', text: `Custody ended after ${c.prison?.monthsServed ?? 0} months. ${c.licence?.monthsRemaining ?? 0} months of supervision remain.`, significance: 4, eventId: 'prison_release' });
+    return card(sim, 'path_prison', 'Released on licence', 'The gate opens on a morning like any other. Your clothes are out of fashion and so, you suspect, are you. A monthly check-in and a ten o’clock curfew come with you.', { significance: 4, interrupt: 'danger' });
   }
+  const licenceCard = tickLicence(sim);
+  if (licenceCard) return licenceCard;
   if (c.heat <= 0 && !c.active) return undefined;
   // A crackdown in this city (a new underworld power: anchors.ts) keeps the police interested for longer.
   const cooling = (crackdownActive(s) ? 0.5 : 1) * (arrestShield(sim) < 1 ? 1.5 : 1);
@@ -1177,12 +1184,45 @@ export function imprison(sim: Sim, months: number): void {
   const c = p.paths.crime;
   c.busy = 'prison';
   c.busyUntil = s.day + Math.round(months * 30.4);
+  startPrison(sim);
   p.job = undefined;
   p.happiness = clamp(p.happiness - 20, 0, 100);
   p.stress = clamp(p.stress + 15, 0, 100);
   if (p.paths.military.active) dischargeMilitary(sim, 'conduct');
   if (p.paths.intelligence.active) leaveIntelligence(sim, 'convicted');
   if (p.paths.fame.active) nudge(p.paths.fame, { reputation: -25, heat: 30 });
+}
+
+function tickLicence(sim: Sim): Card | undefined {
+  const c = paths(sim).crime; const licence = c.licence;
+  if (!licence) return undefined;
+  if (licence.monthsRemaining <= 0) {
+    c.licence = undefined;
+    if (!sim.state.player.flags.includes('licence_completed')) sim.state.player.flags.push('licence_completed');
+    letter(sim, sim.state.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
+    return card(sim, 'path_prison', 'Licence completed', 'The final appointment is shorter than the others. You leave with the conditions discharged and a copy of the record.', { significance: 3 });
+  }
+  const month = ymdFromDay(sim.state.day); const ordinal = month.year * 12 + month.month - 1;
+  // Give the player the whole current month to report. At the next month boundary, evaluate the previous month's
+  // missed appointment while leaving the current month's check-in available in the Custody/People action list.
+  if (ordinal <= licence.lastCheckInMonth + 1) return undefined;
+  const missed = sim.rng.events.chance(clamp(0.12 + c.heat / 600 + licence.violations * 0.04, 0.05, 0.5));
+  licence.lastCheckInMonth = ordinal - 1;
+  if (missed) {
+    licence.monthsRemaining = Math.max(0, licence.monthsRemaining - 1);
+    licence.violations++;
+    nudge(c, { heat: 10 });
+    log(sim, { kind: 'system', title: 'A missed supervision appointment', text: 'The probation office records that you did not report when expected.', significance: 3, eventId: 'licence_missed_checkin' });
+    return card(sim, 'path_prison', 'A missed appointment', 'The supervising officer leaves a message. You have one chance to explain before the missed check-in becomes a breach of licence.', { significance: 3, interrupt: 'danger' });
+  }
+  licence.monthsRemaining = Math.max(0, licence.monthsRemaining - 1);
+  if (licence.monthsRemaining === 0) {
+    c.licence = undefined;
+    if (!sim.state.player.flags.includes('licence_completed')) sim.state.player.flags.push('licence_completed');
+    letter(sim, sim.state.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
+    return card(sim, 'path_prison', 'Licence completed', 'The final appointment is shorter than the others. You leave with the conditions discharged and a copy of the record.', { significance: 3 });
+  }
+  return undefined;
 }
 
 function resolveTrial(sim: Sim, choiceId: string): string {
@@ -1264,7 +1304,6 @@ function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: strin
   }
   const whole = Math.max(3, Math.round(months));
   imprison(sim, whole);
-  startPrison(sim);
   nudge(c, { standing: 8 }); // inside, you meet people
   const term = whole >= 24 ? `${Math.round(whole / 12)} years` : `${whole} months`;
   letter(sim, s.region === 'uk' ? 'Crown Court' : 'Supreme Court of the State of New York', 'Notice of sentence', `You were convicted and sentenced to ${term} imprisonment.`);
