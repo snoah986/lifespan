@@ -1,0 +1,172 @@
+/**
+ * Openings: the Job Market (Career tab) and University Applications (School tab). Both are listings of real
+ * openings, each with its requirements checked against the player, the odds, and one button to apply.
+ */
+import { useState } from 'react';
+import type { Game } from '../engine/game';
+import { formatDate, yearOfDay } from '../engine/calendar';
+import { formatMoney } from '../engine/money';
+import { MAJORS } from '../engine/schooling';
+import { Group, Pill, Pills } from './kit';
+
+interface Req {
+  label: string;
+  detail: string;
+  met: boolean;
+  hard: boolean;
+}
+
+function oddsWord(odds: number): string {
+  return odds >= 0.75 ? 'Strong' : odds >= 0.5 ? 'Good' : odds >= 0.3 ? 'Fair' : odds > 0 ? 'Long shot' : 'Closed';
+}
+
+function oddsTone(odds: number): 'good' | 'warn' | 'bad' | 'neutral' {
+  return odds >= 0.5 ? 'good' : odds >= 0.3 ? 'warn' : odds > 0 ? 'bad' : 'neutral';
+}
+
+function Requirements({ reqs }: { reqs: Req[] }) {
+  return (
+    <ul className="req-list">
+      {reqs.map((r) => (
+        <li key={r.label} className={r.met ? 'req-met' : r.hard ? 'req-fail' : 'req-weak'}>
+          <span className="req-mark" aria-hidden>{r.met ? '✓' : r.hard ? '✕' : '!'}</span>
+          <span className="req-label">{r.label}</span>
+          <span className="req-detail">{r.detail}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Opening({ title, sub, odds, reqs, button, reason, onApply, status }: { title: string; sub?: string; odds: number; reqs: Req[]; button: string; reason?: string; onApply?: () => void; status?: { text: string; tone: 'good' | 'bad' | 'neutral' } }) {
+  return (
+    <li className={`opening${odds === 0 && !status ? ' opening-closed' : ''}`}>
+      <div className="opening-head">
+        <div className="opening-title">
+          <strong>{title}</strong>
+          {sub && <span className="meta">{sub}</span>}
+        </div>
+        {status ? (
+          <Pill value={status.text} tone={status.tone} />
+        ) : (
+          <Pill label="Odds" value={odds > 0 ? `${Math.round(odds * 100)}% · ${oddsWord(odds)}` : 'Closed'} tone={oddsTone(odds)} />
+        )}
+      </div>
+      <Requirements reqs={reqs} />
+      {onApply && (
+        <button data-nav type="button" className="opening-apply" disabled={Boolean(reason)} title={reason} onClick={onApply}>
+          {reason ?? button}
+        </button>
+      )}
+    </li>
+  );
+}
+
+/** Career tab: the job market. */
+export function JobMarket({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [note, setNote] = useState<string>();
+  const [showAll, setShowAll] = useState(false);
+  if (game.age < 15 || game.state.player.retired) return null;
+  const market = game.jobMarket();
+  const s = game.state;
+  const open = market.vacancies.filter((v) => v.eligible);
+  const shown = showAll ? market.vacancies : open.length ? open : market.vacancies.slice(0, 4);
+  const gate = market.closedReason ?? (game.blocked ? 'Answer the card first' : market.waitDays > 0 ? `Next application in ${market.waitDays} day${market.waitDays === 1 ? '' : 's'}` : undefined);
+  const apply = (careerId: string, level: 0 | 1 | 2) => {
+    const text = game.applyForJob(careerId, level);
+    if (text) {
+      setNote(text);
+      onChange();
+    }
+  };
+  return (
+    <Group title={yearOfDay(s.day) >= 1995 ? 'Job market' : 'Situations vacant'} meta={`${open.length} within reach`} collapsible open>
+      <p className="meta">
+        {market.closedReason ?? 'Routine work counts on your record month by month. Experience in a trade opens its senior posts. One application a month.'}
+      </p>
+      {note && <p className="shift-note">{note}</p>}
+      <ul className="openings">
+        {shown.map((v) => (
+          <Opening
+            key={v.career.id}
+            title={v.title}
+            sub={`${formatMoney(v.pay, { date: s.day })} a week · ${v.career.advert}`}
+            odds={v.odds}
+            reqs={v.requirements}
+            button="Apply"
+            reason={v.current ? 'Your current job' : v.odds === 0 ? 'Requirements not met' : gate}
+            onApply={() => apply(v.career.id, v.level)}
+          />
+        ))}
+      </ul>
+      {market.vacancies.length > shown.length || showAll ? (
+        <button data-nav type="button" className="link" onClick={() => setShowAll((x) => !x)}>
+          {showAll ? 'Only the posts within reach' : `Every vacancy (${market.vacancies.length})`}
+        </button>
+      ) : null}
+    </Group>
+  );
+}
+
+/** School tab: university / college applications, from results to matriculation. */
+export function UniversityApplications({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [note, setNote] = useState<string>();
+  const view = game.universityApplications();
+  if (!view) return null;
+  const s = game.state;
+  const us = s.region === 'us';
+  const apply = (id: string) => {
+    const text = game.applyToUniversity(id);
+    if (text) {
+      setNote(text);
+      onChange();
+    }
+  };
+  const close = () => {
+    if (game.closeUniversityApplications()) {
+      setNote('No more applications. The offers will be put to you once every decision is in.');
+      onChange();
+    }
+  };
+  const blocked = game.blocked ? 'Answer the card first' : undefined;
+  const status = (id: string) => {
+    const e = view.courses.find((c) => c.id === id)?.application;
+    if (!e) return undefined;
+    if (!e.outcome) return { text: `Decision by ${formatDate(e.decisionDay, s.region)}`, tone: 'neutral' as const };
+    return e.outcome === 'offer' ? { text: `Offer · ${e.funding?.label ?? ''}`, tone: 'good' as const } : { text: 'Rejected', tone: 'bad' as const };
+  };
+  return (
+    <Group title={us ? 'College applications' : `University applications (${view.scheme})`} meta={`${view.used} of ${view.max} sent`} tone="active">
+      <Pills>
+        <Pill label="Closes" value={formatDate(view.deadline, s.region)} tone={view.open ? 'good' : 'neutral'} />
+        <Pill label="Offers" value={view.offers.length} tone={view.offers.length ? 'good' : 'neutral'} />
+      </Pills>
+      <p className="meta">
+        {view.canAnswer
+          ? 'Every decision is in: the offers card will ask which place to take.'
+          : `Pick up to ${view.max} courses. Your course is fixed when you accept an offer. Funding shown is what an offer would come with.`}
+      </p>
+      {note && <p className="shift-note">{note}</p>}
+      <ul className="openings">
+        {view.courses.map((c) => (
+          <Opening
+            key={c.id}
+            title={MAJORS[c.id]?.label ?? c.label}
+            sub={c.funding}
+            odds={c.odds}
+            reqs={c.requirements}
+            button="Apply"
+            reason={c.application ? undefined : blocked ?? c.reason ?? (c.odds === 0 ? 'Requirements not met' : undefined)}
+            onApply={c.application ? undefined : () => apply(c.id)}
+            status={status(c.id)}
+          />
+        ))}
+      </ul>
+      {view.open && view.used > 0 && (
+        <button data-nav type="button" className="link" onClick={close}>
+          That's all my choices
+        </button>
+      )}
+    </Group>
+  );
+}

@@ -240,7 +240,9 @@ function groupThousands(n: bigint): string {
 }
 
 function formatLsd(units: bigint, date: Day, style: MoneyStyle): string {
-  const rounded = divRound(units, smallestCoin('GBP', date)) * smallestCoin('GBP', date);
+  // Sums of a pound or more show whole pence: "£599 12s 5d", never a trailing farthing or halfpenny.
+  const coin = units >= GBP.POUND ? GBP.OLD_PENNY : smallestCoin('GBP', date);
+  const rounded = divRound(units, coin) * coin;
   const l = rounded / GBP.POUND;
   let rem = rounded % GBP.POUND;
   const s = rem / GBP.SHILLING;
@@ -260,7 +262,8 @@ function formatLsd(units: bigint, date: Day, style: MoneyStyle): string {
 }
 
 function formatDecimal(symbol: string, units: bigint, per: bigint, minor: bigint, date: Day, currency: Currency, style: MoneyStyle): string {
-  const step = smallestCoin(currency, date);
+  // Sums of a pound or more show whole pence ("£599.60", never "£599.60½"); the halfpenny only prices small change.
+  const step = units >= per ? minor : smallestCoin(currency, date);
   const rounded = divRound(units, step) * step;
   if (style === 'compact' && rounded >= per * 1000n) return compactMajor(symbol, rounded, per);
   const major = rounded / per;

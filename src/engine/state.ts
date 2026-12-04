@@ -142,6 +142,31 @@ export interface Education {
   stage: 'none' | 'primary' | 'secondary' | 'sixth_form' | 'university' | 'finished';
   school?: SchoolType;
   elevenPlus?: 'passed' | 'failed';
+  /** University / college applications after A-levels or senior year (src/engine/university.ts). */
+  applications?: UniversityApplications;
+}
+
+export interface UniversityApplication {
+  courseId: string;
+  day: Day;
+  /** Day the decision arrives. */
+  decisionDay: Day;
+  /** Chance of an offer when the application went in (shown to the player). */
+  odds: number;
+  outcome?: 'offer' | 'rejected';
+  /** Funding attached to an offer: era fees and grants, or a scholarship. */
+  funding?: { kind: 'grant' | 'loan' | 'family' | 'scholarship' | 'sports_scholarship' | 'need_grant'; label: string };
+}
+
+export interface UniversityApplications {
+  opened: Day;
+  /** Last day to send applications; offers are answered after it. */
+  deadline: Day;
+  entries: UniversityApplication[];
+  /** The course accepted, or 'declined'. */
+  accepted?: string;
+  /** Set once the offers card has been sent, so it is sent once. */
+  offersSent?: boolean;
 }
 
 export interface MemoryCard {
@@ -160,6 +185,8 @@ export interface Player extends Person {
   /** Interactive school life (schooling.ts). */
   schooling?: SchoolLife;
   job?: Job;
+  /** Months worked in each career (by career id): the experience vacancies and promotions ask for. */
+  experience?: Record<string, number>;
   retired: boolean;
   flags: string[];
   memoryCards: MemoryCard[];

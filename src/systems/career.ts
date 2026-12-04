@@ -12,12 +12,14 @@ import { pathOccupied } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { careerDoor } from '../engine/pipelines';
+import type { VisibleAttributeId } from '../engine/attributes';
 import { credentialCareerAccess } from '../world/migration';
 import {
   INTENSITY_RULES,
   MinigameInputSchema,
   MinigameResultSchema,
   type Intensity,
+  AUTO_RESOLVE_SCORE_CAP,
   autoResolveScore,
   capAutoResolve,
   type MinigameInput,
@@ -27,6 +29,8 @@ import {
 /** Auto-resolved sessions cap at 0.7, so a steady, average worker (~0.5) can still be promoted — just slowly. */
 const PROMOTION_THRESHOLD = 0.45;
 const PROMOTION_MIN_YEARS = 3;
+/** Years of relevant experience each rung asks for: of applicants (jobMarket.ts) and of anyone promoted onto it. */
+export const LEVEL_EXPERIENCE_YEARS = [0, 2, 6] as const;
 
 /** Plugged in by the UI when a real minigame module is available; otherwise sessions are auto-resolved. */
 export type MinigameRunner = (input: MinigameInput) => MinigameResult | undefined;
@@ -89,11 +93,11 @@ export function jobSearchCard(sim: Sim): Card | undefined {
   });
 }
 
-export function startJob(sim: Sim, careerId: string): string {
+export function startJob(sim: Sim, careerId: string, atLevel?: 0 | 1 | 2): string {
   const s = sim.state;
   const c = careerById(careerId);
   if (!c) return '';
-  const level = careerDoor(sim, c).startLevel;
+  const level = atLevel ?? careerDoor(sim, c).startLevel;
   s.player.job = { careerId, level, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, reviews: 0 };
   // A boss and a couple of colleagues — future karma.
   const rng = sim.rng.npc;
@@ -144,8 +148,32 @@ function workSession(sim: Sim, runner?: MinigameRunner): { score: number; master
     return { score, masteryGain };
   }
   const input = workInput(sim);
-  const result = runner?.(input) ?? capAutoResolve(input, autoResolveScore(input, c.attributes, sim.rng.minigame), { masteryGain: 0.15 });
-  return { score: result.score, masteryGain: result.masteryGain };
+  if (runner) {
+    const result = runner(input) ?? capAutoResolve(input, autoResolveScore(input, c.attributes, sim.rng.minigame), { masteryGain: 0.15 });
+    return { score: result.score, masteryGain: result.masteryGain };
+  }
+  return { score: routineShiftScore(sim, sim.rng.minigame.next()), masteryGain: 0.15 };
+}
+
+/** Visible attributes that stand for showing up and doing the job properly, month after month. */
+const WORK_ETHIC: readonly VisibleAttributeId[] = ['ambition', 'resilience', 'stamina', 'stressTolerance'];
+
+/**
+ * Routine work, resolved on the record: the job's own attributes, work ethic, mastery and years in the trade.
+ * Steady competent work clears the promotion bar without playing anything; "Take charge" (a played shift) is how
+ * you push past the routine cap of 0.7. One draw from the minigame stream, as before, so other rolls don't shift.
+ */
+export function routineShiftScore(sim: Sim, roll: number): number {
+  const p = sim.state.player;
+  const job = p.job!;
+  const c = careerById(job.careerId)!;
+  const avg = (ids: readonly VisibleAttributeId[]) => ids.reduce((t, id) => t + (p.attributes[id] ?? 10), 0) / Math.max(1, ids.length);
+  const base = (avg(c.attributes) - 1) / 19;
+  const ethic = (avg(WORK_ETHIC) - 1) / 19;
+  const years = Math.min(10, (p.experience?.[c.id] ?? 0) / 12) / 10;
+  const difficulty = clamp(0.25 + job.level * 0.2, 0, 1);
+  const raw = 0.3 + 0.35 * base + 0.12 * ethic + 0.15 * (job.mastery / 20) + 0.06 * years - 0.15 * difficulty + (roll - 0.5) * 0.1;
+  return clamp(raw, 0, AUTO_RESOLVE_SCORE_CAP);
 }
 
 /** Start a shift the player will play: returns the input for the minigame module. */
@@ -195,6 +223,9 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   if (!job) return [];
   const c = careerById(job.careerId)!;
   const rules = INTENSITY_RULES[job.intensity];
+  // Saves from before experience was tracked: count the months already served in this job.
+  const exp = (p.experience ??= { [c.id]: Math.max(0, Math.floor((s.day - job.startDay) / 30.44)) });
+  exp[c.id] = (exp[c.id] ?? 0) + 1;
   const result = workSession(sim, runner);
   const weight = 0.25 * rules.rewardMultiplier;
   job.performance = clamp(job.performance * (1 - weight) + result.score * weight, 0, 1);
@@ -219,7 +250,8 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   const profile = neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws);
   const neighbourhoodOpportunity = profile.opportunityBp + Math.round(profile.transitBp / 2);
   const accessMultiplier = 1 + (sim.state.policyModifiers.employmentAccessBp + neighbourhoodOpportunity) / 10_000;
-  if (job.level < 2 && yearsAtLevel >= PROMOTION_MIN_YEARS && job.performance > PROMOTION_THRESHOLD && sim.rng.events.chance(Math.min(0.25, Math.max(0, (0.02 + (job.performance - PROMOTION_THRESHOLD) * 0.3 + politicsBonus) * accessMultiplier)))) {
+  const experienced = (exp[c.id] ?? 0) >= (LEVEL_EXPERIENCE_YEARS[Math.min(2, job.level + 1)] ?? 6) * 12;
+  if (job.level < 2 && experienced && yearsAtLevel >= PROMOTION_MIN_YEARS && job.performance > PROMOTION_THRESHOLD && sim.rng.events.chance(Math.min(0.25, Math.max(0, (0.02 + (job.performance - PROMOTION_THRESHOLD) * 0.3 + politicsBonus) * accessMultiplier)))) {
     job.level = (job.level + 1) as 0 | 1 | 2;
     job.levelSince = s.day;
     p.happiness = clamp(p.happiness + 8, 0, 100);

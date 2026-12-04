@@ -147,7 +147,9 @@ describe('session bridge: auto-resolve', () => {
 
 describe('session bridge: crisis control', () => {
   it('is offered first for high-stakes actions, and exposure adds heat', () => {
-    for (const id of ['crime_operation', 'fame_comeback', 'military_deploy', 'intel_assignment']) expect(PATH_SESSIONS[id]!.archetypes[0]).toBe('crisis_control');
+    for (const id of ['fame_comeback', 'military_deploy', 'intel_assignment']) expect(PATH_SESSIONS[id]!.archetypes[0]).toBe('crisis_control');
+    // The operation itself is a heist board now; crisis control remains its fallback.
+    expect(PATH_SESSIONS.crime_operation!.archetypes.slice(0, 2)).toEqual(['heist_ops', 'crisis_control']);
     const game = adult('crisis');
     game.takePathAction('crime_join');
     const path = game.state.player.paths.crime;
@@ -167,5 +169,21 @@ describe('session bridge: crisis control', () => {
     const b2 = clean.beginPathSession('crime_operation', 'crisis_control')!;
     clean.recordPathSession(played(b2.input, 0.9));
     expect(game.state.player.paths.crime.heat - before).toBeGreaterThan(clean.state.player.paths.crime.heat - before);
+  });
+});
+
+describe('path routing: underworld and music', () => {
+  it('sends underworld jobs to the heist board and records to the stage, never the shop floor', () => {
+    for (const id of ['crime_op_shoplift', 'crime_op_burglary', 'crime_op_car_theft', 'crime_op_fence', 'crime_join', 'crime_job', 'crime_launder']) {
+      expect(PATH_SESSIONS[id]!.archetypes[0]).toBe('heist_ops');
+    }
+    // Each heist skin id carries the keyword heist_ops uses to pick its board.
+    expect(PATH_SESSIONS.crime_op_shoplift!.skin).toMatch(/street_hustle/);
+    expect(PATH_SESSIONS.crime_op_burglary!.skin).toMatch(/syndicate_heist/);
+    expect(PATH_SESSIONS.crime_op_fence!.skin).toMatch(/turf_launder/);
+    for (const id of ['fame_single', 'fame_album', 'fame_gig']) {
+      const playable = PATH_SESSIONS[id]!.archetypes.filter((a) => a !== 'music_composition');
+      expect(playable[0]).toBe('live_performance');
+    }
   });
 });

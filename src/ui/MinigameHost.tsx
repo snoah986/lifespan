@@ -56,6 +56,8 @@ export function MinigameHost({ module, input, rng, onFinish, onAbandon }: Miniga
   const [progress, setProgress] = useState(0);
   const [quitting, setQuitting] = useState(false);
   const done = useRef(false);
+  const leave = useRef<() => void>(() => undefined);
+  const [armed, setArmed] = useState(false);
   const callbacks = useRef({ onFinish, onAbandon });
   callbacks.current = { onFinish, onAbandon };
 
@@ -66,6 +68,7 @@ export function MinigameHost({ module, input, rng, onFinish, onAbandon }: Miniga
       done.current = true;
       fn();
     };
+    leave.current = () => finish(() => callbacks.current.onAbandon());
     const handle = module.mount(el, input, {
       rng,
       onFinish: (r) => finish(() => callbacks.current.onFinish(r)),
@@ -165,6 +168,14 @@ export function MinigameHost({ module, input, rng, onFinish, onAbandon }: Miniga
     };
   }, [module, input, rng]);
 
+  // The corner ×: one click arms it, a second within three seconds leaves (counted as walking off).
+  useEffect(() => {
+    if (!armed) return;
+    const t = window.setTimeout(() => setArmed(false), 3000);
+    return () => window.clearTimeout(t);
+  }, [armed]);
+  const close = () => (armed ? leave.current() : setArmed(true));
+
   return (
     <div className="minigame-overlay">
       <div className="minigame-host" ref={hostRef} />
@@ -173,7 +184,10 @@ export function MinigameHost({ module, input, rng, onFinish, onAbandon }: Miniga
         <div className="track">
           <div className="fill" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
-        <span className="meta">{quitting ? 'Keep holding to walk off the shift…' : 'Hold Esc / B to leave'}</span>
+        <span className="meta">{quitting ? 'Keep holding to walk off…' : armed ? 'Click × again to leave' : 'Hold Esc / B, or ×, to leave'}</span>
+        <button type="button" className={`minigame-close${armed ? ' armed' : ''}`} aria-label={armed ? 'Leave now' : 'Leave this session'} title="Leave (or hold Esc / B)" onClick={close}>
+          ×
+        </button>
       </div>
     </div>
   );

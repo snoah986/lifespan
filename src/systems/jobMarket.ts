@@ -1,0 +1,184 @@
+/**
+ * The job market: real vacancies with real requirements. Every career in the era is listed at the highest rung the
+ * player could apply for, with what the employer asks — the qualification, the education route (pipelines.ts),
+ * years of relevant experience, a skill bar on the job's own (visible) attributes, a criminal-record check — the
+ * weekly pay and the odds of an offer. One application a month; the roll is on the events stream.
+ *
+ * Experience is months worked in each career (Player.experience, accrued by monthlyWork). It gates senior vacancies
+ * and promotions alike: two years for the middle rung, six for the top. A good degree or internships (careerDoor's
+ * start level) count as the experience for the middle rung.
+ */
+import { yearOfDay } from '../engine/calendar';
+import { addCorrespondence, correspondenceKind } from '../engine/desk';
+import { log } from '../engine/events';
+import { multiply, type Money } from '../engine/money';
+import { RECORD_BARRED, careerDoor } from '../engine/pipelines';
+import { clamp, playerAge, type Sim } from '../engine/sim';
+import { CAREERS, careerById, type CareerDef } from '../data/careers';
+import { pathOccupied } from '../paths/paths';
+import { credentialCareerAccess } from '../world/migration';
+import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
+
+export { LEVEL_EXPERIENCE_YEARS };
+/** Average of the job's attributes (1–20) an employer looks for at each rung. */
+export const LEVEL_SKILL_BAR = [7, 10, 13] as const;
+/** Days between applications. */
+export const APPLICATION_GAP_DAYS = 28;
+
+export interface VacancyRequirement {
+  label: string;
+  detail: string;
+  met: boolean;
+  /** Hard requirements close the vacancy; soft ones move the odds. */
+  hard: boolean;
+}
+
+export interface Vacancy {
+  career: CareerDef;
+  level: 0 | 1 | 2;
+  title: string;
+  pay: Money;
+  requirements: VacancyRequirement[];
+  /** Chance of an offer, 0–1 (0 when a hard requirement is unmet). */
+  odds: number;
+  eligible: boolean;
+  /** The player already holds this job. */
+  current: boolean;
+  /** Relevant experience, in years (one decimal). */
+  experienceYears: number;
+}
+
+export interface JobMarketView {
+  /** Undefined when the player may apply; otherwise why not. */
+  closedReason?: string;
+  /** Days until the next application can go in (0 = now). */
+  waitDays: number;
+  vacancies: Vacancy[];
+}
+
+export function experienceMonths(sim: Sim, careerId: string): number {
+  return sim.state.player.experience?.[careerId] ?? 0;
+}
+
+function qualificationName(sim: Sim, level: number): string {
+  const us = sim.state.region === 'us';
+  const year = yearOfDay(sim.state.day);
+  if (level <= 0) return 'None';
+  if (level === 1) return us ? 'High school credits' : year < 1988 ? 'O-levels' : 'GCSEs';
+  if (level === 2) return us ? 'High school diploma' : 'A-levels';
+  return us ? "Bachelor's degree" : 'A degree';
+}
+
+function recordCheckName(sim: Sim): string {
+  if (sim.state.region === 'us') return 'Background check';
+  const year = yearOfDay(sim.state.day);
+  return year >= 2013 ? 'DBS check' : year >= 2002 ? 'CRB check' : 'Criminal record check';
+}
+
+function skillOf(sim: Sim, c: CareerDef): number {
+  const a = sim.state.player.attributes;
+  return c.attributes.reduce((t, id) => t + (a[id] ?? 10), 0) / Math.max(1, c.attributes.length);
+}
+
+/** One vacancy: career c at rung `level`, assessed for the player now. */
+export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy {
+  const s = sim.state;
+  const p = s.player;
+  const door = careerDoor(sim, c);
+  const reqs: VacancyRequirement[] = [];
+  const age = playerAge(sim);
+  if (age < c.minAge) reqs.push({ label: 'Minimum age', detail: `${c.minAge}`, met: false, hard: true });
+  reqs.push({ label: 'Qualification', detail: qualificationName(sim, c.qualification), met: p.education.level >= c.qualification, hard: true });
+  if (c.opens) reqs.push({ label: 'Route in', detail: door.reasons.join('; '), met: door.open, hard: true });
+  const months = experienceMonths(sim, c.id);
+  const years = Math.round((months / 12) * 10) / 10;
+  const needYears = level <= door.startLevel ? 0 : LEVEL_EXPERIENCE_YEARS[level];
+  if (needYears > 0 || level > 0) {
+    reqs.push({ label: 'Experience', detail: needYears ? `${needYears} years in the trade · you have ${years}` : door.reasons.at(-1) ?? 'None asked', met: years >= needYears, hard: true });
+  }
+  const skill = skillOf(sim, c);
+  const bar = LEVEL_SKILL_BAR[level];
+  reqs.push({ label: 'Skills', detail: `${bar}+ wanted · yours ${Math.round(skill * 10) / 10}`, met: skill >= bar, hard: false });
+  const record = p.flags.includes('criminal_record');
+  const barred = RECORD_BARRED.has(c.id);
+  reqs.push({
+    label: barred ? `Enhanced ${recordCheckName(sim)}` : recordCheckName(sim),
+    detail: record ? (barred ? 'A conviction closes this profession' : 'A conviction must be declared') : 'Clear',
+    met: !record,
+    hard: barred && record,
+  });
+  const access = credentialCareerAccess(sim, c.id);
+  if (!access.allowed) reqs.push({ label: 'Recognised credentials', detail: access.reason ?? 'Not recognised here', met: false, hard: true });
+
+  const current = p.job?.careerId === c.id && p.job.level === level;
+  let odds = 0;
+  if (!reqs.some((r) => r.hard && !r.met)) {
+    odds = 0.55 + 0.05 * (skill - bar) - 0.08 * level + 0.03 * Math.min(4, Math.max(0, years - needYears));
+    if (c.opens && door.open) odds += 0.1;
+    if (p.job?.careerId === c.id) odds += 0.08; // known to the trade
+    if (record) odds -= 0.25;
+    odds *= 1 + s.policyModifiers.employmentAccessBp / 10_000;
+    odds = clamp(odds, 0.05, 0.92);
+  }
+  const pay = multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), c.wage[level]);
+  return { career: c, level, title: c.titles[level], pay, requirements: reqs, odds, eligible: odds > 0 && !current, current, experienceYears: years };
+}
+
+function marketClosed(sim: Sim): string | undefined {
+  const p = sim.state.player;
+  if (sim.state.ended) return 'The story is over.';
+  if (p.retired) return 'You are retired.';
+  if (pathOccupied(sim)) return 'Your other life takes all your time.';
+  if (p.education.stage !== 'finished') return 'Finish your education first.';
+  const age = playerAge(sim);
+  if (age < 15) return 'Too young to work.';
+  if (age >= retirementAge(sim)) return 'Past retirement age.';
+  return undefined;
+}
+
+/** Every career in the era, listed at the highest rung the player could apply for (or its entry rung if none). */
+export function jobMarket(sim: Sim): JobMarketView {
+  const s = sim.state;
+  const year = yearOfDay(s.day);
+  const last = s.eventHistory.job_application?.at(-1);
+  const waitDays = last === undefined ? 0 : Math.max(0, last + APPLICATION_GAP_DAYS - s.day);
+  const vacancies: Vacancy[] = [];
+  for (const c of CAREERS) {
+    if ((c.years?.from !== undefined && year < c.years.from) || (c.years?.to !== undefined && year > c.years.to)) continue;
+    const rungs = ([2, 1, 0] as const).map((l) => assessVacancy(sim, c, l));
+    const own = s.player.job?.careerId === c.id ? s.player.job.level : -1;
+    // The best rung open to you above your own; otherwise the entry rung (shown with what it needs).
+    const pick = rungs.find((v) => v.odds > 0 && v.level > own) ?? rungs.find((v) => v.level === Math.min(2, own + 1)) ?? rungs[2]!;
+    vacancies.push(pick);
+  }
+  vacancies.sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.odds - a.odds || a.career.id.localeCompare(b.career.id));
+  return { closedReason: marketClosed(sim), waitDays, vacancies };
+}
+
+/** Apply for a vacancy. Returns the outcome line, or undefined if the application can't be made now. */
+export function applyForJob(sim: Sim, careerId: string, level: 0 | 1 | 2): string | undefined {
+  const s = sim.state;
+  const c = careerById(careerId);
+  const market = jobMarket(sim);
+  if (!c || market.closedReason || market.waitDays > 0) return undefined;
+  const v = assessVacancy(sim, c, level);
+  if (!v.eligible) return undefined;
+  (s.eventHistory.job_application ??= []).push(s.day);
+  const us = s.region === 'us';
+  const sender = us ? 'Human Resources' : yearOfDay(s.day) < 1990 ? 'Personnel department' : 'HR department';
+  if (!sim.rng.events.chance(v.odds)) {
+    addCorrespondence(sim, { kind: correspondenceKind(sim), sender, subject: `Your application: ${v.title}`, body: 'Thank you for your interest. On this occasion we will not be taking your application further.' });
+    return `No offer for the ${v.title.toLowerCase()} post. You can try again next month.`;
+  }
+  const job = s.player.job;
+  if (job && job.careerId === careerId) {
+    // Moving up your own trade with a new employer: same career, the higher rung.
+    job.level = level;
+    job.levelSince = s.day;
+    log(sim, { kind: 'milestone', title: 'New post', text: `Took a post as ${v.title.toLowerCase()}.`, significance: 3 });
+    addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender, subject: 'Appointment confirmed', body: `Your appointment as ${v.title.toLowerCase()} is confirmed.` });
+    return `Offer accepted: ${v.title}.`;
+  }
+  const text = startJob(sim, careerId, level);
+  return `Offer accepted: ${v.title}. ${text}`;
+}

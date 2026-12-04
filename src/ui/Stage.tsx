@@ -234,6 +234,8 @@ export function waitingOn(game: Game): Waiting[] {
   if (p.paths.fame.heat >= 60 && (p.paths.fame.active || p.paths.fame.works?.length)) out.push({ id: 'press', urgency: 'medium', pillar: 'Fame', text: 'The press are camped outside', tab: 'career' });
   const pathMoves = game.pathActions().filter((a) => a.available && p.paths[a.path].active);
   if (pathMoves.length) out.push({ id: 'paths', urgency: 'medium', pillar: PATH_LABELS[pathMoves[0]!.path].name, text: `${pathMoves.length} move${pathMoves.length > 1 ? 's' : ''} open this month`, tab: 'career' });
+  const uni = game.universityApplications();
+  if (uni && (uni.open || uni.offers.length)) out.push({ id: 'uni', urgency: 'high', pillar: 'School', text: uni.used === 0 ? `${uni.scheme}: choose up to ${uni.max} courses` : `${uni.used} application${uni.used > 1 ? 's' : ''} sent · ${uni.offers.length} offer${uni.offers.length === 1 ? '' : 's'}`, tab: 'school' });
   const school = p.schooling && p.education.stage !== 'finished' ? game.schoolActions().filter((a) => a.available).length : 0;
   if (school) out.push({ id: 'school', urgency: 'medium', pillar: 'School', text: `${school} thing${school > 1 ? 's' : ''} to do this term`, tab: 'school' });
   const unread = s.inbox.filter((i) => !i.read).length;

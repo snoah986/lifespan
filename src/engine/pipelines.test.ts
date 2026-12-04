@@ -38,7 +38,7 @@ describe('degree → career pipelines', () => {
     const first = leaver('first', 22, 3, { major: 'business', honours: 'First' });
     const door = careerDoor(first.sim, careerById('analyst')!);
     expect(door).toMatchObject({ open: true, startLevel: 1 });
-    expect(door.reasons).toEqual(expect.arrayContaining(['Business and finance degree', 'First degree']));
+    expect(door.reasons).toEqual(expect.arrayContaining(['Economics and business degree', 'First degree']));
     startJob(first.sim, 'analyst');
     expect(first.state.player.job!.level).toBe(1);
     expect(careerDoor(leaver('2:2', 22, 3, { major: 'business', honours: 'Lower second (2:2)' }).sim, careerById('analyst')!).startLevel).toBe(0);

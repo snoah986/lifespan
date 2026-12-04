@@ -171,7 +171,7 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
               <div className={session && onPlay ? 'path-action' : 'path-action solo'} key={a.id}>
                 <Action label={a.label} hint={`${a.hint ?? ''}${a.available && session === null ? ' Left to chance: no minigame for this yet.' : ''}`.trim()} reason={reason} onClick={() => onAct(a.id)} />
                 {session && onPlay && (
-                  <button data-nav type="button" className="play" disabled={!a.available} title="Play it yourself: how well you do decides how it goes." onClick={() => onPlay(a.id)}>
+                  <button data-nav type="button" className="play-btn" disabled={!a.available} title="Play it yourself: how well you do decides how it goes." onClick={() => onPlay(a.id)}>
                     Play it
                   </button>
                 )}

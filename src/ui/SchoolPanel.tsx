@@ -8,6 +8,7 @@ import type { Game } from '../engine/game';
 import { CLUBS, MAJORS, SPORTS, SPORT_LEVELS, SUBJECT_FOCUS, TERM_ACTIONS, TRACKS, stageLabel, type SchoolActionView } from '../engine/schooling';
 import { formatMoney } from '../engine/money';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
+import { UniversityApplications } from './Openings';
 
 function word(g: number, words: [string, string, string, string]): string {
   return g >= 75 ? words[0] : g >= 55 ? words[1] : g >= 35 ? words[2] : words[3];
@@ -66,6 +67,7 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
         <p className="meta">{s.player.education.stage === 'finished' ? 'Your schooldays are behind you; the record stays with you.' : `School starts at five. You are ${game.age}.`}</p>
       )}
       {note && <p className="shift-note">{note}</p>}
+      <UniversityApplications game={game} onChange={onChange} />
       {sc && (
         <Group title="Report card">
           <Meter label="Grades" value={sc.grades} word={word(sc.grades, ['top', 'good', 'middling', 'struggling'])} />

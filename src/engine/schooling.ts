@@ -117,14 +117,20 @@ export const TRACKS: Record<string, { uk: string; us: string; academic: boolean 
   apprenticeship: { uk: 'Apprenticeship', us: 'Apprenticeship', academic: false },
 };
 
+/** Exam-room ability on the 1–20 attribute scale, moved ±3 by school-life grades (0 by default). */
+export function academicScore(sim: Sim): number {
+  const a = sim.state.player.attributes;
+  return (a.intelligence * 2 + a.memory + a.analytical + a.languageAptitude + a.mathAptitude) / 6 + schoolingBonus(sim);
+}
+
 export const MAJORS: Record<string, { label: string; attributes: VisibleAttributeId[]; minGrades: number }> = {
   law: { label: 'Law', attributes: ['languageAptitude', 'assertiveness'], minGrades: 62 },
   medicine: { label: 'Medicine', attributes: ['intelligence', 'stressTolerance'], minGrades: 68 },
   stem: { label: 'Sciences and computing', attributes: ['analytical', 'mathAptitude'], minGrades: 55 },
   engineering: { label: 'Engineering', attributes: ['mathAptitude', 'analytical'], minGrades: 55 },
-  business: { label: 'Business and finance', attributes: ['mathAptitude', 'networking'], minGrades: 50 },
+  business: { label: 'Economics and business', attributes: ['mathAptitude', 'networking'], minGrades: 50 },
   media: { label: 'Arts and media', attributes: ['creativity', 'charisma'], minGrades: 45 },
-  politics: { label: 'Politics and history', attributes: ['languageAptitude', 'publicSpeaking'], minGrades: 50 },
+  politics: { label: 'Humanities (history, politics, languages)', attributes: ['languageAptitude', 'publicSpeaking'], minGrades: 50 },
   sports_science: { label: 'Sports science', attributes: ['fitness', 'analytical'], minGrades: 45 },
   education: { label: 'Education', attributes: ['empathy', 'publicSpeaking'], minGrades: 45 },
 };
@@ -443,7 +449,12 @@ const ACTIONS: readonly ActionDef[] = [
     options: () => Object.entries(MAJORS).map(([id, m]) => ({ id, label: m.label })),
     chosen: (sc) => sc.major,
     free: true,
-    blocker: (sim, sc) => (sc.major && sc.majorDay !== undefined && yearsBetween(sc.majorDay, sim.state.day) >= 1 ? 'Too late to change course now.' : undefined),
+    blocker: (sim, sc) =>
+      sim.state.player.education.applications?.accepted && sim.state.player.education.applications.accepted !== 'declined'
+        ? 'Your course was set when you accepted the offer.'
+        : sc.major && sc.majorDay !== undefined && yearsBetween(sc.majorDay, sim.state.day) >= 1
+          ? 'Too late to change course now.'
+          : undefined,
     run: (sim, sc, option = 'stem') => {
       const m = MAJORS[option]!;
       if (sc.grades < m.minGrades) return `The ${m.label.toLowerCase()} faculty want better grades than yours. Try another course, or raise your grades.`;

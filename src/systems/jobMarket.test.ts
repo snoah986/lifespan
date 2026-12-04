@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { loadContentDir } from '../content/loader';
+import { createLifeState } from '../engine/creation';
+import { Game } from '../engine/game';
+import { emptySchooling } from '../engine/schooling';
+import type { SchoolLife } from '../engine/state';
+import { careerById } from '../data/careers';
+import { LEVEL_EXPERIENCE_YEARS, assessVacancy, jobMarket } from './jobMarket';
+import { monthlyWork, routineShiftScore, startJob } from './career';
+
+const content = loadContentDir('content');
+
+function worker(seed: string, age: number, level: 0 | 1 | 2 | 3, school: Partial<SchoolLife> = {}, year = 1985): Game {
+  const game = Game.start(createLifeState(seed, { year }, content), content);
+  const s = game.state;
+  s.player.birthDay = s.day - Math.round(age * 365.25) - 20;
+  s.player.education = { ...s.player.education, stage: 'finished', level };
+  s.player.schooling = { ...emptySchooling(), ...school };
+  s.queue = [];
+  return game;
+}
+
+const vacancy = (g: Game, id: string, level: 0 | 1 | 2) => assessVacancy(g.sim, careerById(id)!, level);
+
+describe('job market', () => {
+  it('lists vacancies with qualification, route, experience, skills, record check, pay and odds', () => {
+    const game = worker('jm-list', 22, 3, { major: 'law' });
+    const market = jobMarket(game.sim);
+    expect(market.closedReason).toBeUndefined();
+    const lawyer = market.vacancies.find((v) => v.career.id === 'lawyer')!;
+    expect(lawyer.level).toBe(0);
+    expect(lawyer.eligible).toBe(true);
+    expect(lawyer.pay.units).toBeGreaterThan(0n);
+    expect(lawyer.requirements.map((r) => r.label)).toEqual(expect.arrayContaining(['Qualification', 'Route in', 'Skills', 'Enhanced Criminal record check']));
+    // A doctor's post needs a medicine degree: listed, but closed, with the reason.
+    const doctor = market.vacancies.find((v) => v.career.id === 'doctor')!;
+    expect(doctor.odds).toBe(0);
+    expect(doctor.requirements.find((r) => r.label === 'Route in')!.met).toBe(false);
+  });
+
+  it('senior posts ask for years in the trade', () => {
+    const game = worker('jm-exp', 30, 0);
+    expect(vacancy(game, 'factory_worker', 2).odds).toBe(0);
+    game.state.player.experience = { factory_worker: LEVEL_EXPERIENCE_YEARS[2] * 12 };
+    expect(vacancy(game, 'factory_worker', 2).odds).toBeGreaterThan(0);
+    expect(vacancy(game, 'factory_worker', 2).requirements.find((r) => r.label === 'Experience')!.met).toBe(true);
+  });
+
+  it('a conviction closes vetted professions and costs elsewhere; the check is named for its era', () => {
+    const game = worker('jm-record', 30, 3, { major: 'medicine' }, 1990);
+    const clean = worker('jm-clean', 30, 3, { major: 'medicine' }, 1990);
+    game.state.player.flags.push('criminal_record');
+    expect(vacancy(game, 'doctor', 0).odds).toBe(0);
+    expect(vacancy(game, 'office_clerk', 0).odds).toBeLessThan(vacancy(clean, 'office_clerk', 0).odds);
+    expect(vacancy(game, 'office_clerk', 0).requirements.some((r) => r.label === 'Criminal record check')).toBe(true);
+    const modern = worker('jm-dbs', 22, 3, {}, 2000);
+    modern.state.day += 15 * 365; // 2015
+    expect(vacancy(modern, 'teacher', 0).requirements.some((r) => r.label === 'Enhanced DBS check')).toBe(true);
+  });
+
+  it('applying is once a month and lands the job on success', () => {
+    const game = worker('jm-apply', 25, 1);
+    game.state.player.attributes.mathAptitude = 18;
+    game.state.player.attributes.analytical = 18;
+    game.state.player.attributes.memory = 18;
+    game.state.player.attributes.languageAptitude = 18;
+    const target = jobMarket(game.sim).vacancies.find((v) => v.eligible)!;
+    const first = game.applyForJob(target.career.id, target.level);
+    expect(first).toBeDefined();
+    expect(game.applyForJob(target.career.id, target.level)).toBeUndefined();
+    expect(jobMarket(game.sim).waitDays).toBeGreaterThan(0);
+    if (/Offer accepted/.test(first!)) expect(game.state.player.job?.careerId).toBe(target.career.id);
+    else expect(game.state.player.job).toBeUndefined();
+  });
+
+  it('promotion needs the experience as well as the years at level', () => {
+    const game = worker('jm-promo', 30, 0);
+    startJob(game.sim, 'factory_worker', 1);
+    const job = game.state.player.job!;
+    job.levelSince = game.state.day - 5 * 365;
+    job.performance = 0.95;
+    game.state.player.experience = { factory_worker: 12 };
+    for (let m = 0; m < 24; m++) monthlyWork(game.sim);
+    expect(game.state.player.job!.level).toBe(1); // 3 years' experience, not 6
+  });
+});
+
+describe('routine shifts', () => {
+  it('resolve on the record: a capable, hard-working hand clears the promotion bar without playing', () => {
+    const game = worker('rs-good', 30, 0);
+    startJob(game.sim, 'factory_worker', 0);
+    for (const a of ['coordination', 'stamina', 'strength', 'ambition', 'resilience', 'stressTolerance'] as const) game.state.player.attributes[a] = 15;
+    expect(routineShiftScore(game.sim, 0.5)).toBeGreaterThan(0.45);
+    expect(routineShiftScore(game.sim, 1)).toBeLessThanOrEqual(0.7);
+    const idle = worker('rs-idle', 30, 0);
+    startJob(idle.sim, 'factory_worker', 0);
+    for (const a of ['coordination', 'stamina', 'strength', 'ambition', 'resilience', 'stressTolerance'] as const) idle.state.player.attributes[a] = 4;
+    expect(routineShiftScore(idle.sim, 0.5)).toBeLessThan(routineShiftScore(game.sim, 0.5));
+  });
+
+  it('build experience month by month', () => {
+    const game = worker('rs-exp', 30, 0);
+    startJob(game.sim, 'bus_driver', 0);
+    for (let m = 0; m < 5; m++) monthlyWork(game.sim);
+    expect(game.state.player.experience?.bus_driver).toBe(5);
+  });
+});

@@ -106,6 +106,8 @@ describe('formatMoney', () => {
     expect(formatMoney(lsd(0, 0, 0.5), pre)).toBe('½d');
     expect(formatMoney(lsd(5, 0), pre)).toBe('£5');
     expect(formatMoney(lsd(12_500, 10), pre)).toBe('£12,500 10s');
+    expect(formatMoney(lsd(599, 12, 4.5), pre)).toBe('£599 12s 4d');
+    expect(formatMoney(lsd(1, 0, 4.75), pre)).toBe('£1 5d');
     expect(formatMoney(pounds(0), pre)).toBe('£0');
   });
 
@@ -123,7 +125,10 @@ describe('formatMoney', () => {
     expect(formatMoney(lsd(0, 0, 6), { date: d('1971-02-14') })).toBe('6d');
     expect(formatMoney(lsd(0, 0, 6), { date: d('1971-02-15') })).toBe('2½p');
     expect(formatMoney(newPence(362), halfP)).toBe('£3.62');
-    expect(formatMoney(add(newPence(362), { currency: 'GBP', units: GBP.NEW_HALFPENNY }), halfP)).toBe('£3.62½');
+    // Sums of a pound or more show whole pence (half to even), never a trailing ½; small change keeps it.
+    expect(formatMoney(add(newPence(362), { currency: 'GBP', units: GBP.NEW_HALFPENNY }), halfP)).toBe('£3.62');
+    expect(formatMoney(add(newPence(59_960), { currency: 'GBP', units: GBP.NEW_HALFPENNY }), halfP)).toBe('£599.60');
+    expect(formatMoney(add(newPence(59_961), { currency: 'GBP', units: GBP.NEW_HALFPENNY }), halfP)).toBe('£599.62');
     expect(formatMoney(add(newPence(362), { currency: 'GBP', units: GBP.NEW_HALFPENNY }), modern)).toBe('£3.62');
     expect(formatMoney(newPence(62), modern)).toBe('62p');
     expect(formatMoney(pounds(250_000), modern)).toBe('£250,000');

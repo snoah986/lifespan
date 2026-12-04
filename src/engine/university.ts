@@ -1,0 +1,336 @@
+/**
+ * University / college applications — the step between A-levels (or senior year) and matriculation.
+ *
+ * After good results the player opens an application window (UCCA before 1993, UCAS after; "college applications" in
+ * New York). They pick up to three courses. Each shows its entry requirements — intelligence, school grades, the
+ * qualification itself, clubs and sport, the criminal and school record — and the odds of an offer. Decisions arrive a
+ * few weeks later. Once the window closes and every decision is in, an offers card asks which place to take; the
+ * accepted course becomes the degree (it can no longer be changed in the School tab). Headless play is never stuck:
+ * a window left untouched applies to the three likeliest courses itself.
+ *
+ * Funding is described by era: grants and free tuition in post-war Britain, fees and loans from 1998, £9,000 fees
+ * from 2012; tuition and merit, athletic or need-based aid in the US. Rolls use the events stream only.
+ */
+import { yearOfDay } from './calendar';
+import { addCorrespondence, correspondenceKind } from './desk';
+import { log, systemCard } from './events';
+import { multiply } from './money';
+import { addMoney, clamp, type Sim } from './sim';
+import { CLUBS, MAJORS, SPORTS, academicScore, schooling } from './schooling';
+import type { Card, UniversityApplication, UniversityApplications } from './state';
+
+export const MAX_APPLICATIONS = 3;
+/** Days the application window stays open, and how long a decision takes. */
+const WINDOW_DAYS = 90;
+const DECISION_DAYS = 28;
+
+export interface CourseDef {
+  /** A key of MAJORS: the degree this course leads to. */
+  id: string;
+  minIntelligence: number;
+  /** Clubs whose record an admissions tutor would notice. */
+  clubs: readonly string[];
+  /** Courses (medicine, law, teaching) that check character: a conviction closes or nearly closes them. */
+  recordCheck: 'strict' | 'serious' | 'ordinary';
+  /** Extra competition for places (medicine is always oversubscribed). */
+  competition: number;
+}
+
+export const COURSES: readonly CourseDef[] = [
+  { id: 'law', minIntelligence: 13, clubs: ['debate', 'politics', 'reading'], recordCheck: 'serious', competition: 0.08 },
+  { id: 'medicine', minIntelligence: 14, clubs: ['chess', 'reading'], recordCheck: 'strict', competition: 0.15 },
+  { id: 'engineering', minIntelligence: 12, clubs: ['chess'], recordCheck: 'ordinary', competition: 0.03 },
+  { id: 'business', minIntelligence: 11, clubs: ['debate', 'student_paper'], recordCheck: 'ordinary', competition: 0.03 },
+  { id: 'stem', minIntelligence: 12, clubs: ['chess'], recordCheck: 'ordinary', competition: 0.02 },
+  { id: 'politics', minIntelligence: 11, clubs: ['debate', 'reading', 'politics', 'student_paper'], recordCheck: 'ordinary', competition: 0.02 },
+  { id: 'media', minIntelligence: 9, clubs: ['art', 'music', 'drama', 'film', 'student_paper'], recordCheck: 'ordinary', competition: 0.04 },
+  { id: 'education', minIntelligence: 9, clubs: ['reading', 'drama'], recordCheck: 'strict', competition: 0 },
+  { id: 'sports_science', minIntelligence: 9, clubs: [], recordCheck: 'ordinary', competition: 0 },
+];
+
+export interface Requirement {
+  label: string;
+  detail: string;
+  met: boolean;
+  /** A hard requirement closes the course; a soft one only moves the odds. */
+  hard: boolean;
+}
+
+export interface CourseView {
+  id: string;
+  label: string;
+  requirements: Requirement[];
+  /** Chance of an offer, 0–1 (0 if a hard requirement is unmet). */
+  odds: number;
+  funding: string;
+  application?: UniversityApplication;
+  available: boolean;
+  reason?: string;
+}
+
+export interface ApplicationsView {
+  scheme: string;
+  /** Whether new applications can still be sent. */
+  open: boolean;
+  deadline: number;
+  used: number;
+  max: number;
+  courses: CourseView[];
+  offers: UniversityApplication[];
+  accepted?: string;
+  /** Offers can be answered now (window closed or all choices used, and every decision in). */
+  canAnswer: boolean;
+}
+
+function apps(sim: Sim): UniversityApplications | undefined {
+  return sim.state.player.education.applications;
+}
+
+/** True while the player is between results and a decision about university. */
+export function applying(sim: Sim): boolean {
+  const a = apps(sim);
+  return !!a && a.accepted === undefined && sim.state.player.education.stage === 'sixth_form';
+}
+
+function schemeName(sim: Sim): string {
+  if (sim.state.region === 'us') return 'College applications';
+  return yearOfDay(sim.state.day) < 1993 ? 'UCCA' : 'UCAS';
+}
+
+/** The era's bar for a place, on the academic scale: places expanded from ~5% of leavers in the 1960s to ~40% by 2000. */
+function eraBar(year: number): number {
+  return year < 1965 ? 12.5 : year < 1990 ? 11.5 : year < 2000 ? 10.5 : 9.5;
+}
+
+/** What a place costs and who pays, by era and region (approximate; described, not charged). */
+function eraFunding(sim: Sim): { kind: NonNullable<UniversityApplication['funding']>['kind']; label: string } {
+  const year = yearOfDay(sim.state.day);
+  const cls = sim.state.player.socialClass;
+  if (sim.state.region === 'us') {
+    if (cls === 'working' && year >= 1980) return { kind: 'need_grant', label: 'Tuition, offset by a Pell Grant and a federal loan' };
+    if (cls === 'working' && year >= 1972) return { kind: 'need_grant', label: 'Tuition, offset by a federal grant and a loan' };
+    if (year >= 1965) return { kind: 'loan', label: cls === 'upper' ? 'Tuition, paid by the family' : 'Tuition, partly on a federal student loan' };
+    return { kind: 'family', label: 'Tuition, paid by the family where it can be' };
+  }
+  if (year < 1962) return { kind: 'grant', label: 'A county award, if the council will give one' };
+  if (year < 1990) return { kind: 'grant', label: cls === 'upper' ? 'Fees paid; a minimum maintenance grant' : 'Fees paid and a full maintenance grant' };
+  if (year < 1998) return { kind: 'grant', label: 'Fees paid; a frozen grant topped up by a student loan' };
+  if (year < 2006) return { kind: 'loan', label: 'Up to £1,000 a year in fees, means-tested; a student loan' };
+  if (year < 2012) return { kind: 'loan', label: '£3,000 a year in fees on a student loan' };
+  if (year < 2017) return { kind: 'loan', label: '£9,000 a year in fees on a student loan' };
+  return { kind: 'loan', label: '£9,250 a year in fees on a student loan' };
+}
+
+function bestSportLevel(sim: Sim): { id: string; level: number } | undefined {
+  const sc = sim.state.player.schooling;
+  if (!sc) return undefined;
+  let best: { id: string; level: number } | undefined;
+  for (const [id, r] of Object.entries(sc.sports)) if (!best || r.level > best.level) best = { id, level: r.level };
+  return best;
+}
+
+function courseDef(id: string): CourseDef | undefined {
+  return COURSES.find((c) => c.id === id);
+}
+
+/** Entry requirements and odds for one course, for the player as they are now. */
+export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requirement[]; odds: number } {
+  const s = sim.state;
+  const p = s.player;
+  const sc = schooling(sim);
+  const major = MAJORS[course.id]!;
+  const us = s.region === 'us';
+  const year = yearOfDay(s.day);
+  const academic = academicScore(sim);
+  const bar = eraBar(year);
+  const reqs: Requirement[] = [];
+  reqs.push({ label: us ? 'High school diploma' : 'A-levels', detail: p.education.level >= 2 ? 'Passed' : 'Not passed', met: p.education.level >= 2, hard: true });
+  reqs.push({ label: 'Intelligence', detail: `${course.minIntelligence}+ wanted · yours ${p.attributes.intelligence}`, met: p.attributes.intelligence >= course.minIntelligence, hard: false });
+  reqs.push({ label: 'School grades', detail: `${major.minGrades}+ wanted · yours ${Math.round(sc.grades)}`, met: sc.grades >= major.minGrades, hard: false });
+  const exams = academic >= bar + 1.5 ? 'Strong' : academic >= bar ? 'Good enough' : 'Below the usual offer';
+  reqs.push({ label: us ? 'Grades and test scores' : 'Exam results', detail: exams, met: academic >= bar, hard: false });
+  const clubs = course.clubs.filter((c) => sc.clubs[c] !== undefined);
+  const sport = bestSportLevel(sim);
+  const sportCounts = course.id === 'sports_science' ? (sport?.level ?? 0) >= 2 : (sport?.level ?? 0) >= 3;
+  if (course.clubs.length || course.id === 'sports_science') {
+    const names = clubs.map((c) => CLUBS[c]?.label ?? c);
+    if (sportCounts && sport) names.push(SPORTS[sport.id]?.[s.region] ?? sport.id);
+    reqs.push({ label: 'Clubs and sport', detail: names.length ? names.join(', ') : 'Nothing an admissions tutor would notice', met: names.length > 0, hard: false });
+  }
+  const record = p.flags.includes('criminal_record');
+  const expelled = sc.record.expulsions > 0;
+  const recordHard = record && course.recordCheck === 'strict';
+  reqs.push({
+    label: course.recordCheck === 'ordinary' ? 'Character' : us ? 'Character and fitness' : 'Fitness to practise',
+    detail: record ? (recordHard ? 'A conviction rules this course out' : 'A conviction must be declared') : expelled ? 'Expelled from school once' : 'Clean record',
+    met: !record && !expelled,
+    hard: recordHard,
+  });
+
+  if (reqs.some((r) => r.hard && !r.met)) return { requirements: reqs, odds: 0 };
+  let odds = 0.5 + 0.12 * (academic - bar) + 0.05 * (p.attributes.intelligence - course.minIntelligence) + 0.006 * (sc.grades - major.minGrades);
+  odds -= course.competition;
+  if (clubs.length) odds += 0.06;
+  if (sportCounts) odds += course.id === 'sports_science' ? 0.1 : 0.04;
+  if (record) odds -= course.recordCheck === 'serious' ? 0.35 : 0.15;
+  if (expelled) odds -= 0.1;
+  return { requirements: reqs, odds: clamp(odds, 0.03, 0.95) };
+}
+
+/** Funding attached to an offer: a scholarship where the record earns one, otherwise the era's terms. */
+function fundingFor(sim: Sim, course: CourseDef): NonNullable<UniversityApplication['funding']> {
+  const sport = bestSportLevel(sim);
+  const us = sim.state.region === 'us';
+  if (sport && sport.level >= 4) {
+    const name = (SPORTS[sport.id]?.[sim.state.region] ?? sport.id).toLowerCase();
+    return { kind: 'sports_scholarship', label: us ? `An athletic scholarship (${name})` : `A sports bursary (${name})` };
+  }
+  const academic = academicScore(sim);
+  if (academic >= Math.max(15, eraBar(yearOfDay(sim.state.day)) + 3.5) && course.competition < 0.15) {
+    return { kind: 'scholarship', label: us ? 'A merit scholarship' : 'A college scholarship for academic promise' };
+  }
+  return eraFunding(sim);
+}
+
+/** Open the application window (the A-levels / senior year card). Returns outcome text. */
+export function openApplications(sim: Sim): string {
+  const s = sim.state;
+  s.player.education.applications = { opened: s.day, deadline: s.day + WINDOW_DAYS, entries: [] };
+  const us = s.region === 'us';
+  addCorrespondence(sim, {
+    kind: correspondenceKind(sim),
+    sender: us ? 'Guidance counselor' : schemeName(sim),
+    subject: us ? 'College applications' : 'Your application form',
+    body: `Choose up to ${MAX_APPLICATIONS} courses in the School tab. Each shows what the admissions tutors look for and your chances. Applications close in about three months; decisions follow within weeks.`,
+  });
+  return us ? 'The guidance counselor hands you a stack of brochures and a deadline.' : 'The form arrives: a handful of boxes for the rest of your life.';
+}
+
+/** The applications panel. Undefined when there is no window (before results, or after the decision). */
+export function applicationsView(sim: Sim): ApplicationsView | undefined {
+  const a = apps(sim);
+  if (!a || !applying(sim)) return undefined;
+  const s = sim.state;
+  const open = a.accepted === undefined && s.day <= a.deadline && a.entries.length < MAX_APPLICATIONS;
+  const courses = COURSES.map((course): CourseView => {
+    const { requirements, odds } = assessCourse(sim, course);
+    const application = a.entries.find((e) => e.courseId === course.id);
+    const reason = application ? undefined : !open ? (a.accepted !== undefined ? 'Your decision is made.' : s.day > a.deadline ? 'Applications have closed.' : `You have used all ${MAX_APPLICATIONS} choices.`) : odds === 0 ? requirements.find((r) => r.hard && !r.met)?.detail : undefined;
+    return { id: course.id, label: MAJORS[course.id]!.label, requirements, odds, funding: fundingFor(sim, course).label, application, available: !application && open && odds > 0, reason };
+  });
+  const offers = a.entries.filter((e) => e.outcome === 'offer');
+  const decided = a.entries.every((e) => e.outcome !== undefined);
+  const windowDone = s.day > a.deadline || a.entries.length >= MAX_APPLICATIONS;
+  return { scheme: schemeName(sim), open, deadline: a.deadline, used: a.entries.length, max: MAX_APPLICATIONS, courses, offers, accepted: a.accepted, canAnswer: a.accepted === undefined && a.entries.length > 0 && decided && windowDone };
+}
+
+/** Send one application. Returns the confirmation line, or undefined if it can't be sent. */
+export function applyToCourse(sim: Sim, courseId: string): string | undefined {
+  const view = applicationsView(sim);
+  const course = courseDef(courseId);
+  const entry = view?.courses.find((c) => c.id === courseId);
+  if (!view || !course || !entry?.available) return undefined;
+  const s = sim.state;
+  s.player.education.applications!.entries.push({ courseId, day: s.day, decisionDay: s.day + DECISION_DAYS, odds: entry.odds });
+  return `Application sent: ${entry.label}. A decision should come within a month.`;
+}
+
+/** "No more choices": close the window early so offers can be answered once the decisions are in. */
+export function closeApplications(sim: Sim): boolean {
+  const a = apps(sim);
+  if (!a || !applying(sim) || a.entries.length === 0) return false;
+  a.deadline = Math.min(a.deadline, sim.state.day);
+  return true;
+}
+
+/** Decisions due by today: rolled on the events stream, one letter each. */
+function decide(sim: Sim): void {
+  const a = apps(sim)!;
+  const s = sim.state;
+  for (const e of a.entries) {
+    if (e.outcome || e.decisionDay > s.day) continue;
+    const course = courseDef(e.courseId)!;
+    // Odds are re-read at decision time (a conviction in between counts), but never above what was shown.
+    const odds = Math.min(e.odds, assessCourse(sim, course).odds);
+    const offer = sim.rng.events.chance(odds);
+    e.outcome = offer ? 'offer' : 'rejected';
+    const label = MAJORS[e.courseId]!.label;
+    if (offer) e.funding = fundingFor(sim, course);
+    addCorrespondence(sim, {
+      kind: correspondenceKind(sim),
+      sender: s.region === 'us' ? 'Office of Admissions' : 'Admissions tutor',
+      subject: offer ? `Offer: ${label}` : `Your application: ${label}`,
+      body: offer ? `We are pleased to offer you a place to read ${label.toLowerCase()}. Funding: ${e.funding!.label.toLowerCase()}.` : `We regret that we are unable to offer you a place to read ${label.toLowerCase()} this year.`,
+    });
+  }
+}
+
+/**
+ * Daily housekeeping while applying (called each step): decisions, an automatic application for a window left
+ * untouched, and the offers card once every decision is in. Returns cards to show.
+ */
+export function tickApplications(sim: Sim): Card[] {
+  if (!applying(sim)) return [];
+  const a = apps(sim)!;
+  const s = sim.state;
+  // Nobody filled in the form: the school sends it off with the three likeliest courses.
+  if (s.day > a.deadline && a.entries.length === 0) {
+    const picks = COURSES.map((c) => ({ c, odds: assessCourse(sim, c).odds })).filter((x) => x.odds > 0).sort((x, y) => y.odds - x.odds).slice(0, MAX_APPLICATIONS);
+    for (const { c, odds } of picks) a.entries.push({ courseId: c.id, day: s.day, decisionDay: s.day + DECISION_DAYS, odds });
+    if (picks.length === 0) return [finish(sim, 'No course would take you. You will have to find work.')];
+  }
+  decide(sim);
+  const view = applicationsView(sim)!;
+  if (!view.canAnswer || a.offersSent) return [];
+  a.offersSent = true;
+  const us = s.region === 'us';
+  if (view.offers.length === 0) {
+    return [finish(sim, us ? 'Every envelope is thin. No college will take you this year.' : 'No offers. Not this year, at least.')];
+  }
+  return [systemCard(sim, 'uni_offers', {
+    title: us ? 'College Offers' : 'University Offers',
+    body: `${view.offers.length === 1 ? 'One offer' : `${view.offers.length} offers`} in hand. Which will it be?`,
+    choices: [
+      ...view.offers.map((o) => ({ id: `accept:${o.courseId}`, label: `Read ${MAJORS[o.courseId]!.label.toLowerCase()}`, hint: o.funding?.label })),
+      { id: 'decline', label: 'Turn them down and find work' },
+    ],
+    category: 'school',
+    significance: 3,
+  })];
+}
+
+function finish(sim: Sim, text: string): Card {
+  const s = sim.state;
+  s.player.education.applications!.accepted = 'declined';
+  s.player.education.stage = 'finished';
+  return systemCard(sim, 'uni_rejected', { title: s.region === 'us' ? 'No College Place' : 'No University Place', body: text, category: 'school', significance: 3 });
+}
+
+/** Take an offer: matriculate into that degree. Returns outcome text. */
+export function acceptOffer(sim: Sim, courseId: string): string {
+  const s = sim.state;
+  const a = apps(sim);
+  const offer = a?.entries.find((e) => e.courseId === courseId && e.outcome === 'offer');
+  if (!a || !offer || a.accepted !== undefined) return '';
+  a.accepted = courseId;
+  s.player.education.stage = 'university';
+  const sc = schooling(sim);
+  sc.major = courseId;
+  sc.majorDay = s.day;
+  const label = MAJORS[courseId]!.label;
+  if (offer.funding?.kind === 'scholarship') {
+    addMoney(sim, multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), 8));
+    if (!s.player.flags.includes('academic_scholarship')) s.player.flags.push('academic_scholarship');
+  }
+  log(sim, { kind: 'milestone', title: s.region === 'us' ? 'College' : 'University', text: `Went up to read ${label.toLowerCase()}${offer.funding ? ` (${offer.funding.label.toLowerCase()})` : ''}.`, significance: 4 });
+  return 'Three years. A room of your own. A different world.';
+}
+
+/** Turn down every offer. */
+export function declineOffers(sim: Sim): string {
+  const a = apps(sim);
+  if (!a || a.accepted !== undefined) return '';
+  a.accepted = 'declined';
+  sim.state.player.education.stage = 'finished';
+  return 'Time to earn a living.';
+}

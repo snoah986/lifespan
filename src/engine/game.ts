@@ -37,6 +37,8 @@ import { MinigameResultSchema, capAutoResolve, gradeForScore, type MinigameArche
 import { tickBusinesses } from '../world/business';
 import { recordAnnal } from './annals';
 import { monthlyRipples } from './ripples';
+import { applyForJob, jobMarket, type JobMarketView } from '../systems/jobMarket';
+import { acceptOffer, applicationsView, applyToCourse, closeApplications, declineOffers, tickApplications, type ApplicationsView } from './university';
 import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInput, bridgeUnavailable, cardSessionDef, resolveCardWithSession, type BridgeSpec } from './bridges';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
@@ -208,6 +210,36 @@ export class Game {
     const text = takeSchoolAction(this.sim, id, option);
     onEducationTransition(this.sim, before);
     return text;
+  }
+
+  /** The job market: every career's vacancy at the rung within reach, with requirements, pay and odds. */
+  jobMarket(): JobMarketView {
+    return jobMarket(this.sim);
+  }
+
+  /** Apply for a vacancy (one a month). Returns the outcome line, or undefined if it can't be made now. */
+  applyForJob(careerId: string, level: 0 | 1 | 2): string | undefined {
+    if (this.state.ended || this.blocked) return undefined;
+    return applyForJob(this.sim, careerId, level);
+  }
+
+  /** University / college applications, while the window is open or offers are waiting. */
+  universityApplications(): ApplicationsView | undefined {
+    return applicationsView(this.sim);
+  }
+
+  /** Apply for a course. Returns the confirmation line, or undefined if it can't be sent now. */
+  applyToUniversity(courseId: string): string | undefined {
+    if (this.state.ended || this.blocked) return undefined;
+    return applyToCourse(this.sim, courseId);
+  }
+
+  /** No more applications: offers can be answered as soon as the decisions are in. */
+  closeUniversityApplications(): boolean {
+    if (this.state.ended || this.blocked) return false;
+    const done = closeApplications(this.sim);
+    if (done) this.push(...tickApplications(this.sim));
+    return done;
   }
 
   pathActions(): PathActionView[] {
@@ -441,6 +473,9 @@ export class Game {
 
     // 3. History
     this.history(from, to);
+
+    // 3b. University applications: decisions, and the offers card once they are all in.
+    this.push(...tickApplications(sim));
 
     // 4. Follow-ups
     this.push(...dueScheduled(sim, to));
@@ -719,6 +754,12 @@ export class Game {
       case 'a_levels': {
         const before = { stage: sim.state.player.education.stage };
         const text = resolveEducationChoice(sim, card.eventId, choiceId);
+        onEducationTransition(sim, before);
+        return text;
+      }
+      case 'uni_offers': {
+        const before = { stage: sim.state.player.education.stage };
+        const text = choiceId.startsWith('accept:') ? acceptOffer(sim, choiceId.slice(7)) : declineOffers(sim);
         onEducationTransition(sim, before);
         return text;
       }

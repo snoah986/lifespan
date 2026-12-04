@@ -5,6 +5,7 @@
 import { WorldPanel } from './WorldPanel';
 import { SchoolPanel } from './SchoolPanel';
 import { CareerDoors } from './CareerDoors';
+import { JobMarket } from './Openings';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
@@ -56,6 +57,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   const s = game.state;
   const card = game.currentCard;
+  // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
+  // session's follow-up, a trial after an arrest) never pulls the date shown back behind the sidebar's.
+  const cardDay = card ? Math.max(card.day, s.day) : s.day;
 
   // "Work a shift": only offered when a minigame module exists for this job's archetype.
   const archetype = game.shiftArchetype;
@@ -185,7 +189,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           <article className={`card card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''}`}>
             <p className="card-kicker">
               {card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : card.category} ·{' '}
-              {formatDate(card.day, s.region)}
+              {formatDate(cardDay, s.region)}
             </p>
             <h2>{card.title}</h2>
             <p className="card-body">{card.body}</p>
@@ -294,8 +298,8 @@ function TimeDesk({ game, shiftNote, canShift, onShift, onAdvance, onTab }: { ga
         </button>
         {canShift && (
           <button data-nav className="btn-play" onClick={onShift}>
-            Work a shift
-            <small>play it</small>
+            Take charge
+            <small>a high-stakes shift</small>
           </button>
         )}
       </div>
@@ -518,7 +522,7 @@ function CareerLedger({ game, onChange, onPlay }: { game: Game; onChange: () => 
               <Pill label="Since" value={yearOfDay(job.startDay)} />
             </Pills>
             <Bar label="Performance" value={Math.round(job.performance * 100)} tone="good" />
-            <Bar label="Mastery" value={Math.round(job.mastery * 100)} tone="good" />
+            <Bar label="Mastery" value={Math.round((job.mastery / 20) * 100)} tone="good" />
           </>
         ) : servicePath ? (
           <p className="meta">{PATH_LABELS[servicePath].name} · {notWorkingText(game).split(' · ').slice(1).join(' · ')}</p>
@@ -526,6 +530,7 @@ function CareerLedger({ game, onChange, onPlay }: { game: Game; onChange: () => 
           <p className="meta">{inPrison(game.sim) ? 'Serving a prison sentence.' : state.player.retired ? 'Retired from work.' : game.age < 16 ? `Work starts after school. You are ${game.age}.` : 'No current job.'}</p>
         )}
       </header>
+      <JobMarket game={game} onChange={onChange} />
       <CareerDoors game={game} />
       <SessionHistory game={game} />
       <PathsPanel game={game} onChange={onChange} onPlay={onPlay} />

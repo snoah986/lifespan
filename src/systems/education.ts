@@ -8,17 +8,13 @@ import { yearOfDay } from '../engine/calendar';
 import { systemCard, log } from '../engine/events';
 import { clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
-import { schoolingBonus } from '../engine/schooling';
+import { academicScore } from '../engine/schooling';
+import { openApplications } from '../engine/university';
 
 export function schoolLeavingAge(year: number): number {
   return year >= 1973 ? 16 : 15;
 }
 
-function academicScore(sim: Sim): number {
-  const a = sim.state.player.attributes;
-  // Grades earned through school life (src/engine/schooling.ts) move the result: ±3 at the extremes, 0 by default.
-  return (a.intelligence * 2 + a.memory + a.analytical + a.languageAptitude + a.mathAptitude) / 6 + schoolingBonus(sim);
-}
 
 /** Called once per player birthday. Returns any cards to show. */
 export function onBirthdayEducation(sim: Sim): Card[] {
@@ -86,14 +82,20 @@ export function onBirthdayEducation(sim: Sim): Card[] {
     const good = academicScore(sim) + (sim.rng.events.next() - 0.5) * 4 >= 10;
     ed.level = good ? 2 : ed.level;
     // University places expanded hugely over the period (~5% of school leavers in the 1960s, ~40% by the 2000s).
+    // Whether the results make a university place likely is now decided course by course (src/engine/university.ts).
     const uniBar = year < 1965 ? 12.5 : year < 1990 ? 11.5 : year < 2000 ? 10.5 : 9.5;
-    const uniChance = good && academicScore(sim) >= uniBar;
+    const strong = good && academicScore(sim) >= uniBar;
+    const us = s.region === 'us';
     cards.push(systemCard(sim, 'a_levels', {
-      title: 'A-Level Results',
+      title: us ? 'Senior Year Grades' : 'A-Level Results',
       body: good
-        ? write(sim, uniChance ? 'Your results open the door to university. Nobody in the family quite knows what that involves.' : 'Decent results. Enough for a better class of job, if not a place at university.')
+        ? write(sim, strong
+          ? 'Your results are strong enough to apply for a university place. Nobody in the family quite knows what that involves.'
+          : 'Decent results. Enough to apply for a university place, if not to count on one, and enough for a better class of job either way.')
         : write(sim, 'The results are a disappointment. Two years, and not much to show for it.'),
-      choices: uniChance ? [{ id: 'university', label: 'Go to university' }, { id: 'work', label: 'Start work instead' }] : [{ id: 'work', label: 'Start looking for work' }],
+      choices: good
+        ? [{ id: 'apply', label: us ? 'Apply to college' : 'Apply to university', hint: 'Choose up to three courses in the School tab; offers follow.' }, { id: 'work', label: 'Start work instead' }]
+        : [{ id: 'work', label: 'Start looking for work' }],
       category: 'school',
     }));
   }
@@ -124,11 +126,8 @@ export function resolveEducationChoice(sim: Sim, kind: string, choiceId: string)
     return 'You walk out of the gates for the last time and do not look back. Much.';
   }
   if (kind === 'a_levels') {
-    if (choiceId === 'university') {
-      ed.stage = 'university';
-      log(sim, { kind: 'milestone', title: 'University', text: 'Went up to university.', significance: 4 });
-      return 'Three years. A room of your own. A different world.';
-    }
+    // 'university' is the old choice id (saves made before applications): it opens the applications too.
+    if (choiceId === 'apply' || choiceId === 'university') return openApplications(sim);
     ed.stage = 'finished';
     return 'Time to earn a living.';
   }
