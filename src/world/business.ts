@@ -4,12 +4,20 @@ import { yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { createNpc, type Sim } from '../engine/sim';
-import type { BusinessCompany, MarketAsset, PortfolioPosition } from '../engine/state';
+import type { BusinessCompany, BusinessLedger, MarketAsset, PortfolioPosition } from '../engine/state';
 
 const ledger = (sim: Sim) => (sim.state.business ??= { companies: [], positions: [], marketAssets: [] });
 const currentCurrency = (sim: Sim): Currency => sim.state.country === 'US' ? 'USD' : 'GBP';
 const zeroFor = (sim: Sim): Money => zero(currentCurrency(sim));
 const safeTicker = (name: string): string => name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5).padEnd(3, 'X');
+
+function recordMarketQuote(sim: Sim, asset: MarketAsset): void {
+  const history = (asset.priceHistory ??= []);
+  const last = history.at(-1);
+  if (last?.day === sim.state.day) last.price = asset.price;
+  else history.push({ day: sim.state.day, price: asset.price });
+  if (history.length > 36) history.splice(0, history.length - 36);
+}
 
 const MARKET_SEEDS: readonly Omit<MarketAsset, 'price'>[] = [
   { id: 'uk_broad_market', ticker: 'LONX', name: 'London broad market fund', sector: 'index', city: 'london', currency: 'GBP', volatility: 0.08 },
@@ -42,6 +50,7 @@ function marketAssets(sim: Sim): MarketAsset[] {
     const weekly = sim.economy.averageWeeklyEarnings(country, sim.state.day);
     book.marketAssets.push({ ...seed, price: multiply(weekly, seed.sector === 'memecoin' ? 0.7 : seed.sector === 'index' ? 8 : 4) });
   }
+  for (const asset of book.marketAssets) if (!asset.priceHistory?.length) recordMarketQuote(sim, asset);
   return book.marketAssets;
 }
 
@@ -72,6 +81,7 @@ export function foundBusiness(sim: Sim, name: string, sector: BusinessCompany['s
   const p = sim.state.player;
   if (capital.currency !== p.money.currency || p.money.units < capital.units) throw new Error('Insufficient personal capital.');
   p.money = money(p.money.currency, p.money.units - capital.units);
+  adjustOwnerStress(sim, 2);
   const c = makeCompany(sim, name, sector, capital);
   ledger(sim).companies.push(c);
   if (!p.flags.includes('business_owner')) p.flags.push('business_owner');
@@ -91,12 +101,14 @@ export function injectCapital(sim: Sim, companyId: string, amount: Money): void 
   if (sim.state.player.money.units < amount.units) throw new Error('Insufficient personal capital.');
   sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - amount.units);
   c.treasury = add(c.treasury, contribution); c.valuation = add(c.valuation, multiply(contribution, 0.8));
+  adjustOwnerStress(sim, 1);
   notice(sim, 'Company accounts', `Capital added to ${c.name}`, `A personal capital injection of ${formatMoney(amount, { date: sim.state.day })} has been recorded.`);
 }
 
 export function issueDebt(sim: Sim, companyId: string, amount: Money): void {
   const c = company(sim, companyId); const borrowing = convert(sim, amount, c.treasury.currency);
   c.treasury = add(c.treasury, borrowing); c.debt = add(c.debt, borrowing); c.valuation = add(c.valuation, multiply(borrowing, 0.35));
+  adjustOwnerStress(sim, 2);
   log(sim, { kind: 'milestone', title: `${c.name} borrows working capital`, text: `The company raises ${formatMoney(borrowing, { date: sim.state.day })} in debt.`, significance: 2, eventId: 'business_debt' });
 }
 
@@ -106,9 +118,12 @@ export function tuneOperations(sim: Sim, companyId: string, changes: { marginBp?
   if (changes.marketingBp !== undefined) c.marketingBp = Math.max(0, Math.min(3000, changes.marketingBp));
   if (changes.staff !== undefined) {
     const next = Math.max(0, Math.min(5000, Math.floor(changes.staff)));
+    if (next > c.staff) adjustOwnerStress(sim, 2);
+    else if (next < c.staff) adjustOwnerStress(sim, 3);
     c.staffMorale = Math.max(0, Math.min(100, c.staffMorale + (next > c.staff ? -2 : 2)));
     c.staff = next; c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.65);
   }
+  log(sim, { kind: 'milestone', title: `${c.name} operating plan updated`, text: `Margin ${Math.round(c.marginBp / 100)}%, marketing ${Math.round(c.marketingBp / 100)}%, staffing ${c.staff}. Staff morale is ${Math.round(c.staffMorale)}.`, significance: 2, eventId: 'business_operating_plan' });
 }
 
 export function appointExecutive(sim: Sim, companyId: string, title: string): void {
@@ -154,10 +169,12 @@ export function scaleBusiness(sim: Sim, companyId: string, units: number): void 
   const cost = convert(sim, multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), addUnits * 52), c.treasury.currency);
   if (c.treasury.units < cost.units) throw new Error('The company treasury cannot fund that expansion.');
   c.treasury = money(cost.currency, c.treasury.units - cost.units); c.units += addUnits; c.valuation = add(c.valuation, multiply(cost, 1.15));
+  log(sim, { kind: 'milestone', title: `${c.name} expands`, text: `${addUnits} operating unit${addUnits === 1 ? '' : 's'} added for ${formatMoney(cost, { date: sim.state.day })}; indicative valuation rises by 15% of expansion cost.`, significance: 3, eventId: 'business_expansion' });
 }
 
 export function quarterlyAction(sim: Sim, companyId: string, action: 'research' | 'marketing' | 'cost_cuts' | 'layoffs'): void {
   const c = company(sim, companyId);
+  adjustOwnerStress(sim, action === 'layoffs' ? 4 : action === 'cost_cuts' ? 2 : 1);
   if (action === 'research') { spendCompany(c, multiply(c.treasury, 0.08)); c.valuation = multiply(c.valuation, 1.06); c.clout = Math.min(100, c.clout + 3); }
   if (action === 'marketing') { spendCompany(c, multiply(c.treasury, 0.06)); c.marketingBp = Math.min(3000, c.marketingBp + 250); c.clout = Math.min(100, c.clout + 5); }
   if (action === 'cost_cuts') { c.marginBp = Math.min(8000, c.marginBp + 200); c.staffMorale = Math.max(0, c.staffMorale - 8); }
@@ -196,17 +213,19 @@ export function acquireBusiness(sim: Sim, companyId: string): BusinessCompany {
   return c;
 }
 
-export function buyoutListing(sim: Sim, listingId: (typeof BUYOUT_BOARD)[number]['id']): BusinessCompany {
+export function buyoutListing(sim: Sim, listingId: (typeof BUYOUT_BOARD)[number]['id'], offerMultiplier = 1): BusinessCompany {
   const listing = BUYOUT_BOARD.find((x) => x.id === listingId); if (!listing) throw new Error('Buyout listing not found.');
   const asking = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), listing.weeks);
-  if (sim.state.player.money.units < asking.units) throw new Error('The listing is beyond your available personal capital.');
-  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - asking.units);
-  const workingCapital = multiply(asking, 0.18); const c = makeCompany(sim, listing.name, listing.sector, workingCapital);
+  const agreed = multiply(asking, Math.max(0.9, Math.min(1, offerMultiplier)));
+  if (sim.state.player.money.units < agreed.units) throw new Error('The offer is beyond your available personal capital.');
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - agreed.units);
+  adjustOwnerStress(sim, 2);
+  const workingCapital = multiply(agreed, 0.18); const c = makeCompany(sim, listing.name, listing.sector, workingCapital);
   c.valuation = asking; c.units = listing.units; c.staff = listing.staff; c.reputation = listing.reputation;
   c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.55);
   ledger(sim).companies.push(c);
   if (!sim.state.player.flags.includes('business_owner')) sim.state.player.flags.push('business_owner');
-  log(sim, { kind: 'milestone', title: `${c.name} acquired`, text: `You completed a local buyout for ${formatMoney(asking, { date: sim.state.day })}.`, significance: 4, eventId: 'business_buyout' });
+  log(sim, { kind: 'milestone', title: `${c.name} acquired`, text: `You completed a local buyout for ${formatMoney(agreed, { date: sim.state.day })}.`, significance: 4, eventId: 'business_buyout' });
   notice(sim, 'Business transfer agent', `${c.name} acquisition closed`, `The sale transferred ${c.units} operating units and ${c.staff} staff to your ownership.`);
   return c;
 }
@@ -241,6 +260,7 @@ export function businessExit(sim: Sim, companyId: string): Money {
   sim.state.player.money = add(sim.state.player.money, proceeds);
   if (c.public) c.publicFloatPct = Math.min(100, c.publicFloatPct + c.equityPct);
   c.equityPct = 0; c.status = 'exited'; c.playerManaged = false;
+  adjustOwnerStress(sim, -4);
   log(sim, { kind: 'milestone', title: `Exited ${c.name}`, text: `The sale returned ${formatMoney(proceeds, { date: sim.state.day })} to personal cash.`, significance: 5, eventId: 'business_exit' });
   notice(sim, 'Corporate finance adviser', `${c.name} exit complete`, 'Your remaining founder stake has been sold.');
   return proceeds;
@@ -262,6 +282,7 @@ export function ipo(sim: Sim, companyId: string, soldPct = 20): void {
   if (c.equityPct < 5) throw new Error('At least 5% founder ownership is required to float shares.');
   const pct = Math.min(c.equityPct, Math.max(5, Math.min(100, soldPct)));
   const raise = multiply(c.valuation, pct / 100); c.public = true; c.equityPct -= pct; c.publicFloatPct += pct;
+  adjustOwnerStress(sim, 3);
   if (!sim.state.player.flags.includes('business_public_company')) sim.state.player.flags.push('business_public_company');
   c.ticker = tickerFor(sim, c.id, c.name); c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
   c.treasury = add(c.treasury, raise);
@@ -308,7 +329,84 @@ export function buyMarketAsset(sim: Sim, assetId: string, amount: Money): Portfo
   const shares = Number(investment.units) / Number(asset.price.units);
   sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - amount.units);
   const pos: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId: asset.id, assetId: asset.id, kind: asset.sector === 'index' ? 'index_fund' : asset.sector === 'memecoin' ? 'memecoin' : 'sector_stock', equityPct: 0, invested: investment, shares, currentValue: investment };
-  ledger(sim).positions.push(pos); return pos;
+  ledger(sim).positions.push(pos);
+  log(sim, { kind: 'milestone', title: `${asset.ticker} position opened`, text: `Bought ${shares.toFixed(3)} units for ${formatMoney(amount, { date: sim.state.day })}.`, significance: 2, eventId: 'portfolio_position_opened' });
+  return pos;
+}
+
+function intrinsicOptionValue(option: { side: 'call' | 'put'; strike: Money; contracts: number }, price: Money): Money {
+  const perUnit = option.side === 'call'
+    ? (price.units > option.strike.units ? price.units - option.strike.units : 0n)
+    : (option.strike.units > price.units ? option.strike.units - price.units : 0n);
+  return money(price.currency, perUnit * BigInt(option.contracts));
+}
+
+export function optionPayoutAtPrice(side: 'call' | 'put', strike: Money, contracts: number, price: Money): Money {
+  return intrinsicOptionValue({ side, strike, contracts: Math.max(0, Math.floor(contracts)) }, price);
+}
+
+export function estimateOptionPremium(asset: MarketAsset, contracts: number, termMonths: number): Money {
+  const count = Math.max(0, Math.floor(contracts));
+  const months = Math.max(1, Math.min(24, Math.floor(termMonths)));
+  const premiumRate = Math.max(0.025, asset.volatility * Math.sqrt(months / 12) * 0.35);
+  return multiply(asset.price, premiumRate * count);
+}
+
+function liveOptionValue(option: { side: 'call' | 'put'; strike: Money; contracts: number; expiryDay: number }, asset: MarketAsset, today: number): Money {
+  const intrinsic = intrinsicOptionValue(option, asset.price);
+  const daysLeft = Math.max(0, option.expiryDay - today);
+  const timeValue = multiply(asset.price, asset.volatility * Math.sqrt(daysLeft / 365) * 0.25 * option.contracts);
+  return add(intrinsic, timeValue);
+}
+
+/** Buy a capped-risk call or put. Premium is paid up front; no margin calls or borrowed balance are possible. */
+export function openOption(sim: Sim, assetId: string, side: 'call' | 'put', contracts: number, strikeMultiple = 1, termMonths = 6): NonNullable<BusinessLedger['optionContracts']>[number] {
+  const asset = marketAssets(sim).find((quote) => quote.id === assetId);
+  if (!asset) throw new Error('Market asset not found.');
+  const count = Math.floor(contracts);
+  if (count < 1 || count > 1000) throw new Error('Choose between 1 and 1,000 contracts.');
+  if (strikeMultiple < 0.8 || strikeMultiple > 1.2) throw new Error('Strike must be between 80% and 120% of the current quote.');
+  const months = Math.floor(termMonths);
+  if (months < 1 || months > 24) throw new Error('Choose an expiry from 1 to 24 months.');
+  const strike = multiply(asset.price, strikeMultiple);
+  const premiumPaid = estimateOptionPremium(asset, count, months);
+  const personalPremium = convert(sim, premiumPaid, sim.state.player.money.currency);
+  if (sim.state.player.money.units < personalPremium.units) throw new Error('Insufficient personal cash for the full option premium.');
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - personalPremium.units);
+  const option = {
+    id: `opt_${sim.state.nextId++}`, assetId, side, strike, premiumPaid, currentValue: premiumPaid, contracts: count,
+    openedDay: sim.state.day, expiryDay: sim.state.day + months * 30, status: 'open' as const,
+  };
+  ledger(sim).optionContracts ??= [];
+  ledger(sim).optionContracts!.push(option);
+  log(sim, { kind: 'milestone', title: `${count} ${side} option${count === 1 ? '' : 's'} opened on ${asset.ticker}`, text: `Premium paid: ${formatMoney(convert(sim, premiumPaid, sim.state.player.money.currency), { date: sim.state.day })}. Maximum loss is capped at the premium; expiry is in ${months} months.`, significance: 2, eventId: 'market_option_opened' });
+  notice(sim, 'Broker contract note', `${asset.ticker} ${side.toUpperCase()} option opened`, `${count} contract${count === 1 ? '' : 's'} · strike ${formatMoney(strike, { date: sim.state.day })} · premium ${formatMoney(convert(sim, premiumPaid, sim.state.player.money.currency), { date: sim.state.day })} · expires ${yearOfDay(option.expiryDay)}.`);
+  return option;
+}
+
+/** Close an open option at its current modelled quote and return proceeds to the personal cash ledger. */
+export function closeOption(sim: Sim, optionId: string): Money {
+  const option = ledger(sim).optionContracts?.find((contract) => contract.id === optionId);
+  if (!option || option.status !== 'open') throw new Error('Open option contract not found.');
+  const proceeds = option.currentValue;
+  option.status = 'closed'; option.closedPayout = proceeds;
+  sim.state.player.money = add(sim.state.player.money, convert(sim, proceeds, sim.state.player.money.currency));
+  log(sim, { kind: 'milestone', title: 'Option position closed', text: `${option.side.toUpperCase()} proceeds of ${formatMoney(convert(sim, proceeds, sim.state.player.money.currency), { date: sim.state.day })} returned to personal cash.`, significance: 2, eventId: 'market_option_closed' });
+  return proceeds;
+}
+
+export function repayDebt(sim: Sim, companyId: string, amount: Money): void {
+  const c = company(sim, companyId);
+  const payment = convert(sim, amount, c.treasury.currency);
+  if (payment.units <= 0n) throw new Error('Enter a repayment greater than zero.');
+  if (payment.units > c.treasury.units) throw new Error('The company treasury cannot cover that repayment.');
+  if (payment.units > c.debt.units) throw new Error('Repayment exceeds the remaining company debt.');
+  c.treasury = money(c.treasury.currency, c.treasury.units - payment.units);
+  c.debt = money(c.debt.currency, c.debt.units - payment.units);
+  c.valuation = add(c.valuation, multiply(payment, 0.1));
+  adjustOwnerStress(sim, -2);
+  log(sim, { kind: 'milestone', title: `${c.name} repays debt`, text: `${formatMoney(payment, { date: sim.state.day })} was paid from the company treasury.`, significance: 2, eventId: 'business_debt_repaid' });
+  notice(sim, 'Lender statement', `${c.name} repays borrowing`, `The company reduced debt by ${formatMoney(payment, { date: sim.state.day })}; reserves fell by the same amount.`);
 }
 
 export function sellPosition(sim: Sim, positionId: string, fraction = 1): Money {
@@ -345,6 +443,7 @@ export function marketPortfolioResult(sim: Sim, assetId: string, result: { score
   const asset = marketAssets(sim).find((x) => x.id === assetId); if (!asset) throw new Error('Market asset not found.');
   const returnPct = clamp((result.metrics.returnPct ?? 0) / 100, -0.6, 0.6);
   asset.price = multiply(asset.price, Math.max((result.metrics.rugPulls ?? 0) > 0 ? 0.05 : 0.2, 1 + returnPct * ((result.metrics.rugPulls ?? 0) > 0 ? 0.8 : 0.2)));
+  recordMarketQuote(sim, asset);
   const exposure = multiply(convert(sim, sim.state.player.money, asset.currency), Math.min(0.12, 0.02 + (result.metrics.positionCount ?? 0) * 0.02));
   const pnl = multiply(exposure, returnPct);
   if (pnl.units < 0n && sim.state.player.money.units < convert(sim, { currency: pnl.currency, units: -pnl.units }, sim.state.player.money.currency).units) {
@@ -398,11 +497,29 @@ export function tickBusinesses(sim: Sim): void {
   for (const asset of marketAssets(sim)) {
     const macroDrift = asset.sector === 'memecoin' ? (sim.rng.world.next() - 0.53) * asset.volatility : (sim.rng.world.next() - 0.48) * asset.volatility * 0.25 + 0.004;
     asset.price = multiply(asset.price, Math.max(0.35, 1 + macroDrift));
+    recordMarketQuote(sim, asset);
     for (const p of ledger(sim).positions) if (p.assetId === asset.id) p.currentValue = multiply(p.currentValue, Math.max(0.05, 1 + macroDrift));
+    recordMarketQuote(sim, asset);
+  }
+  const options = ledger(sim).optionContracts ??= [];
+  for (const option of options) {
+    if (option.status !== 'open') continue;
+    const asset = marketAssets(sim).find((quote) => quote.id === option.assetId);
+    if (!asset) continue;
+    option.currentValue = liveOptionValue(option, asset, sim.state.day);
+    if (sim.state.day >= option.expiryDay) {
+      const payout = intrinsicOptionValue(option, asset.price);
+      option.currentValue = payout;
+      option.closedPayout = payout;
+      option.status = 'expired';
+      sim.state.player.money = add(sim.state.player.money, convert(sim, payout, sim.state.player.money.currency));
+      log(sim, { kind: 'milestone', title: `${asset.ticker} option expired`, text: `${option.side.toUpperCase()} contract settled for ${formatMoney(convert(sim, payout, sim.state.player.money.currency), { date: sim.state.day })}.`, significance: 2, eventId: 'market_option_expired' });
+    }
   }
 }
 
 function notice(sim: Sim, sender: string, subject: string, body: string): void {
   addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender, subject, body });
 }
+function adjustOwnerStress(sim: Sim, delta: number): void { sim.state.player.stress = clamp(sim.state.player.stress + delta, 0, 100); }
 function clamp(n: number, min: number, max: number): number { return Math.max(min, Math.min(max, Number.isFinite(n) ? n : min)); }

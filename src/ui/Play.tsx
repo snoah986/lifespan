@@ -27,7 +27,7 @@ import { PATH_LABELS, rankTitle } from '../paths/types';
 import { inPrison, serviceWage } from '../paths/paths';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
-import { BusinessPanel, type MarketTarget } from './BusinessPanel';
+import { BusinessPanel } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
 import { Group, PanelHead, Pill, Pills, stageWord } from './kit';
@@ -51,6 +51,11 @@ const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', school: 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
   const [tab, setTab] = useState<Tab>('people');
+  const [wideBusiness, setWideBusiness] = useState(false);
+  const changeTab = (next: Tab) => {
+    setWideBusiness(next === 'business');
+    setTab(next);
+  };
   const refresh = useCallback(() => {
     setTick((t) => t + 1);
     void saves.write(saveIdFor(game.state.seed), game.save());
@@ -110,7 +115,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       setShiftNote(`Nothing was applied: ${(error as Error).message}`);
     }
   };
-  const marketSpec = (target: MarketTarget, deal: 'trade' | 'board' | 'ipo' = 'trade'): BridgeSpec => ({ kind: 'market', target, deal });
   /** A card choice that can be played (trial, parole board, press): launch it, or answer it the ordinary way. */
   const chooseOrPlay = (id: string) => {
     const spec = game.cardSession(id);
@@ -131,6 +135,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   const advance = (mode: AdvanceMode) => {
     game.advance(mode);
+    if (wideBusiness && game.currentCard) setWideBusiness(false);
     refresh();
   };
   const choose = (id: string) => {
@@ -147,8 +152,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome]);
   useNav(
     {
-      back: onQuit,
-      bumper: (d) => setTab((t) => TABS[(TABS.indexOf(t) + d + TABS.length) % TABS.length]!),
+      back: () => (wideBusiness ? setWideBusiness(false) : onQuit()),
+      bumper: (d) => setTab((current) => { const next = TABS[(TABS.indexOf(current) + d + TABS.length) % TABS.length]!; setWideBusiness(next === 'business'); return next; }),
       digit: (n) => {
         if (card && !card.outcome && card.choices[n - 1]) chooseOrPlay(card.choices[n - 1]!.id);
       },
@@ -183,7 +188,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   }
 
   return (
-    <div className="play">
+    <div className={`play${wideBusiness && tab === 'business' ? ' play-wide-business' : ''}`}>
       <Sidebar game={game} />
       <main className={`stage ${card ? 'stage-card' : 'stage-time'}`}>
         <SceneHeader game={game} compact={Boolean(card)} />
@@ -223,7 +228,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             )}
           </article>
         ) : (
-          <TimeDesk game={game} shiftNote={shiftNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onAdvance={advance} onTab={setTab} />
+        <TimeDesk game={game} shiftNote={shiftNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onAdvance={advance} onTab={changeTab} />
         )}
       </main>
       <aside className="panel">
@@ -231,7 +236,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {TABS.map((t) => {
             const badge = t === 'desk' ? game.state.inbox.filter((i) => !i.read).length : t === 'cases' ? (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length : 0;
             return (
-              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
+              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => changeTab(t)}>
                 {TAB_LABEL[t]}
                 {badge > 0 && <span className="tab-badge">{badge > 99 ? '99+' : badge}</span>}
               </button>
@@ -244,7 +249,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {tab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
           {tab === 'business' && (
             <>
-              <BusinessPanel game={game} onChange={refresh} onMarket={(t) => startBridge(marketSpec(t))} onAutoMarket={(t) => autoBridge(marketSpec(t))} onBridge={startBridge} onAutoBridge={autoBridge} />
+              <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onAdvance={advance} onChange={refresh} />
               <ProjectStudio game={game} onChange={refresh} />
             </>
           )}

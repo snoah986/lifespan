@@ -3,7 +3,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { money } from '../engine/money';
-import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, foundBusiness, ipo, investPrivateVenture, linkCrimeFront, marketPortfolioResult, marketResult, publicAssets, quarterlyAction, scaleBusiness, sellPosition, sweepDividend, VENTURE_BOARD } from './business';
+import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { draftBill, planCampaign, whipBill } from '../paths/politics';
 
@@ -11,6 +11,18 @@ const content = loadContentDir('content');
 function fresh(seed: string) { const game = Game.start(createLifeState(seed, { year: 1980 }, content), content); game.state.player.money = money(game.state.player.money.currency, 100_000_000n); return game; }
 
 describe('business, campaigns, and justice ledger', () => {
+  it('records deterministic, save-friendly monthly market quotes for the workspace chart', () => {
+    const g = fresh('market-chart-history');
+    const asset = publicAssets(g.sim).find((quote) => quote.id === 'uk_broad_market')!;
+    expect(asset.priceHistory).toHaveLength(1);
+    const firstDay = asset.priceHistory![0]!.day;
+    g.state.day += 30;
+    tickBusinesses(g.sim);
+    expect(asset.priceHistory).toHaveLength(2);
+    expect(asset.priceHistory![0]!.day).toBe(firstDay);
+    expect(asset.priceHistory![1]!.day).toBe(g.state.day);
+  });
+
   it('keeps company capital, expansion, dividends, IPO, and portfolio positions in the save ledger', () => {
     const g = fresh('business-ledger'); const capital = money('GBP', 48_000_000n);
     const c = foundBusiness(g.sim, 'Corner Shop', 'retail', capital);
@@ -47,6 +59,39 @@ describe('business, campaigns, and justice ledger', () => {
     expect(g.state.business?.positions).toHaveLength(0);
   });
 
+  it('opens and closes capped-risk calls with persisted quotes and correct cash settlement', () => {
+    const g = fresh('direct-options');
+    const asset = publicAssets(g.sim).find((quote) => quote.id === 'uk_broad_market')!;
+    const cashBefore = g.state.player.money.units;
+    const option = openOption(g.sim, asset.id, 'call', 2, 1, 6);
+    expect(option.premiumPaid.units).toBeGreaterThan(0n);
+    expect(option.expiryDay).toBe(g.state.day + 180);
+    expect(g.state.player.money.units).toBeLessThan(cashBefore);
+    const saved = Game.load(g.save(), content).state.business?.optionContracts?.[0];
+    expect(saved?.status).toBe('open');
+    asset.price = money(asset.price.currency, asset.price.units * 2n);
+    g.state.day += 30;
+    tickBusinesses(g.sim);
+    expect(option.currentValue.units).toBeGreaterThan(0n);
+    const beforeClose = g.state.player.money.units;
+    closeOption(g.sim, option.id);
+    expect(g.state.player.money.units).toBeGreaterThan(beforeClose);
+    expect(option.status).toBe('closed');
+  });
+
+  it('settles expired puts without exposing the player to losses beyond premium', () => {
+    const g = fresh('option-expiry');
+    const asset = publicAssets(g.sim).find((quote) => quote.id === 'uk_property')!;
+    const cashBefore = g.state.player.money.units;
+    const option = openOption(g.sim, asset.id, 'put', 1, 1.05, 1);
+    const afterPremium = g.state.player.money.units;
+    g.state.day = option.expiryDay;
+    tickBusinesses(g.sim);
+    expect(option.status).toBe('expired');
+    expect(g.state.player.money.units).toBeGreaterThanOrEqual(afterPremium);
+    expect(g.state.player.money.units).toBeGreaterThanOrEqual(cashBefore - option.premiumPaid.units);
+  });
+
   it('accounts for quarterly actions and lets a founder exit cleanly', () => {
     const g = fresh('business-quarter'); const c = foundBusiness(g.sim, 'Quarterly Goods', 'retail', money('GBP', 480_000n));
     quarterlyAction(g.sim, c.id, 'research');
@@ -77,6 +122,18 @@ describe('business, campaigns, and justice ledger', () => {
     acquisition.units = 4; appointExecutive(g.sim, acquisition.id, 'Operations director');
     expect(acquisition.executives).toHaveLength(1);
     expect(g.state.npcs[acquisition.executives[0]!.npcId]?.occupation).toBe('Operations director');
+  });
+
+  it('repays company debt directly from treasury and lowers owner stress', () => {
+    const g = fresh('business-debt-repayment');
+    const c = foundBusiness(g.sim, 'Working Capital Co', 'retail', money('GBP', 48_000_000n));
+    issueDebt(g.sim, c.id, money('GBP', 1_000_000n));
+    const stressBefore = g.state.player.stress;
+    const treasuryBefore = c.treasury.units;
+    repayDebt(g.sim, c.id, c.debt);
+    expect(c.debt.units).toBe(0n);
+    expect(c.treasury.units).toBeLessThan(treasuryBefore);
+    expect(g.state.player.stress).toBeLessThan(stressBefore);
   });
 
   it('links eligible cash businesses into crime fronts with audit exposure', () => {

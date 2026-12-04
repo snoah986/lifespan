@@ -402,8 +402,9 @@ export interface BusinessCompany {
 }
 export interface BusinessExecutive { npcId: string; title: string; competence: number; loyalty: number; scandalRisk: number; }
 export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin' | 'index_fund' | 'sector_stock'; equityPct: number; invested: Money; shares: number; currentValue: Money; assetId?: string; }
-export interface MarketAsset { id: string; ticker: string; name: string; sector: BusinessCompany['sector'] | 'index' | 'memecoin'; city: City; currency: Money['currency']; price: Money; volatility: number; }
-export interface BusinessLedger { companies: BusinessCompany[]; positions: PortfolioPosition[]; marketAssets?: MarketAsset[]; }
+export interface MarketAsset { id: string; ticker: string; name: string; sector: BusinessCompany['sector'] | 'index' | 'memecoin'; city: City; currency: Money['currency']; price: Money; volatility: number; priceHistory?: { day: Day; price: Money }[]; }
+export interface OptionContract { id: string; assetId: string; side: 'call' | 'put'; strike: Money; premiumPaid: Money; currentValue: Money; contracts: number; openedDay: Day; expiryDay: Day; status: 'open' | 'closed' | 'expired'; closedPayout?: Money; }
+export interface BusinessLedger { companies: BusinessCompany[]; positions: PortfolioPosition[]; marketAssets?: MarketAsset[]; optionContracts?: OptionContract[]; }
 export interface PoliticsState { campaign?: { office: string; district: string; planks: string[]; funding: string; groundGame: number; media: number; support: number; /** Day of the last played/auto-resolved debate (engine/bridges.ts). */ debated?: Day }; bills: { id: string; title: string; clauses: string[]; lobby: string[]; discipline: number; approval: number; status: 'draft' | 'passed' | 'failed'; day: Day }[]; }
 export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; }
 
@@ -422,6 +423,7 @@ export function deserialiseState(json: string): GameState {
   state.inbox ??= [];
   state.business ??= { companies: [], positions: [] };
   state.business.marketAssets ??= [];
+  state.business.optionContracts ??= [];
   for (const company of state.business.companies) {
     const currency = company.treasury.currency;
     const zero: Money = { currency, units: 0n };
