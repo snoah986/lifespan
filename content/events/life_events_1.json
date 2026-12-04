@@ -1,0 +1,164 @@
+{
+  "kind": "life_events",
+  "id": "life_events_core",
+  "description": "Context-filtered life events with trigger conditions and delayed consequences.",
+  "events": [
+    {
+      "id": "le_night_bus",
+      "category": "neighbourhood",
+      "title": "The last bus",
+      "body": "The last bus is late and the stop is empty. {{player.firstName}} counts the streetlights and decides, for no particular reason, that this is a good life.",
+      "weight": 1.4,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["adolescence", "adulthood"],
+        "age": { "min": 16, "max": 45 }
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 2 }
+      ]
+    },
+    {
+      "id": "le_side_hustle",
+      "category": "money",
+      "title": "A friend with a van",
+      "body": "A friend has a van, a delivery nobody wants to make and a split that sounds fair. {{player.firstName}} takes the keys.",
+      "weight": 1.1,
+      "interrupt": "money",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 20, "max": 55 },
+        "minMoneyWeeks": 1
+      },
+      "effects": [
+        { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 1.5 } },
+        { "type": "set_flag", "flag": "side_hustle" }
+      ]
+    },
+    {
+      "id": "le_family_wedding",
+      "category": "family",
+      "title": "A wedding and a suit",
+      "body": "A cousin is getting married, the invitation says smart, and the only smart thing {{player.firstName}} owns has a stain on the sleeve.",
+      "weight": 1,
+      "interrupt": "money",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 22, "max": 70 }
+      },
+      "effects": [
+        { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 0.8 } },
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 4 }
+      ]
+    },
+    {
+      "id": "le_health_check",
+      "category": "health",
+      "title": "The letter with an appointment",
+      "body": "A screening comes back clear. The doctor says the words 'for your age' and {{player.firstName}} hears them all the way home.",
+      "weight": 0.9,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["adulthood", "old_age"],
+        "age": { "min": 45, "max": 90 }
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "stress", "delta": -4 },
+        { "type": "life_stat", "target": "player", "stat": "health", "delta": 1 }
+      ]
+    },
+    {
+      "id": "le_landlord_letter",
+      "category": "housing",
+      "title": "A letter from the landlord",
+      "body": "The boiler is 'being looked at'. A letter arrives with a number on it and a date by which the number is due.",
+      "weight": 1.3,
+      "interrupt": "money",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 18, "max": 65 },
+        "maxMoneyWeeks": 40
+      },
+      "effects": [
+        { "type": "money", "direction": "out", "amount": { "fixed": { "year": 1995, "amount": 26000, "unit": "pence" } } }
+      ],
+      "delayedCallback": {
+        "id": "le_landlord_letter_followup",
+        "afterDays": 14,
+        "title": "The boiler, again",
+        "body": "The boiler is not fixed. The landlord is not answering. {{player.firstName}} pays for a plumber and keeps the receipt, for all the good it will do.",
+        "effects": [
+          { "type": "money", "direction": "out", "amount": { "fixed": { "year": 1995, "amount": 18000, "unit": "pence" } } },
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": 5 }
+        ]
+      }
+    },
+    {
+      "id": "le_court_summons",
+      "category": "crime",
+      "title": "A brown envelope",
+      "body": "The envelope has a court's return address and {{player.firstName}}'s full name on the front, spelled correctly.",
+      "weight": 1.2,
+      "interrupt": "danger",
+      "triggers": {
+        "stages": ["adulthood", "old_age"],
+        "all": [{ "flag": "criminal_record" }]
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "stress", "delta": 8 }
+      ],
+      "delayedCallback": {
+        "id": "le_court_summons_followup",
+        "afterDays": 60,
+        "title": "The hearing",
+        "body": "The hearing takes nine minutes. A fine, a warning and a walk back out into the rain past the same press of people.",
+        "effects": [
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 2 } },
+          { "type": "life_stat", "target": "player", "stat": "happiness", "delta": -4 }
+        ]
+      }
+    },
+    {
+      "id": "le_investment_matures",
+      "category": "money",
+      "title": "A policy matures",
+      "body": "An insurance policy {{player.firstName}} forgot about matures. The letter is modest, and the money is real.",
+      "weight": 0.7,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "triggers": {
+        "stages": ["adulthood", "old_age"],
+        "age": { "min": 30, "max": 80 },
+        "minMoneyWeeks": 3
+      },
+      "effects": [
+        { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 4 } }
+      ],
+      "delayedCallback": {
+        "id": "le_investment_matures_followup",
+        "afterDays": 120,
+        "title": "A second letter",
+        "body": "The policy had a second part. A small payment arrives, with an apology for the delay that reads as if it were written by a machine.",
+        "effects": [
+          { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 1 } }
+        ]
+      }
+    },
+    {
+      "id": "le_old_flame",
+      "category": "romance",
+      "title": "A name on a screen",
+      "body": "An old name appears on a screen with a message that starts 'I know this is out of the blue'. {{player.firstName}} reads it twice.",
+      "weight": 0.8,
+      "cooldownYears": 6,
+      "interrupt": "people",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 26, "max": 65 }
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 3 }
+      ]
+    }
+  ]
+}

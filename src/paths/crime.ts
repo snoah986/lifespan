@@ -15,7 +15,7 @@
  */
 import { addYears, ymdFromDay, yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
-import { add, multiply, money, zero } from '../engine/money';
+import { add, multiply, money, sub, zero } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
 import { recordCrimeCase } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
@@ -973,6 +973,29 @@ export function crimeDeepActions(): ActionDef[] {
       },
     },
     {
+      id: 'prison_drone', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
+      label: () => 'Fly a contraband drone in',
+      hint: 'A drone over the wall can land phones, tobacco and worse. Bigger profit than a towel hand-off, and a much bigger search risk.',
+      show: inPrisonNow,
+      run: (sim, perf) => {
+        const pr = prisonOf(sim);
+        const success = roll(sim, 0.38 + skill(sim, ['coordination', 'analytical']) * 0.16 + pr.wingRep / 600 - pr.prisonHeat / 500, perf);
+        pr.prisonHeat = clamp(pr.prisonHeat + 20, 0, 100);
+        if (success) {
+          pr.contraband = clamp(pr.contraband + 2, 0, 5);
+          pr.wingRep = clamp(pr.wingRep + 8, 0, 100);
+          const pay = multiply(awe(sim), 0.45);
+          pr.commissary = add(pr.commissary ?? zero(pay.currency), pay);
+          return [card(sim, 'path_prison', 'The drone lands', 'It comes in low over the exercise yard, hesitates once against the wire and drops the payload into a waiting laundry bag. Nobody looks up. Everybody saw.', { significance: 3 })];
+        }
+        pr.behaviour = clamp(pr.behaviour - 8, 0, 100);
+        pr.safety = clamp(pr.safety - 8, 0, 100);
+        pr.behaviourRecord.infractions++;
+        pr.behaviourRecord.solitaryDays += 3;
+        return [card(sim, 'path_prison', 'The drone comes down early', 'It clips the netting and lands in the middle of the yard in front of two officers. Nobody claims it. The search that follows takes the cell apart, and three days go into segregation.', { significance: 4, interrupt: 'danger' })];
+      },
+    },
+    {
       id: 'prison_protection', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
       label: () => 'Collect protection money', hint: 'A risky racket earns commissary credit and increases heat, resentment and the chance of a confrontation.', show: (sim) => inPrisonNow(sim) && (prisonOf(sim).alliance === 'faction' || paths(sim).crime.rank >= 2),
       run: (sim) => {
@@ -1242,6 +1265,7 @@ export function startLicence(sim: Sim): void {
 export function releaseOnLicence(sim: Sim, paroleApproved: boolean): void {
   const s = sim.state;
   const c = paths(sim).crime;
+  const leftover = c.prison?.contraband ?? 0;
   if (c.prison) c.prison.paroleApproved = paroleApproved;
   c.busy = undefined;
   c.busyUntil = undefined;
@@ -1250,6 +1274,21 @@ export function releaseOnLicence(sim: Sim, paroleApproved: boolean): void {
   startLicence(sim);
   const months = c.licence?.monthsRemaining ?? 0;
   letter(sim, s.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Conditions of release', `You are released on licence for ${months} months. Report to your supervising officer monthly, observe the 10 pm curfew, and notify us before changing address.`);
+  if (leftover > 0) {
+    if (c.prison) c.prison.contraband = 0;
+    if (c.licence) c.licence.violations += 1;
+    letter(sim, s.region === 'uk' ? 'Prison Service' : 'Department of Corrections', 'A finding at the gate', `A search of your property at the gate finds ${leftover} item${leftover === 1 ? '' : 's'} of contraband left from inside. It is logged as a breach on your licence; your supervising officer will raise it at the first report.`);
+    log(sim, { kind: 'system', title: 'Searched at the gate', text: `${leftover} item${leftover === 1 ? '' : 's'} of contraband found in your property. The licence now carries a violation.`, significance: 3, eventId: 'release_search' });
+  } else {
+    letter(sim, s.region === 'uk' ? 'Prison Service' : 'Department of Corrections', 'Property returned', 'Your property is returned and signed for at the gate: the clothes you arrived in and whatever the office kept. Nothing is found that should not be there.');
+  }
+  const stash = c.stash ?? zero(s.player.money.currency);
+  if (stash.units > 0n && sim.rng.events.chance(clamp(0.18 + leftover * 0.1 + c.heat / 400, 0.1, 0.8))) {
+    const seized = multiply(stash, 0.35);
+    c.stash = sub(stash, seized);
+    letter(sim, s.region === 'uk' ? 'Police financial investigation' : 'District attorney', 'Proceeds of crime', `A restraint order covers part of the money waiting for you: ${seized.units} in the smallest unit is seized pending explanation. The rest stays where it is, for now.`);
+    log(sim, { kind: 'system', title: 'Stash restrained', text: `The release check seizes ${seized.units} in the smallest unit from the stash.`, significance: 3, eventId: 'release_stash_seized' });
+  }
   log(sim, { kind: 'milestone', title: 'Released on licence', text: `Custody ended after ${c.prison?.monthsServed ?? 0} months. ${months} months of supervision remain.`, significance: 4, eventId: 'prison_release' });
 }
 

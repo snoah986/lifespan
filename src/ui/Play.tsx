@@ -7,6 +7,8 @@ import { SchoolPanel } from './SchoolPanel';
 import { CareerPanel } from './CareerPanel';
 import { CrimePanel } from './CrimePanel';
 import { PublicLifePanel } from './PublicLifePanel';
+import { PropertyPanel } from './PropertyPanel';
+import { FamilyPanel } from './FamilyPanel';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
@@ -31,7 +33,7 @@ import { saveIdFor, saves } from './platform';
 import { BusinessPanel } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
-import { PanelHead, Pill, Pills, stageWord } from './kit';
+import { Action, Group, PanelHead, Pill, Pills, stageWord } from './kit';
 import { LifeArc, PeopleWeb } from './Analytics';
 import { IdentityLine, ObjectivesBox, PulseStrip, RivalWatch, SceneHeader, StageColumns, Ticker, WaitingOn, nextMilestone, waitingOn } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
@@ -45,9 +47,9 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = 'people' | 'log' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings' | 'custody';
-const TABS: Tab[] = ['people', 'log', 'school', 'career', 'fame', 'crime', 'business', 'politics', 'cases', 'world', 'desk', 'settings'];
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody' };
+type Tab = 'people' | 'log' | 'family' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'property' | 'politics' | 'cases' | 'world' | 'desk' | 'settings' | 'custody';
+const TABS: Tab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'politics', 'cases', 'world', 'desk', 'settings'];
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -249,13 +251,15 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         <div className="panel-body" key={activeTab} role="tabpanel" aria-label={TAB_LABEL[activeTab]}>
           {activeTab === 'custody' && <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'people' && <People game={game} />}
-          {activeTab === 'log' && <LifeLog game={game} />}
+          {activeTab === 'log' && <LifeLog game={game} onChange={refresh} />}
+          {activeTab === 'family' && <FamilyPanel game={game} onChange={refresh} />}
           {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'business' && (
             <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onAdvance={advance} onChange={refresh} />
           )}
+          {activeTab === 'property' && <PropertyPanel game={game} onChange={refresh} />}
           {activeTab === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
           {activeTab === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
           {activeTab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
@@ -514,13 +518,14 @@ function notWorkingText(game: Game): string {
   return p.retired ? 'Retired' : p.education.stage === 'finished' ? 'Not working' : educationText(game);
 }
 
-function LifeLog({ game }: { game: Game }) {
+function LifeLog({ game, onChange }: { game: Game; onChange: () => void }) {
   const s = game.state;
   const entries = s.log.slice(-60).reverse();
   return (
     <>
     <PanelHead kicker="Life" title="The story so far" />
     <LifeArc state={s} />
+    <LifeEvents game={game} onChange={onChange} />
     <h3 className="drawer-sub">Log</h3>
     <p className="meta">The latest {entries.length} entries; the whole life is in the Chronicle at the end.</p>
     <ol className="log">
@@ -535,6 +540,29 @@ function LifeLog({ game }: { game: Game }) {
       ))}
     </ol>
     </>
+  );
+}
+
+/** Context-filtered life events on offer, and the consequences already in the post. */
+function LifeEvents({ game, onChange }: { game: Game; onChange: () => void }) {
+  const offers = game.lifeEventOffers(3);
+  const pending = game.pendingLifeCallbacks();
+  if (offers.length === 0 && pending.length === 0) return null;
+  const take = (id: string) => {
+    if (game.takeLifeEvent(id)) onChange();
+  };
+  return (
+    <Group title="What's coming" meta={offers.length ? `${offers.length} moment${offers.length === 1 ? '' : 's'} on offer` : 'Waiting'} collapsible open={pending.length > 0}>
+      <p className="meta">Small moments this life has earned. They are shaped by who you are and what you have; taking one closes the others for now.</p>
+      {pending.map((callback) => (
+        <p className="shift-note" key={callback.id}>
+          {callback.title} · {Math.max(0, callback.dueDay - game.state.day)} day{callback.dueDay - game.state.day === 1 ? '' : 's'} away
+        </p>
+      ))}
+      {offers.map((def) => (
+        <Action key={def.id} label={def.title} hint={`A ${def.category} moment.`} onClick={() => take(def.id)} />
+      ))}
+    </Group>
   );
 }
 

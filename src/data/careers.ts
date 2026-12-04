@@ -233,6 +233,17 @@ export const CAREERS: readonly CareerDef[] = [
     advert: 'Apprentice wanted for a busy garage. Must not mind oil.',
     opens: { tracks: ['vocational', 'apprenticeship'], focus: ['technical'] },
   },
+  {
+    id: 'estate_agent',
+    titles: ['Junior negotiator', 'Estate agent', 'Branch manager'],
+    minAge: 18,
+    qualification: 1,
+    wage: [0.65, 1.0, 1.55],
+    archetype: 'negotiation',
+    attributes: ['charisma', 'assertiveness', 'networking'],
+    skin: 'office_ledgers',
+    advert: 'Negotiator wanted for a busy high-street agency. Commission, a company car and Saturdays.',
+  },
 ];
 
 export const careerById = (id: string): CareerDef | undefined => CAREERS.find((c) => c.id === id);

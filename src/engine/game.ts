@@ -42,12 +42,17 @@ import { applyForJob, jobMarket, type JobMarketView } from '../systems/jobMarket
 import { acceptOffer, applicationsView, applyToCourse, closeApplications, declineOffers, tickApplications, type ApplicationsView } from './university';
 import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInput, bridgeUnavailable, cardSessionDef, resolveCardWithSession, type BridgeSpec } from './bridges';
 import { inPrison } from '../paths/paths';
+import { portfolioNetWorth, tickProperties } from '../world/property';
+import { settleEstate as settleEstateOf } from '../systems/estate';
+import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
 export interface GameOptions {
   economy?: Economy;
   minigameRunner?: MinigameRunner;
+  /** Event ids from the previous life in a multi-life run: de-prioritised so lives read differently. */
+  recentLifeEvents?: readonly string[];
 }
 
 export interface AdvanceResult {
@@ -70,6 +75,8 @@ function monthIndex(d: Day): number {
 export class Game {
   readonly sim: Sim;
   private readonly runner?: MinigameRunner;
+  /** Cross-life memory for the observer's multi-life runs (never saved with the life). */
+  private readonly recentLifeEvents: string[];
 
   private constructor(state: GameState, content: LoadedContent, opts: GameOptions = {}) {
     this.sim = {
@@ -80,7 +87,45 @@ export class Game {
       textMemory: RepetitionMemory.fromJSON(state.textMemory),
     };
     this.runner = opts.minigameRunner;
+    this.recentLifeEvents = [...(opts.recentLifeEvents ?? [])];
     syncHistoricalLaws(this.sim);
+  }
+
+  // -------------------------------------------------------------------------------------------------------------------
+  // Context-filtered life events (engine/lifeEvents.ts)
+
+  private lifeEventDefs(): LifeEventDefinition[] {
+    return [...this.sim.content.lifeEvents.values()];
+  }
+
+  /** Up to `limit` events this life qualifies for, best-fitting first. */
+  lifeEventOffers(limit = 3): LifeEventDefinition[] {
+    if (this.state.ended) return [];
+    return lifeEventCandidates(this.sim, this.lifeEventDefs(), this.recentLifeEvents)
+      .sort((a, b) => b.weight - a.weight || a.def.id.localeCompare(b.def.id))
+      .slice(0, limit)
+      .map((candidate) => candidate.def);
+  }
+
+  /** Present one event now (the Life tab). Returns false if it is not on offer. */
+  takeLifeEvent(id: string): boolean {
+    if (this.state.ended || this.blocked) return false;
+    const def = this.lifeEventOffers(24).find((candidate) => candidate.id === id);
+    if (!def) return false;
+    this.state.queue.unshift(presentLifeEvent(this.sim, def));
+    this.recentLifeEvents.push(def.id);
+    if (this.recentLifeEvents.length > 24) this.recentLifeEvents.splice(0, this.recentLifeEvents.length - 24);
+    return true;
+  }
+
+  /** Consequences waiting for their day (shown in the Life tab). */
+  pendingLifeCallbacks(): DelayedCallbackInstance[] {
+    return pendingCallbacks(this.sim);
+  }
+
+  /** A weighted pick for the current life, honouring triggers, cooldowns and cross-life memory. */
+  nextLifeEvent(): LifeEventDefinition | undefined {
+    return pickLifeEvent(this.sim, this.lifeEventDefs(), this.recentLifeEvents);
   }
 
   /** Start a new life from a creation state (see `rollBabies` / `createLifeState`). */
@@ -459,6 +504,8 @@ export class Game {
     const to = from + stepDays;
     s.day = to;
     tickMigration(sim);
+    this.push(...tickDelayedCallbacks(sim));
+    this.push(...tickProperties(sim));
     const crossedLawDate = [...sim.content.laws.values()].some((law) => {
       const effective = dayFromIso(law.inForce ?? law.enacted);
       const repeal = law.repealed ? dayFromIso(law.repealed) : undefined;
@@ -711,28 +758,7 @@ export class Game {
    * is written off.
    */
   private settleEstate(): void {
-    const s = this.state;
-    const p = s.player;
-    const living = (id: string) => { const npc = s.npcs[id]; return npc !== undefined && isAlive(npc); };
-    const unique = (ids: string[]) => ids.filter((id, index, all) => all.indexOf(id) === index && living(id));
-    const named = unique(p.will?.beneficiaries ?? []);
-    const heirs = named.length ? named : unique(Object.values(s.npcs).filter((npc) => npc.relation === 'child').map((npc) => npc.id));
-    const estate = netWorth(p);
-    if (heirs.length === 0) return;
-    if (estate.units <= 0n) {
-      addCorrespondence(this.sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: 'The debts outweighed what was left. The estate has been wound up and nothing passes to the family, debts included.' });
-      return;
-    }
-    const each = estate.units / BigInt(heirs.length);
-    const remainder = estate.units - each * BigInt(heirs.length);
-    heirs.forEach((id, index) => {
-      const person = s.npcs[id]!;
-      const share = { currency: estate.currency, units: each + (index === 0 ? remainder : 0n) };
-      const record = s.legacy.find((member) => member.id === id);
-      person.inheritance = person.inheritance ? add(person.inheritance, share) : share;
-      if (record) record.inherited = record.inherited ? add(record.inherited, share) : share;
-      addCorrespondence(this.sim, { kind: 'letter', sender: 'Estate solicitor', subject: `Inheritance for ${person.firstName} ${person.surname}`, body: `${person.firstName} ${person.surname} is named in the estate record. The will and household accounts have been settled.` });
-    });
+    settleEstateOf(this.sim);
   }
 
   private die(cause: string): void {

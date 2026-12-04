@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { EventPackSchema, type EventPack } from '../engine/eventTypes';
+import { LifeEventsPackSchema, type LifeEventsPack } from '../engine/lifeEvents';
 import { GrammarPackSchema, type GrammarPack } from '../writing/types';
 import {
   EconomicsPackSchema,
@@ -44,12 +45,13 @@ export const PACK_SCHEMAS = {
   media_rules: MediaRulesPackSchema,
   world_rules: WorldRulesPackSchema,
   migration_rules: MigrationRulesPackSchema,
+  life_events: LifeEventsPackSchema,
 } as const;
 
 export type PackKind = keyof typeof PACK_SCHEMAS;
 export const PACK_KINDS = Object.keys(PACK_SCHEMAS) as PackKind[];
 
-export type ContentPack = EventPack | GrammarPack | TimelinePack | EconomicsPack | LawsPack | OfficeHoldersPack | EducationPack | QualificationPack | SportsPathwayPack | JusticePack | MediaRulesPack | WorldRulesPack | MigrationRulesPack;
+export type ContentPack = EventPack | GrammarPack | TimelinePack | EconomicsPack | LawsPack | OfficeHoldersPack | EducationPack | QualificationPack | SportsPathwayPack | JusticePack | MediaRulesPack | WorldRulesPack | MigrationRulesPack | LifeEventsPack;
 
 /** Validates `kind` first so errors talk about the right schema. */
 export const PackHeaderSchema = z.looseObject({

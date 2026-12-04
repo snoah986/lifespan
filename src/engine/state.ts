@@ -5,7 +5,7 @@
 import type { BridgeSpec } from './bridges';
 import type { AttributeId } from './attributes';
 import type { Day } from './calendar';
-import type { InterruptCategory, MemoryDomain } from './eventTypes';
+import type { Effect, InterruptCategory, MemoryDomain } from './eventTypes';
 import type { Money } from './money';
 import type { RngState, RngStreamName } from './rng';
 import type { Intensity } from '../minigames/types';
@@ -39,6 +39,8 @@ export interface Person {
 export type Bond = 'family' | 'friend' | 'partner' | 'spouse' | 'ex_partner' | 'acquaintance';
 export type FamilyRelation = 'mother' | 'father' | 'sibling' | 'child' | 'grandparent';
 export type MetContext = 'family' | 'school' | 'work' | 'neighbourhood' | 'romance' | 'other';
+/** Public standing used by the dating filters and the match pool. */
+export type SocialStatus = 'commoner' | 'comfortable' | 'wealthy' | 'celebrity' | 'royalty';
 
 export interface Npc extends Person {
   inheritance?: Money;
@@ -59,6 +61,11 @@ export interface Npc extends Person {
   lastReappeared?: Day;
   /** Simulation tier (AGENTS.md invariant 5). Dead NPCs are frozen, never deleted. */
   tier: 'active' | 'background' | 'frozen';
+  /** Dating pool metadata (systems/dating.ts). */
+  socialStatus?: SocialStatus;
+  wealthWeeks?: number;
+  /** A child's path the player has been coaching (systems/parenting.ts). */
+  lifePath?: 'academic' | 'football' | 'mma' | 'music';
 }
 
 export type CorrespondenceKind = 'letter' | 'bill' | 'job_notice' | 'email';
@@ -222,7 +229,7 @@ export interface Player extends Person {
   office?: PlayerOffice;
   /** Upper-tier paths: crime, fame, military service, intelligence (src/paths/). */
   paths: PathsState;
-  will?: { beneficiaries: string[]; signedDay: Day };
+  will?: { beneficiaries: string[]; signedDay: Day; shares?: Record<string, number> };
   /** Household balance sheet; absent only in saves created before the finance update. */
   assets?: HouseholdAssets;
 }
@@ -262,6 +269,22 @@ export interface LegacyRecord {
   parentId?: string;
   deathDay?: Day;
   inherited?: Money;
+  /** Carried over from hands-on parenting at the time the player died. */
+  attributes?: Partial<Record<AttributeId, number>>;
+  lifePath?: string;
+}
+
+/** One property in the player's portfolio (src/world/property.ts). */
+export interface OwnedProperty {
+  id: string;
+  kind: 'flat' | 'house' | 'hmo' | 'commercial';
+  value: Money;
+  mortgage: Money;
+  rateType: 'fixed' | 'variable';
+  fixedRateBp?: number;
+  rentWeekly: Money;
+  costsWeekly: Money;
+  bought: Day;
 }
 
 /** One minigame session (played or auto-resolved), for the Career view and the Chronicle. */
@@ -385,6 +408,19 @@ export interface GameState {
   politics?: PoliticsState;
   /** Shared cases involving the player, crew, and named NPCs. */
   justiceLedger?: JusticeCase[];
+  /** Dating filters and the current shortlist (systems/dating.ts). */
+  dating?: {
+    filters: { minAge: number; maxAge: number; minWealthWeeks: number; status: 'any' | SocialStatus };
+    candidates: string[];
+    lastBrowseDay?: Day;
+    lastDateDay?: Day;
+  };
+  /** Property portfolio and whether a manager runs it (world/property.ts). */
+  property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number };
+  /** Context-filtered life events (engine/lifeEvents.ts). */
+  lifeEvents?: { fired: Record<string, Day>; recent: string[] };
+  /** Consequences waiting for their day (engine/lifeEvents.ts). */
+  delayedCallbacks?: { id: string; eventId: string; callbackId: string; dueDay: Day; title: string; body: string; effects: Effect[] }[];
   creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };
   immigration?: ImmigrationStatus;
   activeLaws: string[];

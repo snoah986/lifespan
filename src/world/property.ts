@@ -1,0 +1,212 @@
+/**
+ * Property portfolio: buy-to-let flats, houses, HMOs and a shop with a flat above. Each row is a real balance sheet —
+ * rent, mortgage, running costs and net weekly cashflow — priced in weeks of average earnings so it works in any era.
+ *
+ * Live interest rates come from the economy series; recent headlines can move the rent or the mortgage stress. A
+ * property manager is one switch: it takes a fee, handles voids and maintenance, and keeps ten houses fast to run.
+ */
+import { ymdFromDay } from '../engine/calendar';
+import { log, systemCard } from '../engine/events';
+import { add, multiply, money, neg, sub, zero, type Money } from '../engine/money';
+import { newId, type Sim } from '../engine/sim';
+import type { Card, OwnedProperty } from '../engine/state';
+import { mortgageWeeklyPayment } from '../systems/finance';
+
+export const PROPERTY_KINDS = {
+  flat: { label: 'One-bed flat', hint: 'Small, easy to let, slow to grow.', priceWeeks: 60, rentWeeks: 0.55, costsWeeks: 0.12 },
+  house: { label: 'Three-bed house', hint: 'The family let. Steady rent, steady repairs.', priceWeeks: 110, rentWeeks: 0.95, costsWeeks: 0.18 },
+  hmo: { label: 'Three-flat HMO', hint: 'More rooms, more rent, more headaches.', priceWeeks: 200, rentWeeks: 1.85, costsWeeks: 0.45 },
+  commercial: { label: 'Shop with a flat above', hint: 'A business tenant and a lease. Good years and empty ones.', priceWeeks: 160, rentWeeks: 1.5, costsWeeks: 0.32 },
+} as const;
+
+export type PropertyKind = keyof typeof PROPERTY_KINDS;
+
+const MANAGER_FEE = 0.08;
+const DEPOSIT_PCT = 0.25;
+
+const awe = (sim: Sim): Money => sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+
+export function propertyLedger(sim: Sim): NonNullable<Sim['state']['property']> {
+  return (sim.state.property ??= { owned: [], manager: false });
+}
+
+function monthOrdinal(day: number): number {
+  const { year, month } = ymdFromDay(day);
+  return year * 12 + month - 1;
+}
+
+/** Investment-mortgage rate: the bank rate plus a landlord spread, or the fixed deal taken at purchase. */
+export function mortgageRateBp(sim: Sim, property?: OwnedProperty): number {
+  if (property?.rateType === 'fixed') return property.fixedRateBp ?? 600;
+  const bank = sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500;
+  return bank + 100;
+}
+
+/** News that moves the numbers this month, taken from the world headlines. */
+export function propertyNews(sim: Sim): { label: string; rentBp: number; rateBp: number } {
+  const headlines = (sim.state.headlines ?? []).slice(-14).reverse();
+  const hit = headlines.find((headline) => /rate|interest|rent|housing|mortgage|property|landlord/i.test(`${headline.title} ${headline.text}`));
+  if (!hit) return { label: 'Quiet market: no property news this month.', rentBp: 0, rateBp: 0 };
+  const text = `${hit.title} ${hit.text}`;
+  if (/rate|interest|mortgage|borrowing/i.test(text)) return { label: hit.title, rentBp: 0, rateBp: 75 };
+  return { label: hit.title, rentBp: 100, rateBp: 0 };
+}
+
+export interface PropertyRow {
+  property: OwnedProperty;
+  rent: Money;
+  mortgage: Money;
+  costs: Money;
+  managerFee: Money;
+  net: Money;
+  value: Money;
+  equity: Money;
+  rateBp: number;
+}
+
+export interface PropertyPortfolioView {
+  rows: PropertyRow[];
+  totals: { rent: Money; mortgage: Money; costs: Money; net: Money; value: Money; equity: Money };
+  bankRateBp: number;
+  news: ReturnType<typeof propertyNews>;
+  manager: boolean;
+}
+
+/** One property's weekly balance sheet. Manager fee is a cost; without a manager, voids are handled in the monthly tick. */
+export function propertyCashflow(sim: Sim, property: OwnedProperty): PropertyRow {
+  const ledger = propertyLedger(sim);
+  const news = propertyNews(sim);
+  const rent = multiply(property.rentWeekly, 1 + news.rentBp / 10_000);
+  const rateBp = mortgageRateBp(sim, property) + news.rateBp;
+  const mortgage = property.mortgage.units > 0n ? mortgageWeeklyPayment(property.mortgage, rateBp, 25) : zero(property.value.currency);
+  const costs = property.costsWeekly;
+  const managerFee = ledger.manager ? multiply(rent, MANAGER_FEE) : zero(rent.currency);
+  const net = sub(rent, add(mortgage, add(costs, managerFee)));
+  const equity = sub(property.value, property.mortgage);
+  return { property, rent, mortgage, costs, managerFee, net, value: property.value, equity, rateBp };
+}
+
+export function portfolioView(sim: Sim): PropertyPortfolioView {
+  const ledger = propertyLedger(sim);
+  const rows = ledger.owned.map((property) => propertyCashflow(sim, property));
+  const currency = sim.state.player.money.currency;
+  const totals = rows.reduce(
+    (sum, row) => ({
+      rent: add(sum.rent, row.rent),
+      mortgage: add(sum.mortgage, row.mortgage),
+      costs: add(sum.costs, add(row.costs, row.managerFee)),
+      net: add(sum.net, row.net),
+      value: add(sum.value, row.value),
+      equity: add(sum.equity, row.equity),
+    }),
+    { rent: zero(currency), mortgage: zero(currency), costs: zero(currency), net: zero(currency), value: zero(currency), equity: zero(currency) },
+  );
+  return { rows, totals, bankRateBp: sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500, news: propertyNews(sim), manager: ledger.manager };
+}
+
+/** Deposit needed to buy one of these (clean money, after a small discount for estate agents). */
+export function depositFor(sim: Sim, kind: PropertyKind): Money {
+  const price = propertyPrice(sim, kind);
+  const agent = sim.state.player.job?.careerId === 'estate_agent' ? 0.02 * ((sim.state.player.job?.level ?? 0) + 1) : 0;
+  return multiply(price, DEPOSIT_PCT - agent);
+}
+
+export function propertyPrice(sim: Sim, kind: PropertyKind): Money {
+  return multiply(awe(sim), PROPERTY_KINDS[kind].priceWeeks);
+}
+
+/** What a purchase would look like on the balance sheet before you commit (same math as an owned row). */
+export function estimateProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'variable' = 'variable'): PropertyRow {
+  const price = propertyPrice(sim, kind);
+  const definition = PROPERTY_KINDS[kind];
+  return propertyCashflow(sim, {
+    id: 'estimate',
+    kind,
+    value: price,
+    mortgage: multiply(price, 1 - DEPOSIT_PCT),
+    rateType,
+    ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
+    rentWeekly: multiply(awe(sim), definition.rentWeeks),
+    costsWeekly: multiply(awe(sim), definition.costsWeeks),
+    bought: sim.state.day,
+  });
+}
+
+export function buyProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'variable' = 'variable'): string {
+  const p = sim.state.player;
+  const deposit = depositFor(sim, kind);
+  if (p.money.units < deposit.units) return 'Not enough for the deposit.';
+  const price = propertyPrice(sim, kind);
+  const definition = PROPERTY_KINDS[kind];
+  const property: OwnedProperty = {
+    id: newId(sim, 'prop'),
+    kind,
+    value: price,
+    mortgage: sub(price, deposit),
+    rateType,
+    ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
+    rentWeekly: multiply(awe(sim), definition.rentWeeks),
+    costsWeekly: multiply(awe(sim), definition.costsWeeks),
+    bought: sim.state.day,
+  };
+  propertyLedger(sim).owned.push(property);
+  sim.state.player.money = sub(p.money, deposit);
+  log(sim, { kind: 'milestone', title: 'Property bought', text: `A ${definition.label.toLowerCase()} for ${definition.priceWeeks} weeks of earnings, ${Math.round(DEPOSIT_PCT * 100)}% down.`, significance: 3, eventId: 'property_bought' });
+  return `You buy the ${definition.label.toLowerCase()}. The mortgage is ${rateType === 'fixed' ? 'fixed for now' : 'variable'}, the keys are yours and the rent starts next month.`;
+}
+
+export function sellProperty(sim: Sim, id: string): string {
+  const ledger = propertyLedger(sim);
+  const index = ledger.owned.findIndex((property) => property.id === id);
+  if (index < 0) return 'That property is not in the portfolio.';
+  const property = ledger.owned[index]!;
+  const equity = sub(property.value, property.mortgage);
+  ledger.owned.splice(index, 1);
+  sim.state.player.money = add(sim.state.player.money, equity);
+  log(sim, { kind: 'milestone', title: 'Property sold', text: `Sold for the equity left in it: ${property.value.units > 0n ? 'the mortgage was settled first' : 'no mortgage'}.`, significance: 2, eventId: 'property_sold' });
+  return 'The sale completes. The mortgage is settled and the equity lands in your account.';
+}
+
+/** One switch for the whole portfolio: the manager takes a cut, voids and repairs stop being your problem. */
+export function setPropertyManager(sim: Sim, on: boolean): string {
+  const ledger = propertyLedger(sim);
+  ledger.manager = on;
+  return on
+    ? `A manager takes over all ${ledger.owned.length} propert${ledger.owned.length === 1 ? 'y' : 'ies'} for 8% of the rent. Voids and repairs become a line in their report, not your weekend.`
+    : 'You take the portfolio back. More of the rent, and every blocked drain is yours again.';
+}
+
+/** Monthly collection, voids, maintenance and a little capital growth. Returns a card only for something worth reading. */
+export function tickProperties(sim: Sim): Card[] {
+  const ledger = sim.state.property;
+  if (!ledger || ledger.owned.length === 0) return [];
+  const month = monthOrdinal(sim.state.day);
+  if (ledger.lastMonth === month) return [];
+  ledger.lastMonth = month;
+  const cards: Card[] = [];
+  let paid = zero(sim.state.player.money.currency);
+  for (const property of ledger.owned) {
+    property.value = multiply(property.value, 1.002);
+    const view = propertyCashflow(sim, property);
+    let net = view.net;
+    if (!ledger.manager && sim.rng.events.chance(0.035)) {
+      // A void month: no rent, costs still due, and a Saturday lost to a plumber.
+      net = neg(add(view.mortgage, view.costs));
+      cards.push(
+        systemCard(sim, 'property_void', {
+          title: 'A tenant leaves in the night',
+          body: `The ${PROPERTY_KINDS[property.kind].label.toLowerCase()} is empty this month. The mortgage does not care, and the boiler has chosen now to fail.`,
+          category: 'money',
+          significance: 2,
+        }),
+      );
+    }
+    paid = add(paid, net);
+  }
+  sim.state.player.money = add(sim.state.player.money, paid);
+  return cards;
+}
+
+export function portfolioNetWorth(sim: Sim): Money {
+  return portfolioView(sim).totals.equity;
+}

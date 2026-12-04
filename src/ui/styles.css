@@ -2996,3 +2996,68 @@ em.down { color: var(--bad); }
   .crew-list li,
   .faction-list li { grid-template-columns: 1fr; }
 }
+
+/* ---- Property portfolio (Property tab) ---- */
+.property-workspace { display: grid; gap: 0.6rem; align-content: start; }
+.property-table { display: grid; gap: 0.2rem; }
+.property-row {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(5, minmax(4.8rem, 0.8fr)) auto;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.35rem 0.45rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+.property-row.head {
+  color: var(--ink-dim);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom-color: var(--line-strong);
+}
+.property-row.total { font-weight: 600; border-top: 1px solid var(--line-strong); border-bottom: 0; }
+.property-row .good { color: var(--good); }
+.property-row .bad { color: var(--bad); }
+.property-buy { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
+.property-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.7rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.property-card-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .property-row { grid-template-columns: 1fr 1fr; }
+  .property-row.head { display: none; }
+}
+
+/* ---- Love tab: dating, parenting, will ---- */
+.family-workspace { display: grid; gap: 0.6rem; align-content: start; }
+.family-subtabs { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.dating-filters { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: end; }
+.dating-filters label { display: grid; gap: 0.2rem; font-size: 0.72rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.dating-filters input, .dating-filters select {
+  width: 7rem;
+  background: var(--bg-raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.3rem 0.4rem;
+  font: inherit;
+}
+.dating-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.6rem; }
+.dating-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.7rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.dating-actions { display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.2rem; }
+.parenting-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.will-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.35rem; }
+.will-option { display: flex; gap: 0.45rem; align-items: flex-start; font-size: 0.86rem; }

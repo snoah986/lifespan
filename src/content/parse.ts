@@ -8,6 +8,7 @@
 import { LineCounter, isNode, parseDocument, type Document } from 'yaml';
 import type { z } from 'zod';
 import type { EventDef } from '../engine/eventTypes';
+import type { LifeEventDefinition } from '../engine/lifeEvents';
 import { referencedRules, type GrammarVariant } from '../writing/types';
 import { yearOf, type EconomicsPack, type EducationPack, type HistoricalEvent, type JusticePack, type Law, type MediaRulesPack, type MigrationRulesPack, type OfficeHoldersPack, type QualificationPack, type SportsPathwayPack, type WorldRulesPack } from '../world/historyTypes';
 import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
@@ -57,6 +58,8 @@ export interface LoadedContent {
   mediaRules: MediaRulesPack[];
   worldRules: WorldRulesPack[];
   migrationRules: MigrationRulesPack[];
+  /** Context-filtered life events, by id (engine/lifeEvents.ts). */
+  lifeEvents: Map<string, LifeEventDefinition>;
 }
 
 type PathKey = string | number;
@@ -185,6 +188,16 @@ function* templatesOf(pack: ContentPack): Generator<{ path: PathKey[]; text: str
     case 'laws':
       for (const [i, l] of pack.laws.entries()) yield { path: ['laws', i, 'summary'], text: l.summary };
       break;
+    case 'life_events':
+      for (const [i, ev] of pack.events.entries()) {
+        yield { path: ['events', i, 'title'], text: ev.title };
+        yield { path: ['events', i, 'body'], text: ev.body };
+        if (ev.delayedCallback) {
+          yield { path: ['events', i, 'delayedCallback', 'title'], text: ev.delayedCallback.title };
+          yield { path: ['events', i, 'delayedCallback', 'body'], text: ev.delayedCallback.body };
+        }
+      }
+      break;
     default:
       break;
   }
@@ -213,6 +226,7 @@ export function crossCheck(
     mediaRules: [],
     worldRules: [],
     migrationRules: [],
+    lifeEvents: new Map(),
   };
 
   const packIds = new Map<string, string>();
@@ -282,6 +296,15 @@ export function crossCheck(
         break;
       case 'migration_rules':
         content.migrationRules.push(pack);
+        break;
+      case 'life_events':
+        pack.events.forEach((event, i) => {
+          if (content.lifeEvents.has(event.id)) err(f, ['events', i, 'id'], `duplicate life event id "${event.id}"`);
+          content.lifeEvents.set(event.id, event);
+          if (event.delayedCallback && event.delayedCallback.id === event.id) {
+            err(f, ['events', i, 'delayedCallback', 'id'], 'a callback id must differ from its event id');
+          }
+        });
         break;
     }
   }

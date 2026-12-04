@@ -15,6 +15,7 @@ import { CAREERS } from '../src/data/careers';
 import { causeLabel } from '../src/systems/health';
 import { Economy } from '../src/world/economy';
 import { buyMarketAsset, buyPosition, foundBusiness, ipo, linkCrimeFront, marketPortfolioResult, sellPosition } from '../src/world/business';
+import { buyProperty, setPropertyManager } from '../src/world/property';
 import { recordCrimeCase, setCaseStatus } from '../src/engine/justiceLedger';
 import { draftBill, planCampaign, whipBill } from '../src/paths/politics';
 import { jobMarket } from '../src/systems/jobMarket';
@@ -43,6 +44,10 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
     const s = game.state;
     const age = ageOf(s.player, s.day);
     if (age < 18) return fallback(game);
+    // Exercise the context-filtered event engine: offers are earned by the life, and consecutive lives de-prioritise
+    // what the last one already saw (recentLifeEvents is threaded through Game.start).
+    const offered = game.lifeEventOffers(3);
+    if (offered.length > 0 && game.sim.rng.events.chance(0.12)) game.takeLifeEvent(offered[0]!.id);
     const flags = s.player.flags;
     if (!flags.includes('observer_job_market_persona')) {
       const market = jobMarket(game.sim);
@@ -81,6 +86,13 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
         const fame = s.player.paths.fame;
         const desired = !fame.active ? 'fame_start' : !fame.lane ? 'fame_lane_music' : !(fame.works?.length) ? 'fame_single' : undefined;
         if (desired && game.pathActions().some((action) => action.id === desired && action.available)) return desired;
+      }
+      if (!flags.includes('observer_property_persona') && age >= 25) {
+        const text = buyProperty(game.sim, 'flat');
+        if (!text.startsWith('Not enough')) {
+          setPropertyManager(game.sim, true);
+          flags.push('observer_property_persona');
+        }
       }
       return fallback(game);
     }
@@ -183,14 +195,27 @@ let observerJobApplicants = 0;
 const wealth: number[] = [];
 const cityCounts = new Map<string, number>();
 const eraCoverage = new Map<string, number>();
+/** Event ids from the lives already run: each new life de-prioritises them, so consecutive lives read differently. */
+const recentLifeEvents: string[] = [];
+const lifeEventIds = new Set<string>();
+let lifeEventTotal = 0;
+let propertyOwners = 0;
+let propertiesOwned = 0;
 
 for (let i = 0; i < lives; i++) {
   const city = i % 2 === 0 ? 'london' : 'new_york';
   const year = from + ((i - (city === 'new_york' ? 1 : 0) + (to - from + 1)) % (to - from + 1));
   const state = createLifeState(`${seed}:${i}`, { year, city }, content, economy);
   cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
-  const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed), 20000, personaActions(i, seed), hashSchoolPolicy(seed));
+  const game = playToEnd(Game.start(state, content, { economy, recentLifeEvents }), hashPolicy(seed), 20000, personaActions(i, seed), hashSchoolPolicy(seed));
   const s = game.state;
+  recentLifeEvents.push(...(s.lifeEvents?.recent ?? []).slice(-8));
+  if (recentLifeEvents.length > 48) recentLifeEvents.splice(0, recentLifeEvents.length - 48);
+  for (const id of Object.keys(s.lifeEvents?.fired ?? {})) lifeEventIds.add(id);
+  lifeEventTotal += Object.keys(s.lifeEvents?.fired ?? {}).length;
+  const owned = s.property?.owned.length ?? 0;
+  if (owned > 0) propertyOwners++;
+  propertiesOwned += owned;
   const lifeEndYear = ymdFromDay(s.player.deathDay ?? s.day).year;
   for (const [era, start, end] of [['postwar 1945–1959', 1945, 1959], ['1960s–1980s', 1960, 1989], ['1990s', 1990, 1999], ['2000s–2010s', 2000, 2019], ['2020s+', 2020, 2200]] as const) {
     if (year <= end && lifeEndYear >= start) eraCoverage.set(era, (eraCoverage.get(era) ?? 0) + 1);
@@ -278,6 +303,8 @@ const q = (f: number) => `£${Math.round(wealth[Math.floor(f * (wealth.length - 
 console.log(`Net worth at death (2023 £): median ${q(0.5)}, 10th pct ${q(0.1)}, 90th pct ${q(0.9)}`);
 console.log(`Karma events:     ${(karma / lives).toFixed(2)} per life   nemeses: ${(nemeses / lives).toFixed(2)} per life`);
 console.log(`Legacy records:   ${(descendantRecords / lives).toFixed(2)} descendants per life   wills: ${pct(willsSigned)}`);
+console.log(`Life events:      ${(lifeEventTotal / lives).toFixed(2)} per life, ${lifeEventIds.size} distinct across the run`);
+console.log(`Property:         ${propertyOwners}/${lives} own property · ${propertiesOwned} houses in total`);
 console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].joined)} (mean peak ${pathStats[id].joined ? (pathStats[id].peakSum / pathStats[id].joined).toFixed(1) : '–'}, top ${pathStats[id].top})`).join(' · ')}`);
 console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
 console.log(`School life:      ${pct(schooled)} have a school record · ${(qualifications / Math.max(1, schooled)).toFixed(2)} qualifications each · academy/varsity sport ${pct(sportsStars)} · expelled ${pct(expelled)} · firsts/summa ${pct(honoursFirst)}`);
