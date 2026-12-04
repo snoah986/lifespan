@@ -6,6 +6,7 @@ import type { Game } from '../engine/game';
 import { yearOfDay } from '../engine/calendar';
 import { paperName } from '../engine/anchors';
 import { crackdownActive } from '../engine/worldView';
+import { Group, PanelHead, Pill, Pills } from './kit';
 
 const DOMAIN_LABEL: Record<string, string> = { politics: 'Politics', crime: 'Underworld', fame: 'Public life', military: 'Armed forces', intelligence: 'Secret world', history: 'History' };
 
@@ -17,17 +18,19 @@ export function WorldPanel({ game }: { game: Game }) {
   const s = game.state;
   const headlines = [...(s.headlines ?? [])].reverse().slice(0, 30);
   const anchors = s.anchorLog ?? [];
+  const mood = unrestWord(s.policyModifiers.unrestBp);
   return (
     <div className="world-panel">
-      <h3>The world</h3>
-      <ul className="path-facts">
-        <li>Mood on the street: {unrestWord(s.policyModifiers.unrestBp)}</li>
-        {crackdownActive(s) && <li>A police crackdown is on in {s.city === 'london' ? 'London' : 'New York'}.</li>}
-        <li>{anchors.length === 0 ? 'History is running as written.' : `History has gone differently ${anchors.length} time${anchors.length === 1 ? '' : 's'} because of you.`}</li>
-      </ul>
+      <PanelHead kicker="The world" title={s.city === 'london' ? 'London' : 'New York'}>
+        <Pills>
+          <Pill label="Street mood" value={mood} tone={mood === 'Angry' ? 'bad' : mood === 'Restless' || mood === 'Uneasy' ? 'warn' : 'neutral'} />
+          {crackdownActive(s) && <Pill value="Police crackdown" tone="bad" />}
+          <Pill label="History changed" value={anchors.length} tone={anchors.length ? 'accent' : 'neutral'} />
+        </Pills>
+      </PanelHead>
+      <p className="meta">{anchors.length === 0 ? 'History is running as written.' : `History has gone differently ${anchors.length} time${anchors.length === 1 ? '' : 's'} because of you.`}</p>
       {anchors.length > 0 && (
-        <section>
-          <h3>Where you changed things</h3>
+        <Group title="Where you changed things" meta={`${anchors.length}`} collapsible open>
           <ol className="career-entries">
             {anchors.map((r) => (
               <li key={r.anchor}>
@@ -38,10 +41,9 @@ export function WorldPanel({ game }: { game: Game }) {
               </li>
             ))}
           </ol>
-        </section>
+        </Group>
       )}
-      <section>
-        <h3>{paperName(s.region)}</h3>
+      <Group title={paperName(s.region)} meta={headlines.length ? `${headlines.length} stories` : undefined}>
         {headlines.length === 0 ? (
           <p className="meta">Nothing about you, or because of you, has made the papers yet.</p>
         ) : (
@@ -57,7 +59,7 @@ export function WorldPanel({ game }: { game: Game }) {
             ))}
           </ol>
         )}
-      </section>
+      </Group>
     </div>
   );
 }

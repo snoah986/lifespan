@@ -10,6 +10,7 @@ import { formatMoney } from '../engine/money';
 import { CLEARANCE_LABELS, PATH_IDS, PATH_LABELS, rankTitle, type PathId, type PathState } from '../paths/types';
 import { busyDaysLeft, serviceWage, type PathActionView } from '../paths/paths';
 import { LANES } from '../paths/fame';
+import { Action, Group, Meter } from './kit';
 
 const BUSY_LABEL: Record<NonNullable<PathState['busy']>, string> = {
   prison: 'In prison',
@@ -17,17 +18,6 @@ const BUSY_LABEL: Record<NonNullable<PathState['busy']>, string> = {
   assignment: 'On assignment',
   tour: 'On tour',
 };
-
-function Meter({ label, value, tone }: { label: string; value: number; tone: 'good' | 'bad' }) {
-  return (
-    <div className="bar">
-      <span>{label}</span>
-      <div className="track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}>
-        <div className={`fill ${tone}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
-      </div>
-    </div>
-  );
-}
 
 /** "Calm" … "Red hot": how a person would feel their exposure, without a number. */
 function heatWord(id: PathId, heat: number): string {
@@ -139,12 +129,15 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
   const path = game.state.player.paths[id];
   const label = PATH_LABELS[id];
   const touched = path.active || path.joinedDay !== undefined || path.peakRank > 0 || (path.convictions ?? 0) > 0;
+  const open = actions.filter((a) => a.available).length;
   return (
-    <section className={`path-card${path.active ? ' active' : ''}`} aria-label={label.name}>
-      <header>
-        <h3>{label.name}</h3>
-        <p className="meta">{statusLine(game, id, path)}</p>
-      </header>
+    <Group
+      title={label.name}
+      meta={touched ? statusLine(game, id, path) : open ? `${open} way${open === 1 ? '' : 's'} in` : 'Closed for now'}
+      tone={path.active ? 'active' : touched || open ? undefined : 'locked'}
+      collapsible
+      open={touched}
+    >
       {touched && (
         <>
           <p className="path-rank">
@@ -152,14 +145,14 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
             {path.peakRank > path.rank && <span className="meta"> · once {rankTitle(id, { ...path, rank: path.peakRank }, game.state.region)}</span>}
           </p>
           {path.active && <Meter label={label.standing} value={path.standing} tone="good" />}
-          {(path.active || path.heat > 0) && (
-            <div className="path-heat">
-              <Meter label={label.heat} value={path.heat} tone="bad" />
-              <span className={`heat-word heat-${Math.min(3, Math.floor(path.heat / 25))}`}>{heatWord(id, path.heat)}</span>
-            </div>
-          )}
+          {(path.active || path.heat > 0) && <Meter label={label.heat} value={path.heat} tone="bad" word={heatWord(id, path.heat)} />}
           {id === 'fame' && path.reputation !== undefined && <Meter label="Reputation" value={path.reputation} tone="good" />}
-          {id === 'fame' && <><Meter label="Fanbase" value={path.fanbase ?? 0} tone="good" /><Meter label="Clout" value={path.clout ?? 0} tone="bad" /></>}
+          {id === 'fame' && (
+            <>
+              <Meter label="Fanbase" value={path.fanbase ?? 0} tone="good" />
+              <Meter label="Clout" value={path.clout ?? 0} tone="accent" />
+            </>
+          )}
           <ul className="path-facts">
             {details(game, id, path).map((line) => (
               <li key={line}>{line}</li>
@@ -167,22 +160,18 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
           </ul>
         </>
       )}
+      {!touched && <p className="meta">{statusLine(game, id, path)}.</p>}
       {groupActions(actions).map(([group, list]) => (
         <div className="path-actions" key={group || 'main'} role="group" aria-label={group || 'Actions'}>
           {group && <h4 className="path-group">{group}</h4>}
           {list.map((a) => {
             const session = playable[a.id];
+            const reason = a.available ? undefined : a.reason ?? 'Not available now.';
             return (
-              <div className="path-action" key={a.id}>
-                <button data-nav disabled={!a.available} title={a.reason ?? a.hint} onClick={() => onAct(a.id)}>
-                  <strong>{a.label}</strong>
-                  <span className="hint">
-                    {a.available ? a.hint : a.reason}
-                    {a.available && session === null ? ' Left to chance: no minigame for this yet.' : ''}
-                  </span>
-                </button>
+              <div className={session && onPlay ? 'path-action' : 'path-action solo'} key={a.id}>
+                <Action label={a.label} hint={`${a.hint ?? ''}${a.available && session === null ? ' Left to chance: no minigame for this yet.' : ''}`.trim()} reason={reason} onClick={() => onAct(a.id)} />
                 {session && onPlay && (
-                  <button data-nav className="play" disabled={!a.available} title="Play it yourself: how well you do decides how it goes." onClick={() => onPlay(a.id)}>
+                  <button data-nav type="button" className="play" disabled={!a.available} title="Play it yourself: how well you do decides how it goes." onClick={() => onPlay(a.id)}>
                     Play it
                   </button>
                 )}
@@ -191,7 +180,7 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
           })}
         </div>
       ))}
-    </section>
+    </Group>
   );
 }
 
@@ -206,7 +195,7 @@ export function PathsPanel({ game, onChange, onPlay }: { game: Game; onChange: (
   const record = game.state.log.filter((entry) => entry.eventId?.startsWith('path_')).slice(-12).reverse();
   return (
     <div className="paths-panel">
-      <h3>Other lives</h3>
+      <h3 className="drawer-sub">Other lives</h3>
       <p className="meta">
         {locked ? 'Answer the card in front of you first.' : 'One move per path each month. Heat, press and risk build up; they also cool if you let them.'}
       </p>
@@ -216,8 +205,7 @@ export function PathsPanel({ game, onChange, onPlay }: { game: Game; onChange: (
         ))}
       </div>
       {record.length > 0 && (
-        <section className="career-history">
-          <h3>On the record</h3>
+        <Group title="On the record" meta={`${record.length}`} collapsible>
           <ol className="career-entries">
             {record.map((entry, i) => (
               <li key={`${entry.day}-${i}`}>
@@ -229,7 +217,7 @@ export function PathsPanel({ game, onChange, onPlay }: { game: Game; onChange: (
               </li>
             ))}
           </ol>
-        </section>
+        </Group>
       )}
     </div>
   );

@@ -1,57 +1,150 @@
+/**
+ * Desk tab: household accounts (home, savings, pension), public-life accounts, and correspondence. Unread letters come
+ * first; read ones fold into a collapsed archive so a long life doesn't make the drawer endless.
+ */
+import { useState } from 'react';
 import { formatDate } from '../engine/calendar';
 import type { Game } from '../engine/game';
-import { formatMoney, multiply } from '../engine/money';
+import { multiply } from '../engine/money';
 import { netWorth } from '../engine/sim';
+import type { Correspondence } from '../engine/state';
 import { buyHome, contribute, homePrice, sellHome } from '../systems/finance';
+import { ButtonRow, Facts, Group, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
+
+const ARCHIVE_PAGE = 25;
 
 export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
-  const items = [...game.state.inbox].reverse();
-  const assets = game.state.player.assets!;
+  const s = game.state;
+  const items = [...s.inbox].reverse();
+  const unread = items.filter((i) => !i.read);
+  const read = items.filter((i) => i.read);
+  const [shown, setShown] = useState(ARCHIVE_PAGE);
+  const [shownUnread, setShownUnread] = useState(ARCHIVE_PAGE);
+  const assets = s.player.assets!;
   const price = homePrice(game.sim);
-  const contribution = multiply(game.sim.economy.averageWeeklyEarnings(game.state.country, game.state.day), 4);
-  const fame = game.state.player.paths.fame;
+  const contribution = multiply(game.sim.economy.averageWeeklyEarnings(s.country, s.day), 4);
+  const fame = s.player.paths.fame;
+  const minor = adultReason(game, 18, 'Buying a home and investing');
+  const deposit = { currency: price.currency, units: price.units / 10n };
+  const homeWhy = minor ?? fundsReason(game, deposit);
+  const saveWhy = minor ?? fundsReason(game, contribution);
+  const m = (x: Parameters<typeof cashOf>[1]) => cashOf(game, x);
   return (
     <div className="desk">
-      <p className="meta">Letters, bills, job notices and later email.</p>
-      <article className="desk-item">
-        <h3>Household accounts</h3>
-        <p>Available cash: {formatMoney(game.state.player.money, { date: game.state.day })}</p>
-        <p>Estimated net worth: {formatMoney(netWorth(game.state.player), { date: game.state.day })}</p>
-        <p>Savings: {formatMoney(assets.savings, { date: game.state.day })} · Index fund: {formatMoney(assets.indexFund, { date: game.state.day })}</p>
-        <p>Pension: {formatMoney(assets.pensionPot, { date: game.state.day })}</p>
-        <p>Home: {assets.housing.tenure === 'renting' ? `Renting · typical purchase price ${formatMoney(price, { date: game.state.day })}` : `${assets.housing.tenure} · ${formatMoney(assets.housing.homeValue, { date: game.state.day })} · mortgage ${formatMoney(assets.housing.mortgageBalance, { date: game.state.day })}`}</p>
-        {assets.housing.tenure === 'renting' ? <div className="choices">
-          <button data-nav disabled={game.state.player.money.units < price.units / 10n} onClick={() => { buyHome(game.sim, 'fixed'); onChange(); }}>Buy with 10% deposit · fixed rate</button>
-          <button data-nav disabled={game.state.player.money.units < price.units / 10n} onClick={() => { buyHome(game.sim, 'variable'); onChange(); }}>Buy with 10% deposit · variable rate</button>
-        </div> : <button data-nav onClick={() => { sellHome(game.sim); onChange(); }}>Sell home</button>}
-        <div className="choices">
-          <button data-nav disabled={game.state.player.money.units < contribution.units} onClick={() => { contribute(game.sim, 'savings', contribution); onChange(); }}>Save {formatMoney(contribution, { date: game.state.day })}</button>
-          <button data-nav disabled={game.state.player.money.units < contribution.units} onClick={() => { contribute(game.sim, 'indexFund', contribution); onChange(); }}>Invest same amount</button>
-          <button data-nav disabled={game.state.player.money.units < contribution.units} onClick={() => { contribute(game.sim, 'pensionPot', contribution); onChange(); }}>Add to pension</button>
-        </div>
-        <p className="meta">Home values follow earnings; cash savings and pension keep pace with prices, while the broad index fund includes a modest long-run real return. Variable mortgages follow the historical bank rate when available.</p>
-      </article>
-      {(fame.active || fame.works?.length || fame.contracts?.length) && <article className="desk-item">
-        <h3>Public life accounts</h3>
-        <p>Fanbase: {fame.fanbase ?? 0}/100 · clout: {fame.clout ?? 0}/100 · reputation: {fame.reputation ?? 50}/100 · press heat: {fame.heat}/100</p>
-        <p>{fame.works?.length ?? 0} released work(s) and {fame.contracts?.filter((c) => c.until > game.state.day).length ?? 0} active deal(s). Royalties and offers respond to audience size and reputation.</p>
-      </article>}
-      {items.length === 0 && <p className="empty">The desk is clear. Letters and account notices will arrive here.</p>}
-      {items.map((item) => (
-        <article key={item.id} className={`desk-item ${item.read ? 'read' : 'unread'}`}>
-          <div className="desk-item-head">
-            <span className="desk-kind">{item.kind.replace('_', ' ')}</span>
-            <span className="meta">{formatDate(item.day, game.state.region)}</span>
-          </div>
-          <h3>{item.subject}</h3>
-          <p className="meta">From {item.sender}</p>
-          <p>{item.body}</p>
-          <button data-nav className="link" onClick={() => { item.read = !item.read; onChange(); }}>
-            Mark {item.read ? 'unread' : 'read'}
+      <PanelHead kicker="Desk" title="Accounts & correspondence">
+        <Pills>
+          <Pill label="Cash" value={m(s.player.money)} tone="good" />
+          <Pill label="Net worth" value={m(netWorth(s.player))} />
+          <Pill label="Unread" value={unread.length} tone={unread.length ? 'accent' : 'neutral'} />
+        </Pills>
+      </PanelHead>
+
+      <Group title="Household accounts" collapsible open={!minor}>
+        <Facts
+          rows={[
+            ['Savings', m(assets.savings)],
+            ['Index fund', m(assets.indexFund)],
+            ['Pension', m(assets.pensionPot)],
+            ['Home', assets.housing.tenure === 'renting' ? 'Renting' : `${assets.housing.tenure} · ${m(assets.housing.homeValue)}`],
+            ...(assets.housing.tenure === 'renting' ? ([['Typical home', m(price)]] as [string, string][]) : ([['Mortgage', m(assets.housing.mortgageBalance)]] as [string, string][])),
+          ]}
+        />
+        {minor && <p className="meta">{minor}</p>}
+        {!minor && (
+          <>
+            {assets.housing.tenure === 'renting' ? (
+              <>
+                <h4>Buy a home · 10% deposit {m(deposit)}</h4>
+                <ButtonRow>
+                  <button data-nav type="button" disabled={Boolean(homeWhy)} title={homeWhy} onClick={() => { buyHome(game.sim, 'fixed'); onChange(); }}>Fixed-rate mortgage</button>
+                  <button data-nav type="button" disabled={Boolean(homeWhy)} title={homeWhy} onClick={() => { buyHome(game.sim, 'variable'); onChange(); }}>Variable-rate mortgage</button>
+                </ButtonRow>
+                {homeWhy && <p className="meta">{homeWhy}</p>}
+              </>
+            ) : (
+              <ButtonRow>
+                <button data-nav type="button" onClick={() => { sellHome(game.sim); onChange(); }}>Sell home</button>
+              </ButtonRow>
+            )}
+            <h4>Put away {m(contribution)}</h4>
+            <ButtonRow>
+              <button data-nav type="button" disabled={Boolean(saveWhy)} title={saveWhy} onClick={() => { contribute(game.sim, 'savings', contribution); onChange(); }}>Savings</button>
+              <button data-nav type="button" disabled={Boolean(saveWhy)} title={saveWhy} onClick={() => { contribute(game.sim, 'indexFund', contribution); onChange(); }}>Index fund</button>
+              <button data-nav type="button" disabled={Boolean(saveWhy)} title={saveWhy} onClick={() => { contribute(game.sim, 'pensionPot', contribution); onChange(); }}>Pension</button>
+            </ButtonRow>
+            <p className="note">Home values follow earnings; cash savings and pension keep pace with prices, while the index fund adds a modest long-run real return. Variable mortgages follow the historical bank rate where known.</p>
+          </>
+        )}
+      </Group>
+
+      {(fame.active || fame.works?.length || fame.contracts?.length) && (
+        <Group title="Public life accounts" collapsible>
+          <Pills>
+            <Pill label="Fanbase" value={fame.fanbase ?? 0} />
+            <Pill label="Clout" value={fame.clout ?? 0} />
+            <Pill label="Rep" value={fame.reputation ?? 50} tone={(fame.reputation ?? 50) >= 60 ? 'good' : (fame.reputation ?? 50) < 35 ? 'bad' : 'neutral'} />
+            <Pill label="Press heat" value={fame.heat} tone={fame.heat >= 60 ? 'bad' : 'neutral'} />
+          </Pills>
+          <p className="note">
+            {fame.works?.length ?? 0} released work(s) and {fame.contracts?.filter((c) => c.until > s.day).length ?? 0} active deal(s). Royalties and offers respond to audience size and reputation.
+          </p>
+        </Group>
+      )}
+
+      <h3 className="drawer-sub">
+        Letters {unread.length > 0 && `· ${unread.length} unread`}
+        {unread.length > 1 && (
+          <button
+            data-nav
+            type="button"
+            className="link inline-link"
+            onClick={() => {
+              for (const i of unread) i.read = true;
+              onChange();
+            }}
+          >
+            Mark all read
           </button>
-        </article>
+        )}
+      </h3>
+      {items.length === 0 && <p className="meta">The desk is clear. Letters and account notices will arrive here.</p>}
+      {unread.slice(0, shownUnread).map((item) => (
+        <Letter key={item.id} game={game} item={item} onChange={onChange} />
       ))}
+      {unread.length > shownUnread && (
+        <button data-nav type="button" className="link" onClick={() => setShownUnread((n) => n + ARCHIVE_PAGE)}>
+          Show {Math.min(ARCHIVE_PAGE, unread.length - shownUnread)} more unread
+        </button>
+      )}
+      {read.length > 0 && (
+        <Group title="Earlier correspondence" meta={`${read.length}`} collapsible open={unread.length === 0}>
+          {read.slice(0, shown).map((item) => (
+            <Letter key={item.id} game={game} item={item} onChange={onChange} />
+          ))}
+          {read.length > shown && (
+            <button data-nav type="button" className="link" onClick={() => setShown((n) => n + ARCHIVE_PAGE)}>
+              Show {Math.min(ARCHIVE_PAGE, read.length - shown)} more
+            </button>
+          )}
+        </Group>
+      )}
     </div>
   );
 }
 
+function Letter({ game, item, onChange }: { game: Game; item: Correspondence; onChange: () => void }) {
+  return (
+    <article className={`desk-item ${item.read ? 'read' : 'unread'}`}>
+      <div className="desk-item-head">
+        <span className="desk-kind">{item.kind.replace(/_/g, ' ')}</span>
+        <span className="meta">{formatDate(item.day, game.state.region)}</span>
+      </div>
+      <h3>{item.subject}</h3>
+      <p className="meta">From {item.sender}</p>
+      <p>{item.body}</p>
+      <button data-nav type="button" className="link" onClick={() => { item.read = !item.read; onChange(); }}>
+        Mark {item.read ? 'unread' : 'read'}
+      </button>
+    </article>
+  );
+}

@@ -4,6 +4,7 @@
  */
 import type { Game } from '../engine/game';
 import { PATH_LABELS } from '../paths/types';
+import { Group } from './kit';
 
 export function CareerDoors({ game }: { game: Game }) {
   const doors = game.careerDoors().filter((d) => d.career.opens || d.startLevel > 0);
@@ -12,8 +13,7 @@ export function CareerDoors({ game }: { game: Game }) {
   const boosts = Object.entries(game.pathEducationBoosts()).filter(([, reasons]) => reasons.length > 0);
   if (!game.state.player.schooling && open.length === 0) return null;
   return (
-    <section className="career-doors">
-      <h3>Doors your education opened</h3>
+    <Group title="Doors your education opened" meta={`${open.length} open`} collapsible open={open.length > 0 && open.length <= 6}>
       {open.length === 0 ? (
         <p className="meta">Nothing specialised yet: a degree, a track, a club or a sport can open particular jobs.</p>
       ) : (
@@ -36,7 +36,7 @@ export function CareerDoors({ game }: { game: Game }) {
         </ul>
       )}
       {closed.length > 0 && (
-        <details>
+        <details className="sub-details">
           <summary data-nav>Still closed ({closed.length})</summary>
           <ul className="path-facts">
             {closed.map((d) => (
@@ -47,6 +47,6 @@ export function CareerDoors({ game }: { game: Game }) {
           </ul>
         </details>
       )}
-    </section>
+    </Group>
   );
 }

@@ -28,6 +28,7 @@ import { saveIdFor, saves } from './platform';
 import { BusinessPanel, type MarketTarget } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
+import { Group, PanelHead, Pill, Pills, stageWord } from './kit';
 import { ProjectStudio } from './ProjectStudio';
 import type { BridgeSpec } from '../engine/bridges';
 
@@ -41,6 +42,7 @@ interface ActiveShift {
 
 type Tab = 'people' | 'log' | 'school' | 'career' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings';
 const TABS: Tab[] = ['people', 'log', 'school', 'career', 'business', 'politics', 'cases', 'world', 'desk', 'settings'];
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', school: 'School', career: 'Career', business: 'Business', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -197,7 +199,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                     <span className="key">{i + 1}</span>
                     <span>
                       {c.label}
-                      {game.cardSession(c.id) && <span className="meta"> · played</span>}
+                      {game.cardSession(c.id) && <span className="choice-tag">Played</span>}
                       {c.hint && <small>{c.hint}</small>}
                     </span>
                   </button>
@@ -211,6 +213,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           </article>
         ) : (
           <section className="time">
+            <Pills>
+              <Pill value={stageWord(game.age)} tone="accent" />
+              <Pill label="Age" value={game.age} />
+              <Pill value={s.city === 'london' ? 'London' : 'New York'} />
+              {s.player.job && careerById(s.player.job.careerId) && <Pill value={careerById(s.player.job.careerId)!.titles[s.player.job.level]} />}
+            </Pills>
             <p className="today">{formatDate(s.day, s.region)}</p>
             <h2>
               {s.player.firstName}, aged {game.age}
@@ -238,22 +246,33 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       </main>
       <aside className="panel">
         <div className="tabs" role="tablist">
-          {TABS.map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-              {t === 'people' ? 'People' : t === 'log' ? 'Life' : t === 'school' ? 'School' : t === 'career' ? 'Career' : t === 'business' ? 'Business' : t === 'politics' ? 'Politics' : t === 'cases' ? 'Cases' : t === 'world' ? 'World' : t === 'desk' ? 'Desk' : 'Settings'}
-            </button>
-          ))}
+          {TABS.map((t) => {
+            const badge = t === 'desk' ? game.state.inbox.filter((i) => !i.read).length : t === 'cases' ? (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length : 0;
+            return (
+              <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
+                {TAB_LABEL[t]}
+                {badge > 0 && <span className="tab-badge">{badge > 99 ? '99+' : badge}</span>}
+              </button>
+            );
+          })}
         </div>
-        {tab === 'people' && <People game={game} />}
-        {tab === 'log' && <LifeLog game={game} />}
-        {tab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
-        {tab === 'business' && <><BusinessPanel game={game} onChange={refresh} onMarket={(t) => startBridge(marketSpec(t))} onAutoMarket={(t) => autoBridge(marketSpec(t))} onBridge={startBridge} onAutoBridge={autoBridge} /><ProjectStudio game={game} onChange={refresh} /></>}
-        {tab === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-        {tab === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-        {tab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
-        {tab === 'world' && <WorldPanel game={game} />}
-        {tab === 'desk' && <Desk game={game} onChange={refresh} />}
-        {tab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
+        <div className="panel-body" key={tab} role="tabpanel" aria-label={TAB_LABEL[tab]}>
+          {tab === 'people' && <People game={game} />}
+          {tab === 'log' && <LifeLog game={game} />}
+          {tab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
+          {tab === 'business' && (
+            <>
+              <BusinessPanel game={game} onChange={refresh} onMarket={(t) => startBridge(marketSpec(t))} onAutoMarket={(t) => autoBridge(marketSpec(t))} onBridge={startBridge} onAutoBridge={autoBridge} />
+              <ProjectStudio game={game} onChange={refresh} />
+            </>
+          )}
+          {tab === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+          {tab === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+          {tab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
+          {tab === 'world' && <WorldPanel game={game} />}
+          {tab === 'desk' && <Desk game={game} onChange={refresh} />}
+          {tab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
+        </div>
       </aside>
     </div>
   );
@@ -279,17 +298,22 @@ function Sidebar({ game }: { game: Game }) {
   return (
     <aside className="sidebar">
       <h1>{fullName(p)}</h1>
-      <p className="meta">
-        {game.age} · {p.neighbourhood} · {formatDate(s.day, s.region)}
-      </p>
+      <Pills>
+        <Pill label="Age" value={game.age} tone="accent" />
+        <Pill value={stageWord(game.age)} />
+        <Pill value={p.neighbourhood} title="Neighbourhood" />
+      </Pills>
+      <p className="meta">{formatDate(s.day, s.region)}</p>
       <Section title="Money">
-        <p className="money">{formatMoney(p.money, { date: s.day })}</p>
-        {job && career && (
-          <p className="meta">
-            {career.titles[job.level]} · {formatMoney(weeklyWage(game.sim), { date: s.day })} a week
-          </p>
-        )}
-        {!job && <p className="meta">{notWorkingText(game)}</p>}
+        <div className="money-card">
+          <p className="money">{formatMoney(p.money, { date: s.day })}</p>
+          {job && career && (
+            <p className="meta">
+              {career.titles[job.level]} · {formatMoney(weeklyWage(game.sim), { date: s.day })} a week
+            </p>
+          )}
+          {!job && <p className="meta">{notWorkingText(game)}</p>}
+        </div>
       </Section>
       {(Object.values(p.paths).some((path) => path.active || path.busy || path.heat >= 15)) && (
         <Section title="Other lives">
@@ -402,8 +426,15 @@ function People({ game }: { game: Game }) {
     { title: 'Others', members: people.filter((n) => !n.relation && n.bond === 'acquaintance') },
   ].filter((group) => group.members.length > 0);
   if (people.length === 0) return <p className="empty">Nobody yet.</p>;
+  const living = people.filter(isAlive).length;
   return (
     <div className="people-groups">
+      <PanelHead kicker="People" title="Your circle">
+        <Pills>
+          <Pill label="Known" value={people.length} />
+          <Pill label="Living" value={living} />
+        </Pills>
+      </PanelHead>
       {groups.map((group) => (
         <section key={group.title} className="people-group">
           <h3>{group.title}</h3>
@@ -445,33 +476,34 @@ function CareerLedger({ game, onChange, onPlay }: { game: Game; onChange: () => 
   const history = state.log.filter((entry) => ['New job', 'Promotion', 'Let Go', 'Retirement'].includes(entry.title)).slice(-30).reverse();
   return (
     <div className="career-ledger">
-      <section className="career-current">
-        <h3>Current work</h3>
+      <header className="panel-head">
+        <p className="panel-kicker">Career</p>
+        <h2>{job && career ? career.titles[job.level] : servicePath ? rankTitle(servicePath, paths[servicePath], state.region) : 'Current work'}</h2>
         {job && career ? (
           <>
-            <h2>{career.titles[job.level]}</h2>
-            <p className="meta">Since {yearOfDay(job.startDay)} · {formatMoney(weeklyWage(game.sim), { date: state.day })} a week</p>
+            <Pills>
+              <Pill label="Wage" value={`${formatMoney(weeklyWage(game.sim), { date: state.day })}/wk`} tone="good" />
+              <Pill label="Since" value={yearOfDay(job.startDay)} />
+            </Pills>
             <Bar label="Performance" value={Math.round(job.performance * 100)} tone="good" />
             <Bar label="Mastery" value={Math.round(job.mastery * 100)} tone="good" />
           </>
         ) : servicePath ? (
-          <>
-            <h2>{rankTitle(servicePath, paths[servicePath], state.region)}</h2>
-            <p className="meta">{PATH_LABELS[servicePath].name} · {notWorkingText(game).split(' · ').slice(1).join(' · ')}</p>
-          </>
-        ) : <p className="meta">{inPrison(game.sim) ? 'Serving a prison sentence.' : state.player.retired ? 'Retired from work.' : 'No current job.'}</p>}
-      </section>
+          <p className="meta">{PATH_LABELS[servicePath].name} · {notWorkingText(game).split(' · ').slice(1).join(' · ')}</p>
+        ) : (
+          <p className="meta">{inPrison(game.sim) ? 'Serving a prison sentence.' : state.player.retired ? 'Retired from work.' : game.age < 16 ? `Work starts after school. You are ${game.age}.` : 'No current job.'}</p>
+        )}
+      </header>
       <CareerDoors game={game} />
       <SessionHistory game={game} />
       <PathsPanel game={game} onChange={onChange} onPlay={onPlay} />
-      <section className="career-history">
-        <h3>Career history</h3>
+      <Group title="Career history" meta={history.length ? `${history.length} entries` : undefined} collapsible open={history.length > 0 && history.length <= 6}>
         {history.length ? (
           <ol className="career-entries">
             {history.map((entry, i) => <li key={`${entry.day}-${i}`}><span className="meta">{yearOfDay(entry.day)} · age {entry.age}</span><strong>{entry.title}</strong><p>{entry.text}</p></li>)}
           </ol>
-        ) : <p className="empty">Your work history will collect here.</p>}
-      </section>
+        ) : <p className="meta">Your work history will collect here.</p>}
+      </Group>
     </div>
   );
 }
@@ -483,8 +515,7 @@ function SessionHistory({ game }: { game: Game }) {
   const recent = (game.state.sessions ?? []).slice(-8).reverse();
   if (recent.length === 0) return null;
   return (
-    <section className="career-history session-history">
-      <h3>Recent sessions</h3>
+    <Group title="Recent sessions" meta={`${recent.length} shown`} collapsible>
       <ol className="career-entries">
         {recent.map((r, i) => (
           <li key={`${r.day}-${i}`}>
@@ -496,7 +527,7 @@ function SessionHistory({ game }: { game: Game }) {
           </li>
         ))}
       </ol>
-    </section>
+    </Group>
   );
 }
 
@@ -504,6 +535,10 @@ function LifeLog({ game }: { game: Game }) {
   const s = game.state;
   const entries = s.log.slice(-60).reverse();
   return (
+    <>
+    <PanelHead kicker="Life" title="The story so far">
+      <p className="meta">The latest {entries.length} entries; the whole life is in the Chronicle at the end.</p>
+    </PanelHead>
     <ol className="log">
       {entries.map((l, i) => (
         <li key={`${l.day}-${i}`} className={`log-${l.kind}`}>
@@ -515,6 +550,7 @@ function LifeLog({ game }: { game: Game }) {
         </li>
       ))}
     </ol>
+    </>
   );
 }
 
@@ -525,6 +561,7 @@ function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void
   const job = s.player.job;
   return (
     <div className="settings">
+      <PanelHead kicker="Settings" title="How you play" />
       <h3>Stop fast-forward for…</h3>
       {(Object.keys(INTERRUPT_LABELS) as (keyof typeof INTERRUPT_LABELS)[]).map((k) => (
         <label key={k} className="toggle">

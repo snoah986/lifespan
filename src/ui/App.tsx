@@ -129,11 +129,16 @@ function Create({
 
   return (
     <main className="create-screen">
-      <header className="create-head">
-        <h1>A new life</h1>
+      <div className="create-inner">
+        <header className="create-head">
+          <div>
+            <h1>A new life</h1>
+            <p className="meta">Pick a family to be born into. Change the year, city or circumstances and roll again.</p>
+          </div>
+        </header>
         <div className="create-controls">
           <label className="year">
-            <span>Born in</span>
+            <span className="control-label">Born in</span>
             <strong>{year}</strong>
             <input
               data-nav
@@ -146,42 +151,55 @@ function Create({
               aria-label="Birth year"
             />
           </label>
-          <button data-nav onClick={() => setSex(cycle(SEXES, sex))}>
-            Sex: {label(sex)}
-          </button>
-          <button data-nav onClick={() => setCls(cycle(CLASSES, cls))}>
-            Family: {label(cls)}
-          </button>
-          <button data-nav onClick={() => setCity((c) => CITIES[(CITIES.indexOf(c) + 1) % CITIES.length]!)}>
-            City: {cityLabel(city)}
-          </button>
-          <button data-nav onClick={() => setRollNo((n) => n + 1)}>
-            Roll again
-          </button>
-          <button data-nav onClick={onBack}>
-            Back
-          </button>
+          <div className="control-group">
+            <button data-nav onClick={() => setCity((c) => CITIES[(CITIES.indexOf(c) + 1) % CITIES.length]!)}>
+              <span className="control-label">City</span>
+              {cityLabel(city)}
+            </button>
+            <button data-nav onClick={() => setSex(cycle(SEXES, sex))}>
+              <span className="control-label">Sex</span>
+              {label(sex)}
+            </button>
+            <button data-nav onClick={() => setCls(cycle(CLASSES, cls))}>
+              <span className="control-label">Family</span>
+              {label(cls)}
+            </button>
+          </div>
+          <div className="control-group">
+            <button data-nav className="primary" onClick={() => setRollNo((n) => n + 1)}>
+              Roll again
+            </button>
+            <button data-nav onClick={onBack}>
+              Back
+            </button>
+          </div>
         </div>
-      </header>
-      <section className="babies">
-        {babies.map((b) => (
-          <button data-nav key={b.seed} className="baby" onClick={() => onPick(b)}>
-            <h2>{b.name}</h2>
-            <p className="meta">
-              Born {formatDate(b.birthDay, b.state.region)} · {cityLabel(b.state.city)} · {b.neighbourhood} · {b.socialClass} class
-            </p>
-            <ul>
-              {b.family.map((f) => (
-                <li key={`${f.relation}-${f.name}`}>
-                  <span className="rel">{f.relation}</span> {f.name}, {f.age}
-                  {f.occupation ? <em> — {f.occupation}</em> : null}
-                </li>
-              ))}
-            </ul>
-            <span className="pick">Live this life →</span>
-          </button>
-        ))}
-      </section>
+        <section className="babies">
+          {babies.map((b) => (
+            <button data-nav key={b.seed} className="baby" onClick={() => onPick(b)}>
+              <h2>{b.name}</h2>
+              <p className="meta">Born {formatDate(b.birthDay, b.state.region)}</p>
+              <div className="baby-tags">
+                <span>{cityLabel(b.state.city)}</span>
+                <span>{b.neighbourhood}</span>
+                <span>{b.socialClass} class</span>
+              </div>
+              <ul>
+                {b.family.map((f) => (
+                  <li key={`${f.relation}-${f.name}`}>
+                    <span className="rel">{f.relation}</span>
+                    <span>
+                      {f.name}, {f.age}
+                      {f.occupation ? <em> — {f.occupation}</em> : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <span className="pick">Live this life →</span>
+            </button>
+          ))}
+        </section>
+      </div>
     </main>
   );
 }
