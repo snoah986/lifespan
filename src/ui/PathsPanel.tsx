@@ -101,7 +101,7 @@ function details(game: Game, id: PathId, path: PathState): string[] {
 }
 
 /** For each playable path action: the archetype of the real module it would launch, or null (auto-resolves). */
-function usePlayable(game: Game, ids: string[]): Record<string, string | null> {
+export function usePlayable(game: Game, ids: string[]): Record<string, string | null> {
   const [found, setFound] = useState<Record<string, string | null>>({});
   const key = ids.join(',');
   useEffect(() => {
@@ -195,8 +195,8 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
   );
 }
 
-/** The four path dashboards with their actions (Career tab). */
-export function PathsPanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay?: (actionId: string) => void }) {
+/** The path dashboards with their actions. Pass `paths` to scope the panel to one workspace (fame, forces). */
+export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other lives' }: { game: Game; onChange: () => void; onPlay?: (actionId: string) => void; paths?: readonly PathId[]; heading?: string }) {
   const actions = game.pathActions();
   const playable = usePlayable(game, actions.map((a) => a.id));
   const locked = game.blocked || game.state.ended;
@@ -204,14 +204,15 @@ export function PathsPanel({ game, onChange, onPlay }: { game: Game; onChange: (
     if (game.takePathAction(id)) onChange();
   };
   const record = game.state.log.filter((entry) => entry.eventId?.startsWith('path_')).slice(-12).reverse();
+  const shown = paths ?? PATH_IDS;
   return (
     <div className="paths-panel">
-      <h3 className="drawer-sub">Other lives</h3>
+      <h3 className="drawer-sub">{heading}</h3>
       <p className="meta">
         {locked ? 'Answer the card in front of you first.' : 'One move per path each month. Heat, press and risk build up; they also cool if you let them.'}
       </p>
       <div className="path-grid">
-        {PATH_IDS.map((id) => (
+        {shown.map((id) => (
           <PathCard key={id} game={game} id={id} actions={actions.filter((a) => a.path === id).map((a) => (locked ? { ...a, available: false, reason: a.reason ?? 'Answer the current card first.' } : a))} onAct={act} onPlay={locked ? undefined : onPlay} playable={playable} />
         ))}
       </div>

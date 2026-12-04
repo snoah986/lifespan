@@ -20,9 +20,37 @@ import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim
 import { recordCrimeCase } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
-import { nudge } from './effects';
+import { leavePath, nudge } from './effects';
 import { addToStash, awe, card, cash, heatOf, imprison, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
 import type { ContactKind, CrewMember, CrewRole, PathState } from './types';
+import {
+  CORRUPTION_OFFERS,
+  CRIME_TIERS,
+  ENDGAME_OPTIONS,
+  PREP_BEATS,
+  SUPPLY_ROUTES,
+  clearPrep,
+  corruptionOffers,
+  crimeTier,
+  delegationCapacity,
+  endgameOptions,
+  ensureScale,
+  doctrineOf,
+  factionsOf,
+  heatStage,
+  launderingRate,
+  localBribeAvailable,
+  opsecOf,
+  poachOdds,
+  prepBonus,
+  prepLevel,
+  taskforceForms,
+  taskforceRisk,
+  type DoctrineId,
+  type EndgameId,
+  type PrepBeat,
+  type SupplyRoute,
+} from './crimeScale';
 
 const MAX_CREW = 5;
 const MAX_FRONTS = 3;
@@ -69,7 +97,7 @@ export const OPERATIONS: readonly OpDef[] = [
   { id: 'armed_robbery', label: () => 'Armed robbery', hint: 'A bank, a post office, a security van. Needs muscle and a driver. People get hurt.', rank: 3, needs: (_s, c) => (hasRole(c, 'muscle') && hasRole(c, 'driver') ? undefined : 'Needs muscle and a driver in the crew.'), odds: 0.62, take: [4, 10], heat: 26, standing: 24, danger: 0.12, attrs: ['courage', 'stressTolerance'] },
   { id: 'heist', label: () => 'Plan a heist', hint: 'Months of planning for one night. Needs three in the crew, one of them a fixer.', rank: 3, needs: (_s, c) => (crewOf(c).length >= 3 && hasRole(c, 'fixer') ? undefined : 'Needs a crew of three, including a fixer.'), odds: 0.58, take: [8, 25], heat: 30, standing: 30, danger: 0.06, attrs: ['analytical', 'assertiveness', 'coordination'] },
   { id: 'protection', label: () => 'Run a protection racket', hint: 'Shops pay so nothing happens to their windows. Steady money for a year. Needs muscle.', rank: 3, needs: (_s, c) => (hasRole(c, 'muscle') ? undefined : 'Needs muscle in the crew.'), odds: 0.7, take: [2, 5], heat: 16, standing: 20, danger: 0.05, attrs: ['assertiveness', 'manipulation'] },
-  { id: 'smuggling', label: () => 'Smuggle through the docks', hint: 'Containers, lorries, a customs officer looking the other way. Needs a customs contact.', rank: 4, needs: (sim) => (hasContact(sim, 'customs') ? undefined : 'Needs a customs contact on the payroll.'), odds: 0.66, take: [10, 30], heat: 18, standing: 26, attrs: ['networking', 'analytical'] },
+  { id: 'smuggling', label: () => 'Smuggle through the docks', hint: 'Containers, lorries, a customs officer looking the other way. Needs a customs or port contact.', rank: 4, needs: (sim) => (hasContact(sim, 'customs') || hasContact(sim, 'port') ? undefined : 'Needs a customs or port contact on the payroll.'), odds: 0.66, take: [10, 30], heat: 18, standing: 26, attrs: ['networking', 'analytical'] },
   { id: 'syndicate', label: () => 'Syndicate business', hint: 'Other people’s crews, your percentage. The work of a boss.', rank: 5, odds: 0.7, take: [20, 60], heat: 20, standing: 20, attrs: ['assertiveness', 'networking', 'manipulation'] },
 ];
 
@@ -121,12 +149,199 @@ const CONTACT_LABEL: Record<ContactKind, (region: 'uk' | 'us') => string> = {
   police: (r) => (r === 'uk' ? 'a detective sergeant' : 'a precinct detective'),
   court: (r) => (r === 'uk' ? 'a clerk at the Crown Court' : 'a court clerk'),
   customs: (r) => (r === 'uk' ? 'a customs officer at Tilbury' : 'a customs inspector at Port Newark'),
+  port: (r) => (r === 'uk' ? 'a port official at the docks' : 'a port authority official'),
+  detective: (r) => (r === 'uk' ? 'a detective on the taskforce' : 'a detective working the case'),
+  politician: (r) => (r === 'uk' ? 'a compromised councillor' : 'a bought city official'),
 };
 
 const FRONT_KINDS = ['launderette', 'minicab office', 'café', 'scrap yard', 'bar', 'car wash'] as const;
 
 function frontCost(sim: Sim) {
   return multiply(awe(sim), 20);
+}
+
+/** The Crime tab's top strip: tier, heat stage, cash split, headcount and the scale block. */
+export function crimeStatus(sim: Sim) {
+  const c = paths(sim).crime;
+  const tier = crimeTier(c);
+  const stage = heatStage(c);
+  return {
+    tier,
+    stage,
+    heat: c.heat,
+    taskforce: Boolean(c.crimeScale?.taskforce),
+    rank: c.rank,
+    headcount: crewOf(c).length,
+    lieutenants: c.crimeScale?.lieutenants ?? 0,
+    squads: c.crimeScale?.squads ?? 0,
+    capacity: delegationCapacity(c),
+    doctrine: doctrineOf(c),
+    turf: c.crimeScale?.turf ?? 0,
+    dirty: c.stash ?? zero(sim.state.player.money.currency),
+    clean: sim.state.player.money,
+    laundering: launderingRate(c),
+    factions: factionsOf(c),
+    opsec: opsecOf(c),
+    prep: prepLevel(c),
+    prepBonus: prepBonus(c),
+    raidRisk: taskforceRisk(c),
+    safehouses: c.crimeScale?.safehouses ?? 0,
+    supply: c.crimeScale?.supply ?? { route: 'local' as SupplyRoute, quality: 70 },
+    pendingScore: c.pendingScore,
+  };
+}
+
+/** Odds of a big score coming off, prep included. Shown on the card and used by the action. */
+export function bigScoreOdds(sim: Sim): number {
+  const c = paths(sim).crime;
+  const odds = 0.4 + c.rank * 0.05 + prepBonus(c) + skill(sim, ['analytical', 'coordination', 'assertiveness']) * 0.15 + crewOf(c).length * 0.02 - c.heat / 400;
+  return Math.max(0.05, Math.min(0.95, odds));
+}
+
+export function bigScoreTake(sim: Sim): ReturnType<typeof multiply> {
+  const c = paths(sim).crime;
+  return multiply(awe(sim), 6 + c.rank * 4 + prepLevel(c) * 2);
+}
+
+/** The mid-score call: the job is going well, and how you finish it decides the money and the heat. */
+export function bigScoreCard(sim: Sim): Card {
+  const c = paths(sim).crime;
+  const tier = crimeTier(c);
+  const take = bigScoreTake(sim);
+  c.pendingScore = { opId: 'big_score', take, heat: 12 + c.rank * 3 };
+  return {
+    ...card(sim, 'path_score_call', `Inside the ${tier.label.toLowerCase()} score`, write(sim, `It is going well. The take on the table is about ${cash(sim, take)}, and the clock is running. How do you finish it?`), { significance: 4, interrupt: 'danger' }),
+    choices: [
+      { id: 'quiet', label: 'Go quiet', hint: 'Leave with less and leave nothing behind. Lowest heat.' },
+      { id: 'push', label: 'Push for the extra', hint: 'About a third more money. More heat, and it can still turn.' },
+      { id: 'back_mate', label: 'Back your mate', hint: 'Get everyone out safely. The crew will remember it.' },
+      { id: 'bolt', label: 'Bolt early', hint: 'Half the take, almost no heat.' },
+    ],
+  };
+}
+
+/** Applies the mid-score call. Called by paths.ts when the player answers the card. */
+export function resolveScoreCall(sim: Sim, choiceId: string): string {
+  const c = paths(sim).crime;
+  const pending = c.pendingScore;
+  c.pendingScore = undefined;
+  if (!pending) return 'The moment passes. Whatever was on the table is gone.';
+  const base = pending.take;
+  let take = base;
+  let heat = pending.heat;
+  let text: string;
+  switch (choiceId) {
+    case 'quiet':
+      take = multiply(base, 0.85);
+      heat = Math.round(pending.heat * 0.5);
+      text = 'You take the safe cut, wipe the surfaces and walk out with your hands in your pockets. Nobody follows you.';
+      break;
+    case 'push': {
+      const extra = roll(sim, 0.55 + skill(sim, ['courage', 'coordination']) * 0.2);
+      take = multiply(base, extra ? 1.35 : 0.9);
+      heat = Math.round(pending.heat * 1.5);
+      text = extra
+        ? 'You go back for the rest. It is heavier than you planned and worth it: the extra is in the bag before the first alarm.'
+        : 'You go back for the rest, and a door that should have been open is not. You get out with less than you had, and a camera has a good look at your coat.';
+      break;
+    }
+    case 'back_mate':
+      take = multiply(base, 0.8);
+      heat = Math.round(pending.heat * 0.7);
+      for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty + 10, 0, 100);
+      text = 'You go back for the one who is not moving. Everyone gets out, and everyone knows who came back.';
+      break;
+    case 'bolt':
+    default:
+      take = multiply(base, 0.5);
+      heat = Math.round(pending.heat * 0.25);
+      text = 'You take what is already in your hands and go. Behind you, somebody shouts your name once.';
+      break;
+  }
+  addToStash(sim, c, take);
+  nudge(c, { heat, standing: progress(c, 8 + crimeTier(c).index * 3) });
+  clearPrep(c);
+  log(sim, { kind: 'system', title: 'A score closed', text: `${cash(sim, take)} in the stash.`, significance: 3, eventId: 'crime_score' });
+  return `${text} ${cash(sim, take)} goes into the stash.`;
+}
+
+/** Ending the life: legit, exile, evidence, coup or succession. Real effects on business, fame and career. */
+export function crimeEndgame(sim: Sim, id: EndgameId): Card[] {
+  const s = sim.state;
+  const c = paths(sim).crime;
+  const scale = (c.crimeScale ??= {
+    doctrine: 'balanced', lieutenants: 0, squads: 0, turf: 20, safehouses: 0,
+    opsec: { burners: 0, encryption: 0, sweeps: 0 }, supply: { route: 'local', quality: 70 }, factions: {},
+  });
+  scale.endgame = id;
+  (scale.legacy ??= []).push(ENDGAME_OPTIONS.find((o) => o.id === id)?.label ?? id);
+  const tag = (flag: string) => { if (!s.player.flags.includes(flag)) s.player.flags.push(flag); };
+  if (id === 'legit') {
+    c.crew = [];
+    c.solo = true;
+    c.heat = 0;
+    c.stash = zero(s.player.money.currency);
+    leavePath(sim, 'crime');
+    tag('went_legit');
+    s.player.happiness = clamp(s.player.happiness + 6, 0, 100);
+    log(sim, { kind: 'milestone', title: 'Out of the life', text: 'The fronts stay open, the books stay clean and the phone stops ringing at night.', significance: 5, eventId: 'crime_legit' });
+    return [card(sim, 'path_crime', 'Daylight', 'You sell what cannot be explained, keep what can, and let the firm become a firm. For a while you still check the mirrors.', { significance: 5 })];
+  }
+  if (id === 'exile') {
+    c.crew = [];
+    c.fronts = [];
+    c.contacts = [];
+    c.heat = 0;
+    c.crimeScale!.turf = 0;
+    leavePath(sim, 'crime');
+    tag('exiled');
+    log(sim, { kind: 'milestone', title: 'Gone abroad', text: 'A one-way ticket, a rented flat and a name nobody there can pronounce.', significance: 5, eventId: 'crime_exile' });
+    return [card(sim, 'path_crime', 'The other side of the water', 'The crew are a story you tell in a bar where nobody knows the ending. The money is real; the rest is behind you.', { significance: 5 })];
+  }
+  if (id === 'evidence') {
+    c.crew = [];
+    c.heat = 10;
+    c.convictions = 0;
+    c.prison = undefined;
+    c.busy = undefined;
+    c.busyUntil = undefined;
+    for (const f of factionsOf(c)) scale.factions[f.id] = -100;
+    leavePath(sim, 'crime');
+    tag('informer');
+    s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) - 12, 0, 100);
+    log(sim, { kind: 'milestone', title: 'State’s evidence', text: 'You give them the names, the routes and the dates. The file closes. The street does not forget.', significance: 5, eventId: 'crime_evidence' });
+    return [card(sim, 'path_crime', 'A statement', 'You sit in a room with a solicitor and a detective and talk for six hours. Somewhere across the city, doors are already opening.', { significance: 5, interrupt: 'danger' })];
+  }
+  if (id === 'coup') {
+    const loyal = (c.crew ?? []).filter((m) => m.loyalty >= 55).length;
+    c.operations++;
+    if (loyal === 0 || !roll(sim, 0.25 + loyal * 0.08)) {
+      c.crew = [];
+      c.crimeScale!.turf = Math.max(0, (c.crimeScale!.turf ?? 20) - 20);
+      c.crimeScale!.lieutenants = 0;
+      nudge(c, { heat: 18, standing: -20 });
+      log(sim, { kind: 'system', title: 'The coup fails', text: 'The inner circle chooses the firm over you.', significance: 4, eventId: 'crime_coup_failed' });
+      return [card(sim, 'path_crime', 'A short meeting', 'Two lieutenants, one door, and a decision you were not invited to. You leave with your life and not much else.', { significance: 4, interrupt: 'danger' })];
+    }
+    const payout = multiply(c.stash ?? zero(s.player.money.currency), 0.5);
+    addToStash(sim, c, multiply(payout, -1));
+    pay(sim, payout);
+    c.crew = [];
+    c.crimeScale!.lieutenants = 0;
+    c.crimeScale!.squads = 0;
+    leavePath(sim, 'crime');
+    log(sim, { kind: 'milestone', title: 'Handed over', text: 'You name the next boss, take your share and watch the machine run without you.', significance: 5, eventId: 'crime_coup' });
+    return [card(sim, 'path_crime', 'The handover', `You take ${cash(sim, payout)} and the title goes to someone who has earned it. The firm keeps working; you stop being the one it works for.`, { significance: 5 })];
+  }
+  // Succession: retire at the top and leave the machine to someone younger.
+  c.crew = [];
+  c.crimeScale!.lieutenants = 0;
+  leavePath(sim, 'crime');
+  s.player.retired = true;
+  tag('crime_successor');
+  s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) + 5, 0, 100);
+  log(sim, { kind: 'milestone', title: 'A successor named', text: 'The firm has a new face and you have a chair by a window.', significance: 5, eventId: 'crime_succession' });
+  return [card(sim, 'path_crime', 'The long view', 'You name a successor, keep a cut and spend the first quiet week of your adult life doing nothing at all.', { significance: 5 })];
 }
 
 export function crimeDeepActions(): ActionDef[] {
@@ -188,6 +403,7 @@ export function crimeDeepActions(): ActionDef[] {
       show: (sim) => active(sim) && paths(sim).crime.rank >= 2,
       blocker: (sim) => {
         if (hasContact(sim, 'police') && hasContact(sim, 'court') && (paths(sim).crime.rank < 4 || hasContact(sim, 'customs'))) return 'Everyone worth paying is paid.';
+        if (contactToBuy(sim) === 'police' && !localBribeAvailable(paths(sim).crime)) return 'Too hot for a local arrangement. You need real leverage now.';
         return sim.state.player.money.units >= multiply(awe(sim), 3 * (paths(sim).crime.rank + 1)).units ? undefined : 'Not enough money to make it worth their while.';
       },
       run: (sim, perf) => {
@@ -257,6 +473,392 @@ export function crimeDeepActions(): ActionDef[] {
         return [card(sim, 'path_crime', c.solo ? 'Alone' : 'Company', c.solo ? 'You stop answering certain calls. From now on, every job is yours alone: every penny, and every risk.' : 'You let it be known you are looking for good people again.', { significance: 2 })];
       },
     },
+  ];
+  // ---- Crime at scale (the Crime tab) -----------------------------------------------------------------------------
+  const prep: ActionDef[] = PREP_BEATS.map((beat) => ({
+    id: `crime_prep_${beat.id}`,
+    path: 'crime' as const,
+    group: 'Scores and ops',
+    free: true,
+    label: () => `Prepare: ${beat.label.toLowerCase()}`,
+    hint: `${beat.hint} Three beats add up to +12% on a big score.`,
+    show: (sim: Sim) => active(sim) && paths(sim).crime.rank >= 1 && !paths(sim).crime.busy,
+    blocker: (sim: Sim) => {
+      const c = paths(sim).crime;
+      if ((c.prep?.[beat.id] ?? 0) >= 3) return 'That part is as ready as it will get.';
+      if (beat.id === 'gear' && sim.state.player.money.units < multiply(awe(sim), 1.5).units) return `Gear costs ${cash(sim, multiply(awe(sim), 1.5))}.`;
+      return undefined;
+    },
+    run: (sim: Sim) => {
+      const c = paths(sim).crime;
+      c.prep ??= { casing: 0, gear: 0, getaway: 0 };
+      c.prep[beat.id as PrepBeat] = (c.prep[beat.id as PrepBeat] ?? 0) + 1;
+      if (beat.id === 'gear') pay(sim, multiply(multiply(awe(sim), 1.5), -1));
+      return [card(sim, 'path_crime', `Prepared: ${beat.label.toLowerCase()}`, `${beat.hint} One more thing off the list.`, { significance: 1 })];
+    },
+  }));
+  const scores: ActionDef[] = [
+    {
+      id: 'crime_big_score',
+      path: 'crime',
+      group: 'Scores and ops',
+      label: () => 'Run a big score',
+      hint: 'A bigger job with prep behind it. If it goes well, you make the call mid-score: money, heat or the crew.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 2 && !paths(sim).crime.pendingScore,
+      blocker: (sim) => (crewOf(paths(sim).crime).length >= 2 ? undefined : 'Needs at least two in the crew.'),
+      run: (sim, perf) => {
+        const c = paths(sim).crime;
+        if (!roll(sim, bigScoreOdds(sim), perf)) {
+          clearPrep(c);
+          nudge(c, { heat: 10 + c.rank * 2, standing: -6 });
+          return [card(sim, 'path_crime', 'The score goes wrong early', 'A light comes on where no light should be. You leave the gear, keep your face down and lose the month.', { significance: 3 })];
+        }
+        return [bigScoreCard(sim)];
+      },
+    },
+  ];
+  const crewTurf: ActionDef[] = [
+    {
+      id: 'crime_fair_cut',
+      path: 'crime',
+      group: 'Crew and turf',
+      label: () => 'Pay everyone a fair cut',
+      hint: 'A tenth of the stash, shared evenly. Cheaper than being talked about.',
+      show: (sim) => active(sim) && crewOf(paths(sim).crime).length > 0,
+      blocker: (sim) => ((paths(sim).crime.stash?.units ?? 0n) > 0n ? undefined : 'Nothing in the stash to share.'),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        c.stash = multiply(c.stash!, 0.9);
+        for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty + 8, 0, 100);
+        return [card(sim, 'path_crime', 'A fair cut', 'The split is written on the back of a beer mat and nobody argues. Fair is cheaper than loyal.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'crime_skim',
+      path: 'crime',
+      group: 'Crew and turf',
+      label: () => 'Skim a little off the top',
+      hint: 'Take more than your share. Nobody notices for a month; somebody always notices.',
+      show: (sim) => active(sim) && crewOf(paths(sim).crime).length > 0,
+      blocker: (sim) => ((paths(sim).crime.stash?.units ?? 0n) > 0n ? undefined : 'Nothing in the stash to skim.'),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const cut = multiply(c.stash!, 0.1);
+        c.stash = multiply(c.stash!, 0.88);
+        pay(sim, cut);
+        for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty - 10, 0, 100);
+        return [card(sim, 'path_crime', 'A small correction', `${cash(sim, cut)} moves quietly into your own pocket. The crew say nothing. They count, though.`, { significance: 2 })];
+      },
+    },
+    ...([
+      ['tight', 'Tight grip'],
+      ['balanced', 'Balanced autonomy'],
+      ['hands_off', 'Hands-off, high cut'],
+    ] as const).map(([id, label]): ActionDef => ({
+      id: `crime_doctrine_${id}`,
+      path: 'crime',
+      group: 'Crew and turf',
+      free: true,
+      label: () => `Run the firm: ${label.toLowerCase()}`,
+      hint: id === 'tight' ? 'You sign off everything: more control, less money.' : id === 'hands_off' ? 'They run it, you take a bigger cut: more money, less loyalty.' : 'Lieutenants run the day-to-day; you set the lines.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 2,
+      blocker: (sim) => (doctrineOf(paths(sim).crime) === id ? 'That is how the firm runs already.' : undefined),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        scale.doctrine = id as DoctrineId;
+        for (const m of c.crew ?? []) m.loyalty = clamp(m.loyalty + (id === 'tight' ? -2 : id === 'hands_off' ? -4 : 3), 0, 100);
+        return [card(sim, 'path_crime', `The firm runs ${label.toLowerCase()}`, id === 'tight' ? 'Everything comes across your desk twice. Nothing moves without you, including the money.' : id === 'hands_off' ? 'The lieutenants run the weeks. You take the largest envelope and ask fewer questions.' : 'The lieutenants get a budget and a warning. The warning is the important part.', { significance: 2 })];
+      },
+    })),
+    {
+      id: 'crime_promote_lieutenant',
+      path: 'crime',
+      group: 'Crew and turf',
+      free: true,
+      label: () => 'Make someone a lieutenant',
+      hint: 'An inner circle with squads under it. They carry the month and take a bigger share.',
+      show: (sim) => active(sim) && (paths(sim).crime.crew?.length ?? 0) >= 3,
+      blocker: (sim) => {
+        const c = paths(sim).crime;
+        const cap = delegationCapacity(c);
+        if ((c.crimeScale?.lieutenants ?? 0) >= cap.lieutenants) return `${crimeTier(c).label} scale allows ${cap.lieutenants} lieutenant${cap.lieutenants === 1 ? '' : 's'}.`;
+        return (c.crew ?? []).some((m) => !m.lieutenant && m.loyalty >= 50) ? undefined : 'Nobody in the crew has earned it yet.';
+      },
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        const pick = (c.crew ?? []).filter((m) => !m.lieutenant).sort((a, b) => b.loyalty - a.loyalty)[0]!;
+        pick.lieutenant = true;
+        pick.squadSize = 2 + c.rank;
+        pick.nerve = Math.max(pick.nerve ?? 50, 55);
+        scale.lieutenants = (scale.lieutenants ?? 0) + 1;
+        scale.squads = (scale.squads ?? 0) + (2 + c.rank);
+        const npc = sim.state.npcs[pick.npcId];
+        return [card(sim, 'path_crime', 'An inner circle', `${npc ? `${npc.firstName} ${npc.surname}` : 'Your best person'} runs ${pick.squadSize} people now and answers only to you. The rest of the crew watch the promotion and recalculate.`, { significance: 3 })];
+      },
+    },
+    {
+      id: 'crime_faction_trade',
+      path: 'crime',
+      group: 'Crew and turf',
+      label: () => 'Trade with another faction',
+      hint: 'A lane, a van, a favour. Clean money and warmer relations.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 1,
+      blocker: (sim) => (factionsOf(paths(sim).crime).some((f) => f.relation > -10) ? undefined : 'Nobody will take your call.'),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        const friend = factionsOf(c).filter((f) => f.relation > -10).sort((a, b) => b.relation - a.relation)[0]!;
+        const gain = multiply(awe(sim), 1.5 + sim.rng.events.next() * 2);
+        pay(sim, gain);
+        scale.factions[friend.id] = clamp(friend.relation + 12, -100, 100);
+        return [card(sim, 'path_crime', `A word with ${friend.name}`, `A lane is shared, a van borrowed and ${cash(sim, gain)} changes hands. ${friend.name} end the month warmer towards you.`, { significance: 2 })];
+      },
+    },
+    {
+      id: 'crime_faction_poach',
+      path: 'crime',
+      group: 'Crew and turf',
+      label: () => 'Poach a lieutenant',
+      hint: 'Money and a better title. Their old firm will notice, and will not forget.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 2 && crimeTier(paths(sim).crime).index >= 1,
+      blocker: (sim) => (factionsOf(paths(sim).crime).some((f) => f.relation > -40) ? undefined : 'Nobody in the trade will meet you.'),
+      run: (sim, perf) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        const target = factionsOf(c).sort((a, b) => b.relation - a.relation)[0]!;
+        if (!roll(sim, poachOdds(target, c), perf)) {
+          scale.factions[target.id] = clamp(target.relation - 15, -100, 100);
+          nudge(c, { heat: 6 });
+          return [card(sim, 'path_crime', 'A polite refusal', `${target.name} listen, take the drink, and pass the offer up the line. By Friday they know your name and your number.`, { significance: 2 })];
+        }
+        const rng = sim.rng.npc;
+        const npc = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(24, 50)), context: 'other', bond: 'acquaintance', occupation: 'lieutenant', relationship: 35 });
+        (c.crew ??= []).push({ npcId: npc.id, role: 'fixer', loyalty: 60, nerve: 65, lieutenant: true, squadSize: 3 + c.rank });
+        scale.lieutenants = (scale.lieutenants ?? 0) + 1;
+        scale.squads = (scale.squads ?? 0) + (3 + c.rank);
+        scale.factions[target.id] = clamp(target.relation - 25, -100, 100);
+        nudge(c, { standing: 10, heat: 4 });
+        return [card(sim, 'path_crime', 'A better offer', `${npc.firstName} ${npc.surname} comes over with ${3 + c.rank} people and a list of ${target.name}'s quiet routes. ${target.name} hear about it before lunch.`, { significance: 3 })];
+      },
+    },
+    {
+      id: 'crime_faction_pressure',
+      path: 'crime',
+      group: 'Crew and turf',
+      label: () => 'Push a rival off a corner',
+      hint: 'Turf is taken with people and nerve. Failure costs faces, and sometimes teeth.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 1 && crimeTier(paths(sim).crime).index >= 1,
+      run: (sim, perf) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        const target = factionsOf(c).sort((a, b) => a.relation - b.relation)[0]!;
+        const odds = 0.4 + crewOf(c).length * 0.05 + (scale.turf ?? 0) / 200 + c.rank * 0.03;
+        if (roll(sim, odds, perf)) {
+          scale.turf = clamp((scale.turf ?? 0) + 10, 0, 100);
+          scale.factions[target.id] = clamp(target.relation - 20, -100, 100);
+          nudge(c, { heat: 8, standing: 8 });
+          return [card(sim, 'path_crime', 'The corner is yours', `${target.name} pull back from two streets and a stairwell. Nobody calls the police about any of it.`, { significance: 3 })];
+        }
+        scale.turf = clamp((scale.turf ?? 0) - 8, 0, 100);
+        scale.factions[target.id] = clamp(target.relation - 12, -100, 100);
+        for (const m of c.crew ?? []) m.loyalty = clamp(m.loyalty - 8, 0, 100);
+        nudge(c, { heat: 10 });
+        if (sim.rng.events.chance(0.35)) sim.state.player.health = clamp(sim.state.player.health - 7, 0, 100);
+        return [card(sim, 'path_crime', 'Pushed back', 'They were more people than you thought, and earlier than you thought. You keep the corner you had and lose a little of the rest.', { significance: 3 })];
+      },
+    },
+    {
+      id: 'crime_faction_truce',
+      path: 'crime',
+      group: 'Crew and turf',
+      free: true,
+      label: () => 'Call a truce',
+      hint: 'War costs money and attention. A truce costs pride.',
+      show: (sim) => active(sim) && factionsOf(paths(sim).crime).some((f) => f.relation < 0),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        for (const f of factionsOf(c)) scale.factions[f.id] = clamp(f.relation + 20, -100, 100);
+        nudge(c, { heat: -8 });
+        return [card(sim, 'path_crime', 'A quiet table', 'Two cars, a back room and no weapons on the table. Nothing is forgiven; the shooting stops.', { significance: 2 })];
+      },
+    },
+  ];
+  const supplyOps: ActionDef[] = [
+    {
+      id: 'crime_supply_route',
+      path: 'crime',
+      group: 'Supply and opsec',
+      free: true,
+      label: (sim) => (paths(sim).crime.crimeScale?.supply?.route === 'import' ? 'Move sourcing back to the city' : 'Open an import route'),
+      hint: 'Import pays far more and brings customs, cranes and paperwork with it.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 2,
+      blocker: (sim) => (crimeTier(paths(sim).crime).index >= 2 ? undefined : 'Import needs organised scale: a syndicate, not a crew.'),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        const next: SupplyRoute = scale.supply.route === 'import' ? 'local' : 'import';
+        scale.supply.route = next;
+        nudge(c, { heat: next === 'import' ? 6 : -4 });
+        return [card(sim, 'path_crime', next === 'import' ? 'The docks' : 'Back to the city', next === 'import' ? `A container arrives every six weeks with ${SUPPLY_ROUTES.import.label.toLowerCase()} paperwork and a margin nobody at the market can match. Customs have your plate number now.` : 'The containers stop. The lanes get smaller and quieter, and the margin with them.', { significance: 3 })];
+      },
+    },
+    {
+      id: 'crime_supply_cut',
+      path: 'crime',
+      group: 'Supply and opsec',
+      label: () => 'Cut the product for margin',
+      hint: 'More money per kilo, worse quality and more complaints. Cheap now, expensive later.',
+      show: (sim) => active(sim) && crimeTier(paths(sim).crime).index >= 1,
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        scale.supply.quality = clamp(scale.supply.quality - 15, 5, 100);
+        const gain = multiply(awe(sim), 2 + c.rank * 0.5);
+        pay(sim, gain);
+        nudge(c, { heat: 3 });
+        return [card(sim, 'path_crime', 'A little more margin', `${cash(sim, gain)} extra this month. The regulars notice the difference before you do, and the hospital notices after.`, { significance: 2 })];
+      },
+    },
+    {
+      id: 'crime_supply_quality',
+      path: 'crime',
+      group: 'Supply and opsec',
+      label: () => 'Pay for better product',
+      hint: 'Clean supply costs money and keeps the repeat custom. Less blowback, less heat.',
+      show: (sim) => active(sim) && crimeTier(paths(sim).crime).index >= 1,
+      blocker: (sim) => (sim.state.player.money.units >= multiply(awe(sim), 3).units ? undefined : `Needs ${cash(sim, multiply(awe(sim), 3))} clean.`),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        pay(sim, multiply(multiply(awe(sim), 3), -1));
+        scale.supply.quality = clamp(scale.supply.quality + 15, 5, 100);
+        nudge(c, { heat: -3 });
+        return [card(sim, 'path_crime', 'Better stock', 'You pay over the odds for a cleaner supply and put the word out that the quality is back. It is.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'crime_buy_safehouse',
+      path: 'crime',
+      group: 'Supply and opsec',
+      label: () => 'Rent another safehouse',
+      hint: 'A place for gear and people that is not your address. More safehouses, fewer raids that find anything.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 2,
+      blocker: (sim) => {
+        const n = paths(sim).crime.crimeScale?.safehouses ?? 0;
+        if (n >= 4) return 'Four places is already more than you can visit in a week.';
+        const cost = multiply(awe(sim), 10 * (n + 1));
+        return sim.state.player.money.units >= cost.units ? undefined : `Needs ${cash(sim, cost)} clean.`;
+      },
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        const cost = multiply(awe(sim), 10 * (scale.safehouses + 1));
+        pay(sim, multiply(cost, -1));
+        scale.safehouses += 1;
+        return [card(sim, 'path_crime', 'A flat above a shop', `${cash(sim, cost)} up front, keys in a plant pot, and a landlord who does not ask. Gear goes in the back room.`, { significance: 2 })];
+      },
+    },
+    {
+      id: 'crime_opsec_burners',
+      path: 'crime',
+      group: 'Supply and opsec',
+      label: () => 'Buy clean phones',
+      hint: 'Burners and dead drops: plans stop living on one handset.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 1,
+      blocker: (sim) => (sim.state.player.money.units >= multiply(awe(sim), 0.8).units ? undefined : `Needs ${cash(sim, multiply(awe(sim), 0.8))} clean.`),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        pay(sim, multiply(multiply(awe(sim), 0.8), -1));
+        scale.opsec.burners = Math.min(6, scale.opsec.burners + 2);
+        return [card(sim, 'path_crime', 'New numbers', 'Three handsets, three numbers, one kept in a locker at the leisure centre. The old ones go in a canal.', { significance: 1 })];
+      },
+    },
+    {
+      id: 'crime_opsec_sweep',
+      path: 'crime',
+      group: 'Supply and opsec',
+      label: () => 'Sweep for bugs and tighten comms',
+      hint: 'Encrypted comms and a proper sweep. A wiretap that hears nothing is worse than no wiretap.',
+      show: (sim) => active(sim) && paths(sim).crime.rank >= 1,
+      blocker: (sim) => (sim.state.player.money.units >= multiply(awe(sim), 2).units ? undefined : `Needs ${cash(sim, multiply(awe(sim), 2))} clean.`),
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        pay(sim, multiply(multiply(awe(sim), 2), -1));
+        scale.opsec.encryption = Math.min(5, scale.opsec.encryption + 1);
+        scale.opsec.sweeps = Math.min(5, scale.opsec.sweeps + 1);
+        nudge(c, { heat: -4 });
+        return [card(sim, 'path_crime', 'Clean rooms', 'A man with a case and no conversation goes over the flat, the cars and the office above the café. He finds two things that should not be there.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'crime_delegate',
+      path: 'crime',
+      group: 'Supply and opsec',
+      label: () => 'Let the lieutenants run the month',
+      hint: 'Squads work the lanes while you stay out of sight. Their loyalty and your doctrine decide what comes back.',
+      show: (sim) => active(sim) && (paths(sim).crime.crimeScale?.lieutenants ?? 0) > 0 && crimeTier(paths(sim).crime).index >= 2,
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const scale = ensureScale(c);
+        const doctrine = doctrineOf(c);
+        const share = doctrine === 'tight' ? 0.9 : doctrine === 'hands_off' ? 1.2 : 1;
+        const weeks = (scale.squads ?? 0) * (0.5 + (scale.turf ?? 0) / 100) * share;
+        const take = multiply(awe(sim), weeks);
+        addToStash(sim, c, take);
+        for (const m of c.crew ?? []) if (m.lieutenant) m.loyalty = clamp(m.loyalty + (doctrine === 'hands_off' ? -4 : doctrine === 'tight' ? 0 : 4), 0, 100);
+        nudge(c, { heat: 4, standing: 4 });
+        return [card(sim, 'path_crime', 'The machine runs', `${scale.squads} people worked lanes you never saw. ${cash(sim, take)} comes back in a sports bag, minus what stuck to their fingers.`, { significance: 3 })];
+      },
+    },
+  ];
+  const heatStash: ActionDef[] = [
+    ...CORRUPTION_OFFERS.map((offer): ActionDef => ({
+      id: `crime_leverage_${offer.id}`,
+      path: 'crime',
+      group: 'Heat and stash',
+      label: () => `Buy leverage: ${offer.label.toLowerCase()}`,
+      hint: `${offer.effect} Takes money, time and dirt; can still fail under a taskforce.`,
+      show: (sim) => active(sim) && paths(sim).crime.rank >= offer.minTier + 1,
+      blocker: (sim) => {
+        const c = paths(sim).crime;
+        if ((c.contacts ?? []).some((k) => k.kind === offer.id && k.until > sim.state.day)) return 'That arrangement is already in place.';
+        const current = corruptionOffers(c).find((o) => o.id === offer.id)!;
+        if (!current.available) return current.reason;
+        const cost = multiply(awe(sim), offer.costWeeks);
+        return sim.state.player.money.units >= cost.units ? undefined : `Needs ${cash(sim, cost)} clean.`;
+      },
+      run: (sim) => {
+        const c = paths(sim).crime;
+        const current = corruptionOffers(c).find((o) => o.id === offer.id)!;
+        const cost = multiply(awe(sim), offer.costWeeks);
+        pay(sim, multiply(cost, -1));
+        const rng = sim.rng.npc;
+        const npc = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(38, 60)), context: 'other', occupation: offer.label });
+        if (!roll(sim, current.realOdds)) {
+          nudge(c, { heat: 16 });
+          if (!c.crimeScale) ensureScale(c);
+          c.crimeScale!.taskforce = true;
+          return [card(sim, 'path_crime', 'A leak', `${npc.firstName} ${npc.surname} takes the money, then takes a meeting with somebody senior. ${cash(sim, cost)} gone, and a taskforce with your name on the door.`, { significance: 4, interrupt: 'danger' })];
+        }
+        (c.contacts ??= []).push({ kind: offer.id, npcId: npc.id, until: addYears(sim.state.day, 4) });
+        return [card(sim, 'path_crime', 'Leverage', `${npc.firstName} ${npc.surname} is now useful: ${offer.effect.toLowerCase()} It cost ${cash(sim, cost)} and a file of photographs nobody discusses again.`, { significance: 4 })];
+      },
+    })),
+    ...ENDGAME_OPTIONS.map((option): ActionDef => ({
+      id: `crime_end_${option.id}`,
+      path: 'crime' as const,
+      group: 'Heat and stash',
+      label: () => `End it: ${option.label.toLowerCase()}`,
+      hint: `${option.hint} ${option.effect}`,
+      show: (sim: Sim) => active(sim) && crimeTier(paths(sim).crime).index >= option.minTier,
+      blocker: (sim: Sim) => endgameOptions(paths(sim).crime).find((o) => o.id === option.id)?.reason,
+      run: (sim: Sim) => crimeEndgame(sim, option.id),
+    })),
   ];
   const prison: ActionDef[] = [
     {
@@ -520,7 +1122,7 @@ export function crimeDeepActions(): ActionDef[] {
       },
     },
   ];
-  return [...ops, ...people, ...prison];
+  return [...ops, ...people, ...prep, ...scores, ...crewTurf, ...supplyOps, ...heatStash, ...prison];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -744,6 +1346,20 @@ export function tickCrimeDepth(sim: Sim): Card | undefined {
     else addToStash(sim, c, multiply(c.racket.weekly, 4.3));
   }
   if (c.contacts?.length) c.contacts = c.contacts.filter((k) => k.until > s.day);
+  // Clean businesses (fronts' respectable cousins) let the stash be washed through company books.
+  c.cleanBusinesses = (s.business?.companies ?? []).filter((co) => co.playerManaged && co.status !== 'exited').length;
+  // A taskforce forms when the heat stays high; it disbands only after a long quiet spell.
+  if (c.crimeScale) {
+    if (!c.crimeScale.taskforce && taskforceForms(c, sim.rng.events.next())) {
+      c.crimeScale.taskforce = true;
+      nudge(c, { heat: 5 });
+      return card(sim, 'path_crime', 'A taskforce with your name on it', 'A superintendent gives a press conference about organised crime and a new unit gets a budget, a whiteboard and your photograph.', { significance: 4, interrupt: 'danger' });
+    }
+    if (c.crimeScale.taskforce && taskforceForms(c, sim.rng.events.next())) {
+      c.crimeScale.taskforce = false;
+      return card(sim, 'path_crime', 'The unit is stood down', 'The budget moves elsewhere, the whiteboard is wiped and the file goes in a drawer. For now.', { significance: 2 });
+    }
+  }
   for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty - 1, 0, 100);
   if (c.fronts?.length) {
     pay(sim, multiply(awe(sim), 0.25 * c.fronts.length));

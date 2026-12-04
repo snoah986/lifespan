@@ -102,6 +102,8 @@ export interface Job {
   openSession?: string;
   /** Shifts the player actually played since the last monthly tick (used instead of auto-resolve). */
   playedShifts?: { score: number; masteryGain: number; completed: boolean }[];
+  /** Standing pay rise won at the job (0.08 = 8% above the grade's rate). */
+  raise?: number;
 }
 
 export type SchoolType = 'primary' | 'grammar' | 'secondary_modern' | 'comprehensive' | 'private';

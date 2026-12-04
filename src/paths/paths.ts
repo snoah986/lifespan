@@ -18,7 +18,8 @@ import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, setCaseStatus } from '../engine/justiceLedger';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
-import { arrestCard, arrestShield, crimeDeepActions, frontBonus, informOn, releaseOnLicence, resolveArrest, resolveParole, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
+import { launderingRate } from './crimeScale';
+import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence, resolveArrest, resolveParole, resolveScoreCall, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 
 /** One player-initiated action per path per month. */
@@ -316,18 +317,22 @@ const ACTIONS: ActionDef[] = [
   {
     id: 'crime_launder',
     path: 'crime',
+    group: 'Heat and stash',
     label: () => 'Launder the stash',
-    hint: 'Pass the cash through a business that takes cash. Some of it sticks to the fingers on the way.',
-    show: active('crime'),
-    blocker: (sim) => ((paths(sim).crime.stash?.units ?? 0n) > 0n ? undefined : 'Nothing in the stash.'),
+    hint: 'Pass the cash through a front or a company that takes cash. Fronts clean more, and the rest waits.',
+    show: (sim) => active('crime')(sim) && ((paths(sim).crime.fronts?.length ?? 0) > 0 || (paths(sim).crime.cleanBusinesses ?? 0) > 0),
+    blocker: (sim) => {
+      if ((paths(sim).crime.stash?.units ?? 0n) <= 0n) return 'Nothing in the stash.';
+      return launderingRate(paths(sim).crime) > 0 ? undefined : 'No front or clean business to pass it through yet.';
+    },
     run: (sim, perf) => {
       const s = sim.state;
       const c = paths(sim).crime;
       const stash = own(sim, c.stash!);
-      const keep = clamp((c.rank >= 3 ? 0.85 : 0.7) + frontBonus(c) + (perf ? (perf.score - 0.5) * 0.2 : 0), 0.5, 0.95);
+      const keep = clamp(launderingRate(c) + (perf ? (perf.score - 0.5) * 0.15 : 0), 0.08, 0.9);
       const clean = multiply(stash, keep);
       pay(sim, clean);
-      c.stash = money(stash.currency, 0n);
+      c.stash = money(stash.currency, stash.units - clean.units);
       nudge(c, { heat: c.rank >= 3 ? 2 : 5 });
       const front = sim.rng.text.pick(['a launderette', 'a minicab office', 'a café that never seems to have customers', 'a scrap yard', 'a betting shop']);
       return [card(sim, 'path_crime', 'Clean money', `The stash goes through ${front} a little at a time and comes out the other side as ${cash(sim, clean)} of perfectly ordinary takings. The rest is the cost of doing business.`)];
@@ -1126,6 +1131,8 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
       return resolveTrial(sim, choiceId);
     case 'path_parole':
       return resolveParole(sim, choiceId);
+    case 'path_score_call':
+      return resolveScoreCall(sim, choiceId);
     case 'path_awards':
     case 'path_paparazzi':
     case 'path_sponsor':

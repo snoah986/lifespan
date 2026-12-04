@@ -64,6 +64,31 @@ export interface PathState {
   prison?: PrisonState;
   /** Supervision after release. */
   licence?: { monthsRemaining: number; startDay: Day; violations: number; lastCheckInMonth: number };
+  /** Clean businesses the player can pass dirty cash through (derived count saved by the crime tab). */
+  cleanBusinesses?: number;
+  /** Big-score preparation beats: casing, gear, getaway. Consumed by the score. */
+  prep?: { casing: number; gear: number; getaway: number };
+  /** A score waiting on the player's mid-score call. */
+  pendingScore?: { opId: string; take: Money; heat: number };
+  /** Crime at scale: doctrine, hierarchy, turf, supply, OpSec and the endgame. */
+  crimeScale?: {
+    doctrine: 'tight' | 'balanced' | 'hands_off';
+    lieutenants: number;
+    squads: number;
+    turf: number;
+    safehouses: number;
+    opsec: { burners: number; encryption: number; sweeps: number };
+    supply: { route: 'local' | 'import'; quality: number };
+    factions: Record<string, number>;
+    taskforce?: boolean;
+    endgame?: 'legit' | 'exile' | 'evidence' | 'coup' | 'succession';
+    legacy?: string[];
+  };
+  /** Decorations and commendations (armed forces and intelligence). */
+  decorations?: string[];
+  /** Mission count beyond deployments, and a cover identity at intelligence scale. */
+  missions?: number;
+  cover?: 'none' | 'civilian' | 'deep';
 
   // Fame
   /** Public standing, 0–100. Separate from rank: a star can be loathed. */
@@ -138,12 +163,18 @@ export interface FameWork {
 }
 
 export type CrewRole = 'driver' | 'muscle' | 'fixer' | 'lookout' | 'hacker';
-export type ContactKind = 'police' | 'court' | 'customs';
+export type ContactKind = 'police' | 'court' | 'customs' | 'port' | 'detective' | 'politician';
 export interface CrewMember {
   npcId: string;
   role: CrewRole;
   /** 0–100; low loyalty talks to the police. */
   loyalty: number;
+  /** 0–100: how steady under pressure. Optional for saves written before scale play. */
+  nerve?: number;
+  /** Runs a squad or a cell at syndicate scale. */
+  lieutenant?: boolean;
+  /** People under this lieutenant. */
+  squadSize?: number;
 }
 
 export type PathsState = Record<PathId, PathState>;

@@ -154,7 +154,7 @@ export function weeklyWage(sim: Sim): Money {
   if (!job) return money(awe.currency, 0n);
   const career = careerById(job.careerId);
   const mult = career ? career.wage[job.level] : 1;
-  const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult)));
+  const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + (job.raise ?? 0)))));
   return scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp), 10_000n);
 }
 

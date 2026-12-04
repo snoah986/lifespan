@@ -74,8 +74,10 @@ describe('crime', () => {
     const stash = c.stash!.units;
     const before = game.state.player.money.units;
     if (stash > 0n) {
+      // Laundering needs a front or a clean business (the Crime tab's Heat & Stash rules); a café cleans part of it.
+      c.fronts = [{ kind: 'café', bought: game.state.day }];
       act(game, 'crime_launder');
-      expect(c.stash!.units).toBe(0n);
+      expect(c.stash!.units).toBeLessThan(stash);
       const gained = game.state.player.money.units - before;
       expect(gained).toBeGreaterThan(0n);
       expect(gained).toBeLessThan(stash);

@@ -4,8 +4,9 @@
  */
 import { WorldPanel } from './WorldPanel';
 import { SchoolPanel } from './SchoolPanel';
-import { CareerDoors } from './CareerDoors';
-import { JobMarket } from './Openings';
+import { CareerPanel } from './CareerPanel';
+import { CrimePanel } from './CrimePanel';
+import { PublicLifePanel } from './PublicLifePanel';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
@@ -21,17 +22,16 @@ import { findMinigame, findPlayable } from './minigames';
 import { MinigameHost } from './MinigameHost';
 import { MinigameErrorBoundary } from './MinigameErrorBoundary';
 import { Desk } from './Desk';
-import { PathSummary, PathsPanel } from './PathsPanel';
+import { PathSummary } from './PathsPanel';
 import { UpdatesPanel } from './UpdatesPanel';
-import { PATH_LABELS, rankTitle } from '../paths/types';
+import { rankTitle } from '../paths/types';
 import { inPrison, serviceWage } from '../paths/paths';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
 import { BusinessPanel } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
-import { Group, PanelHead, Pill, Pills, stageWord } from './kit';
-import { ProjectStudio } from './ProjectStudio';
+import { PanelHead, Pill, Pills, stageWord } from './kit';
 import { LifeArc, PeopleWeb } from './Analytics';
 import { IdentityLine, ObjectivesBox, PulseStrip, RivalWatch, SceneHeader, StageColumns, Ticker, WaitingOn, nextMilestone, waitingOn } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
@@ -45,9 +45,9 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = 'people' | 'log' | 'school' | 'career' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings' | 'custody';
-const TABS: Tab[] = ['people', 'log', 'school', 'career', 'business', 'politics', 'cases', 'world', 'desk', 'settings'];
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', school: 'School', career: 'Career', business: 'Business', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody' };
+type Tab = 'people' | 'log' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings' | 'custody';
+const TABS: Tab[] = ['people', 'log', 'school', 'career', 'fame', 'crime', 'business', 'politics', 'cases', 'world', 'desk', 'settings'];
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -250,7 +250,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'custody' && <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'people' && <People game={game} />}
           {activeTab === 'log' && <LifeLog game={game} />}
-          {activeTab === 'career' && <><CareerLedger game={game} onChange={refresh} onPlay={startPathSession} /><ProjectStudio game={game} onChange={refresh} /></>}
+          {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
+          {activeTab === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
+          {activeTab === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'business' && (
             <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onAdvance={advance} onChange={refresh} />
           )}
@@ -510,71 +512,6 @@ function notWorkingText(game: Game): string {
     if (p.paths[id].active && service) return `${rankTitle(id, p.paths[id], game.state.region)} · ${formatMoney(service, { date: game.state.day })} a week`;
   }
   return p.retired ? 'Retired' : p.education.stage === 'finished' ? 'Not working' : educationText(game);
-}
-
-function CareerLedger({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
-  const state = game.state;
-  const paths = state.player.paths;
-  const servicePath = paths.military.active ? 'military' : paths.intelligence.active ? 'intelligence' : undefined;
-  const job = state.player.job;
-  const career = job && careerById(job.careerId);
-  const history = state.log.filter((entry) => ['New job', 'Promotion', 'Let Go', 'Retirement'].includes(entry.title)).slice(-30).reverse();
-  return (
-    <div className="career-ledger">
-      <header className="panel-head">
-        <p className="panel-kicker">Career</p>
-        <h2>{job && career ? career.titles[job.level] : servicePath ? rankTitle(servicePath, paths[servicePath], state.region) : 'Current work'}</h2>
-        {job && career ? (
-          <>
-            <Pills>
-              <Pill label="Wage" value={`${formatMoney(weeklyWage(game.sim), { date: state.day })}/wk`} tone="good" />
-              <Pill label="Since" value={yearOfDay(job.startDay)} />
-            </Pills>
-            <Bar label="Performance" value={Math.round(job.performance * 100)} tone="good" />
-            <Bar label="Mastery" value={Math.round((job.mastery / 20) * 100)} tone="good" />
-          </>
-        ) : servicePath ? (
-          <p className="meta">{PATH_LABELS[servicePath].name} · {notWorkingText(game).split(' · ').slice(1).join(' · ')}</p>
-        ) : (
-          <p className="meta">{inPrison(game.sim) ? 'Serving a prison sentence.' : state.player.retired ? 'Retired from work.' : game.age < 16 ? `Work starts after school. You are ${game.age}.` : 'No current job.'}</p>
-        )}
-      </header>
-      <JobMarket game={game} onChange={onChange} />
-      <CareerDoors game={game} />
-      <SessionHistory game={game} />
-      <PathsPanel game={game} onChange={onChange} onPlay={onPlay} />
-      <Group title="Career history" meta={history.length ? `${history.length} entries` : undefined} collapsible open={history.length > 0 && history.length <= 6}>
-        {history.length ? (
-          <ol className="career-entries">
-            {history.map((entry, i) => <li key={`${entry.day}-${i}`}><span className="meta">{yearOfDay(entry.day)} · age {entry.age}</span><strong>{entry.title}</strong><p>{entry.text}</p></li>)}
-          </ol>
-        ) : <p className="meta">Your work history will collect here.</p>}
-      </Group>
-    </div>
-  );
-}
-
-const GRADE_LABEL: Record<string, string> = { fail: 'Disaster', poor: 'Poor', fair: 'Fair', good: 'Good', excellent: 'Excellent' };
-
-/** Recent minigame sessions (played and auto-resolved) from the session bridge. */
-function SessionHistory({ game }: { game: Game }) {
-  const recent = (game.state.sessions ?? []).slice(-8).reverse();
-  if (recent.length === 0) return null;
-  return (
-    <Group title="Recent sessions" meta={`${recent.length} shown`} collapsible>
-      <ol className="career-entries">
-        {recent.map((r, i) => (
-          <li key={`${r.day}-${i}`}>
-            <span className="meta">
-              {yearOfDay(r.day)} · {r.played ? 'played' : 'left to chance'}
-            </span>
-            <strong>{r.label}</strong>
-            <p>{r.completed ? GRADE_LABEL[r.grade] : 'Walked away'}</p>
-          </li>
-        ))}
-      </ol>
-    </Group>
-  );
 }
 
 function LifeLog({ game }: { game: Game }) {
