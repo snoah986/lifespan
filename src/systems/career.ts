@@ -203,7 +203,8 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   const yearsAtLevel = yearsBetween(job.levelSince, s.day);
   const boss = Object.values(s.npcs).find((n) => n.isBoss && n.deathDay === undefined && n.context === 'work');
   const politicsBonus = boss ? Math.max(-0.01, Math.min(0.02, boss.relationship / 5000)) : 0;
-  if (job.level < 2 && yearsAtLevel >= PROMOTION_MIN_YEARS && job.performance > PROMOTION_THRESHOLD && sim.rng.events.chance(Math.max(0, 0.02 + (job.performance - PROMOTION_THRESHOLD) * 0.3 + politicsBonus))) {
+  const accessMultiplier = 1 + sim.state.policyModifiers.employmentAccessBp / 10_000;
+  if (job.level < 2 && yearsAtLevel >= PROMOTION_MIN_YEARS && job.performance > PROMOTION_THRESHOLD && sim.rng.events.chance(Math.min(0.25, Math.max(0, (0.02 + (job.performance - PROMOTION_THRESHOLD) * 0.3 + politicsBonus) * accessMultiplier)))) {
     job.level = (job.level + 1) as 0 | 1 | 2;
     job.levelSince = s.day;
     p.happiness = clamp(p.happiness + 8, 0, 100);

@@ -30,6 +30,21 @@ describe('Economy (UK data from content/economics)', () => {
     expect(future).toBeCloseTo(100 * 1.025 ** 10, 0);
   });
 
+  it('has US price indexing for 1945–1946 births and fills wage-series gaps through 2026', () => {
+    const packs = loadContentDir('content').economics;
+    const usCpi = packs.find((p) => p.country === 'US' && p.metric === 'consumer_price_index')!;
+    const usWages = packs.find((p) => p.country === 'US' && p.metric === 'average_weekly_earnings')!;
+    expect(usCpi.points.find((p) => p.year === 1945)?.value).toBe(17_992);
+    expect(usCpi.points.find((p) => p.year === 1946)?.value).toBe(19_517);
+    expect(economy.priceIndex('US', d('1945-07-01'))).toBeGreaterThan(0);
+    expect(economy.priceIndex('US', d('1946-07-01'))).toBeGreaterThan(0);
+    expect(usWages.points[0]?.year).toBe(1945);
+    expect(usWages.points.at(-1)?.year).toBe(2026);
+    for (let i = 1; i < usWages.points.length; i++) {
+      expect(usWages.points[i]!.year - usWages.points[i - 1]!.year).toBeLessThanOrEqual(5);
+    }
+  });
+
   it('is identity for currencies without data', () => {
     expect(new Economy([]).inflate({ currency: 'USD', units: 100n }, d('1950'), d('2000'))).toEqual({ currency: 'USD', units: 100n });
   });

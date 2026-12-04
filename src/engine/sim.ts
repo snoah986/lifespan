@@ -6,7 +6,7 @@ import { ATTRIBUTES, type AttributeId } from './attributes';
 import { addYears, yearOfDay, yearsBetween, type Day } from './calendar';
 import { evalCondition, type ConditionScope } from './conditions';
 import type { Condition } from './conditionTypes';
-import { add, compare, money, type Money } from './money';
+import { add, compare, money, scale, type Money } from './money';
 import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStream } from './rng';
 import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
 import { careerById } from '../data/careers';
@@ -153,7 +153,8 @@ export function weeklyWage(sim: Sim): Money {
   if (!job) return money(awe.currency, 0n);
   const career = careerById(job.careerId);
   const mult = career ? career.wage[job.level] : 1;
-  return money(awe.currency, BigInt(Math.round(Number(awe.units) * mult)));
+  const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult)));
+  return scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp), 10_000n);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
