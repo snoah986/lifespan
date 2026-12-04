@@ -14,7 +14,7 @@ import { resolveLiveSkin } from '../minigames/live_performance/skins';
 import { resolveMarketSkin } from '../minigames/market_terminal/skins';
 import { foundBusiness } from '../world/business';
 import { draftBill, planCampaign } from '../paths/politics';
-import { runPathAction } from '../paths/paths';
+import { imprison, runPathAction } from '../paths/paths';
 import { arrestCard } from '../paths/crime';
 
 const content = loadContentDir('content');
@@ -40,6 +40,32 @@ function npcId(game: Game): string {
 }
 
 describe('justice bridge', () => {
+  it('releases on a winning parole result even if its verdict label says denied', () => {
+    const g = adult('parole-win');
+    imprison(g.sim, 12);
+    g.state.queue = [{ id: 'parole-win-card', day: g.state.day, source: 'system', eventId: 'path_parole', category: 'path', interrupt: 'danger', title: 'Parole board', body: '', choices: [{ id: 'remorse', label: 'Show remorse' }], roles: {} }];
+    const begun = g.beginBridgeSession({ kind: 'card', eventId: 'path_parole', choiceId: 'remorse' })!;
+    const text = g.recordBridgeSession(played(begun.input, 0.4, { verdict: 'denied', metrics: { won: 1 } }));
+    expect(text).toMatch(/Parole granted/);
+    expect(g.currentCard?.outcome?.text).toBe(text);
+    expect(g.state.player.paths.crime.busy).toBeUndefined();
+    expect(g.state.player.paths.crime.prison?.paroleApproved).toBe(true);
+    expect(g.state.player.paths.crime.licence?.monthsRemaining).toBeGreaterThan(0);
+    expect(g.state.inbox.some((item) => item.subject === 'Conditions of release')).toBe(true);
+  });
+
+  it('keeps the player in custody after a losing parole result', () => {
+    const g = adult('parole-loss');
+    imprison(g.sim, 12);
+    g.state.queue = [{ id: 'parole-loss-card', day: g.state.day, source: 'system', eventId: 'path_parole', category: 'path', interrupt: 'danger', title: 'Parole board', body: '', choices: [{ id: 'remorse', label: 'Show remorse' }], roles: {} }];
+    const begun = g.beginBridgeSession({ kind: 'card', eventId: 'path_parole', choiceId: 'remorse' })!;
+    const text = g.recordBridgeSession(played(begun.input, 0.4, { verdict: 'denied', metrics: { won: 0 } }));
+    expect(text).toMatch(/Parole refused/);
+    expect(g.state.player.paths.crime.busy).toBe('prison');
+    expect(g.state.player.paths.crime.prison?.paroleApproved).toBe(false);
+    expect(g.state.player.paths.crime.licence).toBeUndefined();
+  });
+
   it('keeps player convictions and case status in sync without double counting', () => {
     const g = adult('case-conviction-sync');
     const c = recordCrimeCase(g.sim, { crimeType: 'fraud' });

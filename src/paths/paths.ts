@@ -18,7 +18,7 @@ import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, setCaseStatus } from '../engine/justiceLedger';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
-import { arrestCard, arrestShield, crimeDeepActions, frontBonus, informOn, resolveArrest, resolveParole, startLicence, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
+import { arrestCard, arrestShield, crimeDeepActions, frontBonus, informOn, releaseOnLicence, resolveArrest, resolveParole, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 
 /** One player-initiated action per path per month. */
@@ -848,13 +848,7 @@ function tickCrime(sim: Sim): Card | undefined {
   const c = paths(sim).crime;
   if (c.busy === 'prison') {
     if ((c.busyUntil ?? 0) > s.day) return tickPrison(sim);
-    c.busy = undefined;
-    c.busyUntil = undefined;
-    c.defence = undefined;
-    s.player.happiness = clamp(s.player.happiness + 10, 0, 100);
-    startLicence(sim);
-    letter(sim, s.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Conditions of release', `You are released on licence for ${c.licence?.monthsRemaining ?? 0} months. Report to your supervising officer monthly, observe the 10 pm curfew, and notify us before changing address.`);
-    log(sim, { kind: 'milestone', title: 'Released on licence', text: `Custody ended after ${c.prison?.monthsServed ?? 0} months. ${c.licence?.monthsRemaining ?? 0} months of supervision remain.`, significance: 4, eventId: 'prison_release' });
+    releaseOnLicence(sim, false);
     return card(sim, 'path_prison', 'Released on licence', 'The gate opens on a morning like any other. Your clothes are out of fashion and so, you suspect, are you. A monthly check-in and a ten o’clock curfew come with you.', { significance: 4, interrupt: 'danger' });
   }
   const licenceCard = tickLicence(sim);

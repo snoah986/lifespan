@@ -601,7 +601,10 @@ function applyCard(sim: Sim, spec: Extract<BridgeSpec, { kind: 'card' }>, r: Min
     return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 });
   }
   if (spec.eventId === 'path_parole') {
-    const granted = verdictOf(r, r.score >= 0.5 ? 'paroled' : 'denied') === 'paroled';
+    // Some courtroom endings can carry a stale "denied" verdict label even after the board's win marker is set.
+    // The explicit win signal takes precedence so a completed winning hearing can never turn into a refusal.
+    const boardWon = r.metrics.won === 1 || r.incidents.includes('verdict_won');
+    const granted = boardWon || verdictOf(r, r.score >= 0.5 ? 'paroled' : 'denied') === 'paroled';
     const text = resolveParoleSession(sim, granted);
     if (granted) {
       const linked = (s.justiceLedger ?? []).find((c) => playerIsSuspect(sim, c) && c.status === 'convicted');

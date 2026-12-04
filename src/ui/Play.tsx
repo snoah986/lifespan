@@ -250,12 +250,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'custody' && <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'people' && <People game={game} />}
           {activeTab === 'log' && <LifeLog game={game} />}
-          {activeTab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
+          {activeTab === 'career' && <><CareerLedger game={game} onChange={refresh} onPlay={startPathSession} /><ProjectStudio game={game} onChange={refresh} /></>}
           {activeTab === 'business' && (
-            <>
-              <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onAdvance={advance} onChange={refresh} />
-              <ProjectStudio game={game} onChange={refresh} />
-            </>
+            <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onAdvance={advance} onChange={refresh} />
           )}
           {activeTab === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
           {activeTab === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}

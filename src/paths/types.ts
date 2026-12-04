@@ -154,6 +154,7 @@ export interface PrisonState {
   alliance?: 'none' | 'faction';
   appealed?: boolean;
   paroleHeard?: boolean;
+  paroleApproved?: boolean;
   paroleHearings?: number;
   lastParoleMonth?: number;
   lastTickMonth?: number;
