@@ -1,42 +1,403 @@
 /** Persistent enterprise, treasury, and portfolio operations. */
-import { add, multiply, money, type Money } from '../engine/money';
+import { add, formatMoney, money, multiply, zero, type Currency, type Money } from '../engine/money';
+import { yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
-import type { Sim } from '../engine/sim';
-import type { BusinessCompany, PortfolioPosition } from '../engine/state';
+import { addCorrespondence, correspondenceKind } from '../engine/desk';
+import { createNpc, type Sim } from '../engine/sim';
+import type { BusinessCompany, MarketAsset, PortfolioPosition } from '../engine/state';
 
-const zero = (sim: Sim): Money => money(sim.state.country === 'US' ? 'USD' : 'GBP', 0n);
-const ledger = (sim: Sim) => (sim.state.business ??= { companies: [], positions: [] });
+const ledger = (sim: Sim) => (sim.state.business ??= { companies: [], positions: [], marketAssets: [] });
+const currentCurrency = (sim: Sim): Currency => sim.state.country === 'US' ? 'USD' : 'GBP';
+const zeroFor = (sim: Sim): Money => zero(currentCurrency(sim));
+const safeTicker = (name: string): string => name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5).padEnd(3, 'X');
+
+const MARKET_SEEDS: readonly Omit<MarketAsset, 'price'>[] = [
+  { id: 'uk_broad_market', ticker: 'LONX', name: 'London broad market fund', sector: 'index', city: 'london', currency: 'GBP', volatility: 0.08 },
+  { id: 'uk_property', ticker: 'UKPR', name: 'UK property shares', sector: 'property', city: 'london', currency: 'GBP', volatility: 0.13 },
+  { id: 'uk_consumer', ticker: 'UKCS', name: 'UK consumer and retail shares', sector: 'retail', city: 'london', currency: 'GBP', volatility: 0.11 },
+  { id: 'us_broad_market', ticker: 'NYCX', name: 'New York broad market fund', sector: 'index', city: 'new_york', currency: 'USD', volatility: 0.09 },
+  { id: 'us_technology', ticker: 'USTK', name: 'US technology shares', sector: 'tech', city: 'new_york', currency: 'USD', volatility: 0.18 },
+  { id: 'us_property', ticker: 'USPR', name: 'US property shares', sector: 'property', city: 'new_york', currency: 'USD', volatility: 0.14 },
+  { id: 'digital_token', ticker: 'DGT', name: 'Speculative digital token basket', sector: 'memecoin', city: 'new_york', currency: 'USD', volatility: 0.55 },
+];
+
+export const BUYOUT_BOARD = [
+  { id: 'borough_cafe', name: 'Two-table neighbourhood café', sector: 'hospitality' as const, weeks: 34, units: 1, staff: 4, reputation: 72 },
+  { id: 'parcel_route', name: 'Independent parcel route', sector: 'logistics' as const, weeks: 42, units: 2, staff: 9, reputation: 65 },
+  { id: 'local_media', name: 'Local radio and production studio', sector: 'media' as const, weeks: 70, units: 1, staff: 13, reputation: 78 },
+  { id: 'property_portfolio', name: 'Small residential property portfolio', sector: 'property' as const, weeks: 90, units: 3, staff: 2, reputation: 61 },
+] as const;
+export const VENTURE_BOARD = [
+  { id: 'green_buildings', name: 'Low-carbon buildings venture', sector: 'property' as const, weeks: 120, city: 'london' as const },
+  { id: 'creator_tools', name: 'Independent creator tools studio', sector: 'tech' as const, weeks: 150, city: 'new_york' as const },
+  { id: 'community_logistics', name: 'Community logistics platform', sector: 'logistics' as const, weeks: 95, city: 'new_york' as const },
+] as const;
+
+function marketAssets(sim: Sim): MarketAsset[] {
+  const book = ledger(sim);
+  book.marketAssets ??= [];
+  for (const seed of MARKET_SEEDS) {
+    if (book.marketAssets.some((x) => x.id === seed.id)) continue;
+    const country = seed.currency === 'USD' ? 'US' : 'UK';
+    const weekly = sim.economy.averageWeeklyEarnings(country, sim.state.day);
+    book.marketAssets.push({ ...seed, price: multiply(weekly, seed.sector === 'memecoin' ? 0.7 : seed.sector === 'index' ? 8 : 4) });
+  }
+  return book.marketAssets;
+}
+
+function convert(sim: Sim, value: Money, currency: Currency): Money {
+  return value.currency === currency ? value : sim.economy.convert(value, currency, sim.state.day);
+}
+
+function tickerFor(sim: Sim, companyId: string, name: string): string {
+  const stem = safeTicker(name);
+  return `${stem.slice(0, 4)}${(parseInt(companyId.replace(/\D/g, '').slice(-1) || '0', 10) + 1) % 10}`;
+}
+
+function makeCompany(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, city = sim.state.city): BusinessCompany {
+  const inCompanyCurrency = convert(sim, capital, city === 'new_york' ? 'USD' : 'GBP');
+  return {
+    id: `co_${sim.state.nextId++}`, name: name.trim() || 'New venture', sector, city, founded: sim.state.day,
+    treasury: inCompanyCurrency, debt: zero(inCompanyCurrency.currency), units: 1, staff: 0, weeklyWage: zero(inCompanyCurrency.currency),
+    valuation: multiply(inCompanyCurrency, 1.2), public: false, equityPct: 100, auditHeat: 0, clout: 0,
+    marginBp: 2800, marketingBp: 500, staffMorale: 60, reputation: 60, status: 'operating', playerManaged: true, executives: [], supplierStrategy: 'local', staffAgreement: 'standard',
+    quarterlyRevenue: zero(inCompanyCurrency.currency), quarterlyCosts: zero(inCompanyCurrency.currency),
+    quarterToDateRevenue: zero(inCompanyCurrency.currency), quarterToDateCosts: zero(inCompanyCurrency.currency), operatingMonths: 0,
+    sharePrice: money(inCompanyCurrency.currency, inCompanyCurrency.units > 0n ? (inCompanyCurrency.units / 1000n || 1n) : 1n),
+    dividendYield: 0.02, publicFloatPct: 0,
+  };
+}
+
 export function foundBusiness(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money): BusinessCompany {
   const p = sim.state.player;
   if (capital.currency !== p.money.currency || p.money.units < capital.units) throw new Error('Insufficient personal capital.');
   p.money = money(p.money.currency, p.money.units - capital.units);
-  const c: BusinessCompany = { id: `co_${sim.state.nextId++}`, name: name.trim() || 'New venture', sector, city: sim.state.city, founded: sim.state.day, treasury: capital, debt: zero(sim), units: 1, staff: 0, weeklyWage: zero(sim), valuation: multiply(capital, 1.2), public: false, equityPct: 100, auditHeat: 0, clout: 0, marginBp: 2800, marketingBp: 500, staffMorale: 60 };
-  ledger(sim).companies.push(c); log(sim, { kind: 'milestone', title: `${c.name} opens`, text: `A ${sector} business begins in ${c.city === 'london' ? 'London' : 'New York'}.`, significance: 3, eventId: 'business_founded' }); return c;
+  const c = makeCompany(sim, name, sector, capital);
+  ledger(sim).companies.push(c);
+  log(sim, { kind: 'milestone', title: `${c.name} opens`, text: `A ${sector} business begins in ${c.city === 'london' ? 'London' : 'New York'}.`, significance: 3, eventId: 'business_founded' });
+  notice(sim, 'Business register', `${c.name} is open`, `The ${sector} venture begins trading with ${formatMoney(c.treasury, { date: sim.state.day })} in its treasury.`);
+  return c;
 }
-export function injectCapital(sim: Sim, companyId: string, amount: Money): void { const c = company(sim, companyId); if (sim.state.player.money.units < amount.units) throw new Error('Insufficient personal capital.'); sim.state.player.money = money(amount.currency, sim.state.player.money.units - amount.units); c.treasury = add(c.treasury, amount); c.valuation = add(c.valuation, multiply(amount, 0.8)); }
-export function issueDebt(sim: Sim, companyId: string, amount: Money): void { const c = company(sim, companyId); c.treasury = add(c.treasury, amount); c.debt = add(c.debt, amount); c.valuation = add(c.valuation, multiply(amount, 0.35)); }
-export function tuneOperations(sim: Sim, companyId: string, changes: { marginBp?: number; marketingBp?: number; staff?: number }): void { const c = company(sim, companyId); if (changes.marginBp !== undefined) c.marginBp = Math.max(500, Math.min(8000, changes.marginBp)); if (changes.marketingBp !== undefined) c.marketingBp = Math.max(0, Math.min(3000, changes.marketingBp)); if (changes.staff !== undefined) { const next = Math.max(0, Math.min(5000, Math.floor(changes.staff))); c.staffMorale = Math.max(0, Math.min(100, c.staffMorale + (next > c.staff ? -2 : 2))); c.staff = next; c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.65); } }
-export function scaleBusiness(sim: Sim, companyId: string, units: number): void { const c = company(sim, companyId); const addUnits = Math.max(1, Math.floor(units)); const cost = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), addUnits * 52); if (c.treasury.units < cost.units) throw new Error('The company treasury cannot fund that expansion.'); c.treasury = money(cost.currency, c.treasury.units - cost.units); c.units += addUnits; c.valuation = add(c.valuation, multiply(cost, 1.15)); }
-export function sweepDividend(sim: Sim, companyId: string, amount: Money): void { const c = company(sim, companyId); if (c.treasury.units < amount.units) throw new Error('Insufficient company cash.'); const personal = multiply(amount, c.equityPct / 100); c.treasury = money(amount.currency, c.treasury.units - amount.units); sim.state.player.money = add(sim.state.player.money, personal); }
-export function buyPosition(sim: Sim, companyId: string, kind: PortfolioPosition['kind'], amount: Money, equityPct = 0): PortfolioPosition { if (sim.state.player.money.units < amount.units) throw new Error('Insufficient personal capital.'); sim.state.player.money = money(amount.currency, sim.state.player.money.units - amount.units); const pos = { id: `pos_${sim.state.nextId++}`, companyId, kind, equityPct: Math.max(0, Math.min(100, equityPct)), invested: amount }; ledger(sim).positions.push(pos); return pos; }
-export function marketResult(sim: Sim, companyId: string, result: { score: number; metrics: Record<string, number> }): void { const c = company(sim, companyId); const netReturn = (result.metrics.returnPct ?? 0) / 100; const exposure = multiply(c.treasury, Math.min(0.25, 0.05 + (result.metrics.positionCount ?? 0) * 0.02)); const pnl = multiply(exposure, Math.max(-0.5, Math.min(0.5, netReturn))); const dividends = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), Math.max(0, result.metrics.dividends ?? 0) / 1000); c.treasury = money(c.treasury.currency, c.treasury.units + pnl.units + dividends.units < 0n ? 0n : c.treasury.units + pnl.units + dividends.units); if (result.metrics.controlStake) c.equityPct = Math.min(100, c.equityPct + 5); c.valuation = multiply(c.valuation, Math.max(0.5, 1 + Math.max(-0.3, Math.min(0.3, netReturn)) + (result.metrics.controlStake ? 0.08 : 0))); c.clout = Math.max(0, Math.min(100, c.clout + (result.score - 0.5) * 20)); }
-export function ipo(sim: Sim, companyId: string, soldPct = 20): void { const c = company(sim, companyId); const pct = Math.max(1, Math.min(c.equityPct, soldPct)); c.public = true; c.equityPct -= pct; sim.state.player.money = add(sim.state.player.money, multiply(c.valuation, pct / 100)); }
-export function company(sim: Sim, id: string): BusinessCompany { const c = ledger(sim).companies.find((x) => x.id === id); if (!c) throw new Error('Company not found.'); return c; }
 
-/** Monthly operating cash flow, with distinct sector exposure and payroll pressure. */
+export function company(sim: Sim, id: string): BusinessCompany {
+  const c = ledger(sim).companies.find((x) => x.id === id);
+  if (!c) throw new Error('Company not found.');
+  return c;
+}
+
+export function injectCapital(sim: Sim, companyId: string, amount: Money): void {
+  const c = company(sim, companyId); const contribution = convert(sim, amount, c.treasury.currency);
+  if (sim.state.player.money.units < amount.units) throw new Error('Insufficient personal capital.');
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - amount.units);
+  c.treasury = add(c.treasury, contribution); c.valuation = add(c.valuation, multiply(contribution, 0.8));
+  notice(sim, 'Company accounts', `Capital added to ${c.name}`, `A personal capital injection of ${formatMoney(amount, { date: sim.state.day })} has been recorded.`);
+}
+
+export function issueDebt(sim: Sim, companyId: string, amount: Money): void {
+  const c = company(sim, companyId); const borrowing = convert(sim, amount, c.treasury.currency);
+  c.treasury = add(c.treasury, borrowing); c.debt = add(c.debt, borrowing); c.valuation = add(c.valuation, multiply(borrowing, 0.35));
+  log(sim, { kind: 'milestone', title: `${c.name} borrows working capital`, text: `The company raises ${formatMoney(borrowing, { date: sim.state.day })} in debt.`, significance: 2, eventId: 'business_debt' });
+}
+
+export function tuneOperations(sim: Sim, companyId: string, changes: { marginBp?: number; marketingBp?: number; staff?: number }): void {
+  const c = company(sim, companyId);
+  if (changes.marginBp !== undefined) c.marginBp = Math.max(500, Math.min(8000, changes.marginBp));
+  if (changes.marketingBp !== undefined) c.marketingBp = Math.max(0, Math.min(3000, changes.marketingBp));
+  if (changes.staff !== undefined) {
+    const next = Math.max(0, Math.min(5000, Math.floor(changes.staff)));
+    c.staffMorale = Math.max(0, Math.min(100, c.staffMorale + (next > c.staff ? -2 : 2)));
+    c.staff = next; c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.65);
+  }
+}
+
+export function appointExecutive(sim: Sim, companyId: string, title: string): void {
+  const c = company(sim, companyId);
+  if (!c.playerManaged || (c.units < 3 && !c.public)) throw new Error('A formal board is only needed once the company has scaled.');
+  if (c.executives.length >= 3) throw new Error('The board already has three executive seats.');
+  const npc = createNpc(sim, sim.rng.npc, { birthDay: sim.state.day - 35 * 365, context: 'work', occupation: title, relationship: 0 });
+  const expertise = Math.round((npc.attributes.networking + npc.attributes.mathAptitude + npc.attributes.assertiveness) / 3);
+  c.executives.push({ npcId: npc.id, title, competence: expertise, loyalty: 55 + sim.rng.npc.int(0, 35), scandalRisk: sim.rng.npc.int(3, 32) });
+  notice(sim, 'Company secretary', `${npc.firstName} ${npc.surname} appointed`, `${title} joins the board of ${c.name}.`);
+  log(sim, { kind: 'milestone', title: `${npc.firstName} ${npc.surname} joins ${c.name}`, text: `The ${title.toLowerCase()} appointment brings competence ${expertise} and scandal exposure ${c.executives.at(-1)!.scandalRisk}.`, significance: 2, eventId: 'business_executive_appointed' });
+}
+
+export function chooseSupplierStrategy(sim: Sim, companyId: string, strategy: BusinessCompany['supplierStrategy']): void {
+  const c = company(sim, companyId); c.supplierStrategy = strategy;
+  notice(sim, 'Procurement office', `${c.name} changes supplier terms`, `The company adopts a ${strategy} supply strategy for its next trading period.`);
+  log(sim, { kind: 'milestone', title: `${c.name} supplier strategy changed`, text: `Supplier risk and input costs now follow the ${strategy} arrangement.`, significance: 2, eventId: 'business_supplier_strategy' });
+}
+
+export function chooseStaffAgreement(sim: Sim, companyId: string, agreement: BusinessCompany['staffAgreement']): void {
+  const c = company(sim, companyId); c.staffAgreement = agreement;
+  c.staffMorale = clamp(c.staffMorale + (agreement === 'union' ? 12 : agreement === 'lean' ? -10 : 2), 0, 100);
+  notice(sim, 'Staff representative', `${c.name} updates workforce terms`, `A ${agreement} workforce agreement has been recorded.`);
+  log(sim, { kind: 'milestone', title: `${c.name} workforce terms changed`, text: `The ${agreement} agreement changes payroll pressure and staff morale.`, significance: 2, eventId: 'business_workforce_terms' });
+}
+
+export function linkCrimeFront(sim: Sim, companyId: string): void {
+  const c = company(sim, companyId); const path = sim.state.player.paths.crime;
+  if (!path.active) throw new Error('You need an active Crime path to link a cash business as a front.');
+  if (!['hospitality', 'retail', 'franchise'].includes(c.sector)) throw new Error('Only a cash-heavy hospitality or retail business can act as a front.');
+  if ((path.fronts?.length ?? 0) >= 3) throw new Error('Three fronts is as many as the operation can maintain.');
+  const fee = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 52);
+  if (sim.state.player.money.units < fee.units) throw new Error('The compliance and cash-handling setup fee is beyond your available personal cash.');
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - fee.units);
+  (path.fronts ??= []).push({ kind: c.sector, bought: sim.state.day }); c.auditHeat = clamp(c.auditHeat + 12, 0, 100);
+  log(sim, { kind: 'milestone', title: `${c.name} linked to the crew`, text: 'The company now provides a cash-laundering route, with extra audit exposure.', significance: 4, eventId: 'business_crime_front' });
+  notice(sim, 'Accountant', 'Cash handling arrangement opened', `${c.name} is linked to the operation. Keep the books separate and the audit exposure in view.`);
+}
+
+export function scaleBusiness(sim: Sim, companyId: string, units: number): void {
+  const c = company(sim, companyId); const addUnits = Math.max(1, Math.floor(units));
+  const cost = convert(sim, multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), addUnits * 52), c.treasury.currency);
+  if (c.treasury.units < cost.units) throw new Error('The company treasury cannot fund that expansion.');
+  c.treasury = money(cost.currency, c.treasury.units - cost.units); c.units += addUnits; c.valuation = add(c.valuation, multiply(cost, 1.15));
+}
+
+export function quarterlyAction(sim: Sim, companyId: string, action: 'research' | 'marketing' | 'cost_cuts' | 'layoffs'): void {
+  const c = company(sim, companyId);
+  if (action === 'research') { spendCompany(c, multiply(c.treasury, 0.08)); c.valuation = multiply(c.valuation, 1.06); c.clout = Math.min(100, c.clout + 3); }
+  if (action === 'marketing') { spendCompany(c, multiply(c.treasury, 0.06)); c.marketingBp = Math.min(3000, c.marketingBp + 250); c.clout = Math.min(100, c.clout + 5); }
+  if (action === 'cost_cuts') { c.marginBp = Math.min(8000, c.marginBp + 200); c.staffMorale = Math.max(0, c.staffMorale - 8); }
+  if (action === 'layoffs') { c.staff = Math.max(0, Math.floor(c.staff * 0.85)); c.staffMorale = Math.max(0, c.staffMorale - 16); c.marginBp = Math.min(8000, c.marginBp + 100); }
+  log(sim, { kind: 'milestone', title: `${c.name}: ${action.replace('_', ' ')}`, text: `The board records a ${action.replace('_', ' ')} decision for the coming quarter.`, significance: 2, eventId: `business_${action}` });
+  notice(sim, c.name, 'Quarterly decision recorded', `The company has approved ${action.replace('_', ' ')}.`);
+}
+
+function spendCompany(c: BusinessCompany, amount: Money): void {
+  const spend = amount.units > c.treasury.units ? c.treasury : amount;
+  c.treasury = money(c.treasury.currency, c.treasury.units - spend.units);
+}
+
+export function scaleBusinessToFranchise(sim: Sim, concept: 'coffee' | 'convenience' | 'gym' | 'parcel'): BusinessCompany {
+  const specs = {
+    coffee: { name: 'High Street Coffee Franchise', sector: 'franchise' as const, weeks: 30, royalty: 0.06 },
+    convenience: { name: 'Neighbourhood Convenience Franchise', sector: 'franchise' as const, weeks: 38, royalty: 0.05 },
+    gym: { name: 'Local Fitness Franchise', sector: 'franchise' as const, weeks: 48, royalty: 0.08 },
+    parcel: { name: 'Parcel Hub Franchise', sector: 'franchise' as const, weeks: 34, royalty: 0.04 },
+  }[concept];
+  const cost = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), specs.weeks);
+  if (sim.state.player.money.units < cost.units) throw new Error('You do not have enough personal capital for the franchise fee.');
+  const c = foundBusiness(sim, specs.name, specs.sector, cost); c.marginBp = Math.round(c.marginBp * (1 - specs.royalty)); c.units = 1;
+  notice(sim, 'Franchise office', 'Agreement signed', `The franchise royalty is ${Math.round(specs.royalty * 100)}% of operating revenue.`);
+  return c;
+}
+
+export function acquireBusiness(sim: Sim, companyId: string): BusinessCompany {
+  const c = company(sim, companyId); const asking = c.valuation;
+  const personalCost = convert(sim, asking, sim.state.player.money.currency);
+  if (sim.state.player.money.units < personalCost.units) throw new Error('The asking price is beyond your available capital.');
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - personalCost.units);
+  c.equityPct = 100; c.public = false; c.publicFloatPct = 0;
+  log(sim, { kind: 'milestone', title: `${c.name} acquired`, text: `You bought the business for ${formatMoney(personalCost, { date: sim.state.day })}.`, significance: 4, eventId: 'business_acquisition' });
+  notice(sim, 'Solicitors', `${c.name} acquisition complete`, 'The transfer has closed and the company register has been updated.');
+  return c;
+}
+
+export function buyoutListing(sim: Sim, listingId: (typeof BUYOUT_BOARD)[number]['id']): BusinessCompany {
+  const listing = BUYOUT_BOARD.find((x) => x.id === listingId); if (!listing) throw new Error('Buyout listing not found.');
+  const asking = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), listing.weeks);
+  if (sim.state.player.money.units < asking.units) throw new Error('The listing is beyond your available personal capital.');
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - asking.units);
+  const workingCapital = multiply(asking, 0.18); const c = makeCompany(sim, listing.name, listing.sector, workingCapital);
+  c.valuation = asking; c.units = listing.units; c.staff = listing.staff; c.reputation = listing.reputation;
+  c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.55);
+  ledger(sim).companies.push(c);
+  log(sim, { kind: 'milestone', title: `${c.name} acquired`, text: `You completed a local buyout for ${formatMoney(asking, { date: sim.state.day })}.`, significance: 4, eventId: 'business_buyout' });
+  notice(sim, 'Business transfer agent', `${c.name} acquisition closed`, `The sale transferred ${c.units} operating units and ${c.staff} staff to your ownership.`);
+  return c;
+}
+
+export function investPrivateVenture(sim: Sim, listingId: (typeof VENTURE_BOARD)[number]['id'], stakePct: number): PortfolioPosition {
+  const listing = VENTURE_BOARD.find((x) => x.id === listingId); if (!listing) throw new Error('Venture listing not found.');
+  const companyId = `venture_${listing.id}`; let c = ledger(sim).companies.find((x) => x.id === companyId);
+  if (!c) {
+    const weekly = sim.economy.averageWeeklyEarnings(listing.city === 'new_york' ? 'US' : 'UK', sim.state.day);
+    const valuation = multiply(weekly, listing.weeks); c = makeCompany(sim, listing.name, listing.sector, zero(valuation.currency), listing.city);
+    c.id = companyId; c.valuation = valuation; c.equityPct = 100; c.playerManaged = false; c.reputation = 65;
+    ledger(sim).companies.push(c);
+  }
+  const pct = Math.max(1, Math.min(20, stakePct));
+  if (c.equityPct < pct) throw new Error('No further founder shares are available in this round.');
+  const cost = convert(sim, multiply(c.valuation, pct / 100), sim.state.player.money.currency);
+  if (sim.state.player.money.units < cost.units) throw new Error('You do not have enough cash for that venture stake.');
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - cost.units);
+  c.equityPct -= pct;
+  const inCompanyCurrency = convert(sim, cost, c.valuation.currency);
+  const position: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId: c.id, assetId: c.id, kind: 'private_equity', equityPct: pct, invested: cost, shares: Number(inCompanyCurrency.units) / Math.max(1, Number(c.sharePrice.units)), currentValue: inCompanyCurrency };
+  ledger(sim).positions.push(position);
+  log(sim, { kind: 'milestone', title: `Invested in ${c.name}`, text: `You acquired a ${pct}% private stake.`, significance: 3, eventId: 'private_venture_investment' });
+  notice(sim, 'Venture counsel', `Investment recorded in ${c.name}`, `Your ${pct}% stake is in the portfolio ledger and can be sold from the Markets view.`);
+  return position;
+}
+
+export function businessExit(sim: Sim, companyId: string): Money {
+  const c = company(sim, companyId); if (c.equityPct <= 0) throw new Error('You have no remaining founder stake to sell.');
+  const proceeds = convert(sim, multiply(c.valuation, c.equityPct / 100), sim.state.player.money.currency);
+  sim.state.player.money = add(sim.state.player.money, proceeds);
+  if (c.public) c.publicFloatPct = Math.min(100, c.publicFloatPct + c.equityPct);
+  c.equityPct = 0; c.status = 'exited'; c.playerManaged = false;
+  log(sim, { kind: 'milestone', title: `Exited ${c.name}`, text: `The sale returned ${formatMoney(proceeds, { date: sim.state.day })} to personal cash.`, significance: 5, eventId: 'business_exit' });
+  notice(sim, 'Corporate finance adviser', `${c.name} exit complete`, 'Your remaining founder stake has been sold.');
+  return proceeds;
+}
+
+export function sweepDividend(sim: Sim, companyId: string, amount: Money): void {
+  const c = company(sim, companyId); const payout = convert(sim, amount, c.treasury.currency);
+  if (c.treasury.units < payout.units) throw new Error('Insufficient company cash.');
+  const personalCompanyCurrency = multiply(payout, c.equityPct / 100);
+  c.treasury = money(c.treasury.currency, c.treasury.units - payout.units);
+  sim.state.player.money = add(sim.state.player.money, convert(sim, personalCompanyCurrency, sim.state.player.money.currency));
+  log(sim, { kind: 'milestone', title: `${c.name} pays a dividend`, text: `Your ownership share returned ${formatMoney(convert(sim, personalCompanyCurrency, sim.state.player.money.currency), { date: sim.state.day })} to personal cash.`, significance: 2, eventId: 'business_dividend' });
+}
+
+export function ipo(sim: Sim, companyId: string, soldPct = 20): void {
+  const c = company(sim, companyId); if (c.public) throw new Error('This company is already public.');
+  const minimumReserve = convert(sim, multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 13), c.treasury.currency);
+  if (c.status !== 'operating' || c.valuation.units <= 0n || c.treasury.units < minimumReserve.units || c.reputation < 35 || c.auditHeat >= 90) throw new Error('The company needs positive reserves, a clear compliance record, and operating reputation before an IPO.');
+  if (c.equityPct < 5) throw new Error('At least 5% founder ownership is required to float shares.');
+  const pct = Math.min(c.equityPct, Math.max(5, Math.min(100, soldPct)));
+  const raise = multiply(c.valuation, pct / 100); c.public = true; c.equityPct -= pct; c.publicFloatPct += pct;
+  c.ticker = tickerFor(sim, c.id, c.name); c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
+  c.treasury = add(c.treasury, raise);
+  log(sim, { kind: 'milestone', title: `${c.name} lists as ${c.ticker}`, text: `The IPO sold ${pct}% of the company and raised ${formatMoney(raise, { date: sim.state.day })} for expansion.`, significance: 5, eventId: 'business_ipo' });
+  notice(sim, 'Exchange listing desk', `${c.name} lists as ${c.ticker}`, `A ${pct}% public float is now available at an indicative price of ${formatMoney(c.sharePrice, { date: sim.state.day })} per share.`);
+}
+
+export function buyPosition(sim: Sim, companyId: string, kind: PortfolioPosition['kind'], amount: Money, equityPct = 0): PortfolioPosition {
+  const c = company(sim, companyId);
+  if (kind === 'public_stock' && !c.public) throw new Error('A company must be public before its stock can be traded.');
+  if (kind === 'private_equity' && c.public) throw new Error('Use public stock for a listed company.');
+  const stake = kind === 'private_equity' ? Math.min(c.equityPct, Math.max(0.1, equityPct)) : 0;
+  if (kind === 'private_equity' && stake <= 0) throw new Error('No private founder equity is available to purchase.');
+  let personalCost = amount;
+  let cost = convert(sim, amount, c.valuation.currency);
+  if (sim.state.player.money.units < personalCost.units) throw new Error('Insufficient personal capital.');
+  if (stake > 0 && cost.units < multiply(c.valuation, stake / 100).units) throw new Error('The offered investment is below the requested ownership value.');
+  if (kind === 'public_stock' && c.publicFloatPct <= 0) throw new Error('No public float is currently available.');
+  let acquiredPublicPct = 0;
+  if (kind === 'public_stock') {
+    const affordablePct = Number(cost.units) / Math.max(1, Number(c.valuation.units)) * 100;
+    acquiredPublicPct = Math.min(c.publicFloatPct, equityPct > 0 ? Math.max(equityPct, affordablePct) : affordablePct);
+    if (acquiredPublicPct <= 0) throw new Error('The available public float is too small to trade.');
+    cost = multiply(c.valuation, acquiredPublicPct / 100);
+    personalCost = convert(sim, cost, sim.state.player.money.currency);
+  }
+  if (sim.state.player.money.units < personalCost.units) throw new Error('Insufficient personal capital.');
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - personalCost.units);
+  if (stake > 0) c.equityPct -= stake;
+  if (kind === 'public_stock') { c.publicFloatPct -= acquiredPublicPct; c.equityPct += acquiredPublicPct; }
+  if (kind === 'public_stock') {
+    c.auditHeat = clamp(c.auditHeat + (c.clout > 60 ? 6 : 3), 0, 100);
+    if (c.auditHeat >= 75) notice(sim, 'Exchange compliance office', 'Trading review opened', `Unusual timing around ${c.ticker ?? c.name} has triggered an insider-dealing review.`);
+  }
+  const pos: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId, assetId: companyId, kind, equityPct: stake || acquiredPublicPct, invested: personalCost, shares: Number(cost.units) / Math.max(1, Number(c.sharePrice.units)), currentValue: cost };
+  ledger(sim).positions.push(pos); return pos;
+}
+
+export function buyMarketAsset(sim: Sim, assetId: string, amount: Money): PortfolioPosition {
+  const asset = marketAssets(sim).find((x) => x.id === assetId); if (!asset) throw new Error('Market asset not found.');
+  if (sim.state.player.money.units < amount.units) throw new Error('Insufficient personal capital.');
+  const investment = convert(sim, amount, asset.currency);
+  if (asset.price.units <= 0n) throw new Error('This quote is unavailable.');
+  const shares = Number(investment.units) / Number(asset.price.units);
+  sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - amount.units);
+  const pos: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId: asset.id, assetId: asset.id, kind: asset.sector === 'index' ? 'index_fund' : asset.sector === 'memecoin' ? 'memecoin' : 'sector_stock', equityPct: 0, invested: investment, shares, currentValue: investment };
+  ledger(sim).positions.push(pos); return pos;
+}
+
+export function sellPosition(sim: Sim, positionId: string, fraction = 1): Money {
+  const positions = ledger(sim).positions; const index = positions.findIndex((x) => x.id === positionId); if (index < 0) throw new Error('Holding not found.');
+  const p = positions[index]!; const part = Math.max(0.01, Math.min(1, fraction)); const proceeds = multiply(p.currentValue, part); const soldShares = p.shares * part;
+  p.currentValue = money(p.currentValue.currency, p.currentValue.units - proceeds.units); p.invested = money(p.invested.currency, p.invested.units - multiply(p.invested, part).units); p.shares = Math.max(0, p.shares - soldShares);
+  const c = ledger(sim).companies.find((x) => x.id === p.companyId);
+  if (c && p.kind === 'public_stock') { c.publicFloatPct += p.equityPct * part; c.equityPct = Math.max(0, c.equityPct - p.equityPct * part); }
+  if (p.currentValue.units <= 0n || p.shares <= 1e-9) positions.splice(index, 1);
+  sim.state.player.money = add(sim.state.player.money, convert(sim, proceeds, sim.state.player.money.currency));
+  log(sim, { kind: 'milestone', title: 'Portfolio holding sold', text: `Sale proceeds of ${formatMoney(convert(sim, proceeds, sim.state.player.money.currency), { date: sim.state.day })} returned to personal cash.`, significance: 2, eventId: 'portfolio_sale' });
+  return proceeds;
+}
+
+export function marketResult(sim: Sim, companyId: string, result: { score: number; metrics: Record<string, number> }): void {
+  const c = company(sim, companyId); const netReturn = clamp((result.metrics.returnPct ?? 0) / 100, -0.5, 0.5);
+  const exposure = multiply(c.treasury, Math.min(0.2, 0.03 + (result.metrics.positionCount ?? 0) * 0.01));
+  const pnl = multiply(exposure, netReturn - Math.max(0, result.metrics.fees ?? 0) / Math.max(1, result.metrics.netWorth ?? 1) * 0.15);
+  c.treasury = money(c.treasury.currency, c.treasury.units + pnl.units < 0n ? 0n : c.treasury.units + pnl.units);
+  c.valuation = multiply(c.valuation, Math.max(0.5, 1 + netReturn * 0.55));
+  c.sharePrice = money(c.sharePrice.currency, c.sharePrice.units + multiply(c.sharePrice, netReturn * 0.55).units < 1n ? 1n : c.sharePrice.units + multiply(c.sharePrice, netReturn * 0.55).units);
+  c.auditHeat = clamp(c.auditHeat + 2 + (result.metrics.controlStake ? 5 : 0), 0, 100);
+  c.clout = clamp(c.clout + (result.score - 0.5) * 20, 0, 100);
+  c.reputation = clamp(c.reputation + (result.score - 0.5) * 10, 0, 100);
+  if ((result.metrics.rugPulls ?? 0) > 0) { c.valuation = multiply(c.valuation, 0.85); c.reputation = Math.max(0, c.reputation - 10); notice(sim, c.name, 'Speculative loss', 'A volatile token position was caught in a liquidity pull.'); }
+  if ((result.metrics.controlStake ?? 0) > 0 && c.public && c.publicFloatPct >= 5) { const acquired = Math.min(5, c.publicFloatPct); c.publicFloatPct -= acquired; c.equityPct += acquired; }
+  if (c.treasury.units === 0n || c.debt.units > c.valuation.units) c.status = 'distressed';
+  else if (c.status !== 'exited') c.status = 'operating';
+  for (const p of ledger(sim).positions) if (p.companyId === c.id && ['public_stock', 'private_equity'].includes(p.kind)) p.currentValue = multiply(c.sharePrice, p.shares);
+  log(sim, { kind: 'milestone', title: `${c.name} market session closes`, text: `Treasury P&L ${formatMoney(pnl, { date: sim.state.day })}; company value and share price were repriced.`, significance: 3, eventId: 'business_market_session' });
+}
+
+export function marketPortfolioResult(sim: Sim, assetId: string, result: { score: number; metrics: Record<string, number> }): Money {
+  const asset = marketAssets(sim).find((x) => x.id === assetId); if (!asset) throw new Error('Market asset not found.');
+  const returnPct = clamp((result.metrics.returnPct ?? 0) / 100, -0.6, 0.6);
+  asset.price = multiply(asset.price, Math.max((result.metrics.rugPulls ?? 0) > 0 ? 0.05 : 0.2, 1 + returnPct * ((result.metrics.rugPulls ?? 0) > 0 ? 0.8 : 0.2)));
+  const exposure = multiply(convert(sim, sim.state.player.money, asset.currency), Math.min(0.12, 0.02 + (result.metrics.positionCount ?? 0) * 0.02));
+  const pnl = multiply(exposure, returnPct);
+  if (pnl.units < 0n && sim.state.player.money.units < convert(sim, { currency: pnl.currency, units: -pnl.units }, sim.state.player.money.currency).units) {
+    throw new Error('The market loss exceeded available cash; the trade was not applied.');
+  }
+  sim.state.player.money = add(sim.state.player.money, convert(sim, pnl, sim.state.player.money.currency));
+  for (const p of ledger(sim).positions) if (p.assetId === assetId) p.currentValue = multiply(p.currentValue, Math.max((result.metrics.rugPulls ?? 0) > 0 ? 0.05 : 0.05, 1 + returnPct * ((result.metrics.rugPulls ?? 0) > 0 ? 0.8 : 0.2)));
+  log(sim, { kind: 'milestone', title: `${asset.ticker} market session closes`, text: `The session returned ${formatMoney(convert(sim, pnl, sim.state.player.money.currency), { date: sim.state.day })} to personal cash.`, significance: 2, eventId: 'portfolio_market_session' });
+  return pnl;
+}
+
+export function publicAssets(sim: Sim): MarketAsset[] { return marketAssets(sim); }
+export function businessHoldings(sim: Sim): PortfolioPosition[] { return ledger(sim).positions; }
+export function quoteBusiness(sim: Sim, companyId: string): BusinessCompany { return company(sim, companyId); }
+
+/** Monthly cash flow with sector exposure, wages, quarterly accounts, and share repricing. */
 export function tickBusinesses(sim: Sim): void {
   const weekly = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   const sectorYield: Record<BusinessCompany['sector'], number> = { hospitality: 0.85, retail: 0.75, franchise: 0.9, media: 0.5, tech: 0.55, logistics: 0.8, finance: 0.65, property: 0.7 };
+  const year = yearOfDay(sim.state.day);
+  const macro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
   for (const c of ledger(sim).companies) {
     const cloutFactor = c.sector === 'media' || c.sector === 'tech' ? 1 + c.clout / 300 : 1;
-    const regime = c.sector === 'logistics' || c.sector === 'finance' ? 1 - sim.state.policyModifiers.incomeTaxBp / 50000 : 1;
-    const revenue = multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * Math.max(0.4, regime));
-    const wageCost = multiply(c.weeklyWage, c.staff * 4);
+    const policy = c.sector === 'logistics' || c.sector === 'finance' ? 1 - sim.state.policyModifiers.incomeTaxBp / 50000 : 1;
+    const disruption = c.supplierStrategy === 'discount' && sim.rng.world.chance(0.02);
+    const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * Math.max(0.4, policy) * macro * (disruption ? 0.82 : 1)), c.treasury.currency);
+    if (disruption) c.reputation = Math.max(0, c.reputation - 2);
+    const wageMultiplier = c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1;
+    const wageCost = convert(sim, multiply(c.weeklyWage, c.staff * 4 * wageMultiplier), c.treasury.currency);
+    const supplierCost = multiply(revenue, c.supplierStrategy === 'resilient' ? 0.05 : c.supplierStrategy === 'discount' ? 0.01 : 0.03);
     const interest = multiply(c.debt, 0.005);
-    const flow = revenue.units - wageCost.units - interest.units;
+    const costs = add(add(wageCost, interest), supplierCost); const flow = revenue.units - costs.units;
     c.treasury = money(c.treasury.currency, c.treasury.units + flow < 0n ? 0n : c.treasury.units + flow);
-    c.auditHeat = Math.max(0, Math.min(100, c.auditHeat + (c.sector === 'finance' && c.debt.units > c.valuation.units ? 2 : -0.5)));
-    c.valuation = add(c.valuation, multiply(revenue, c.sector === 'tech' || c.sector === 'media' ? 2.5 : 1.1));
+    c.quarterToDateRevenue = add(c.quarterToDateRevenue, revenue); c.quarterToDateCosts = add(c.quarterToDateCosts, costs); c.operatingMonths++;
+    if (c.operatingMonths >= 3) {
+      c.quarterlyRevenue = c.quarterToDateRevenue; c.quarterlyCosts = c.quarterToDateCosts;
+      c.quarterToDateRevenue = zero(c.treasury.currency); c.quarterToDateCosts = zero(c.treasury.currency); c.operatingMonths = 0;
+      c.dividendYield = clamp(c.quarterlyRevenue.units > 0n ? Number(c.quarterlyRevenue.units - c.quarterlyCosts.units) / Number(c.valuation.units || 1n) * 4 : 0, 0, 0.12);
+      const dividend = multiply(c.valuation, c.dividendYield / 4);
+      if (dividend.units > 0n && c.treasury.units > dividend.units) sweepDividend(sim, c.id, dividend);
+    }
+    c.auditHeat = clamp(c.auditHeat + (c.sector === 'finance' && c.debt.units > c.valuation.units ? 2 : -0.5), 0, 100);
+    const growth = c.sector === 'tech' || c.sector === 'media' ? 1.025 : 1.012;
+    c.valuation = add(multiply(c.valuation, growth), multiply(revenue, c.sector === 'tech' || c.sector === 'media' ? 1.1 : 0.45));
     if (c.auditHeat > 70) c.valuation = multiply(c.valuation, 0.98);
+    c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
+    for (const p of ledger(sim).positions) if (p.companyId === c.id && ['public_stock', 'private_equity'].includes(p.kind)) {
+      p.currentValue = multiply(c.sharePrice, p.shares);
+    }
+  }
+  for (const asset of marketAssets(sim)) {
+    const macroDrift = asset.sector === 'memecoin' ? (sim.rng.world.next() - 0.53) * asset.volatility : (sim.rng.world.next() - 0.48) * asset.volatility * 0.25 + 0.004;
+    asset.price = multiply(asset.price, Math.max(0.35, 1 + macroDrift));
+    for (const p of ledger(sim).positions) if (p.assetId === asset.id) p.currentValue = multiply(p.currentValue, Math.max(0.05, 1 + macroDrift));
   }
 }
+
+function notice(sim: Sim, sender: string, subject: string, body: string): void {
+  addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender, subject, body });
+}
+function clamp(n: number, min: number, max: number): number { return Math.max(min, Math.min(max, Number.isFinite(n) ? n : min)); }

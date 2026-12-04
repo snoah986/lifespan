@@ -3,7 +3,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { money } from '../engine/money';
-import { buyPosition, foundBusiness, ipo, marketResult, scaleBusiness, sweepDividend } from './business';
+import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, foundBusiness, ipo, investPrivateVenture, linkCrimeFront, marketPortfolioResult, marketResult, publicAssets, quarterlyAction, scaleBusiness, sellPosition, sweepDividend, VENTURE_BOARD } from './business';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { draftBill, planCampaign, whipBill } from '../paths/politics';
 
@@ -23,8 +23,78 @@ describe('business, campaigns, and justice ledger', () => {
     marketResult(g.sim, c.id, { score: 0.8, metrics: { returnPct: 10, positionCount: 2, controlStake: 0 } });
     const loaded = Game.load(g.save(), content).state;
     expect(loaded.business?.companies[0]?.public).toBe(true);
+    expect(loaded.business?.companies[0]?.ticker).toBeTruthy();
+    expect(loaded.business?.companies[0]?.publicFloatPct).toBeGreaterThan(0);
     expect(loaded.business?.positions).toHaveLength(1);
     expect(loaded.business?.companies[0]?.treasury.units).toBeGreaterThan(beforeMarket);
+  });
+
+  it('trades cross-city index, sector, and speculative positions and applies terminal P&L', () => {
+    const g = fresh('market-portfolio'); const amount = money('GBP', 480_000n);
+    const assets = publicAssets(g.sim);
+    expect(assets.map((x) => x.id)).toContain('us_technology');
+    const position = buyMarketAsset(g.sim, 'us_technology', amount);
+    expect(position.kind).toBe('sector_stock');
+    const before = g.state.player.money.units;
+    const pnl = marketPortfolioResult(g.sim, 'us_technology', { score: 0.65, metrics: { returnPct: 12, positionCount: 2 } });
+    expect(pnl.units).toBeGreaterThan(0n);
+    expect(g.state.player.money.units).toBeGreaterThan(before);
+    expect(g.state.business?.positions[0]?.currentValue.units).toBeGreaterThan(position.invested.units);
+    const proceeds = sellPosition(g.sim, position.id);
+    expect(proceeds.units).toBeGreaterThan(0n);
+    expect(g.state.business?.positions).toHaveLength(0);
+  });
+
+  it('accounts for quarterly actions and lets a founder exit cleanly', () => {
+    const g = fresh('business-quarter'); const c = foundBusiness(g.sim, 'Quarterly Goods', 'retail', money('GBP', 480_000n));
+    quarterlyAction(g.sim, c.id, 'research');
+    expect(c.valuation.units).toBeGreaterThan(0n);
+    const cashBefore = g.state.player.money.units;
+    const proceeds = businessExit(g.sim, c.id);
+    expect(proceeds.units).toBeGreaterThan(0n);
+    expect(g.state.player.money.units).toBeGreaterThan(cashBefore);
+    expect(c.status).toBe('exited');
+  });
+
+  it('refuses to float more equity than the founder owns', () => {
+    const g = fresh('business-float-cap'); const c = foundBusiness(g.sim, 'Small Founder Co', 'retail', money('GBP', 48_000_000n));
+    c.equityPct = 3;
+    expect(() => ipo(g.sim, c.id, 20)).toThrow(/5% founder ownership/);
+    expect(c.equityPct).toBe(3);
+    expect(c.publicFloatPct).toBe(0);
+  });
+
+  it('opens franchise, buyout and private-equity routes and scales into a named board', () => {
+    const g = fresh('business-market-depth');
+    const acquisition = buyoutListing(g.sim, 'borough_cafe');
+    expect(acquisition.units).toBe(1);
+    expect(acquisition.staff).toBeGreaterThan(0);
+    const stake = investPrivateVenture(g.sim, VENTURE_BOARD[0].id, 5);
+    expect(stake.kind).toBe('private_equity');
+    expect(g.state.business?.companies.find((c) => c.id === stake.companyId)?.playerManaged).toBe(false);
+    acquisition.units = 4; appointExecutive(g.sim, acquisition.id, 'Operations director');
+    expect(acquisition.executives).toHaveLength(1);
+    expect(g.state.npcs[acquisition.executives[0]!.npcId]?.occupation).toBe('Operations director');
+  });
+
+  it('links eligible cash businesses into crime fronts with audit exposure', () => {
+    const g = fresh('business-crime-front'); const c = foundBusiness(g.sim, 'Corner Market', 'retail', money('GBP', 480_000n));
+    g.state.player.paths.crime.active = true;
+    linkCrimeFront(g.sim, c.id);
+    expect(g.state.player.paths.crime.fronts).toHaveLength(1);
+    expect(c.auditHeat).toBeGreaterThan(0);
+  });
+
+  it('migrates older company and holding records on save load', () => {
+    const g = fresh('business-save-migration');
+    const c = foundBusiness(g.sim, 'Old Company', 'retail', money('GBP', 48_000_000n));
+    ipo(g.sim, c.id, 10); buyPosition(g.sim, c.id, 'public_stock', money('GBP', 100n), 1);
+    const legacy = JSON.parse(g.save()) as { business: { companies: Record<string, unknown>[]; positions: Record<string, unknown>[] } };
+    for (const key of ['quarterlyRevenue','quarterlyCosts','quarterToDateRevenue','quarterToDateCosts','operatingMonths','sharePrice','dividendYield','publicFloatPct','reputation','status']) delete legacy.business.companies[0]![key];
+    delete legacy.business.positions[0]!.assetId; delete legacy.business.positions[0]!.shares; delete legacy.business.positions[0]!.currentValue;
+    const loaded = Game.load(JSON.stringify(legacy), content).state.business!;
+    expect(loaded.companies[0]?.sharePrice.units).toBeGreaterThan(0n);
+    expect(loaded.positions[0]?.currentValue.units).toBe(loaded.positions[0]?.invested.units);
   });
 
   it('records cases and persists investigation, charge, and verdict details', () => {

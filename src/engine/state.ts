@@ -314,7 +314,7 @@ export interface GameState {
   /** Downstream world reactions to broken anchors (worldView.ts reads them). */
   world?: { crackdownCity?: City; crackdownUntil?: Day; appliedRipples?: string[] };
   /** Player-owned enterprise and portfolio ledger (optional in legacy saves). */
-  business?: { companies: BusinessCompany[]; positions: PortfolioPosition[] };
+  business?: BusinessLedger;
   /** Campaigns and bill drafts. */
   politics?: PoliticsState;
   /** Shared cases involving the player, crew, and named NPCs. */
@@ -347,9 +347,16 @@ export interface BusinessCompany {
   id: string; name: string; sector: 'hospitality' | 'retail' | 'franchise' | 'media' | 'tech' | 'logistics' | 'finance' | 'property';
   city: City; founded: Day; treasury: Money; debt: Money; units: number; staff: number; weeklyWage: Money;
   valuation: Money; public: boolean; equityPct: number; auditHeat: number; clout: number;
-  marginBp: number; marketingBp: number; staffMorale: number;
+  marginBp: number; marketingBp: number; staffMorale: number; reputation: number; status: 'operating' | 'distressed' | 'exited';
+  playerManaged: boolean; executives: BusinessExecutive[];
+  supplierStrategy: 'local' | 'resilient' | 'discount'; staffAgreement: 'standard' | 'union' | 'lean';
+  quarterlyRevenue: Money; quarterlyCosts: Money; quarterToDateRevenue: Money; quarterToDateCosts: Money; operatingMonths: number;
+  sharePrice: Money; dividendYield: number; ticker?: string; publicFloatPct: number;
 }
-export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin'; equityPct: number; invested: Money; }
+export interface BusinessExecutive { npcId: string; title: string; competence: number; loyalty: number; scandalRisk: number; }
+export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin' | 'index_fund' | 'sector_stock'; equityPct: number; invested: Money; shares: number; currentValue: Money; assetId?: string; }
+export interface MarketAsset { id: string; ticker: string; name: string; sector: BusinessCompany['sector'] | 'index' | 'memecoin'; city: City; currency: Money['currency']; price: Money; volatility: number; }
+export interface BusinessLedger { companies: BusinessCompany[]; positions: PortfolioPosition[]; marketAssets?: MarketAsset[]; }
 export interface PoliticsState { campaign?: { office: string; district: string; planks: string[]; funding: string; groundGame: number; media: number; support: number }; bills: { id: string; title: string; clauses: string[]; lobby: string[]; discipline: number; approval: number; status: 'draft' | 'passed' | 'failed'; day: Day }[]; }
 export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'paroled'; sentenceYears?: number; recordIds?: string[]; }
 
@@ -367,6 +374,31 @@ export function deserialiseState(json: string): GameState {
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
   state.inbox ??= [];
   state.business ??= { companies: [], positions: [] };
+  state.business.marketAssets ??= [];
+  for (const company of state.business.companies) {
+    const currency = company.treasury.currency;
+    const zero: Money = { currency, units: 0n };
+    company.quarterlyRevenue ??= zero;
+    company.quarterlyCosts ??= zero;
+    company.quarterToDateRevenue ??= zero;
+    company.quarterToDateCosts ??= zero;
+    company.operatingMonths ??= 0;
+    company.sharePrice ??= { currency, units: company.valuation.units / 1000n || 1n };
+    company.dividendYield ??= 0.02;
+    company.publicFloatPct ??= company.public ? 20 : 0;
+    company.reputation ??= 60;
+    company.status ??= 'operating';
+    company.playerManaged ??= true;
+    company.executives ??= [];
+    company.supplierStrategy ??= 'local';
+    company.staffAgreement ??= 'standard';
+    if (company.public && !company.ticker) company.ticker = company.name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) || 'LIFE';
+  }
+  for (const position of state.business.positions) {
+    position.assetId ??= position.companyId;
+    position.shares ??= 1;
+    position.currentValue ??= position.invested;
+  }
   state.politics ??= { bills: [] };
   state.justiceLedger ??= [];
   state.world ??= {};

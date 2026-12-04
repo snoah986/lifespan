@@ -4,7 +4,7 @@
 import { yearOfDay, yearsBetween, dayFromIso, type Day } from './calendar';
 import type { Effect, EventDef, LifeStage, Role } from './eventTypes';
 import type { Law } from '../world/historyTypes';
-import { fromContent, multiply, neg, zero as zeroMoney, type Money } from './money';
+import { fromContent, money, multiply, neg, zero as zeroMoney, type Money } from './money';
 import {
   addMoney,
   birthDayForAge,
@@ -489,7 +489,9 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         const company = {
           id: newId(sim, 'co'), name: write(sim, fx.name, roles), sector: fx.sector, city: s.city, founded: s.day,
           treasury: capital, debt: zero, units: 1, staff: 0, weeklyWage: zero, valuation: multiply(capital, 1.2),
-          public: false, equityPct: 100, auditHeat: 0, clout: 0, marginBp: 2800, marketingBp: 500, staffMorale: 60,
+          public: false, equityPct: 100, auditHeat: 0, clout: 0, marginBp: 2800, marketingBp: 500, staffMorale: 60, reputation: 60, status: 'operating' as const, playerManaged: true, executives: [], supplierStrategy: 'local' as const, staffAgreement: 'standard' as const,
+          quarterlyRevenue: zero, quarterlyCosts: zero, quarterToDateRevenue: zero, quarterToDateCosts: zero, operatingMonths: 0,
+          sharePrice: money(capital.currency, capital.units / 1000n || 1n), dividendYield: 0.02, publicFloatPct: 0,
         };
         (s.business ??= { companies: [], positions: [] }).companies.push(company);
         log(sim, { kind: 'milestone', title: `${company.name} opens`, text: `A ${fx.sector} venture begins in ${s.city === 'london' ? 'London' : 'New York'}.`, significance: 3, eventId });

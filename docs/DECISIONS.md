@@ -112,6 +112,8 @@ design questions and ideas were put to the owner (46–53).
 
 ---
 
+| 72 | Business and public markets | `src/world/business.ts` owns the company treasury, operations, quarter accounts and investment book. Companies track sector, units, staffing, reputation, valuation, founder ownership, public float, ticker/share price, quarterly revenue/costs, dividend yield, debt and audit heat. Monthly operations use sector margins, wages, policy exposure and broad era shocks; listed holdings and market quotes reprice, and quarterly accounts can sweep an owner dividend. Players can found or buy local firms, take a franchise, acquire minority private stakes, IPO a qualifying company, buy/sell market and sector positions, and exit a founder stake. The Markets & Ventures view exposes operating actions and opens the registered `market_terminal` with company valuation, treasury, debt, ownership, ticker, sector regime, or asset volatility in session parameters. Market results reprice the company or asset and settle bounded P&L into the relevant ledger. Scaled/public firms can appoint named NPC executives with competence, loyalty and scandal risk. Legacy saves migrate missing ledger fields. | Owner-requested Milestone 3 (Dec 2026). Session parameters are supplied by the bridge; the current minigame contract does not consume all company-specific parameters. |
+
 ## Open questions (to resolve during review)
 
 - ~~Legacy code in `src/`~~ — resolved by #62.

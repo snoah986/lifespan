@@ -25,12 +25,12 @@ import { PATH_LABELS, rankTitle } from '../paths/types';
 import { inPrison, serviceWage } from '../paths/paths';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
-import { BusinessPanel } from './BusinessPanel';
+import { BusinessPanel, type MarketTarget } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
 import { ProjectStudio } from './ProjectStudio';
 import { createRng } from '../engine/rng';
-import { marketResult } from '../world/business';
+import { marketPortfolioResult, marketResult, publicAssets } from '../world/business';
 import type { BusinessCompany } from '../engine/state';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
@@ -40,10 +40,38 @@ interface ActiveShift {
   rng: RandomStream;
   kind: 'shift' | 'path';
   companyId?: string;
+  assetId?: string;
 }
 
 type Tab = 'people' | 'log' | 'school' | 'career' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings';
 const TABS: Tab[] = ['people', 'log', 'school', 'career', 'business', 'politics', 'cases', 'world', 'desk', 'settings'];
+
+function buildMarketInput(game: Game, target: MarketTarget, sessionId: string): MinigameInput | undefined {
+  const company = target.kind === 'company' ? game.state.business?.companies.find((c) => c.id === target.id) : undefined;
+  const asset = target.kind === 'asset' ? publicAssets(game.sim).find((x) => x.id === target.id) : undefined;
+  if (!company && !asset) return undefined;
+  const title = company?.name ?? asset!.name;
+  const sector = company?.sector ?? asset!.sector;
+  const quoteValue = company?.valuation ?? asset!.price;
+  const cashReserves = company?.treasury ?? game.state.player.money;
+  const skin = sector === 'memecoin' ? 'memecoin' : company && !company.public || company && (sector === 'media' || sector === 'tech') ? 'venture_equity' : 'equities';
+  const cap = (units: bigint) => Number(units > BigInt(Number.MAX_SAFE_INTEGER) ? BigInt(Number.MAX_SAFE_INTEGER) : units);
+  const year = yearOfDay(game.state.day);
+  const city = company?.city ?? asset?.city ?? game.state.city;
+  return {
+    sessionId, archetype: 'market_terminal',
+    skin: { id: skin, jobId: company ? 'business_owner' : 'investor', label: `${title} market desk`, palette: city === 'new_york' ? 'financial_district' : 'city_exchange' },
+    intensity: 'standard', difficulty: Math.min(0.85, 0.35 + ((company?.auditHeat ?? 0) / 300) + (asset?.volatility ?? 0)), year, city,
+    attributes: {}, mastery: 0, targetDurationSec: 120,
+    params: {
+      companyName: title, sector, valuation: cap(quoteValue.units), cashReserves: cap(cashReserves.units),
+      debt: company ? cap(company.debt.units) : 0, stakeTargetPct: company?.equityPct ?? 0,
+      sharePrice: company ? cap(company.sharePrice.units) : cap(asset?.price.units ?? 0n), ticker: company?.ticker ?? asset?.ticker,
+      regime: year >= 2008 && year <= 2009 ? 'credit-crunch' : year >= 2020 ? 'inflationary' : 'historical-cycle',
+      newsContext: `${sector} market: ${company ? `cash ${formatMoney(company.treasury, { date: game.state.day })}, debt ${formatMoney(company.debt, { date: game.state.day })}, ${company.units} units, reputation ${company.reputation}` : `${asset!.ticker} ${asset!.name}, volatility ${Math.round(asset!.volatility * 100)}%`}`,
+    },
+  };
+}
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -83,12 +111,26 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       setShift({ module: found.module, ...begun, kind: 'path' });
     });
   };
-  const startMarket = (company: BusinessCompany) => {
+  const startMarket = (target: MarketTarget) => {
     void findMinigame('market_terminal').then((module) => {
       if (!module) return;
       const sessionId = `market_${game.state.nextId++}`;
-      const input: MinigameInput = { sessionId, archetype: 'market_terminal', skin: { id: company.sector === 'media' || company.sector === 'tech' ? 'venture_equity' : 'equities', jobId: 'business_owner', label: `${company.name} market desk`, palette: 'financial_district' }, intensity: 'standard', difficulty: 0.45, year: yearOfDay(game.state.day), city: game.state.city, attributes: {}, mastery: 0, targetDurationSec: 120, params: { companyName: company.name, sector: company.sector, valuation: Number(company.valuation.units), cashReserves: Number(company.treasury.units), stakeTargetPct: company.equityPct, newsContext: `${company.sector} sector in ${company.city}` } };
-      setShiftNote(undefined); setShift({ module, input, rng: createRng(game.state.seed, sessionId), kind: 'path', companyId: company.id });
+      const input = buildMarketInput(game, target, sessionId); if (!input) return;
+      setShiftNote(undefined); setShift({ module, input, rng: createRng(game.state.seed, sessionId), kind: 'path', ...(target.kind === 'company' ? { companyId: target.id } : { assetId: target.id }) });
+    });
+  };
+  const autoResolveMarket = (target: MarketTarget) => {
+    void findMinigame('market_terminal').then((module) => {
+      if (!module) { setShiftNote('The market terminal is unavailable; no trade was placed.'); return; }
+      const sessionId = `market_auto_${game.state.nextId++}`;
+      const input = buildMarketInput(game, target, sessionId); if (!input) return;
+      const result = module.autoResolve(input, createRng(game.state.seed, sessionId));
+      try {
+        if (target.kind === 'company') marketResult(game.sim, target.id, result);
+        else marketPortfolioResult(game.sim, target.id, result);
+        setShiftNote(`Market session auto-resolved at ${result.grade}; its return was capped by the minigame contract.`);
+        refresh(); focusFirst('.time [data-nav]');
+      } catch (error) { setShiftNote(`Market trade was not applied: ${(error as Error).message}`); }
     });
   };
   const endShift = (note: string) => {
@@ -134,18 +176,19 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         onFinish={(result) => {
           let note: string;
           try {
-            if (shift.companyId) { marketResult(game.sim, shift.companyId, result); note = `Market session closed at ${result.grade}; company treasury and valuation updated.`; }
+            if (shift.companyId) { marketResult(game.sim, shift.companyId, result); note = `Market session closed at ${result.grade}; company treasury, valuation, and share price updated.`; }
+            else if (shift.assetId) { marketPortfolioResult(game.sim, shift.assetId, result); note = `Market session closed at ${result.grade}; portfolio cash and asset quote updated.`; }
             else note = shift.kind === 'path' ? game.recordPathSession(result) : game.recordShift(result);
           } catch (e) {
             console.error('invalid minigame result', e);
-            if (shift.companyId) { /* market session does not reserve a path action */ }
+            if (shift.companyId || shift.assetId) { /* market session does not reserve a path action */ }
             else if (shift.kind === 'path') game.cancelPathSession();
             else game.cancelShift();
             note = 'The session could not be counted (the minigame returned an invalid result).';
           }
           endShift(note);
         }}
-        onAbandon={() => endShift(shift.companyId ? 'Market session abandoned; no company changes were applied.' : shift.kind === 'path' ? game.abandonPathSession() : game.abandonShift())}
+        onAbandon={() => endShift(shift.companyId || shift.assetId ? 'Market session abandoned; no portfolio changes were applied.' : shift.kind === 'path' ? game.abandonPathSession() : game.abandonShift())}
       />
     );
   }
@@ -225,7 +268,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         {tab === 'people' && <People game={game} />}
         {tab === 'log' && <LifeLog game={game} />}
         {tab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
-        {tab === 'business' && <><BusinessPanel game={game} onChange={refresh} onMarket={startMarket} /><ProjectStudio game={game} onChange={refresh} /></>}
+        {tab === 'business' && <><BusinessPanel game={game} onChange={refresh} onMarket={startMarket} onAutoMarket={autoResolveMarket} /><ProjectStudio game={game} onChange={refresh} /></>}
         {tab === 'politics' && <PoliticsPanel game={game} onChange={refresh} />}
         {tab === 'cases' && <CasesPanel game={game} onChange={refresh} />}
         {tab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
