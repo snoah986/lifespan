@@ -30,6 +30,7 @@ export const MINIGAME_ARCHETYPES = [
   'negotiation', // sales, union rep, estate agent, diplomacy
   'crisis_control', // high-stakes paths: crime, fame, military/intel, executive/finance
   'resource_management', // farming, shopkeeping, small business
+  'market_terminal', // equities, private business stakes, memecoin books
   'training_circuit', // physical jobs, sports, military basic
   'precision_timing', // craft, surgery-lite, machining
   // Bespoke headline careers

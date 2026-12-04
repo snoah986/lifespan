@@ -2,7 +2,7 @@
  * Market Terminal — module entry point.
  *
  * Implements MinigameModule<HTMLElement> with id "market_terminal" / archetype
- * "resource_management". Every input reaches the game through `handleAction` / `handlePointer`;
+ * "market_terminal". Every input reaches the game through `handleAction` / `handlePointer`;
  * the host owns lifecycle and the canvas only draws.
  */
 import type {
@@ -17,7 +17,7 @@ import { autoResolve } from './autoResolve';
 
 const marketTerminal: MinigameModule<HTMLElement> = {
   id: MARKET_TERMINAL_ID,
-  archetype: 'resource_management',
+  archetype: 'market_terminal',
 
   mount(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks): MinigameHandle {
     const game = new MarketTerminalGame(host, input, callbacks);

@@ -12,6 +12,27 @@ import type { MinigameInput } from '../types';
 export type MarketSkinId = 'equities' | 'venture_equity' | 'memecoin';
 export type MarketAssetClass = 'equity' | 'venture' | 'memecoin';
 
+export interface VentureProfile {
+  readonly revenue: number;
+  readonly debt: number;
+  /** 0–1: how far the partner can be trusted with the books. */
+  readonly partnerTrust: number;
+  readonly revenueMultiple: number;
+  readonly clue: string;
+}
+
+export interface MemecoinProfile {
+  readonly poolLiquidity: number;
+  /** 0–1 supply held by the deployer. */
+  readonly devHolding: number;
+  /** 0–1 supply held by the largest non-dev wallet. */
+  readonly whaleHolding: number;
+  /** 0–100 progress toward a graduated liquidity pool. */
+  readonly bondingProgress: number;
+  /** 0–1 per-event rug risk. */
+  readonly rugRisk: number;
+}
+
 export interface MarketAssetSpec {
   readonly id: string;
   readonly symbol: string;
@@ -31,6 +52,8 @@ export interface MarketAssetSpec {
   readonly canShort: boolean;
   /** 0–1 business quality; drives venture fair value and diligence. */
   readonly quality: number;
+  readonly venture?: VentureProfile;
+  readonly memecoin?: MemecoinProfile;
 }
 
 export interface MarketPalette {
@@ -218,6 +241,13 @@ const VENTURE_EQUITY: MarketSkin = {
       dividendYield: 0,
       canShort: false,
       quality: 0.72,
+      venture: {
+        revenue: 900_000,
+        debt: 180_000,
+        partnerTrust: 0.74,
+        revenueMultiple: 1.35,
+        clue: 'The lease renewal is below market and the partner wants a second site.',
+      },
     },
     {
       id: 'brooklyn_bike',
@@ -234,6 +264,13 @@ const VENTURE_EQUITY: MarketSkin = {
       dividendYield: 0,
       canShort: false,
       quality: 0.6,
+      venture: {
+        revenue: 1_400_000,
+        debt: 320_000,
+        partnerTrust: 0.58,
+        revenueMultiple: 0.95,
+        clue: 'A bike-share contract is up for renewal and the debt carries tight covenants.',
+      },
     },
     {
       id: 'camden_roast',
@@ -250,6 +287,13 @@ const VENTURE_EQUITY: MarketSkin = {
       dividendYield: 0,
       canShort: false,
       quality: 0.82,
+      venture: {
+        revenue: 620_000,
+        debt: 60_000,
+        partnerTrust: 0.9,
+        revenueMultiple: 1.6,
+        clue: 'The roastery owns its lease and the partner has a waiting list for wholesale.',
+      },
     },
   ],
   news: [
@@ -288,6 +332,13 @@ const MEMECOIN: MarketSkin = {
       dividendYield: 0,
       canShort: true,
       quality: 0.2,
+      memecoin: {
+        poolLiquidity: 25_000,
+        devHolding: 0.18,
+        whaleHolding: 0.24,
+        bondingProgress: 24,
+        rugRisk: 0.06,
+      },
     },
     {
       id: 'bagholder',
@@ -304,6 +355,13 @@ const MEMECOIN: MarketSkin = {
       dividendYield: 0,
       canShort: true,
       quality: 0.1,
+      memecoin: {
+        poolLiquidity: 18_000,
+        devHolding: 0.34,
+        whaleHolding: 0.21,
+        bondingProgress: 9,
+        rugRisk: 0.12,
+      },
     },
     {
       id: 'gaslamp',
@@ -320,6 +378,13 @@ const MEMECOIN: MarketSkin = {
       dividendYield: 0,
       canShort: true,
       quality: 0.3,
+      memecoin: {
+        poolLiquidity: 22_000,
+        devHolding: 0.12,
+        whaleHolding: 0.16,
+        bondingProgress: 58,
+        rugRisk: 0.04,
+      },
     },
   ],
   news: [

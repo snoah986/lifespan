@@ -79,6 +79,11 @@ export interface MarketAssetState {
   fairValue: number;
   newsBias: number;
   candles: MarketCandle[];
+  /** Memecoin pool depth and bonding-curve state. */
+  poolLiquidity: number;
+  hype: number;
+  bondingProgress: number;
+  graduated: boolean;
 }
 
 export interface MarketPosition {
@@ -109,6 +114,7 @@ export interface MarketFlags {
   controlStake: boolean;
   dividendCollected: boolean;
   marginCall: boolean;
+  graduated: boolean;
 }
 
 export interface MarketState {
@@ -184,6 +190,14 @@ export function createMarketConfig(input: MinigameInput, skin: MarketSkin): Mark
   };
 }
 
+export function ventureFairValue(spec: MarketAssetSpec): number {
+  const profile = spec.venture;
+  if (!profile) return spec.basePrice;
+  const debtDrag = clamp(profile.debt / Math.max(1, profile.revenue * 6), 0, 0.35);
+  const trust = 0.82 + profile.partnerTrust * 0.28;
+  return (profile.revenue * profile.revenueMultiple / 100) * (0.88 + spec.quality * 0.2) * (1 - debtDrag) * trust;
+}
+
 export function createMarketState(
   input: MinigameInput,
   skin: MarketSkin,
@@ -193,8 +207,12 @@ export function createMarketState(
   const assets = skin.assets.map((spec) => ({
     spec,
     price: spec.basePrice,
-    fairValue: spec.assetClass === 'venture' ? spec.basePrice * (0.8 + spec.quality * 0.45) : spec.basePrice,
+    fairValue: spec.assetClass === 'venture' ? ventureFairValue(spec) : spec.basePrice,
     newsBias: 0,
+    poolLiquidity: spec.memecoin?.poolLiquidity ?? spec.liquidity,
+    hype: spec.assetClass === 'memecoin' ? 0.5 : 0,
+    bondingProgress: spec.memecoin?.bondingProgress ?? 0,
+    graduated: false,
     candles: [
       {
         t: 0,
@@ -215,7 +233,7 @@ export function createMarketState(
     shorts: {},
     diligence: {},
     news: [],
-    flags: { rugPull: false, controlStake: false, dividendCollected: false, marginCall: false },
+    flags: { rugPull: false, controlStake: false, dividendCollected: false, marginCall: false, graduated: false },
     incidents: [],
     cash: config.startingCash,
     startNetWorth: config.startingCash,
@@ -598,6 +616,15 @@ function generateNews(state: MarketState, rng: RandomStream): void {
     asset.price = Math.max(0.0001, asset.price * (1 + impact));
     asset.newsBias += impact * 0.65;
     if (asset.spec.assetClass === 'venture') asset.fairValue *= 1 + impact * 0.9;
+    if (asset.spec.assetClass === 'memecoin') {
+      asset.hype = clamp01(asset.hype + impact * 0.8);
+      if (template.kind === 'rug_pull') {
+        asset.poolLiquidity *= 0.2;
+        asset.bondingProgress *= 0.4;
+      } else if (impact > 0) {
+        asset.poolLiquidity *= 1 + impact * 0.8;
+      }
+    }
   } else {
     for (const each of state.assets) {
       each.price = Math.max(0.0001, each.price * (1 + impact * 0.7));
@@ -677,6 +704,28 @@ export function advanceMarket(state: MarketState, deltaMs: number, rng: RandomSt
     if (isVenture) next += (asset.fairValue - next) * Math.min(0.25, minutes * 0.02);
     asset.price = Math.max(0.0001, next);
     asset.newsBias *= Math.exp(-minutes * 1.8);
+
+    if (spec.assetClass === 'memecoin') {
+      const seconds = step / 1000;
+      const momentum = asset.price / Math.max(0.0001, spec.basePrice) - 1;
+      const targetHype = clamp01(0.5 + momentum * 0.35);
+      asset.hype = clamp01(asset.hype + (targetHype - asset.hype) * seconds * 0.16 + (rng.next() - 0.5) * 0.08);
+      asset.bondingProgress = clamp(
+        asset.bondingProgress + (0.25 + Math.max(0, momentum) * 1.5 + asset.hype * 0.35) * seconds * 0.35,
+        0,
+        100,
+      );
+      asset.poolLiquidity = Math.max(1_000, asset.poolLiquidity * (1 + (rng.next() - 0.5) * 0.002));
+      if (asset.bondingProgress >= 100 && !asset.graduated) {
+        asset.graduated = true;
+        state.flags.graduated = true;
+        if (!state.incidents.includes('pool_graduation')) state.incidents.push('pool_graduation');
+        asset.price *= 1.12;
+        asset.hype = 1;
+        state.status = `${spec.symbol} graduated its bonding curve — liquidity locked.`;
+        state.lastOutcome = 'good';
+      }
+    }
     addCandle(asset, state.elapsedMs, state.config.candleMs);
   }
 
@@ -732,7 +781,8 @@ export function marketScore(state: MarketState): number {
   const discipline = clamp01(1 - costRatio * 30);
   const activity = clamp01(state.orders / 2);
   const controlBonus = state.flags.controlStake ? 0.05 : 0;
-  return clamp01(0.5 * returnScore + 0.2 * riskScore + 0.15 * discipline + 0.1 * activity + controlBonus);
+  const graduationBonus = state.flags.graduated ? 0.04 : 0;
+  return clamp01(0.5 * returnScore + 0.2 * riskScore + 0.15 * discipline + 0.1 * activity + controlBonus + graduationBonus);
 }
 
 export interface MarketSummary {
@@ -748,6 +798,7 @@ export function summarizeMarket(state: MarketState): MarketSummary {
   if (state.reason === 'ruin' && !incidents.includes('ruined')) incidents.push('ruined');
   if (state.reason === 'timeout' && !incidents.includes('closing_bell')) incidents.push('closing_bell');
 
+  const memecoins = state.assets.filter((asset) => asset.spec.assetClass === 'memecoin');
   return {
     score,
     metrics: {
@@ -768,6 +819,10 @@ export function summarizeMarket(state: MarketState): MarketSummary {
       shortCount: Object.keys(state.shorts).length,
       rugPulls: state.flags.rugPull ? 1 : 0,
       controlStake: state.flags.controlStake ? 1 : 0,
+      graduated: state.flags.graduated ? 1 : 0,
+      poolLiquidity: round2(memecoins.reduce((sum, asset) => sum + asset.poolLiquidity, 0)),
+      bondingProgress: round2(Math.max(0, ...memecoins.map((asset) => asset.bondingProgress))),
+      hype: round2(memecoins.length ? memecoins.reduce((sum, asset) => sum + asset.hype, 0) / memecoins.length : 0),
       heldToClose: state.reason === 'timeout' ? 1 : 0,
     },
     incidents,

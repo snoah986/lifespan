@@ -38,7 +38,12 @@ describe('market terminal skins', () => {
     expect(equities.assets.some((asset) => asset.dividendYield > 0)).toBe(true);
     expect(MARKET_SKINS.venture_equity.canShort).toBe(false);
     expect(MARKET_SKINS.venture_equity.assets.every((asset) => asset.canShort === false)).toBe(true);
+    expect(MARKET_SKINS.venture_equity.assets.every((asset) => asset.venture !== undefined)).toBe(true);
+    expect(MARKET_SKINS.venture_equity.assets.every((asset) => (asset.venture?.revenue ?? 0) > 0)).toBe(true);
+    expect(MARKET_SKINS.venture_equity.assets.every((asset) => (asset.venture?.debt ?? 0) > 0)).toBe(true);
     expect(MARKET_SKINS.memecoin.assets.every((asset) => asset.volatility > 0.1)).toBe(true);
+    expect(MARKET_SKINS.memecoin.assets.every((asset) => asset.memecoin !== undefined)).toBe(true);
+    expect(MARKET_SKINS.memecoin.assets.every((asset) => (asset.memecoin?.poolLiquidity ?? 0) > 0)).toBe(true);
   });
 
   it('resolves skin ids and job ids to the right book', () => {

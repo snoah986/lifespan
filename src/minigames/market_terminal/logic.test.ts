@@ -6,6 +6,7 @@ import {
   buildMarketResult,
   createMarketConfig,
   createMarketState,
+  diligenceVerdict,
   executeTrade,
   netWorth,
   positionFor,
@@ -120,6 +121,38 @@ describe('market terminal logic', () => {
     expect(minimal.candleMs).toBeGreaterThan(intense.candleMs);
     expect(minimal.feeScale).toBeLessThan(intense.feeScale);
     expect(minimal.dividendIntervalMs).toBeLessThan(intense.dividendIntervalMs);
+  });
+
+  it('values venture stakes from revenue, debt and partner trust', () => {
+    const { state } = stateFor({
+      skin: { id: 'venture_deal_2010s', jobId: 'private_equity_scout', label: 'Private equity', palette: '2010s' },
+    });
+    const asset = selectedAsset(state);
+    expect(asset.spec.venture).toBeDefined();
+    expect(asset.fairValue).toBeGreaterThan(0);
+    expect(asset.fairValue).not.toBe(asset.spec.basePrice);
+    const verdict = diligenceVerdict(asset);
+    expect(verdict.fair).toBe(asset.fairValue);
+    expect(['UNDERVALUED', 'FAIR', 'OVERPRICED']).toContain(verdict.label);
+    expect(asset.spec.venture?.clue.length).toBeGreaterThan(10);
+  });
+
+  it('accrues memecoin pool, hype and bonding progress, then graduates', () => {
+    const { state } = stateFor({
+      skin: { id: 'memecoin_desk_2020s', jobId: 'degen_trader', label: 'Degen', palette: '2020s' },
+    });
+    const asset = selectedAsset(state);
+    const pool = asset.poolLiquidity;
+    const bonding = asset.bondingProgress;
+    run(state, 5_000, 'bonding');
+    expect(asset.poolLiquidity).not.toBe(pool);
+    expect(asset.bondingProgress).toBeGreaterThan(bonding);
+    expect(asset.hype).toBeGreaterThanOrEqual(0);
+    expect(asset.hype).toBeLessThanOrEqual(1);
+    asset.bondingProgress = 99.99;
+    run(state, 1_000, 'graduation');
+    expect(state.flags.graduated).toBe(true);
+    expect(state.incidents).toContain('pool_graduation');
   });
 
   it('pays dividends to a held equity position', () => {

@@ -8,7 +8,7 @@ describe('market terminal module contract', () => {
   it('exposes a registered archetype and module id', () => {
     expect(marketTerminal.id).toBe(MARKET_TERMINAL_ID);
     expect(marketTerminal.id).toBe('market_terminal');
-    expect(marketTerminal.archetype).toBe('resource_management');
+    expect(marketTerminal.archetype).toBe('market_terminal');
     expect(MINIGAME_ARCHETYPES).toContain(marketTerminal.archetype);
     expect(typeof marketTerminal.mount).toBe('function');
     expect(typeof marketTerminal.autoResolve).toBe('function');

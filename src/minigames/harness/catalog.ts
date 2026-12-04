@@ -144,7 +144,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
     ]),
   },
   {
-    archetype: 'resource_management',
+    archetype: 'market_terminal',
     moduleId: 'market_terminal',
     name: 'Market Terminal',
     blurb: 'Candles, spreads and private stakes: trade three asset books without blowing the account.',

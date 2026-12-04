@@ -666,6 +666,16 @@ export class MarketTerminalGame implements MinigameHandle {
       ctx.fillRect(x - bodyW / 2, Math.min(yOpen, yClose), bodyW, Math.max(1.2, Math.abs(yClose - yOpen)));
     });
 
+    const maxVolume = Math.max(1, ...candles.map((candle) => candle.volume));
+    const volumeH = clamp(plot.h * 0.08, 4, 16);
+    ctx.fillStyle = p.grid;
+    ctx.fillRect(plot.x, plot.y + plot.h - volumeH, plot.w, volumeH);
+    candles.forEach((candle, index) => {
+      const height = Math.max(1, (candle.volume / maxVolume) * volumeH);
+      ctx.fillStyle = candle.close >= candle.open ? p.good : p.bad;
+      ctx.fillRect(plot.x + slot * index, plot.y + plot.h - height, Math.max(1, slot * 0.65), height);
+    });
+
     const lineY = plot.y + plot.h - ((asset.price - low) / range) * plot.h;
     ctx.strokeStyle = p.accentSoft;
     ctx.setLineDash([4, 4]);
@@ -695,6 +705,12 @@ export class MarketTerminalGame implements MinigameHandle {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.dim,
       align: 'right',
+    });
+    const depth = asset.spec.memecoin ? asset.poolLiquidity : asset.spec.liquidity;
+    this.text(ctx, `LIQ ${money(depth)}`, chart.x + chart.w / 2, chart.y + chart.h - 5, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.accent,
+      align: 'center',
     });
   }
 
@@ -764,6 +780,34 @@ export class MarketTerminalGame implements MinigameHandle {
       });
     }
 
+    const detailY = positionY + fonts.small * 2.5;
+    if (asset.spec.venture) {
+      const v = asset.spec.venture;
+      this.text(ctx, `REV ${money(v.revenue)} · ${v.revenueMultiple.toFixed(2)}× · DEBT ${money(v.debt)}`, trade.x + 10, detailY, {
+        font: `700 ${fonts.tiny}px "Courier New", monospace`,
+        color: p.dim,
+        maxWidth: trade.w - 20,
+      });
+      const revealed = this.state.diligence[asset.spec.id];
+      this.text(ctx, revealed ? `TRUST ${Math.round(v.partnerTrust * 100)}% · ${v.clue}` : `TRUST ${Math.round(v.partnerTrust * 100)}% · CLUE LOCKED`, trade.x + 10, detailY + fonts.tiny + 3, {
+        font: `600 ${fonts.tiny}px Arial, sans-serif`,
+        color: revealed ? p.accentSoft : p.dim,
+        maxWidth: trade.w - 20,
+      });
+    } else if (asset.spec.memecoin) {
+      const m = asset.spec.memecoin;
+      this.text(ctx, `POOL ${money(asset.poolLiquidity)} · DEV ${Math.round(m.devHolding * 100)}% · WHALE ${Math.round(m.whaleHolding * 100)}%`, trade.x + 10, detailY, {
+        font: `700 ${fonts.tiny}px "Courier New", monospace`,
+        color: p.dim,
+        maxWidth: trade.w - 20,
+      });
+      this.text(ctx, `BONDING ${asset.bondingProgress.toFixed(0)}% · HYPE ${Math.round(asset.hype * 100)}%${asset.graduated ? ' · GRADUATED' : ''}`, trade.x + 10, detailY + fonts.tiny + 3, {
+        font: `700 ${fonts.tiny}px Arial, sans-serif`,
+        color: asset.graduated ? p.good : asset.hype > 0.7 ? p.accentSoft : p.dim,
+        maxWidth: trade.w - 20,
+      });
+    }
+
     const options = availableTradeActions(this.state);
     options.forEach((action, index) => {
       const rect = actions[index];
@@ -814,12 +858,20 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.fill();
     const latest = this.state.news[0];
     const newsColor = latest ? (latest.impact >= 0 ? p.good : p.bad) : p.dim;
-    this.text(ctx, latest ? latest.headline : 'Awaiting the opening tape…', footer.x + 11, footer.y + fonts.small + 5, {
+    const tape = this.state.assets
+      .map((asset) => `${asset.spec.symbol} ${pctText(assetChange(asset))}`)
+      .join('  ·  ');
+    this.text(ctx, tape, footer.x + 11, footer.y + fonts.tiny + 3, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.accent,
+      maxWidth: footer.w * 0.72,
+    });
+    this.text(ctx, latest ? latest.headline : 'Awaiting the opening tape…', footer.x + 11, footer.y + fonts.tiny + fonts.small + 5, {
       font: `700 ${fonts.small}px Arial, sans-serif`,
       color: newsColor,
       maxWidth: footer.w * 0.72,
     });
-    this.text(ctx, this.state.status, footer.x + 11, footer.y + footer.h - fonts.tiny - 5, {
+    this.text(ctx, this.state.status, footer.x + 11, footer.y + footer.h - fonts.tiny - 4, {
       font: `600 ${fonts.tiny}px Arial, sans-serif`,
       color: this.flashLife > 0 ? p.accentSoft : p.dim,
       maxWidth: footer.w * 0.72,

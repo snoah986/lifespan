@@ -12,7 +12,7 @@ export function sampleInput(overrides: Partial<MinigameInput> = {}): MinigameInp
   const intensity = overrides.intensity ?? 'standard';
   const base = MinigameInputSchema.parse({
     sessionId: 'market-test',
-    archetype: 'resource_management',
+    archetype: 'market_terminal',
     skin: { id: 'equities_desk_1980s', jobId: 'equity_trader', label: 'Equity desk', palette: '1980s' },
     intensity,
     difficulty: 0.5,
