@@ -100,7 +100,14 @@ const MOVES: readonly MoveDef[] = [
 ];
 
 function quality(sim: Sim, lane: FameLane, perf?: PathPerformance): number {
-  const base = 40 + skill(sim, LANES[lane].attrs) * 30 + (perf ? (perf.score - 0.5) * 40 : 0) + (sim.rng.events.next() - 0.5) * 30;
+  const schooling = sim.state.player.schooling;
+  // Relevant study gives trained creators a modest edge; formal education should help media work
+  // without overwhelming skill, performance, or the random quality roll.
+  const educationBonus = lane === 'author' && schooling?.major === 'media' ? 6
+    : lane === 'acting' && schooling?.clubs?.drama !== undefined ? 3
+      : lane === 'music' && schooling?.clubs?.music !== undefined ? 3
+        : 0;
+  const base = 40 + skill(sim, LANES[lane].attrs) * 30 + educationBonus + (perf ? (perf.score - 0.5) * 40 : 0) + (sim.rng.events.next() - 0.5) * 30;
   return Math.round(clamp(base + (fame(sim).mastery ?? 0), 0, 100));
 }
 

@@ -160,7 +160,6 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
           )}
           {id === 'fame' && path.reputation !== undefined && <Meter label="Reputation" value={path.reputation} tone="good" />}
           {id === 'fame' && <><Meter label="Fanbase" value={path.fanbase ?? 0} tone="good" /><Meter label="Clout" value={path.clout ?? 0} tone="bad" /></>}
-          {id === 'fame' && <><Meter label="Fanbase" value={path.fanbase ?? 0} tone="good" /><Meter label="Clout" value={path.clout ?? 0} tone="bad" /></>}
           <ul className="path-facts">
             {details(game, id, path).map((line) => (
               <li key={line}>{line}</li>

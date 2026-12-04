@@ -79,6 +79,22 @@ describe('deep fame: work, money and press', () => {
     expect(fameIncome(g.sim)!.units).toBeLessThan(now);
   });
 
+  it('media degrees and relevant school clubs improve matching creative project quality', () => {
+    const untrained = star('fame-education-comparison');
+    const trained = star('fame-education-comparison');
+    for (const g of [untrained, trained]) {
+      runPathAction(g.sim, 'fame_lane_author');
+    }
+    trained.state.player.schooling = {
+      grades: 80, conduct: 80, social: 40, dissertation: 0, internships: 0,
+      sports: {}, clubs: {}, record: { detentions: 0, suspensions: 0, truancies: 0, expulsions: 0 },
+      qualifications: [], term: { index: -1, taken: [] }, major: 'media',
+    };
+    runPathAction(untrained.sim, 'fame_book');
+    runPathAction(trained.sim, 'fame_book');
+    expect(trained.state.player.paths.fame.works![0]!.quality).toBeGreaterThan(untrained.state.player.paths.fame.works![0]!.quality);
+  });
+
   it('contracts pay weekly for a year; an agent takes a cut but gets more', () => {
     const plain = star('contract', 2);
     runPathAction(plain.sim, 'fame_lane_acting');
