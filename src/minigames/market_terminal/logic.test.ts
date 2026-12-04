@@ -269,7 +269,9 @@ describe('market terminal logic', () => {
     expect(summary.metrics.clueCount).toBe(2);
     expect(summary.metrics.regime).toBe(2);
     expect(summary.metrics.regimeVolatility).toBe(1.5);
-    expect(summary.metrics.payout).toBeCloseTo(summary.metrics.netWorth - state.startNetWorth, 0);
+    const closingNetWorth = summary.metrics.netWorth ?? 0;
+    expect(closingNetWorth).toBeGreaterThan(0);
+    expect(summary.metrics.payout).toBeCloseTo(closingNetWorth - state.startNetWorth, 0);
     expect(summary.incidents).toContain('regime_volatile');
     expect(summary.incidents).toContain('diligence_flags');
     expect(summary.incidents).toContain('over_leveraged');
