@@ -279,11 +279,11 @@ describe('negotiation skins', () => {
 
   it('gives each room its own vocabulary and palette', () => {
     const tables = Object.values(NEGOTIATION_SKINS);
-    expect(tables).toHaveLength(4);
-    expect(new Set(tables.map((skin) => skin.id)).size).toBe(4);
+    expect(tables).toHaveLength(8);
+    expect(new Set(tables.map((skin) => skin.id)).size).toBe(8);
     expect(tables[0]!.issueLabels.pay).not.toBe(tables[1]!.issueLabels.pay);
-    expect(new Set(tables.map((skin) => skin.palette.accent)).size).toBe(4);
-    expect(new Set(tables.map((skin) => skin.venue)).size).toBe(4);
+    expect(new Set(tables.map((skin) => skin.palette.accent)).size).toBe(8);
+    expect(new Set(tables.map((skin) => skin.venue)).size).toBe(8);
   });
 
   it("builds the table with the room's issue labels", () => {

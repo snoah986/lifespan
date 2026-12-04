@@ -12,7 +12,7 @@ import type {
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
-import { eraLabel, resolveEraSkin, type EraTheme } from './skins';
+import { factoryLabel, resolveFactorySkin, type EraTheme } from './skins';
 import { computeLayout, type ConveyorLayout, type Rect } from './layout';
 import {
   MAX_STEP_MS,
@@ -127,7 +127,7 @@ export class FactoryConveyorGame implements MinigameHandle {
     this.host = host;
     this.input = input;
     this.callbacks = callbacks;
-    this.theme = resolveEraSkin(input.skin?.palette);
+    this.theme = resolveFactorySkin(input);
     this.state = createConveyorState(createConveyorConfig(input));
 
     const measured = this.measure();
@@ -696,7 +696,7 @@ export class FactoryConveyorGame implements MinigameHandle {
 
     const signSub = add(
       // Full opacity, bold and a size up: the thin faded line was hard to read on the 1950s enamel.
-      this.makeText(`${eraLabel(this.input.skin?.palette)} · ${th.hint}`, fonts.tiny * 1.12, th.signText, {
+      this.makeText(`${factoryLabel(this.input)} · ${th.hint}`, fonts.tiny * 1.12, th.signText, {
         font: th.monoFont,
         weight: 'bold',
       }),

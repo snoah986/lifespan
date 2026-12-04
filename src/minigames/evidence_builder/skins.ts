@@ -6,8 +6,10 @@
  */
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
+import { CAMPUS_CASE } from './campusSkin';
+import { COVERUP } from './coverupSkin';
 
-export type EvidenceSkinId = 'detective' | 'courtroom' | 'journalism' | 'audit';
+export type EvidenceSkinId = 'detective' | 'courtroom' | 'journalism' | 'audit' | 'campus_case' | 'coverup';
 
 export interface EvidencePalette {
   readonly bg: string;
@@ -318,11 +320,15 @@ export const EVIDENCE_SKINS: Readonly<Record<EvidenceSkinId, EvidenceSkin>> = {
   courtroom: COURTROOM,
   journalism: JOURNALISM,
   audit: AUDIT,
+  campus_case: CAMPUS_CASE,
+  coverup: COVERUP,
 };
 
 /** Skin id/job id → the desk this session is set at. Unknown desks fall back to an audit. */
 export function resolveEvidenceSkin(input: MinigameInput): EvidenceSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/dissertation|thesis|moot|campus|university|college|postgrad|student/.test(key)) return CAMPUS_CASE;
+  if (/forensic|alibi|cover.?up|evidence_lock|lab_audit/.test(key)) return COVERUP;
   if (/police|detective|constab|inspector|caseboard|crime|investigat/.test(key)) return DETECTIVE;
   if (/law|legal|court|solicit|barrister|brief|chamber|judge/.test(key)) return COURTROOM;
   if (/journal|report|news|press|editor|fact|media/.test(key)) return JOURNALISM;

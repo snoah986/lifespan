@@ -3,7 +3,10 @@
  * ("1950s" … "2020s"): enamel/Bakelite, orange strip-light, and grey hi-vis scanner.
  * Plain hex numbers so the renderer needs no image assets.
  */
-export type EraSkinId = 'enamel' | 'strip' | 'scanner';
+import type { MinigameInput } from '../types';
+import { LAB } from './labTheme';
+
+export type EraSkinId = 'enamel' | 'strip' | 'scanner' | 'lab';
 
 export interface EraTheme {
   readonly id: EraSkinId;
@@ -174,6 +177,7 @@ export const ERA_THEMES: Readonly<Record<EraSkinId, EraTheme>> = {
   enamel: ENAMEL,
   strip: STRIP,
   scanner: SCANNER,
+  lab: LAB,
 };
 
 /** Era bands shown on the line sign, matching the era choices players see. */
@@ -208,4 +212,15 @@ export function resolveEraSkin(palette: string | undefined): EraTheme {
     return SCANNER;
   }
   return STRIP;
+}
+
+/** Input-aware factory theme: campus/lab jobs get the engineering bench, everyone else their era. */
+export function resolveFactorySkin(input: MinigameInput): EraTheme {
+  const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/lab|engineering|engineer|student|university|campus|workshop|maker/.test(key)) return LAB;
+  return resolveEraSkin(input.skin.palette);
+}
+
+export function factoryLabel(input: MinigameInput): string {
+  return resolveFactorySkin(input).id === 'lab' ? LAB.decadeLabel : eraLabel(input.skin.palette);
 }

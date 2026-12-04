@@ -259,10 +259,10 @@ describe('crisis control skins', () => {
 
   it('gives each room its own vocabulary and palette', () => {
     const tables = Object.values(CRISIS_SKINS);
-    expect(tables).toHaveLength(4);
-    expect(new Set(tables.map((skin) => skin.id)).size).toBe(4);
-    expect(new Set(tables.map((skin) => skin.venue)).size).toBe(4);
-    expect(new Set(tables.map((skin) => skin.palette.accent)).size).toBe(4);
+    expect(tables).toHaveLength(6);
+    expect(new Set(tables.map((skin) => skin.id)).size).toBe(6);
+    expect(new Set(tables.map((skin) => skin.venue)).size).toBe(6);
+    expect(new Set(tables.map((skin) => skin.palette.accent)).size).toBe(6);
     expect(tables[0]!.incidentLabels.heat).not.toBe(tables[1]!.incidentLabels.heat);
   });
 

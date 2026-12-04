@@ -58,6 +58,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'conveyor_factory_1970s', jobId: 'factory_worker', label: 'Line operative', palette: '1970s' },
       { id: 'conveyor_factory_1990s', jobId: 'factory_worker', label: 'Line operative', palette: '1990s' },
       { id: 'conveyor_factory_2010s', jobId: 'factory_worker', label: 'Line operative', palette: '2010s' },
+      { id: 'lab_practical_2010s', jobId: 'engineering_student', label: 'Engineering student', palette: '2010s' },
     ]),
   },
   {
@@ -71,6 +72,9 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'shop_counter_1970s', jobId: 'shop_assistant', label: 'Shop assistant', palette: '1970s' },
       { id: 'cafe_kitchen_1950s', jobId: 'waitress', label: 'Counter hand', palette: '1950s' },
       { id: 'hospital_ward_1960s', jobId: 'nurse', label: 'Staff nurse', palette: '1960s' },
+      { id: 'exam_revision_1950s', jobId: 'student', label: 'Student revising', palette: '1950s' },
+      { id: 'sports_day_1960s', jobId: 'sports_coach', label: 'PE coach', palette: '1960s' },
+      { id: 'world_tour_1980s', jobId: 'tour_manager', label: 'Tour manager', palette: '1980s' },
     ]),
   },
   {
@@ -85,6 +89,8 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'police_caseboard_1950s', jobId: 'detective', label: 'Detective', palette: '1950s' },
       { id: 'court_brief_1950s', jobId: 'barrister', label: 'Barrister', palette: '1950s' },
       { id: 'newsroom_factcheck_1950s', jobId: 'journalist', label: 'Reporter', palette: '1950s' },
+      { id: 'dissertation_1960s', jobId: 'postgrad', label: 'Postgraduate', palette: '1960s' },
+      { id: 'forensic_coverup_1980s', jobId: 'forensic_analyst', label: 'Forensic analyst', palette: '1980s' },
     ]),
   },
   {
@@ -99,6 +105,8 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'courier_run_1950s', jobId: 'courier', label: 'Courier', palette: '1950s' },
       { id: 'ambulance_control_1950s', jobId: 'paramedic', label: 'Paramedic', palette: '1950s' },
       { id: 'freight_yard_1950s', jobId: 'lorry_driver', label: 'Lorry driver', palette: '1950s' },
+      { id: 'school_sports_day_1960s', jobId: 'sports_coach', label: 'PE coach', palette: '1960s' },
+      { id: 'getaway_run_1970s', jobId: 'getaway_driver', label: 'Wheelman', palette: '1970s' },
     ]),
   },
   {
@@ -113,6 +121,10 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'union_1970s', jobId: 'docker', label: 'Docker', palette: '1970s' },
       { id: 'deal_1980s', jobId: 'estate_agent', label: 'Estate agent', palette: '1980s' },
       { id: 'diplomacy_1960s', jobId: 'diplomat', label: 'Diplomat', palette: '1960s' },
+      { id: 'school_debate_1950s', jobId: 'student_debater', label: 'Student debater', palette: '1950s' },
+      { id: 'campus_union_1960s', jobId: 'student_union_officer', label: 'Union officer', palette: '1960s' },
+      { id: 'fence_deal_1970s', jobId: 'fence', label: 'Fence', palette: '1970s' },
+      { id: 'record_label_1980s', jobId: 'label_executive', label: 'Label executive', palette: '1980s' },
     ]),
   },
   {
@@ -127,6 +139,8 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'fame_1960s', jobId: 'actor', label: 'Actor', palette: '1960s' },
       { id: 'military_1970s', jobId: 'officer', label: 'Officer', palette: '1970s' },
       { id: 'executive_1980s', jobId: 'executive', label: 'Executive', palette: '1980s' },
+      { id: 'raid_containment_1970s', jobId: 'fixer', label: 'Fixer', palette: '1970s' },
+      { id: 'pr_meltdown_2000s', jobId: 'publicist', label: 'Publicist', palette: '2000s' },
     ]),
   },
 ];

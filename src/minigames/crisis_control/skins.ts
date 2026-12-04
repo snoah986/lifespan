@@ -8,7 +8,7 @@
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
 
-export type CrisisSkinId = 'crime' | 'fame' | 'ops' | 'executive';
+export type CrisisSkinId = 'crime' | 'fame' | 'ops' | 'executive' | 'raid' | 'pr';
 export type CrisisKind = 'heat' | 'press' | 'perimeter' | 'liquidity';
 export const CRISIS_KINDS = ['heat', 'press', 'perimeter', 'liquidity'] as const;
 
@@ -169,16 +169,85 @@ const EXECUTIVE: CrisisSkin = {
   },
 };
 
+
+const RAID: CrisisSkin = {
+  id: 'raid',
+  venue: 'WAREHOUSE · RAID CLOCK',
+  role: 'the fixer',
+  crewNoun: 'crew',
+  dispatchLabel: 'Send the crew',
+  recallLabel: 'Burn the wire',
+  incidentLabels: {
+    heat: 'Raid heat',
+    press: 'Witness tampering',
+    perimeter: 'Police perimeter',
+    liquidity: 'Getaway fund',
+  },
+  roster: ['Mags', 'Tiny', 'Sable', 'Crowe', 'Nell'],
+  attributes: ['coordination', 'stressTolerance', 'analytical'],
+  palette: {
+    bg: '#241919',
+    bgDeep: '#160e0e',
+    panel: '#352323',
+    panelAlt: '#422c2c',
+    ink: '#170d0d',
+    text: '#f5e7e1',
+    dim: '#bea39b',
+    accent: '#cf5d45',
+    accentSoft: '#eda189',
+    good: '#79a96e',
+    warn: '#d8a943',
+    bad: '#d14339',
+    line: '#573c38',
+  },
+};
+
+const PR: CrisisSkin = {
+  id: 'pr',
+  venue: 'PAPARAZZI LINE · 23:50',
+  role: 'the crisis team',
+  crewNoun: 'fixers',
+  dispatchLabel: 'Put them on it',
+  recallLabel: 'Stand down',
+  incidentLabels: {
+    heat: 'Paparazzi heat',
+    press: 'Cancellation wave',
+    perimeter: 'Brand safety',
+    liquidity: 'Sponsor flight',
+  },
+  roster: ['Jules', 'Sasha', 'Bea', 'Marty', 'Priya'],
+  attributes: ['publicSpeaking', 'resilience', 'charisma'],
+  palette: {
+    bg: '#2a1c2c',
+    bgDeep: '#1a111d',
+    panel: '#3b293e',
+    panelAlt: '#49334d',
+    ink: '#190f1c',
+    text: '#f6e9f5',
+    dim: '#c3a8c3',
+    accent: '#d15f9c',
+    accentSoft: '#f0a2ce',
+    good: '#80b184',
+    warn: '#d8ac47',
+    bad: '#d24d6e',
+    line: '#5a405e',
+  },
+};
+
 export const CRISIS_SKINS: Readonly<Record<CrisisSkinId, CrisisSkin>> = {
   crime: CRIME,
   fame: FAME,
   ops: OPS,
   executive: EXECUTIVE,
+  raid: RAID,
+  pr: PR,
 };
 
 /** Skin id/job id → the room this session is set in. Unknown rooms fall back to an ops desk. */
 export function resolveCrisisSkin(input: MinigameInput): CrisisSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/raid|witness|heat|smuggl|cartel|cover.?up/.test(key)) return RAID;
+  if (/paparazzi|cancel|meltdown|pr_|publicity|tabloid/.test(key)) return PR;
   if (/crime|heist|gang|thief|thieves|smuggl|mob|safehouse|getaway|burglar|fence|con_?artist/.test(key)) return CRIME;
   if (/fame|actor|actress|singer|celebrity|star|influencer|model|musician|publicist|media|showbiz/.test(key)) return FAME;
   if (/military|intel|spy|soldier|army|navy|pilot|operative|command|defen[cs]e|security|marine|agent/.test(key)) return OPS;

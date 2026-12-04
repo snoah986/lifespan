@@ -7,7 +7,7 @@
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
 
-export type RouteSkinId = 'taxi' | 'courier' | 'emergency' | 'freight';
+export type RouteSkinId = 'taxi' | 'courier' | 'emergency' | 'freight' | 'school_sports' | 'getaway';
 
 export interface RoutePalette {
   readonly bg: string;
@@ -171,16 +171,85 @@ const FREIGHT: RouteSkin = {
   },
 };
 
+
+const SCHOOL_SPORTS: RouteSkin = {
+  id: 'school_sports',
+  venue: 'CAMPUS PITCH · MATCH DESK',
+  vehicle: 'team bus',
+  jobNoun: 'play',
+  jobNounPlural: 'plays',
+  pickupLabel: 'SET PIECE',
+  dropLabel: 'DRILL',
+  urgentLabel: 'MATCH DAY',
+  endLabel: 'Final whistle',
+  depotLabel: 'PAVILION',
+  stopNames: ['the north pitch', 'the sports hall', 'the running track', 'the away stand', 'the physio room', 'the varsity field', 'the changing rooms', 'the scoreboard'],
+  attributes: ['coordination', 'stamina', 'stressTolerance'],
+  palette: {
+    bg: '#1d2a22',
+    bgDeep: '#121b16',
+    panel: '#2a3d31',
+    road: '#41604b',
+    roadEdge: '#5c7d63',
+    node: '#dce8d8',
+    ink: '#111a14',
+    text: '#eff5e9',
+    dim: '#a7bca9',
+    accent: '#d4b14a',
+    accentSoft: '#efd58c',
+    good: '#5fbd75',
+    warn: '#d9b34a',
+    bad: '#cf5648',
+    line: '#46654f',
+  },
+};
+
+const GETAWAY: RouteSkin = {
+  id: 'getaway',
+  venue: 'DOCKS · 03:40',
+  vehicle: 'getaway van',
+  jobNoun: 'score',
+  jobNounPlural: 'scores',
+  pickupLabel: 'LOAD',
+  dropLabel: 'STASH',
+  urgentLabel: 'HEAT',
+  endLabel: 'Kill the lights',
+  depotLabel: 'SAFEHOUSE',
+  stopNames: ['the container yard', 'a lock-up', 'the back alley', 'the fence’s shop', 'the marina', 'a disused depot', 'the scrapyard', 'the underpass'],
+  attributes: ['coordination', 'stressTolerance', 'analytical'],
+  palette: {
+    bg: '#1d1b20',
+    bgDeep: '#111014',
+    panel: '#2b272f',
+    road: '#3d3945',
+    roadEdge: '#5a5264',
+    node: '#d8d1dd',
+    ink: '#100e12',
+    text: '#eee9f1',
+    dim: '#a99fb0',
+    accent: '#c98338',
+    accentSoft: '#e7b77a',
+    good: '#67a873',
+    warn: '#d3a13f',
+    bad: '#c84d48',
+    line: '#4d4554',
+  },
+};
+
 export const ROUTE_SKINS: Readonly<Record<RouteSkinId, RouteSkin>> = {
   taxi: TAXI,
   courier: COURIER,
   emergency: EMERGENCY,
   freight: FREIGHT,
+  school_sports: SCHOOL_SPORTS,
+  getaway: GETAWAY,
 };
 
 /** Skin id/job id → the shift this session is set at. Unknown runs fall back to a cab rank. */
 export function resolveRouteSkin(input: MinigameInput): RouteSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/school|sports?_day|varsity|coach|athlete|pe_teacher|match/.test(key)) return SCHOOL_SPORTS;
+  if (/getaway|smuggl|heist|crime|gang|robbery|escape|wheelman/.test(key)) return GETAWAY;
   if (/freight|haul|lorry|truck|logistic|warehouse|shipping|cargo/.test(key)) return FREIGHT;
   if (/ambulance|paramedic|emergency|fire|dispatch|control/.test(key)) return EMERGENCY;
   if (/courier|parcel|post|messenger|delivery|errand/.test(key)) return COURIER;

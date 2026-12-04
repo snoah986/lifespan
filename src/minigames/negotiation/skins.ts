@@ -7,7 +7,7 @@
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
 
-export type NegotiationSkinId = 'salary' | 'union' | 'deal' | 'diplomacy';
+export type NegotiationSkinId = 'salary' | 'union' | 'deal' | 'diplomacy' | 'school_politics' | 'campus_pitch' | 'crime_deal' | 'showbiz';
 export type IssueKey = 'pay' | 'terms' | 'timeline' | 'prestige';
 export const ISSUE_KEYS = ['pay', 'terms', 'timeline', 'prestige'] as const;
 
@@ -163,16 +163,149 @@ const DIPLOMACY: NegotiationSkin = {
   },
 };
 
+
+const SCHOOL_POLITICS: NegotiationSkin = {
+  id: 'school_politics',
+  venue: 'DEBATE HALL · LUNCH BREAK',
+  counterpartRole: 'the head prefect',
+  counterparts: ['Priya Shah', 'Tom Bexley', 'Aisha Noor', 'Ben Clary'],
+  issueLabels: {
+    pay: 'Committee seat',
+    terms: 'Motion wording',
+    timeline: 'Speaking order',
+    prestige: 'Badge & title',
+  },
+  packageNoun: 'motion',
+  closeLabel: 'Call the vote',
+  attributes: ['charisma', 'publicSpeaking', 'analytical'],
+  palette: {
+    bg: '#1d2633',
+    bgDeep: '#131a23',
+    panel: '#293443',
+    panelAlt: '#344253',
+    ink: '#111821',
+    text: '#eaf0f7',
+    dim: '#9eafc1',
+    accent: '#c7a34d',
+    accentSoft: '#e8ce91',
+    good: '#5fa77d',
+    warn: '#d4a944',
+    bad: '#c4544a',
+    line: '#405064',
+  },
+};
+
+const CAMPUS_PITCH: NegotiationSkin = {
+  id: 'campus_pitch',
+  venue: 'STUDENT UNION · PITCH PACK',
+  counterpartRole: 'the union officer',
+  counterparts: ['Maya Osei', 'Liam Frost', 'Noor Haddad', 'Kit Danvers'],
+  issueLabels: {
+    pay: 'Bursary',
+    terms: 'Internship terms',
+    timeline: 'Start date',
+    prestige: 'Mentor & desk',
+  },
+  packageNoun: 'pitch',
+  closeLabel: 'Sign the offer',
+  attributes: ['charisma', 'analytical', 'publicSpeaking'],
+  palette: {
+    bg: '#182b2c',
+    bgDeep: '#0f1c1d',
+    panel: '#233b3c',
+    panelAlt: '#2d494a',
+    ink: '#0c1819',
+    text: '#e7f4f2',
+    dim: '#9ab6b3',
+    accent: '#4fb0a3',
+    accentSoft: '#8fd9cd',
+    good: '#64b57d',
+    warn: '#d4b04a',
+    bad: '#c85a4c',
+    line: '#365455',
+  },
+};
+
+const CRIME_DEAL: NegotiationSkin = {
+  id: 'crime_deal',
+  venue: 'BACK ROOM · NO NAMES',
+  counterpartRole: 'the fence',
+  counterparts: ['Margo Vane', 'Silas Crowe', 'Nadia Pike', 'Uncle Ray'],
+  issueLabels: {
+    pay: 'Your cut',
+    terms: 'Protection',
+    timeline: 'Drop date',
+    prestige: 'Territory',
+  },
+  packageNoun: 'arrangement',
+  closeLabel: 'Shake on it',
+  attributes: ['charisma', 'stressTolerance', 'analytical'],
+  palette: {
+    bg: '#291b1c',
+    bgDeep: '#190f10',
+    panel: '#3a2728',
+    panelAlt: '#483132',
+    ink: '#170d0e',
+    text: '#f3e6e3',
+    dim: '#bda19d',
+    accent: '#c17a3d',
+    accentSoft: '#e2b084',
+    good: '#6ba774',
+    warn: '#d3a13f',
+    bad: '#ce4b43',
+    line: '#553b3a',
+  },
+};
+
+const SHOWBIZ: NegotiationSkin = {
+  id: 'showbiz',
+  venue: 'LABEL OFFICE · AFTER HOURS',
+  counterpartRole: 'the label executive',
+  counterparts: ['Viv Mercer', 'Dorian Blake', 'Tess Aluko', 'Marty Gold'],
+  issueLabels: {
+    pay: 'Advance',
+    terms: 'Royalties',
+    timeline: 'Release date',
+    prestige: 'Creative control',
+  },
+  packageNoun: 'contract',
+  closeLabel: 'Sign the deal',
+  attributes: ['charisma', 'publicSpeaking', 'empathy'],
+  palette: {
+    bg: '#2a1b2f',
+    bgDeep: '#1a101e',
+    panel: '#3b2742',
+    panelAlt: '#4a3153',
+    ink: '#180e1c',
+    text: '#f4e8f6',
+    dim: '#c0a6c6',
+    accent: '#d06aa4',
+    accentSoft: '#efa9cf',
+    good: '#6fb18a',
+    warn: '#d8b04a',
+    bad: '#d24d6b',
+    line: '#563c60',
+  },
+};
+
 export const NEGOTIATION_SKINS: Readonly<Record<NegotiationSkinId, NegotiationSkin>> = {
   salary: SALARY,
   union: UNION,
   deal: DEAL,
   diplomacy: DIPLOMACY,
+  school_politics: SCHOOL_POLITICS,
+  campus_pitch: CAMPUS_PITCH,
+  crime_deal: CRIME_DEAL,
+  showbiz: SHOWBIZ,
 };
 
 /** Skin id/job id → the room this session is set in. Unknown rooms fall back to a pay review. */
 export function resolveNegotiationSkin(input: MinigameInput): NegotiationSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/fence|cartel|plea|crime|racket|launder|smuggl|heist/.test(key)) return CRIME_DEAL;
+  if (/record|label|brand|endorse|studio|tour|film|music|showbiz/.test(key)) return SHOWBIZ;
+  if (/campus|college|university|internship|graduate/.test(key)) return CAMPUS_PITCH;
+  if (/debate|student_council|school|pupil|prefect/.test(key)) return SCHOOL_POLITICS;
   if (/union|strike|worker|steward|labour|labor|collective/.test(key)) return UNION;
   if (/estate|property|business|deal|agent|developer|merger|sale|broker|vendor/.test(key)) return DEAL;
   if (/diplomat|politic|ministry|embassy|envoy|ambassador|summit|foreign|states?man/.test(key)) return DIPLOMACY;
