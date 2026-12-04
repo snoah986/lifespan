@@ -20,7 +20,7 @@ function input(id: string, jobId: string, overrides: Partial<MinigameInput> = {}
 describe('courtroom autoResolve', () => {
   for (const [id, jobId] of SKINS) {
     for (const intensity of ['minimal', 'standard', 'intense'] as const) {
-      for (const duration of [30, 90, 180]) {
+      for (const duration of [30, 90, 150]) {
         it(`caps ${id}/${intensity}/${duration}s`, () => {
           const result = autoResolve(
             input(id, jobId, { intensity, targetDurationSec: duration }),
@@ -45,7 +45,7 @@ describe('courtroom autoResolve', () => {
     const short = autoResolve(input('criminal_trial_1950s', 'barrister', { targetDurationSec: 20 }), seeded('short'));
     expect(short.metrics.sessionSeconds).toBe(30);
     const long = autoResolve(input('parole_board_2020s', 'probation_officer', { targetDurationSec: 300 }), seeded('long'));
-    expect(long.metrics.sessionSeconds).toBe(180);
+    expect(long.metrics.sessionSeconds).toBe(150);
   });
 
   it('is deterministic for a seed and separates strong and weak characters', () => {

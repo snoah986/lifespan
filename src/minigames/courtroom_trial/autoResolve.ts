@@ -44,7 +44,7 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       sentenceMultiplier,
       payoutMultiplier,
       reputationDelta: won ? score * 0.5 : -score * 0.5,
-      sessionSeconds: Math.min(180, Math.max(30, Math.round(input.targetDurationSec))),
+      sessionSeconds: Math.min(150, Math.max(30, Math.round(input.targetDurationSec))),
     },
     verdict,
     sentenceMultiplier,

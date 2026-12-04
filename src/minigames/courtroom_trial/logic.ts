@@ -146,7 +146,7 @@ export function createCourtConfig(input: MinigameInput): CourtConfig {
   const difficulty = clamp01(Number.isFinite(input.difficulty) ? input.difficulty : 0.5);
   const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
   const pacing = PACING[intensity];
-  const sessionSeconds = Math.round(clamp(input.targetDurationSec, 30, 180));
+  const sessionSeconds = Math.round(clamp(input.targetDurationSec, 30, 150));
   return {
     difficulty,
     intensity,
