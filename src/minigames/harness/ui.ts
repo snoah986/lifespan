@@ -291,6 +291,11 @@ function isFormField(target: EventTarget | null): boolean {
 function bindInput(): void {
   window.addEventListener('keydown', (event) => {
     if (isFormField(event.target)) return;
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      if (session && !event.repeat) session.action(event.shiftKey ? 'tab_prev' : 'tab_next', true);
+      return;
+    }
     if (event.key.toLowerCase() === 'p' && !event.repeat) {
       event.preventDefault();
       togglePause();
@@ -303,6 +308,11 @@ function bindInput(): void {
   });
   window.addEventListener('keyup', (event) => {
     if (isFormField(event.target)) return;
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      session?.action(event.shiftKey ? 'tab_prev' : 'tab_next', false);
+      return;
+    }
     const action = KEY_MAP[event.key] ?? KEY_MAP[event.key.toLowerCase()];
     if (!action || !session) return;
     event.preventDefault();
