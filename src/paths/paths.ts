@@ -744,7 +744,7 @@ function applyIncidents(sim: Sim, id: PathId, perf: PathPerformance): Card[] {
     p.health = clamp(p.health - sim.rng.health.int(3, 10), 1, 100);
     cards.push(card(sim, 'path_incident', 'Hurt on the job', 'Something went wrong in the middle of it — a fall, a crush, a hand where it should not have been. You carry on, and feel it for weeks.', { significance: 2 }));
   }
-  if (perf.incidents.some((x) => /spotted|alarm|caught|witness|exposed|complaint/.test(x)) && id !== 'military') nudge(path, { heat: 8 });
+  if (perf.incidents.some((x) => /spotted|alarm|caught|witness|exposed|exposure|breach|complaint/.test(x)) && id !== 'military') nudge(path, { heat: 8 });
   return cards;
 }
 

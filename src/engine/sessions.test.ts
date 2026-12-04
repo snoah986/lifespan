@@ -144,3 +144,28 @@ describe('session bridge: auto-resolve', () => {
     expect(game.state.sessions!.length).toBe(count);
   });
 });
+
+describe('session bridge: crisis control', () => {
+  it('is offered first for high-stakes actions, and exposure adds heat', () => {
+    for (const id of ['crime_operation', 'fame_comeback', 'military_deploy', 'intel_assignment']) expect(PATH_SESSIONS[id]!.archetypes[0]).toBe('crisis_control');
+    const game = adult('crisis');
+    game.takePathAction('crime_join');
+    const path = game.state.player.paths.crime;
+    path.rank = 2;
+    path.heat = 10;
+    game.state.queue = [];
+    game.state.day += 30;
+    const begun = game.beginPathSession('crime_operation', 'crisis_control')!;
+    expect(begun.input.skin.jobId).toBe('path_crime');
+    const before = path.heat;
+    game.recordPathSession(played(begun.input, 0.9, { incidents: ['breach'] }));
+    const clean = adult('crisis');
+    clean.takePathAction('crime_join');
+    Object.assign(clean.state.player.paths.crime, { rank: 2, heat: 10 });
+    clean.state.queue = [];
+    clean.state.day += 30;
+    const b2 = clean.beginPathSession('crime_operation', 'crisis_control')!;
+    clean.recordPathSession(played(b2.input, 0.9));
+    expect(game.state.player.paths.crime.heat - before).toBeGreaterThan(clean.state.player.paths.crime.heat - before);
+  });
+});

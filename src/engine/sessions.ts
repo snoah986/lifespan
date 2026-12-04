@@ -43,18 +43,18 @@ export interface PathSessionDef {
 export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   crime_join: { archetypes: ['route_optimiser', 'order_juggling'], label: 'The drop', attributes: ['coordination', 'courage', 'memory'], skin: 'crime_drop', seconds: 75 },
   crime_job: { archetypes: ['route_optimiser', 'order_juggling'], label: 'The job', attributes: ['coordination', 'courage', 'analytical'], skin: 'crime_getaway', seconds: 90 },
-  crime_operation: { archetypes: ['order_juggling', 'evidence_builder', 'route_optimiser'], label: 'The operation', attributes: ['analytical', 'assertiveness', 'networking'], skin: 'crime_heist', seconds: 120 },
+  crime_operation: { archetypes: ['crisis_control', 'order_juggling', 'evidence_builder', 'route_optimiser'], label: 'The operation', attributes: ['analytical', 'assertiveness', 'networking'], skin: 'crime_heist', seconds: 120 },
   crime_launder: { archetypes: ['negotiation', 'evidence_builder'], label: 'Cooking the books', attributes: ['mathAptitude', 'analytical', 'charisma'], skin: 'crime_books', seconds: 75 },
   fame_gig: { archetypes: ['music_composition', 'order_juggling'], label: 'The show', attributes: ['creativity', 'charisma', 'publicSpeaking'], skin: 'fame_stage', seconds: 90 },
   fame_tour: { archetypes: ['route_optimiser', 'order_juggling'], label: 'Planning the tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120 },
   fame_endorse: { archetypes: ['negotiation', 'evidence_builder'], label: 'The deal', attributes: ['charisma', 'assertiveness', 'empathy'], skin: 'fame_deal', seconds: 75 },
-  fame_comeback: { archetypes: ['music_composition', 'negotiation', 'order_juggling'], label: 'The comeback', attributes: ['charisma', 'resilience', 'creativity'], skin: 'fame_comeback', seconds: 120 },
+  fame_comeback: { archetypes: ['crisis_control', 'music_composition', 'negotiation', 'order_juggling'], label: 'The comeback', attributes: ['charisma', 'resilience', 'creativity'], skin: 'fame_comeback', seconds: 120 },
   military_commission: { archetypes: ['training_circuit', 'negotiation', 'evidence_builder'], label: 'Selection board', attributes: ['intelligence', 'assertiveness', 'fitness'], skin: 'military_board', seconds: 90 },
-  military_deploy: { archetypes: ['surveillance_monitor', 'route_optimiser'], label: 'The patrol', attributes: ['courage', 'coordination', 'stamina'], skin: 'military_patrol', seconds: 120 },
+  military_deploy: { archetypes: ['crisis_control', 'surveillance_monitor', 'route_optimiser'], label: 'The patrol', attributes: ['courage', 'coordination', 'stamina'], skin: 'military_patrol', seconds: 120 },
   military_course: { archetypes: ['training_circuit', 'conveyor_rhythm', 'evidence_builder'], label: 'The course', attributes: ['fitness', 'stamina', 'analytical'], skin: 'military_course', seconds: 90 },
   intel_apply: { archetypes: ['negotiation', 'evidence_builder'], label: 'The interview', attributes: ['intelligence', 'empathy', 'stressTolerance'], skin: 'intel_interview', seconds: 90 },
   intel_vetting: { archetypes: ['negotiation', 'evidence_builder'], label: 'Vetting', attributes: ['stressTolerance', 'empathy', 'memory'], skin: 'intel_vetting', seconds: 75 },
-  intel_assignment: { archetypes: ['evidence_builder', 'surveillance_monitor', 'route_optimiser'], label: 'The field', attributes: ['intelligence', 'languageAptitude', 'stressTolerance'], skin: 'intel_field', seconds: 120 },
+  intel_assignment: { archetypes: ['crisis_control', 'evidence_builder', 'surveillance_monitor', 'route_optimiser'], label: 'The field', attributes: ['intelligence', 'languageAptitude', 'stressTolerance'], skin: 'intel_field', seconds: 120 },
 };
 
 /** Keep the record bounded (oldest dropped); the Chronicle only needs the shape of a working life. */
