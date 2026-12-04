@@ -8,7 +8,12 @@
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
 
-export type InterrogationSkinId = 'police_interview' | 'security_vetting' | 'press_sting' | 'backroom_lobby';
+export type InterrogationSkinId =
+  | 'police_interview'
+  | 'security_vetting'
+  | 'press_sting'
+  | 'backroom_lobby'
+  | 'parole_board';
 export type InterrogationStance =
   | 'no_comment'
   | 'measured_truth'
@@ -60,6 +65,25 @@ export interface InterrogationSkin {
   readonly prompts: readonly InterrogationPrompt[];
   readonly palette: InterrogationPalette;
 }
+
+const PAROLE_PALETTE: InterrogationPalette = {
+  bg: '#131714',
+  bgDeep: '#0a0d0b',
+  panel: '#1f2721',
+  panelAlt: '#2b352e',
+  wall: '#33413a',
+  wallLight: '#5a6a61',
+  table: '#4a3f30',
+  text: '#edf2ec',
+  dim: '#9fb0a4',
+  accent: '#8aa79b',
+  accentSoft: '#c3d7cd',
+  good: '#7fb08a',
+  bad: '#c96355',
+  warn: '#d5ad55',
+  line: '#3a4a41',
+  grid: '#28332d',
+};
 
 const POLICE_PALETTE: InterrogationPalette = {
   bg: '#12161b',
@@ -214,15 +238,37 @@ const BACKROOM: InterrogationSkin = {
   palette: BACKROOM_PALETTE,
 };
 
+const PAROLE_BOARD: InterrogationSkin = {
+  id: 'parole_board',
+  venue: 'PAROLE BOARD · HEARING ROOM 2',
+  role: "prisoner's advocate",
+  subjectLabel: 'applicant',
+  subtitle: 'A release hearing: hold the applicant’s story together while the board tests the plan.',
+  winLabel: 'RELEASE GRANTED',
+  lossLabel: 'PAROLE DENIED',
+  attributes: ['empathy', 'publicSpeaking', 'stressTolerance', 'memory'],
+  prompts: [
+    { id: 'contact', text: 'The victim asked for no contact. Why should we lift that?', kind: 'contact', hasProof: false, pressure: 0.5, proofHint: 'victim statement' },
+    { id: 'address', text: 'You have no approved address. Where do you sleep on release?', kind: 'support', hasProof: true, pressure: 0.78, proofHint: 'hostel letter' },
+    { id: 'tests', text: 'Two missed drug tests in six months. Explain the gaps.', kind: 'compliance', hasProof: true, pressure: 0.84, proofHint: 'testing log' },
+    { id: 'associate', text: 'Your co-defendant has been writing to you.', kind: 'association', hasProof: true, pressure: 0.8, proofHint: 'mail log' },
+    { id: 'work', text: 'The garage offer is still unconfirmed. What happens if it falls through?', kind: 'work', hasProof: false, pressure: 0.62, proofHint: 'employer reference' },
+    { id: 'why', text: 'Why should the board believe you will not reoffend?', kind: 'closing', hasProof: false, pressure: 0.44, proofHint: 'risk assessment' },
+  ],
+  palette: PAROLE_PALETTE,
+};
+
 export const INTERROGATION_SKINS: Readonly<Record<InterrogationSkinId, InterrogationSkin>> = {
   police_interview: POLICE,
   security_vetting: VETTING,
   press_sting: PRESS,
   backroom_lobby: BACKROOM,
+  parole_board: PAROLE_BOARD,
 };
 
 export function resolveInterrogationSkin(input: MinigameInput): InterrogationSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/parole|release_board|resettlement|probation|prison_board|licence_hearing/.test(key)) return PAROLE_BOARD;
   if (/press|sting|journalist|ambush|reporter|media|hotel|tabloid/.test(key)) return PRESS;
   if (/vetting|mi5|cabinet|clearance|security|official_secret|dv_|background/.test(key)) return VETTING;
   if (/backroom|lobby|whip|parliament|westminster|minister|committee|union_vote|donor|vote|bill|clause|councillor/.test(key))

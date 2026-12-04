@@ -35,6 +35,8 @@ import {
   heistScore,
   heistSightlines,
   heistTagLine,
+  isNodeLocked,
+  lockingNode,
   nodeBounty,
   nodeExposure,
   nodeRiskBand,
@@ -509,6 +511,7 @@ export class HeistOpsGame implements MinigameHandle {
       ctx.stroke();
     }
 
+    if (this.skin.mapStyle === 'cellblock') this.drawCellblock(ctx, map);
     this.drawSightlines(ctx, map);
 
     ctx.strokeStyle = this.alpha(p.road, 0.6);
@@ -536,6 +539,31 @@ export class HeistOpsGame implements MinigameHandle {
 
     this.state.nodes.forEach((node, index) => this.drawNode(ctx, node, index));
     ctx.restore();
+  }
+
+  /** Cellblock floors: bars over the cells and a dashed yard wall under the block. */
+  private drawCellblock(ctx: CanvasRenderingContext2D, map: Rect): void {
+    const p = this.skin.palette;
+    const cellH = map.h * 0.2;
+    ctx.fillStyle = this.alpha(p.mapAlt, 0.7);
+    ctx.fillRect(map.x + 1, map.y + 1, map.w - 2, cellH);
+    const bars = Math.max(10, Math.floor(map.w / 14));
+    ctx.strokeStyle = this.alpha(p.line, 0.95);
+    ctx.lineWidth = 1;
+    for (let index = 0; index <= bars; index++) {
+      const x = map.x + 1 + (index / bars) * (map.w - 2);
+      ctx.beginPath();
+      ctx.moveTo(x, map.y + 4);
+      ctx.lineTo(x, map.y + cellH - 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = this.alpha(p.warn, 0.34);
+    ctx.beginPath();
+    ctx.moveTo(map.x + 6, map.y + cellH + 4);
+    ctx.lineTo(map.x + map.w - 6, map.y + cellH + 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   /** Camera and patrol cones, so the floorplan reads as watched space instead of a grid of boxes. */
@@ -580,6 +608,8 @@ export class HeistOpsGame implements MinigameHandle {
     const assigned = stateCrewName(this.state, node.assignedCrewId);
     const exposure = nodeExposure(this.state, node);
     const watched = exposure >= 0.3 && !node.secured;
+    const gate = lockingNode(this.state, node);
+    const locked = Boolean(gate) && !node.secured;
     const band = nodeRiskBand(node);
     const pips = band === 'high' ? 3 : band === 'mid' ? 2 : 1;
     ctx.fillStyle = selected ? p.panelAlt : p.bgDeep;
@@ -594,6 +624,15 @@ export class HeistOpsGame implements MinigameHandle {
     if (watched) {
       ctx.fillStyle = this.alpha(p.bad, 0.55 + exposure * 0.4);
       ctx.fillRect(rect.x + 1, rect.y + 5, 2.5, rect.h - 10);
+    }
+    if (locked) {
+      ctx.fillStyle = this.alpha(p.bad, 0.16);
+      ctx.fillRect(rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2);
+      ctx.strokeStyle = this.alpha(p.warn, 0.5);
+      ctx.beginPath();
+      ctx.moveTo(rect.x + 8, rect.y + rect.h - this.layout.fonts.tiny - 12);
+      ctx.lineTo(rect.x + rect.w - 8, rect.y + rect.h - this.layout.fonts.tiny - 12);
+      ctx.stroke();
     }
     this.text(ctx, `${node.kind.toUpperCase()} · ${node.role.toUpperCase()}`, rect.x + 7, rect.y + fonts.tiny + 3, {
       font: `700 ${fonts.tiny}px Arial, sans-serif`,
@@ -635,11 +674,13 @@ export class HeistOpsGame implements MinigameHandle {
     ctx.fillStyle = node.secured ? p.good : watched ? p.warn : p.accent;
     this.roundRect(ctx, rect.x + 7, barY, (rect.w - 14) * clamp01(node.progress / Math.max(1, node.required)), 5, 3);
     ctx.fill();
-    const detail = node.collected ? 'TAKEN' : node.secured ? 'SECURED' : assigned ? assigned : `${Math.round(node.progress)}/${node.required}`;
+    const detail = locked && gate
+      ? watched ? 'LOCKED' : `LOCKED · ${gate.label.toUpperCase()}`
+      : node.collected ? 'TAKEN' : node.secured ? 'SECURED' : assigned ? assigned : `${Math.round(node.progress)}/${node.required}`;
     this.text(ctx, detail, rect.x + 7, rect.y + rect.h - 4, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
-      color: node.collected ? p.dim : node.secured ? p.good : assigned ? p.accentSoft : p.dim,
-      maxWidth: watched ? rect.w * 0.52 : rect.w - 14,
+      color: locked ? p.warn : node.collected ? p.dim : node.secured ? p.good : assigned ? p.accentSoft : p.dim,
+      maxWidth: watched || locked ? rect.w * 0.66 : rect.w - 14,
     });
     if (watched) {
       this.text(ctx, `WATCH ${Math.round(exposure * 100)}`, rect.x + rect.w - 7, rect.y + rect.h - 4, {

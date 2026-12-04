@@ -20,6 +20,7 @@ import {
   tickFlash,
   triggerFlash,
 } from '../shared/flash';
+import { FRESH_GROUND_RELEVANCE } from './logic';
 import { resolveCourtSkin, type CourtSkin } from './skins';
 import {
   MAX_COURT_STEP_MS,
@@ -672,9 +673,13 @@ export class CourtroomTrialGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, deck.x, deck.y, deck.w, deck.h, 8);
     ctx.fill();
-    this.text(ctx, this.state.selectedPanel === 'exhibits' ? 'EXHIBIT DECK' : 'WITNESSES', deck.x + 9, deck.y + fonts.small + 5, {
+    const appeal = this.skin.id === 'prison_appeal';
+    this.text(ctx, this.state.selectedPanel === 'exhibits'
+      ? appeal ? `EXHIBIT DECK · FRESH ${this.state.stats.freshGrounds}` : 'EXHIBIT DECK'
+      : 'WITNESSES', deck.x + 9, deck.y + fonts.small + 5, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.text,
+      maxWidth: deck.w * 0.48,
     });
     this.text(ctx, '←→ SWITCH · ↑↓ SELECT · P PAUSE', deck.x + deck.w - 9 - this.layout.speedButton.w - 8, deck.y + fonts.small + 5, {
       font: `700 ${fonts.tiny}px Arial, sans-serif`,
@@ -710,7 +715,17 @@ export class CourtroomTrialGame implements MinigameHandle {
         this.text(ctx, entry.used ? 'USED' : entry.kind.toUpperCase(), card.x + 7, card.y + fonts.tiny + 3, {
           font: `700 ${fonts.tiny}px Arial, sans-serif`,
           color: entry.used ? p.dim : p.accent,
+          maxWidth: card.w - 46,
         });
+        // An appeal flags the documents that qualify as fresh grounds before they are read out.
+        if (this.skin.id === 'prison_appeal' && entry.relevance >= FRESH_GROUND_RELEVANCE) {
+          this.text(ctx, entry.used ? 'IN' : 'FRESH', card.x + card.w - 7, card.y + fonts.tiny + 3, {
+            font: `800 ${fonts.tiny}px "Courier New", monospace`,
+            color: entry.used ? p.dim : p.warn,
+            align: 'right',
+            maxWidth: card.w * 0.4,
+          });
+        }
         this.text(ctx, entry.label, card.x + 7, card.y + fonts.tiny + fonts.small + 5, {
           font: `800 ${fonts.small}px Georgia, serif`,
           color: entry.used ? p.dim : p.text,

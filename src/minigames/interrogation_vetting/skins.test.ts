@@ -8,15 +8,16 @@ function input(id: string, jobId = 'advocate'): MinigameInput {
 }
 
 describe('interrogation skins', () => {
-  it('provides four complete rooms with proof and pressure on every question', () => {
+  it('provides five complete rooms with proof and pressure on every question', () => {
     expect(Object.keys(INTERROGATION_SKINS)).toEqual([
       'police_interview',
       'security_vetting',
       'press_sting',
       'backroom_lobby',
+      'parole_board',
     ]);
-    expect(new Set(Object.values(INTERROGATION_SKINS).map((skin) => skin.venue)).size).toBe(4);
-    expect(new Set(Object.values(INTERROGATION_SKINS).map((skin) => skin.palette.accent)).size).toBe(4);
+    expect(new Set(Object.values(INTERROGATION_SKINS).map((skin) => skin.venue)).size).toBe(5);
+    expect(new Set(Object.values(INTERROGATION_SKINS).map((skin) => skin.palette.accent)).size).toBe(5);
     for (const skin of Object.values(INTERROGATION_SKINS)) {
       expect(skin.prompts.length).toBeGreaterThanOrEqual(5);
       expect(skin.attributes.length).toBeGreaterThanOrEqual(3);
@@ -56,6 +57,8 @@ describe('interrogation skins', () => {
     expect(resolveInterrogationSkin(input('backroom_lobby_2010s', 'party_whip')).id).toBe('backroom_lobby');
     expect(resolveInterrogationSkin(input('select_committee_1980s', 'minister')).id).toBe('backroom_lobby');
     expect(resolveInterrogationSkin(input('union_vote_1970s', 'union_convener')).id).toBe('backroom_lobby');
+    expect(resolveInterrogationSkin(input('parole_board_1990s', 'resettlement_officer')).id).toBe('parole_board');
+    expect(resolveInterrogationSkin(input('prison_release_1980s', 'probation_officer')).id).toBe('parole_board');
     expect(resolveInterrogationSkin(input('unknown', 'unknown')).id).toBe('police_interview');
   });
 });

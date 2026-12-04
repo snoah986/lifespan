@@ -97,6 +97,8 @@ export interface HeistStats {
   collected: number;
   specials: number;
   bribes: number;
+  /** Contraband nodes hauled off the floor. */
+  contraband: number;
   noiseSpikes: number;
   warrants: number;
   aborted: number;
@@ -141,6 +143,8 @@ const BASE_RESPONSE: Readonly<Record<HeistSkin['id'], number>> = {
   syndicate_heist: 84,
   turf_launder: 54,
   detective_case: 78,
+  prison_break: 66,
+  yard_contraband: 50,
 };
 
 export function createHeistConfig(input: MinigameInput, skin: HeistSkin): HeistConfig {
@@ -224,6 +228,7 @@ export function createHeistState(input: MinigameInput, skin: HeistSkin): HeistSt
       collected: 0,
       specials: 0,
       bribes: 0,
+      contraband: 0,
       noiseSpikes: 0,
       warrants: 0,
       aborted: 0,
@@ -300,11 +305,24 @@ export function totalPotentialEvidence(state: HeistState): number {
 }
 
 /** Node kinds that watch the floor instead of holding the haul. */
-const WATCH_KINDS: ReadonlySet<string> = new Set(['sightline', 'security', 'surveillance', 'cctv', 'audit']);
+const WATCH_KINDS: ReadonlySet<string> = new Set([
+  'sightline',
+  'security',
+  'surveillance',
+  'cctv',
+  'audit',
+  'tower',
+  'searchlight',
+]);
 /** Half-angle of a watcher cone in radians. */
 const SIGHT_SPREAD = 0.62;
 /** Cone reach in normalised floorplan units. */
 const SIGHT_RANGE = 0.55;
+/** A guarded tower sees further but narrower; a searchlight sweeps a long, tight beam. */
+const SIGHT_PROFILE: Readonly<Record<string, { spread: number; range: number }>> = {
+  tower: { spread: 0.46, range: 0.66 },
+  searchlight: { spread: 0.4, range: 0.74 },
+};
 /** Exposure at or above this reads as watched on the HUD. */
 export const WATCH_EXPOSURE = 0.3;
 
@@ -327,14 +345,15 @@ export function heistSightlines(state: HeistState): HeistSightline[] {
       const dx = 0.5 - node.x;
       const dy = 0.5 - node.y;
       const heading = Math.abs(dx) + Math.abs(dy) < 1e-6 ? Math.PI / 4 : Math.atan2(dy, dx);
+      const profile = SIGHT_PROFILE[node.kind] ?? { spread: SIGHT_SPREAD, range: SIGHT_RANGE };
       return {
         nodeId: node.id,
         label: node.label,
         x: node.x,
         y: node.y,
         heading,
-        spread: SIGHT_SPREAD,
-        range: SIGHT_RANGE,
+        spread: profile.spread,
+        range: profile.range,
       };
     });
 }
@@ -371,6 +390,28 @@ export function nodeWatched(state: HeistState, node: HeistNodeState): boolean {
   return nodeExposure(state, node) >= WATCH_EXPOSURE;
 }
 
+/** The lock a node is gated behind, if it is still shut. */
+export function lockingNode(state: HeistState, node: HeistNodeState): HeistNodeState | null {
+  if (!node.unlockedBy) return null;
+  const gate = state.nodes.find((entry) => entry.id === node.unlockedBy);
+  if (!gate || gate.secured) return null;
+  return gate;
+}
+
+/** A tunnel behind a cell lock cannot be worked until the lock is picked. */
+export function isNodeLocked(state: HeistState, node: HeistNodeState): boolean {
+  return lockingNode(state, node) !== null;
+}
+
+/** The route off the floor: the wall gate on a break, the delivery dock in the yard. */
+export function escapeNode(state: HeistState): HeistNodeState | null {
+  return state.nodes.find((node) => node.kind === 'escape') ?? state.nodes.find((node) => node.kind === 'tunnel') ?? null;
+}
+
+export function isPrisonSkin(skin: HeistSkin): boolean {
+  return skin.id === 'prison_break' || skin.id === 'yard_contraband';
+}
+
 export interface NoiseTelegraph {
   readonly level: number;
   /** Points of noise left before the patrols converge. */
@@ -400,6 +441,9 @@ export function nodeRiskBand(node: HeistNodeTemplate): NodeRiskBand {
 
 /** What taking this node is worth, in the skin's own currency. */
 export function nodeBounty(state: HeistState, node: HeistNodeState): string {
+  if (node.kind === 'contraband' && node.loot > 0) {
+    return `£${Math.round(node.loot).toLocaleString('en-GB')} +HEAT`;
+  }
   if (state.skin.id === 'detective_case' || node.evidence > node.loot) {
     return node.evidence > 0 ? `+${node.evidence} EV` : 'NO PROOF';
   }
@@ -440,6 +484,17 @@ function secureNode(state: HeistState, node: HeistNodeState): void {
   state.status = `${node.label} is secured. ${state.skin.id === 'detective_case' ? 'Evidence is ready to collect.' : 'The haul is ready to take.'}`;
   state.lastOutcome = 'good';
   awardStreak(state.risk, 1);
+  // Prison floors: picking a lock cools the block and opens the tunnel; contraband is loud money.
+  if (node.kind === 'lock') {
+    shift(state, 'heat', -7);
+    shift(state, 'noise', -6);
+    state.status = `${node.label} is picked. The bolt slides and the block goes quiet.`;
+  } else if (node.kind === 'contraband') {
+    shift(state, 'heat', 6);
+    state.status = `${node.label} is packed. Someone will miss it before the count.`;
+  } else if (node.kind === 'tunnel') {
+    state.status = `${node.label} breaks through. The wall is one gate away.`;
+  }
 }
 
 function updatePhase(state: HeistState): void {
@@ -472,6 +527,11 @@ export function assignOrTake(state: HeistState): HeistOutcome {
     shift(state, 'evidence', node.evidence);
     shift(state, 'heat', node.risk * 8);
     shift(state, 'noise', node.risk * 5);
+    if (node.kind === 'contraband') {
+      shift(state, 'heat', 10);
+      shift(state, 'noise', 5);
+      state.stats.contraband += 1;
+    }
     state.caseFile.evidenceStrength = state.evidence;
     state.status = `${node.label} taken: £${node.loot.toLocaleString('en-GB')}${node.evidence ? ` · ${node.evidence} evidence` : ''}${state.risk.streak > 1 ? ` · streak ×${state.risk.streak}` : ''}.`;
     state.lastOutcome = 'good';
@@ -479,6 +539,8 @@ export function assignOrTake(state: HeistState): HeistOutcome {
     updatePhase(state);
     return { ok: true, action: 'assign', message: state.status };
   }
+  const gate = lockingNode(state, node);
+  if (gate) return reject(state, 'assign', `${node.label} is sealed. Pick the ${gate.label.toLowerCase()} first.`);
   if (node.assignedCrewId === crew.id) {
     node.progress = clamp(node.progress + 7 + state.config.difficulty * 4, 0, node.required);
     shift(state, 'noise', 3.5);
@@ -512,6 +574,28 @@ export function useSpecial(state: HeistState): HeistOutcome {
   if (state.finished) return reject(state, 'special', 'The operation is over.');
   state.stats.specials += 1;
   const node = selectedHeistNode(state);
+  if (state.skin.id === 'prison_break') {
+    // The lockpicking kit: force the cell lock, the tunnel or the gate, at the cost of noise.
+    const sealed = lockingNode(state, node);
+    if (sealed) return reject(state, 'special', `${node.label} is sealed. Pick the ${sealed.label.toLowerCase()} first.`);
+    node.progress = clamp(node.progress + 24, 0, node.required);
+    shift(state, 'noise', 6);
+    shift(state, 'heat', 2);
+    secureNode(state, node);
+    updatePhase(state);
+    state.status = `Tools out on ${node.label}. Noise ${Math.round(state.noise)}.`;
+    state.lastOutcome = 'neutral';
+    return { ok: true, action: 'special', message: state.status };
+  }
+  if (state.skin.id === 'yard_contraband') {
+    state.stats.bribes += 1;
+    shift(state, 'heat', -12);
+    shift(state, 'noise', -4);
+    shift(state, 'loot', -400);
+    state.status = `A screw looks the other way. Heat ${Math.round(state.heat)} · stash down £400.`;
+    state.lastOutcome = 'good';
+    return { ok: true, action: 'special', message: state.status };
+  }
   if (state.skin.id === 'detective_case') {
     if (state.evidence >= state.skin.caseThreshold) {
       state.stats.warrants += 1;
@@ -611,6 +695,14 @@ export function abortOrExtract(state: HeistState): HeistOutcome {
     state.lastOutcome = 'bad';
     return { ok: false, action: 'abort', message: state.status };
   }
+  if (isPrisonSkin(state.skin)) {
+    const exit = escapeNode(state);
+    if (!exit?.secured) {
+      state.status = `The ${exit ? exit.label.toLowerCase() : 'wall'} is not open. Secure it before you run.`;
+      state.lastOutcome = 'bad';
+      return { ok: false, action: 'abort', message: state.status };
+    }
+  }
   if (complete) {
     finish(state, 'success');
     return { ok: true, action: 'abort', message: state.status };
@@ -660,6 +752,9 @@ export function executeHeistAction(
 }
 
 function hasWon(state: HeistState): boolean {
+  if (isPrisonSkin(state.skin)) {
+    return state.stats.collected >= requiredObjectives(state) && Boolean(escapeNode(state)?.secured);
+  }
   if (state.skin.id === 'detective_case') return state.evidence >= state.skin.caseThreshold;
   if (state.skin.id === 'syndicate_heist') {
     return state.stats.collected >= requiredObjectives(state) && Boolean(state.nodes.find((node) => node.id === 'exit')?.secured);
@@ -686,6 +781,7 @@ export function tickHeist(
 
   for (const node of state.nodes) {
     if (!node.assignedCrewId || node.secured) continue;
+    if (isNodeLocked(state, node)) continue;
     const crew = state.crew.find((entry) => entry.id === node.assignedCrewId);
     if (!crew) {
       node.assignedCrewId = null;
@@ -783,6 +879,9 @@ export function summarizeHeist(state: HeistState): HeistSummary {
       secured: state.stats.secured,
       watched: state.nodes.filter((node) => nodeExposure(state, node) >= WATCH_EXPOSURE).length,
       sightlines: heistSightlines(state).length,
+      guardPosts: state.nodes.filter((node) => WATCH_KINDS.has(node.kind)).length,
+      locked: state.nodes.filter((node) => isNodeLocked(state, node)).length,
+      contraband: state.stats.contraband,
       assignments: state.stats.assignments,
       specials: state.stats.specials,
       bribes: state.stats.bribes,

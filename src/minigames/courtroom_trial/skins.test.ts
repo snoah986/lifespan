@@ -8,15 +8,16 @@ function input(id: string, jobId = 'advocate'): MinigameInput {
 }
 
 describe('courtroom skins', () => {
-  it('provides four complete rooms with verdict codes', () => {
+  it('provides five complete rooms with verdict codes', () => {
     expect(Object.keys(COURT_SKINS)).toEqual([
       'criminal_defense',
       'prosecution_brief',
       'civil_regulatory',
       'prison_parole',
+      'prison_appeal',
     ]);
-    expect(new Set(Object.values(COURT_SKINS).map((skin) => skin.venue)).size).toBe(4);
-    expect(new Set(Object.values(COURT_SKINS).map((skin) => skin.palette.accent)).size).toBe(4);
+    expect(new Set(Object.values(COURT_SKINS).map((skin) => skin.venue)).size).toBe(5);
+    expect(new Set(Object.values(COURT_SKINS).map((skin) => skin.palette.accent)).size).toBe(5);
     for (const skin of Object.values(COURT_SKINS)) {
       expect(skin.exhibits.length).toBeGreaterThanOrEqual(4);
       expect(skin.witnesses.length).toBeGreaterThanOrEqual(3);
@@ -51,6 +52,9 @@ describe('courtroom skins', () => {
     expect(resolveCourtSkin(input('fca_notice_2020s', 'regulator')).id).toBe('civil_regulatory');
     expect(resolveCourtSkin(input('parole_hearing_1980s', 'probation_officer')).id).toBe('prison_parole');
     expect(resolveCourtSkin(input('disciplinary_board_2000s', 'prisoner_advocate')).id).toBe('prison_parole');
+    expect(resolveCourtSkin(input('prison_appeal_1990s', 'appeal_counsel')).id).toBe('prison_appeal');
+    expect(resolveCourtSkin(input('fresh_evidence_2010s', 'appeal_counsel')).id).toBe('prison_appeal');
+    expect(resolveCourtSkin(input('miscarriage_of_justice_1980s', 'solicitor')).id).toBe('prison_appeal');
     expect(resolveCourtSkin(input('unknown', 'unknown')).id).toBe('civil_regulatory');
   });
 });

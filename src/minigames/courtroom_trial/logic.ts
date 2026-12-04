@@ -116,6 +116,8 @@ export interface CourtStats {
   goldObjections: number;
   /** Exhibits tied to a witness already slipping. */
   tellPunished: number;
+  /** Appeal exhibits that qualify as fresh grounds for the conviction review. */
+  freshGrounds: number;
 }
 
 export interface CourtState {
@@ -239,6 +241,7 @@ export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: Ran
       swingsLanded: 0,
       goldObjections: 0,
       tellPunished: 0,
+      freshGrounds: 0,
     },
     status: `${skin.role} rises. ${caseLabel} is called.`,
     lastOutcome: 'neutral',
@@ -372,6 +375,9 @@ function reject(state: CourtState, action: CourtAction, message: string): CourtA
   return { ok: false, action, message };
 }
 
+/** Relevance at or above this counts as fresh grounds on an appeal. */
+export const FRESH_GROUND_RELEVANCE = 0.8;
+
 /** Present the selected exhibit: strength × relevance moves the jury, weak documents can hurt. */
 export function presentExhibit(state: CourtState): CourtActionOutcome {
   if (state.finished) return reject(state, 'present', 'The court has risen.');
@@ -387,12 +393,17 @@ export function presentExhibit(state: CourtState): CourtActionOutcome {
   const tell = witnessTell(witness);
   const synergy = tell.state === 'slipping' ? 4 : tell.state === 'cracked' ? 2 : 0;
   if (tell.state === 'slipping') state.stats.tellPunished += 1;
-  const move = (quality - 0.32) * 18 + synergy;
+  // An appeal turns a highly relevant document into a fresh ground for the conviction review.
+  const fresh = state.skin.id === 'prison_appeal' && exhibit.relevance >= FRESH_GROUND_RELEVANCE;
+  if (fresh) state.stats.freshGrounds += 1;
+  const move = (quality - 0.32) * 18 + synergy + (fresh ? 2 : 0);
   shiftSway(state, move);
   state.caseFile.evidenceStrength = clamp(state.caseFile.evidenceStrength + quality * 22 + synergy * 2, 0, 100);
   state.status = synergy > 0
     ? `${exhibit.label} entered against ${witness.name}, who is already slipping.`
-    : `${exhibit.label} entered. ${quality > 0.55 ? 'The jury leans in.' : 'The judge looks unimpressed.'}`;
+    : fresh
+      ? `${exhibit.label} entered as fresh grounds. The bench takes note.`
+      : `${exhibit.label} entered. ${quality > 0.55 ? 'The jury leans in.' : 'The judge looks unimpressed.'}`;
   state.lastOutcome = move >= 0 ? 'good' : 'bad';
   if (quality > 0.55) awardStreak(state.risk, 0.9);
   else if (move < 0) breakStreak(state.risk, 0.7);
@@ -715,6 +726,7 @@ export function summarizeCourt(state: CourtState): CourtSummary {
       jurySway: round2(state.jurySway),
       composure: round2(state.composure),
       presented: state.stats.presented,
+      freshGrounds: state.stats.freshGrounds,
       crossExams: state.stats.crossExams,
       objections: state.stats.objections,
       sustained: state.stats.sustained,

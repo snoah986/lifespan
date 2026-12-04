@@ -7,7 +7,13 @@
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
 
-export type HeistSkinId = 'street_hustle' | 'syndicate_heist' | 'turf_launder' | 'detective_case';
+export type HeistSkinId =
+  | 'street_hustle'
+  | 'syndicate_heist'
+  | 'turf_launder'
+  | 'detective_case'
+  | 'prison_break'
+  | 'yard_contraband';
 export type HeistCrewRole =
   | 'runner'
   | 'lookout'
@@ -32,6 +38,8 @@ export interface HeistNodeTemplate {
   readonly risk: number;
   readonly loot: number;
   readonly evidence: number;
+  /** A node that cannot be worked until this other node is secured (a cell lock over a tunnel). */
+  readonly unlockedBy?: string;
   /** Normalised floorplan coordinates. */
   readonly x: number;
   readonly y: number;
@@ -80,6 +88,8 @@ export interface HeistSkin {
   readonly winLabel: string;
   readonly lossLabel: string;
   readonly caseThreshold: number;
+  /** Prison floors draw a cellblock and a yard instead of a city grid. */
+  readonly mapStyle?: 'city' | 'cellblock';
   readonly palette: HeistPalette;
 }
 
@@ -157,6 +167,44 @@ const DETECTIVE_PALETTE: HeistPalette = {
   warn: '#d5ad51',
   line: '#3d4e5b',
   grid: '#2b3843',
+};
+
+const PRISON_PALETTE: HeistPalette = {
+  bg: '#14161a',
+  bgDeep: '#0a0c0e',
+  panel: '#20262c',
+  panelAlt: '#2b333a',
+  map: '#20262c',
+  mapAlt: '#2b333a',
+  road: '#4d5a63',
+  text: '#e9eef2',
+  dim: '#93a0aa',
+  accent: '#9aa8b4',
+  accentSoft: '#cdd8e0',
+  good: '#7fae8a',
+  bad: '#cc5f52',
+  warn: '#d8b05a',
+  line: '#39434b',
+  grid: '#262e35',
+};
+
+const YARD_PALETTE: HeistPalette = {
+  bg: '#191510',
+  bgDeep: '#0e0b08',
+  panel: '#28211a',
+  panelAlt: '#352c22',
+  map: '#2b2620',
+  mapAlt: '#3a332a',
+  road: '#6a5844',
+  text: '#f2e9db',
+  dim: '#b3a48e',
+  accent: '#c98a5e',
+  accentSoft: '#eec39d',
+  good: '#82ae87',
+  bad: '#cd6355',
+  warn: '#d9af57',
+  line: '#493c2d',
+  grid: '#332b22',
 };
 
 const STREET: HeistSkin = {
@@ -279,15 +327,85 @@ const DETECTIVE: HeistSkin = {
   palette: DETECTIVE_PALETTE,
 };
 
+const PRISON_BREAK: HeistSkin = {
+  id: 'prison_break',
+  venue: 'HMP BLACKMOOR · CELLBLOCK C',
+  role: 'escape crew',
+  sideLabel: 'CREW',
+  subtitle: 'Pick the cell lock, dig the tunnel and get over the wall under the tower searchlights.',
+  minSeconds: 60,
+  maxSeconds: 120,
+  attributes: ['coordination', 'stressTolerance', 'memory', 'analytical'],
+  mapStyle: 'cellblock',
+  nodes: [
+    { id: 'tower_nw', label: 'Guard tower', kind: 'tower', role: 'lookout', required: 40, risk: 0.1, loot: 0, evidence: 0, x: 0.15, y: 0.2 },
+    { id: 'cell_lock', label: 'Cellblock lock', kind: 'lock', role: 'hacker', required: 55, risk: 0.12, loot: 0, evidence: 0, x: 0.2, y: 0.68 },
+    { id: 'canteen', label: 'Canteen stash', kind: 'contraband', role: 'fixer', required: 60, risk: 0.3, loot: 2800, evidence: 0, x: 0.5, y: 0.5 },
+    { id: 'searchlight', label: 'Yard searchlight', kind: 'searchlight', role: 'lookout', required: 65, risk: 0.18, loot: 0, evidence: 0, x: 0.82, y: 0.28 },
+    { id: 'tunnel', label: 'Tunnel bore', kind: 'tunnel', role: 'muscle', required: 100, risk: 0.55, loot: 0, evidence: 0, x: 0.46, y: 0.84, unlockedBy: 'cell_lock' },
+    { id: 'wall_gate', label: 'Wall gate', kind: 'escape', role: 'runner', required: 85, risk: 0.42, loot: 0, evidence: 0, x: 0.84, y: 0.76 },
+  ],
+  crew: [
+    { role: 'hacker', label: 'Lockpicker', defaultName: 'Iris Bell', skill: 80 },
+    { role: 'muscle', label: 'Digger', defaultName: 'Nico Hale', skill: 76 },
+    { role: 'lookout', label: 'Lookout', defaultName: 'Teddy Shaw', skill: 72 },
+    { role: 'fixer', label: 'Quartermaster', defaultName: 'Mister Glass', skill: 68 },
+  ],
+  phaseLabels: ['CELL', 'LOCK', 'TUNNEL', 'WALL'],
+  specialLabel: 'LEVER THE LOCK',
+  abortLabel: 'STAND DOWN',
+  winLabel: 'OVER THE WALL',
+  lossLabel: 'LOCKDOWN',
+  caseThreshold: 0,
+  palette: PRISON_PALETTE,
+};
+
+const YARD_CONTRABAND: HeistSkin = {
+  id: 'yard_contraband',
+  venue: 'HMP BLACKMOOR · EXERCISE YARD',
+  role: 'yard fixer',
+  sideLabel: 'CREW',
+  subtitle: 'Move contraband through laundry, visits and the workshop before the shakedown lands.',
+  minSeconds: 45,
+  maxSeconds: 90,
+  attributes: ['charisma', 'coordination', 'stressTolerance', 'analytical'],
+  mapStyle: 'cellblock',
+  nodes: [
+    { id: 'laundry', label: 'Laundry line', kind: 'smuggle', role: 'runner', required: 70, risk: 0.22, loot: 2400, evidence: 0, x: 0.18, y: 0.34 },
+    { id: 'workshop', label: 'Workshop bench', kind: 'contraband', role: 'fixer', required: 80, risk: 0.4, loot: 5200, evidence: 0, x: 0.42, y: 0.64 },
+    { id: 'visits', label: 'Visits hall', kind: 'smuggle', role: 'lookout', required: 65, risk: 0.32, loot: 3600, evidence: 0, x: 0.66, y: 0.32 },
+    { id: 'tower', label: 'Tower walk', kind: 'tower', role: 'lookout', required: 45, risk: 0.12, loot: 0, evidence: 0, x: 0.5, y: 0.14 },
+    { id: 'searchlight', label: 'Yard searchlight', kind: 'searchlight', role: 'lookout', required: 55, risk: 0.16, loot: 0, evidence: 0, x: 0.86, y: 0.54 },
+    { id: 'delivery', label: 'Delivery dock', kind: 'escape', role: 'driver', required: 85, risk: 0.44, loot: 0, evidence: 0, x: 0.84, y: 0.84 },
+  ],
+  crew: [
+    { role: 'fixer', label: 'Fixer', defaultName: 'Mister Glass', skill: 78 },
+    { role: 'runner', label: 'Runner', defaultName: 'Mara Voss', skill: 74 },
+    { role: 'lookout', label: 'Lookout', defaultName: 'Teddy Shaw', skill: 70 },
+    { role: 'driver', label: 'Driver', defaultName: 'Rook Adeyemi', skill: 68 },
+  ],
+  phaseLabels: ['YARD', 'STASH', 'DOCK', 'RUN'],
+  specialLabel: 'PAY OFF A SCREW',
+  abortLabel: 'SIT TIGHT',
+  winLabel: 'CONTRABAND RUN',
+  lossLabel: 'SHAKEDOWN',
+  caseThreshold: 0,
+  palette: YARD_PALETTE,
+};
+
 export const HEIST_SKINS: Readonly<Record<HeistSkinId, HeistSkin>> = {
   street_hustle: STREET,
   syndicate_heist: SYNDICATE,
   turf_launder: LAUNDER,
   detective_case: DETECTIVE,
+  prison_break: PRISON_BREAK,
+  yard_contraband: YARD_CONTRABAND,
 };
 
 export function resolveHeistSkin(input: MinigameInput): HeistSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/contraband|smuggl|yard|black_market|shakedown|prison_trade/.test(key)) return YARD_CONTRABAND;
+  if (/prison_break|escape|jailbreak|cellblock|inmate|tunnel|breakout|warden/.test(key)) return PRISON_BREAK;
   if (/detective|police|investigat|custody|case_room|met_|nypd/.test(key)) return DETECTIVE;
   if (/launder|turf|front|bookmak|account|money|shell/.test(key)) return LAUNDER;
   if (/heist|vault|syndicate|crew|art|warehouse|robbery/.test(key)) return SYNDICATE;

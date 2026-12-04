@@ -40,6 +40,7 @@ import {
   interrogationScore,
   interrogationTagLine,
   leverageTag,
+  boardLean,
   subjectComposure,
   subjectTell,
   summarizeInterrogation,
@@ -495,11 +496,23 @@ export class InterrogationVettingGame implements MinigameHandle {
         maxWidth: cardW - 20,
       });
       const read = bluffRead(calculatedBluffChance(this.state, active), active.hasProof);
+      // A wide board card can carry the lean chip beside the leverage line; narrow cards cannot.
+      const showBoard = this.state.skin.id === 'parole_board' && cardW >= 320;
       this.text(ctx, `${leverageTag(this.state, active)} · BLUFF ${read.toUpperCase()}`, cardX + 10, cardY + fonts.small + fonts.body * 2 + 12, {
         font: `700 ${fonts.tiny}px "Courier New", monospace`,
         color: active.hasProof ? p.warn : read === 'strong' ? p.good : read === 'thin' ? p.dim : p.accentSoft,
-        maxWidth: cardW - 20,
+        maxWidth: showBoard ? cardW * 0.55 : cardW - 20,
       });
+      // The parole board's lean, live, next to the answer window.
+      if (showBoard) {
+        const lean = boardLean(this.state);
+        this.text(ctx, `${lean.label} ${lean.deny}%`, cardX + cardW - 10, cardY + fonts.small + fonts.body * 2 + 12, {
+          font: `800 ${fonts.tiny}px "Courier New", monospace`,
+          color: lean.deny >= 66 ? p.bad : lean.deny >= 38 ? p.warn : p.good,
+          align: 'right',
+          maxWidth: cardW * 0.43,
+        });
+      }
       const frac = clamp01(active.patienceMs / Math.max(1, active.patienceTotalMs));
       const barY = cardY + cardH - 15;
       ctx.fillStyle = p.bgDeep;
@@ -571,8 +584,10 @@ export class InterrogationVettingGame implements MinigameHandle {
       capLabel: 'COLLAPSE 0',
     });
     y += barStep;
+    // On a parole board the composure bar doubles as the board's read of the applicant.
+    const parole = this.state.skin.id === 'parole_board';
     this.bar(ctx, 'COMPOSURE', subjectComposure(this.state), 100, side.x + 11, y, barW, p.accent, p, {
-      capLabel: `STRESS ${pct(this.state.stress)}`,
+      capLabel: parole ? `BOARD ${boardLean(this.state).deny}%` : `STRESS ${pct(this.state.stress)}`,
     });
     y += barStep;
     this.bar(ctx, 'INVESTIGATOR SUSPICION', this.state.suspicion, 100, side.x + 11, y, barW, this.state.suspicion >= SUSPICION_DANGER ? p.bad : p.warn, p, {

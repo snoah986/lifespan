@@ -7,7 +7,12 @@
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput, MinigameVerdict } from '../types';
 
-export type CourtSkinId = 'criminal_defense' | 'prosecution_brief' | 'civil_regulatory' | 'prison_parole';
+export type CourtSkinId =
+  | 'criminal_defense'
+  | 'prosecution_brief'
+  | 'civil_regulatory'
+  | 'prison_parole'
+  | 'prison_appeal';
 
 export interface CourtExhibit {
   readonly id: string;
@@ -144,6 +149,24 @@ const PAROLE_PALETTE: CourtPalette = {
   grid: '#332c22',
 };
 
+const APPEAL_PALETTE: CourtPalette = {
+  bg: '#141318',
+  bgDeep: '#0b0a0f',
+  panel: '#221f2b',
+  panelAlt: '#2e2a3a',
+  wood: '#3d3548',
+  woodLight: '#5f5474',
+  text: '#f0ecf6',
+  dim: '#aaa2bc',
+  accent: '#a48fc9',
+  accentSoft: '#d3c5e8',
+  good: '#7cb08d',
+  bad: '#cc5f57',
+  warn: '#d4ad52',
+  line: '#403a4d',
+  grid: '#2a2634',
+};
+
 const CRIMINAL: CourtSkin = {
   id: 'criminal_defense',
   venue: 'CROWN COURT · OLD BAILEY',
@@ -267,15 +290,48 @@ const PAROLE: CourtSkin = {
   palette: PAROLE_PALETTE,
 };
 
+const PRISON_APPEAL: CourtSkin = {
+  id: 'prison_appeal',
+  venue: 'COURT OF APPEAL · CELLBLOCK REVIEW',
+  role: 'appeal counsel',
+  subtitle: 'Fresh evidence, a hostile bench and a conviction that has to move.',
+  caseLabel: 'R v. HALE (APPEAL)',
+  panelLabel: 'BENCH',
+  verdictWin: 'acquitted',
+  verdictLoss: 'denied',
+  attributes: ['analytical', 'publicSpeaking', 'memory', 'stressTolerance'],
+  exhibits: [
+    { id: 'retest', label: 'Forensic re-test', detail: 'A new DNA method excludes the defendant on the original swab.', strength: 0.86, relevance: 0.92, kind: 'fresh' },
+    { id: 'affidavit', label: 'Recanting affidavit', detail: 'The eyewitness now says the identification was rushed.', strength: 0.78, relevance: 0.9, kind: 'affidavit' },
+    { id: 'disclosure', label: 'Unused disclosure', detail: 'A cell-site report the trial team never received.', strength: 0.82, relevance: 0.88, kind: 'disclosure' },
+    { id: 'counsel', label: 'Trial counsel note', detail: 'Advice on a plea, thin on the forensic point.', strength: 0.42, relevance: 0.55, kind: 'note' },
+    { id: 'conduct', label: 'Prison conduct record', detail: 'Four years inside with no adjudications.', strength: 0.6, relevance: 0.7, kind: 'record' },
+  ],
+  witnesses: [
+    { id: 'trial_counsel', name: 'Imogen Reed', role: 'trial counsel', credibility: 64, resistance: 70 },
+    { id: 'scientist', name: 'Dr Voss', role: 'forensic scientist', credibility: 86, resistance: 62 },
+    { id: 'officer', name: 'Officer Bell', role: 'prison officer', credibility: 70, resistance: 56 },
+  ],
+  claims: [
+    { text: 'The Crown says the fresh evidence was available at trial.', impact: -8, objectionable: true, kind: 'fresh' },
+    { text: 'The Crown accepts the re-test was properly conducted.', impact: 4, objectionable: false, kind: 'admission' },
+    { text: 'The Crown says the recanting witness is not credible.', impact: -6, objectionable: true, kind: 'witness' },
+    { text: 'The Crown says the conviction remains safe despite the disclosure.', impact: -7, objectionable: true, kind: 'safety' },
+  ],
+  palette: APPEAL_PALETTE,
+};
+
 export const COURT_SKINS: Readonly<Record<CourtSkinId, CourtSkin>> = {
   criminal_defense: CRIMINAL,
   prosecution_brief: PROSECUTION,
   civil_regulatory: CIVIL,
   prison_parole: PAROLE,
+  prison_appeal: PRISON_APPEAL,
 };
 
 export function resolveCourtSkin(input: MinigameInput): CourtSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/appeal|appellate|court_of_appeal|fresh_evidence|miscarriage|recant/.test(key)) return PRISON_APPEAL;
   if (/prosecut|cps|district_attorney|da_|crown_prosecution/.test(key)) return PROSECUTION;
   if (/parole|prison|board|disciplinary|probation/.test(key)) return PAROLE;
   if (/civil|regulatory|fca|sec_|negligence|probate|contract|medical|scaffold|employment/.test(key)) return CIVIL;

@@ -168,6 +168,8 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'syndicate_heist_1980s', jobId: 'crew_leader', label: 'Crew lead', palette: '1980s' },
       { id: 'turf_launder_1990s', jobId: 'money_mover', label: 'Money mover', palette: '1990s' },
       { id: 'detective_case_2010s', jobId: 'detective', label: 'Detective', palette: '2010s' },
+      { id: 'prison_break_1990s', jobId: 'inmate', label: 'Escape crew', palette: '1990s' },
+      { id: 'yard_contraband_1990s', jobId: 'yard_fixer', label: 'Yard fixer', palette: '1990s' },
     ]),
   },
   {
@@ -182,6 +184,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'prosecution_brief_1980s', jobId: 'prosecutor', label: 'Prosecuting counsel', palette: '1980s' },
       { id: 'civil_negligence_2010s', jobId: 'solicitor', label: 'Civil-regulatory advocate', palette: '2010s' },
       { id: 'parole_board_2020s', jobId: 'probation_officer', label: "Prisoner's advocate", palette: '2020s' },
+      { id: 'prison_appeal_1990s', jobId: 'appeal_counsel', label: 'Appeal counsel', palette: '1990s' },
     ]),
   },
   {
@@ -211,6 +214,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'dv_vetting_2010s', jobId: 'vetting_officer', label: 'Vetting officer', palette: '2010s' },
       { id: 'press_sting_2000s', jobId: 'publicist', label: 'Media target', palette: '2000s' },
       { id: 'backroom_lobby_2010s', jobId: 'party_whip', label: 'Party whip', palette: '2010s' },
+      { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
 ];

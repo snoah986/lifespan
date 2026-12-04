@@ -297,6 +297,33 @@ export function subjectTell(state: InterrogationState): SubjectTell {
   return { tone: 'steady', label: 'STEADY', composure };
 }
 
+export type BoardLeanLabel = 'LEANING RELEASE' | 'UNDECIDED' | 'LEANING DENY';
+
+export interface BoardLean {
+  /** 0–100: how much the board is inclined to deny. */
+  readonly deny: number;
+  readonly label: BoardLeanLabel;
+}
+
+/**
+ * A parole board reads the same three dials differently: a consistent, calm account is the release
+ * plan, while suspicion and stress read as risk. The HUD shows this instead of a generic stress bar.
+ */
+export function boardLean(state: InterrogationState): BoardLean {
+  const deny = Math.round(
+    clamp(
+      52 +
+        (state.suspicion - 45) * 0.7 +
+        (state.stress - 40) * 0.35 -
+        (state.consistency - 60) * 0.5 +
+        (state.quidProQuo >= LEDGER_DANGER ? 10 : 0),
+      0,
+      100,
+    ),
+  );
+  return { deny, label: deny >= 66 ? 'LEANING DENY' : deny >= 38 ? 'UNDECIDED' : 'LEANING RELEASE' };
+}
+
 /** Chance a calculated bluff lands. The canvas shows this exact number, so the HUD cannot lie. */
 export function calculatedBluffChance(state: InterrogationState, prompt: PromptState): number {
   const timing = clamp01(prompt.patienceMs / Math.max(1, prompt.patienceTotalMs));
@@ -340,6 +367,7 @@ export function leverageTag(state: InterrogationState, prompt: PromptState | nul
   if (prompt?.hasProof) parts.push(`PROOF ${prompt.proofHint.toUpperCase()}`);
   else parts.push('NO PROOF');
   if (state.skin.id === 'backroom_lobby') parts.push(`${state.context.billClauses.length} CLAUSES`);
+  if (state.skin.id === 'parole_board') parts.push(`BOARD ${boardLean(state).deny}%`);
   parts.push(state.quidProQuo >= LEDGER_DANGER ? 'LEDGER HOT' : 'LEDGER CLEAN');
   return parts.join(' · ');
 }

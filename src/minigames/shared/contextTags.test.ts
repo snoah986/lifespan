@@ -73,7 +73,7 @@ describe('context tags on every skin', () => {
       ...interrogationTags.map((entry) => entry.skin),
       ...liveTags.map((entry) => entry.skin),
     ];
-    expect(new Set(ids).size).toBe(17);
+    expect(new Set(ids).size).toBe(21);
     expect(ids).toEqual(
       expect.arrayContaining([
         'street_hustle',
@@ -93,6 +93,10 @@ describe('context tags on every skin', () => {
         'championship_match',
         'live_broadcast',
         'election_debate',
+        'prison_break',
+        'yard_contraband',
+        'prison_appeal',
+        'parole_board',
       ]),
     );
   });
