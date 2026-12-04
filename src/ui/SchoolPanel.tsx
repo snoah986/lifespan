@@ -6,6 +6,7 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
+import { yearOfDay } from '../engine/calendar';
 import { CLUBS, CLIQUES, LIVING, MAJORS, MUSIC_LEVELS, SPORTS, SPORT_LEVELS, SUBJECT_FOCUS, TERM_ACTIONS, TRACKS, stageLabel, scoutingBars, type SchoolActionView } from '../engine/schooling';
 import { formatMoney } from '../engine/money';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
@@ -71,7 +72,7 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
 
   return (
     <div className="school-panel">
-      <PanelHead kicker="School life" title={stageLabel(sim)}>
+      <PanelHead kicker="School life" title={finished && actions.some((a) => a.stage === 'adult') ? 'Learning for life' : stageLabel(sim)}>
         {actions.length > 0 && (
           <Pills>
             <Pill label="This term" value={`${left} of ${TERM_ACTIONS} left`} tone={left > 0 ? 'good' : 'neutral'} />
@@ -274,6 +275,14 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
             )}
             <p className="meta">Old crew links stay live: they can vouch for you, hire you, or sell a story about you.</p>
           </Group>
+          {finished && actions.some((a) => a.stage === 'adult') && (
+            <Group title="Adult learning" meta="A fresh start can begin at any age">
+              <p className="meta">Build a new skill around work and family. Pay the course fee when you enrol, then return for study sessions.</p>
+              {sc?.adultCourse && <p className="shift-note">In progress: {sc.adultCourse.label} · {sc.adultCourse.progress}/{sc.adultCourse.required} sessions.</p>}
+              {sc?.adultCredentials?.map((course) => <p className="meta" key={course.id}>Completed: {course.label} · {yearOfDay(course.day)}</p>)}
+              <div className="acts">{actions.filter((a) => a.stage === 'adult').map((a) => <ActionRow key={a.id} action={a} onTake={take} />)}</div>
+            </Group>
+          )}
           <div className="btn-row">
             <button data-nav type="button" onClick={() => setTab('hub')}>Go back to the Study Hub</button>
             <button data-nav type="button" onClick={() => setTab('life')}>Old crew and life</button>

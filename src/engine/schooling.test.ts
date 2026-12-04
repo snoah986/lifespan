@@ -4,6 +4,7 @@ import { createLifeState } from './creation';
 import { Game } from './game';
 import { TERM_ACTIONS, listSchoolActions, recordEducationChange, schoolStage, schoolingBonus, stageLabel } from './schooling';
 import { buildChronicle } from './chronicle';
+import { money } from './money';
 
 const content = loadContentDir('content');
 
@@ -19,6 +20,18 @@ function atAge(seed: string, age: number, stage: 'primary' | 'secondary' | 'sixt
 const ids = (g: Game) => g.schoolActions().map((a) => a.id);
 
 describe('school life: stages', () => {
+  it('keeps adult study open as a resumable part-time course after school ends', () => {
+    const game = atAge('adult-learning', 30, 'university');
+    game.state.player.education.stage = 'finished';
+    game.state.player.money = money('GBP', 5000n * 4800n);
+    game.state.player.schooling = { ...game.state.player.schooling!, qualifications: [{ id: 'degree', label: 'BA', day: game.state.day }], adultCredentials: [] };
+    expect(game.schoolActions().some((a) => a.id === 'adult_course')).toBe(true);
+    expect(game.takeSchoolAction('adult_course', 'trade_cert')).toMatch(/Enrolled/);
+    for (let i = 0; i < 5; i++) game.takeSchoolAction('adult_study');
+    expect(game.state.player.schooling!.adultCredentials?.map((course) => course.id)).toContain('trade_cert');
+    expect(game.state.player.schooling!.adultCourse).toBeUndefined();
+  });
+
   it('offers stage-specific actions with UK and US names', () => {
     expect(ids(atAge('p', 7, 'primary'))).toEqual(expect.arrayContaining(['study', 'sports_day', 'club', 'make_friends', 'act_up']));
     expect(ids(atAge('p', 7, 'primary'))).not.toContain('major');
@@ -140,7 +153,7 @@ describe('school life: college and university', () => {
     u.takeSchoolAction('drop_out');
     expect(u.state.player.education.stage).toBe('finished');
     expect(schoolStage(u.sim)).toBeUndefined();
-    expect(listSchoolActions(u.sim)).toEqual([]);
+    expect(listSchoolActions(u.sim).some((a) => a.id === 'adult_course')).toBe(true);
   });
 
   it('records qualifications and honours, saves them, and writes them into the Chronicle', () => {

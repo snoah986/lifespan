@@ -159,6 +159,9 @@ export interface SchoolLife {
   hustleEarned?: Money;
   /** Per-term action budget: term index → action ids taken. */
   term: { index: number; taken: string[] };
+  /** Adult learning can be resumed between work and family commitments. */
+  adultCourse?: { id: string; label: string; progress: number; required: number };
+  adultCredentials?: { id: string; label: string; day: Day }[];
 }
 
 export interface Education {

@@ -17,7 +17,7 @@ import type { VisibleAttributeId } from './attributes';
 import { sportsStageAt } from '../world/historicalRuntime';
 import type { SchoolLife } from './state';
 
-export type SchoolStage = 'primary' | 'secondary' | 'college' | 'university';
+export type SchoolStage = 'primary' | 'secondary' | 'college' | 'university' | 'adult';
 
 export interface Option {
   id: string;
@@ -91,6 +91,8 @@ export function stageLabel(sim: Sim, stage = schoolStage(sim)): string {
       return us ? 'High school (senior years)' : 'Sixth form / College';
     case 'university':
       return us ? 'College' : 'University';
+    case 'adult':
+      return 'Adult study';
     default:
       return sim.state.player.education.stage === 'finished' ? 'Left education' : 'Not at school yet';
   }
@@ -831,7 +833,20 @@ function stageOk(sim: Sim, def: ActionDef): boolean {
 
 export function listSchoolActions(sim: Sim): SchoolActionView[] {
   const stage = schoolStage(sim);
-  if (!stage || sim.state.ended) return [];
+  if (sim.state.ended) return [];
+  if (!stage && sim.state.player.education.stage === 'finished' && playerAge(sim) >= 18) {
+    const sc = sim.state.player.schooling;
+    const courses = [
+      { id: 'night_school', label: 'Night school certificate', fee: 300, sessions: 3 },
+      { id: 'trade_cert', label: 'Trade certificate', fee: 650, sessions: 5 },
+      { id: 'open_university', label: 'Open University course', fee: 900, sessions: 6 },
+      { id: 'business_degree', label: 'Part-time business degree', fee: 1800, sessions: 8 },
+    ].filter((c) => !sc?.adultCredentials?.some((done) => done.id === c.id) && (c.id !== 'business_degree' || sc?.qualifications.some((q) => q.id === 'degree')));
+    if (sc?.adultCourse) return [{ id: 'adult_study', stage: 'adult', label: `Study: ${sc.adultCourse.label}`, hint: `${sc.adultCourse.progress}/${sc.adultCourse.required} sessions complete.`, available: true }];
+    if (!courses.length) return [];
+    return [{ id: 'adult_course', stage: 'adult', label: 'Enrol in adult study', hint: 'Night school, a trade certificate, Open University or a business degree. Fees are paid up front.', available: true, options: courses.map(({ id, label }) => ({ id, label })) }];
+  }
+  if (!stage) return [];
   // Read-only: listing never creates the record (only taking an action does).
   const sc = sim.state.player.schooling ?? emptySchooling();
   const term = termIndex(sim.state.day);
@@ -848,6 +863,37 @@ export function listSchoolActions(sim: Sim): SchoolActionView[] {
 
 /** Take a school action. Returns the outcome text, or undefined if it isn't available. */
 export function takeSchoolAction(sim: Sim, id: string, option?: string): string | undefined {
+  if (!schoolStage(sim) && sim.state.player.education.stage === 'finished' && playerAge(sim) >= 18) {
+    const sc = schooling(sim);
+    if (id === 'adult_course') {
+      const courses = [
+        { id: 'night_school', label: 'Night school certificate', fee: 300, sessions: 3 },
+        { id: 'trade_cert', label: 'Trade certificate', fee: 650, sessions: 5 },
+        { id: 'open_university', label: 'Open University course', fee: 900, sessions: 6 },
+        { id: 'business_degree', label: 'Part-time business degree', fee: 1800, sessions: 8 },
+      ];
+      const course = courses.find((c) => c.id === option);
+      if (!course || sc.adultCredentials?.some((c) => c.id === course.id) || (course.id === 'business_degree' && !sc.qualifications.some((q) => q.id === 'degree'))) return undefined;
+      const currency = sim.state.region === 'us' ? 'USD' : 'GBP';
+      const fee = money(currency, currency === 'USD' ? BigInt(course.fee * 100) : BigInt(course.fee * 4800));
+      if (sim.state.player.money.currency !== fee.currency || sim.state.player.money.units < fee.units) return 'There is not enough cash to cover the course fee.';
+      addMoney(sim, { ...fee, units: -fee.units });
+      sc.adultCourse = { id: course.id, label: course.label, progress: 0, required: course.sessions };
+      return `Enrolled in ${course.label}. The fee is paid; fit study around the rest of life.`;
+    }
+    if (id === 'adult_study' && sc.adultCourse) {
+      sc.adultCourse.progress++;
+      if (sc.adultCourse.progress >= sc.adultCourse.required) {
+        const completed = sc.adultCourse;
+        (sc.adultCredentials ??= []).push({ id: completed.id, label: completed.label, day: sim.state.day });
+        sc.adultCourse = undefined;
+        log(sim, { kind: 'milestone', title: 'Adult qualification earned', text: `${completed.label} completed.`, significance: 3, eventId: 'adult_education' });
+        return `Course complete: ${completed.label}. It is now part of your education record.`;
+      }
+      return `Study session done. ${sc.adultCourse.progress}/${sc.adultCourse.required} sessions complete.`;
+    }
+    return undefined;
+  }
   const view = listSchoolActions(sim).find((a) => a.id === id);
   const def = ACTIONS.find((a) => a.id === id);
   if (!view?.available || !def) return undefined;
