@@ -825,3 +825,8 @@ button.link {
 .path-action { display: grid; grid-template-columns: 1fr auto; gap: 0.4rem; align-items: stretch; }
 .path-action button.play { align-self: stretch; display: flex; align-items: center; border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .path-action button.play:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* School life (SchoolPanel) */
+.school-action { display: flex; gap: 0.4rem; align-items: stretch; }
+.school-action > button { flex: 1; }
+.school-action select { min-width: 9rem; max-width: 40%; font: inherit; padding: 0.35rem 0.5rem; border-radius: 6px; border: 1px solid var(--line); background: var(--bg-card); color: var(--ink-card); }

@@ -8,7 +8,7 @@ import { loadContentDir } from '../src/content/loader';
 import { dayFromYmd } from '../src/engine/calendar';
 import { createLifeState } from '../src/engine/creation';
 import { buildChronicle, chronicleToText } from '../src/engine/chronicle';
-import { Game, hashActionPolicy, hashPolicy, playToEnd } from '../src/engine/game';
+import { Game, hashActionPolicy, hashPolicy, hashSchoolPolicy, playToEnd } from '../src/engine/game';
 import { ageOf } from '../src/engine/sim';
 import { causeLabel } from '../src/systems/health';
 import { Economy } from '../src/world/economy';
@@ -51,6 +51,11 @@ let burned = 0;
 let anchors = 0;
 let shiftSessions = 0;
 let counterfactuals = 0;
+let schooled = 0;
+let qualifications = 0;
+let sportsStars = 0;
+let expelled = 0;
+let honoursFirst = 0;
 let reactiveEvents = 0;
 let pathSessions = 0;
 const wealth: number[] = [];
@@ -61,7 +66,7 @@ for (let i = 0; i < lives; i++) {
   const city = i % 2 === 0 ? 'london' : 'new_york';
   const state = createLifeState(`${seed}:${i}`, { year, city }, content, economy);
   cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
-  const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed), 20000, hashActionPolicy(seed));
+  const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed), 20000, hashActionPolicy(seed), hashSchoolPolicy(seed));
   const s = game.state;
   ages.push(ageOf(s.player, s.player.deathDay ?? s.day));
   const cause = s.player.deathCause ? causeLabel(s.player.deathCause) : 'alive';
@@ -90,6 +95,13 @@ for (let i = 0; i < lives; i++) {
   if ((military.injuries ?? 0) > 0) wounded++;
   if (intelligence.burned) burned++;
   for (const r of s.sessions ?? []) r.kind === 'shift' ? shiftSessions++ : pathSessions++;
+  if (s.player.schooling) {
+    schooled++;
+    qualifications += s.player.schooling.qualifications.length;
+    if (Object.values(s.player.schooling.sports).some((r) => r.level >= 4)) sportsStars++;
+    if (s.player.schooling.record.expulsions > 0) expelled++;
+    if (/First|summa/.test(s.player.schooling.honours ?? '')) honoursFirst++;
+  }
   counterfactuals += (s.headlines ?? []).filter((h) => h.kind === 'counterfactual').length;
   reactiveEvents += Object.keys(s.eventHistory).filter((id) => id.startsWith('world_')).length;
   anchors += s.brokenAnchors.filter((a) => /^(crime_|public_|military_|intel_)/.test(a)).length;
@@ -117,6 +129,7 @@ console.log(`Karma events:     ${(karma / lives).toFixed(2)} per life   nemeses:
 console.log(`Legacy records:   ${(descendantRecords / lives).toFixed(2)} descendants per life   wills: ${pct(willsSigned)}`);
 console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].joined)} (mean peak ${pathStats[id].joined ? (pathStats[id].peakSum / pathStats[id].joined).toFixed(1) : '–'}, top ${pathStats[id].top})`).join(' · ')}`);
 console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
+console.log(`School life:      ${pct(schooled)} have a school record · ${(qualifications / Math.max(1, schooled)).toFixed(2)} qualifications each · academy/varsity sport ${pct(sportsStars)} · expelled ${pct(expelled)} · firsts/summa ${pct(honoursFirst)}`);
 console.log(`World state:      ${(counterfactuals / lives).toFixed(2)} counterfactual headlines · ${(reactiveEvents / lives).toFixed(2)} anchor-reactive events per life`);
 console.log(`Sessions:         ${(pathSessions / lives).toFixed(2)} path sessions per life, auto-resolved (played shifts: ${shiftSessions})`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);

@@ -3,6 +3,7 @@
  * (People, life log, Desk, settings). Only VISIBLE attributes are ever shown here (AGENTS.md invariant 6).
  */
 import { WorldPanel } from './WorldPanel';
+import { SchoolPanel } from './SchoolPanel';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
@@ -32,8 +33,8 @@ interface ActiveShift {
   kind: 'shift' | 'path';
 }
 
-type Tab = 'people' | 'log' | 'career' | 'world' | 'desk' | 'settings';
-const TABS: Tab[] = ['people', 'log', 'career', 'world', 'desk', 'settings'];
+type Tab = 'people' | 'log' | 'school' | 'career' | 'world' | 'desk' | 'settings';
+const TABS: Tab[] = ['people', 'log', 'school', 'career', 'world', 'desk', 'settings'];
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -198,13 +199,14 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         <div className="tabs" role="tablist">
           {TABS.map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-              {t === 'people' ? 'People' : t === 'log' ? 'Life' : t === 'career' ? 'Career' : t === 'world' ? 'World' : t === 'desk' ? 'Desk' : 'Settings'}
+              {t === 'people' ? 'People' : t === 'log' ? 'Life' : t === 'school' ? 'School' : t === 'career' ? 'Career' : t === 'world' ? 'World' : t === 'desk' ? 'Desk' : 'Settings'}
             </button>
           ))}
         </div>
         {tab === 'people' && <People game={game} />}
         {tab === 'log' && <LifeLog game={game} />}
         {tab === 'career' && <CareerLedger game={game} onChange={refresh} onPlay={startPathSession} />}
+        {tab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
         {tab === 'world' && <WorldPanel game={game} />}
         {tab === 'desk' && <Desk game={game} onChange={refresh} />}
         {tab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}

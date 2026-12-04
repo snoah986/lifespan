@@ -103,6 +103,37 @@ export interface Job {
 
 export type SchoolType = 'primary' | 'grammar' | 'secondary_modern' | 'comprehensive' | 'private';
 
+/** Interactive school life (schooling.ts, DECISIONS.md #68). Absent in older saves until first used. */
+export interface SchoolLife {
+  /** 0–100: how the teachers would grade you right now (50 = middling). */
+  grades: number;
+  /** 0–100: behaviour record (70 = unremarkable). */
+  conduct: number;
+  /** 0–100: how well-liked you are at school. */
+  social: number;
+  /** Secondary subject focus. */
+  focus?: string;
+  /** College / sixth-form track. */
+  track?: string;
+  /** University major, and when it was chosen. */
+  major?: string;
+  majorDay?: Day;
+  /** Final-year project, 0–100. */
+  dissertation: number;
+  internships: number;
+  /** Sport → level 0–5 (kickabout … scouted) and seasons played. */
+  sports: Record<string, { level: number; seasons: number }>;
+  /** Clubs and societies → day joined. */
+  clubs: Record<string, Day>;
+  record: { detentions: number; suspensions: number; truancies: number; expulsions: number };
+  qualifications: { id: string; label: string; day: Day; grade?: string }[];
+  honours?: string;
+  droppedOut?: boolean;
+  hustleEarned?: Money;
+  /** Per-term action budget: term index → action ids taken. */
+  term: { index: number; taken: string[] };
+}
+
 export interface Education {
   level: QualificationLevel;
   stage: 'none' | 'primary' | 'secondary' | 'sixth_form' | 'university' | 'finished';
@@ -123,6 +154,8 @@ export interface Player extends Person {
   neighbourhood: string;
   money: Money;
   education: Education;
+  /** Interactive school life (schooling.ts). */
+  schooling?: SchoolLife;
   job?: Job;
   retired: boolean;
   flags: string[];

@@ -8,6 +8,7 @@ import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
 import { formatDate, yearOfDay } from './calendar';
 import { formatMoney } from './money';
 import { ageOf, fullName, isAlive, netWorth } from './sim';
+import { describeSchooling } from './schooling';
 import type { GameState, LogEntry, MemoryCard, Npc, SessionRecord } from './state';
 import { causeLabel } from '../systems/health';
 import type { PathState, PathsState } from '../paths/types';
@@ -107,6 +108,7 @@ export function buildChronicle(state: GameState): Chronicle {
   if (p.education.elevenPlus) education.push(`${p.education.elevenPlus === 'passed' ? 'Passed' : 'Failed'} the eleven-plus and went to ${SCHOOL_NAMES[p.education.school ?? '']}.`);
   else if (p.education.school) education.push(`Went to ${SCHOOL_NAMES[p.education.school]}.`);
   education.push(`Left education with ${QUALIFICATIONS[p.education.level]}.`);
+  education.push(...describeSchooling(p.schooling, state.region));
 
   const career = byKind(state.log, ['milestone', 'system'])
     .filter((l) => ['New job', 'Promotion', 'Let Go', 'Retirement'].includes(l.title) || l.eventId === 'promotion' || l.eventId === 'dismissed' || l.eventId === 'retirement')

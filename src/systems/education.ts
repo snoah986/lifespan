@@ -8,6 +8,7 @@ import { yearOfDay } from '../engine/calendar';
 import { systemCard, log } from '../engine/events';
 import { clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
+import { schoolingBonus } from '../engine/schooling';
 
 export function schoolLeavingAge(year: number): number {
   return year >= 1973 ? 16 : 15;
@@ -15,7 +16,8 @@ export function schoolLeavingAge(year: number): number {
 
 function academicScore(sim: Sim): number {
   const a = sim.state.player.attributes;
-  return (a.intelligence * 2 + a.memory + a.analytical + a.languageAptitude + a.mathAptitude) / 6;
+  // Grades earned through school life (src/engine/schooling.ts) move the result: ±3 at the extremes, 0 by default.
+  return (a.intelligence * 2 + a.memory + a.analytical + a.languageAptitude + a.mathAptitude) / 6 + schoolingBonus(sim);
 }
 
 /** Called once per player birthday. Returns any cards to show. */

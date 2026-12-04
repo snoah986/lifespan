@@ -30,6 +30,7 @@ import { holderOn, primeMinisterOn } from '../world/offices';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
+import { listSchoolActions, recordEducationChange, takeSchoolAction, type SchoolActionView } from './schooling';
 import { MinigameResultSchema, gradeForScore, type MinigameArchetype } from '../minigames/types';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
@@ -178,6 +179,17 @@ export class Game {
   }
 
   /** Upper-tier path actions the player could take now (unavailable ones carry a reason). */
+  /** School-life actions for the current stage (schooling.ts). */
+  schoolActions(): SchoolActionView[] {
+    return this.blocked ? listSchoolActions(this.sim).map((a) => ({ ...a, available: false, reason: a.reason ?? 'Answer the current card first.' })) : listSchoolActions(this.sim);
+  }
+
+  /** Take a school-life action; returns the outcome text (undefined if unavailable). */
+  takeSchoolAction(id: string, option?: string): string | undefined {
+    if (this.state.ended || this.blocked) return undefined;
+    return takeSchoolAction(this.sim, id, option);
+  }
+
   pathActions(): PathActionView[] {
     return listPathActions(this.sim);
   }
@@ -432,7 +444,9 @@ export class Game {
       log(sim, { kind: 'milestone', title: 'A grandchild', text: `${child.firstName} had a ${sex === 'female' ? 'daughter' : 'son'}, ${firstName}.`, significance: 3, npcIds: [child.id] });
     }
 
+    const eduBefore = { stage: p.education.stage, level: p.education.level };
     this.push(...onBirthdayEducation(sim));
+    recordEducationChange(sim, eduBefore);
     this.push(...yearlyPaths(sim));
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
@@ -655,9 +669,26 @@ export function hashActionPolicy(salt = ''): ActionPolicy {
   };
 }
 
+/**
+ * Observer school persona: half of all lives take school-life actions (a hashed pick each check-in, never leaving
+ * early or re-making a decision already made); the other half leave school to the yearly rolls.
+ */
+export function hashSchoolPolicy(salt = ''): (game: Game) => { id: string; option?: string } | undefined {
+  return (game) => {
+    const s = game.state;
+    if (fnv(`${salt}:${s.seed}:school`) % 2 === 1) return undefined;
+    const pool = game.schoolActions().filter((a) => a.available && a.id !== 'drop_out' && !a.chosen);
+    if (!pool.length) return undefined;
+    const roll = fnv(`${salt}:${s.seed}:${s.day}:${pool.length}`);
+    const pick = pool[roll % pool.length]!;
+    return { id: pick.id, option: pick.options?.[(roll >>> 8) % pick.options.length]?.id };
+  };
+}
+
 /** Play a whole life headlessly. Returns the finished game. */
-export function playToEnd(game: Game, policy: ChoicePolicy = hashPolicy(), maxSteps = 20000, actions?: ActionPolicy): Game {
+export function playToEnd(game: Game, policy: ChoicePolicy = hashPolicy(), maxSteps = 20000, actions?: ActionPolicy, school?: ReturnType<typeof hashSchoolPolicy>): Game {
   let steps = 0;
+  let schoolTries = 0;
   while (!game.state.ended && steps < maxSteps) {
     while (game.currentCard) {
       const card = game.currentCard;
@@ -666,6 +697,14 @@ export function playToEnd(game: Game, policy: ChoicePolicy = hashPolicy(), maxSt
     }
     const action = actions?.(game);
     if (action && game.takePathAction(action)) continue;
+    // A few school actions per check-in at most (a failed pick, e.g. a course you lack the grades for, is not retried).
+    const lesson = schoolTries < 4 ? school?.(game) : undefined;
+    if (lesson) {
+      schoolTries++;
+      game.takeSchoolAction(lesson.id, lesson.option);
+      continue;
+    }
+    schoolTries = 0;
     // With an action policy, check in monthly so the persona can act between events.
     steps += game.advance(actions ? 'month' : 'next').steps;
   }
