@@ -18,11 +18,35 @@ import {
   type WorldContext,
   type WorldMarketRegime,
 } from '../shared/worldContext';
+import {
+  awardStreak,
+  breakStreak,
+  createRiskTrack,
+  decayMomentum,
+  resolveGamble,
+  riskIncidents,
+  riskMetrics,
+  type RiskTrack,
+} from '../shared/risk';
 import { resolveMarketSkin, type MarketAssetSpec, type MarketSkin } from './skins';
 
 export const MARKET_TERMINAL_ID = 'market_terminal';
 export const MAX_MARKET_STEP_MS = 200;
 export const DILIGENCE_COST = 2_500;
+export const GAMBLE_COOLDOWN_MS = 2_000;
+
+/**
+ * Deterministic stand-in used only when a headless caller presses a bet with no stream; the
+ * real session always passes its seeded stream, so replays stay identical.
+ */
+function fallbackStream(state: MarketState): RandomStream {
+  let seed = (state.elapsedMs + state.orders * 7_919 + state.risk.streak * 104_729 + 12_345) % 2_147_483_647;
+  const next = (): number => {
+    seed = (seed * 48_271) % 2_147_483_647;
+    return seed / 2_147_483_647;
+  };
+  return { name: 'market-gamble', next } as unknown as RandomStream;
+}
 const MAX_CANDLES = 64;
 const EPSILON = 1e-9;
 
@@ -149,6 +173,7 @@ export type TradeAction =
   | 'open_short'
   | 'cover_half'
   | 'cover_all'
+  | 'gamble'
   | 'diligence';
 
 export interface MarketConfig {
@@ -241,6 +266,9 @@ export interface MarketState {
   newsTimerMs: number;
   dividendTimerMs: number;
   nextNewsId: number;
+  risk: RiskTrack;
+  /** Elapsed time of the last pressed bet, so the desk cannot be spammed. */
+  lastGambleMs: number;
   orders: number;
   analyses: number;
   feesPaid: number;
@@ -356,6 +384,8 @@ export function createMarketState(
     newsTimerMs: config.newsIntervalMs * 0.65,
     dividendTimerMs: config.dividendIntervalMs,
     nextNewsId: 1,
+    risk: createRiskTrack(),
+    lastGambleMs: -10_000,
     orders: 0,
     analyses: 0,
     feesPaid: 0,
@@ -453,18 +483,21 @@ export function tradeActionLabel(action: TradeAction): string {
       return 'COVER ALL';
     case 'diligence':
       return 'DILIGENCE';
+    case 'gamble':
+      return 'PRESS THE BET';
   }
 }
 
 export function availableTradeActions(state: MarketState): TradeAction[] {
   const asset = selectedAsset(state);
   const short = shortFor(state, asset.spec.id);
-  if (short && short.units > EPSILON) return ['cover_half', 'cover_all'];
+  if (short && short.units > EPSILON) return ['cover_half', 'cover_all', 'gamble'];
   const actions: TradeAction[] = ['buy_25', 'buy_50', 'buy_max'];
   const position = positionFor(state, asset.spec.id);
   if (position && position.units > EPSILON) actions.push('sell_half', 'close');
   else if (state.skin.canShort) actions.push('open_short');
   if (asset.spec.assetClass === 'venture') actions.push('diligence');
+  actions.push('gamble');
   return actions;
 }
 
@@ -504,7 +537,11 @@ function reject(state: MarketState, action: TradeAction, message: string): Trade
  * Execute one order against the selected asset. Buying pays the ask plus fees and size-dependent
  * slippage; selling hits the bid. Venture stakes are whole percentage points.
  */
-export function executeTrade(state: MarketState, action: TradeAction = selectedAction(state)): TradeOutcome {
+export function executeTrade(
+  state: MarketState,
+  action: TradeAction = selectedAction(state),
+  rng?: RandomStream,
+): TradeOutcome {
   if (state.finished) return reject(state, action, 'The session is closed.');
   const asset = selectedAsset(state);
   const spec = asset.spec;
@@ -525,6 +562,43 @@ export function executeTrade(state: MarketState, action: TradeAction = selectedA
     const verdict = diligenceVerdict(asset);
     state.status = `${spec.name}: fair value ${verdict.fair.toFixed(0)} vs ask ${price.ask.toFixed(0)} — ${verdict.label}.`;
     state.lastOutcome = verdict.ratio >= 1 ? 'good' : 'bad';
+    return { ok: true, action, message: state.status };
+  }
+
+  if (action === 'gamble') {
+    const stake = Math.min(state.cash * 0.25, Math.max(250, netWorth(state) * 0.12));
+    if (state.cash < 250) return reject(state, action, 'Not enough cash to press a bet.');
+    if (state.elapsedMs - state.lastGambleMs < GAMBLE_COOLDOWN_MS) {
+      return reject(state, action, 'The desk is still settling the last bet.');
+    }
+    const regimeEdge =
+      state.seed.regime === 'bull' ? 0.04 : state.seed.regime === 'bear' ? -0.03 : state.seed.regime === 'volatile' ? -0.05 : 0;
+    const base = clamp(
+      0.46 +
+        regimeEdge +
+        (state.regime === 'bull' ? 0.03 : state.regime === 'bear' ? -0.03 : 0) +
+        (state.flags.marginCall ? -0.04 : 0),
+      0.24,
+      0.62,
+    );
+    const outcome = resolveGamble(state.risk, rng ?? fallbackStream(state), base, {
+      floor: 0.2,
+      ceiling: 0.72,
+    });
+    state.lastGambleMs = state.elapsedMs;
+    state.orders += 1;
+    if (outcome.win) {
+      const profit = round2(stake * 0.9 * outcome.multiplier);
+      state.cash += profit;
+      state.status = `The tape came in: +$${profit.toFixed(0)} on a ${Math.round(outcome.chance * 100)}% call.`;
+      state.lastOutcome = 'good';
+    } else {
+      const loss = round2(stake);
+      state.cash -= loss;
+      state.status = `The tape went the other way: -$${loss.toFixed(0)}.`;
+      state.lastOutcome = 'bad';
+    }
+    if (state.cash <= 1) finish(state, 'ruin');
     return { ok: true, action, message: state.status };
   }
 
@@ -560,13 +634,17 @@ export function executeTrade(state: MarketState, action: TradeAction = selectedA
     const fee = transactionFee(spec, cost, state.config);
     if (state.cash < cost + fee) {
       state.flags.marginCall = true;
+      breakStreak(state.risk, 1);
       if (!state.incidents.includes('margin_call')) state.incidents.push('margin_call');
       return reject(state, action, 'Not enough cash to cover — margin call.');
     }
     state.cash -= cost + fee;
     state.feesPaid += fee;
     state.slippagePaid += notional * slip;
-    state.realizedPnl += (short.entryPrice - exec) * units - fee;
+    const coverPnl = (short.entryPrice - exec) * units - fee;
+    state.realizedPnl += coverPnl;
+    if (coverPnl > 0) awardStreak(state.risk, 0.5);
+    else breakStreak(state.risk, 0.4);
     short.units -= units;
     if (short.units <= EPSILON) delete state.shorts[spec.id];
     state.orders += 1;
@@ -591,7 +669,10 @@ export function executeTrade(state: MarketState, action: TradeAction = selectedA
     state.cash += proceeds - fee;
     state.feesPaid += fee;
     state.slippagePaid += notional * slip;
-    state.realizedPnl += (exec - position.avgPrice) * units - fee;
+    const salePnl = (exec - position.avgPrice) * units - fee;
+    state.realizedPnl += salePnl;
+    if (salePnl > 0) awardStreak(state.risk, 0.6);
+    else breakStreak(state.risk, 0.5);
     position.units -= units;
     if (position.units <= EPSILON) delete state.positions[spec.id];
     state.orders += 1;
@@ -804,6 +885,7 @@ export function advanceMarket(state: MarketState, deltaMs: number, rng: RandomSt
   const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_MARKET_STEP_MS);
   if (step <= 0) return { finished: false, reason: null };
   state.elapsedMs += step;
+  decayMomentum(state.risk, 0.008);
 
   state.regimeTimerMs -= step;
   if (state.regimeTimerMs <= 0) {
@@ -945,6 +1027,9 @@ export function summarizeMarket(state: MarketState): MarketSummary {
   if (state.reason === 'ruin' && !incidents.includes('ruined')) incidents.push('ruined');
   if (state.reason === 'timeout' && !incidents.includes('closing_bell')) incidents.push('closing_bell');
   if (!incidents.includes(`regime_${state.seed.regime}`)) incidents.push(`regime_${state.seed.regime}`);
+  for (const incident of riskIncidents(state.risk)) {
+    if (!incidents.includes(incident)) incidents.push(incident);
+  }
   if (state.seed.clues.length > 0 && !incidents.includes('diligence_flags')) incidents.push('diligence_flags');
   if (state.seed.leveragePct >= 60 && !incidents.includes('over_leveraged')) incidents.push('over_leveraged');
   const stake = stakeSummary(state);
@@ -985,6 +1070,7 @@ export function summarizeMarket(state: MarketState): MarketSummary {
       regime: REGIME_INDEX[state.seed.regime],
       regimeVolatility: REGIME_VOLATILITY[state.seed.regime],
       regimeShifts: state.regimeShifts,
+      ...riskMetrics(state.risk),
     },
     incidents,
     masteryGain: round3(clamp01(0.1 + 0.25 * score)),

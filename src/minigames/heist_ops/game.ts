@@ -12,6 +12,7 @@ import type {
   MinigameSessionCallbacks,
 } from '../types';
 import { splitHudColumns } from '../shared/hud';
+import { riskLabel } from '../shared/risk';
 import { resolveHeistSkin, type HeistSkin } from './skins';
 import {
   MAX_HEIST_STEP_MS,
@@ -24,9 +25,11 @@ import {
   heistActionLabel,
   heistScore,
   heistTagLine,
+  pushChance,
   requiredObjectives,
   selectHeistCrew,
   selectHeistNode,
+  selectedHeistNode,
   summarizeHeist,
   tickHeist,
   totalPotentialLoot,
@@ -78,9 +81,9 @@ export function computeHeistLayout(width: number, height: number): HeistLayout {
   const side: Rect = { x: map.x + map.w + gap, y: bodyTop, w: w - margin - (map.x + map.w + gap), h: bodyH };
 
   const actionGap = gap * 0.55;
-  const actionW = (footer.w - actionGap * 5) / 4;
+  const actionW = (footer.w - actionGap * 6) / 5;
   const actions: Rect[] = [];
-  for (let index = 0; index < 4; index++) {
+  for (let index = 0; index < 5; index++) {
     actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
   }
 
@@ -216,7 +219,7 @@ export class HeistOpsGame implements MinigameHandle {
     if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
   }
 
-  /** ↑↓ node · ←→ crew · Enter assign/take · X special · B abort · Tab speed · P pause. */
+  /** ↑↓ node · ←→ crew · Enter assign/take · X special · Shift+Tab push · B abort · Tab speed · P pause. */
   handleAction(action: MinigameAction, pressed = true): void {
     if (this.destroyed || !pressed) return;
     if (action === 'pause') {
@@ -251,8 +254,10 @@ export class HeistOpsGame implements MinigameHandle {
       case 'back':
         this.perform('abort');
         break;
-      case 'tab_next':
       case 'tab_prev':
+        this.perform('push');
+        break;
+      case 'tab_next':
         this.perform('speed');
         break;
       default:
@@ -293,7 +298,7 @@ export class HeistOpsGame implements MinigameHandle {
   }
 
   private perform(action: HeistAction): void {
-    executeHeistAction(this.state, action);
+    executeHeistAction(this.state, action, this.callbacks.rng);
     this.flashLife = 1800;
   }
 
@@ -635,29 +640,47 @@ export class HeistOpsGame implements MinigameHandle {
     this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
     ctx.fill();
     const options = availableHeistActions();
-    const hints: Record<HeistAction, string> = { assign: 'ENTER', special: 'X', abort: 'B', speed: 'TAB' };
+    const hints: Record<HeistAction, string> = { assign: 'ENTER', special: 'X', push: 'S-TAB', abort: 'B', speed: 'TAB' };
+    const node = selectedHeistNode(this.state);
+    const risk = this.state.risk;
+    const hot = risk.streak >= 2 && !this.state.finished;
     options.forEach((action, index) => {
       const rect = actions[index];
       if (!rect) return;
-      const disabled = action === 'speed' && !this.state.config.speedEnabled;
-      ctx.fillStyle = disabled ? p.panel : action === 'abort' ? p.panelAlt : p.panel;
+      const pushBlocked = action === 'push' && (!node.assignedCrewId || node.secured || this.state.alarm);
+      const disabled = (action === 'speed' && !this.state.config.speedEnabled) || pushBlocked;
+      ctx.fillStyle = disabled ? p.panel : action === 'abort' ? p.panelAlt : action === 'push' ? p.panelAlt : p.panel;
       this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
       ctx.fill();
+      if (action === 'push' && hot && !disabled) {
+        ctx.strokeStyle = p.accentSoft;
+        ctx.lineWidth = 1.5;
+        this.roundRect(ctx, rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2, 4);
+        ctx.stroke();
+      }
       this.text(ctx, heistActionLabel(action), rect.x + 7, rect.y + fonts.body + 6, {
         font: `800 ${fonts.tiny}px Arial, sans-serif`,
-        color: disabled ? p.dim : action === 'abort' ? p.bad : p.text,
+        color: disabled ? p.dim : action === 'abort' ? p.bad : action === 'push' ? p.accentSoft : p.text,
         maxWidth: rect.w - 14,
       });
-      this.text(ctx, hints[action], rect.x + rect.w - 7, rect.y + rect.h - 5, {
+      const hint = action === 'push' && !pushBlocked ? `${Math.round(pushChance(this.state, node) * 100)}%` : hints[action];
+      this.text(ctx, hint, rect.x + rect.w - 7, rect.y + rect.h - 5, {
         font: `700 ${fonts.tiny}px "Courier New", monospace`,
         color: p.dim,
         align: 'right',
+        maxWidth: rect.w * 0.5,
       });
     });
     this.text(ctx, this.state.status, footer.x + 9, footer.y + footer.h - 5, {
       font: `600 ${fonts.tiny}px Arial, sans-serif`,
       color: this.flashLife > 0 ? p.accentSoft : p.dim,
-      maxWidth: footer.w * 0.7,
+      maxWidth: footer.w * 0.55,
+    });
+    this.text(ctx, riskLabel(risk), footer.x + footer.w - 9, footer.y + footer.h - 5, {
+      font: `800 ${fonts.tiny}px "Courier New", monospace`,
+      color: risk.streak >= 4 ? p.accentSoft : p.dim,
+      align: 'right',
+      maxWidth: footer.w * 0.22,
     });
   }
 

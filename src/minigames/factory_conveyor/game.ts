@@ -14,6 +14,7 @@ import type {
 } from '../types';
 import { factoryLabel, resolveFactorySkin, type EraTheme } from './skins';
 import { computeLayout, type ConveyorLayout, type Rect } from './layout';
+import { CanvasConveyorRenderer, pickRendererBackend, type RendererBackend } from './canvasFallback';
 import {
   MAX_STEP_MS,
   advanceConveyor,
@@ -82,7 +83,7 @@ const JUDGEMENT_COPY: Record<Judgement['kind'], string> = {
 };
 
 export class FactoryConveyorGame implements MinigameHandle {
-  readonly canvas: HTMLCanvasElement;
+  canvas: HTMLCanvasElement;
 
   private readonly host: HTMLElement;
   private readonly input: MinigameInput;
@@ -122,6 +123,11 @@ export class FactoryConveyorGame implements MinigameHandle {
   private pressed: Record<ConveyorAction, number> = { accept: 0, reject: 0, pass: 0 };
   private finalScore = 0;
   private observer: ResizeObserver | null = null;
+  private fallback: CanvasConveyorRenderer | null = null;
+  private fallbackCtx: CanvasRenderingContext2D | null = null;
+  private raf = 0;
+  private lastFrame = 0;
+  private backend: RendererBackend = 'none';
 
   constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
     this.host = host;
@@ -156,8 +162,8 @@ export class FactoryConveyorGame implements MinigameHandle {
         resolution: Math.min(2, globalThis.devicePixelRatio || 1),
       });
     } catch (error) {
-      console.error('[factory_conveyor] renderer failed to start', error);
-      this.showFailure();
+      console.error('[factory_conveyor] renderer failed to start, using Canvas 2D', error);
+      this.startCanvasFallback();
       return;
     }
 
@@ -188,6 +194,81 @@ export class FactoryConveyorGame implements MinigameHandle {
     }
 
     app.ticker.add(this.tick);
+    this.backend = pickRendererBackend(true, false);
+  }
+
+  /** Which surface is actually drawing: PixiJS/WebGL, the Canvas 2D fallback, or nothing. */
+  rendererBackend(): RendererBackend {
+    return this.backend;
+  }
+
+  /**
+   * WebGL/PixiJS is unavailable: rebuild the surface with a plain 2D context and keep the same
+   * simulation, layout, pointer targets and keyboard controls. The old canvas is replaced
+   * because a failed WebGL init can leave it bound to a dead context.
+   */
+  private startCanvasFallback(): void {
+    if (this.destroyed) return;
+    const canvas = document.createElement('canvas');
+    canvas.dataset.minigame = 'factory_conveyor';
+    canvas.style.display = 'block';
+    canvas.style.touchAction = 'none';
+    const ctx = canvas.getContext('2d');
+    this.backend = pickRendererBackend(false, ctx !== null);
+    if (!ctx) {
+      this.showFailure();
+      return;
+    }
+    if (this.canvas.parentNode) this.canvas.parentNode.replaceChild(canvas, this.canvas);
+    else this.host.appendChild(canvas);
+    this.canvas = canvas;
+    this.fallbackCtx = ctx;
+    this.fallback = new CanvasConveyorRenderer(this.theme);
+    this.size = this.measure();
+    this.layout = computeLayout(this.size.width, this.size.height);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.observer = new ResizeObserver(() => this.resize());
+      this.observer.observe(this.host);
+    }
+
+    this.lastFrame = performance.now();
+    const loop = (now: number): void => {
+      if (this.destroyed || !this.fallback) return;
+      const dt = Math.max(0, Math.min(MAX_STEP_MS, now - this.lastFrame));
+      this.lastFrame = now;
+      if (!this.paused && !this.finished) {
+        advanceConveyor(this.state, dt, this.callbacks.rng);
+        this.callbacks.onProgress?.(
+          Math.min(1, this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)),
+        );
+        if (this.state.finished) this.finish();
+      }
+      this.drawFallback(this.paused || this.finished ? 0 : dt);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  private drawFallback(dt: number): void {
+    const ctx = this.fallbackCtx;
+    const renderer = this.fallback;
+    if (!ctx || !renderer) return;
+    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    const width = Math.max(1, Math.round(this.size.width * dpr));
+    const height = Math.max(1, Math.round(this.size.height * dpr));
+    if (this.canvas.width !== width) this.canvas.width = width;
+    if (this.canvas.height !== height) this.canvas.height = height;
+    this.canvas.style.width = `${this.size.width}px`;
+    this.canvas.style.height = `${this.size.height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, this.size.width, this.size.height);
+    renderer.draw(ctx, this.layout, this.state, {
+      paused: this.paused,
+      finished: this.finished,
+      finalScore: this.finalScore,
+      dtMs: dt,
+    });
   }
 
   pause(): void {
@@ -209,7 +290,15 @@ export class FactoryConveyorGame implements MinigameHandle {
 
   resize(_width?: number, _height?: number): void {
     // The host's size is re-measured directly, so the arguments are only a nudge to do it now.
-    if (!this.app || this.destroyed) return;
+    if (this.destroyed) return;
+    if (this.fallback) {
+      const measured = this.measure();
+      if (measured.width === this.size.width && measured.height === this.size.height) return;
+      this.size = measured;
+      this.layout = computeLayout(measured.width, measured.height);
+      return;
+    }
+    if (!this.app) return;
     const measured = this.measure();
     if (measured.width === this.size.width && measured.height === this.size.height) return;
     this.size = measured;
@@ -230,6 +319,10 @@ export class FactoryConveyorGame implements MinigameHandle {
 
     this.observer?.disconnect();
     this.observer = null;
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.fallbackCtx = null;
+    this.fallback = null;
 
     const app = this.app;
     this.app = null;
@@ -345,6 +438,7 @@ export class FactoryConveyorGame implements MinigameHandle {
           ? this.layout.rejectButton
           : this.layout.passChute;
 
+    this.fallback?.judge(judgement, this.layout);
     this.spawnFlyer(judgement.itemKind, x, y, {
       x: target.x + target.w / 2,
       y: target.y + target.h / 2,
@@ -1159,7 +1253,8 @@ export class FactoryConveyorGame implements MinigameHandle {
   private showFailure(): void {
     if (this.destroyed) return;
     const message = document.createElement('div');
-    message.textContent = 'Factory Conveyor: the PixiJS renderer could not start on this display.';
+    message.textContent =
+      'Factory Conveyor: neither WebGL (PixiJS) nor Canvas 2D could start on this display.';
     message.style.color = '#e6eef5';
     message.style.background = '#2b3138';
     message.style.padding = '24px';

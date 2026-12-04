@@ -9,6 +9,7 @@ import {
   createHeistState,
   executeHeistAction,
   heistScore,
+  pushTheCrew,
   requiredObjectives,
   selectHeistCrew,
   selectHeistNode,
@@ -18,7 +19,7 @@ import {
   useSpecial,
 } from './logic';
 import { HEIST_SKINS, type HeistSkinId } from './skins';
-import { sampleInput } from './testFixtures';
+import { sampleInput, seeded } from './testFixtures';
 
 function state(id: HeistSkinId = 'syndicate_heist', duration = 100) {
   return createHeistState(sampleInput({ targetDurationSec: duration }), HEIST_SKINS[id]);
@@ -122,22 +123,103 @@ describe('heist ops logic', () => {
     expect(heist.finished).toBe(true);
   });
 
-  it('executes all four actions and ends with a valid result', () => {
+  it('executes all five actions and ends with a valid result', () => {
     const heist = state('syndicate_heist');
     heist.selectedNode = 0;
     heist.selectedCrew = 1;
-    expect(executeHeistAction(heist, 'assign').ok).toBe(true);
-    expect(executeHeistAction(heist, 'special').ok).toBe(true);
-    expect(executeHeistAction(heist, 'speed').ok).toBe(true);
+    expect(executeHeistAction(heist, 'assign', seeded('actions')).ok).toBe(true);
+    expect(executeHeistAction(heist, 'special', seeded('actions')).ok).toBe(true);
+    expect(executeHeistAction(heist, 'push', seeded('actions')).ok).toBe(true);
+    expect(executeHeistAction(heist, 'speed', seeded('actions')).ok).toBe(true);
     heist.stats.collected = requiredObjectives(heist);
     heist.nodes.find((node) => node.id === 'exit')!.secured = true;
-    expect(executeHeistAction(heist, 'abort').ok).toBe(true);
+    expect(executeHeistAction(heist, 'abort', seeded('actions')).ok).toBe(true);
     const built = buildHeistResult(heist, sampleInput(), 12_000, false);
     expect(MinigameResultSchema.safeParse(built).success).toBe(true);
     expect(built.score).toBeGreaterThanOrEqual(0);
     expect(built.score).toBeLessThanOrEqual(1);
     expect(built.metrics.caseOpened).toBeDefined();
     expect(HEIST_OPS_ID).toBe('heist_ops');
+  });
+
+  it('pushes the line for a seeded surge or a blown push that rattles the crew', () => {
+    const outcomes = { lands: 0, blown: 0 };
+    for (let index = 0; index < 24; index += 1) {
+      const heist = state('syndicate_heist');
+      heist.selectedNode = 0;
+      heist.selectedCrew = 1;
+      assignOrTake(heist);
+      const node = heist.nodes[0]!;
+      const crew = heist.crew.find((entry) => entry.id === node.assignedCrewId)!;
+      const before = node.progress;
+      const outcome = pushTheCrew(heist, seeded(`push-${index}`));
+      expect(outcome.ok).toBe(true);
+      expect(heist.risk.gambles).toBe(1);
+      const summary = summarizeHeist(heist);
+      expect(summary.metrics.gambles).toBe(1);
+      expect((summary.metrics.gambleWins ?? 0) + (summary.metrics.gambleLosses ?? 0)).toBe(1);
+      if (outcome.message.startsWith('PUSH LANDS')) {
+        outcomes.lands += 1;
+        expect(node.progress).toBeGreaterThan(before);
+        expect(heist.risk.streak).toBeGreaterThan(0);
+        expect(summary.incidents).toContain('gamble_landed');
+      } else {
+        outcomes.blown += 1;
+        expect(heist.risk.streak).toBe(0);
+        expect(crew.stress).toBeGreaterThan(0);
+        expect(summary.incidents).toContain('gamble_missed');
+      }
+    }
+    expect(outcomes.lands).toBeGreaterThan(0);
+    expect(outcomes.blown).toBeGreaterThan(0);
+  });
+
+  it('rejects a push without a crew, on a secured node or once the alarm is up', () => {
+    const bare = state('syndicate_heist');
+    bare.selectedNode = 0;
+    expect(pushTheCrew(bare, seeded('bare')).ok).toBe(false);
+    expect(bare.risk.gambles).toBe(0);
+
+    const secured = state('syndicate_heist');
+    secured.selectedNode = 0;
+    selectHeistCrew(secured, 1);
+    assignOrTake(secured);
+    secured.nodes[0]!.secured = true;
+    expect(pushTheCrew(secured, seeded('secured')).ok).toBe(false);
+
+    const alarmed = state('syndicate_heist');
+    alarmed.selectedNode = 0;
+    selectHeistCrew(alarmed, 1);
+    assignOrTake(alarmed);
+    alarmed.alarm = true;
+    expect(pushTheCrew(alarmed, seeded('alarm')).ok).toBe(false);
+  });
+
+  it('breaks the streak on a noise spike and carries risk metrics into the result', () => {
+    const heist = state('syndicate_heist');
+    heist.selectedNode = 0;
+    selectHeistCrew(heist, 1);
+    assignOrTake(heist);
+    heist.risk.streak = 5;
+    heist.risk.bestStreak = 5;
+    heist.responseMs = 0;
+    tickHeist(heist, 100);
+    expect(heist.reason).toBe('busted');
+    expect(heist.risk.streak).toBe(0);
+    expect(heist.risk.momentum).toBeLessThan(1);
+
+    heist.risk.streak = 4;
+    heist.risk.bestStreak = 5;
+    const summary = summarizeHeist(heist);
+    expect(summary.metrics.streak).toBe(4);
+    expect(summary.metrics.bestStreak).toBe(5);
+    expect(summary.metrics.tier).toBe(2);
+    expect(summary.incidents).toContain('hot_streak');
+
+    const built = buildHeistResult(heist, sampleInput(), 5_000, false);
+    expect(MinigameResultSchema.safeParse(built).success).toBe(true);
+    expect(built.metrics.gambles).toBe(0);
+    expect(built.metrics.gambleRate).toBe(0);
   });
 
   it('keeps score bounded and caps auto-resolved results', () => {

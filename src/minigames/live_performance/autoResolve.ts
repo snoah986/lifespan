@@ -37,6 +37,11 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
   const sessionSeconds = Math.round(
     Math.min(MAX_LIVE_SECONDS, Math.max(MIN_LIVE_SECONDS, input.targetDurationSec)),
   );
+  // Deterministic stand-in for the live streak/gamble ledger (no extra rng draws).
+  const bestStreak = Math.round(score * 5);
+  const gambles = Math.max(0, Math.round(score * 3 - 1));
+  const gambleWins = Math.round(gambles * score);
+  const riskTier = score >= 0.72 ? 3 : score >= 0.5 ? 2 : score >= 0.28 ? 1 : 0;
   return capAutoResolve(input, score, {
     masteryGain: Math.round((0.08 + 0.18 * score) * 1000) / 1000,
     metrics: {
@@ -57,14 +62,25 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       pressHeat: context.pressHeat,
       rivals: context.rivals.length,
       planks: context.policyPlanks.length,
-      bestStreak: Math.round(score * 4),
+      bestStreak,
+      streak: bestStreak,
+      momentum: Math.round(score * 100) / 100,
+      tier: riskTier,
+      gambles,
+      gambleWins,
+      gambleLosses: gambles - gambleWins,
+      gambleRate: gambles === 0 ? 0 : Math.round((gambleWins / gambles) * 100) / 100,
       finale: walkout ? 0 : 1,
       sessionSeconds,
     },
     incidents: walkout
       ? ['walkout', ...(debate ? ['promises_made'] : [])]
-      : score > 0.5
-        ? ['standing_ovation', 'showstopper_landed', ...(debate ? ['promises_made'] : [])]
-        : ['finale', ...(debate ? ['promises_made'] : [])],
+      : [
+          ...(score > 0.5 ? ['standing_ovation', 'showstopper_landed'] : ['finale']),
+          ...(riskTier === 3 ? ['blazing_streak'] : riskTier === 2 ? ['hot_streak'] : []),
+          ...(gambleWins > 0 ? ['gamble_landed'] : []),
+          ...(gambles - gambleWins > 0 ? ['gamble_missed'] : []),
+          ...(debate ? ['promises_made'] : []),
+        ],
   });
 }

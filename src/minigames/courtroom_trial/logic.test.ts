@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MinigameResultSchema } from '../types';
+import type { RandomStream } from '../../engine/rng';
 import {
   COURTROOM_TRIAL_ID,
+  availableCourtActions,
   buildCourtResult,
   courtScore,
   createCourtConfig,
@@ -15,6 +17,7 @@ import {
   selectPanel,
   selectedWitness,
   summarizeCourt,
+  swingChance,
   tickCourt,
   toggleCourtSpeed,
   type CourtClaimState,
@@ -24,6 +27,11 @@ import { sampleInput, seeded } from './testFixtures';
 
 function state(overrides: Record<string, unknown> = {}, seed = 1) {
   return createCourtState(sampleInput(overrides), COURT_SKINS.criminal_defense, seeded(seed));
+}
+
+/** Stub stream so the swing's single roll is deterministic. */
+function roll(value: number): RandomStream {
+  return { next: () => value } as unknown as RandomStream;
 }
 
 function makeClaim(overrides: Partial<CourtClaimState> = {}): CourtClaimState {
@@ -156,12 +164,14 @@ describe('courtroom logic', () => {
     expect(parole.verdict).toBe('denied');
   });
 
-  it('executes all four actions through one entry point', () => {
+  it('executes every action through one entry point', () => {
     const court = state();
     expect(executeCourtAction(court, 'present').ok).toBe(true);
     selectPanel(court, 'witnesses');
     selectCourtItem(court, 0);
     expect(executeCourtAction(court, 'cross').ok).toBe(true);
+    court.activeClaim = makeClaim();
+    expect(executeCourtAction(court, 'swing', roll(0)).ok).toBe(true);
     court.activeClaim = makeClaim();
     expect(executeCourtAction(court, 'object').ok).toBe(true);
     expect(executeCourtAction(court, 'plea').ok).toBe(true);
@@ -235,5 +245,104 @@ describe('courtroom logic', () => {
     expect(Object.keys(auto.attributeGains).length).toBe(0);
     expect(auto.score).toBeLessThanOrEqual(0.7);
     expect(COURTROOM_TRIAL_ID).toBe('courtroom_trial');
+  });
+
+  it('offers the swing only while opposing counsel has a live point', () => {
+    const court = state();
+    expect(availableCourtActions(court)).toHaveLength(5);
+    expect(availableCourtActions(court)).toContain('swing');
+    court.activeClaim = null;
+    expect(availableCourtActions(court)).toHaveLength(4);
+    expect(availableCourtActions(court)).not.toContain('swing');
+    expect(availableCourtActions()).toHaveLength(4);
+    expect(executeCourtAction(court, 'swing', roll(0)).ok).toBe(false);
+    expect(court.status).toContain('no live point');
+  });
+
+  it('lands a swing for a momentum-scaled jury gain and strikes the point', () => {
+    const court = state();
+    court.activeClaim = makeClaim();
+    court.risk.streak = 4;
+    court.risk.bestStreak = 4;
+    court.risk.momentum = 0.6;
+    const before = court.jurySway;
+    const outcome = executeCourtAction(court, 'swing', roll(0));
+    expect(outcome.ok).toBe(true);
+    expect(outcome.action).toBe('swing');
+    expect(court.stats.swings).toBe(1);
+    expect(court.stats.swingsLanded).toBe(1);
+    expect(court.activeClaim).toBeNull();
+    expect(court.jurySway).toBeGreaterThan(before);
+    expect(court.lastOutcome).toBe('good');
+    expect(court.risk.streak).toBe(5);
+    expect(court.risk.gambleWins).toBe(1);
+    expect(summarizeCourt(court).incidents).toContain('gamble_landed');
+  });
+
+  it('sustains a failed swing against the player and breaks the streak', () => {
+    const court = state();
+    court.activeClaim = makeClaim();
+    court.risk.streak = 6;
+    court.risk.momentum = 0.8;
+    court.risk.bestStreak = 6;
+    court.jurySway = 60;
+    court.composure = 90;
+    const outcome = executeCourtAction(court, 'swing', roll(0.999));
+    expect(outcome.ok).toBe(true);
+    expect(court.jurySway).toBe(53);
+    expect(court.composure).toBe(81);
+    expect(court.risk.streak).toBe(0);
+    expect(court.risk.gambleLosses).toBe(1);
+    const summary = summarizeCourt(court);
+    expect(summary.metrics.swings).toBe(1);
+    expect(summary.metrics.swingsLanded).toBe(0);
+    expect(summary.metrics.gambleLosses).toBe(1);
+    expect(summary.incidents).toContain('gamble_missed');
+  });
+
+  it('is deterministic for the same seed and swing sequence', () => {
+    const play = (seed: number) => {
+      const court = state({}, seed);
+      for (let index = 0; index < 3; index += 1) {
+        court.activeClaim = makeClaim();
+        executeCourtAction(court, 'swing', seeded(seed + index));
+      }
+      return { summary: summarizeCourt(court), risk: court.risk, sway: court.jurySway };
+    };
+    expect(play(11)).toEqual(play(11));
+  });
+
+  it('reports the streak tier, momentum and gamble metrics in the result', () => {
+    const court = state();
+    court.activeClaim = makeClaim();
+    executeCourtAction(court, 'object');
+    court.activeClaim = makeClaim();
+    executeCourtAction(court, 'object');
+    expect(court.risk.streak).toBe(2);
+    expect(summarizeCourt(court).metrics.tier).toBe(1);
+    court.risk.momentum = 0.5;
+    tickCourt(court, 100, seeded(1));
+    expect(court.risk.momentum).toBeLessThan(0.5);
+
+    const summary = summarizeCourt(court);
+    for (const key of ['streak', 'bestStreak', 'momentum', 'tier', 'gambles', 'gambleWins', 'gambleLosses', 'gambleRate']) {
+      expect(typeof summary.metrics[key]).toBe('number');
+    }
+    const built = buildCourtResult(court, sampleInput(), 12_000, false);
+    expect(MinigameResultSchema.safeParse(built).success).toBe(true);
+    expect(built.metrics.bestStreak).toBe(2);
+    expect(built.metrics.momentum).toBeGreaterThanOrEqual(0);
+  });
+
+  it('keeps swing odds inside a gamble band as evidence and difficulty change', () => {
+    const easy = state({ difficulty: 0 });
+    easy.caseFile.evidenceStrength = 100;
+    easy.activeClaim = makeClaim();
+    const hard = state({ difficulty: 1 });
+    hard.caseFile.evidenceStrength = 0;
+    hard.activeClaim = makeClaim();
+    expect(swingChance(easy)).toBeGreaterThan(swingChance(hard));
+    expect(swingChance(hard)).toBeGreaterThanOrEqual(0.22);
+    expect(swingChance(easy)).toBeLessThanOrEqual(0.74);
   });
 });

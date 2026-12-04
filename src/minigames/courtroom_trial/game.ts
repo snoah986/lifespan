@@ -11,6 +11,7 @@ import type {
   MinigameSessionCallbacks,
 } from '../types';
 import { splitHudColumns } from '../shared/hud';
+import { riskLabel, riskTier } from '../shared/risk';
 import { resolveCourtSkin, type CourtSkin } from './skins';
 import {
   MAX_COURT_STEP_MS,
@@ -87,9 +88,9 @@ export function computeCourtLayout(width: number, height: number): CourtLayout {
     cards.push({ x: deck.x + cardGap + index * (cardW + cardGap), y: deck.y + 24, w: cardW, h: deck.h - 31 });
   }
   const actionGap = gap * 0.7;
-  const actionW = (footer.w - actionGap * 4) / 4;
+  const actionW = (footer.w - actionGap * 5) / 5;
   const actions: Rect[] = [];
-  for (let index = 0; index < 4; index++) {
+  for (let index = 0; index < 5; index++) {
     actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
   }
   const speedButton: Rect = {
@@ -213,7 +214,7 @@ export class CourtroomTrialGame implements MinigameHandle {
     if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
   }
 
-  /** ↑↓ item · ←→ panel · Tab speed · Enter present or cross · X object · B plea · P pause. */
+  /** ↑↓ item · ←→ panel · [ speed · ] swing the jury · Enter present or cross · X object · B plea · P pause. */
   handleAction(action: MinigameAction, pressed = true): void {
     if (this.destroyed || !pressed) return;
     if (action === 'pause') {
@@ -238,9 +239,11 @@ export class CourtroomTrialGame implements MinigameHandle {
       case 'right':
         selectPanel(this.state, this.state.selectedPanel === 'exhibits' ? 'witnesses' : 'exhibits');
         break;
-      case 'tab_next':
       case 'tab_prev':
         this.performSpeed();
+        break;
+      case 'tab_next':
+        this.perform('swing');
         break;
       case 'confirm':
         this.perform(this.state.selectedPanel === 'exhibits' ? 'present' : 'cross');
@@ -265,7 +268,7 @@ export class CourtroomTrialGame implements MinigameHandle {
       this.performSpeed();
       return;
     }
-    const actions = availableCourtActions();
+    const actions = availableCourtActions(this.state);
     for (let index = 0; index < actions.length; index++) {
       if (inside(this.layout.actions[index]!, pointer.x, pointer.y)) {
         this.perform(actions[index]!);
@@ -281,7 +284,7 @@ export class CourtroomTrialGame implements MinigameHandle {
   }
 
   private perform(action: CourtAction): void {
-    executeCourtAction(this.state, action);
+    executeCourtAction(this.state, action, this.callbacks.rng);
     this.flashLife = 1800;
   }
 
@@ -422,6 +425,13 @@ export class CourtroomTrialGame implements MinigameHandle {
     this.text(ctx, `T-${Math.ceil(remaining)}s`, header.x + header.w - 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px "Courier New", monospace`,
       color: remaining < 10 ? p.warn : p.accentSoft,
+      align: 'right',
+      maxWidth: cols.rightLimit,
+    });
+    const tier = riskTier(this.state.risk);
+    this.text(ctx, riskLabel(this.state.risk), header.x + header.w - 11, header.y + header.h - 5, {
+      font: `800 ${fonts.tiny}px "Courier New", monospace`,
+      color: tier === 'blazing' ? p.warn : tier === 'hot' ? p.accentSoft : p.dim,
       align: 'right',
       maxWidth: cols.rightLimit,
     });
@@ -663,14 +673,14 @@ export class CourtroomTrialGame implements MinigameHandle {
     ctx.fillStyle = p.bgDeep;
     this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
     ctx.fill();
-    const options = availableCourtActions();
+    const options = availableCourtActions(this.state);
     options.forEach((action, index) => {
       const rect = actions[index];
       if (!rect) return;
       const disabled =
         (action === 'present' && selectedExhibit(this.state).used) ||
         (action === 'cross' && selectedWitness(this.state).broken) ||
-        (action === 'object' && !this.state.activeClaim);
+        ((action === 'object' || action === 'swing') && !this.state.activeClaim);
       ctx.fillStyle = disabled ? p.panel : p.panelAlt;
       this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
       ctx.fill();
@@ -679,7 +689,14 @@ export class CourtroomTrialGame implements MinigameHandle {
         color: disabled ? p.dim : p.text,
         maxWidth: rect.w - 14,
       });
-      const hint = action === 'present' ? 'ENTER' : action === 'cross' ? 'ENTER' : action === 'object' ? 'X' : 'B';
+      const hint =
+        action === 'present' || action === 'cross'
+          ? 'ENTER'
+          : action === 'object'
+            ? 'X'
+            : action === 'swing'
+              ? ']'
+              : 'B';
       this.text(ctx, hint, rect.x + rect.w - 7, rect.y + rect.h - 5, {
         font: `700 ${fonts.tiny}px "Courier New", monospace`,
         color: disabled ? p.dim : p.accent,

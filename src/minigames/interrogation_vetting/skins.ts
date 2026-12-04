@@ -9,7 +9,13 @@ import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
 
 export type InterrogationSkinId = 'police_interview' | 'security_vetting' | 'press_sting' | 'backroom_lobby';
-export type InterrogationStance = 'no_comment' | 'measured_truth' | 'deflect' | 'calculated_bluff' | 'trade_favor';
+export type InterrogationStance =
+  | 'no_comment'
+  | 'measured_truth'
+  | 'deflect'
+  | 'calculated_bluff'
+  | 'bluff'
+  | 'trade_favor';
 
 export interface InterrogationPrompt {
   readonly id: string;
@@ -235,6 +241,8 @@ export function stanceLabel(stance: InterrogationStance): string {
       return 'DEFLECT';
     case 'calculated_bluff':
       return 'CALCULATED BLUFF';
+    case 'bluff':
+      return 'BOLD BLUFF';
     case 'trade_favor':
       return 'TRADE FAVOR';
   }

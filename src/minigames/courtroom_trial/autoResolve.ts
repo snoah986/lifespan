@@ -44,12 +44,24 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       sentenceMultiplier,
       payoutMultiplier,
       reputationDelta: won ? score * 0.5 : -score * 0.5,
+      swings: Math.round(score * 2),
+      swingsLanded: Math.round(score * 2 * (0.3 + score * 0.5)),
+      streak: Math.round(score * 5),
+      bestStreak: Math.round(score * 6),
+      momentum: Math.round(clamp01(score - 0.15) * 100) / 100,
+      tier: score > 0.85 ? 3 : score > 0.7 ? 2 : score > 0.5 ? 1 : 0,
+      gambles: Math.round(score * 2),
+      gambleWins: Math.round(score * 2 * (0.3 + score * 0.5)),
+      gambleLosses: Math.round(score * 2 * (0.7 - score * 0.5)),
+      gambleRate: score > 0.5 ? Math.round((0.3 + score * 0.5) * 100) / 100 : 0,
       sessionSeconds: Math.min(150, Math.max(30, Math.round(input.targetDurationSec))),
     },
     verdict,
     sentenceMultiplier,
     payoutMultiplier,
     reputationDelta: won ? score * 0.5 : -score * 0.5,
-    incidents: won ? ['verdict_won'] : ['verdict_lost'],
+    incidents: won
+      ? ['verdict_won', ...(score > 0.8 ? ['blazing_streak', 'gamble_landed'] : score > 0.6 ? ['hot_streak'] : [])]
+      : ['verdict_lost', 'gamble_missed'],
   });
 }

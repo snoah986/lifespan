@@ -41,7 +41,7 @@ describe('market terminal module contract', () => {
         expect(rect.y + rect.h).toBeLessThanOrEqual(height + 0.01);
       }
       expect(layout.tabs).toHaveLength(3);
-      expect(layout.actions).toHaveLength(8);
+      expect(layout.actions).toHaveLength(7);
     }
   });
 
@@ -53,6 +53,27 @@ describe('market terminal module contract', () => {
       expect(cols.contextLimit + 24).toBeLessThanOrEqual(cols.rightStart + 0.01);
       expect(cols.rightStart + cols.valueLimit).toBeLessThanOrEqual(width - 24 + 0.01);
       expect(cols.compact).toBe(width < 520);
+    }
+  });
+
+  it('keeps every order row inside the ticket without overlap or clipping', () => {
+    for (const [width, height] of [
+      [360, 280],
+      [1024, 640],
+      [1280, 720],
+      [1920, 1080],
+    ] as const) {
+      const layout = computeMarketLayout(width, height);
+      let previousBottom = -Infinity;
+      for (const rect of layout.actions) {
+        expect(rect.x).toBeGreaterThanOrEqual(layout.trade.x);
+        expect(rect.x + rect.w).toBeLessThanOrEqual(layout.trade.x + layout.trade.w + 0.01);
+        expect(rect.y).toBeGreaterThanOrEqual(layout.trade.y);
+        expect(rect.y).toBeGreaterThan(previousBottom);
+        expect(rect.h).toBeGreaterThanOrEqual(9);
+        previousBottom = rect.y + rect.h;
+      }
+      expect(previousBottom).toBeLessThanOrEqual(layout.trade.y + layout.trade.h);
     }
   });
 });

@@ -125,12 +125,87 @@ describe('live performance logic', () => {
     expect(live.activeCue).toBeNull();
   });
 
-  it('executes all three moves through one entry point', () => {
+  it('executes every move through one entry point', () => {
     const live = state();
     expect(executeLiveMove(live, 'safe', seeded(1)).ok).toBe(true);
     live.activeCue = cueOf(LIVE_SKINS.concert_tour, 'vocal');
     expect(executeLiveMove(live, 'showstopper', seeded(1)).ok).toBe(true);
+    live.activeCue = cueOf(LIVE_SKINS.concert_tour, 'vocal');
+    live.stamina = 80;
+    expect(executeLiveMove(live, 'gamble', seeded(1)).ok).toBe(true);
     expect(executeLiveMove(live, 'recover', seeded(1)).ok).toBe(true);
+  });
+
+  it('lands a big swing on a winning roll and rides the streak multiplier', () => {
+    const live = state({}, 3);
+    live.risk.streak = 6;
+    live.risk.momentum = 0.6;
+    live.hype = 60;
+    live.composure = 70;
+    live.stamina = 80;
+    const before = live.hype;
+    const outcome = executeLiveMove(live, 'gamble', zeroRng);
+    expect(outcome.ok).toBe(true);
+    expect(live.risk.gambles).toBe(1);
+    expect(live.risk.gambleWins).toBe(1);
+    expect(live.hype).toBeGreaterThan(before);
+    expect(live.risk.streak).toBe(7);
+    expect(live.stats.showstopperHits).toBe(1);
+    expect(live.activeCue).toBeNull();
+
+    const summary = summarizeLive(live);
+    expect(summary.metrics.gambleWins).toBe(1);
+    expect(summary.metrics.gambleRate).toBe(1);
+    expect(summary.metrics.tier).toBeGreaterThanOrEqual(2);
+    expect(summary.incidents).toContain('gamble_landed');
+    expect(summary.incidents).toContain('blazing_streak');
+  });
+
+  it('breaks the room on a losing big swing', () => {
+    const live = state({}, 3);
+    live.risk.streak = 4;
+    live.risk.momentum = 0.5;
+    live.hype = 60;
+    live.composure = 70;
+    live.stamina = 80;
+    const before = live.hype;
+    const missRng = { next: () => 0.999 } as unknown as RandomStream;
+    const outcome = executeLiveMove(live, 'gamble', missRng);
+    expect(outcome.ok).toBe(true);
+    expect(live.risk.gambleLosses).toBe(1);
+    expect(live.risk.streak).toBe(0);
+    expect(live.hype).toBeLessThan(before);
+    expect(live.composure).toBeLessThan(70);
+    expect(live.stamina).toBeLessThan(80);
+    expect(summarizeLive(live).incidents).toContain('gamble_missed');
+  });
+
+  it('rejects a big swing with no cue, no stamina or no composure', () => {
+    const live = state();
+    live.activeCue = null;
+    expect(executeLiveMove(live, 'gamble', seeded(1)).ok).toBe(false);
+    live.activeCue = cueOf(LIVE_SKINS.concert_tour, 'vocal');
+    live.stamina = 10;
+    expect(executeLiveMove(live, 'gamble', seeded(1)).ok).toBe(false);
+    live.stamina = 80;
+    live.composure = 5;
+    expect(executeLiveMove(live, 'gamble', seeded(1)).ok).toBe(false);
+    expect(live.risk.gambles).toBe(0);
+  });
+
+  it('awards and breaks the shared risk track from normal beats', () => {
+    const live = state();
+    live.activeCue = cueOf(LIVE_SKINS.concert_tour, 'vocal');
+    safeMove(live);
+    expect(live.risk.streak).toBe(1);
+    expect(live.risk.momentum).toBeGreaterThan(0);
+    tickLive(live, 120, seeded(1));
+    live.activeCue = cueOf(LIVE_SKINS.concert_tour, 'vocal');
+    live.activeCue.windowMs = 100;
+    tickLive(live, 120, seeded(1));
+    expect(live.risk.streak).toBe(0);
+    expect(live.risk.momentum).toBeGreaterThanOrEqual(0);
+    expect(summarizeLive(live).metrics.streak).toBe(0);
   });
 
   it('locks the speed toggle on short sets and doubles the clock on long ones', () => {

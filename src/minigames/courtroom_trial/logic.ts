@@ -17,6 +17,17 @@ import {
 } from '../types';
 import { readWorldContext, type WorldContext } from '../shared/worldContext';
 import {
+  awardStreak,
+  breakStreak,
+  createRiskTrack,
+  decayMomentum,
+  momentumMultiplier,
+  resolveGamble,
+  riskIncidents,
+  riskMetrics,
+  type RiskTrack,
+} from '../shared/risk';
+import {
   resolveCourtSkin,
   type CourtClaimTemplate,
   type CourtExhibit,
@@ -46,7 +57,7 @@ function round3(value: number): number {
 }
 
 export type CourtPanel = 'exhibits' | 'witnesses';
-export type CourtAction = 'present' | 'cross' | 'object' | 'plea';
+export type CourtAction = 'present' | 'cross' | 'object' | 'plea' | 'swing';
 export type CourtEnding = 'verdict' | 'mistrial' | 'plea';
 
 export interface CourtConfig {
@@ -99,6 +110,8 @@ export interface CourtStats {
   claimsLanded: number;
   claimsMissed: number;
   witnessBreaks: number;
+  swings: number;
+  swingsLanded: number;
 }
 
 export interface CourtState {
@@ -127,6 +140,8 @@ export interface CourtState {
   sentenceMultiplier: number;
   payoutMultiplier: number;
   reputationDelta: number;
+  /** Streak/momentum state behind the SWING gamble. */
+  risk: RiskTrack;
   finished: boolean;
   reason: CourtEnding | null;
 }
@@ -213,6 +228,8 @@ export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: Ran
       claimsLanded: 0,
       claimsMissed: 0,
       witnessBreaks: 0,
+      swings: 0,
+      swingsLanded: 0,
     },
     status: `${skin.role} rises. ${caseLabel} is called.`,
     lastOutcome: 'neutral',
@@ -221,6 +238,7 @@ export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: Ran
     sentenceMultiplier: 1,
     payoutMultiplier: 1,
     reputationDelta: 0,
+    risk: createRiskTrack(),
     finished: false,
     reason: null,
   };
@@ -247,12 +265,24 @@ export function courtTagLine(state: CourtState): string {
   return `${state.caseLabel} · WIT ${state.caseFile.witnessIds.length} · CLUE ${state.caseFile.forensicClues.length}`;
 }
 
-export function availableCourtActions(): readonly CourtAction[] {
+export function availableCourtActions(state?: CourtState): readonly CourtAction[] {
+  // The swing only makes sense while opposing counsel has a live point.
+  if (state && state.activeClaim && !state.activeClaim.resolved && !state.finished) {
+    return ['present', 'cross', 'object', 'plea', 'swing'];
+  }
   return ['present', 'cross', 'object', 'plea'];
 }
 
 export function courtActionLabel(action: CourtAction): string {
-  return action === 'present' ? 'PRESENT EXHIBIT' : action === 'cross' ? 'CROSS-EXAMINE' : action === 'object' ? 'OBJECT' : 'PLEA / SETTLEMENT';
+  return action === 'present'
+    ? 'PRESENT EXHIBIT'
+    : action === 'cross'
+      ? 'CROSS-EXAMINE'
+      : action === 'object'
+        ? 'OBJECT'
+        : action === 'swing'
+          ? 'SWING JURY'
+          : 'PLEA / SETTLEMENT';
 }
 
 /** Spawn the next opposing point; it becomes the live objection window. */
@@ -311,6 +341,8 @@ export function presentExhibit(state: CourtState): CourtActionOutcome {
   state.caseFile.evidenceStrength = clamp(state.caseFile.evidenceStrength + quality * 22, 0, 100);
   state.status = `${exhibit.label} entered. ${quality > 0.55 ? 'The jury leans in.' : 'The judge looks unimpressed.'}`;
   state.lastOutcome = move >= 0 ? 'good' : 'bad';
+  if (quality > 0.55) awardStreak(state.risk, 0.9);
+  else if (move < 0) breakStreak(state.risk, 0.7);
   return { ok: true, action: 'present', message: state.status };
 }
 
@@ -329,6 +361,7 @@ export function crossWitness(state: CourtState): CourtActionOutcome {
     witness.credibilityNow = Math.max(0, witness.credibilityNow - 18);
     shiftSway(state, 9);
     state.stats.witnessBreaks += 1;
+    awardStreak(state.risk, 1);
     state.status = `${witness.name} concedes the timeline under pressure.`;
     state.lastOutcome = 'good';
     return { ok: true, action: 'cross', message: state.status };
@@ -337,6 +370,7 @@ export function crossWitness(state: CourtState): CourtActionOutcome {
     witness.credibilityNow = Math.max(0, witness.credibilityNow - 8);
     shiftSway(state, -6);
     shiftComposure(state, -6);
+    breakStreak(state.risk, 0.9);
     state.status = `Badgering: ${witness.name} holds firm and the judge warns you.`;
     state.lastOutcome = 'bad';
     return { ok: true, action: 'cross', message: state.status };
@@ -360,6 +394,7 @@ export function objectToClaim(state: CourtState): CourtActionOutcome {
     state.stats.overruled += 1;
     shiftSway(state, -4);
     shiftComposure(state, -4);
+    breakStreak(state.risk, 0.8);
     claim.resolved = true;
     state.activeClaim = null;
     state.status = 'Objection overruled. That point was not objectionable.';
@@ -368,11 +403,68 @@ export function objectToClaim(state: CourtState): CourtActionOutcome {
   }
   state.stats.sustained += 1;
   shiftSway(state, 4 + early * 4);
+  awardStreak(state.risk, 0.7);
   claim.resolved = true;
   state.activeClaim = null;
   state.status = 'Objection sustained. The point is struck from the record.';
   state.lastOutcome = 'good';
   return { ok: true, action: 'object', message: state.status };
+}
+
+/** Odds of the rhetorical swing: strong evidence helps, difficulty and a weak point cool it. */
+export function swingChance(state: CourtState): number {
+  const evidence = clamp01(state.caseFile.evidenceStrength / 100);
+  const claim = state.activeClaim;
+  const pressure = claim ? clamp01(Math.abs(claim.impact) / 12) : 0.4;
+  return clamp(0.32 + evidence * 0.26 - state.config.difficulty * 0.1 + pressure * 0.08, 0.22, 0.74);
+}
+
+/** Deterministic rng-free roll for headless callers that do not pass a stream. */
+function swingWithoutRng(state: CourtState, chance: number): { win: boolean; multiplier: number } {
+  const seed = ((state.elapsedMs + state.risk.streak * 977 + state.risk.gambles * 313) * 9301) % 233280;
+  const roll = seed / 233280;
+  state.risk.gambles += 1;
+  if (roll < chance) {
+    state.risk.gambleWins += 1;
+    awardStreak(state.risk, 1.4);
+    return { win: true, multiplier: momentumMultiplier(state.risk) };
+  }
+  state.risk.gambleLosses += 1;
+  breakStreak(state.risk, 1.5);
+  return { win: false, multiplier: 1 };
+}
+
+/**
+ * SWING THE JURY: a high-stakes rhetorical play on the live point. A win strikes the point
+ * and swings the room hard, scaled by streak momentum; a loss is sustained against you and
+ * costs composure and credibility.
+ */
+export function swingJury(state: CourtState, rng?: RandomStream): CourtActionOutcome {
+  if (state.finished) return reject(state, 'swing', 'The court has risen.');
+  const claim = state.activeClaim;
+  if (!claim || claim.resolved) return reject(state, 'swing', 'There is no live point to swing at.');
+  if (claim.windowMs <= 0) return reject(state, 'swing', 'The window has closed — the point stands.');
+  state.stats.swings += 1;
+  const chance = swingChance(state);
+  const outcome = rng ? resolveGamble(state.risk, rng, chance) : swingWithoutRng(state, chance);
+  claim.resolved = true;
+  state.activeClaim = null;
+  if (outcome.win) {
+    state.stats.swingsLanded += 1;
+    const evidence = clamp01(state.caseFile.evidenceStrength / 100);
+    const gain = round2((7 + evidence * 9) * outcome.multiplier);
+    shiftSway(state, gain);
+    shiftComposure(state, 3);
+    state.caseFile.evidenceStrength = clamp(state.caseFile.evidenceStrength + 4, 0, 100);
+    state.status = `The swing lands: +${gain} jury sway.`;
+    state.lastOutcome = 'good';
+  } else {
+    shiftSway(state, -7);
+    shiftComposure(state, -9);
+    state.status = 'Sustained — the swing falls flat. Credibility dented.';
+    state.lastOutcome = 'bad';
+  }
+  return { ok: true, action: 'swing', message: state.status };
 }
 
 /** Accept a plea or settlement: end the case and lock the verdict economics. */
@@ -385,7 +477,11 @@ export function enterPlea(state: CourtState): CourtActionOutcome {
   return { ok: true, action: 'plea', message: state.status };
 }
 
-export function executeCourtAction(state: CourtState, action: CourtAction): CourtActionOutcome {
+export function executeCourtAction(
+  state: CourtState,
+  action: CourtAction,
+  rng?: RandomStream,
+): CourtActionOutcome {
   switch (action) {
     case 'present':
       return presentExhibit(state);
@@ -393,6 +489,8 @@ export function executeCourtAction(state: CourtState, action: CourtAction): Cour
       return crossWitness(state);
     case 'object':
       return objectToClaim(state);
+    case 'swing':
+      return swingJury(state, rng);
     case 'plea':
       return enterPlea(state);
   }
@@ -466,6 +564,7 @@ function finish(state: CourtState, reason: CourtEnding): void {
     state.verdict = state.skin.verdictLoss;
     state.status = 'Mistrial. The room is lost.';
     state.lastOutcome = 'bad';
+    breakStreak(state.risk, 2);
   } else {
     if (!state.verdict) {
       const won = state.jurySway >= 55;
@@ -482,6 +581,7 @@ export function tickCourt(state: CourtState, deltaMs: number, rng: RandomStream)
   const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_COURT_STEP_MS) * state.speed;
   if (step <= 0) return { finished: false, reason: null };
   state.elapsedMs += step;
+  decayMomentum(state.risk, 0.004 * (step / MAX_COURT_STEP_MS));
 
   if (state.activeClaim) {
     state.activeClaim.windowMs = Math.max(0, state.activeClaim.windowMs - step);
@@ -537,6 +637,9 @@ export function summarizeCourt(state: CourtState): CourtSummary {
   if (state.stats.claimsMissed > 0) incidents.push('claim_landed');
   if (state.stats.presented > 0) incidents.push('exhibit_used');
   if (state.pleaEntered && !incidents.includes('plea_entered')) incidents.push('plea_entered');
+  for (const tag of riskIncidents(state.risk)) {
+    if (!incidents.includes(tag)) incidents.push(tag);
+  }
   const verdict = state.verdict ?? state.skin.verdictLoss;
   const verdictCode: Record<MinigameVerdict, number> = {
     acquitted: 1,
@@ -568,6 +671,9 @@ export function summarizeCourt(state: CourtState): CourtSummary {
       claimsLanded: state.stats.claimsLanded,
       claimsMissed: state.stats.claimsMissed,
       witnessBreaks: state.stats.witnessBreaks,
+      swings: state.stats.swings,
+      swingsLanded: state.stats.swingsLanded,
+      ...riskMetrics(state.risk),
       elapsedSeconds: Math.round(state.elapsedMs / 1000),
       sessionSeconds: state.config.sessionSeconds,
       won: state.reason === 'verdict' && state.jurySway >= 55 ? 1 : 0,

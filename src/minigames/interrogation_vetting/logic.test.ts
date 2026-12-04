@@ -8,6 +8,7 @@ import {
   MAX_INTERROGATION_SECONDS,
   MIN_INTERROGATION_SECONDS,
   availableStances,
+  boldBluff,
   buildInterrogationResult,
   buildPrompts,
   calculatedBluff,
@@ -64,8 +65,11 @@ describe('interrogation logic', () => {
       'measured_truth',
       'deflect',
       'calculated_bluff',
+      'bluff',
       'trade_favor',
     ]);
+    expect(a.risk.streak).toBe(0);
+    expect(a.risk.gambles).toBe(0);
     expect(a.config.sessionSeconds).toBe(75);
     expect(a.config.speedEnabled).toBe(true);
   });
@@ -186,7 +190,7 @@ describe('interrogation logic', () => {
     expect(court.status).toMatch(/ledger/);
   });
 
-  it('executes all five stances through one entry point', () => {
+  it('executes all six stances through one entry point', () => {
     const court = state();
     expect(executeStance(court, 'no_comment', seeded(1)).ok).toBe(true);
     setPrompt(court, 'timeline');
@@ -196,7 +200,110 @@ describe('interrogation logic', () => {
     setPrompt(court, 'timeline');
     expect(executeStance(court, 'calculated_bluff', seeded(1)).ok).toBe(true);
     setPrompt(court, 'timeline');
+    expect(executeStance(court, 'bluff', seeded(1)).ok).toBe(true);
+    setPrompt(court, 'timeline');
     expect(executeStance(court, 'trade_favor', seeded(1)).ok).toBe(true);
+  });
+
+  it('lands the bold bluff as a streak-scaled gamble', () => {
+    const court = state();
+    setPrompt(court, 'timeline');
+    const before = court.suspicion;
+    const outcome = boldBluff(court, zeroRng);
+    expect(outcome.ok).toBe(true);
+    expect(outcome.contradiction).toBe(false);
+    expect(court.stats.boldBluffs).toBe(1);
+    expect(court.stats.boldLanded).toBe(1);
+    expect(court.suspicion).toBeLessThan(before);
+    expect(court.risk.streak).toBeGreaterThan(0);
+    expect(court.risk.gambleWins).toBe(1);
+    expect(court.risk.gambleLosses).toBe(0);
+    expect(court.quidProQuo).toBeGreaterThan(0);
+    const summary = summarizeInterrogation(court);
+    expect(summary.metrics.boldLanded).toBe(1);
+    expect(summary.metrics.boldCaught).toBe(0);
+    expect(summary.metrics.gambleWins).toBe(1);
+    expect(summary.metrics.gambleRate).toBe(1);
+    expect(summary.metrics.bestStreak).toBeGreaterThanOrEqual(1);
+    expect(summary.incidents).toContain('gamble_landed');
+  });
+
+  it('burns the room when the bold bluff misses', () => {
+    const court = state();
+    setPrompt(court, 'cell');
+    const before = { suspicion: court.suspicion, consistency: court.consistency };
+    const outcome = boldBluff(court, highRng);
+    expect(outcome.ok).toBe(true);
+    expect(outcome.contradiction).toBe(true);
+    expect(court.stats.boldBluffs).toBe(1);
+    expect(court.stats.boldLanded).toBe(0);
+    expect(court.suspicion).toBeGreaterThan(before.suspicion);
+    expect(court.consistency).toBeLessThan(before.consistency);
+    expect(court.risk.streak).toBe(0);
+    expect(court.risk.gambleLosses).toBe(1);
+    const summary = summarizeInterrogation(court);
+    expect(summary.metrics.boldCaught).toBe(1);
+    expect(summary.metrics.gambleLosses).toBe(1);
+    expect(summary.incidents).toContain('gamble_missed');
+  });
+
+  it('refuses the bold bluff without a live question or a thin account', () => {
+    const idle = state();
+    idle.activePrompt = null;
+    expect(boldBluff(idle, zeroRng).ok).toBe(false);
+    expect(idle.risk.gambles).toBe(0);
+
+    const thin = state();
+    setPrompt(thin, 'timeline');
+    thin.consistency = 10;
+    const refused = boldBluff(thin, zeroRng);
+    expect(refused.ok).toBe(false);
+    expect(refused.message).toMatch(/thin/);
+    expect(thin.risk.gambles).toBe(0);
+    expect(thin.stats.boldBluffs).toBe(0);
+
+    const over = state();
+    setPrompt(over, 'timeline');
+    over.finished = true;
+    expect(boldBluff(over, zeroRng).ok).toBe(false);
+  });
+
+  it('builds and breaks streaks across stances', () => {
+    const court = state();
+    setPrompt(court, 'timeline');
+    measuredTruth(court);
+    setPrompt(court, 'call');
+    measuredTruth(court);
+    expect(court.risk.streak).toBe(2);
+    expect(court.risk.bestStreak).toBe(2);
+    expect(court.risk.momentum).toBeGreaterThan(0);
+    let summary = summarizeInterrogation(court);
+    expect(summary.metrics.streak).toBe(2);
+    expect(summary.metrics.tier).toBe(1);
+    expect(summary.incidents).not.toContain('hot_streak');
+
+    setPrompt(court, 'cell');
+    deflect(court);
+    expect(court.risk.streak).toBe(0);
+    summary = summarizeInterrogation(court);
+    expect(summary.metrics.streak).toBe(0);
+    expect(summary.metrics.tier).toBe(0);
+  });
+
+  it('keeps the bold bluff deterministic and its result schema valid', () => {
+    const run = (seed: number) => {
+      const court = state({}, seed);
+      setPrompt(court, 'call');
+      boldBluff(court, seeded(seed));
+      return buildInterrogationResult(court, sampleInput(), 4000, false);
+    };
+    const a = run(11);
+    const b = run(11);
+    expect(a).toEqual(b);
+    expect(MinigameResultSchema.safeParse(a).success).toBe(true);
+    expect(a.metrics.boldBluffs).toBe(1);
+    expect(typeof a.metrics.streak).toBe('number');
+    expect(typeof a.metrics.momentum).toBe('number');
   });
 
   it('locks the speed toggle on routine sessions and doubles the clock on long ones', () => {

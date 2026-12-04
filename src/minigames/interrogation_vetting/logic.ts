@@ -18,6 +18,16 @@ import {
 } from '../types';
 import { humanizeId, readWorldContext, type WorldContext } from '../shared/worldContext';
 import {
+  awardStreak,
+  breakStreak,
+  createRiskTrack,
+  decayMomentum,
+  resolveGamble,
+  riskIncidents,
+  riskMetrics,
+  type RiskTrack,
+} from '../shared/risk';
+import {
   resolveInterrogationSkin,
   stanceLabel,
   type InterrogationPrompt,
@@ -83,6 +93,9 @@ export interface InterrogationStats {
   bluffs: number;
   bluffsLanded: number;
   bluffsCaught: number;
+  /** Bold bluffs: the streak-scaled gamble stance, tracked apart from the calculated one. */
+  boldBluffs: number;
+  boldLanded: number;
   favorsTraded: number;
   contradictions: number;
   timedOut: number;
@@ -106,6 +119,8 @@ export interface InterrogationState {
   elapsedMs: number;
   nextPromptId: number;
   stats: InterrogationStats;
+  /** Streak, momentum and bold-bluff ledger for the shared risk loop. */
+  risk: RiskTrack;
   history: AnswerRecord[];
   status: string;
   lastOutcome: 'neutral' | 'good' | 'bad';
@@ -212,10 +227,13 @@ export function createInterrogationState(
       bluffs: 0,
       bluffsLanded: 0,
       bluffsCaught: 0,
+      boldBluffs: 0,
+      boldLanded: 0,
       favorsTraded: 0,
       contradictions: 0,
       timedOut: 0,
     },
+    risk: createRiskTrack(),
     history: [],
     status: `${skin.role} takes the seat opposite ${skin.subjectLabel}. ${caseRef}. The recorder is running.`,
     lastOutcome: 'neutral',
@@ -237,6 +255,7 @@ export function spawnPrompt(state: InterrogationState, rng: RandomStream): Promp
   state.activePrompt = active;
   state.status = `“${active.text}”`;
   state.lastOutcome = 'neutral';
+  decayMomentum(state.risk, 0.01);
   return active;
 }
 
@@ -246,7 +265,7 @@ export function interrogationTagLine(state: InterrogationState): string {
 }
 
 export function availableStances(): readonly InterrogationStance[] {
-  return ['no_comment', 'measured_truth', 'deflect', 'calculated_bluff', 'trade_favor'];
+  return ['no_comment', 'measured_truth', 'deflect', 'calculated_bluff', 'bluff', 'trade_favor'];
 }
 
 export { stanceLabel };
@@ -310,6 +329,7 @@ export function noComment(state: InterrogationState): StanceOutcome {
   shift(state, 'stress', -5);
   shift(state, 'suspicion', 3 + (prompt.hasProof ? 2 : 0));
   state.stats.noComment += 1;
+  decayMomentum(state.risk, 0.03);
   state.status = 'No comment. The solicitor’s note is clean; the silence is not.';
   state.lastOutcome = 'neutral';
   recordAnswer(state, 'no_comment', prompt, false);
@@ -325,6 +345,7 @@ export function measuredTruth(state: InterrogationState): StanceOutcome {
   shift(state, 'suspicion', -5);
   shift(state, 'stress', 6);
   state.stats.measuredTruth += 1;
+  awardStreak(state.risk, 0.9);
   state.status = prompt.hasProof
     ? 'You meet the document head-on. The account holds.'
     : 'You give a measured answer. The investigator writes it down.';
@@ -343,7 +364,12 @@ export function deflect(state: InterrogationState): StanceOutcome {
   shift(state, 'consistency', contradiction ? -9 : -3);
   shift(state, 'suspicion', contradiction ? 9 : 4);
   state.stats.deflections += 1;
-  if (contradiction) state.stats.contradictions += 1;
+  if (contradiction) {
+    state.stats.contradictions += 1;
+    breakStreak(state.risk, 1);
+  } else {
+    decayMomentum(state.risk, 0.03);
+  }
   state.status = contradiction
     ? 'You dodge the document. The investigator sets it down and marks the contradiction.'
     : 'You turn the question aside; the room lets it go for now.';
@@ -373,6 +399,7 @@ export function calculatedBluff(state: InterrogationState, rng: RandomStream): S
     shift(state, 'consistency', 3);
     shift(state, 'stress', 9);
     state.stats.bluffsLanded += 1;
+    awardStreak(state.risk, 1.2);
     state.status = 'The bluff lands. The investigator changes tack.';
     state.lastOutcome = 'good';
     recordAnswer(state, 'calculated_bluff', prompt, false);
@@ -383,6 +410,7 @@ export function calculatedBluff(state: InterrogationState, rng: RandomStream): S
   shift(state, 'stress', 12);
   state.stats.bluffsCaught += 1;
   state.stats.contradictions += 1;
+  breakStreak(state.risk, 1.3);
   state.status = prompt.hasProof
     ? 'The investigator produces the proof. Your bluff is caught cold.'
     : 'The bluff does not hold. The investigator circles back.';
@@ -407,6 +435,8 @@ export function tradeFavor(state: InterrogationState): StanceOutcome {
   shift(state, 'stress', -4);
   shift(state, 'suspicion', -(6 + leverage * 4));
   state.stats.favorsTraded += 1;
+  if (state.quidProQuo >= 60) breakStreak(state.risk, 0.8);
+  else decayMomentum(state.risk, 0.02);
   state.status = backroom
     ? 'A vote for a vote. The ledger in the room is thicker than the one on the table.'
     : 'You call in an old favour. Somebody will remember the price.';
@@ -417,6 +447,53 @@ export function tradeFavor(state: InterrogationState): StanceOutcome {
     state.status = 'The favour ledger surfaces. The room was never off the record.';
   }
   return { ok: true, stance: 'trade_favor', message: state.status, contradiction: prompt.hasProof };
+}
+
+/**
+ * The bold bluff: the streak-scaled gamble. It reads as confidence, costs the ledger a little and
+ * swings suspicion hard either way. Hard proof in the room and a thin account (consistency < 18)
+ * shut it down, so it is never a free roll.
+ */
+export function boldBluff(state: InterrogationState, rng: RandomStream): StanceOutcome {
+  if (state.finished) return reject(state, 'bluff', 'The interview is over.');
+  const prompt = state.activePrompt;
+  if (!prompt) return reject(state, 'bluff', 'No question is live.');
+  if (state.consistency < 18) return reject(state, 'bluff', 'The account is too thin to bluff.');
+
+  const leverage = state.context.clout / 100;
+  const base =
+    0.3 +
+    leverage * 0.12 +
+    (state.stress / 100) * 0.08 -
+    prompt.pressure * 0.26 -
+    (prompt.hasProof ? 0.26 : 0) -
+    state.config.difficulty * 0.08;
+  const roll = resolveGamble(state.risk, rng, base, { floor: 0.18, ceiling: 0.7 });
+  state.stats.boldBluffs += 1;
+
+  if (roll.win) {
+    state.stats.boldLanded += 1;
+    shift(state, 'suspicion', -(12 + 6 * roll.multiplier));
+    shift(state, 'consistency', 4);
+    shift(state, 'stress', 10);
+    state.quidProQuo = clamp(state.quidProQuo + 4, 0, 100);
+    state.status = `You bluff the room and it holds. The investigator changes tack (${Math.round(roll.chance * 100)}% play).`;
+    state.lastOutcome = 'good';
+    recordAnswer(state, 'bluff', prompt, false);
+    return { ok: true, stance: 'bluff', message: state.status, contradiction: false };
+  }
+
+  shift(state, 'suspicion', 18);
+  shift(state, 'consistency', -14);
+  shift(state, 'stress', 14);
+  state.quidProQuo = clamp(state.quidProQuo + 9, 0, 100);
+  if (prompt.hasProof) state.stats.contradictions += 1;
+  state.status = prompt.hasProof
+    ? 'You swing. The proof is already on the table and the room closes around it.'
+    : 'The bold answer does not survive the follow-up. The investigator circles back.';
+  state.lastOutcome = 'bad';
+  recordAnswer(state, 'bluff', prompt, prompt.hasProof);
+  return { ok: true, stance: 'bluff', message: state.status, contradiction: prompt.hasProof };
 }
 
 export function executeStance(
@@ -433,6 +510,8 @@ export function executeStance(
       return deflect(state);
     case 'calculated_bluff':
       return calculatedBluff(state, rng);
+    case 'bluff':
+      return boldBluff(state, rng);
     case 'trade_favor':
       return tradeFavor(state);
   }
@@ -455,6 +534,7 @@ function timeoutPrompt(state: InterrogationState): void {
   shift(state, 'stress', 6);
   shift(state, 'consistency', -3);
   state.stats.timedOut += 1;
+  breakStreak(state.risk, 0.8);
   state.status = 'You hesitate too long. The investigator fills the silence.';
   state.lastOutcome = 'bad';
 }
@@ -531,9 +611,16 @@ export function summarizeInterrogation(state: InterrogationState): Interrogation
   if (state.stats.contradictions > 0) incidents.push('contradiction');
   if (state.stats.timedOut > 0) incidents.push('hesitated');
   if (state.stats.measuredTruth >= 3) incidents.push('steady_account');
+  for (const extra of riskIncidents(state.risk)) {
+    if (!incidents.includes(extra)) incidents.push(extra);
+  }
   return {
     score,
     metrics: {
+      ...riskMetrics(state.risk),
+      boldBluffs: state.stats.boldBluffs,
+      boldLanded: state.stats.boldLanded,
+      boldCaught: state.stats.boldBluffs - state.stats.boldLanded,
       consistency: round2(state.consistency),
       stress: round2(state.stress),
       suspicion: round2(state.suspicion),

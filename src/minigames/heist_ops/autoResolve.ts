@@ -25,6 +25,8 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
   );
   const detective = skin.id === 'detective_case';
   const success = score >= 0.34;
+  const gambles = Math.max(0, Math.round(score * 3));
+  const gambleWins = success ? Math.max(1, Math.round(gambles * 0.6)) : 0;
   const loot = detective ? 0 : Math.round(context.stolenAmount * (0.25 + score * 0.7));
   const evidence = detective ? Math.round(skin.caseThreshold * (0.5 + score * 0.9)) : Math.round(score * 240);
   return capAutoResolve(input, score, {
@@ -51,13 +53,23 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       speed: 1,
       sessionSeconds: Math.min(skin.maxSeconds, Math.max(skin.minSeconds, input.targetDurationSec)),
       success: success ? 1 : 0,
+      streak: success ? Math.round(1 + score * 3) : 0,
+      bestStreak: success ? Math.round(1 + score * 3) : 0,
+      momentum: Math.round(clamp01(score * 0.75) * 100) / 100,
+      tier: success ? (score >= 0.8 ? 3 : score >= 0.6 ? 2 : 1) : 0,
+      gambles,
+      gambleWins,
+      gambleLosses: gambles - gambleWins,
+      gambleRate: gambles === 0 ? 0 : Math.round((gambleWins / gambles) * 100) / 100,
     },
-    incidents: success
-      ? detective
-        ? ['case_file_opened', 'warrant_filed']
-        : ['clean_getaway', 'objectives_met']
-      : detective
-        ? ['busted']
-        : ['busted'],
+    incidents: [
+      ...(success
+        ? detective
+          ? ['case_file_opened', 'warrant_filed']
+          : ['clean_getaway', 'objectives_met']
+        : ['busted']),
+      ...(gambleWins > 0 ? ['gamble_landed'] : []),
+      ...(success && score >= 0.6 ? ['hot_streak'] : []),
+    ],
   });
 }

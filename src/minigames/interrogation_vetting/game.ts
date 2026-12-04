@@ -1,7 +1,8 @@
 /**
  * Interrogation & Vetting — interview-room canvas.
  *
- * The recorder, the table, the investigator and five stances, plus a speed chip on long sessions.
+ * The recorder, the table, the investigator and six stances (including the bold bluff), plus a
+ * speed chip on long sessions and a live streak readout.
  * Inputs arrive only through the module handle; the room never registers a listener.
  */
 import type {
@@ -12,6 +13,7 @@ import type {
   MinigameSessionCallbacks,
 } from '../types';
 import { splitHudColumns } from '../shared/hud';
+import { riskLabel, riskTier } from '../shared/risk';
 import { resolveInterrogationSkin, stanceLabel, type InterrogationSkin, type InterrogationStance } from './skins';
 import {
   MAX_INTERROGATION_STEP_MS,
@@ -40,6 +42,9 @@ interface Rect {
 export function interrogationHeaderColumns(width: number) {
   return splitHudColumns(width);
 }
+
+/** One footer slot per stance; kept here so layout and pointer hit-testing cannot drift apart. */
+export const INTERROGATION_STANCE_SLOTS = 6;
 
 export interface InterrogationLayout {
   width: number;
@@ -72,9 +77,9 @@ export function computeInterrogationLayout(width: number, height: number): Inter
   const actionGap = gap * 0.6;
   const speedW = clamp(w * 0.075, 44, 84);
   const actionArea = footer.w - speedW - actionGap;
-  const actionW = Math.max(24, (actionArea - actionGap * 6) / 5);
+  const actionW = Math.max(20, (actionArea - actionGap * (INTERROGATION_STANCE_SLOTS + 1)) / INTERROGATION_STANCE_SLOTS);
   const actions: Rect[] = [];
-  for (let index = 0; index < 5; index++) {
+  for (let index = 0; index < INTERROGATION_STANCE_SLOTS; index++) {
     actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
   }
   const speedButton: Rect = {
@@ -195,7 +200,7 @@ export class InterrogationVettingGame implements MinigameHandle {
     if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
   }
 
-  /** Enter / ↑ measured truth · X / → bluff · ↓ trade favor · B no comment · ← deflect · Tab speed · P pause. */
+  /** Enter / ↑ measured truth · → calculated bluff · ALT bold bluff · ↓ trade favor · B no comment · ← deflect · Tab speed · P pause. */
   handleAction(action: MinigameAction, pressed = true): void {
     if (this.destroyed || !pressed) return;
     if (action === 'pause') {
@@ -213,9 +218,11 @@ export class InterrogationVettingGame implements MinigameHandle {
       case 'up':
         this.perform('measured_truth');
         break;
-      case 'alt':
       case 'right':
         this.perform('calculated_bluff');
+        break;
+      case 'alt':
+        this.perform('bluff');
         break;
       case 'down':
         this.perform('trade_favor');
@@ -520,34 +527,41 @@ export class InterrogationVettingGame implements MinigameHandle {
       maxWidth: side.w - 22,
     });
     const barW = side.w - 22;
+    // Short rooms (360×280) compress the meter row so it can never run into the stats block.
+    const compactSide = side.h < 230;
+    const barStep = fonts.body + (compactSide ? 8 : 18);
     let y = side.y + fonts.heading + fonts.body + fonts.tiny + 16;
     this.bar(ctx, 'STORY CONSISTENCY', this.state.consistency, 100, side.x + 11, y, barW, p.good, p);
-    y += fonts.body + 18;
+    y += barStep;
     this.bar(ctx, 'STRESS / PULSE', this.state.stress, 100, side.x + 11, y, barW, p.warn, p);
-    y += fonts.body + 18;
+    y += barStep;
     this.bar(ctx, 'INVESTIGATOR SUSPICION', this.state.suspicion, 100, side.x + 11, y, barW, p.bad, p);
-    y += fonts.body + 18;
+    y += barStep;
     this.bar(ctx, 'QUID-PRO-QUO TRAIL', this.state.quidProQuo, 100, side.x + 11, y, barW, this.state.quidProQuo > 55 ? p.bad : p.warn, p);
 
-    const statY = side.y + side.h - fonts.small * 4.2;
+    // Bottom block: stats, the streak line and the last answer, laid out on one line grid.
+    const lineH = compactSide ? fonts.tiny + 2 : fonts.small;
+    const statY = side.y + side.h - lineH * 4.2;
     this.text(ctx, `CONTRADICTIONS ${this.state.stats.contradictions} · TIMEOUTS ${this.state.stats.timedOut}`, side.x + 11, statY, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: this.state.stats.contradictions > 0 ? p.bad : p.dim,
       maxWidth: barW,
     });
-    this.text(ctx, `FAVORS ${this.state.stats.favorsTraded} TRADED · QUID ${pct(this.state.quidProQuo)}`, side.x + 11, statY + fonts.small * 2.6, {
+    this.text(ctx, `BLUFFS ${this.state.stats.bluffsLanded}/${this.state.stats.bluffs} LANDED`, side.x + 11, statY + lineH, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.dim,
       maxWidth: barW,
     });
-    this.text(ctx, `BLUFFS ${this.state.stats.bluffsLanded}/${this.state.stats.bluffs} LANDED`, side.x + 11, statY + fonts.small + 4, {
+    const tier = riskTier(this.state.risk);
+    const pulse = tier === 'blazing' || tier === 'hot' ? 0.72 + 0.28 * Math.sin(this.state.elapsedMs / 240) : 1;
+    this.text(ctx, `${riskLabel(this.state.risk)} · FAVORS ${this.state.stats.favorsTraded}`, side.x + 11, statY + lineH * 2, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
-      color: p.dim,
+      color: tier === 'cold' ? p.dim : tier === 'blazing' ? this.alpha(p.warn, pulse) : p.accentSoft,
       maxWidth: barW,
     });
-    const history = this.state.history.slice(-2);
+    const history = this.state.history.slice(compactSide ? -1 : -2);
     history.forEach((entry, index) => {
-      this.text(ctx, `${stanceLabel(entry.stance)}${entry.contradiction ? ' · CONTRADICTION' : ''}`, side.x + 11, statY + fonts.small * (index + 3) + 6, {
+      this.text(ctx, `${stanceLabel(entry.stance)}${entry.contradiction ? ' · CONTRADICTION' : ''}`, side.x + 11, statY + lineH * (index + 3), {
         font: `700 ${fonts.tiny}px Arial, sans-serif`,
         color: entry.contradiction ? p.bad : p.dim,
         maxWidth: barW,
@@ -590,30 +604,36 @@ export class InterrogationVettingGame implements MinigameHandle {
       measured_truth: 'ENTER',
       deflect: '←',
       calculated_bluff: 'X',
+      bluff: 'ALT',
       trade_favor: '↓',
     };
+    const hot = riskTier(this.state.risk) === 'blazing';
     stances.forEach((stance, index) => {
       const rect = actions[index];
       if (!rect) return;
       const disabled = !this.state.activePrompt;
-      ctx.fillStyle = disabled ? p.panel : stance === 'calculated_bluff' ? p.panelAlt : p.panel;
+      const gamble = stance === 'calculated_bluff' || stance === 'bluff';
+      ctx.fillStyle = disabled ? p.panel : gamble ? p.panelAlt : p.panel;
       this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
       ctx.fill();
-      if (stance === 'calculated_bluff' && !disabled) {
-        ctx.strokeStyle = this.alpha(p.warn, 0.7);
-        ctx.lineWidth = 1;
+      if (gamble && !disabled) {
+        ctx.strokeStyle = this.alpha(stance === 'bluff' ? p.bad : p.warn, stance === 'bluff' && hot ? 0.95 : 0.7);
+        ctx.lineWidth = stance === 'bluff' && hot ? 2 : 1;
         ctx.stroke();
       }
       this.text(ctx, stanceLabel(stance), rect.x + 7, rect.y + fonts.body + 6, {
         font: `800 ${fonts.tiny}px Arial, sans-serif`,
-        color: disabled ? p.dim : stance === 'calculated_bluff' ? p.warn : stance === 'measured_truth' ? p.good : p.text,
+        color: disabled ? p.dim : stance === 'bluff' ? p.bad : stance === 'calculated_bluff' ? p.warn : stance === 'measured_truth' ? p.good : p.text,
         maxWidth: rect.w - 14,
       });
-      this.text(ctx, hints[stance], rect.x + rect.w - 7, rect.y + rect.h - 5, {
-        font: `700 ${fonts.tiny}px "Courier New", monospace`,
-        color: p.dim,
-        align: 'right',
-      });
+      // Narrow six-slot rails keep the label readable and drop the key hint.
+      if (rect.w >= 58) {
+        this.text(ctx, hints[stance], rect.x + rect.w - 7, rect.y + rect.h - 5, {
+          font: `700 ${fonts.tiny}px "Courier New", monospace`,
+          color: p.dim,
+          align: 'right',
+        });
+      }
     });
 
     const speed = this.layout.speedButton;

@@ -48,6 +48,15 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
     ),
   );
   const orders = Math.round(3 + skill * 10 + input.targetDurationSec / 45);
+  // Risk-loop parity with the playable book, derived only from the resolved skill.
+  const streak = Math.round(skill * 6);
+  const gambles = Math.max(0, Math.round(1 + skill * 3));
+  const gambleWins = Math.min(gambles, Math.round(gambles * (0.3 + skill * 0.4)));
+  const momentum = Math.round(clamp01(skill * 0.8 + 0.1) * 100) / 100;
+  const tier = streak >= 7 ? 3 : streak >= 4 ? 2 : streak >= 2 ? 1 : 0;
+  const streakIncidents: string[] = [];
+  if (tier >= 2) streakIncidents.push('hot_streak');
+  if (gambleWins > 0) streakIncidents.push('gamble_landed');
 
   return capAutoResolve(input, score, {
     masteryGain: Math.round((0.08 + 0.18 * score) * 1000) / 1000,
@@ -71,12 +80,22 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       regime: REGIME_INDEX[seed.regime],
       regimeVolatility: REGIME_VOLATILITY[seed.regime],
       regimeShifts: 0,
+      streak,
+      bestStreak: streak,
+      momentum,
+      tier,
+      gambles,
+      gambleWins,
+      gambleLosses: gambles - gambleWins,
+      gambleRate: gambles === 0 ? 0 : Math.round((gambleWins / gambles) * 100) / 100,
     },
-    incidents:
-      skin.id === 'memecoin' && skill < 0.35
+    incidents: [
+      ...(skin.id === 'memecoin' && skill < 0.35
         ? ['rug_pull']
         : skin.id === 'venture_equity' && skill > 0.78
           ? ['control_stake']
-          : [],
+          : []),
+      ...streakIncidents,
+    ],
   });
 }

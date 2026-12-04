@@ -12,6 +12,7 @@ import type {
   MinigameSessionCallbacks,
 } from '../types';
 import { tagLine } from '../shared/hud';
+import { riskLabel } from '../shared/risk';
 import { resolveMarketSkin, type MarketAssetSpec, type MarketSkin } from './skins';
 import {
   MAX_MARKET_STEP_MS,
@@ -114,13 +115,16 @@ export function computeMarketLayout(width: number, height: number): MarketLayout
     tabs.push({ x: rail.x + gap * 0.6, y: tabTop + index * (tabH + gap), w: rail.w - gap * 1.2, h: tabH });
   }
 
+  // Seven order rows cover every branch (buy/sell/short/cover/diligence/press-the-bet) and
+  // share whatever height is left in the ticket, so no row is ever clipped at compact sizes.
   const actions: Rect[] = [];
   const actionTop = trade.y + trade.h * 0.37;
-  const actionH = clamp((trade.h * 0.58) / 8 - gap * 0.5, 13, 30);
-  for (let index = 0; index < 8; index++) {
+  const actionGap = gap * 0.3;
+  const actionH = clamp((trade.y + trade.h - gap - actionTop - 6 * actionGap) / 7, 9, 30);
+  for (let index = 0; index < 7; index++) {
     actions.push({
       x: trade.x + gap * 0.7,
-      y: actionTop + index * (actionH + gap * 0.3),
+      y: actionTop + index * (actionH + actionGap),
       w: trade.w - gap * 1.4,
       h: actionH,
     });
@@ -332,7 +336,7 @@ export class MarketTerminalGame implements MinigameHandle {
 
   private executeSelected(): void {
     if (this.state.finished) return;
-    executeTrade(this.state, selectedAction(this.state));
+    executeTrade(this.state, selectedAction(this.state), this.callbacks.rng);
     this.flashLife = 2200;
   }
 
@@ -920,7 +924,7 @@ export class MarketTerminalGame implements MinigameHandle {
       color: newsColor,
       maxWidth: footer.w * 0.72,
     });
-    this.text(ctx, this.state.status, footer.x + 11, footer.y + footer.h - fonts.tiny - 4, {
+    this.text(ctx, `${riskLabel(this.state.risk)} · ${this.state.status}`, footer.x + 11, footer.y + footer.h - fonts.tiny - 4, {
       font: `600 ${fonts.tiny}px Arial, sans-serif`,
       color: this.flashLife > 0 ? p.accentSoft : p.dim,
       maxWidth: footer.w * 0.72,

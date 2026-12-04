@@ -24,6 +24,7 @@ import {
   createLiveState,
   executeLiveMove,
   liveMoveLabel,
+  liveRiskLabel,
   liveScore,
   liveTagLine,
   summarizeLive,
@@ -80,16 +81,21 @@ export function computeLiveLayout(width: number, height: number): LiveLayout {
   const actionGap = gap * 0.7;
   const speedW = clamp(w * 0.075, 44, 84);
   const actionArea = footer.w - speedW - actionGap;
-  const actionW = Math.max(30, (actionArea - actionGap * 4) / 3);
+  const actionW = Math.max(30, (actionArea - actionGap * 5) / 4);
   const actions: Rect[] = [];
-  for (let index = 0; index < 3; index++) {
-    actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
+  for (let index = 0; index < 4; index++) {
+    actions.push({
+      x: footer.x + actionGap + index * (actionW + actionGap),
+      y: footer.y + 6,
+      w: actionW,
+      h: footer.h - 24,
+    });
   }
   const speedButton: Rect = {
     x: footer.x + actionArea + actionGap * 0.35,
-    y: footer.y + 8,
+    y: footer.y + 6,
     w: speedW,
-    h: footer.h - 16,
+    h: footer.h - 24,
   };
 
   return {
@@ -204,7 +210,7 @@ export class LivePerformanceGame implements MinigameHandle {
     if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
   }
 
-  /** Enter / ← safe · X / → showstopper · B / ↓ recover · Tab speed · P pause. */
+  /** Enter / ← safe · X / → showstopper · ↑ big swing · B / ↓ recover · Tab speed · P pause. */
   handleAction(action: MinigameAction, pressed = true): void {
     if (this.destroyed || !pressed) return;
     if (action === 'pause') {
@@ -226,9 +232,11 @@ export class LivePerformanceGame implements MinigameHandle {
       case 'right':
         this.perform('showstopper');
         break;
+      case 'up':
+        this.perform('gamble');
+        break;
       case 'back':
       case 'down':
-      case 'up':
         this.perform('recover');
         break;
       case 'tab_prev':
@@ -380,8 +388,8 @@ export class LivePerformanceGame implements MinigameHandle {
       maxWidth: cols.leftLimit,
     });
     this.text(ctx, cols.compact
-      ? `HYPE ${pct(this.state.hype)}`
-      : `HYPE ${pct(this.state.hype)} · ${this.state.stats.streak > 0 ? `STREAK ${this.state.stats.streak}` : 'ROOM HELD'}`, header.x + header.w - 11, header.y + fonts.small + 4, {
+      ? `${pct(this.state.hype)} · ×${this.state.risk.streak}`
+      : `HYPE ${pct(this.state.hype)} · ${liveRiskLabel(this.state)}`, header.x + header.w - 11, header.y + fonts.small + 4, {
       font: `700 ${fonts.small}px "Courier New", monospace`,
       color: p.dim,
       align: 'right',
@@ -664,7 +672,7 @@ export class LivePerformanceGame implements MinigameHandle {
         maxWidth: barW,
       });
     }
-    this.text(ctx, `BEST STREAK ${this.state.stats.bestStreak} · SCORE ${pct(liveScore(this.state) * 100)}`, side.x + 11, statY + fonts.small + 4, {
+    this.text(ctx, `${liveRiskLabel(this.state)} · BEST ×${this.state.risk.bestStreak} · SCORE ${pct(liveScore(this.state) * 100)}`, side.x + 11, statY + fonts.small + 4, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.dim,
       maxWidth: barW,
@@ -776,11 +784,13 @@ export class LivePerformanceGame implements MinigameHandle {
     this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
     ctx.fill();
     const moves = availableLiveMoves();
-    const hints: Record<LiveMove, string> = { safe: 'ENTER', showstopper: 'X', recover: 'B' };
+    const hints: Record<LiveMove, string> = { safe: 'ENTER', showstopper: 'X', gamble: '↑', recover: 'B' };
+    const pulse = 0.55 + Math.sin(this.state.elapsedMs / 220) * 0.2;
     moves.forEach((move, index) => {
       const rect = actions[index];
       if (!rect) return;
-      const disabled = move !== 'recover' && !this.state.activeCue;
+      const spent = move === 'gamble' && this.state.stamina < 25;
+      const disabled = (move !== 'recover' && !this.state.activeCue) || spent;
       ctx.fillStyle = disabled ? p.panel : move === 'showstopper' ? p.panelAlt : p.panel;
       this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
       ctx.fill();
@@ -789,16 +799,31 @@ export class LivePerformanceGame implements MinigameHandle {
         ctx.lineWidth = 1;
         ctx.stroke();
       }
+      if (move === 'gamble' && !disabled) {
+        ctx.strokeStyle = this.alpha(this.state.risk.streak >= 4 ? p.accentSoft : p.warn, pulse);
+        ctx.lineWidth = this.state.risk.streak >= 4 ? 2 : 1;
+        ctx.stroke();
+      }
       this.text(ctx, liveMoveLabel(move), rect.x + 8, rect.y + fonts.body + 6, {
         font: `800 ${fonts.tiny}px Arial, sans-serif`,
-        color: disabled ? p.dim : move === 'showstopper' ? p.warn : move === 'recover' ? p.accentSoft : p.text,
+        color: disabled
+          ? p.dim
+          : move === 'showstopper'
+            ? p.warn
+            : move === 'gamble'
+              ? p.accentSoft
+              : move === 'recover'
+                ? p.accentSoft
+                : p.text,
         maxWidth: rect.w - 16,
       });
-      this.text(ctx, hints[move], rect.x + rect.w - 8, rect.y + rect.h - 5, {
-        font: `700 ${fonts.tiny}px "Courier New", monospace`,
-        color: disabled ? p.dim : p.dim,
-        align: 'right',
-      });
+      if (rect.h >= 40) {
+        this.text(ctx, hints[move], rect.x + rect.w - 8, rect.y + rect.h - 4, {
+          font: `700 ${fonts.tiny}px "Courier New", monospace`,
+          color: p.dim,
+          align: 'right',
+        });
+      }
     });
         const speed = this.layout.speedButton;
     ctx.fillStyle = p.panel;
@@ -810,16 +835,18 @@ export class LivePerformanceGame implements MinigameHandle {
       align: 'center',
       maxWidth: speed.w - 8,
     });
-    this.text(ctx, 'TAB', speed.x + speed.w - 5, speed.y + speed.h - 5, {
-      font: `700 ${fonts.tiny}px "Courier New", monospace`,
-      color: p.dim,
-      align: 'right',
-    });
+    if (speed.h >= 40) {
+      this.text(ctx, 'TAB', speed.x + speed.w - 5, speed.y + speed.h - 4, {
+        font: `700 ${fonts.tiny}px "Courier New", monospace`,
+        color: p.dim,
+        align: 'right',
+      });
+    }
 
     this.text(ctx, this.state.status, footer.x + 9, footer.y + footer.h - 5, {
       font: `600 ${fonts.tiny}px Arial, sans-serif`,
       color: this.flashLife > 0 ? p.accentSoft : p.dim,
-      maxWidth: footer.w * 0.62,
+      maxWidth: footer.w - 18,
     });
   }
 

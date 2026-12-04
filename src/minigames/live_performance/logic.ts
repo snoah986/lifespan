@@ -17,6 +17,18 @@ import {
   type MinigameResult,
 } from '../types';
 import { humanizeId, readWorldContext, type WorldContext } from '../shared/worldContext';
+import {
+  awardStreak,
+  breakStreak,
+  createRiskTrack,
+  decayMomentum,
+  momentumMultiplier,
+  resolveGamble,
+  riskIncidents,
+  riskLabel,
+  riskMetrics,
+  type RiskTrack,
+} from '../shared/risk';
 import { resolveLiveSkin, type LiveSkin, type PerformanceCue } from './skins';
 
 export const LIVE_PERFORMANCE_ID = 'live_performance';
@@ -38,7 +50,7 @@ function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-export type LiveMove = 'safe' | 'showstopper' | 'recover';
+export type LiveMove = 'safe' | 'showstopper' | 'gamble' | 'recover';
 export type LiveEnding = 'finale' | 'walkout';
 
 export const MIN_LIVE_SECONDS = 30;
@@ -91,6 +103,8 @@ export interface LiveState {
   elapsedMs: number;
   nextCueId: number;
   stats: LiveStats;
+  /** Streak / momentum / bold-play ledger shared with the other story minigames. */
+  readonly risk: RiskTrack;
   momentum: number[];
   status: string;
   lastOutcome: 'neutral' | 'good' | 'bad';
@@ -195,6 +209,7 @@ export function createLiveState(input: MinigameInput, skin: LiveSkin, rng: Rando
       streak: 0,
       bestStreak: 0,
     },
+    risk: createRiskTrack(),
     momentum: [0],
     status: `${skin.role} steps into ${skin.venue}. ${showLabel}.`,
     lastOutcome: 'neutral',
@@ -220,11 +235,22 @@ export function spawnCue(state: LiveState, rng: RandomStream): LiveCueState {
 }
 
 export function availableLiveMoves(): readonly LiveMove[] {
-  return ['safe', 'showstopper', 'recover'];
+  return ['safe', 'showstopper', 'gamble', 'recover'];
 }
 
 export function liveMoveLabel(move: LiveMove): string {
-  return move === 'safe' ? 'SAFE' : move === 'showstopper' ? 'SHOWSTOPPER' : 'RECOVER';
+  return move === 'safe'
+    ? 'SAFE'
+    : move === 'showstopper'
+      ? 'SHOWSTOPPER'
+      : move === 'gamble'
+        ? 'BIG SWING'
+        : 'RECOVER';
+}
+
+/** HUD readout for the streak tier, e.g. `BLAZING ×9`. */
+export function liveRiskLabel(state: LiveState): string {
+  return riskLabel(state.risk);
 }
 
 function shift(state: LiveState, key: 'hype' | 'composure' | 'stamina', amount: number): void {
@@ -268,6 +294,7 @@ export function safeMove(state: LiveState): LiveOutcome {
   shift(state, 'stamina', -(4 + (1 - timing) * 3));
   state.stats.safe += 1;
   applyPromise(state, cue, false);
+  awardStreak(state.risk, timing);
   state.activeCue = null;
   recordMomentum(state);
   state.status = `${cue.safeLabel}. The room stays with you.`;
@@ -300,6 +327,7 @@ export function showstopperMove(state: LiveState, rng: RandomStream): LiveOutcom
     state.stats.showstopperHits += 1;
     state.stats.streak += 1;
     state.stats.bestStreak = Math.max(state.stats.bestStreak, state.stats.streak);
+    awardStreak(state.risk, timing);
     recordMomentum(state);
     state.status = `${cue.showstopperLabel}. It lands — the room erupts.`;
     state.lastOutcome = 'good';
@@ -310,10 +338,63 @@ export function showstopperMove(state: LiveState, rng: RandomStream): LiveOutcom
   shift(state, 'stamina', -8);
   state.stats.showstopperMisses += 1;
   state.stats.streak = 0;
+  breakStreak(state.risk, 1.2);
   recordMomentum(state);
   state.status = `${cue.showstopperLabel}. It misses; you have to recover the room.`;
   state.lastOutcome = 'bad';
   return { ok: true, move: 'showstopper', message: state.status };
+}
+
+/**
+ * BIG SWING — the high-stakes bet. It empties the cue without answering it and spends stamina
+ * up front; a landed swing rides the streak multiplier into a crowd surge, a miss costs the room.
+ */
+export function gambleMove(state: LiveState, rng: RandomStream): LiveOutcome {
+  if (state.finished) return reject(state, 'gamble', 'The show is over.');
+  const cue = state.activeCue;
+  if (!cue) return reject(state, 'gamble', 'Nothing to swing at yet.');
+  if (state.stamina < 25) return reject(state, 'gamble', 'Too spent for a big swing.');
+  if (state.composure < 15) return reject(state, 'gamble', 'The nerves are gone; play it safe.');
+
+  const timing = clamp01(cue.windowMs / Math.max(1, cue.windowTotalMs));
+  const answered = state.stats.safe + state.stats.showstopperHits + state.stats.showstopperMisses;
+  const consistency = clamp01(state.stats.safe / Math.max(1, answered));
+  const baseChance = clamp01(
+    0.16 +
+      (state.hype / 100) * 0.26 +
+      (state.composure / 100) * 0.2 +
+      consistency * 0.1 +
+      timing * 0.1 -
+      state.config.difficulty * 0.24,
+  );
+  state.activeCue = null;
+  state.stats.showstoppers += 1;
+  shift(state, 'stamina', -18);
+  const outcome = resolveGamble(state.risk, rng, baseChance, { floor: 0.14, ceiling: 0.74 });
+
+  if (outcome.win) {
+    const surge = 12 + timing * 6 + momentumMultiplier(state.risk) * 5;
+    shift(state, 'hype', surge);
+    shift(state, 'composure', -4);
+    applyPromise(state, cue, true);
+    state.stats.showstopperHits += 1;
+    state.stats.streak += 1;
+    state.stats.bestStreak = Math.max(state.stats.bestStreak, state.stats.streak);
+    recordMomentum(state);
+    state.status = `${cue.label}: you swing for it and the room surges (clout ×${outcome.multiplier.toFixed(2)}).`;
+    state.lastOutcome = 'good';
+    return { ok: true, move: 'gamble', message: state.status };
+  }
+
+  shift(state, 'hype', -13);
+  shift(state, 'composure', -16);
+  shift(state, 'stamina', -6);
+  state.stats.showstopperMisses += 1;
+  state.stats.streak = 0;
+  recordMomentum(state);
+  state.status = `${cue.label}: the big swing misses and the room turns on you.`;
+  state.lastOutcome = 'bad';
+  return { ok: true, move: 'gamble', message: state.status };
 }
 
 /** Breathe, reset the shoulders and take a little air out of the room. */
@@ -345,6 +426,8 @@ export function executeLiveMove(state: LiveState, move: LiveMove, rng: RandomStr
       return safeMove(state);
     case 'showstopper':
       return showstopperMove(state, rng);
+    case 'gamble':
+      return gambleMove(state, rng);
     case 'recover':
       return recoverMove(state);
   }
@@ -358,6 +441,7 @@ function missCue(state: LiveState): void {
   shift(state, 'composure', -7);
   shift(state, 'stamina', -3);
   state.stats.missed += 1;
+  breakStreak(state.risk, 0.8);
   recordMomentum(state);
   state.status = `${cue.label} passes unanswered. The room cools.`;
   state.lastOutcome = 'bad';
@@ -379,6 +463,7 @@ export function tickLive(
   const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_LIVE_STEP_MS) * state.speed;
   if (step <= 0) return { finished: false, reason: null };
   state.elapsedMs += step;
+  decayMomentum(state.risk, (step / 1000) * 0.02);
 
   if (state.activeCue) {
     state.activeCue.windowMs = Math.max(0, state.activeCue.windowMs - step);
@@ -436,7 +521,9 @@ export function summarizeLive(state: LiveState): LiveSummary {
   if (state.stats.showstopperHits > 0) incidents.push('showstopper_landed');
   if (state.stats.showstopperMisses > 0) incidents.push('showstopper_missed');
   if (state.stats.missed > 0) incidents.push('cue_missed');
-  if (state.stats.bestStreak >= 2) incidents.push('hot_streak');
+  for (const incident of riskIncidents(state.risk)) {
+    if (!incidents.includes(incident)) incidents.push(incident);
+  }
   if (state.skin.id === 'election_debate' && state.stats.promised > 0) incidents.push('promises_made');
   if (state.budgetRisk >= 60) incidents.push('budget_overrun');
   return {
@@ -459,7 +546,7 @@ export function summarizeLive(state: LiveState): LiveSummary {
       pressHeat: state.context.pressHeat,
       rivals: state.context.rivals.length,
       planks: state.context.policyPlanks.length,
-      bestStreak: state.stats.bestStreak,
+      ...riskMetrics(state.risk),
       elapsedSeconds: Math.round(state.elapsedMs / 1000),
       sessionSeconds: state.config.sessionSeconds,
       speed: state.speed,

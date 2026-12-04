@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { RandomStream } from '../../engine/rng';
 import { MinigameResultSchema } from '../types';
+import { awardStreak } from '../shared/risk';
 import {
   advanceMarket,
   availableTradeActions,
@@ -279,5 +281,62 @@ describe('market terminal logic', () => {
     expect(built.metrics.valuation).toBe(summary.metrics.valuation);
     expect(built.metrics.regime).toBe(2);
     expect(built.metrics.stakePct).toBe(summary.metrics.stakePct);
+  });
+
+  it('presses a bet with a cooldown and reports the risk loop in the result', () => {
+    const input = sampleInput();
+    const state = createMarketState(input, resolveMarketSkin(input), seeded('press'));
+    const before = state.cash;
+    expect(executeTrade(state, 'gamble').ok).toBe(true);
+    expect(state.risk.gambles).toBe(1);
+    expect(state.risk.gambleWins + state.risk.gambleLosses).toBe(1);
+    expect(state.cash).not.toBe(before);
+    expect(state.lastGambleMs).toBe(state.elapsedMs);
+    expect(executeTrade(state, 'gamble').ok).toBe(false);
+    expect(state.risk.gambles).toBe(1);
+
+    run(state, 2_500, 'press');
+    expect(executeTrade(state, 'gamble').ok).toBe(true);
+    expect(state.risk.gambles).toBe(2);
+
+    const summary = summarizeMarket(state);
+    expect(summary.metrics.gambles).toBe(2);
+    expect(summary.metrics.gambleWins).toBe(state.risk.gambleWins);
+    expect(summary.metrics.bestStreak).toBeGreaterThanOrEqual(summary.metrics.streak ?? 0);
+    expect(summary.metrics.tier).toBeGreaterThanOrEqual(0);
+    expect(summary.incidents.some((id) => id === 'gamble_landed' || id === 'gamble_missed')).toBe(true);
+    expect(() => MinigameResultSchema.parse(buildMarketResult(state, input, 5_000, false))).not.toThrow();
+  });
+
+  it('settles a landed bet as profit and a missed call as a lost stake', () => {
+    const input = sampleInput();
+    const winRng = { next: () => 0 } as unknown as RandomStream;
+    const winState = createMarketState(input, resolveMarketSkin(input), seeded('win'));
+    const winCash = winState.cash;
+    expect(executeTrade(winState, 'gamble', winRng).ok).toBe(true);
+    expect(winState.risk.gambleWins).toBe(1);
+    expect(winState.risk.streak).toBeGreaterThan(0);
+    expect(winState.cash).toBeGreaterThan(winCash);
+
+    const lossRng = { next: () => 0.99 } as unknown as RandomStream;
+    const lossState = createMarketState(input, resolveMarketSkin(input), seeded('loss'));
+    awardStreak(lossState.risk, 1);
+    awardStreak(lossState.risk, 1);
+    const lossCash = lossState.cash;
+    expect(executeTrade(lossState, 'gamble', lossRng).ok).toBe(true);
+    expect(lossState.risk.gambleLosses).toBe(1);
+    expect(lossState.risk.streak).toBe(0);
+    expect(lossState.cash).toBeLessThan(lossCash);
+    expect(lossState.cash).toBeGreaterThan(lossCash * 0.7);
+    expect(summarizeMarket(lossState).incidents).toContain('gamble_missed');
+  });
+
+  it('keeps the gamble out of reach without cash', () => {
+    const input = sampleInput();
+    const state = createMarketState(input, resolveMarketSkin(input), seeded('broke'));
+    state.cash = 10;
+    const result = executeTrade(state, 'gamble');
+    expect(result.ok).toBe(false);
+    expect(state.risk.gambles).toBe(0);
   });
 });
