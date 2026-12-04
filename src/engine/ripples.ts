@@ -10,7 +10,6 @@
 import { log } from './events';
 import { toMajor, money, multiply, sub, compare, type Money } from './money';
 import { clamp, playerAge, type Sim } from './sim';
-import { estateValue } from './annals';
 import type { GameState, RippleNote } from './state';
 import { yearOfDay } from './calendar';
 
@@ -238,10 +237,11 @@ function politicsRipples(sim: Sim): void {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Balance: a large fortune costs money to keep (staff, school fees, a second home, advisers). The family home and the
-// pension are left out, so an ordinary homeowner never pays it; it bites on liquid and business wealth.
+// Balance: a large fortune costs money to keep (staff, school fees, a second home, advisers). Only liquid wealth counts
+// (cash, savings, index fund): the family home, the pension and business equity are left out, so an ordinary homeowner
+// never pays it and a paper fortune in a company does not drain the founder's cash.
 
-/** Liquid and business wealth above this many years of average earnings pays an upkeep on the excess. */
+/** Liquid wealth above this many years of average earnings pays an upkeep on the excess. */
 const UPKEEP_THRESHOLD_YEARS = 10;
 /** Monthly upkeep on the excess, in basis points (≈ 0.6% a year). */
 const UPKEEP_BP_MONTH = 5;
@@ -252,10 +252,8 @@ function wealthPressure(sim: Sim): void {
   const awe = sim.economy.averageWeeklyEarnings(s.country, s.day);
   const threshold = multiply(awe, 52 * UPKEEP_THRESHOLD_YEARS);
   const assets = s.player.assets;
-  const homeEquity = assets ? assets.housing.homeValue.units - assets.housing.mortgageBalance.units : 0n;
-  const fortune = estateValue(s);
-  const estate = money(fortune.currency, fortune.units - (homeEquity > 0n ? homeEquity : 0n) - (assets?.pensionPot.units ?? 0n));
-  if (estate.currency !== s.player.money.currency || compare(estate, threshold) <= 0) return;
+  const estate = money(s.player.money.currency, s.player.money.units + (assets?.savings.units ?? 0n) + (assets?.indexFund.units ?? 0n));
+  if (compare(estate, threshold) <= 0) return;
   const excess = sub(estate, threshold);
   const upkeep: Money = money(excess.currency, (excess.units * BigInt(UPKEEP_BP_MONTH)) / 10_000n);
   if (upkeep.units <= 0n || s.player.money.units <= 0n) return;
