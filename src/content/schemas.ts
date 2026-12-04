@@ -11,6 +11,7 @@ import {
   JusticePackSchema,
   LawsPackSchema,
   MediaRulesPackSchema,
+  MigrationRulesPackSchema,
   OfficeHoldersPackSchema,
   QualificationPackSchema,
   SportsPathwayPackSchema,
@@ -21,6 +22,7 @@ import {
   type JusticePack,
   type LawsPack,
   type MediaRulesPack,
+  type MigrationRulesPack,
   type OfficeHoldersPack,
   type QualificationPack,
   type SportsPathwayPack,
@@ -41,12 +43,13 @@ export const PACK_SCHEMAS = {
   justice: JusticePackSchema,
   media_rules: MediaRulesPackSchema,
   world_rules: WorldRulesPackSchema,
+  migration_rules: MigrationRulesPackSchema,
 } as const;
 
 export type PackKind = keyof typeof PACK_SCHEMAS;
 export const PACK_KINDS = Object.keys(PACK_SCHEMAS) as PackKind[];
 
-export type ContentPack = EventPack | GrammarPack | TimelinePack | EconomicsPack | LawsPack | OfficeHoldersPack | EducationPack | QualificationPack | SportsPathwayPack | JusticePack | MediaRulesPack | WorldRulesPack;
+export type ContentPack = EventPack | GrammarPack | TimelinePack | EconomicsPack | LawsPack | OfficeHoldersPack | EducationPack | QualificationPack | SportsPathwayPack | JusticePack | MediaRulesPack | WorldRulesPack | MigrationRulesPack;
 
 /** Validates `kind` first so errors talk about the right schema. */
 export const PackHeaderSchema = z.looseObject({

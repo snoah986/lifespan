@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "migration_rules"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "rules": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "destination": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US"
+            ]
+          },
+          "fromYear": {
+            "type": "integer",
+            "minimum": 1945,
+            "maximum": 2200
+          },
+          "toYear": {
+            "type": "integer",
+            "minimum": 1945,
+            "maximum": 2200
+          },
+          "routes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "student",
+                "work",
+                "family",
+                "exceptional_ability"
+              ]
+            }
+          },
+          "minimumAge": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "sponsorRequired": {
+            "type": "boolean"
+          },
+          "familyRouteRequiresMarriage": {
+            "type": "boolean"
+          },
+          "exceptionalAbilityThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "yearsToPermanentResidence": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "yearsToCitizenship": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "dualCitizenship": {
+            "type": "boolean"
+          },
+          "convictionBarMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1200
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "destination",
+          "fromYear",
+          "routes",
+          "minimumAge",
+          "sponsorRequired",
+          "familyRouteRequiresMarriage",
+          "exceptionalAbilityThreshold",
+          "yearsToPermanentResidence",
+          "yearsToCitizenship",
+          "dualCitizenship",
+          "convictionBarMonths",
+          "note",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "credentialEquivalences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sourceCountry": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US"
+            ]
+          },
+          "credential": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "career": {
+            "type": "string",
+            "enum": [
+              "factory_worker",
+              "shop_assistant",
+              "office_clerk",
+              "bus_driver",
+              "nurse",
+              "teacher"
+            ]
+          },
+          "fromYear": {
+            "type": "integer",
+            "minimum": 1945,
+            "maximum": 2200
+          },
+          "credentialLevel": {
+            "type": "string",
+            "enum": [
+              "school",
+              "post16",
+              "trade",
+              "undergraduate",
+              "professional"
+            ]
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "localExamRequired": {
+            "type": "boolean"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "sourceCountry",
+          "destination",
+          "credential",
+          "career",
+          "fromYear",
+          "credentialLevel",
+          "accepted",
+          "localExamRequired",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "rules",
+    "credentialEquivalences"
+  ],
+  "additionalProperties": false
+}

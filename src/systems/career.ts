@@ -12,6 +12,7 @@ import { pathOccupied } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { careerDoor } from '../engine/pipelines';
+import { credentialCareerAccess } from '../world/migration';
 import {
   INTENSITY_RULES,
   MinigameInputSchema,
@@ -40,6 +41,7 @@ export function eligibleCareers(sim: Sim): CareerDef[] {
       p.education.level >= c.qualification &&
       (c.years?.from === undefined || year >= c.years.from) &&
       (c.years?.to === undefined || year <= c.years.to) &&
+      credentialCareerAccess(sim, c.id).allowed &&
       // Education pipelines (src/engine/pipelines.ts): some jobs need a matching degree, track, club or sport.
       careerDoor(sim, c).open,
   );

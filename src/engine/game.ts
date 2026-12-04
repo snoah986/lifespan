@@ -25,6 +25,7 @@ import { add, formatMoney, multiply } from './money';
 import { givenName } from '../data/names';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
+import { tickMigration } from '../world/migration';
 import type { HistoricalEvent } from '../world/historyTypes';
 import { holderOn, primeMinisterOn } from '../world/offices';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
@@ -338,6 +339,7 @@ export class Game {
     const stepDays = STEP_DAYS[stageForAge(ageBefore)];
     const to = from + stepDays;
     s.day = to;
+    tickMigration(sim);
     const crossedLawDate = [...sim.content.laws.values()].some((law) => {
       const effective = dayFromIso(law.inForce ?? law.enacted);
       const repeal = law.repealed ? dayFromIso(law.repealed) : undefined;

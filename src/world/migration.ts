@@ -1,0 +1,109 @@
+import type { Sim } from '../engine/sim';
+import { yearsBetween, yearOfDay } from '../engine/calendar';
+import type { Country, MigrationRulesPack } from './historyTypes';
+import type { MigrationRulesPack as MigrationPack } from './historyTypes';
+import type { ImmigrationStatus } from '../engine/state';
+
+export type MigrationRoute = 'student' | 'work' | 'family' | 'exceptional_ability';
+
+function activeRule(packs: readonly MigrationPack[], destination: Country, year: number) {
+  return packs.flatMap((pack) => pack.rules).find((rule) => rule.destination === destination && year >= rule.fromYear && (rule.toYear === undefined || year <= rule.toYear));
+}
+
+function routeFor(sim: Sim, allowed: readonly MigrationRoute[], familyRequiresMarriage: boolean, abilityThreshold: number): MigrationRoute | undefined {
+  const p = sim.state.player;
+  const familyTie = Object.values(sim.state.npcs).some((npc) => npc.bond === 'spouse' || (!familyRequiresMarriage && npc.bond === 'partner'));
+  if (allowed.includes('family') && familyTie) return 'family';
+  const sportsLevel = Math.max(0, ...Object.values(p.schooling?.sports ?? {}).map((sport) => sport.level));
+  const fame = Math.max(p.paths.fame.reputation ?? 0, p.paths.fame.lane === 'sports' ? 75 : 0, sportsLevel >= 4 ? 75 : 0);
+  if (allowed.includes('exceptional_ability') && fame >= abilityThreshold) return 'exceptional_ability';
+  if (allowed.includes('student') && p.education.stage === 'university') return 'student';
+  if (allowed.includes('work') && p.job) return 'work';
+  return undefined;
+}
+
+export interface MigrationAssessment {
+  eligible: boolean;
+  reason: string;
+  route?: MigrationRoute;
+  ruleId?: string;
+}
+
+export function assessMigration(sim: Sim, destination: Country): MigrationAssessment {
+  const year = yearOfDay(sim.state.day);
+  const rule = activeRule(sim.content.migrationRules, destination, year);
+  if (!rule) return { eligible: false, reason: `No ${destination} migration rules are loaded for ${year}.` };
+  const age = yearsBetween(sim.state.player.birthDay, sim.state.day);
+  if (age < rule.minimumAge) return { eligible: false, reason: `This route requires age ${rule.minimumAge} or older.`, ruleId: rule.id };
+  const route = routeFor(sim, rule.routes, rule.familyRouteRequiresMarriage, rule.exceptionalAbilityThreshold);
+  if (!route) return { eligible: false, reason: 'You do not currently meet a student, sponsored-work, family-reunification or exceptional-ability route.', ruleId: rule.id };
+  if (route === 'work' && rule.sponsorRequired && !sim.state.player.job) return { eligible: false, reason: 'A qualifying employer sponsor is required.', ruleId: rule.id };
+  const convictions = sim.state.player.paths.crime.convictions ?? 0;
+  const rehabilitation = sim.state.activeLaws.some((id) => id.includes('rehabilitation_offenders') || id.includes('clean_slate')) || sim.state.player.flags.includes('record_spent');
+  if (convictions > 0 && !rehabilitation) return { eligible: false, reason: 'An unspent criminal record blocks this modeled route.', ruleId: rule.id };
+  return { eligible: true, reason: 'Eligible under the era-specific modeled route.', route, ruleId: rule.id };
+}
+
+export function establishMigration(sim: Sim, assessment: MigrationAssessment, destination: Country, homeCountry: Country): ImmigrationStatus | undefined {
+  if (!assessment.eligible || !assessment.ruleId || !assessment.route) return undefined;
+  const rule = sim.content.migrationRules.flatMap((pack) => pack.rules).find((candidate) => candidate.id === assessment.ruleId)!;
+  const status: ImmigrationStatus = {
+    routeId: rule.id,
+    visaRoute: assessment.route,
+    destination,
+    enteredDay: sim.state.day,
+    status: assessment.route === 'student' || rule.yearsToPermanentResidence > 0 ? 'temporary' : 'permanent',
+    ...(assessment.route === 'student' || rule.yearsToPermanentResidence > 0 ? {} : { permanentResidentDay: sim.state.day }),
+    dualCitizenship: rule.dualCitizenship,
+    homeCountry,
+  };
+  sim.state.immigration = status;
+  return status;
+}
+
+/** Advance a temporary visa to residence and citizenship when the selected era rule's clock is met. */
+export function tickMigration(sim: Sim): void {
+  const status = sim.state.immigration;
+  if (!status || status.status === 'citizen') return;
+  const rule = sim.content.migrationRules.flatMap((pack) => pack.rules).find((candidate) => candidate.id === status.routeId);
+  if (!rule) return;
+  if (status.status === 'temporary') {
+    const elapsed = yearsBetween(status.enteredDay, sim.state.day);
+    if (elapsed < rule.yearsToPermanentResidence) return;
+    if (status.visaRoute === 'student' && (sim.state.player.education.stage !== 'finished' || !sim.state.player.job)) return;
+    status.status = 'permanent';
+    status.permanentResidentDay = sim.state.day;
+  }
+  const residentSince = status.permanentResidentDay ?? status.enteredDay;
+  if (yearsBetween(residentSince, sim.state.day) >= rule.yearsToCitizenship) {
+    status.status = 'citizen';
+    status.citizenshipDay = sim.state.day;
+  }
+}
+
+/** Recognition is explicit per profession; absence is never treated as automatic equivalence. */
+export function credentialRecognition(packs: readonly MigrationRulesPack[], sourceCountry: Country, destination: Country, credential: string, career: string, year: number) {
+  return packs.flatMap((pack) => pack.credentialEquivalences).find((entry) => entry.sourceCountry === sourceCountry && entry.destination === destination && entry.credential === credential && entry.career === career && entry.fromYear <= year);
+}
+
+/** Regulated tracks require a mapped source credential and any destination exam the equivalence rule demands. */
+export function credentialCareerAccess(sim: Sim, career: string): { allowed: boolean; reason?: string } {
+  const status = sim.state.immigration;
+  if (!status || status.homeCountry === status.destination || !['nurse', 'teacher'].includes(career)) return { allowed: true };
+  const credentials = new Set((sim.state.player.schooling?.qualifications ?? []).map((entry) => entry.id));
+  const sourceMap = sim.content.qualifications.find((pack) => pack.country === status.homeCountry);
+  const candidates = sourceMap?.mappings.filter((mapping) => credentials.has(mapping.credential) && mapping.careers.some((mapped) => mapped === career)) ?? [];
+  if (candidates.length === 0) return { allowed: false, reason: 'A recognised source-country credential is required for this regulated profession.' };
+  for (const candidate of candidates) {
+    const equivalence = credentialRecognition(sim.content.migrationRules, status.homeCountry, status.destination, candidate.credential, career, yearOfDay(sim.state.day));
+    if (equivalence?.accepted) return { allowed: true };
+    if (equivalence?.localExamRequired && sim.state.player.flags.includes(`local_exam_passed_${career}`)) return { allowed: true };
+  }
+  return { allowed: false, reason: 'The foreign credential requires a destination-country licensing exam before this profession can be entered.' };
+}
+
+export function recordCredentialExam(sim: Sim, career: string, passed: boolean): void {
+  const flag = `local_exam_passed_${career}`;
+  sim.state.player.flags = sim.state.player.flags.filter((entry) => entry !== flag);
+  if (passed) sim.state.player.flags.push(flag);
+}

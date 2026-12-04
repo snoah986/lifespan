@@ -536,3 +536,39 @@ export const WorldRulesPackSchema = z.strictObject({
   })).min(1),
 });
 export type WorldRulesPack = z.infer<typeof WorldRulesPackSchema>;
+
+export const MigrationRulesPackSchema = z.strictObject({
+  kind: z.literal('migration_rules'),
+  id: IdSchema,
+  rules: z.array(z.strictObject({
+    id: IdSchema,
+    destination: CountrySchema,
+    fromYear: z.int().min(1945).max(2200),
+    toYear: z.int().min(1945).max(2200).optional(),
+    routes: z.array(z.enum(['student', 'work', 'family', 'exceptional_ability'])).min(1),
+    minimumAge: z.int().min(0).max(100),
+    sponsorRequired: z.boolean(),
+    familyRouteRequiresMarriage: z.boolean(),
+    exceptionalAbilityThreshold: z.int().min(0).max(100),
+    yearsToPermanentResidence: z.int().min(0).max(30),
+    yearsToCitizenship: z.int().min(1).max(30),
+    dualCitizenship: z.boolean(),
+    convictionBarMonths: z.int().min(0).max(1200),
+    note: z.string(),
+    ...sourced,
+  }).superRefine((r, ctx) => {
+    if (r.toYear !== undefined && r.toYear < r.fromYear) ctx.addIssue({ code: 'custom', path: ['toYear'], message: 'toYear is before fromYear' });
+  })).min(1),
+  credentialEquivalences: z.array(z.strictObject({
+    sourceCountry: CountrySchema,
+    destination: CountrySchema,
+    credential: IdSchema,
+    career: CareerTrackIdSchema,
+    fromYear: z.int().min(1945).max(2200),
+    credentialLevel: z.enum(['school', 'post16', 'trade', 'undergraduate', 'professional']),
+    accepted: z.boolean(),
+    localExamRequired: z.boolean(),
+    ...sourced,
+  })),
+});
+export type MigrationRulesPack = z.infer<typeof MigrationRulesPackSchema>;

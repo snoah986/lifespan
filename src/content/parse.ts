@@ -9,7 +9,7 @@ import { LineCounter, isNode, parseDocument, type Document } from 'yaml';
 import type { z } from 'zod';
 import type { EventDef } from '../engine/eventTypes';
 import { referencedRules, type GrammarVariant } from '../writing/types';
-import type { EconomicsPack, EducationPack, HistoricalEvent, JusticePack, Law, MediaRulesPack, OfficeHoldersPack, QualificationPack, SportsPathwayPack, WorldRulesPack } from '../world/historyTypes';
+import type { EconomicsPack, EducationPack, HistoricalEvent, JusticePack, Law, MediaRulesPack, MigrationRulesPack, OfficeHoldersPack, QualificationPack, SportsPathwayPack, WorldRulesPack } from '../world/historyTypes';
 import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
 
 export interface ContentError {
@@ -56,6 +56,7 @@ export interface LoadedContent {
   justice: JusticePack[];
   mediaRules: MediaRulesPack[];
   worldRules: WorldRulesPack[];
+  migrationRules: MigrationRulesPack[];
 }
 
 type PathKey = string | number;
@@ -211,6 +212,7 @@ export function crossCheck(
     justice: [],
     mediaRules: [],
     worldRules: [],
+    migrationRules: [],
   };
 
   const packIds = new Map<string, string>();
@@ -278,6 +280,9 @@ export function crossCheck(
       case 'world_rules':
         content.worldRules.push(pack);
         break;
+      case 'migration_rules':
+        content.migrationRules.push(pack);
+        break;
     }
   }
 
@@ -288,6 +293,10 @@ export function crossCheck(
       if (!educationCredentials.has(`${pack.country}:${mapping.credential}`)) err(f, ['mappings', i, 'credential'], `credential "${mapping.credential}" is not declared by the ${pack.country} education system`);
     });
   }
+  const qualificationCredentials = new Set(content.qualifications.flatMap((pack) => pack.mappings.map((mapping) => `${pack.country}:${mapping.credential}`)));
+  for (const f of files) if (f.pack.kind === 'migration_rules') f.pack.credentialEquivalences.forEach((equivalence, i) => {
+    if (!qualificationCredentials.has(`${equivalence.sourceCountry}:${equivalence.credential}`)) err(f, ['credentialEquivalences', i, 'credential'], `credential "${equivalence.credential}" has no ${equivalence.sourceCountry} qualification mapping`);
+  });
   const mediaHookOwner = new Map<string, string>();
   for (const f of files) if (f.pack.kind === 'media_rules') {
     const regimeIds = new Set(f.pack.regimes.map((regime) => regime.id));

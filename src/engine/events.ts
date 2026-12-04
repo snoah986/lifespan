@@ -28,6 +28,7 @@ import { breakAnchor } from './anchors';
 import { anchorWeightBoost } from './worldView';
 import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
 import { LONDON_NEIGHBOURHOODS } from '../data/london';
+import { assessMigration, establishMigration } from '../world/migration';
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -492,6 +493,15 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
       }
       case 'emigrate': {
         if (fx.city === s.city) break;
+        const destinationCountry = fx.city === 'new_york' ? 'US' : 'UK';
+        const assessment = assessMigration(sim, destinationCountry);
+        if (!assessment.eligible) {
+          const agency = destinationCountry === 'US' ? 'U.S. immigration services' : 'Home Office';
+          log(sim, { kind: 'system', title: 'A move is not approved', text: assessment.reason, significance: 3 });
+          addCorrespondence(sim, { kind: correspondenceKind(sim), sender: agency, subject: 'Application cannot proceed', body: assessment.reason });
+          break;
+        }
+        const homeCountry = s.country;
         const priorCity = s.city === 'new_york' ? 'New York' : 'London';
         if (s.player.job) {
           const oldJob = s.player.job;
@@ -503,7 +513,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: `${priorCity} personnel office`, subject: 'Your notice and final pay', body: `Your employment ended when you moved abroad. Four weeks of severance were added to your final pay.` });
           s.eventHistory.job_search = [];
         }
-        const country = fx.city === 'new_york' ? 'US' : 'UK';
+        const country = destinationCountry;
         const currency = country === 'US' ? 'USD' : 'GBP';
         const convert = (value: Money) => sim.economy.convert(value, currency, s.day);
         s.player.money = convert(s.player.money);
@@ -519,6 +529,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         s.city = fx.city;
         s.country = country;
         s.region = country === 'US' ? 'us' : 'uk';
+        establishMigration(sim, assessment, country, homeCountry);
         syncHistoricalLaws(sim);
         s.player.neighbourhood = sim.rng.events.pick((country === 'US' ? NEW_YORK_NEIGHBOURHOODS : LONDON_NEIGHBOURHOODS)[s.player.socialClass]);
         addCorrespondence(sim, { kind: correspondenceKind(sim), sender: country === 'US' ? 'Immigration services' : 'Home Office', subject: `Move to ${fx.city === 'new_york' ? 'New York' : 'London'} recorded`, body: `Your move to ${fx.city === 'new_york' ? 'New York' : 'London'} is complete. Household accounts have been converted at the historical exchange-rate estimate.` });

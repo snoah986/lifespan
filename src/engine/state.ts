@@ -184,6 +184,18 @@ export interface PlayerOffice {
   from: Day;
 }
 
+export interface ImmigrationStatus {
+  routeId: string;
+  visaRoute: 'student' | 'work' | 'family' | 'exceptional_ability';
+  destination: Country;
+  enteredDay: Day;
+  status: 'temporary' | 'permanent' | 'citizen';
+  permanentResidentDay?: Day;
+  citizenshipDay?: Day;
+  dualCitizenship: boolean;
+  homeCountry: Country;
+}
+
 export interface LegacyRecord {
   id: string;
   name: string;
@@ -301,6 +313,7 @@ export interface GameState {
   headlines?: Headline[];
   /** Downstream world reactions to broken anchors (worldView.ts reads them). */
   world?: { crackdownCity?: City; crackdownUntil?: Day; appliedRipples?: string[] };
+  immigration?: ImmigrationStatus;
   activeLaws: string[];
   policyModifiers: { housingCostBp: number; incomeTaxBp: number; wageBp: number; employmentAccessBp: number; housingAccessBp: number; unrestBp: number };
   lawOverrides: Record<string, 'on' | 'off'>;
@@ -336,6 +349,7 @@ export function deserialiseState(json: string): GameState {
   ) as GameState;
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
   state.inbox ??= [];
+  state.world ??= {};
   state.activeLaws ??= [];
   state.policyModifiers ??= { housingCostBp: 0, incomeTaxBp: 0, wageBp: 0, employmentAccessBp: 0, housingAccessBp: 0, unrestBp: 0 };
   state.policyModifiers.wageBp ??= 0;

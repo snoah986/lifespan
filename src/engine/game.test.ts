@@ -58,6 +58,7 @@ describe('character creation', () => {
 
   it('emigrating converts the balance sheet and refreshes local identity', () => {
     const state = createLifeState('move-city', { year: 1990 }, content);
+    state.player.birthDay = state.day - Math.round(30 * 365.25);
     state.player.money = pounds(100);
     state.player.assets!.savings = pounds(20);
     state.player.assets!.housing.homeValue = pounds(200);
