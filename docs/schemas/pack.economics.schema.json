@@ -41,7 +41,8 @@
         "price_cinema_ticket",
         "consumer_price_index",
         "bank_rate",
-        "unemployment_rate"
+        "unemployment_rate",
+        "usd_per_gbp"
       ]
     },
     "occupation": {

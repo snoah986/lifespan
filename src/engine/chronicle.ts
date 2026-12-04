@@ -116,8 +116,12 @@ export function buildChronicle(state: GameState): Chronicle {
     .map((l) => `${yearOfDay(l.day)} (age ${l.age}): ${l.text}`);
 
   const history = byKind(state.log, ['history']).map((l) => `${yearOfDay(l.day)}, aged ${l.age}: ${l.title}.`);
-  const pathSummary = `The surviving records show a criminal record of ${p.paths.crime}, public profile of ${p.paths.fame}, service record of ${p.paths.military}, and intelligence career of ${p.paths.intelligence}.`;
+  const pathSummary = describePaths(p.paths, state.region);
   const documentaryMoments = state.log.filter((entry) => entry.significance >= 4 && entry.eventId !== 'death').slice(-8);
+  const documentary = [
+    ...(pathSummary ? [pathSummary] : []),
+    ...documentaryMoments.map((entry) => `${yearOfDay(entry.day)}, age ${entry.age}: ${entry.title}. ${entry.text}`),
+  ];
 
   const sections: ChronicleSection[] = [
     { heading: 'Early life', paragraphs: early },
@@ -125,7 +129,7 @@ export function buildChronicle(state: GameState): Chronicle {
     { heading: 'Career', paragraphs: career.length ? career : ['Never held a regular job.'] },
     { heading: 'Personal life', paragraphs: personal.length ? personal : ['A quiet life, as far as the record shows.'] },
     { heading: 'Lived through', paragraphs: history.length ? history : ['Nothing that made the papers.'] },
-    { heading: 'Documentary: a life in the record', paragraphs: [pathSummary, ...documentaryMoments.map((entry) => `${yearOfDay(entry.day)}, age ${entry.age}: ${entry.title}. ${entry.text}`)] },
+    { heading: 'Documentary: a life in the record', paragraphs: documentary.length ? documentary : ['The record is a quiet one: no court lists, no uniform, no headlines.'] },
     { heading: 'Estate record', paragraphs: [
       p.will ? `A will was signed in ${yearOfDay(p.will.signedDay)} for ${p.will.beneficiaries.length} named beneficiary${p.will.beneficiaries.length === 1 ? '' : 'ies'}.` : 'No signed will was found in the surviving papers.',
     ] },
@@ -204,3 +208,19 @@ export function chronicleToText(c: Chronicle): string {
   return out.join('\n');
 }
 
+
+/**
+ * The four upper-tier tracks in prose, mentioning only those that moved. Untouched tracks say nothing; a life
+ * with none returns undefined so the documentary doesn't open on a list of zeroes.
+ */
+export function describePaths(paths: { crime: number; fame: number; military: number; intelligence: number }, region: 'uk' | 'us'): string | undefined {
+  const band = (value: number, low: string, mid: string, high: string) => (value >= 30 ? high : value >= 10 ? mid : low);
+  const parts: string[] = [];
+  if (paths.crime > 0) parts.push(band(paths.crime, 'a brush with the police', 'a criminal record', 'a long criminal record'));
+  if (paths.fame > 0) parts.push(band(paths.fame, 'a moment in the local paper', 'a public profile', 'genuine fame'));
+  if (paths.military > 0) parts.push(band(paths.military, 'a brief time in uniform', 'a service record', 'a long military career'));
+  if (paths.intelligence > 0) parts.push(band(paths.intelligence, 'a little quiet work for the state', region === 'uk' ? 'years under the Official Secrets Act' : 'years behind a security clearance', 'a career in intelligence that the files still won\'t discuss'));
+  if (parts.length === 0) return undefined;
+  const list = parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `The surviving records show ${list}.`;
+}

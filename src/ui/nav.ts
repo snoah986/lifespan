@@ -22,7 +22,7 @@ function navigables(): HTMLElement[] {
   );
 }
 
-/** The street-view panel translates its own arrows/D-pad while it has focus (see StreetViewPanel). */
+/** A focused street view (any element inside [data-street]) translates its own arrows/D-pad; none is mounted in Play today. */
 function streetOwnsInput(): boolean {
   const active = document.activeElement;
   return active instanceof HTMLElement && active.closest('[data-street]') !== null;

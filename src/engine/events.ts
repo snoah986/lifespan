@@ -485,8 +485,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
       case 'life_path': {
         s.player.paths[fx.path] = clamp(s.player.paths[fx.path] + fx.delta, 0, 100);
         if (fx.flag && !s.player.flags.includes(fx.flag)) s.player.flags.push(fx.flag);
-        const labels = { crime: 'criminal record', fame: 'public profile', military: 'service record', intelligence: 'intelligence career' };
-        log(sim, { kind: 'milestone', title: `${labels[fx.path][0]!.toUpperCase()}${labels[fx.path].slice(1)} updated`, text: `${labels[fx.path]} now stands at ${s.player.paths[fx.path]}.`, significance: fx.path === 'crime' || fx.path === 'military' ? 4 : 3 });
+        // No separate log line: the event card already tells the story, and the Chronicle reads the track in prose.
         break;
       }
       case 'sign_will': {

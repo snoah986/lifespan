@@ -20,7 +20,7 @@
       ]
     },
     {
-      "id": "tenants_union_campaign_1977", "category": "housing", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1977, "to": 1978 }, "cities": ["london"], "oncePerLife": true, "weight": 0.4, "roles": [],
+      "id": "tenants_union_campaign_1977", "category": "housing", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1975, "to": 1979 }, "cities": ["london"], "oncePerLife": true, "weight": 2, "roles": [],
       "title": "The Tenants' Association", "body": "Neighbours meet in a draughty hall to argue over repairs and rent rises. Someone asks you to help make the case for stronger tenant protections.",
       "choices": [
         { "id": "organise", "label": "Help organise the campaign", "outcomes": [{ "text": "The campaign wins a place in the local debate. Rent rules change, and future governments face a different housing settlement.", "effects": [{ "type": "law", "law": "uk_rent_act_1977", "action": "enact" }, { "type": "policy", "key": "housingCostBp", "deltaBp": -500 }, { "type": "break_anchor", "anchor": "uk_pm_1979" }, { "type": "life_stat", "stat": "stress", "delta": 2 }] }] },
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "id": "fair_housing_campaign_1968", "category": "politics", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1968, "to": 1968 }, "cities": ["new_york"], "oncePerLife": true, "weight": 0.6, "roles": [],
+      "id": "fair_housing_campaign_1968", "category": "politics", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1968, "to": 1970 }, "cities": ["new_york"], "oncePerLife": true, "weight": 2, "roles": [],
       "title": "A Fair Housing Meeting", "body": "A neighbourhood group meets about discrimination in rentals and mortgages. The new federal law is on the books; the question is whether local practice will change.",
       "choices": [
         { "id": "organise_locally", "label": "Help tenants document refusals", "outcomes": [{ "text": "The records give organisers something concrete to take to the city and the courts.", "effects": [{ "type": "law", "law": "us_fair_housing_act_1968", "action": "enact" }, { "type": "break_anchor", "anchor": "us_pres_1969" }, { "type": "life_stat", "stat": "happiness", "delta": 3 }] }] },
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "id": "nyc_mayoral_campaign_2025", "category": "politics", "stages": ["adulthood", "old_age"], "age": { "min": 21, "max": 99 }, "years": { "from": 2025, "to": 2025 }, "cities": ["new_york"], "oncePerLife": true, "weight": 0.2, "roles": [],
+      "id": "nyc_mayoral_campaign_2025", "category": "politics", "stages": ["adulthood", "old_age"], "age": { "min": 21, "max": 99 }, "years": { "from": 2025, "to": 2025 }, "cities": ["new_york"], "oncePerLife": true, "weight": 4, "roles": [],
       "title": "A Mayoral Campaign", "body": "A coalition asks you to run for Mayor. The campaign would consume your savings, your evenings, and a good deal of your nerve.",
       "choices": [
         { "id": "run_for_mayor", "label": "Stand as an independent", "outcomes": [{ "text": "You announce your candidacy and spend the autumn knocking on doors across the boroughs.", "effects": [{ "type": "set_flag", "flag": "nyc_mayoral_candidate" }, { "type": "follow_up", "event": "nyc_mayoral_result_2025", "afterWeeks": { "min": 3, "max": 6 } }, { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 8 } }] }] },
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "id": "small_business_redevelopment_2022", "category": "money", "stages": ["adulthood"], "age": { "min": 18, "max": 75 }, "years": { "from": 2022, "to": 2022 }, "cities": ["london"], "oncePerLife": true, "weight": 0.15, "roles": [],
+      "id": "small_business_redevelopment_2022", "category": "money", "stages": ["adulthood", "old_age"], "age": { "min": 18, "max": 75 }, "years": { "from": 2021, "to": 2024 }, "cities": ["london"], "oncePerLife": true, "weight": 2, "roles": [],
       "title": "A Redevelopment Offer", "body": "A local business group offers to fund a high-street refit, if you help persuade the council and nearby owners to sign on.",
       "choices": [
         { "id": "back_the_plan", "label": "Invest time and savings", "outcomes": [{ "text": "The scheme attracts new shops, but rents climb and familiar traders start looking elsewhere.", "effects": [{ "type": "money", "direction": "out", "amount": { "weeksOfIncome": 12 } }, { "type": "policy", "key": "housingCostBp", "deltaBp": 400 }, { "type": "break_anchor", "anchor": "uk_pm_2022" }, { "type": "life_stat", "stat": "happiness", "delta": 2 }] }] },

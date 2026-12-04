@@ -600,6 +600,131 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "break_anchor"
+                                },
+                                "anchor": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "anchor"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "law"
+                                },
+                                "law": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                },
+                                "action": {
+                                  "type": "string",
+                                  "enum": [
+                                    "enact",
+                                    "repeal"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "law",
+                                "action"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "policy"
+                                },
+                                "key": {
+                                  "type": "string",
+                                  "enum": [
+                                    "housingCostBp",
+                                    "incomeTaxBp"
+                                  ]
+                                },
+                                "deltaBp": {
+                                  "type": "integer",
+                                  "minimum": -5000,
+                                  "maximum": 5000
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "key",
+                                "deltaBp"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "emigrate"
+                                },
+                                "city": {
+                                  "type": "string",
+                                  "enum": [
+                                    "london",
+                                    "new_york"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "city"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "political_office"
+                                },
+                                "office": {
+                                  "type": "string",
+                                  "enum": [
+                                    "uk_prime_minister",
+                                    "us_president",
+                                    "nyc_mayor",
+                                    "london_mayor"
+                                  ]
+                                },
+                                "party": {
+                                  "type": "string",
+                                  "minLength": 2
+                                },
+                                "anchor": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "office",
+                                "party",
+                                "anchor"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "memory_card"
                                 },
                                 "title": {
@@ -665,6 +790,61 @@
                                 "type",
                                 "event",
                                 "afterWeeks"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "life_path"
+                                },
+                                "path": {
+                                  "type": "string",
+                                  "enum": [
+                                    "crime",
+                                    "fame",
+                                    "military",
+                                    "intelligence"
+                                  ]
+                                },
+                                "delta": {
+                                  "type": "integer",
+                                  "minimum": -10,
+                                  "maximum": 10
+                                },
+                                "flag": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "path",
+                                "delta"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "sign_will"
+                                },
+                                "beneficiaries": {
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-z][a-z0-9_]*$"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "beneficiaries"
                               ],
                               "additionalProperties": false
                             }
@@ -1056,6 +1236,131 @@
                   "properties": {
                     "type": {
                       "type": "string",
+                      "const": "break_anchor"
+                    },
+                    "anchor": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "anchor"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "law"
+                    },
+                    "law": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "enact",
+                        "repeal"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "law",
+                    "action"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "policy"
+                    },
+                    "key": {
+                      "type": "string",
+                      "enum": [
+                        "housingCostBp",
+                        "incomeTaxBp"
+                      ]
+                    },
+                    "deltaBp": {
+                      "type": "integer",
+                      "minimum": -5000,
+                      "maximum": 5000
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "key",
+                    "deltaBp"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "emigrate"
+                    },
+                    "city": {
+                      "type": "string",
+                      "enum": [
+                        "london",
+                        "new_york"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "city"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "political_office"
+                    },
+                    "office": {
+                      "type": "string",
+                      "enum": [
+                        "uk_prime_minister",
+                        "us_president",
+                        "nyc_mayor",
+                        "london_mayor"
+                      ]
+                    },
+                    "party": {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    "anchor": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "office",
+                    "party",
+                    "anchor"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
                       "const": "memory_card"
                     },
                     "title": {
@@ -1121,6 +1426,61 @@
                     "type",
                     "event",
                     "afterWeeks"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "life_path"
+                    },
+                    "path": {
+                      "type": "string",
+                      "enum": [
+                        "crime",
+                        "fame",
+                        "military",
+                        "intelligence"
+                      ]
+                    },
+                    "delta": {
+                      "type": "integer",
+                      "minimum": -10,
+                      "maximum": 10
+                    },
+                    "flag": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "path",
+                    "delta"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "sign_will"
+                    },
+                    "beneficiaries": {
+                      "maxItems": 8,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "beneficiaries"
                   ],
                   "additionalProperties": false
                 }

@@ -20,8 +20,8 @@ import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
 import { tickFinance, weeklyCosts } from '../systems/finance';
 import { addCorrespondence } from './desk';
-import { add, formatMoney, multiply, scale } from './money';
-import { givenName, surname } from '../data/names';
+import { add, formatMoney, multiply } from './money';
+import { givenName } from '../data/names';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { HistoricalEvent } from '../world/historyTypes';
@@ -319,17 +319,18 @@ export class Game {
       if (relative?.deathDay !== undefined) member.deathDay = relative.deathDay;
     }
 
-    for (const child of Object.values(s.npcs).filter((npc) => npc.relation === 'child' && isAlive(npc) && ageOf(npc, s.day) >= 22)) {
-      if (s.legacy.some((member) => member.relation === 'grandchild' && member.parentId === child.id)) continue;
-      if (!sim.rng.npc.chance(0.72)) continue;
-      const count = sim.rng.npc.int(1, 2);
-      for (let i = 0; i < count; i++) {
-        const sex = sim.rng.npc.chance(0.5) ? 'female' : 'male';
-        const birthYear = yearOfDay(s.day);
-        const firstName = givenName(s.region, sex, birthYear, sim.rng.npc);
-        const lastName = surname(s.region, sim.rng.npc);
-        s.legacy.push({ id: `desc-${child.id}-${i + 1}`, name: `${firstName} ${lastName}`, relation: 'grandchild', generation: 2, birthDay: s.day, parentId: child.id });
-      }
+    // Grandchildren arrive one at a time while a child is 22–42 (at most two each), each on their own date.
+    for (const child of Object.values(s.npcs).filter((npc) => npc.relation === 'child' && isAlive(npc))) {
+      const age = ageOf(child, s.day);
+      if (age < 22 || age > 42) continue;
+      const born = s.legacy.filter((member) => member.relation === 'grandchild' && member.parentId === child.id).length;
+      if (born >= 2 || !sim.rng.npc.chance(0.06)) continue;
+      const sex = sim.rng.npc.chance(0.5) ? 'female' : 'male';
+      const birthDay = s.day - sim.rng.npc.int(0, 364);
+      const firstName = givenName(s.region, sex, yearOfDay(birthDay), sim.rng.npc);
+      const lastName = child.surname || p.surname;
+      s.legacy.push({ id: `desc-${child.id}-${born + 1}`, name: `${firstName} ${lastName}`, relation: 'grandchild', generation: 2, birthDay, parentId: child.id });
+      log(sim, { kind: 'milestone', title: 'A grandchild', text: `${child.firstName} had a ${sex === 'female' ? 'daughter' : 'son'}, ${firstName}.`, significance: 3, npcIds: [child.id] });
     }
 
     this.push(...onBirthdayEducation(sim));
@@ -429,6 +430,36 @@ export class Game {
     return true;
   }
 
+  /**
+   * Divide the estate on death. Only living heirs inherit (the will's, else the living children), the estate is
+   * split exactly (the remainder goes to the first heir), and debts are never passed on: an estate in the red
+   * is written off.
+   */
+  private settleEstate(): void {
+    const s = this.state;
+    const p = s.player;
+    const living = (id: string) => { const npc = s.npcs[id]; return npc !== undefined && isAlive(npc); };
+    const unique = (ids: string[]) => ids.filter((id, index, all) => all.indexOf(id) === index && living(id));
+    const named = unique(p.will?.beneficiaries ?? []);
+    const heirs = named.length ? named : unique(Object.values(s.npcs).filter((npc) => npc.relation === 'child').map((npc) => npc.id));
+    const estate = netWorth(p);
+    if (heirs.length === 0) return;
+    if (estate.units <= 0n) {
+      addCorrespondence(this.sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: 'The debts outweighed what was left. The estate has been wound up and nothing passes to the family, debts included.' });
+      return;
+    }
+    const each = estate.units / BigInt(heirs.length);
+    const remainder = estate.units - each * BigInt(heirs.length);
+    heirs.forEach((id, index) => {
+      const person = s.npcs[id]!;
+      const share = { currency: estate.currency, units: each + (index === 0 ? remainder : 0n) };
+      const record = s.legacy.find((member) => member.id === id);
+      person.inheritance = person.inheritance ? add(person.inheritance, share) : share;
+      if (record) record.inherited = record.inherited ? add(record.inherited, share) : share;
+      addCorrespondence(this.sim, { kind: 'letter', sender: 'Estate solicitor', subject: `Inheritance for ${person.firstName} ${person.surname}`, body: `${person.firstName} ${person.surname} is named in the estate record. The will and household accounts have been settled.` });
+    });
+  }
+
   private die(cause: string): void {
     const sim = this.sim;
     const s = this.state;
@@ -436,17 +467,7 @@ export class Game {
     p.deathDay = s.day;
     p.deathCause = cause;
     s.ended = true;
-    const heirs = (p.will?.beneficiaries ?? Object.values(s.npcs).filter((npc) => npc.relation === 'child').map((npc) => npc.id))
-      .filter((id, index, all) => all.indexOf(id) === index && Boolean(s.npcs[id]));
-    const estate = netWorth(p);
-    heirs.forEach((id) => {
-      const person = s.npcs[id]!;
-      const record = s.legacy.find((member) => member.id === id);
-      const share = scale(estate, 1n, BigInt(heirs.length));
-      person.inheritance = person.inheritance ? add(person.inheritance, share) : share;
-      if (record) record.inherited = record.inherited ? add(record.inherited, share) : share;
-      addCorrespondence(this.sim, { kind: 'letter', sender: 'Estate solicitor', subject: `Inheritance for ${person.firstName} ${person.surname}`, body: `${person.firstName} ${person.surname} is named in the estate record. The will and household accounts have been settled.` });
-    });
+    this.settleEstate();
     const founder = s.legacy.find((member) => member.id === p.id);
     if (founder) founder.deathDay = s.day;
     s.queue = [

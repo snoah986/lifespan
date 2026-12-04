@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HIDDEN_ATTRIBUTE_IDS } from './attributes';
-import { buildChronicle } from './chronicle';
+import { buildChronicle, describePaths } from './chronicle';
 import { createLifeState, rollBabies } from './creation';
 import { Game, hashPolicy, playToEnd } from './game';
 import { ageOf, createNpc } from './sim';
@@ -116,7 +116,7 @@ describe('a whole life, headless', () => {
     const mean = ages.reduce((a, b) => a + b, 0) / ages.length;
     expect(mean).toBeGreaterThan(55);
     expect(mean).toBeLessThan(95);
-  });
+  }, 30_000); // 12 whole lives; Windows CI runners are ~3× slower than local machines
 
   it('save → load → continue gives the same life as playing straight through', () => {
     const straight = playLife('resume', 1962);
@@ -242,7 +242,72 @@ describe('relationships and the Desk', () => {
     expect(game.state.inbox.some((item) => item.sender === 'Estate solicitor')).toBe(true);
     const chronicle = buildChronicle(game.state);
     expect(chronicle.legacyMap.some((member) => member.name === `${child.firstName} ${child.surname}`)).toBe(true);
-    expect(chronicle.sections.find((section) => section.heading.startsWith('Documentary'))?.paragraphs[0]).toContain('criminal record of 8');
+    expect(chronicle.sections.find((section) => section.heading.startsWith('Documentary'))?.paragraphs[0]).toBe(
+      'The surviving records show a brush with the police, a moment in the local paper, a brief time in uniform and a little quiet work for the state.',
+    );
+  });
+
+  function familyWithChildren(seed: string, n: number) {
+    const game = Game.start(createLifeState(seed, { year: 1960 }, content), content);
+    const kids = Array.from({ length: n }, () => {
+      const child = createNpc(game.sim, game.sim.rng.npc, { birthDay: game.state.day, context: 'family' });
+      applyEffects(game.sim, [{ type: 'bond', role: 'child', bond: 'child' }], { child: child.id });
+      return child;
+    });
+    const die = (cause: string) => (game as unknown as { die: (c: string) => void }).die(cause);
+    return { game, kids, die };
+  }
+
+  it('never lets a child who has already died inherit, and splits the estate exactly', () => {
+    const { game, kids, die } = familyWithChildren('estate-dead-child', 3);
+    kids[0]!.deathDay = game.state.day;
+    game.state.player.money = { currency: 'GBP', units: 1001n };
+    if (game.state.player.assets) game.state.player.assets = { ...game.state.player.assets, savings: { currency: 'GBP', units: 0n }, indexFund: { currency: 'GBP', units: 0n }, pensionPot: { currency: 'GBP', units: 0n }, housing: { ...game.state.player.assets.housing, homeValue: { currency: 'GBP', units: 0n }, mortgageBalance: { currency: 'GBP', units: 0n } } };
+    die('old age');
+    expect(kids[0]!.inheritance).toBeUndefined();
+    expect((kids[1]!.inheritance!.units) + (kids[2]!.inheritance!.units)).toBe(1001n);
+  });
+
+  it('falls back to living children when every named beneficiary has died', () => {
+    const { game, kids, die } = familyWithChildren('estate-will-dead', 2);
+    applyEffects(game.sim, [{ type: 'sign_will', beneficiaries: ['child'] }], { child: kids[0]!.id });
+    kids[0]!.deathDay = game.state.day;
+    game.state.player.money = pounds(500);
+    die('old age');
+    expect(kids[0]!.inheritance).toBeUndefined();
+    expect(kids[1]!.inheritance!.units).toBeGreaterThan(0n);
+  });
+
+  it('never passes debt on: an estate in the red is written off', () => {
+    const { game, kids, die } = familyWithChildren('estate-debt', 2);
+    game.state.player.money = pounds(-50_000);
+    die('old age');
+    for (const kid of kids) expect(kid.inheritance).toBeUndefined();
+    expect(game.state.legacy.every((member) => member.inherited === undefined || member.inherited.units > 0n)).toBe(true);
+    expect(game.state.inbox.some((item) => item.subject === 'The estate')).toBe(true);
+  });
+
+  it('gives grandchildren their parent\'s surname and their own birth dates', () => {
+    const lives = ['gc-1', 'gc-2', 'gc-3', 'gc-4', 'gc-5', 'gc-6'].map((seed) => playLife(seed, 1950));
+    const grandchildren = lives.flatMap((g) => g.state.legacy.filter((m) => m.relation === 'grandchild').map((m) => ({ m, g })));
+    expect(grandchildren.length).toBeGreaterThan(0);
+    for (const { m, g } of grandchildren) {
+      const parent = g.state.npcs[m.parentId!]!;
+      expect(m.name.endsWith(` ${parent.surname}`)).toBe(true);
+    }
+    for (const g of lives) {
+      const byParent = new Map<string, number[]>();
+      for (const m of g.state.legacy.filter((x) => x.relation === 'grandchild')) byParent.set(m.parentId!, [...(byParent.get(m.parentId!) ?? []), m.birthDay]);
+      for (const days of byParent.values()) expect(new Set(days).size).toBe(days.length);
+    }
+  });
+
+  it('says nothing about upper-tier tracks a life never touched', () => {
+    expect(describePaths({ crime: 0, fame: 0, military: 0, intelligence: 0 }, 'uk')).toBeUndefined();
+    expect(describePaths({ crime: 35, fame: 0, military: 12, intelligence: 0 }, 'us')).toBe('The surviving records show a long criminal record and a service record.');
+    const quiet = buildChronicle(familyWithChildren('quiet-life', 0).game.state);
+    const documentary = quiet.sections.find((section) => section.heading.startsWith('Documentary'))!;
+    expect(documentary.paragraphs.join(' ')).not.toMatch(/record of 0|profile of 0/);
   });
 });
 
