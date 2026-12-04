@@ -42,6 +42,70 @@ export type MetContext = 'family' | 'school' | 'work' | 'neighbourhood' | 'roman
 /** Public standing used by the dating filters and the match pool. */
 export type SocialStatus = 'commoner' | 'comfortable' | 'wealthy' | 'celebrity' | 'royalty';
 
+/** Vices, addiction, paranoia and injuries (systems/vices.ts). */
+export type ViceId = 'party' | 'drink' | 'gamble' | 'peds' | 'pills';
+
+export interface Injury {
+  id: string;
+  label: string;
+  untilDay: Day;
+  severity: 1 | 2 | 3;
+}
+
+export interface ViceState {
+  /** 0–100: how hard the habit has you. */
+  addiction: number;
+  /** 0–100: double lives, heat, court cases and overwork. */
+  paranoia: number;
+  lastUse?: Partial<Record<ViceId, Day>>;
+  injuries: Injury[];
+  failedTests: number;
+  rehabLeaks: number;
+  lastTickDay?: Day;
+}
+
+/** Hidden cash and the paper trail (systems/lifestyle.ts). */
+export type StashMethod = 'buried' | 'crypto' | 'offshore';
+
+export interface PartyRecord {
+  day: Day;
+  kind: 'attended' | 'hosted';
+  headline: string;
+  guests: number;
+  wildness: number;
+  outcome: 'clean' | 'leak' | 'raid' | 'lawsuit' | 'rico';
+}
+
+export interface LifestyleState {
+  items: string[];
+  stash: Record<StashMethod, Money>;
+  /** Kompromat and favours owed: spend it to make problems disappear (systems/lifestyle.ts). */
+  blackmail: number;
+  clout: number;
+  parties: PartyRecord[];
+  lastPartyDay?: Day;
+  lastAuditDay?: Day;
+}
+
+/** Where the player is based; offshore hubs are bolt-holes rather than simulated cities (systems/travel.ts). */
+export type HubId = 'london' | 'new_york' | 'dubai' | 'marbella' | 'safe_haven';
+
+export interface TravelState {
+  hub: HubId;
+  since: Day;
+  moves: number;
+  exile: boolean;
+  denied?: string;
+}
+
+/** Memoirs, docuseries and the heir hand-off (systems/memoir.ts). */
+export interface MemoirState {
+  works: { kind: 'memoir' | 'docuseries'; title: string; day: Day; earned: Money }[];
+  legacyTitle?: string;
+  heirId?: string;
+  groomed?: boolean;
+}
+
 export interface Npc extends Person {
   inheritance?: Money;
   relation?: FamilyRelation;
@@ -66,6 +130,11 @@ export interface Npc extends Person {
   wealthWeeks?: number;
   /** A child's path the player has been coaching (systems/parenting.ts). */
   lifePath?: 'academic' | 'football' | 'mma' | 'music';
+  /** Persistent loyalty and snitch pressure across decades (systems/npcMemory.ts). */
+  loyalty?: number;
+  snitchRisk?: number;
+  arc?: 'ally' | 'lieutenant' | 'informant' | 'rival';
+  lastMemoryDay?: Day;
 }
 
 export type CorrespondenceKind = 'letter' | 'bill' | 'job_notice' | 'email';
@@ -153,6 +222,11 @@ export interface SchoolLife {
   classmateIds?: string[];
   /** The route chosen at 16/18. */
   nextStep?: 'university' | 'trade' | 'gap_year' | 'work' | 'sports' | 'music';
+  /** Snappy youth track (systems/youth.ts): one pick and two defining moments. */
+  youthTrack?: 'academics' | 'academy' | 'street' | 'trades';
+  youthTrackDay?: Day;
+  youthMoments?: string[];
+  youthDone?: boolean;
   /** Where you lived while studying. */
   living?: 'family' | 'flatshare' | 'own_place';
   /** A scooter or car bought in your teens: the upkeep is charged weekly. */
@@ -272,6 +346,8 @@ export interface LegacyRecord {
   /** Carried over from hands-on parenting at the time the player died. */
   attributes?: Partial<Record<AttributeId, number>>;
   lifePath?: string;
+  /** The final epitaph (systems/memoir.ts). */
+  title?: string;
 }
 
 /** One property in the player's portfolio (src/world/property.ts). */
@@ -419,6 +495,14 @@ export interface GameState {
   property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number };
   /** Context-filtered life events (engine/lifeEvents.ts). */
   lifeEvents?: { fired: Record<string, Day>; recent: string[] };
+  /** Vices, addiction, paranoia and injuries. */
+  vice?: ViceState;
+  /** Status purchases, hidden cash and private parties. */
+  lifestyle?: LifestyleState;
+  /** Current base and relocation history. */
+  travel?: TravelState;
+  /** Memoirs, docuseries and the groomed heir. */
+  memoir?: MemoirState;
   /** Consequences waiting for their day (engine/lifeEvents.ts). */
   delayedCallbacks?: { id: string; eventId: string; callbackId: string; dueDay: Day; title: string; body: string; effects: Effect[] }[];
   creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };

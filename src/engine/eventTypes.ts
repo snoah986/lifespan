@@ -42,6 +42,13 @@ export const EVENT_CATEGORIES = [
   'politics',
   'military',
   'celebrity',
+  'health_vices',
+  'lifestyle_vip_parties',
+  'youth_education',
+  'finance_shocks',
+  'travel_relocation',
+  'crew_memory',
+  'endgame_legacy',
 ] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 

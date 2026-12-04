@@ -45,7 +45,14 @@
               "leisure",
               "politics",
               "military",
-              "celebrity"
+              "celebrity",
+              "health_vices",
+              "lifestyle_vip_parties",
+              "youth_education",
+              "finance_shocks",
+              "travel_relocation",
+              "crew_memory",
+              "endgame_legacy"
             ]
           },
           "title": {

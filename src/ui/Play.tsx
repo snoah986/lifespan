@@ -9,6 +9,10 @@ import { CrimePanel } from './CrimePanel';
 import { PublicLifePanel } from './PublicLifePanel';
 import { PropertyPanel } from './PropertyPanel';
 import { FamilyPanel } from './FamilyPanel';
+import { LifestylePanel } from './LifestylePanel';
+import { VICE_DEFS, activeInjuries, addictionLabel, computeParanoia, recoveryOptions, seekRecovery, useVice } from '../systems/vices';
+import { MEMOIR_KINDS, groomHeir, heirSummary, legacyTitleFor, memoirEligible, releaseWork, worksOf } from '../systems/memoir';
+import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } from '../systems/npcMemory';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
@@ -47,9 +51,9 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = 'people' | 'log' | 'family' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'property' | 'politics' | 'cases' | 'world' | 'desk' | 'settings' | 'custody';
-const TABS: Tab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'politics', 'cases', 'world', 'desk', 'settings'];
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody' };
+type Tab = 'people' | 'log' | 'family' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'property' | 'lifestyle' | 'politics' | 'cases' | 'world' | 'desk' | 'settings' | 'custody';
+const TABS: Tab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'lifestyle', 'politics', 'cases', 'world', 'desk', 'settings'];
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -250,7 +254,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         </div>
         <div className="panel-body" key={activeTab} role="tabpanel" aria-label={TAB_LABEL[activeTab]}>
           {activeTab === 'custody' && <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />}
-          {activeTab === 'people' && <People game={game} />}
+          {activeTab === 'people' && <People game={game} onChange={refresh} />}
           {activeTab === 'log' && <LifeLog game={game} onChange={refresh} />}
           {activeTab === 'family' && <FamilyPanel game={game} onChange={refresh} />}
           {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
@@ -260,6 +264,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onAdvance={advance} onChange={refresh} />
           )}
           {activeTab === 'property' && <PropertyPanel game={game} onChange={refresh} />}
+          {activeTab === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
           {activeTab === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
           {activeTab === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
           {activeTab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
@@ -463,7 +468,7 @@ function relationWord(n: Npc): string {
   return 'Acquaintance';
 }
 
-function People({ game }: { game: Game }) {
+function People({ game, onChange }: { game: Game; onChange: () => void }) {
   const s = game.state;
   const known = new Set(s.memory.map((m) => m.npcId));
   const people = Object.values(s.npcs)
@@ -486,6 +491,7 @@ function People({ game }: { game: Game }) {
         </Pills>
       </PanelHead>
       <PeopleWeb state={s} />
+      <InnerCircle game={game} onChange={onChange} />
       {groups.map((group) => (
         <section key={group.title} className="people-group">
           <h3>{group.title}</h3>
@@ -518,6 +524,37 @@ function notWorkingText(game: Game): string {
   return p.retired ? 'Retired' : p.education.stage === 'finished' ? 'Not working' : educationText(game);
 }
 
+function InnerCircle({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [note, setNote] = useState<string>();
+  const circle = innerCircle(game.sim);
+  if (circle.length === 0) return null;
+  return (
+    <Group title="Inner circle" meta="loyalty vs the wire" collapsible open>
+      <p className="meta">The people who have been here longest. Loyalty is what they will do for you; snitch risk is what they will do when the police ask.</p>
+      {note && <p className="shift-note">{note}</p>}
+      <ul className="desk-list">
+        {circle.map((npc) => (
+          <li key={npc.id}>
+            <strong>{npc.firstName} {npc.surname}</strong>
+            <span className="meta"> · {arcLabel(arcOf(npc))} · loyalty {loyaltyOf(npc)} · snitch {snitchRiskOf(game.sim, npc)}</span>
+            <button
+              data-nav
+              type="button"
+              className="link"
+              onClick={() => {
+                setNote(investInNpc(game.sim, npc.id));
+                onChange();
+              }}
+            >
+              Put a week in
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Group>
+  );
+}
+
 function LifeLog({ game, onChange }: { game: Game; onChange: () => void }) {
   const s = game.state;
   const entries = s.log.slice(-60).reverse();
@@ -525,7 +562,9 @@ function LifeLog({ game, onChange }: { game: Game; onChange: () => void }) {
     <>
     <PanelHead kicker="Life" title="The story so far" />
     <LifeArc state={s} />
+    <Vitals game={game} onChange={onChange} />
     <LifeEvents game={game} onChange={onChange} />
+    <LegacyDesk game={game} onChange={onChange} />
     <h3 className="drawer-sub">Log</h3>
     <p className="meta">The latest {entries.length} entries; the whole life is in the Chronicle at the end.</p>
     <ol className="log">
@@ -540,6 +579,71 @@ function LifeLog({ game, onChange }: { game: Game; onChange: () => void }) {
       ))}
     </ol>
     </>
+  );
+}
+
+/** Context-filtered life events on offer, and the consequences already in the post. */
+function Vitals({ game, onChange }: { game: Game; onChange: () => void }) {
+  const s = game.state;
+  const [note, setNote] = useState<string>();
+  const vice = s.vice;
+  const paranoia = computeParanoia(game.sim);
+  const injuries = activeInjuries(game.sim);
+  const act = (text: string) => {
+    setNote(text);
+    onChange();
+  };
+  return (
+    <Group title="Body, vices & paranoia" meta={addictionLabel(vice?.addiction ?? 0)} collapsible open={paranoia >= 40 || (vice?.addiction ?? 0) >= 40}>
+      <Pills>
+        <Pill label="Health" value={String(s.player.health)} tone={s.player.health < 35 ? 'bad' : s.player.health > 70 ? 'good' : undefined} />
+        <Pill label="Stress" value={String(s.player.stress)} tone={s.player.stress > 75 ? 'bad' : undefined} />
+        <Pill label="Paranoia" value={String(paranoia)} tone={paranoia > 55 ? 'bad' : paranoia > 30 ? undefined : 'good'} />
+        <Pill label="Addiction" value={String(vice?.addiction ?? 0)} tone={(vice?.addiction ?? 0) > 50 ? 'bad' : undefined} />
+      </Pills>
+      {paranoia >= 55 && <p className="meta bad">High paranoia: snapped answers, ruined interviews and people deciding you have changed.</p>}
+      {injuries.map((injury) => <p className="meta" key={injury.id}>{injury.label} · out until day {injury.untilDay}</p>)}
+      {note && <p className="shift-note">{note}</p>}
+      <p className="meta">A vice buys a few good hours and sends the bill later. PEDs raise fitness; a failed test can take the career.</p>
+      {Object.entries(VICE_DEFS).map(([id, def]) => (
+        <Action key={id} label={def.label} hint={`${def.hint} ${def.costWeeks} weeks · risk ${Math.round(def.risk * 100)}%`} onClick={() => act(useVice(game.sim, id as keyof typeof VICE_DEFS))} />
+      ))}
+      {Object.entries(recoveryOptions()).map(([id, option]) => (
+        <Action key={id} label={option.label} hint={`${option.hint} ${option.weeks} weeks.`} onClick={() => act(seekRecovery(game.sim, id as keyof ReturnType<typeof recoveryOptions>))} />
+      ))}
+    </Group>
+  );
+}
+
+function LegacyDesk({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [note, setNote] = useState<string>();
+  const blocker = memoirEligible(game.sim);
+  const works = worksOf(game.sim);
+  const heir = heirSummary(game.sim);
+  const act = (text: string) => {
+    setNote(text);
+    onChange();
+  };
+  return (
+    <Group title="The story, sold" meta={legacyTitleFor(game.sim)} collapsible open={Boolean(blocker) && works.length > 0}>
+      <p className="meta">A memoir or docuseries cashes in the life. Defamation suits and cold-case units come with the same contract.</p>
+      {works.map((work) => <p className="meta" key={`${work.kind}-${work.day}`}>{work.title} · {work.kind} · day {work.day}</p>)}
+      {blocker && <p className="meta">{blocker}</p>}
+      {note && <p className="shift-note">{note}</p>}
+      <div className="parenting-actions">
+        {Object.entries(MEMOIR_KINDS).map(([kind, def]) => (
+          <button key={kind} data-nav type="button" className="opening-apply" disabled={Boolean(blocker)} onClick={() => act(releaseWork(game.sim, kind as keyof typeof MEMOIR_KINDS))}>
+            {def.label}
+          </button>
+        ))}
+      </div>
+      <p className="meta">{heir.note}</p>
+      {heir.child && (
+        <button data-nav type="button" className="link" disabled={!heir.ready} onClick={() => act(groomHeir(game.sim, heir.child!.id))}>
+          Groom {heir.name} as the heir
+        </button>
+      )}
+    </Group>
   );
 }
 

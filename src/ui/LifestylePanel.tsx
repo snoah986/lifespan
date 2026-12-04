@@ -1,0 +1,314 @@
+/**
+ * Lifestyle tab: status purchases, hidden cash, the upper-echelon party circuit and relocation bases. Four tight
+ * sub-tabs, each showing the price and the risk next to the button rather than behind it.
+ */
+import { useState } from 'react';
+import type { Game } from '../engine/game';
+import { formatMoney } from '../engine/money';
+import { multiply, type Money } from '../engine/money';
+import { playerAge } from '../engine/sim';
+import {
+  PARTY_DEFAULTS,
+  STATUS_ITEMS,
+  attendParty,
+  buyStatus,
+  hasStatus,
+  hideCash,
+  hostParty,
+  partyAccess,
+  partyCost,
+  partyRisk,
+  partyTier,
+  recentParties,
+  recoverCash,
+  spendBlackmail,
+  stashLabel,
+  stashTotal,
+  washCash,
+  type PartyConfig,
+} from '../systems/lifestyle';
+import {
+  HUBS,
+  fleeAbroad,
+  hubOf,
+  hubList,
+  jurisdictionNote,
+  moveCost,
+  relocationBlocker,
+  relocate,
+  returnHome,
+  taxRateBp,
+  travelState,
+} from '../systems/travel';
+import type { HubId, StashMethod } from '../engine/state';
+import { Action, Group, PanelHead, Pill, Pills } from './kit';
+
+type LifestyleTab = 'status' | 'stash' | 'parties' | 'travel';
+const TABS: { id: LifestyleTab; label: string }[] = [
+  { id: 'status', label: 'Status' },
+  { id: 'stash', label: 'Stash & Wash' },
+  { id: 'parties', label: 'VIP Parties' },
+  { id: 'travel', label: 'Travel' },
+];
+
+export function LifestylePanel({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [tab, setTab] = useState<LifestyleTab>('status');
+  const s = game.state;
+  const money = (value: Money) => formatMoney(value, { date: s.day });
+  const lifestyle = s.lifestyle;
+  return (
+    <div className="lifestyle-workspace">
+      <PanelHead kicker="Lifestyle" title="Money, rooms and where you keep the rest">
+        <Pills>
+          <Pill label="Clout" value={String(Math.round(lifestyle?.clout ?? 0))} tone="accent" />
+          <Pill label="Leverage" value={String(Math.round(lifestyle?.blackmail ?? 0))} tone={(lifestyle?.blackmail ?? 0) >= 30 ? 'good' : undefined} />
+          <Pill label="Hidden" value={money(stashTotal(game.sim))} />
+          <Pill label="Access" value={`Tier ${partyTier(game.sim)}/4`} tone={partyTier(game.sim) >= 3 ? 'good' : undefined} />
+        </Pills>
+      </PanelHead>
+      <div className="family-subtabs" role="tablist" aria-label="Lifestyle">
+        {TABS.map((entry) => (
+          <button key={entry.id} type="button" role="tab" aria-selected={tab === entry.id} className={`seg${tab === entry.id ? ' active' : ''}`} onClick={() => setTab(entry.id)}>
+            {entry.label}
+          </button>
+        ))}
+      </div>
+      {tab === 'status' && <Status game={game} onChange={onChange} />}
+      {tab === 'stash' && <Stash game={game} onChange={onChange} />}
+      {tab === 'parties' && <Parties game={game} onChange={onChange} />}
+      {tab === 'travel' && <Travel game={game} onChange={onChange} />}
+    </div>
+  );
+}
+
+function Status({ game, onChange }: { game: Game; onChange: () => void }) {
+  const s = game.state;
+  const [note, setNote] = useState<string>();
+  const money = (value: Money) => formatMoney(value, { date: s.day });
+  const buy = (id: string) => {
+    setNote(buyStatus(game.sim, id));
+    onChange();
+  };
+  return (
+    <>
+      {note && <p className="shift-note">{note}</p>}
+      <Group title="Status purchases" meta={`${s.lifestyle?.items.length ?? 0} owned`} collapsible open>
+        <p className="meta">These raise clout, presence and the kind of attention that opens VIP lists. They are not investments; they are sentences in a language.</p>
+        <div className="property-buy">
+          {STATUS_ITEMS.map((item) => {
+            const owned = hasStatus(game.sim, item.id);
+            const cost = multiply(game.sim.economy.averageWeeklyEarnings(s.country, s.day), item.weeks);
+            const affordable = s.player.money.units >= cost.units;
+            return (
+              <div className="property-card" key={item.id}>
+                <strong>{item.label}</strong>
+                <p className="meta">{item.hint}</p>
+                <p className="meta">{money(cost)} · clout +{item.clout}{item.safety ? ` · safety +${item.safety}` : ''}</p>
+                <button data-nav type="button" className="opening-apply" disabled={owned || !affordable} onClick={() => buy(item.id)}>
+                  {owned ? 'Owned' : affordable ? 'Buy' : 'Not this week'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </Group>
+    </>
+  );
+}
+
+function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
+  const s = game.state;
+  const [weeks, setWeeks] = useState(5);
+  const [note, setNote] = useState<string>();
+  const awe = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
+  const amount = multiply(awe, Math.max(0, weeks));
+  const money = (value: Money) => formatMoney(value, { date: s.day });
+  const lifestyle = s.lifestyle;
+  const hide = (method: StashMethod) => {
+    setNote(hideCash(game.sim, method, amount));
+    onChange();
+  };
+  const recover = (method: StashMethod) => {
+    setNote(recoverCash(game.sim, method));
+    onChange();
+  };
+  const wash = () => {
+    setNote(washCash(game.sim, amount));
+    onChange();
+  };
+  return (
+    <>
+      {note && <p className="shift-note">{note}</p>}
+      <Group title="Stash & wash" meta={money(stashTotal(game.sim))} collapsible open>
+        <p className="meta">Hidden cash is out of the bank and out of the estate, and can be lost to a search. Offshore is hardest to touch; buried cash is easiest to find.</p>
+        <label className="dating-filters">
+          <span className="meta">Amount, in weeks of pay</span>
+          <input type="number" min={0} max={500} value={weeks} onChange={(event) => setWeeks(Math.max(0, Number(event.target.value) || 0))} />
+        </label>
+        <p className="meta">Moving {money(amount)}.</p>
+        <div className="parenting-actions">
+          {(['buried', 'crypto', 'offshore'] as const).map((method) => (
+            <button key={method} data-nav type="button" className="link" disabled={amount.units <= 0n} onClick={() => hide(method)}>
+              Hide in {stashLabel(method).toLowerCase()} ({money(lifestyle?.stash[method] ?? amount)} held)
+            </button>
+          ))}
+        </div>
+        <div className="parenting-actions">
+          {(['buried', 'crypto', 'offshore'] as const).map((method) => (
+            <button key={method} data-nav type="button" className="link" disabled={(lifestyle?.stash[method].units ?? 0n) <= 0n} onClick={() => recover(method)}>
+              Recover {stashLabel(method).toLowerCase()}
+            </button>
+          ))}
+        </div>
+      </Group>
+      <Group title="Wash it clean" meta="15% fee" collapsible open>
+        <p className="meta">A business or a let property turns cash into income. The fee is real, and the books get a story that has to hold.</p>
+        <button data-nav type="button" className="opening-apply" disabled={amount.units <= 0n} onClick={wash}>
+          Wash {money(amount)}
+        </button>
+      </Group>
+      <Group title="Leverage" meta={`${lifestyle?.blackmail ?? 0}/100`} collapsible open>
+        <p className="meta">Kompromat and favours. Spending 30 makes a police problem smaller and returns a favour in cash.</p>
+        <button data-nav type="button" className="link" disabled={(lifestyle?.blackmail ?? 0) < 30} onClick={() => { setNote(spendBlackmail(game.sim)); onChange(); }}>
+          Call in a favour
+        </button>
+      </Group>
+    </>
+  );
+}
+
+function Parties({ game, onChange }: { game: Game; onChange: () => void }) {
+  const s = game.state;
+  const [config, setConfig] = useState<PartyConfig>(PARTY_DEFAULTS);
+  const [note, setNote] = useState<string>();
+  const money = (value: Money) => formatMoney(value, { date: s.day });
+  const tier = partyTier(game.sim);
+  const risk = Math.round(partyRisk(game.sim, config) * 100);
+  const cost = partyCost(game.sim, config);
+  const update = (patch: Partial<PartyConfig>) => setConfig((current) => ({ ...current, ...patch }));
+  return (
+    <>
+      <Pills>
+        <Pill label="Access" value={`Tier ${tier}/4`} tone={tier >= 3 ? 'good' : tier > 0 ? undefined : 'bad'} />
+        <Pill label="Hosting" value={tier >= 3 ? 'Unlocked' : 'Locked'} tone={tier >= 3 ? 'good' : 'bad'} />
+        <Pill label="Risk" value={`${risk}%`} tone={risk >= 35 ? 'bad' : risk >= 18 ? undefined : 'good'} />
+      </Pills>
+      <p className="meta">{partyAccess(game.sim)}</p>
+      {note && <p className="shift-note">{note}</p>}
+      <Group title="Attend an afterparty" meta="4 weeks" collapsible open>
+        <p className="meta">Mansion, yacht or a private room with a guest list that mixes a minister, a striker and a man nobody introduces. Clout, leverage and a small chance a phone comes out.</p>
+        <Action label="Go as a guest" hint="Costs four weeks of pay. Requires tier 1 and one party a month." onClick={() => { setNote(attendParty(game.sim)); onChange(); }} />
+      </Group>
+      <Group title="Host your own" meta={`${money(cost)} · ${risk}% risk`} collapsible open>
+        <div className="dating-filters">
+          <label>
+            Guest list
+            <select value={config.guestTier} onChange={(event) => update({ guestTier: event.target.value as PartyConfig['guestTier'] })}>
+              <option value="mixed">Mixed room</option>
+              <option value="power">Power: politics and money</option>
+              <option value="underworld">Underworld</option>
+            </select>
+          </label>
+          <label>
+            Security
+            <select value={config.security} onChange={(event) => update({ security: event.target.value as PartyConfig['security'] })}>
+              <option value="nda">NDAs at the door</option>
+              <option value="phones">Phones in a bowl</option>
+              <option value="none">No phones policy (trust)</option>
+            </select>
+          </label>
+          <label>
+            Vibe
+            <select value={config.vibe} onChange={(event) => update({ vibe: event.target.value as PartyConfig['vibe'] })}>
+              <option value="networking">Networking</option>
+              <option value="wild">Wild</option>
+              <option value="charity">Charity gala</option>
+            </select>
+          </label>
+          <label>
+            Wildness
+            <select value={config.wildness} onChange={(event) => update({ wildness: Number(event.target.value) as PartyConfig['wildness'] })}>
+              <option value={1}>1 — restrained</option>
+              <option value={2}>2 — talked about</option>
+              <option value={3}>3 — never spoken of</option>
+            </select>
+          </label>
+        </div>
+        <p className="meta">The room is yours: {config.guestTier}, {config.vibe}, wildness {config.wildness}. Every extra degree buys more leverage and more ways for the night to follow you home.</p>
+        <Action
+          label={tier >= 3 ? `Host (${money(cost)})` : 'Hosting locked'}
+          hint={tier >= 3 ? `Risk: ${risk}%. Leaks, raids, lawsuits, RICO.` : 'Needs party tier 3: serious money, fame, office or criminal rank.'}
+          onClick={() => { setNote(hostParty(game.sim, config)); onChange(); }}
+        />
+      </Group>
+      <Group title="Recently" meta={`${recentParties(game.sim).length} nights`} collapsible open>
+        {recentParties(game.sim).length === 0 ? <p className="meta">No parties yet.</p> : (
+          <ul className="desk-list">
+            {recentParties(game.sim).map((party, index) => (
+              <li key={`${party.day}-${index}`}>
+                <strong>{party.headline}</strong>
+                <span className="meta"> · {party.guests} guests · {party.outcome}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Group>
+    </>
+  );
+}
+
+function Travel({ game, onChange }: { game: Game; onChange: () => void }) {
+  const s = game.state;
+  const [note, setNote] = useState<string>();
+  const current = hubOf(game.sim);
+  const travel = travelState(game.sim);
+  const money = (value: Money) => formatMoney(value, { date: s.day });
+  const move = (hub: HubId) => {
+    setNote(relocate(game.sim, hub));
+    onChange();
+  };
+  return (
+    <>
+      <Pills>
+        <Pill label="Based" value={current.label} tone="accent" />
+        <Pill label="Tax" value={`${(taxRateBp(game.sim) / 100).toFixed(0)}%`} />
+        <Pill label="Extradition" value={current.extradition} tone={current.extradition === 'none' ? 'good' : undefined} />
+        <Pill label="Moves" value={String(travel.moves)} />
+      </Pills>
+      <p className="meta">{jurisdictionNote(game.sim)}</p>
+      {note && <p className="shift-note">{note}</p>}
+      <Group title="Bases" meta={`Move: ${money(moveCost(game.sim))}`} collapsible open>
+        <p className="meta">London and the US metros are the simulated cities; Dubai, Marbella and the bolt-hole are bases. They change tax, legal exposure and who can reach you while the life continues.</p>
+        <div className="property-buy">
+          {hubList().map((hub) => {
+            const blocker = relocationBlocker(game.sim, hub.id);
+            return (
+              <div className="property-card" key={hub.id}>
+                <strong>{hub.label}</strong>
+                <p className="meta">{hub.hint}</p>
+                <p className="meta">Tax {hub.taxBp / 100}% · {hub.extradition} extradition · {hub.minWeeks} weeks minimum</p>
+                <button data-nav type="button" className="opening-apply" disabled={Boolean(blocker)} onClick={() => move(hub.id)}>
+                  {hub.id === travel.hub ? 'Current base' : blocker ? 'Locked' : 'Move here'}
+                </button>
+                {blocker && <p className="meta bad">{blocker}</p>}
+              </div>
+            );
+          })}
+        </div>
+      </Group>
+      <Group title="Exile" meta={travel.exile ? 'In exile' : 'Not in exile'} collapsible open>
+        <p className="meta">A one-way move that ignores a felony record. Heat falls because nobody can reach you — not because anybody stopped looking.</p>
+        <div className="parenting-actions">
+          {(['dubai', 'marbella', 'safe_haven'] as const).map((hub) => (
+            <button key={hub} data-nav type="button" className="link" onClick={() => { setNote(fleeAbroad(game.sim, hub)); onChange(); }}>
+              Flee to {HUBS[hub].label}
+            </button>
+          ))}
+          <button data-nav type="button" className="link" disabled={!travel.exile} onClick={() => { setNote(returnHome(game.sim)); onChange(); }}>
+            Fly home
+          </button>
+        </div>
+      </Group>
+    </>
+  );
+}

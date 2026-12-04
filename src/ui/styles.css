@@ -3077,3 +3077,7 @@ em.down { color: var(--bad); }
 .parenting-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .will-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.35rem; }
 .will-option { display: flex; gap: 0.45rem; align-items: flex-start; font-size: 0.86rem; }
+
+/* ---- Lifestyle tab: status, stash, parties, travel ---- */
+.lifestyle-workspace { display: grid; gap: 0.6rem; align-content: start; }
+.lifestyle-workspace .desk-list { display: grid; gap: 0.25rem; }

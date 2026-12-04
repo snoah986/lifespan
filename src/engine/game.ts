@@ -44,6 +44,11 @@ import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInpu
 import { inPrison } from '../paths/paths';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { settleEstate as settleEstateOf } from '../systems/estate';
+import { tickVices } from '../systems/vices';
+import { auditStash } from '../systems/lifestyle';
+import { tickNpcMemory } from '../systems/npcMemory';
+import { finishYouth } from '../systems/youth';
+import { sealLegacy } from '../systems/memoir';
 import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
@@ -506,6 +511,10 @@ export class Game {
     tickMigration(sim);
     this.push(...tickDelayedCallbacks(sim));
     this.push(...tickProperties(sim));
+    tickVices(sim);
+    tickNpcMemory(sim);
+    auditStash(sim);
+    finishYouth(sim);
     const crossedLawDate = [...sim.content.laws.values()].some((law) => {
       const effective = dayFromIso(law.inForce ?? law.enacted);
       const repeal = law.repealed ? dayFromIso(law.repealed) : undefined;
@@ -767,6 +776,7 @@ export class Game {
     const p = s.player;
     p.deathDay = s.day;
     p.deathCause = cause;
+    sealLegacy(sim);
     recordAnnal(sim, playerAge(sim));
     s.ended = true;
     this.settleEstate();

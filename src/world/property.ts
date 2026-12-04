@@ -26,6 +26,10 @@ const DEPOSIT_PCT = 0.25;
 
 const awe = (sim: Sim): Money => sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
 
+/** Prices are quoted in weeks of local earnings, then held in the same currency as the player's purse. */
+const inPurse = (sim: Sim, value: Money): Money =>
+  value.currency === sim.state.player.money.currency ? value : sim.economy.convert(value, sim.state.player.money.currency, sim.state.day);
+
 export function propertyLedger(sim: Sim): NonNullable<Sim['state']['property']> {
   return (sim.state.property ??= { owned: [], manager: false });
 }
@@ -89,7 +93,8 @@ export function propertyCashflow(sim: Sim, property: OwnedProperty): PropertyRow
 export function portfolioView(sim: Sim): PropertyPortfolioView {
   const ledger = propertyLedger(sim);
   const rows = ledger.owned.map((property) => propertyCashflow(sim, property));
-  const currency = sim.state.player.money.currency;
+  // The portfolio is priced in the country it sits in; older saves can hold a player purse in another currency.
+  const currency = rows[0]?.rent.currency ?? sim.state.player.money.currency;
   const totals = rows.reduce(
     (sum, row) => ({
       rent: add(sum.rent, row.rent),
@@ -112,7 +117,7 @@ export function depositFor(sim: Sim, kind: PropertyKind): Money {
 }
 
 export function propertyPrice(sim: Sim, kind: PropertyKind): Money {
-  return multiply(awe(sim), PROPERTY_KINDS[kind].priceWeeks);
+  return inPurse(sim, multiply(awe(sim), PROPERTY_KINDS[kind].priceWeeks));
 }
 
 /** What a purchase would look like on the balance sheet before you commit (same math as an owned row). */
@@ -126,8 +131,8 @@ export function estimateProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed'
     mortgage: multiply(price, 1 - DEPOSIT_PCT),
     rateType,
     ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
-    rentWeekly: multiply(awe(sim), definition.rentWeeks),
-    costsWeekly: multiply(awe(sim), definition.costsWeeks),
+    rentWeekly: inPurse(sim, multiply(awe(sim), definition.rentWeeks)),
+    costsWeekly: inPurse(sim, multiply(awe(sim), definition.costsWeeks)),
     bought: sim.state.day,
   });
 }
@@ -145,8 +150,8 @@ export function buyProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'v
     mortgage: sub(price, deposit),
     rateType,
     ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
-    rentWeekly: multiply(awe(sim), definition.rentWeeks),
-    costsWeekly: multiply(awe(sim), definition.costsWeeks),
+    rentWeekly: inPurse(sim, multiply(awe(sim), definition.rentWeeks)),
+    costsWeekly: inPurse(sim, multiply(awe(sim), definition.costsWeeks)),
     bought: sim.state.day,
   };
   propertyLedger(sim).owned.push(property);
@@ -184,7 +189,7 @@ export function tickProperties(sim: Sim): Card[] {
   if (ledger.lastMonth === month) return [];
   ledger.lastMonth = month;
   const cards: Card[] = [];
-  let paid = zero(sim.state.player.money.currency);
+  let paid: Money | undefined;
   for (const property of ledger.owned) {
     property.value = multiply(property.value, 1.002);
     const view = propertyCashflow(sim, property);
@@ -201,12 +206,16 @@ export function tickProperties(sim: Sim): Card[] {
         }),
       );
     }
-    paid = add(paid, net);
+    paid = paid === undefined ? net : add(paid, net);
   }
-  sim.state.player.money = add(sim.state.player.money, paid);
+  if (paid !== undefined) {
+    const inPurse = paid.currency === sim.state.player.money.currency ? paid : sim.economy.convert(paid, sim.state.player.money.currency, sim.state.day);
+    sim.state.player.money = add(sim.state.player.money, inPurse);
+  }
   return cards;
 }
 
 export function portfolioNetWorth(sim: Sim): Money {
-  return portfolioView(sim).totals.equity;
+  const equity = portfolioView(sim).totals.equity;
+  return equity.currency === sim.state.player.money.currency ? equity : sim.economy.convert(equity, sim.state.player.money.currency, sim.state.day);
 }

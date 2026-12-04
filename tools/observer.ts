@@ -16,6 +16,10 @@ import { causeLabel } from '../src/systems/health';
 import { Economy } from '../src/world/economy';
 import { buyMarketAsset, buyPosition, foundBusiness, ipo, linkCrimeFront, marketPortfolioResult, sellPosition } from '../src/world/business';
 import { buyProperty, setPropertyManager } from '../src/world/property';
+import { chooseYouthTrack, takeYouthMoment, youthStage } from '../src/systems/youth';
+import { buyStatus, hostParty } from '../src/systems/lifestyle';
+import { memoirEligible, releaseWork } from '../src/systems/memoir';
+import { relocate } from '../src/systems/travel';
 import { recordCrimeCase, setCaseStatus } from '../src/engine/justiceLedger';
 import { draftBill, planCampaign, whipBill } from '../src/paths/politics';
 import { jobMarket } from '../src/systems/jobMarket';
@@ -43,6 +47,11 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
   return (game) => {
     const s = game.state;
     const age = ageOf(s.player, s.day);
+    if (age >= 12 && age <= 17 && s.player.schooling) {
+      const stage = youthStage(game.sim);
+      if (stage === 'pick') chooseYouthTrack(game.sim, (['academics', 'academy', 'street', 'trades'] as const)[personaIndex % 4]!);
+      else if (stage === 'moment1' || stage === 'moment2') takeYouthMoment(game.sim, 'balance');
+    }
     if (age < 18) return fallback(game);
     // Exercise the context-filtered event engine: offers are earned by the life, and consecutive lives de-prioritise
     // what the last one already saw (recentLifeEvents is threaded through Game.start).
@@ -93,6 +102,18 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
           setPropertyManager(game.sim, true);
           flags.push('observer_property_persona');
         }
+      }
+      if (!flags.includes('observer_party_persona') && age >= 30) {
+        buyStatus(game.sim, 'watch');
+        const text = hostParty(game.sim, { guestTier: 'power', security: 'nda', vibe: 'networking', wildness: 2 });
+        if (!text.includes('more weight')) flags.push('observer_party_persona');
+      }
+      if (!flags.includes('observer_relocate_persona') && age >= 35) {
+        if (!relocate(game.sim, 'marbella').includes('needs')) flags.push('observer_relocate_persona');
+      }
+      if (!flags.includes('observer_memoir_persona') && age >= 60 && memoirEligible(game.sim) === undefined) {
+        releaseWork(game.sim, 'memoir');
+        flags.push('observer_memoir_persona');
       }
       return fallback(game);
     }
@@ -201,6 +222,11 @@ const lifeEventIds = new Set<string>();
 let lifeEventTotal = 0;
 let propertyOwners = 0;
 let propertiesOwned = 0;
+let paranoiaSum = 0;
+let hostedParties = 0;
+let memoirs = 0;
+let relocations = 0;
+const youthTracks = new Set<string>();
 
 for (let i = 0; i < lives; i++) {
   const city = i % 2 === 0 ? 'london' : 'new_york';
@@ -216,6 +242,11 @@ for (let i = 0; i < lives; i++) {
   const owned = s.property?.owned.length ?? 0;
   if (owned > 0) propertyOwners++;
   propertiesOwned += owned;
+  paranoiaSum += s.vice?.paranoia ?? 0;
+  hostedParties += (s.lifestyle?.parties ?? []).filter((party) => party.kind === 'hosted').length;
+  memoirs += s.memoir?.works.length ?? 0;
+  relocations += s.travel?.moves ?? 0;
+  if (s.player.schooling?.youthTrack) youthTracks.add(s.player.schooling.youthTrack);
   const lifeEndYear = ymdFromDay(s.player.deathDay ?? s.day).year;
   for (const [era, start, end] of [['postwar 1945–1959', 1945, 1959], ['1960s–1980s', 1960, 1989], ['1990s', 1990, 1999], ['2000s–2010s', 2000, 2019], ['2020s+', 2020, 2200]] as const) {
     if (year <= end && lifeEndYear >= start) eraCoverage.set(era, (eraCoverage.get(era) ?? 0) + 1);
@@ -305,6 +336,7 @@ console.log(`Karma events:     ${(karma / lives).toFixed(2)} per life   nemeses:
 console.log(`Legacy records:   ${(descendantRecords / lives).toFixed(2)} descendants per life   wills: ${pct(willsSigned)}`);
 console.log(`Life events:      ${(lifeEventTotal / lives).toFixed(2)} per life, ${lifeEventIds.size} distinct across the run`);
 console.log(`Property:         ${propertyOwners}/${lives} own property · ${propertiesOwned} houses in total`);
+console.log(`Depth:            paranoia ${(paranoiaSum / lives).toFixed(1)} at death · ${hostedParties} hosted parties · ${memoirs} memoirs · ${relocations} moves · youth tracks ${youthTracks.size}/4`);
 console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].joined)} (mean peak ${pathStats[id].joined ? (pathStats[id].peakSum / pathStats[id].joined).toFixed(1) : '–'}, top ${pathStats[id].top})`).join(' · ')}`);
 console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
 console.log(`School life:      ${pct(schooled)} have a school record · ${(qualifications / Math.max(1, schooled)).toFixed(2)} qualifications each · academy/varsity sport ${pct(sportsStars)} · expelled ${pct(expelled)} · firsts/summa ${pct(honoursFirst)}`);

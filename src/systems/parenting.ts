@@ -65,7 +65,7 @@ export function coachChild(sim: Sim, childId: string, path: LifePath): string {
   if (age < 5) return `${child.firstName} is too young for structured coaching. Play instead.`;
   if (age > 18) return `${child.firstName} is grown and makes their own choices now.`;
   const focus = PARENTING_FOCUS[path];
-  const cost = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), focus.costWeeks);
+  const cost = multiply(sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day), focus.costWeeks);
   if (sim.state.player.money.units < cost.units) return 'The club fees are more than you have this week.';
   if (sim.state.player.stress > 92) return 'You are too wrung out to give them a proper session. Rest first.';
   addMoney(sim, neg(cost));

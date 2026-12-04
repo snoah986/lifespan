@@ -1,0 +1,362 @@
+{
+  "kind": "life_events",
+  "id": "life_events_final_pillars",
+  "description": "Context-filtered events for health and vices, VIP parties, youth, finance shocks, travel, crew memory and the endgame.",
+  "events": [
+    {
+      "id": "pillars_burnout",
+      "category": "health_vices",
+      "title": "Running on fumes",
+      "body": "{{player.firstName}} has been awake since Tuesday in a way that is technically several nights. The work is still getting done; the hands doing it feel borrowed.",
+      "weight": 1.2,
+      "interrupt": "danger",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 28, "max": 65 }
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "stress", "delta": 7 },
+        { "type": "life_stat", "target": "player", "stat": "health", "delta": -2 }
+      ],
+      "delayedCallback": {
+        "id": "pillars_burnout_crash",
+        "afterDays": 90,
+        "title": "The crash",
+        "body": "The body sends the invoice: a week in bed, a phone switched off and a doctor using the word 'now' rather than 'eventually'.",
+        "effects": [
+          { "type": "life_stat", "target": "player", "stat": "health", "delta": -5 },
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 1 } }
+        ]
+      }
+    },
+    {
+      "id": "pillars_party_comedown",
+      "category": "health_vices",
+      "title": "The second morning",
+      "body": "The room is too bright and the phone has forty messages. Somewhere in them is a plan {{player.firstName}} agreed to and cannot remember.",
+      "weight": 1.1,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 21, "max": 55 },
+        "minMoneyWeeks": 2
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "stress", "delta": 4 },
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": -2 }
+      ],
+      "delayedCallback": {
+        "id": "pillars_party_comedown_bill",
+        "afterDays": 30,
+        "title": "The bill arrives",
+        "body": "A club, a car and a table nobody remembers ordering. The card statement is a short story about a stranger.",
+        "effects": [
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 2 } }
+        ]
+      }
+    },
+    {
+      "id": "pillars_yacht_invite",
+      "category": "lifestyle_vip_parties",
+      "title": "An invitation with no letterhead",
+      "body": "A message arrives from a number with no name: a yacht, a marina, Saturday, and a dress code that assumes a tailor. Nobody asks {{player.firstName}} to bring anything but themselves.",
+      "weight": 1,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 25, "max": 70 },
+        "minMoneyWeeks": 60
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 3 },
+        { "type": "set_flag", "flag": "vip_circle" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_yacht_invite_ask",
+        "afterDays": 120,
+        "title": "The ask",
+        "body": "The host from the yacht wants a favour, phrased as an introduction. The people he wants introduced are not the sort you introduce lightly.",
+        "effects": [
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": 6 },
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 4 } }
+        ]
+      }
+    },
+    {
+      "id": "pillars_tape_threat",
+      "category": "lifestyle_vip_parties",
+      "title": "A still frame",
+      "body": "A photograph arrives: a room, a table, {{player.firstName}} mid-sentence. The message underneath is polite and does not need to be read twice.",
+      "weight": 0.9,
+      "interrupt": "danger",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 21, "max": 75 },
+        "all": [{ "flag": "leaked_tape" }]
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "stress", "delta": 8 }
+      ],
+      "delayedCallback": {
+        "id": "pillars_tape_threat_lawyer",
+        "afterDays": 21,
+        "title": "A lawyer reads the message",
+        "body": "The lawyer says the photograph is not the problem; the timing is. A letter goes out. The silence that comes back is worse.",
+        "effects": [
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 3 } },
+          { "type": "life_stat", "target": "player", "stat": "happiness", "delta": -3 }
+        ]
+      }
+    },
+    {
+      "id": "pillars_exam_leak",
+      "category": "youth_education",
+      "title": "The paper in the wrong hands",
+      "body": "Somebody's older cousin has next week's paper. Half the year is copying it in the toilets; the other half is pretending not to know.",
+      "weight": 1.1,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["adolescence"],
+        "age": { "min": 15, "max": 18 }
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "stress", "delta": 5 },
+        { "type": "set_flag", "flag": "exam_leak" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_exam_leak_inquiry",
+        "afterDays": 200,
+        "title": "The exam board writes",
+        "body": "An investigation, a script re-marked and a letter home. The grade survives; the story does not.",
+        "effects": [
+          { "type": "life_stat", "target": "player", "stat": "happiness", "delta": -5 }
+        ]
+      }
+    },
+    {
+      "id": "pillars_scholarship_trial",
+      "category": "youth_education",
+      "title": "A trial in front of strangers",
+      "body": "A coach with a clipboard and a scholarship form. {{player.firstName}} gets twenty minutes to be worth a place that other people's parents would pay for.",
+      "weight": 1,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["adolescence"],
+        "age": { "min": 16, "max": 18 }
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 4 },
+        { "type": "set_flag", "flag": "scholarship_trial" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_scholarship_trial_answer",
+        "afterDays": 60,
+        "title": "The letter",
+        "body": "The envelope is thin, which is either very good or very bad. It is a place, on conditions, and a start date.",
+        "effects": [
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": -3 },
+          { "type": "set_flag", "flag": "scholarship_won" }
+        ]
+      }
+    },
+    {
+      "id": "pillars_loan_shark",
+      "category": "finance_shocks",
+      "title": "The man who lends quickly",
+      "body": "The bank says no in a letter. A man in a car park says yes in cash and does not need a form, only a name and an address.",
+      "weight": 1.3,
+      "interrupt": "money",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 20, "max": 60 },
+        "maxMoneyWeeks": 6
+      },
+      "effects": [
+        { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 3 } },
+        { "type": "set_flag", "flag": "loan_shark" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_loan_shark_enforcer",
+        "afterDays": 45,
+        "title": "The first collection",
+        "body": "Two men knock at a reasonable hour. They are polite about the money and specific about the date. The interest has already grown a second head.",
+        "effects": [
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 4 } },
+          { "type": "life_stat", "target": "player", "stat": "health", "delta": -2 }
+        ]
+      }
+    },
+    {
+      "id": "pillars_insider_tip",
+      "category": "finance_shocks",
+      "title": "A name before the announcement",
+      "body": "A contact at a company says a takeover is coming, then says it again more slowly. {{player.firstName}} is not being asked for money. That is the problem.",
+      "weight": 1,
+      "interrupt": "money",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 25, "max": 65 },
+        "minMoneyWeeks": 15
+      },
+      "effects": [
+        { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 2 } },
+        { "type": "set_flag", "flag": "insider_tip" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_insider_tip_regulator",
+        "afterDays": 180,
+        "title": "A letter from the regulator",
+        "body": "The trade is flagged by an algorithm before it is flagged by a person. A request for records arrives with a deadline and a case number.",
+        "effects": [
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 3 } },
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": 7 }
+        ]
+      }
+    },
+    {
+      "id": "pillars_dubai_offer",
+      "category": "travel_relocation",
+      "title": "A number from Dubai",
+      "body": "A business contact in Dubai offers a base, a bank account and a view. The tax rate is zero. The questions about where the money came from are not.",
+      "weight": 0.9,
+      "interrupt": "money",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 25, "max": 70 },
+        "minMoneyWeeks": 50
+      },
+      "effects": [
+        { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 2 } },
+        { "type": "set_flag", "flag": "dubai_offer" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_dubai_offer_return",
+        "afterDays": 180,
+        "title": "A return date",
+        "body": "The view is still there. So is the reason the contact left London, and he wants help with it now that {{player.firstName}} is comfortable.",
+        "effects": [
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": 5 }
+        ]
+      }
+    },
+    {
+      "id": "pillars_border_stop",
+      "category": "travel_relocation",
+      "title": "Secondary screening",
+      "body": "The officer looks at the passport, then at {{player.firstName}}, then at the screen. The queue behind shifts its weight.",
+      "weight": 1.2,
+      "interrupt": "danger",
+      "triggers": {
+        "stages": ["adulthood"],
+        "age": { "min": 18, "max": 80 },
+        "all": [{ "flag": "criminal_record" }]
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "stress", "delta": 9 },
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": -3 }
+      ]
+    },
+    {
+      "id": "pillars_old_mate",
+      "category": "crew_memory",
+      "title": "A face from the old estate",
+      "body": "He has aged in the way people do when nobody is managing them. He remembers {{player.firstName}} before the money, and says so with a smile that has a question inside it.",
+      "weight": 1.1,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["adulthood", "old_age"],
+        "age": { "min": 30, "max": 80 }
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 2 },
+        { "type": "set_flag", "flag": "old_mate_back" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_old_mate_favour",
+        "afterDays": 365,
+        "title": "The favour",
+        "body": "He needs a place to stay, then a job, then a name put in front of someone. Each ask is smaller than the last and harder to refuse.",
+        "effects": [
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 2 } },
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": 3 }
+        ]
+      }
+    },
+    {
+      "id": "pillars_cellmate_call",
+      "category": "crew_memory",
+      "title": "A call from inside",
+      "body": "The number is withheld. The voice is the one from the cell next door, and it has been thinking about {{player.firstName}} for a long time.",
+      "weight": 0.9,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["adulthood", "old_age"],
+        "all": [{ "flag": "criminal_record" }]
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "stress", "delta": 4 },
+        { "type": "set_flag", "flag": "cellmate_call" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_cellmate_call_visit",
+        "afterDays": 120,
+        "title": "A visitor",
+        "body": "He comes out and finds the address. He says he is not here for money, which is what people say before they ask for something worse.",
+        "effects": [
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": 5 }
+        ]
+      }
+    },
+    {
+      "id": "pillars_memoir_offer",
+      "category": "endgame_legacy",
+      "title": "A publisher with a number",
+      "body": "A publisher wants the whole story, including the parts that have lawyers attached. The advance is real; so is the read-through clause.",
+      "weight": 0.8,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["old_age", "adulthood"],
+        "age": { "min": 55, "max": 100 }
+      },
+      "effects": [
+        { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 3 } },
+        { "type": "set_flag", "flag": "memoir_deal" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_memoir_offer_lawyers",
+        "afterDays": 120,
+        "title": "The lawyers read it",
+        "body": "Three names come out and two legal letters go in. The book is still coming out; the question is what is left in it.",
+        "effects": [
+          { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 2 } },
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": 4 }
+        ]
+      }
+    },
+    {
+      "id": "pillars_heir_pressure",
+      "category": "endgame_legacy",
+      "title": "The name on the door",
+      "body": "Someone asks who takes over. {{player.firstName}} has been the answer for so long that the question sounds like a threat dressed as a compliment.",
+      "weight": 0.9,
+      "interrupt": "none",
+      "triggers": {
+        "stages": ["old_age", "adulthood"],
+        "age": { "min": 55, "max": 100 }
+      },
+      "effects": [
+        { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 3 },
+        { "type": "set_flag", "flag": "heir_pressure" }
+      ],
+      "delayedCallback": {
+        "id": "pillars_heir_pressure_handoff",
+        "afterDays": 365,
+        "title": "The hand-off",
+        "body": "The papers are drawn up. The heir signs, badly, and then asks a question that shows they have understood nothing and everything at once.",
+        "effects": [
+          { "type": "life_stat", "target": "player", "stat": "stress", "delta": -4 }
+        ]
+      }
+    }
+  ]
+}

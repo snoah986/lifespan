@@ -21,9 +21,9 @@ const byId = (id: string) => defs.find((def) => def.id === id)!;
 
 describe('life events: content and triggers', () => {
   it('loads context-filtered definitions with validated delayed callbacks', () => {
-    expect(content.lifeEvents.size).toBe(8);
+    expect(content.lifeEvents.size).toBeGreaterThanOrEqual(20);
     const callbacks = defs.filter((def) => def.delayedCallback);
-    expect(callbacks.length).toBeGreaterThanOrEqual(2);
+    expect(callbacks.length).toBeGreaterThanOrEqual(8);
     const ids = new Set<string>();
     for (const def of defs) {
       if (!def.delayedCallback) continue;

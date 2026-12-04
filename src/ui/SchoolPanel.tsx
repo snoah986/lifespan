@@ -11,6 +11,7 @@ import { CLUBS, CLIQUES, LIVING, MAJORS, MUSIC_LEVELS, SPORTS, SPORT_LEVELS, SUB
 import { formatMoney } from '../engine/money';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
 import { UniversityApplications } from './Openings';
+import { YOUTH_TRACKS, chooseYouthTrack, takeYouthMoment, youthMomentOptions, youthStage, youthSummary, type YouthTrackId } from '../systems/youth';
 
 type SchoolTab = 'hub' | 'life' | 'next' | 'legacy';
 
@@ -93,6 +94,7 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
       {tab === 'hub' && (
         <section className="business-view">
           <p className="meta">{actions.length > 0 ? (game.blocked ? 'Answer the card in front of you first.' : 'Three things a term, plus free choices such as subjects, effort and your crowd.') : finished ? 'Your schooldays are behind you; the record stays with you.' : `School starts at five. You are ${game.age}.`}</p>
+          <YouthTrack game={game} onChange={onChange} />
           <UniversityApplications game={game} onChange={onChange} />
           {sc && (
             <Group title="Report card">
@@ -290,5 +292,50 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
         </section>
       )}
     </div>
+  );
+}
+
+/** One track pick and two defining moments; the rest of school stays as quick or as deep as the player wants. */
+function YouthTrack({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [note, setNote] = useState<string>();
+  const stage = youthStage(game.sim);
+  const track = game.state.player.schooling?.youthTrack;
+  if (stage === 'done' && !track) return null;
+  const act = (text: string) => {
+    setNote(text);
+    onChange();
+  };
+  return (
+    <Group title="Youth track" meta={youthSummary(game.sim)} collapsible open={stage !== 'done'}>
+      {note && <p className="shift-note">{note}</p>}
+      {stage === 'pick' && (
+        <>
+          <p className="meta">Pick a direction. It is one choice and two moments, not four years of clicking.</p>
+          <div className="property-buy">
+            {(Object.keys(YOUTH_TRACKS) as YouthTrackId[]).map((id) => {
+              const def = YOUTH_TRACKS[id];
+              return (
+                <div className="property-card" key={id}>
+                  <strong>{def.label}</strong>
+                  <p className="meta">{def.hint}</p>
+                  <button data-nav type="button" className="opening-apply" onClick={() => act(chooseYouthTrack(game.sim, id))}>
+                    Choose
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+      {(stage === 'moment1' || stage === 'moment2') && (
+        <>
+          <p className="meta">{stage === 'moment1' ? 'A moment that decides what school was for.' : 'The last decision before adulthood.'}</p>
+          {youthMomentOptions(game.sim).map((option) => (
+            <Action key={option.id} label={option.label} hint={option.hint} onClick={() => act(takeYouthMoment(game.sim, option.id))} />
+          ))}
+        </>
+      )}
+      {stage === 'done' && <p className="meta">{track ? `${YOUTH_TRACKS[track].launch} The track is set; adult life takes over from here.` : 'The youth window has closed.'}</p>}
+    </Group>
   );
 }

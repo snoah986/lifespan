@@ -148,7 +148,7 @@ export function askOnDate(sim: Sim, npcId: string): string {
   const s = sim.state;
   const npc = s.npcs[npcId];
   if (!npc) return 'That profile is gone.';
-  const cost = multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), 0.5);
+  const cost = multiply(sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day), 0.5);
   if (s.player.money.units < cost.units) return 'A date costs money you do not have this week.';
   addMoney(sim, neg(cost));
   datingState(sim).lastDateDay = s.day;
@@ -168,7 +168,7 @@ export function proposeTo(sim: Sim, npcId: string): string {
   const npc = s.npcs[npcId];
   if (!npc) return 'That person is not here.';
   if (npc.relationship < 70) return `${npc.firstName} is not ready for that question. Give it time.`;
-  const ring = multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), 1.5);
+  const ring = multiply(sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day), 1.5);
   if (s.player.money.units < ring.units) return 'A ring worth asking with costs money you do not have.';
   if (Object.values(s.npcs).some((other) => other.bond === 'spouse' && other.deathDay === undefined)) return 'You are already married.';
   addMoney(sim, neg(ring));
