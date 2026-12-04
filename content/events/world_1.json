@@ -1,0 +1,66 @@
+{
+  "kind": "events",
+  "id": "world_1",
+  "description": "World State reactions: events that only fire once the player has broken a history anchor (DECISIONS.md #67). Freshly broken anchors make these four times as likely for two years.",
+  "events": [
+    {
+      "id": "world_crackdown_stop",
+      "category": "crime",
+      "stages": ["adulthood"],
+      "age": { "min": 16, "max": 80 },
+      "when": { "path": "world.crackdown", "op": "==", "value": true },
+      "cooldownYears": 2,
+      "title": "Stop and Search",
+      "body": "Since the papers started printing names, there are uniforms on every corner of {{neighbourhood.name}}. Two of them want a word with you.",
+      "choices": [
+        { "id": "comply", "label": "Turn out your pockets", "outcomes": [ { "text": "They find nothing worth writing down, and write it down anyway.", "effects": [ { "type": "life_stat", "target": "player", "stat": "stress", "delta": 6 } ] } ] },
+        { "id": "argue", "label": "Ask what grounds they have", "outcomes": [
+          { "weight": 2, "text": "The grounds turn out to be your face. You spend an afternoon at the station.", "effects": [ { "type": "path", "path": "crime", "heat": 5 }, { "type": "life_stat", "target": "player", "stat": "stress", "delta": 10 } ] },
+          { "weight": 1, "text": "The older one sighs and waves you on. The younger one remembers you.", "effects": [ { "type": "life_stat", "target": "player", "stat": "stress", "delta": 4 } ] }
+        ] }
+      ]
+    },
+    {
+      "id": "world_unrest_meeting",
+      "category": "politics",
+      "stages": ["adulthood"],
+      "age": { "min": 18, "max": 90 },
+      "when": { "all": [ { "path": "world.divergence", "op": ">=", "value": 1 }, { "path": "world.unrest", "op": ">=", "value": 200 } ] },
+      "cooldownYears": 3,
+      "title": "A Meeting in the Church Hall",
+      "body": "Things have not gone the way anyone expected, and {{neighbourhood.name}} has opinions. There is a meeting tonight.",
+      "choices": [
+        { "id": "go", "label": "Go and speak", "outcomes": [ { "text": "You say your piece. Some nod. A man at the back writes down your name.", "effects": [ { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 3 }, { "type": "policy", "key": "unrestBp", "deltaBp": -100 } ] } ] },
+        { "id": "stay", "label": "Stay home", "outcomes": [ { "text": "You hear about it the next morning, mostly wrongly.", "effects": [] } ] }
+      ]
+    },
+    {
+      "id": "world_icon_offer",
+      "category": "celebrity",
+      "stages": ["adulthood"],
+      "age": { "min": 18, "max": 90 },
+      "when": { "any": [ { "path": "world.anchors.public_icon_uk", "op": "==", "value": true }, { "path": "world.anchors.public_icon_us", "op": "==", "value": true } ] },
+      "cooldownYears": 4,
+      "title": "The Biography",
+      "body": "A publisher would like your life in hardback, preferably before anyone else writes it for you.",
+      "choices": [
+        { "id": "accept", "label": "Sign and sit for the interviews", "outcomes": [ { "text": "A ghostwriter moves into your afternoons and asks about your mother.", "effects": [ { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 8 } }, { "type": "path", "path": "fame", "reputation": 4 } ] } ] },
+        { "id": "decline", "label": "Keep it to yourself", "outcomes": [ { "text": "They publish an unauthorised one instead. It is mostly kind.", "effects": [ { "type": "path", "path": "fame", "heat": 5 } ] } ] }
+      ]
+    },
+    {
+      "id": "world_operation_aftermath",
+      "category": "politics",
+      "stages": ["adulthood"],
+      "age": { "min": 21, "max": 90 },
+      "when": { "path": "world.diverged.intelligence", "op": ">=", "value": 1 },
+      "oncePerLife": true,
+      "title": "The Inquiry",
+      "body": "A select committee would like to know what happened. You were asked never to say.",
+      "choices": [
+        { "id": "silent", "label": "Say nothing", "outcomes": [ { "text": "You are thanked for your time in a tone that thanks you for nothing.", "effects": [ { "type": "path", "path": "intelligence", "standing": 5 } ] } ] },
+        { "id": "testify", "label": "Tell them some of it", "outcomes": [ { "text": "Some of it is enough. Your clearance is reviewed the following week.", "effects": [ { "type": "path", "path": "intelligence", "heat": 15, "standing": -10 } ] } ] }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,8 @@ import { addMoney, clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
+import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
+import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 
 /** One player-initiated action per path per month. */
@@ -71,10 +73,7 @@ function letter(sim: Sim, sender: string, subject: string, body: string): void {
 }
 
 function breakAnchor(sim: Sim, anchor: string, text: string): void {
-  const s = sim.state;
-  if (s.brokenAnchors.includes(anchor)) return;
-  s.brokenAnchors.push(anchor);
-  log(sim, { kind: 'milestone', title: 'The record diverges', text, significance: 4 });
+  breakWorldAnchor(sim, anchor, `path_${anchorDomain(anchor)}`, text);
 }
 
 export function inPrison(sim: Sim): boolean {
@@ -422,7 +421,9 @@ const ACTIONS: ActionDef[] = [
     run: (sim, perf) => {
       const s = sim.state;
       const f = paths(sim).fame;
-      const fee = multiply(awe(sim), f.rank * f.rank * 1.5 * yieldOf(perf));
+      // Once you are a national icon (a broken public_icon anchor), brands pay a premium for the face.
+      const icon = s.brokenAnchors.includes(`public_icon_${s.country.toLowerCase()}`) ? 1.25 : 1;
+      const fee = multiply(awe(sim), f.rank * f.rank * 1.5 * yieldOf(perf) * icon);
       pay(sim, fee);
       nudge(f, { reputation: -8, standing: 4 });
       const year = yearOfDay(s.day);
@@ -827,7 +828,9 @@ function tickCrime(sim: Sim): Card | undefined {
     return card(sim, 'path_prison', 'Released', 'The gate opens on a morning like any other. Your clothes are out of fashion and so, you suspect, are you. Somebody has to start again from here, and it is going to have to be you.', { significance: 4, interrupt: 'danger' });
   }
   if (c.heat <= 0 && !c.active) return undefined;
-  nudge(c, { heat: c.active ? -2 : -4 });
+  // A crackdown in this city (a new underworld power: anchors.ts) keeps the police interested for longer.
+  const cooling = crackdownActive(s) ? 0.5 : 1;
+  nudge(c, { heat: (c.active ? -2 : -4) * cooling });
   // Arrest: the police catch up with recent work; old heat can still catch up after going straight.
   const pressure = c.heat / 100;
   const arrestChance = c.active ? pressure * pressure * 0.3 : c.heat >= 30 ? pressure * pressure * 0.1 : 0;

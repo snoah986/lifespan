@@ -28,6 +28,7 @@ import type { HistoricalEvent } from '../world/historyTypes';
 import { holderOn, primeMinisterOn } from '../world/offices';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
+import { recordCounterfactual } from './anchors';
 import { MinigameResultSchema, gradeForScore, type MinigameArchetype } from '../minigames/types';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
@@ -470,7 +471,13 @@ export class Game {
       if (s.firedHistory.includes(h.id)) continue;
       const day = dayFromIso(h.date);
       if (day <= from || day > to) continue;
-      if (!this.historyApplies(h, age)) continue;
+      if (!this.historyApplies(h, age)) {
+        // History that would have reached this life but did not, because the player broke its anchor.
+        if (h.divergence.mode === 'conditional' && s.brokenAnchors.includes(h.divergence.anchor) && this.historyReaches(h, age)) {
+          recordCounterfactual(sim, h.id, write(sim, h.headline ?? h.title), h.divergence.anchor);
+        }
+        continue;
+      }
       s.firedHistory.push(h.id);
       if (h.playerEffects) {
         const p = s.player;
@@ -515,11 +522,17 @@ export class Game {
     return offices.length ? `${h.description} ${offices.join('; ')}.` : h.description;
   }
 
-  private historyApplies(h: HistoricalEvent, age: number): boolean {
+  /** Would this history event reach this life at all (country, city, age), ignoring divergence? */
+  private historyReaches(h: HistoricalEvent, age: number): boolean {
     const s = this.state;
     if (!h.countries.includes(s.country)) return false;
     if (h.scope === 'city' && !h.cities?.includes(s.city)) return false;
-    if (h.ageRange && (age < h.ageRange.min || age > h.ageRange.max)) return false;
+    return !(h.ageRange && (age < h.ageRange.min || age > h.ageRange.max));
+  }
+
+  private historyApplies(h: HistoricalEvent, age: number): boolean {
+    const s = this.state;
+    if (!this.historyReaches(h, age)) return false;
     if (h.divergence.mode === 'conditional') {
       if (s.brokenAnchors.includes(h.divergence.anchor)) return false;
       if (h.divergence.breaksIf && check(this.sim, h.divergence.breaksIf)) return false;

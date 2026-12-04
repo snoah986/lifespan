@@ -50,6 +50,8 @@ let wounded = 0;
 let burned = 0;
 let anchors = 0;
 let shiftSessions = 0;
+let counterfactuals = 0;
+let reactiveEvents = 0;
 let pathSessions = 0;
 const wealth: number[] = [];
 const cityCounts = new Map<string, number>();
@@ -88,6 +90,8 @@ for (let i = 0; i < lives; i++) {
   if ((military.injuries ?? 0) > 0) wounded++;
   if (intelligence.burned) burned++;
   for (const r of s.sessions ?? []) r.kind === 'shift' ? shiftSessions++ : pathSessions++;
+  counterfactuals += (s.headlines ?? []).filter((h) => h.kind === 'counterfactual').length;
+  reactiveEvents += Object.keys(s.eventHistory).filter((id) => id.startsWith('world_')).length;
   anchors += s.brokenAnchors.filter((a) => /^(crime_|public_|military_|intel_)/.test(a)).length;
   // Net worth at death in 2023 pounds, so lives from different eras compare.
   const end = s.player.deathDay ?? s.day;
@@ -113,6 +117,7 @@ console.log(`Karma events:     ${(karma / lives).toFixed(2)} per life   nemeses:
 console.log(`Legacy records:   ${(descendantRecords / lives).toFixed(2)} descendants per life   wills: ${pct(willsSigned)}`);
 console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].joined)} (mean peak ${pathStats[id].joined ? (pathStats[id].peakSum / pathStats[id].joined).toFixed(1) : '–'}, top ${pathStats[id].top})`).join(' · ')}`);
 console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
+console.log(`World state:      ${(counterfactuals / lives).toFixed(2)} counterfactual headlines · ${(reactiveEvents / lives).toFixed(2)} anchor-reactive events per life`);
 console.log(`Sessions:         ${(pathSessions / lives).toFixed(2)} path sessions per life, auto-resolved (played shifts: ${shiftSessions})`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);
 console.log('Causes of death:');

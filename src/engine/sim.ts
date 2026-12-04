@@ -11,6 +11,7 @@ import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStr
 import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
 import { careerById } from '../data/careers';
 import { pathField } from '../paths/types';
+import { worldField } from './worldView';
 import { givenName, surname as randomSurname } from '../data/names';
 import type { LoadedContent } from '../content/loader';
 import { RepetitionMemory, renderTemplate, type TextContext } from '../writing/render';
@@ -278,7 +279,7 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
     case 'date':
       return s.day;
     case 'world':
-      return parts[1] === 'averageWage' ? sim.economy.averageWeeklyEarnings(s.country, s.day) : undefined;
+      return parts[1] === 'averageWage' ? sim.economy.averageWeeklyEarnings(s.country, s.day) : worldField(s, parts.slice(1));
     default:
       return undefined;
   }

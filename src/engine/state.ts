@@ -163,6 +163,25 @@ export interface LegacyRecord {
 }
 
 /** One minigame session (played or auto-resolved), for the Career view and the Chronicle. */
+export interface AnchorRecord {
+  anchor: string;
+  day: Day;
+  domain: 'politics' | 'crime' | 'fame' | 'military' | 'intelligence' | 'history';
+  /** What broke it: an event id, "office", or "path_<path>". */
+  source: string;
+  city: City;
+  note?: string;
+}
+
+export interface Headline {
+  day: Day;
+  kind: 'divergence' | 'counterfactual';
+  title: string;
+  text: string;
+  anchor?: string;
+  historyId?: string;
+}
+
 export interface SessionRecord {
   day: Day;
   kind: 'shift' | 'path';
@@ -243,6 +262,12 @@ export interface GameState {
   eventHistory: Record<string, Day[]>;
   firedHistory: string[];
   brokenAnchors: string[];
+  /** When and how each anchor broke (anchors.ts); absent in older saves. */
+  anchorLog?: AnchorRecord[];
+  /** Newspaper headlines about the world: divergences and the history that did not happen. */
+  headlines?: Headline[];
+  /** Downstream world reactions to broken anchors (worldView.ts reads them). */
+  world?: { crackdownCity?: City; crackdownUntil?: Day };
   activeLaws: string[];
   policyModifiers: { housingCostBp: number; incomeTaxBp: number; wageBp: number; employmentAccessBp: number; housingAccessBp: number; unrestBp: number };
   lawOverrides: Record<string, 'on' | 'off'>;
@@ -286,6 +311,9 @@ export function deserialiseState(json: string): GameState {
   state.policyModifiers.unrestBp ??= 0;
   state.lawOverrides ??= {};
   state.sessions ??= [];
+  state.anchorLog ??= [];
+  state.headlines ??= [];
+  state.world ??= {};
   state.openPathSession = undefined;
   state.legacy ??= [{ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay: state.player.birthDay }];
   state.player.paths = migratePaths(state.player.paths);

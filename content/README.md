@@ -45,6 +45,7 @@ Anything else renders as blank and is counted as "missing text" by `npm run obse
 | `player.educationLevel` (0–3) `educationStage` `school` | Schooling |
 | `player.married` `hasPartner` `childrenCount` | Family |
 | `player.paths.<crime\|fame\|military\|intelligence>.<field>` | Upper-tier paths: `active` `ever` `rank` (0–5) `peakRank` `standing` `heat` (0–100) `busy` (`none`/`prison`/`deployment`/`assignment`/`tour`) `operations` `successes` `setbacks`; crime `convictions` `arrests`; fame `reputation` `scandals` `fallen`; military `track` `deployments` `injuries` `veteran`; intelligence `clearance` (0–3) `burned` |
+| `world.anchors.<anchor>` `world.anchorYears.<anchor>` `world.divergence` `world.diverged.<domain>` `world.unrest` `world.crackdown` | World State (DECISIONS.md #67): whether an anchor is broken, whole years since it broke, how many anchors broke (in total or per domain: `politics` `crime` `fame` `military` `intelligence` `history`), unrest in basis points, and whether a police crackdown is on in the player's city. Events whose `when` reads `world.anchors.*` / `world.anchorYears.*` are 4× as likely for two years after that anchor breaks. |
 | `role.<id>.firstName` `surname` `fullName` `age` `sex` `alive` `relationship` (−100…100) `favour` `grudge` `nemesis` `bond` `relation` `context` `occupation` `yearsKnown` `memories` | One of the event's people |
 | `npc.<field>` | Same fields, for the event's first role |
 | `family.surname` · `neighbourhood.name` · `city.name` · `country.name` · `year` · `age` · `date` · `world.averageWage` | Setting |

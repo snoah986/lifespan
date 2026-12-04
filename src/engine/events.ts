@@ -24,6 +24,8 @@ import type { Card, LogEntry, Npc } from './state';
 import { addCorrespondence, correspondenceKind } from './desk';
 import { applyLegacyLifePath, applyPathEffect } from '../paths/effects';
 import { ATTRIBUTES } from './attributes';
+import { breakAnchor } from './anchors';
+import { anchorWeightBoost } from './worldView';
 import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
 import { LONDON_NEIGHBOURHOODS } from '../data/london';
 
@@ -195,7 +197,7 @@ export function pickContentEvent(sim: Sim): { ev: EventDef; roles: Record<string
     (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && isEligible(sim, ev),
   );
   for (let attempt = 0; attempt < 4 && pool.length > 0; attempt++) {
-    const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight })));
+    const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight * anchorWeightBoost(sim.state, e.when) })));
     const roles = castRoles(sim, ev);
     if (roles) return { ev, roles };
     pool.splice(pool.indexOf(ev), 1);
@@ -474,10 +476,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         s.player.flags = s.player.flags.filter((f) => f !== fx.flag);
         break;
       case 'break_anchor':
-        if (!s.brokenAnchors.includes(fx.anchor)) {
-          s.brokenAnchors.push(fx.anchor);
-          syncHistoricalLaws(sim);
-        }
+        breakAnchor(sim, fx.anchor, eventId ?? 'event');
         break;
       case 'law': {
         const law = sim.content.laws.get(fx.law);
@@ -527,7 +526,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
       }
       case 'political_office':
         s.player.office = { office: fx.office, party: fx.party, from: s.day };
-        if (!s.brokenAnchors.includes(fx.anchor)) s.brokenAnchors.push(fx.anchor);
+        breakAnchor(sim, fx.anchor, 'office');
         break;
       case 'memory_card':
         s.player.memoryCards.push({

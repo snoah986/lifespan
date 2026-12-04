@@ -120,6 +120,11 @@ export function buildChronicle(state: GameState): Chronicle {
   if (sessionSummary) career.push(sessionSummary);
 
   const history = byKind(state.log, ['history']).map((l) => `${yearOfDay(l.day)}, aged ${l.age}: ${l.title}.`);
+  // World State: anchors this life broke, and the history that therefore never happened (anchors.ts).
+  const divergence = [
+    ...(state.anchorLog ?? []).map((r) => `${yearOfDay(r.day)}: ${r.note ?? `the record parts from the history books (${r.domain})`}`),
+    ...(state.headlines ?? []).filter((h) => h.kind === 'counterfactual').map((h) => `${yearOfDay(h.day)}: it never happened here — "${h.title}".`),
+  ];
   const pathSummary = describePaths(p.paths, state.region);
   const documentaryMoments = state.log.filter((entry) => entry.significance >= 4 && entry.eventId !== 'death').slice(-8);
   const documentary = [
@@ -133,6 +138,7 @@ export function buildChronicle(state: GameState): Chronicle {
     { heading: 'Career', paragraphs: career.length ? career : ['Never held a regular job.'] },
     { heading: 'Personal life', paragraphs: personal.length ? personal : ['A quiet life, as far as the record shows.'] },
     { heading: 'Lived through', paragraphs: history.length ? history : ['Nothing that made the papers.'] },
+    ...(divergence.length ? [{ heading: 'How history diverged', paragraphs: divergence }] : []),
     { heading: 'Documentary: a life in the record', paragraphs: documentary.length ? documentary : ['The record is a quiet one: no court lists, no uniform, no headlines.'] },
     { heading: 'Estate record', paragraphs: [
       p.will ? `A will was signed in ${yearOfDay(p.will.signedDay)} for ${p.will.beneficiaries.length} named beneficiary${p.will.beneficiaries.length === 1 ? '' : 'ies'}.` : 'No signed will was found in the surviving papers.',

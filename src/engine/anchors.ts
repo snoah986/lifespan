@@ -1,0 +1,89 @@
+/**
+ * World State anchors (DECISIONS.md #67). Every way of breaking an anchor — a `break_anchor` or `political_office`
+ * effect, or a path milestone — goes through `breakAnchor`, which:
+ *   1. records it (brokenAnchors + anchorLog with day, domain and source), so it persists in saves;
+ *   2. re-syncs laws (some laws depend on anchors);
+ *   3. prints a headline (World view + Desk) and a log entry;
+ *   4. sets off the domain's downstream reaction (e.g. a police crackdown after a new underworld power).
+ * Timeline events whose anchor is broken are not just skipped: when their date passes, the World view records the
+ * history that did not happen (`counterfactual` headlines).
+ */
+import { yearOfDay, addYears } from './calendar';
+import { addCorrespondence, correspondenceKind } from './desk';
+import { log, syncHistoricalLaws } from './events';
+import { clamp, type Sim } from './sim';
+import type { AnchorRecord, Headline } from './state';
+import { anchorDomain, type AnchorDomain } from './worldView';
+
+const MAX_HEADLINES = 200;
+const CRACKDOWN_YEARS = 3;
+
+/** A parody paper of record for each region (never a real masthead). */
+export function paperName(region: 'uk' | 'us'): string {
+  return region === 'uk' ? 'The Evening Courier' : 'The New York Ledger';
+}
+
+export function addHeadline(sim: Sim, h: Omit<Headline, 'day'>): void {
+  const list = (sim.state.headlines ??= []);
+  list.push({ day: sim.state.day, ...h });
+  if (list.length > MAX_HEADLINES) list.splice(0, list.length - MAX_HEADLINES);
+}
+
+const DOMAIN_HEADLINE: Record<AnchorDomain, (city: string) => string> = {
+  politics: () => 'An upset nobody predicted',
+  crime: (city) => `Police chiefs promise to clean up ${city}`,
+  fame: () => 'A new name on every front page',
+  military: () => 'Changes at the top of the forces',
+  intelligence: () => 'Questions the government will not answer',
+  history: () => 'Not the way it was supposed to go',
+};
+
+/** Break an anchor. Returns false if it was already broken (nothing happens twice). */
+export function breakAnchor(sim: Sim, anchor: string, source: string, note?: string): boolean {
+  const s = sim.state;
+  if (s.brokenAnchors.includes(anchor)) return false;
+  const domain = anchorDomain(anchor);
+  s.brokenAnchors.push(anchor);
+  const rec: AnchorRecord = { anchor, day: s.day, domain, source, city: s.city, ...(note ? { note } : {}) };
+  (s.anchorLog ??= []).push(rec);
+  syncHistoricalLaws(sim);
+  const city = s.city === 'london' ? 'London' : 'New York';
+  const title = DOMAIN_HEADLINE[domain](city);
+  addHeadline(sim, { kind: 'divergence', title, text: note ?? `The record and the history books part company in ${yearOfDay(s.day)}.`, anchor });
+  if (note) log(sim, { kind: 'milestone', title: 'The record diverges', text: note, significance: 4, eventId: `anchor_${domain}` });
+  addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender: paperName(s.region), subject: title, body: note ?? title });
+  react(sim, rec);
+  return true;
+}
+
+/** The world pushes back. Each reaction is mechanical and read by the systems through worldView / state.world. */
+function react(sim: Sim, rec: AnchorRecord): void {
+  const s = sim.state;
+  const world = (s.world ??= {});
+  switch (rec.domain) {
+    case 'crime':
+      // A new power in the underworld brings a crackdown in that city: crime heat cools slowly, unrest rises.
+      world.crackdownCity = rec.city;
+      world.crackdownUntil = addYears(s.day, CRACKDOWN_YEARS);
+      s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp + 300, -5000, 5000);
+      break;
+    case 'politics':
+      // A changed election unsettles things for a while.
+      s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp + 200, -5000, 5000);
+      break;
+    case 'intelligence':
+      // An operation that went differently makes the service jumpy: everyone's heat rises a little.
+      s.player.paths.intelligence.heat = clamp(s.player.paths.intelligence.heat + 5, 0, 100);
+      break;
+    default:
+      break;
+  }
+}
+
+/** A conditional timeline event that will not happen because its anchor broke: recorded once, as a counterfactual. */
+export function recordCounterfactual(sim: Sim, historyId: string, title: string, anchor: string): void {
+  const s = sim.state;
+  if (s.firedHistory.includes(historyId)) return;
+  s.firedHistory.push(historyId);
+  addHeadline(sim, { kind: 'counterfactual', title, text: 'What the history books record for this date does not happen here.', anchor, historyId });
+}
