@@ -28,6 +28,7 @@ export const MINIGAME_ARCHETYPES = [
   'node_logic', // engineering, electrics, switchboard
   'source_verification', // journalism, research, fact-checking
   'negotiation', // sales, union rep, estate agent, diplomacy
+  'crisis_control', // high-stakes paths: crime, fame, military/intel, executive/finance
   'resource_management', // farming, shopkeeping, small business
   'training_circuit', // physical jobs, sports, military basic
   'precision_timing', // craft, surgery-lite, machining
