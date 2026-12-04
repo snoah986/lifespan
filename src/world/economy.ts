@@ -23,25 +23,26 @@ interface Point {
 
 export const currencyOf = (country: Country): Currency => (country === 'US' ? 'USD' : 'GBP');
 
-function key(country: Country, metric: EconomicMetric, occupation?: string): string {
-  return `${country}:${metric}:${occupation ?? ''}`;
+function key(country: Country, metric: EconomicMetric, occupation?: string, city?: string): string {
+  return `${country}:${city ?? ''}:${metric}:${occupation ?? ''}`;
 }
 
 export class Economy {
   private readonly series = new Map<string, Point[]>();
+  private readonly citySeries = new Map<string, Point[]>();
   private readonly opts: EconomyOptions;
 
   constructor(packs: readonly EconomicsPack[], opts: Partial<EconomyOptions> = {}) {
     this.opts = { ...DEFAULTS, ...opts };
     for (const pack of packs) {
-      if (pack.city !== undefined) continue; // city-specific series are looked up separately (later milestone)
       const pts: Point[] = pack.points.map((p) => {
         const unit = p.unit ?? pack.unit;
         const isMoney = unit === 'old_pence' || unit === 'pence' || unit === 'cents';
         const value = isMoney ? Number(fromContent({ amount: p.value, unit: unit as MoneyUnit }).units) : p.value;
         return { year: p.year + 0.5, value };
       });
-      this.series.set(key(pack.country, pack.metric, pack.occupation), pts);
+      const target = pack.city === undefined ? this.series : this.citySeries;
+      target.set(key(pack.country, pack.metric, pack.occupation, pack.city), pts);
     }
   }
 
@@ -50,8 +51,8 @@ export class Economy {
   }
 
   /** Raw interpolated value (base units / bp / index×1000) at a fractional year, or undefined if no data. */
-  private valueAt(k: string, fy: number, growth: number): number | undefined {
-    const pts = this.series.get(k);
+  private valueAt(k: string, fy: number, growth: number, source: ReadonlyMap<string, Point[]> = this.series): number | undefined {
+    const pts = source.get(k);
     if (!pts || pts.length === 0) return undefined;
     const first = pts[0]!;
     const last = pts[pts.length - 1]!;
@@ -90,10 +91,21 @@ export class Economy {
   }
 
   /** Any money series at a date. */
-  moneySeries(country: Country, metric: EconomicMetric, date: Day, occupation?: string): Money | undefined {
+  moneySeries(country: Country, metric: EconomicMetric, date: Day, occupation?: string, city?: string): Money | undefined {
     const growth = metric.endsWith('earnings') || metric.endsWith('wage') ? this.opts.futureWageGrowth : this.opts.futureInflation;
-    const v = this.valueAt(key(country, metric, occupation), fractionalYear(date), growth);
+    const v = (city === undefined ? undefined : this.valueAt(key(country, metric, occupation, city), fractionalYear(date), growth, this.citySeries))
+      ?? this.valueAt(key(country, metric, occupation), fractionalYear(date), growth);
     return v === undefined ? undefined : money(currencyOf(country), BigInt(Math.round(v)));
+  }
+
+  /** City-specific weekly rent, falling back to the national series if the city has no local data. */
+  weeklyRent(country: Country, date: Day, city?: string): Money | undefined {
+    return this.moneySeries(country, 'weekly_rent', date, undefined, city);
+  }
+
+  /** City-specific average home value, falling back to the national series if the city has no local data. */
+  averageHousePrice(country: Country, date: Day, city?: string): Money | undefined {
+    return this.moneySeries(country, 'average_house_price', date, undefined, city);
   }
 
   /** Average weekly earnings — the yardstick for "weeks of income" effects and job wages. */

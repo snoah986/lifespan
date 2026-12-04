@@ -1,0 +1,165 @@
+{
+  "kind": "economics",
+  "id": "new_york_weekly_rent",
+  "description": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition.",
+  "country": "US",
+  "city": "new_york",
+  "metric": "weekly_rent",
+  "unit": "cents",
+  "points": [
+    {
+      "year": 1945,
+      "value": 3800,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1950,
+      "value": 4900,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1960,
+      "value": 7500,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1970,
+      "value": 11200,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1980,
+      "value": 25200,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1990,
+      "value": 50000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2000,
+      "value": 70000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2010,
+      "value": 107000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2020,
+      "value": 155000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2025,
+      "value": 215000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2026,
+      "value": 222000,
+      "unit": "cents",
+      "sources": [
+        {
+          "title": "Historical Census of Housing Tables: Gross Rents and Home Values",
+          "publisher": "U.S. Census Bureau",
+          "url": "https://www.census.gov/data/tables/time-series/dec/coh-grossrents.html",
+          "note": "Weekly gross rent curve. 1940-2000 anchors use Census median gross rent for New York State/NYC where available; later values are ACS-era estimates. Includes utilities in the historical Census definition."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}

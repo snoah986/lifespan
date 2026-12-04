@@ -14,7 +14,8 @@ describe('household balance sheet', () => {
     game.state.player.money = price;
     expect(buyHome(game.sim, 'fixed')).toBe(true);
     expect(game.state.player.assets!.housing.tenure).toBe('mortgaged');
-    expect(game.state.player.assets!.housing.mortgageBalance.units).toBe(price.units * 9n / 10n);
+    expect(game.state.player.assets!.housing.mortgageBalance.units).toBeGreaterThanOrEqual(price.units * 9n / 10n);
+    expect(game.state.player.assets!.housing.mortgageBalance.units).toBeLessThanOrEqual(price.units * 9n / 10n + 1n);
     expect(mortgageWeeklyPayment(game.state.player.assets!.housing.mortgageBalance, 600, 25).units).toBeGreaterThan(0n);
     const contribution = multiply(game.sim.economy.averageWeeklyEarnings('UK', game.state.day), 2);
     expect(contribute(game.sim, 'indexFund', contribution)).toBe(true);

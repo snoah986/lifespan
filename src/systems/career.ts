@@ -9,6 +9,7 @@ import { birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim } f
 import type { Card } from '../engine/state';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { pathOccupied } from '../paths/paths';
+import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import {
   INTENSITY_RULES,
@@ -203,7 +204,9 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   const yearsAtLevel = yearsBetween(job.levelSince, s.day);
   const boss = Object.values(s.npcs).find((n) => n.isBoss && n.deathDay === undefined && n.context === 'work');
   const politicsBonus = boss ? Math.max(-0.01, Math.min(0.02, boss.relationship / 5000)) : 0;
-  const accessMultiplier = 1 + sim.state.policyModifiers.employmentAccessBp / 10_000;
+  const profile = neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws);
+  const neighbourhoodOpportunity = profile.opportunityBp + Math.round(profile.transitBp / 2);
+  const accessMultiplier = 1 + (sim.state.policyModifiers.employmentAccessBp + neighbourhoodOpportunity) / 10_000;
   if (job.level < 2 && yearsAtLevel >= PROMOTION_MIN_YEARS && job.performance > PROMOTION_THRESHOLD && sim.rng.events.chance(Math.min(0.25, Math.max(0, (0.02 + (job.performance - PROMOTION_THRESHOLD) * 0.3 + politicsBonus) * accessMultiplier)))) {
     job.level = (job.level + 1) as 0 | 1 | 2;
     job.levelSince = s.day;

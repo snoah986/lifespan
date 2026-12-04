@@ -3,8 +3,10 @@
  * Children live off their parents (no personal finance until 16 or leaving school).
  */
 import { add, compare, money, multiply, scale, sub, type Money } from '../engine/money';
+import { yearOfDay } from '../engine/calendar';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
+import { neighbourhoodProfile } from '../world/neighbourhoods';
 
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
@@ -37,7 +39,11 @@ export function weeklyCosts(sim: Sim): Money {
   // Housing: rent or a mortgage while working age; mostly paid off in retirement; housing benefit when out of work.
   const assets = p.assets;
   const housingShare = p.retired ? 0.05 : p.job ? 0.18 : service ? 0.1 : p.education.stage === 'university' ? 0.1 : 0.08;
-  const rent = multiply(multiply(awe, housingShare), Math.max(0.1, 1 + sim.state.policyModifiers.housingCostBp / 10_000));
+  const local = sim.economy.weeklyRent(sim.state.country, sim.state.day, sim.state.city);
+  const profile = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws);
+  // Historical rent packs describe a whole occupied dwelling; the player simulation shares a household's rent burden.
+  const localRentShare = local === undefined ? undefined : multiply(local, (housingShare / 0.18) * 0.23);
+  const rent = multiply(localRentShare ?? multiply(awe, housingShare), Math.max(0.1, 1 + (sim.state.policyModifiers.housingCostBp + profile.rentBp) / 10_000));
   const mortgage = assets?.housing.tenure === 'mortgaged' ? mortgageWeeklyPayment(assets.housing.mortgageBalance, assets.housing.rateType === 'fixed' ? assets.housing.fixedRateBp ?? 600 : sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500, assets.housing.yearsLeft) : money(awe.currency, 0n);
   const housing = assets?.housing.tenure === 'owned' ? money(awe.currency, 0n) : assets?.housing.tenure === 'mortgaged' ? mortgage : rent;
   // Everything else: most of what comes in goes out (a typical saving rate is under 10%), with a subsistence floor.
@@ -56,15 +62,17 @@ export function mortgageWeeklyPayment(balance: Money, rateBp: number, yearsLeft:
 }
 
 export function homePrice(sim: Sim): Money {
-  // A modest first home benchmark of 4.2 years of current national earnings, indexed with the wage series.
-  return multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 4.2 * 52);
+  // Prefer local historical prices; retain the earnings-based fallback for saves without city series.
+  return sim.economy.averageHousePrice(sim.state.country, sim.state.day, sim.state.city)
+    ?? multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 4.2 * 52);
 }
 
 export function buyHome(sim: Sim, rateType: 'fixed' | 'variable'): boolean {
   const p = sim.state.player, a = p.assets;
   if (!a || a.housing.tenure !== 'renting') return false;
   const price = homePrice(sim);
-  const depositRateBp = Math.max(500, 1000 - Math.round(sim.state.policyModifiers.housingAccessBp / 10));
+  const localAccessBp = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws).housingAccessBp;
+  const depositRateBp = Math.max(500, 1000 - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
   const deposit = scale(price, BigInt(depositRateBp), 10_000n);
   if (p.money.units < deposit.units) return false;
   p.money = sub(p.money, deposit);
@@ -99,8 +107,10 @@ export function tickFinance(sim: Sim, weeks: number): void {
   if (assets) {
     const oldCpi = sim.economy.priceIndex(sim.state.country, assets.lastValuationDay);
     const newCpi = sim.economy.priceIndex(sim.state.country, sim.state.day);
-    const aweBefore = sim.economy.averageWeeklyEarnings(sim.state.country, assets.lastValuationDay);
-    const aweNow = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+    const houseBefore = sim.economy.averageHousePrice(sim.state.country, assets.lastValuationDay, sim.state.city)
+      ?? sim.economy.averageWeeklyEarnings(sim.state.country, assets.lastValuationDay);
+    const houseNow = sim.economy.averageHousePrice(sim.state.country, sim.state.day, sim.state.city)
+      ?? sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
     const inflate = (value: Money, numerator: bigint, denominator: bigint) => scale(value, numerator, denominator);
     if (oldCpi && newCpi) {
       const n = BigInt(Math.max(1, Math.round(newCpi * 1_000_000)));
@@ -111,12 +121,12 @@ export function tickFinance(sim: Sim, weeks: number): void {
       const growth = (newCpi / oldCpi) * Math.pow(1.04, weeks / 52);
       assets.indexFund = multiply(assets.indexFund, growth);
     }
-    if (assets.housing.tenure !== 'renting' && aweBefore.units > 0n) {
-      assets.housing.homeValue = scale(assets.housing.homeValue, aweNow.units, aweBefore.units);
+    if (assets.housing.tenure !== 'renting' && houseBefore.units > 0n) {
+      assets.housing.homeValue = scale(assets.housing.homeValue, houseNow.units, houseBefore.units);
     }
     if (assets.housing.tenure === 'mortgaged' && weeks >= 1) {
       const principal = scale(assets.housing.mortgageBalance, BigInt(Math.max(1, Math.round(weeks * 1000))), BigInt(Math.max(1, Math.round(assets.housing.yearsLeft * 52 * 1000))));
-      assets.housing.mortgageBalance = principal.units >= assets.housing.mortgageBalance.units ? money(aweNow.currency, 0n) : sub(assets.housing.mortgageBalance, principal);
+      assets.housing.mortgageBalance = principal.units >= assets.housing.mortgageBalance.units ? money(houseNow.currency, 0n) : sub(assets.housing.mortgageBalance, principal);
       assets.housing.yearsLeft = Math.max(0, assets.housing.yearsLeft - weeks / 52);
       if (assets.housing.mortgageBalance.units === 0n) assets.housing.tenure = 'owned';
     }

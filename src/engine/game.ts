@@ -19,6 +19,7 @@ import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, m
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
 import { tickFinance, weeklyCosts } from '../systems/finance';
+import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { addCorrespondence } from './desk';
 import { add, formatMoney, multiply } from './money';
 import { givenName } from '../data/names';
@@ -400,7 +401,8 @@ export class Game {
     const age = playerAge(sim);
     ageHealth(p, age, sim.rng.health);
     const unrestStress = Math.round(s.policyModifiers.unrestBp / 500);
-    if (unrestStress !== 0) p.stress = clamp(p.stress + unrestStress, 0, 100);
+    const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws).crimeExposureBp / 1000);
+    if (unrestStress + neighbourhoodStress !== 0) p.stress = clamp(p.stress + unrestStress + neighbourhoodStress, 0, 100);
 
     for (const id of tickNpcsYearly(sim)) {
       const npc = s.npcs[id]!;
