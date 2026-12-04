@@ -184,6 +184,19 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'talk_show_2000s', jobId: 'host', label: 'Broadcast host', palette: '2000s' },
     ]),
   },
+  {
+    archetype: 'interrogation_vetting',
+    moduleId: 'interrogation_vetting',
+    name: 'Interrogation & Vetting',
+    blurb: 'Keep the story straight: answer, deflect or bluff while the investigator tests the proof.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, analytical: 15, stressTolerance: 15, memory: 14 },
+    skins: skins([
+      { id: 'police_interview_1950s', jobId: 'solicitor', label: 'Duty solicitor', palette: '1950s' },
+      { id: 'dv_vetting_2010s', jobId: 'vetting_officer', label: 'Vetting officer', palette: '2010s' },
+      { id: 'press_sting_2000s', jobId: 'publicist', label: 'Media target', palette: '2000s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {

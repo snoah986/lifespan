@@ -1,0 +1,619 @@
+/**
+ * Interrogation & Vetting — interview-room canvas.
+ *
+ * The recorder, the table, the investigator and four stances. Inputs arrive only through the
+ * module handle; the room never registers a listener.
+ */
+import type {
+  MinigameAction,
+  MinigameHandle,
+  MinigameInput,
+  MinigamePointer,
+  MinigameSessionCallbacks,
+} from '../types';
+import { resolveInterrogationSkin, stanceLabel, type InterrogationSkin, type InterrogationStance } from './skins';
+import {
+  MAX_INTERROGATION_STEP_MS,
+  availableStances,
+  buildInterrogationResult,
+  clamp,
+  clamp01,
+  createInterrogationState,
+  executeStance,
+  interrogationScore,
+  summarizeInterrogation,
+  tickInterrogation,
+  type InterrogationState,
+} from './logic';
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface InterrogationLayout {
+  width: number;
+  height: number;
+  margin: number;
+  header: Rect;
+  room: Rect;
+  side: Rect;
+  footer: Rect;
+  actions: Rect[];
+  fonts: { tiny: number; small: number; body: number; heading: number; title: number };
+}
+
+export function computeInterrogationLayout(width: number, height: number): InterrogationLayout {
+  const w = Math.max(360, Number.isFinite(width) ? width : 1280);
+  const h = Math.max(280, Number.isFinite(height) ? height : 720);
+  const margin = clamp(w * 0.018, 9, 28);
+  const gap = clamp(w * 0.012, 7, 16);
+  const headerH = clamp(h * 0.105, 48, 104);
+  const footerH = clamp(h * 0.12, 54, 104);
+  const header: Rect = { x: margin, y: margin, w: w - margin * 2, h: headerH };
+  const footer: Rect = { x: margin, y: h - footerH - margin, w: w - margin * 2, h: footerH };
+  const bodyTop = header.y + header.h + gap;
+  const bodyH = Math.max(90, footer.y - bodyTop - gap);
+  const roomW = w < 760 ? w * 0.56 : w * 0.62;
+  const room: Rect = { x: margin, y: bodyTop, w: roomW, h: bodyH };
+  const side: Rect = { x: room.x + room.w + gap, y: bodyTop, w: w - margin - (room.x + room.w + gap), h: bodyH };
+
+  const actionGap = gap * 0.6;
+  const actionW = (footer.w - actionGap * 5) / 4;
+  const actions: Rect[] = [];
+  for (let index = 0; index < 4; index++) {
+    actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
+  }
+
+  return {
+    width: w,
+    height: h,
+    margin,
+    header,
+    room,
+    side,
+    footer,
+    actions,
+    fonts: {
+      tiny: clamp(h * 0.0135, 7, 11),
+      small: clamp(h * 0.017, 8, 13),
+      body: clamp(h * 0.021, 10, 16),
+      heading: clamp(h * 0.027, 13, 23),
+      title: clamp(h * 0.038, 17, 34),
+    },
+  };
+}
+
+function inside(rect: Rect, x: number, y: number): boolean {
+  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
+}
+
+function pct(value: number): string {
+  return `${Math.round(clamp(value, 0, 100))}%`;
+}
+
+export class InterrogationVettingGame implements MinigameHandle {
+  private readonly host: HTMLElement;
+  private readonly input: MinigameInput;
+  private readonly callbacks: MinigameSessionCallbacks;
+  private readonly skin: InterrogationSkin;
+  private readonly state: InterrogationState;
+  private readonly canvas: HTMLCanvasElement;
+  private readonly ctx: CanvasRenderingContext2D | null;
+  private readonly startedAt: number;
+  private layout: InterrogationLayout;
+
+  private raf = 0;
+  private lastFrame = 0;
+  private paused = false;
+  private reported = false;
+  private destroyed = false;
+  private size = { width: 0, height: 0 };
+  private flashLife = 2200;
+
+  constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
+    this.host = host;
+    this.input = input;
+    this.callbacks = callbacks;
+    this.skin = resolveInterrogationSkin(input);
+    this.state = createInterrogationState(input, this.skin, callbacks.rng);
+    this.startedAt = performance.now();
+
+    this.canvas = document.createElement('canvas');
+    this.canvas.dataset.minigame = 'interrogation_vetting';
+    this.canvas.style.display = 'block';
+    this.canvas.style.width = '100%';
+    this.canvas.style.height = '100%';
+    this.canvas.style.touchAction = 'none';
+    this.canvas.setAttribute('aria-label', `${this.skin.venue}: interrogation and vetting`);
+    host.appendChild(this.canvas);
+    this.ctx = this.canvas.getContext('2d');
+
+    const measured = this.measure();
+    this.size = measured;
+    this.layout = computeInterrogationLayout(measured.width, measured.height);
+    this.applyCanvasSize();
+    if (!this.ctx) this.showFailure();
+  }
+
+  start(): void {
+    if (this.destroyed) return;
+    this.lastFrame = performance.now();
+    this.raf = requestAnimationFrame(this.tick);
+  }
+
+  pause(): void {
+    this.paused = true;
+  }
+
+  resume(): void {
+    this.paused = false;
+    this.lastFrame = performance.now();
+  }
+
+  resize(width?: number, height?: number): void {
+    if (this.destroyed) return;
+    const measured =
+      width !== undefined && height !== undefined && width > 0 && height > 0
+        ? { width: Math.round(width), height: Math.round(height) }
+        : this.measure();
+    if (measured.width === this.size.width && measured.height === this.size.height) return;
+    this.size = measured;
+    this.layout = computeInterrogationLayout(measured.width, measured.height);
+    this.applyCanvasSize();
+  }
+
+  debugSnapshot(): { score: number; metrics: Record<string, number>; status: string } {
+    const summary = summarizeInterrogation(this.state);
+    return { score: summary.score, metrics: summary.metrics, status: this.state.status };
+  }
+
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    cancelAnimationFrame(this.raf);
+    if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
+  }
+
+  /** Enter / ↑ measured truth · X / → calculated bluff · B / ↓ no comment · ← deflect · P pause. */
+  handleAction(action: MinigameAction, pressed = true): void {
+    if (this.destroyed || !pressed) return;
+    if (action === 'pause') {
+      this.paused = !this.paused;
+      this.lastFrame = performance.now();
+      return;
+    }
+    if (this.paused) {
+      if (action === 'confirm') this.paused = false;
+      return;
+    }
+    if (this.state.finished) return;
+    switch (action) {
+      case 'confirm':
+      case 'up':
+        this.perform('measured_truth');
+        break;
+      case 'alt':
+      case 'right':
+        this.perform('calculated_bluff');
+        break;
+      case 'back':
+      case 'down':
+        this.perform('no_comment');
+        break;
+      case 'left':
+      case 'tab_prev':
+      case 'tab_next':
+        this.perform('deflect');
+        break;
+      default:
+        break;
+    }
+  }
+
+  handlePointer(pointer: MinigamePointer): void {
+    if (this.destroyed || pointer.kind !== 'down' || this.paused || this.state.finished) return;
+    const stances = availableStances();
+    for (let index = 0; index < stances.length; index++) {
+      if (inside(this.layout.actions[index]!, pointer.x, pointer.y)) {
+        this.perform(stances[index]!);
+        return;
+      }
+    }
+  }
+
+  private perform(stance: InterrogationStance): void {
+    executeStance(this.state, stance, this.callbacks.rng);
+    this.flashLife = 1900;
+  }
+
+  private measure(): { width: number; height: number } {
+    const width = this.host.clientWidth || this.host.getBoundingClientRect?.().width || 960;
+    const height = this.host.clientHeight || this.host.getBoundingClientRect?.().height || 540;
+    return { width: Math.max(360, Math.round(width)), height: Math.max(280, Math.round(height)) };
+  }
+
+  private applyCanvasSize(): void {
+    const dpr = clamp(globalThis.devicePixelRatio || 1, 1, 3);
+    this.canvas.width = Math.max(1, Math.round(this.size.width * dpr));
+    this.canvas.height = Math.max(1, Math.round(this.size.height * dpr));
+    this.canvas.style.width = '100%';
+    this.canvas.style.height = '100%';
+    this.ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  private readonly tick = (now: number): void => {
+    const dt = clamp(now - this.lastFrame, 0, 250);
+    this.lastFrame = now;
+    if (!this.paused && !this.state.finished) {
+      let remaining = dt;
+      while (remaining > 0 && !this.state.finished) {
+        const step = Math.min(MAX_INTERROGATION_STEP_MS, remaining);
+        tickInterrogation(this.state, step, this.callbacks.rng);
+        remaining -= step;
+      }
+      this.flashLife = Math.max(0, this.flashLife - dt);
+      this.callbacks.onProgress?.(clamp01(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)));
+      if (this.state.finished) this.finish();
+    }
+    this.draw();
+    if (!this.destroyed) this.raf = requestAnimationFrame(this.tick);
+  };
+
+  private finish(): void {
+    if (this.reported) return;
+    this.reported = true;
+    this.paused = true;
+    this.callbacks.onFinish(buildInterrogationResult(this.state, this.input, performance.now() - this.startedAt, false));
+  }
+
+  private showFailure(): void {
+    const message = document.createElement('div');
+    message.textContent = 'Interrogation & Vetting: this display could not give the canvas a 2D context.';
+    message.style.color = this.skin.palette.text;
+    message.style.background = this.skin.palette.panel;
+    message.style.padding = '24px';
+    message.style.fontFamily = 'Arial, sans-serif';
+    this.host.appendChild(message);
+  }
+
+  /* ---------------------------------------------------------------- drawing */
+
+  private draw(): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const { width: w, height: h } = this.size;
+    const p = this.skin.palette;
+    ctx.save();
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, w, h);
+    this.drawHeader(ctx);
+    this.drawRoom(ctx);
+    this.drawSide(ctx);
+    this.drawFooter(ctx);
+
+    if (this.state.finished) {
+      ctx.fillStyle = 'rgba(5,6,8,0.74)';
+      ctx.fillRect(0, 0, w, h);
+      const won = this.state.reason === 'cleared';
+      this.text(ctx, won ? 'CLEARED' : this.state.reason === 'collapse' ? 'ACCOUNT COLLAPSED' : 'EXPOSED', w / 2, h * 0.44, {
+        font: `900 ${this.layout.fonts.title}px "Courier New", monospace`,
+        color: won ? p.good : p.bad,
+        align: 'center',
+      });
+      this.text(ctx, won ? this.skin.winLabel : this.skin.lossLabel, w / 2, h * 0.54, {
+        font: `800 ${this.layout.fonts.heading}px Arial, sans-serif`,
+        color: won ? p.accentSoft : p.bad,
+        align: 'center',
+      });
+      this.text(ctx, `SUSPICION ${pct(this.state.suspicion)} · SCORE ${pct(interrogationScore(this.state) * 100)}`, w / 2, h * 0.61, {
+        font: `700 ${this.layout.fonts.small}px "Courier New", monospace`,
+        color: p.dim,
+        align: 'center',
+      });
+    } else if (this.paused) {
+      ctx.fillStyle = 'rgba(5,6,8,0.64)';
+      ctx.fillRect(0, 0, w, h);
+      this.text(ctx, 'PAUSED', w / 2, h / 2, {
+        font: `900 ${this.layout.fonts.title}px "Courier New", monospace`,
+        color: p.text,
+        align: 'center',
+      });
+    }
+    ctx.restore();
+  }
+
+  private drawHeader(ctx: CanvasRenderingContext2D): void {
+    const p = this.skin.palette;
+    const { header, fonts } = this.layout;
+    const remaining = Math.max(0, this.state.config.sessionSeconds - this.state.elapsedMs / 1000);
+    ctx.fillStyle = p.panel;
+    this.roundRect(ctx, header.x, header.y, header.w, header.h, 8);
+    ctx.fill();
+    this.text(ctx, this.skin.venue, header.x + 11, header.y + fonts.small + 4, {
+      font: `800 ${fonts.small}px Arial, sans-serif`,
+      color: p.accent,
+    });
+    this.text(ctx, `${this.skin.role.toUpperCase()} · ${this.skin.subjectLabel.toUpperCase()}`, header.x + 11, header.y + fonts.heading + 7, {
+      font: `800 ${fonts.heading}px Georgia, serif`,
+      color: p.text,
+      maxWidth: header.w * 0.6,
+    });
+    this.text(ctx, `SUSPICION ${pct(this.state.suspicion)} · ${this.state.activePrompt ? 'QUESTION LIVE' : 'WRITING NOTES'}`, header.x + header.w - 11, header.y + fonts.small + 4, {
+      font: `700 ${fonts.small}px "Courier New", monospace`,
+      color: this.state.suspicion > 65 ? p.bad : p.dim,
+      align: 'right',
+    });
+    this.text(ctx, `T-${Math.ceil(remaining)}s`, header.x + header.w - 11, header.y + fonts.heading + 7, {
+      font: `800 ${fonts.heading}px "Courier New", monospace`,
+      color: remaining < 10 ? p.warn : p.accentSoft,
+      align: 'right',
+    });
+  }
+
+  private drawRoom(ctx: CanvasRenderingContext2D): void {
+    const p = this.skin.palette;
+    const { room, fonts } = this.layout;
+    ctx.fillStyle = p.wall;
+    this.roundRect(ctx, room.x, room.y, room.w, room.h, 8);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(room.x + 1, room.y + 1, room.w - 2, room.h - 2);
+    ctx.clip();
+
+    const tableY = room.y + room.h * 0.58;
+    const mirrorY = room.y + fonts.heading + 12;
+    ctx.fillStyle = this.alpha(p.bgDeep, 0.5);
+    ctx.fillRect(room.x + room.w * 0.36, mirrorY, room.w * 0.28, room.h * 0.25);
+    ctx.strokeStyle = this.alpha(p.wallLight, 0.7);
+    ctx.strokeRect(room.x + room.w * 0.36, mirrorY, room.w * 0.28, room.h * 0.25);
+    for (let index = 0; index < 4; index++) {
+      ctx.beginPath();
+      ctx.moveTo(room.x + room.w * 0.37, mirrorY + 4 + index * room.h * 0.06);
+      ctx.lineTo(room.x + room.w * 0.62, mirrorY + room.h * 0.2 - index * room.h * 0.02);
+      ctx.strokeStyle = this.alpha(p.wallLight, 0.15);
+      ctx.stroke();
+    }
+    this.text(ctx, 'OBSERVATION', room.x + room.w * 0.375, mirrorY + 12, {
+      font: `700 ${fonts.tiny}px Arial, sans-serif`,
+      color: p.dim,
+    });
+
+    ctx.fillStyle = p.table;
+    ctx.fillRect(room.x + room.w * 0.12, tableY, room.w * 0.76, room.h * 0.06);
+    this.drawPerson(ctx, room.x + room.w * 0.26, tableY - room.h * 0.02, false);
+    this.drawPerson(ctx, room.x + room.w * 0.74, tableY - room.h * 0.02, true);
+    this.drawRecorder(ctx, room.x + room.w * 0.49, tableY - 4);
+
+    const cardX = room.x + 12;
+    const cardY = tableY + room.h * 0.12;
+    const cardW = room.w - 24;
+    const cardH = room.y + room.h - cardY - 12;
+    ctx.fillStyle = p.panelAlt;
+    this.roundRect(ctx, cardX, cardY, cardW, cardH, 6);
+    ctx.fill();
+    const active = this.state.activePrompt;
+    this.text(ctx, active ? 'QUESTION ON THE TABLE' : 'RECESS', cardX + 10, cardY + fonts.small + 4, {
+      font: `800 ${fonts.tiny}px Arial, sans-serif`,
+      color: active ? p.accent : p.dim,
+    });
+    if (!active) {
+      this.text(ctx, 'The investigator writes. The next question is coming.', cardX + 10, cardY + fonts.small + fonts.body + 8, {
+        font: `700 ${fonts.body}px Georgia, serif`,
+        color: p.text,
+        maxWidth: cardW - 20,
+      });
+      this.text(ctx, `NEXT IN ${(this.state.promptTimerMs / 1000).toFixed(1)}s`, cardX + 10, cardY + cardH - 12, {
+        font: `700 ${fonts.small}px "Courier New", monospace`,
+        color: p.dim,
+      });
+    } else {
+      this.text(ctx, active.text, cardX + 10, cardY + fonts.small + fonts.body + 7, {
+        font: `800 ${fonts.heading}px Georgia, serif`,
+        color: p.text,
+        maxWidth: cardW - 20,
+      });
+      this.text(ctx, active.hasProof ? `PROOF: ${active.proofHint.toUpperCase()}` : `NO HARD PROOF · ${active.kind.toUpperCase()}`, cardX + 10, cardY + fonts.small + fonts.body * 2 + 12, {
+        font: `700 ${fonts.tiny}px "Courier New", monospace`,
+        color: active.hasProof ? p.warn : p.good,
+        maxWidth: cardW - 20,
+      });
+      const frac = clamp01(active.patienceMs / Math.max(1, active.patienceTotalMs));
+      const barY = cardY + cardH - 15;
+      ctx.fillStyle = p.bgDeep;
+      this.roundRect(ctx, cardX + 10, barY, cardW - 20, 6, 3);
+      ctx.fill();
+      ctx.fillStyle = frac > 0.35 ? p.accent : p.bad;
+      this.roundRect(ctx, cardX + 10, barY, (cardW - 20) * frac, 6, 3);
+      ctx.fill();
+      this.text(ctx, `ANSWER WINDOW ${(active.patienceMs / 1000).toFixed(1)}s`, cardX + 10, barY - 4, {
+        font: `700 ${fonts.tiny}px "Courier New", monospace`,
+        color: frac > 0.35 ? p.accentSoft : p.bad,
+      });
+    }
+    ctx.restore();
+  }
+
+  private drawPerson(ctx: CanvasRenderingContext2D, x: number, y: number, facing: boolean): void {
+    const p = this.skin.palette;
+    const size = Math.max(12, this.layout.room.w * 0.045);
+    ctx.beginPath();
+    ctx.arc(x, y - size * 0.9, size * 0.45, 0, Math.PI * 2);
+    ctx.fillStyle = p.wallLight;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.8, y + size * 0.5);
+    ctx.quadraticCurveTo(x, y - size * 0.5, x + size * 0.8, y + size * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = facing ? this.alpha(p.accent, 0.55) : this.alpha(p.panel, 0.9);
+    ctx.fill();
+  }
+
+  private drawRecorder(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    const p = this.skin.palette;
+    ctx.fillStyle = p.bgDeep;
+    this.roundRect(ctx, x - 15, y - 8, 30, 12, 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y - 2, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = p.bad;
+    ctx.fill();
+    this.text(ctx, 'REC', x + 19, y, {
+      font: `700 ${this.layout.fonts.tiny}px "Courier New", monospace`,
+      color: p.bad,
+    });
+  }
+
+  private drawSide(ctx: CanvasRenderingContext2D): void {
+    const p = this.skin.palette;
+    const { side, fonts } = this.layout;
+    ctx.fillStyle = p.panel;
+    this.roundRect(ctx, side.x, side.y, side.w, side.h, 8);
+    ctx.fill();
+    this.text(ctx, 'THE RECORD', side.x + 11, side.y + fonts.heading + 4, {
+      font: `800 ${fonts.heading}px Arial, sans-serif`,
+      color: p.text,
+    });
+    const barW = side.w - 22;
+    let y = side.y + fonts.heading + fonts.body + 12;
+    this.bar(ctx, 'STORY CONSISTENCY', this.state.consistency, 100, side.x + 11, y, barW, p.good, p);
+    y += fonts.body + 20;
+    this.bar(ctx, 'STRESS / PULSE', this.state.stress, 100, side.x + 11, y, barW, p.warn, p);
+    y += fonts.body + 20;
+    this.bar(ctx, 'INVESTIGATOR SUSPICION', this.state.suspicion, 100, side.x + 11, y, barW, p.bad, p);
+
+    const statY = side.y + side.h - fonts.small * 4.2;
+    this.text(ctx, `CONTRADICTIONS ${this.state.stats.contradictions} · TIMEOUTS ${this.state.stats.timedOut}`, side.x + 11, statY, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: this.state.stats.contradictions > 0 ? p.bad : p.dim,
+      maxWidth: barW,
+    });
+    this.text(ctx, `BLUFFS ${this.state.stats.bluffsLanded}/${this.state.stats.bluffs} LANDED`, side.x + 11, statY + fonts.small + 4, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.dim,
+      maxWidth: barW,
+    });
+    const history = this.state.history.slice(-2);
+    history.forEach((entry, index) => {
+      this.text(ctx, `${stanceLabel(entry.stance)}${entry.contradiction ? ' · CONTRADICTION' : ''}`, side.x + 11, statY + fonts.small * (index + 3) + 6, {
+        font: `700 ${fonts.tiny}px Arial, sans-serif`,
+        color: entry.contradiction ? p.bad : p.dim,
+        maxWidth: barW,
+      });
+    });
+  }
+
+  private bar(
+    ctx: CanvasRenderingContext2D,
+    label: string,
+    value: number,
+    max: number,
+    x: number,
+    y: number,
+    width: number,
+    color: string,
+    palette: InterrogationSkin['palette'],
+  ): void {
+    this.text(ctx, `${label} ${pct(value)}`, x, y, {
+      font: `700 ${this.layout.fonts.tiny}px Arial, sans-serif`,
+      color: palette.dim,
+    });
+    ctx.fillStyle = palette.bgDeep;
+    this.roundRect(ctx, x, y + 4, width, 7, 4);
+    ctx.fill();
+    ctx.fillStyle = color;
+    this.roundRect(ctx, x, y + 4, width * clamp01(value / max), 7, 4);
+    ctx.fill();
+  }
+
+  private drawFooter(ctx: CanvasRenderingContext2D): void {
+    const p = this.skin.palette;
+    const { footer, actions, fonts } = this.layout;
+    ctx.fillStyle = p.bgDeep;
+    this.roundRect(ctx, footer.x, footer.y, footer.w, footer.h, 7);
+    ctx.fill();
+    const stances = availableStances();
+    const hints: Record<InterrogationStance, string> = {
+      no_comment: 'B',
+      measured_truth: 'ENTER',
+      deflect: '←',
+      calculated_bluff: 'X',
+    };
+    stances.forEach((stance, index) => {
+      const rect = actions[index];
+      if (!rect) return;
+      const disabled = !this.state.activePrompt;
+      ctx.fillStyle = disabled ? p.panel : stance === 'calculated_bluff' ? p.panelAlt : p.panel;
+      this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 5);
+      ctx.fill();
+      if (stance === 'calculated_bluff' && !disabled) {
+        ctx.strokeStyle = this.alpha(p.warn, 0.7);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      this.text(ctx, stanceLabel(stance), rect.x + 7, rect.y + fonts.body + 6, {
+        font: `800 ${fonts.tiny}px Arial, sans-serif`,
+        color: disabled ? p.dim : stance === 'calculated_bluff' ? p.warn : stance === 'measured_truth' ? p.good : p.text,
+        maxWidth: rect.w - 14,
+      });
+      this.text(ctx, hints[stance], rect.x + rect.w - 7, rect.y + rect.h - 5, {
+        font: `700 ${fonts.tiny}px "Courier New", monospace`,
+        color: p.dim,
+        align: 'right',
+      });
+    });
+    this.text(ctx, this.state.status, footer.x + 9, footer.y + footer.h - 5, {
+      font: `600 ${fonts.tiny}px Arial, sans-serif`,
+      color: this.flashLife > 0 ? p.accentSoft : p.dim,
+      maxWidth: footer.w * 0.7,
+    });
+  }
+
+  private text(
+    ctx: CanvasRenderingContext2D,
+    value: string,
+    x: number,
+    y: number,
+    options: { font: string; color: string; align?: CanvasTextAlign; maxWidth?: number },
+  ): void {
+    ctx.save();
+    ctx.font = options.font;
+    ctx.fillStyle = options.color;
+    ctx.textAlign = options.align ?? 'left';
+    ctx.textBaseline = 'alphabetic';
+    const text = options.maxWidth ? this.truncate(ctx, value, options.maxWidth) : value;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  private truncate(ctx: CanvasRenderingContext2D, value: string, maxWidth: number): string {
+    if (ctx.measureText(value).width <= maxWidth) return value;
+    let text = value;
+    while (text.length > 1 && ctx.measureText(`${text}…`).width > maxWidth) text = text.slice(0, -1);
+    return `${text}…`;
+  }
+
+  private alpha(hex: string, value: number): string {
+    const raw = hex.replace('#', '');
+    const expanded = raw.length === 3 ? raw.split('').map((part) => part + part).join('') : raw;
+    const number = Number.parseInt(expanded, 16);
+    if (!Number.isFinite(number)) return `rgba(255,255,255,${clamp01(value)})`;
+    return `rgba(${(number >> 16) & 255},${(number >> 8) & 255},${number & 255},${clamp01(value)})`;
+  }
+
+  private roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number): void {
+    const r = Math.min(radius, Math.abs(width) / 2, Math.abs(height) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  }
+}
+
+export type { InterrogationSkin, InterrogationStance, InterrogationState };
