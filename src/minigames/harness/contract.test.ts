@@ -159,32 +159,37 @@ describe('registered minigame contract', () => {
     }
   });
 
-  it('returns a valid, deterministic, capped auto-resolve for every skin', () => {
+  it('returns a valid, deterministic, capped auto-resolve for every skin and pacing', () => {
     for (const game of HARNESS_GAMES) {
       const module = modules.find((candidate) => candidate.archetype === game.archetype)!;
       expect(module, `missing module for ${game.archetype}`).toBeDefined();
 
-      game.skins.forEach((skin, index) => {
-        const input = buildHarnessInput(game, skin.id, {
-          intensity: INTENSITIES[index % INTENSITIES.length]!,
-          difficulty: 0.55,
-          targetDurationSec: TARGET_DURATIONS[index % TARGET_DURATIONS.length]!,
-        });
-        const first = module.autoResolve(input, createRng(`contract-${game.archetype}-${skin.id}`, 'minigame'));
-        const second = module.autoResolve(input, createRng(`contract-${game.archetype}-${skin.id}`, 'minigame'));
+      for (const skin of game.skins) {
+        for (const intensity of INTENSITIES) {
+          for (const duration of TARGET_DURATIONS) {
+            const input = buildHarnessInput(game, skin.id, {
+              intensity,
+              difficulty: 0.55,
+              targetDurationSec: duration,
+            });
+            const seed = `contract-${game.archetype}-${skin.id}-${intensity}-${duration}`;
+            const first = module.autoResolve(input, createRng(seed, 'minigame'));
+            const second = module.autoResolve(input, createRng(seed, 'minigame'));
 
-        expect(first).toEqual(second);
-        expect(() => MinigameResultSchema.parse(first)).not.toThrow();
-        expect(first.autoResolved).toBe(true);
-        expect(first.completed).toBe(true);
-        expect(first.score).toBeGreaterThanOrEqual(0);
-        expect(first.score).toBeLessThanOrEqual(AUTO_RESOLVE_SCORE_CAP);
-        expect(first.durationMs).toBe(0);
-        expect(first.attributeGains).toEqual({});
-        expect(first.sessionId).toBe(input.sessionId);
-      });
+            expect(first).toEqual(second);
+            expect(() => MinigameResultSchema.parse(first)).not.toThrow();
+            expect(first.autoResolved).toBe(true);
+            expect(first.completed).toBe(true);
+            expect(first.score).toBeGreaterThanOrEqual(0);
+            expect(first.score).toBeLessThanOrEqual(AUTO_RESOLVE_SCORE_CAP);
+            expect(first.durationMs).toBe(0);
+            expect(first.attributeGains).toEqual({});
+            expect(first.sessionId).toBe(input.sessionId);
+          }
+        }
+      }
     }
-  });
+  }, 30_000);
 
   it('keeps every runtime module free of window/document event listeners', () => {
     const runtimeFiles = ['game.ts', 'logic.ts', 'index.ts', 'autoResolve.ts'] as const;
@@ -201,42 +206,46 @@ describe('registered minigame contract', () => {
     }
   });
 
-  it('mounts, resizes, accepts actions and pointers, steps and destroys every canvas module', async () => {
+  it('mounts every canvas skin, resizes, accepts actions and pointers, steps and destroys', async () => {
     for (const game of HARNESS_GAMES) {
       // Factory Conveyor mounts a PixiJS Application (WebGL); it is exercised in the browser harness.
       if (game.moduleId === 'factory_conveyor') continue;
       const module = modules.find((candidate) => candidate.archetype === game.archetype)!;
-      const input = buildHarnessInput(game, game.skins[0]!.id, {
-        intensity: 'standard',
-        difficulty: 0.5,
-        targetDurationSec: 30,
-      });
-      const session = new HarnessSession(() => module, input, { seed: `mount-${game.archetype}` });
-      await session.mount(new FakeHost() as unknown as HTMLElement);
+      for (const skin of game.skins) {
+        const input = buildHarnessInput(game, skin.id, {
+          intensity: 'standard',
+          difficulty: 0.5,
+          targetDurationSec: 30,
+        });
+        const session = new HarnessSession(() => module, input, {
+          seed: `mount-${game.archetype}-${skin.id}`,
+        });
+        await session.mount(new FakeHost() as unknown as HTMLElement);
 
-      expect(session.error).toBeNull();
-      expect(session.snapshot.mounted).toBe(true);
-      session.resize(1024, 640);
-      session.action('left');
-      session.action('confirm');
-      session.action('confirm', false);
-      session.pointer(512, 320, 'move');
-      session.pointer(512, 320, 'down');
-      session.pointer(512, 320, 'up');
-      session.step(500);
+        expect(session.error, `${game.archetype}/${skin.id} failed to mount`).toBeNull();
+        expect(session.snapshot.mounted).toBe(true);
+        session.resize(1024, 640);
+        session.action('left');
+        session.action('confirm');
+        session.action('confirm', false);
+        session.pointer(512, 320, 'move');
+        session.pointer(512, 320, 'down');
+        session.pointer(512, 320, 'up');
+        session.step(500);
 
-      expect(session.snapshot.elapsedMs).toBe(500);
-      expect(session.snapshot.error).toBeNull();
-      expect(session.snapshot.finished).toBe(false);
+        expect(session.snapshot.elapsedMs).toBe(500);
+        expect(session.snapshot.error).toBeNull();
+        expect(session.snapshot.finished).toBe(false);
 
-      const debug = session.snapshot.debug;
-      expect(debug, `missing live debug snapshot for ${game.archetype}`).not.toBeNull();
-      expect(debug!.score).toBeGreaterThanOrEqual(0);
-      expect(debug!.score).toBeLessThanOrEqual(1);
-      expect(Object.keys(debug!.metrics).length).toBeGreaterThan(0);
+        const debug = session.snapshot.debug;
+        expect(debug, `missing live debug snapshot for ${game.archetype}/${skin.id}`).not.toBeNull();
+        expect(debug!.score).toBeGreaterThanOrEqual(0);
+        expect(debug!.score).toBeLessThanOrEqual(1);
+        expect(Object.keys(debug!.metrics).length).toBeGreaterThan(0);
 
-      session.destroy();
-      expect(session.snapshot.mounted).toBe(false);
+        session.destroy();
+        expect(session.snapshot.mounted).toBe(false);
+      }
     }
-  });
+  }, 30_000);
 });
