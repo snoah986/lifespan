@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minigame harness — every shift</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #121614; color: #edf2ec; }
+      body { display: flex; flex-direction: column; font: 12px/1.45 "Helvetica Neue", Arial, sans-serif; }
+      code, pre, .mono { font-family: "Courier New", monospace; }
+      #toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; padding: 10px 14px; background: #202823; border-bottom: 2px solid #0a0d0b; }
+      #toolbar strong { font: 800 15px/1 "Arial Black", Impact, sans-serif; letter-spacing: 2px; text-transform: uppercase; align-self: center; }
+      #toolbar label { display: flex; flex-direction: column; gap: 3px; color: #9fb0a3; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+      select, input[type="text"], input[type="range"], button { font: inherit; color: #edf2ec; background: #2a352d; border: 1px solid #47564b; border-radius: 5px; padding: 4px 7px; }
+      input[type="text"] { width: 150px; }
+      input[type="range"] { width: 130px; padding: 0; }
+      button { cursor: pointer; }
+      button:hover { border-color: #6fc28a; }
+      button.primary { background: #3d7a52; border-color: #6fc28a; color: #0c130e; font-weight: 700; }
+      #buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      #layout { flex: 1 1 auto; min-height: 0; display: flex; }
+      #stage { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: #0e120f; }
+      #host { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+      #host canvas { display: block; width: 100%; height: 100%; }
+      #status { padding: 6px 12px; background: #18201a; border-top: 1px solid #2b382e; color: #b8c8ba; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #inspector { flex: 0 0 340px; overflow: auto; padding: 12px; background: #1a211c; border-left: 2px solid #0a0d0b; }
+      #inspector h3 { margin: 14px 0 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 1.4px; color: #88a08f; }
+      #inspector p { margin: 4px 0; color: #c7d4c9; }
+      #moduleMeta { color: #9fb0a3; }
+      #clock { font: 700 18px/1.2 "Courier New", monospace; color: #8fd4a9; }
+      #progress { font: 700 13px/1.2 "Courier New", monospace; color: #d9c173; }
+      #manualResult, #autoResult { white-space: pre-wrap; margin: 0; padding: 7px; background: #101612; border: 1px solid #2d3b31; border-radius: 5px; color: #dfeade; font-size: 11px; }
+      #metrics, #incidents, #liveMetrics { font-size: 11px; color: #c7d4c9; }
+      #metrics div, #liveMetrics div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted #2d3b31; padding: 2px 0; }
+      #metrics span:last-child, #liveMetrics span:last-child { font-family: "Courier New", monospace; color: #eef4ea; }
+      #liveScore { font: 700 13px/1.2 "Courier New", monospace; color: #e7cb8d; }
+      #help { color: #8fa392; font-size: 11px; }
+      kbd { background: #2a352d; border: 1px solid #47564b; border-radius: 3px; padding: 0 4px; font: 11px "Courier New", monospace; color: #edf2ec; }
+    </style>
+  </head>
+  <body>
+    <div id="toolbar">
+      <strong>Minigame harness</strong>
+      <label>Game<select id="game"></select></label>
+      <label>Skin<select id="skin"></select></label>
+      <label>Intensity
+        <select id="intensity">
+          <option value="minimal">Minimal (30s)</option>
+          <option value="standard" selected>Standard (75s)</option>
+          <option value="intense">Intense (150s)</option>
+        </select>
+      </label>
+      <label>Duration
+        <select id="duration">
+          <option value="30">30s</option>
+          <option value="75" selected>75s</option>
+          <option value="150">150s</option>
+        </select>
+      </label>
+      <label>Difficulty <span id="difficultyValue">55</span>
+        <input id="difficulty" type="range" min="0" max="100" value="55" />
+      </label>
+      <label>Seed<input id="seed" type="text" value="harness" /></label>
+      <div id="buttons">
+        <button id="start" class="primary" type="button">Mount</button>
+        <button id="reset" type="button">Reset</button>
+        <button id="pause" type="button">Pause</button>
+        <button id="step100" type="button">Step 0.1s</button>
+        <button id="step1000" type="button">Step 1s</button>
+        <button id="step5000" type="button">Step 5s</button>
+        <button id="advance10s" type="button">Advance 10s</button>
+        <button id="auto" type="button">Auto-resolve</button>
+      </div>
+    </div>
+    <div id="layout">
+      <section id="stage">
+        <div id="host" tabindex="0" aria-label="Minigame stage"></div>
+        <div id="status">Choose a game and mount a session.</div>
+      </section>
+      <aside id="inspector">
+        <h3>Module</h3>
+        <p id="moduleMeta">—</p>
+        <h3>Deterministic clock</h3>
+        <p id="clock">0.00s</p>
+        <p id="progress">progress 0%</p>
+        <h3>Live</h3>
+        <p id="liveScore">—</p>
+        <div id="liveMetrics">—</div>
+        <h3>Manual run</h3>
+        <pre id="manualResult">not finished</pre>
+        <h3>Auto-resolve <span class="mono" id="autoScore"></span></h3>
+        <pre id="autoResult">not run</pre>
+        <h3>Result metrics</h3>
+        <div id="metrics"><p>—</p></div>
+        <h3>Incidents</h3>
+        <div id="incidents">—</div>
+        <h3>Manual input</h3>
+        <p id="help">
+          <kbd>↑↓←→</kbd> move · <kbd>Enter</kbd>/<kbd>Space</kbd> confirm · <kbd>Esc</kbd> back ·
+          <kbd>X</kbd> alt · <kbd>P</kbd> pause. Click the stage for pointer input. Time only moves
+          with the step buttons, so hidden-tab throttling cannot skew a run.
+        </p>
+      </aside>
+    </div>
+    <script type="module" src="./harness.ts"></script>
+  </body>
+</html>

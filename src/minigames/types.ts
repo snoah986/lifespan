@@ -163,9 +163,19 @@ export interface MinigameSessionCallbacks {
   onProgress?(progress: number): void;
 }
 
+export interface MinigameDebugSnapshot {
+  /** Live score on the same 0–1 scale as the final result. */
+  readonly score: number;
+  /** Live, read-only metrics for the debug harness. */
+  readonly metrics: Record<string, number>;
+  readonly status?: string;
+}
+
 export interface MinigameHandle {
   /** Feed a normalised action (pressed = true on down, false on up). */
   handleAction(action: MinigameAction, pressed: boolean): void;
+  /** Optional live view for the shared harness; never used by the engine. */
+  debugSnapshot?(): MinigameDebugSnapshot;
   handlePointer(pointer: MinigamePointer): void;
   /** The host resized (CSS pixels). Modules must lay out for 1920×1080 → 3840×2160 and 16:10. */
   resize(width: number, height: number): void;

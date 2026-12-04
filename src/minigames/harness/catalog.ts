@@ -1,0 +1,170 @@
+/**
+ * The games and skins the shared harness can open.
+ *
+ * One entry per registered minigame, with the same job/skin ids their own previews use. The catalog
+ * is pure metadata: no DOM, no module imports, so tests can walk every skin without booting a game.
+ */
+import { MinigameInputSchema, type Intensity, type MinigameInput } from '../types';
+import type { VisibleAttributeId } from '../../engine/attributes';
+
+export interface HarnessSkin {
+  readonly id: string;
+  readonly jobId: string;
+  readonly label: string;
+  readonly palette: string;
+  readonly year: number;
+}
+
+export interface HarnessGame {
+  readonly archetype: string;
+  readonly moduleId: string;
+  readonly name: string;
+  readonly blurb: string;
+  readonly pointer: boolean;
+  readonly attributes: Partial<Record<VisibleAttributeId, number>>;
+  readonly skins: readonly HarnessSkin[];
+}
+
+export const TARGET_DURATIONS = [30, 75, 150] as const;
+export type TargetDuration = (typeof TARGET_DURATIONS)[number];
+export const HARNESS_INTENSITIES = ['minimal', 'standard', 'intense'] as const;
+
+const COMMON_ATTRIBUTES: Partial<Record<VisibleAttributeId, number>> = {
+  coordination: 13,
+  charisma: 13,
+  stressTolerance: 13,
+  analytical: 13,
+  memory: 13,
+  resilience: 13,
+  empathy: 13,
+};
+
+function skins(entries: ReadonlyArray<Omit<HarnessSkin, 'year'> & { year?: number }>): HarnessSkin[] {
+  return entries.map((entry) => ({
+    ...entry,
+    year: entry.year ?? Number(/(19|20)[0-9]{2}/.exec(entry.id)?.[0] ?? '1960'),
+  }));
+}
+
+export const HARNESS_GAMES: readonly HarnessGame[] = [
+  {
+    archetype: 'conveyor_rhythm',
+    moduleId: 'factory_conveyor',
+    name: 'Factory Conveyor',
+    blurb: 'PixiJS belt line: bin, pass or scrap items before the shift ends.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, stamina: 13 },
+    skins: skins([
+      { id: 'conveyor_factory_1970s', jobId: 'factory_worker', label: 'Line operative', palette: '1970s' },
+      { id: 'conveyor_factory_1990s', jobId: 'factory_worker', label: 'Line operative', palette: '1990s' },
+      { id: 'conveyor_factory_2010s', jobId: 'factory_worker', label: 'Line operative', palette: '2010s' },
+    ]),
+  },
+  {
+    archetype: 'order_juggling',
+    moduleId: 'order_juggling',
+    name: 'Order Juggling',
+    blurb: 'Tickets, timers and a queue: keep the counter moving without burning it.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, stamina: 13 },
+    skins: skins([
+      { id: 'shop_counter_1970s', jobId: 'shop_assistant', label: 'Shop assistant', palette: '1970s' },
+      { id: 'cafe_kitchen_1950s', jobId: 'waitress', label: 'Counter hand', palette: '1950s' },
+      { id: 'hospital_ward_1960s', jobId: 'nurse', label: 'Staff nurse', palette: '1960s' },
+    ]),
+  },
+  {
+    archetype: 'evidence_builder',
+    moduleId: 'evidence_builder',
+    name: 'Evidence Builder',
+    blurb: 'Link contradictory documents into a case before the room closes.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, languageAptitude: 13, mathAptitude: 12 },
+    skins: skins([
+      { id: 'office_ledgers_1950s', jobId: 'office_clerk', label: 'Office clerk', palette: '1950s' },
+      { id: 'police_caseboard_1950s', jobId: 'detective', label: 'Detective', palette: '1950s' },
+      { id: 'court_brief_1950s', jobId: 'barrister', label: 'Barrister', palette: '1950s' },
+      { id: 'newsroom_factcheck_1950s', jobId: 'journalist', label: 'Reporter', palette: '1950s' },
+    ]),
+  },
+  {
+    archetype: 'route_optimiser',
+    moduleId: 'route_optimiser',
+    name: 'Route Optimiser',
+    blurb: 'Street-grid dispatch: collect, deliver and keep enough fuel for the last stop.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, stamina: 12 },
+    skins: skins([
+      { id: 'taxi_rank_1950s', jobId: 'taxi_driver', label: 'Cab driver', palette: '1950s' },
+      { id: 'courier_run_1950s', jobId: 'courier', label: 'Courier', palette: '1950s' },
+      { id: 'ambulance_control_1950s', jobId: 'paramedic', label: 'Paramedic', palette: '1950s' },
+      { id: 'freight_yard_1950s', jobId: 'lorry_driver', label: 'Lorry driver', palette: '1950s' },
+    ]),
+  },
+  {
+    archetype: 'negotiation',
+    moduleId: 'negotiation',
+    name: 'Negotiation',
+    blurb: 'Leverage and patience: read hidden priorities and close before they walk.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, publicSpeaking: 13 },
+    skins: skins([
+      { id: 'classroom_1950s', jobId: 'teacher', label: 'Teacher', palette: '1950s' },
+      { id: 'union_1970s', jobId: 'docker', label: 'Docker', palette: '1970s' },
+      { id: 'deal_1980s', jobId: 'estate_agent', label: 'Estate agent', palette: '1980s' },
+      { id: 'diplomacy_1960s', jobId: 'diplomat', label: 'Diplomat', palette: '1960s' },
+    ]),
+  },
+  {
+    archetype: 'crisis_control',
+    moduleId: 'crisis_control',
+    name: 'Crisis Control',
+    blurb: 'Risk versus exposure: dispatch crews across escalating incidents before the room breaks.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, analytical: 14 },
+    skins: skins([
+      { id: 'crime_1950s', jobId: 'gangster', label: 'Gangster', palette: '1950s' },
+      { id: 'fame_1960s', jobId: 'actor', label: 'Actor', palette: '1960s' },
+      { id: 'military_1970s', jobId: 'officer', label: 'Officer', palette: '1970s' },
+      { id: 'executive_1980s', jobId: 'executive', label: 'Executive', palette: '1980s' },
+    ]),
+  },
+];
+
+export function findHarnessGame(archetype: string): HarnessGame | undefined {
+  return HARNESS_GAMES.find((game) => game.archetype === archetype);
+}
+
+export function findHarnessSkin(game: HarnessGame, skinId: string): HarnessSkin {
+  return game.skins.find((skin) => skin.id === skinId) ?? game.skins[0]!;
+}
+
+export interface HarnessInputOptions {
+  readonly intensity: Intensity;
+  readonly difficulty: number;
+  readonly targetDurationSec: number;
+  readonly mastery?: number;
+}
+
+/** Build the exact input a session uses; stable session ids keep manual runs repeatable. */
+export function buildHarnessInput(
+  game: HarnessGame,
+  skinId: string,
+  options: HarnessInputOptions,
+): MinigameInput {
+  const skin = findHarnessSkin(game, skinId);
+  const difficulty = Math.min(1, Math.max(0, options.difficulty));
+  return MinigameInputSchema.parse({
+    sessionId: `harness-${game.archetype}-${skin.id}-${options.intensity}-${Math.round(difficulty * 100)}-${options.targetDurationSec}`,
+    archetype: game.archetype,
+    skin: { id: skin.id, jobId: skin.jobId, label: skin.label, palette: skin.palette },
+    intensity: options.intensity,
+    difficulty,
+    year: skin.year,
+    city: 'london',
+    attributes: game.attributes,
+    mastery: options.mastery ?? 4,
+    targetDurationSec: options.targetDurationSec,
+    params: {},
+  });
+}

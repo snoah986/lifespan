@@ -27,6 +27,7 @@ import {
   playTactic,
   selectIssue,
   selectedTactic,
+  summarizeNegotiation,
   tickNegotiation,
   type NegotiationState,
 } from './logic';
@@ -184,6 +185,12 @@ export class NegotiationGame implements MinigameHandle {
     this.size = measured;
     this.layout = computeNegotiationLayout(measured.width, measured.height);
     this.applyCanvasSize();
+  }
+
+  /** Live read-only view for the shared debug harness. */
+  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+    const summary = summarizeNegotiation(this.state);
+    return { score: summary.score, metrics: summary.metrics };
   }
 
   destroy(): void {

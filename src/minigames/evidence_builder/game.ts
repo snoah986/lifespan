@@ -15,6 +15,7 @@ import { resolveEvidenceSkin, type EvidenceSkin } from './skins';
 import {
   MAX_STEP_MS,
   buildEvidenceResult,
+  summarizeEvidence,
   clearPin,
   createEvidenceState,
   fileCase,
@@ -184,6 +185,12 @@ export class EvidenceBuilderGame implements MinigameHandle {
       this.state.config.gridCols,
     );
     this.applyCanvasSize();
+  }
+
+  /** Live read-only view for the shared debug harness. */
+  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+    const summary = summarizeEvidence(this.state);
+    return { score: summary.score, metrics: summary.metrics };
   }
 
   destroy(): void {
