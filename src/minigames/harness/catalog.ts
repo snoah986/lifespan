@@ -156,6 +156,20 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'memecoin_desk_2020s', jobId: 'degen_trader', label: 'Degen trader', palette: '2020s' },
     ]),
   },
+  {
+    archetype: 'courtroom_trial',
+    moduleId: 'courtroom_trial',
+    name: 'Courtroom Trial',
+    blurb: 'Objection windows and witness pressure: build a record that moves the jury.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, analytical: 15, publicSpeaking: 15, stressTolerance: 14 },
+    skins: skins([
+      { id: 'criminal_trial_1950s', jobId: 'barrister', label: 'Defence counsel', palette: '1950s' },
+      { id: 'civil_suit_1990s', jobId: 'solicitor', label: 'Civil advocate', palette: '1990s' },
+      { id: 'regulatory_hearing_2010s', jobId: 'compliance_officer', label: 'Regulatory counsel', palette: '2010s' },
+      { id: 'sports_tribunal_1970s', jobId: 'union_rep', label: 'Tribunal advocate', palette: '1970s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
