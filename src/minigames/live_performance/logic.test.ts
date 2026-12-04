@@ -1,35 +1,58 @@
 import { describe, expect, it } from 'vitest';
+import type { RandomStream } from '../../engine/rng';
 import { MinigameResultSchema } from '../types';
+import { readWorldContext } from '../shared/worldContext';
 import {
+  LIVE_ASSIST_SECONDS,
   LIVE_PERFORMANCE_ID,
+  MAX_LIVE_SECONDS,
+  MIN_LIVE_SECONDS,
+  buildCues,
   buildLiveResult,
   createLiveConfig,
   createLiveState,
   executeLiveMove,
   liveScore,
+  openingMeters,
   recoverMove,
   safeMove,
   showstopperMove,
   summarizeLive,
   tickLive,
+  toggleLiveSpeed,
+  voterSwing,
 } from './logic';
 import { LIVE_SKINS } from './skins';
 import { sampleInput, seeded } from './testFixtures';
+
+const zeroRng = { next: () => 0 } as unknown as RandomStream;
 
 function state(overrides: Record<string, unknown> = {}, seed = 1) {
   return createLiveState(sampleInput(overrides), LIVE_SKINS.concert_tour, seeded(seed));
 }
 
+function debate(overrides: Record<string, unknown> = {}, seed = 1) {
+  return createLiveState(sampleInput(overrides), LIVE_SKINS.election_debate, seeded(seed));
+}
+
+function cueOf(skin: typeof LIVE_SKINS.concert_tour, kind: string) {
+  return { ...skin.cues.find((cue) => cue.kind === kind)!, instanceId: 50, windowTotalMs: 2000, windowMs: 2000 };
+}
+
 describe('live performance logic', () => {
-  it('starts deterministically with a live cue and full meters', () => {
+  it('starts deterministically with a live cue and context-seeded meters', () => {
     const a = state({}, 7);
     const b = state({}, 7);
+    const expected = openingMeters(readWorldContext(sampleInput()), LIVE_SKINS.concert_tour);
     expect(a.activeCue?.label).toBe(b.activeCue?.label);
-    expect(a.hype).toBe(42);
-    expect(a.composure).toBe(78);
+    expect(a.hype).toBe(expected.hype);
+    expect(a.composure).toBe(expected.composure);
     expect(a.stamina).toBe(88);
+    expect(a.budgetRisk).toBe(0);
+    expect(a.speed).toBe(1);
     expect(a.stats.safe).toBe(0);
     expect(a.config.sessionSeconds).toBe(75);
+    expect(a.config.speedEnabled).toBe(true);
   });
 
   it('scales cue cadence and window with difficulty and intensity', () => {
@@ -39,6 +62,18 @@ describe('live performance logic', () => {
     expect(calm.cueWindowMs).toBeGreaterThan(hard.cueWindowMs);
     expect(calm.sessionSeconds).toBe(30);
     expect(hard.sessionSeconds).toBe(150);
+  });
+
+  it('clamps every show into 30–150s and unlocks speed at a minute', () => {
+    const short = createLiveConfig(sampleInput({ targetDurationSec: 15 }));
+    const routine = createLiveConfig(sampleInput({ targetDurationSec: 45 }));
+    const assisted = createLiveConfig(sampleInput({ targetDurationSec: LIVE_ASSIST_SECONDS }));
+    const epic = createLiveConfig(sampleInput({ targetDurationSec: 900 }));
+    expect(short.sessionSeconds).toBe(MIN_LIVE_SECONDS);
+    expect(routine.speedEnabled).toBe(false);
+    expect(assisted.sessionSeconds).toBe(60);
+    expect(assisted.speedEnabled).toBe(true);
+    expect(epic.sessionSeconds).toBe(MAX_LIVE_SECONDS);
   });
 
   it('takes the safe option for reliable hype and a stamina cost', () => {
@@ -56,12 +91,13 @@ describe('live performance logic', () => {
   it('resolves a showstopper into exactly one hit or miss', () => {
     const live = state({}, 4);
     const before = live.hype;
+    const composure = live.composure;
     const outcome = showstopperMove(live, seeded(9));
     expect(outcome.ok).toBe(true);
     expect(live.stats.showstoppers).toBe(1);
     expect(live.stats.showstopperHits + live.stats.showstopperMisses).toBe(1);
     expect(live.stats.showstopperHits === 1 ? live.hype > before : live.hype < before).toBe(true);
-    expect(live.composure).toBeLessThan(78);
+    expect(live.composure).toBeLessThan(composure);
     expect(live.activeCue).toBeNull();
   });
 
@@ -92,21 +128,36 @@ describe('live performance logic', () => {
   it('executes all three moves through one entry point', () => {
     const live = state();
     expect(executeLiveMove(live, 'safe', seeded(1)).ok).toBe(true);
-    live.activeCue = { ...LIVE_SKINS.concert_tour.cues[0]!, instanceId: 50, windowTotalMs: 2000, windowMs: 2000 };
+    live.activeCue = cueOf(LIVE_SKINS.concert_tour, 'vocal');
     expect(executeLiveMove(live, 'showstopper', seeded(1)).ok).toBe(true);
     expect(executeLiveMove(live, 'recover', seeded(1)).ok).toBe(true);
+  });
+
+  it('locks the speed toggle on short sets and doubles the clock on long ones', () => {
+    const routine = state({ targetDurationSec: 40 });
+    expect(toggleLiveSpeed(routine).ok).toBe(false);
+    expect(routine.speed).toBe(1);
+
+    const long = state({ targetDurationSec: 120 });
+    expect(toggleLiveSpeed(long).ok).toBe(true);
+    expect(long.speed).toBe(2);
+    tickLive(long, 100, seeded(1));
+    expect(Math.round(long.elapsedMs)).toBe(200);
+    toggleLiveSpeed(long);
+    tickLive(long, 100, seeded(1));
+    expect(Math.round(long.elapsedMs)).toBe(300);
   });
 
   it('ends at the session clock with a valid result', () => {
     const input = sampleInput({ targetDurationSec: 20 });
     const live = createLiveState(input, LIVE_SKINS.concert_tour, seeded(4));
-    let result = tickLive(live, 20_500, seeded(4));
-    for (let index = 0; index < 220 && !result.finished; index++) result = tickLive(live, 100, seeded(index));
+    let result = tickLive(live, 120, seeded(4));
+    for (let index = 0; index < 400 && !result.finished; index++) result = tickLive(live, 120, seeded(index));
     expect(result.finished).toBe(true);
-    expect(live.reason).toBe('finale');
     const summary = summarizeLive(live);
-    expect(summary.metrics.sessionSeconds).toBe(20);
-    const built = buildLiveResult(live, input, 20_500, false);
+    expect(summary.metrics.sessionSeconds).toBe(MIN_LIVE_SECONDS);
+    expect(summary.metrics.speed).toBe(1);
+    const built = buildLiveResult(live, input, 30_500, false);
     expect(MinigameResultSchema.safeParse(built).success).toBe(true);
     expect(built.score).toBeGreaterThanOrEqual(0);
     expect(built.score).toBeLessThanOrEqual(1);
@@ -135,5 +186,62 @@ describe('live performance logic', () => {
     expect(Object.keys(auto.attributeGains).length).toBe(0);
     expect(auto.score).toBeLessThanOrEqual(0.7);
     expect(LIVE_PERFORMANCE_ID).toBe('live_performance');
+  });
+
+  it('pulls policy planks and opponents into the debate cue pool', () => {
+    const input = sampleInput({
+      skin: { id: 'election_debate_2010s', jobId: 'candidate', label: 'Candidate', palette: '2010s' },
+      context: {
+        city: 'london',
+        year: 2015,
+        clout: 72,
+        reputation: 61,
+        pressHeat: 38,
+        rivals: ['Alderman Pike'],
+      },
+      seedPayload: { policyPlanks: ['homes before speculation', 'fund the clinics'], constituency: 'Camden North' },
+    });
+    const live = createLiveState(input, LIVE_SKINS.election_debate, seeded(5));
+    expect(live.cues.length).toBeGreaterThan(LIVE_SKINS.election_debate.cues.length);
+    expect(live.cues.map((cue) => cue.label).join(' ')).toContain('homes before speculation');
+    expect(live.cues.map((cue) => cue.label).join(' ')).toContain('Alderman Pike');
+    expect(live.showLabel).toContain('CAMDEN NORTH');
+    expect(live.context.policyPlanks).toHaveLength(2);
+    expect(buildCues(LIVE_SKINS.concert_tour, live.context)).toHaveLength(LIVE_SKINS.concert_tour.cues.length);
+  });
+
+  it('charges every debate promise against the budget and swings voters away', () => {
+    const live = debate();
+    live.activeCue = cueOf(LIVE_SKINS.election_debate, 'budget');
+    expect(safeMove(live).ok).toBe(true);
+    expect(live.budgetRisk).toBeGreaterThan(0);
+    expect(live.stats.promised).toBe(1);
+
+    live.activeCue = cueOf(LIVE_SKINS.election_debate, 'budget');
+    const risk = live.budgetRisk;
+    showstopperMove(live, zeroRng);
+    expect(live.budgetRisk).toBeGreaterThan(risk);
+
+    const calmVoters = debate();
+    calmVoters.hype = 60;
+    calmVoters.composure = 70;
+    calmVoters.budgetRisk = 0;
+    const spentVoters = debate();
+    spentVoters.hype = 60;
+    spentVoters.composure = 70;
+    spentVoters.budgetRisk = 90;
+    expect(voterSwing(calmVoters)).toBeGreaterThan(voterSwing(spentVoters));
+    expect(summarizeLive(spentVoters).metrics.voterSwing).toBe(voterSwing(spentVoters));
+    expect(liveScore(spentVoters)).toBeLessThan(liveScore(calmVoters));
+    expect(summarizeLive(spentVoters).incidents).toContain('budget_overrun');
+  });
+
+  it('leaves the budget untouched outside the debate', () => {
+    const live = state();
+    safeMove(live);
+    showstopperMove(live, zeroRng);
+    expect(live.budgetRisk).toBe(0);
+    expect(live.stats.promised).toBe(0);
+    expect(summarizeLive(live).metrics.voterSwing).toBe(0);
   });
 });

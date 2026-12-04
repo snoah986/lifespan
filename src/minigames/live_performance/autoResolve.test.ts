@@ -8,7 +8,12 @@ const SKINS = [
   ['film_shoot_1960s', 'actor'],
   ['championship_final_1980s', 'athlete'],
   ['talk_show_2000s', 'host'],
+  ['election_debate_2010s', 'candidate'],
 ] as const;
+
+function clampedSeconds(value: number): number {
+  return Math.round(Math.min(150, Math.max(30, value)));
+}
 
 function input(id: string, jobId: string, overrides: Partial<MinigameInput> = {}): MinigameInput {
   return sampleInput({ skin: { id, jobId, label: id, palette: '1990s' }, ...overrides });
@@ -24,7 +29,7 @@ describe('live performance autoResolve', () => {
           expect(result.score).toBeLessThanOrEqual(0.7);
           expect(result.autoResolved).toBe(true);
           expect(result.completed).toBe(true);
-          expect(result.metrics.sessionSeconds).toBe(duration);
+          expect(result.metrics.sessionSeconds).toBe(clampedSeconds(duration));
           expect(result.durationMs).toBe(0);
         });
       }
@@ -46,5 +51,28 @@ describe('live performance autoResolve', () => {
     const two = autoResolve(weak, seeded('same'));
     expect(one).toEqual(two);
     expect(autoResolve(strong, seeded('same')).score).toBeGreaterThanOrEqual(one.score);
+  });
+
+  it('scores the debate on promises and reads the context it is given', () => {
+    const debate = autoResolve(
+      input('election_debate_2010s', 'candidate', {
+        seedPayload: { policyPlanks: ['homes before speculation'], constituency: 'Camden North' },
+      }),
+      seeded('debate'),
+    );
+    expect(debate.metrics.promised).toBeGreaterThan(0);
+    expect(debate.metrics.voterSwing).toBeGreaterThan(0);
+    expect(debate.metrics.planks).toBe(1);
+    expect(debate.incidents).toContain('promises_made');
+
+    const known = autoResolve(
+      input('concert_tour_1980s', 'musician', { context: { clout: 95, reputation: 95, pressHeat: 5 } }),
+      seeded('known'),
+    );
+    const cold = autoResolve(
+      input('concert_tour_1980s', 'musician', { context: { clout: 5, reputation: 5, pressHeat: 95 } }),
+      seeded('cold'),
+    );
+    expect(known.score).toBeGreaterThan(cold.score);
   });
 });

@@ -1,8 +1,9 @@
 /**
  * Live Performance — canvas presentation.
  *
- * Stage, crowd, cue window and three moves. The sports and fame widgets are reused where the skin
- * makes them meaningful; everything is drawn through the host-supplied canvas.
+ * Stage, crowd, cue window, three moves and a speed chip on long shows. The sports and fame widgets
+ * are reused where the skin makes them meaningful; the debate gets a podium and a voter radar.
+ * Everything is drawn through the host-supplied canvas.
  */
 import type {
   MinigameAction,
@@ -25,6 +26,8 @@ import {
   liveScore,
   summarizeLive,
   tickLive,
+  toggleLiveSpeed,
+  voterSwing,
   type LiveMove,
   type LiveState,
 } from './logic';
@@ -46,6 +49,7 @@ export interface LiveLayout {
   cue: Rect;
   footer: Rect;
   actions: Rect[];
+  speedButton: Rect;
   fonts: { tiny: number; small: number; body: number; heading: number; title: number };
 }
 
@@ -67,11 +71,19 @@ export function computeLiveLayout(width: number, height: number): LiveLayout {
   const side: Rect = { x: stage.x + stage.w + gap, y: bodyTop, w: w - margin - (stage.x + stage.w + gap), h: bodyH };
 
   const actionGap = gap * 0.7;
-  const actionW = (footer.w - actionGap * 4) / 3;
+  const speedW = clamp(w * 0.075, 44, 84);
+  const actionArea = footer.w - speedW - actionGap;
+  const actionW = Math.max(30, (actionArea - actionGap * 4) / 3);
   const actions: Rect[] = [];
   for (let index = 0; index < 3; index++) {
     actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
   }
+  const speedButton: Rect = {
+    x: footer.x + actionArea + actionGap * 0.35,
+    y: footer.y + 8,
+    w: speedW,
+    h: footer.h - 16,
+  };
 
   return {
     width: w,
@@ -83,6 +95,7 @@ export function computeLiveLayout(width: number, height: number): LiveLayout {
     cue,
     footer,
     actions,
+    speedButton,
     fonts: {
       tiny: clamp(h * 0.0135, 7, 11),
       small: clamp(h * 0.017, 8, 13),
@@ -184,7 +197,7 @@ export class LivePerformanceGame implements MinigameHandle {
     if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
   }
 
-  /** Enter / ← safe · X / → showstopper · B / ↓ recover · P pause. */
+  /** Enter / ← safe · X / → showstopper · B / ↓ recover · Tab speed · P pause. */
   handleAction(action: MinigameAction, pressed = true): void {
     if (this.destroyed || !pressed) return;
     if (action === 'pause') {
@@ -211,6 +224,10 @@ export class LivePerformanceGame implements MinigameHandle {
       case 'up':
         this.perform('recover');
         break;
+      case 'tab_prev':
+      case 'tab_next':
+        this.performSpeed();
+        break;
       default:
         break;
     }
@@ -218,6 +235,10 @@ export class LivePerformanceGame implements MinigameHandle {
 
   handlePointer(pointer: MinigamePointer): void {
     if (this.destroyed || pointer.kind !== 'down' || this.paused || this.state.finished) return;
+    if (this.state.config.speedEnabled && inside(this.layout.speedButton, pointer.x, pointer.y)) {
+      this.performSpeed();
+      return;
+    }
     const moves = availableLiveMoves();
     for (let index = 0; index < moves.length; index++) {
       if (inside(this.layout.actions[index]!, pointer.x, pointer.y)) {
@@ -230,6 +251,11 @@ export class LivePerformanceGame implements MinigameHandle {
   private perform(move: LiveMove): void {
     executeLiveMove(this.state, move, this.callbacks.rng);
     this.flashLife = 1900;
+  }
+
+  private performSpeed(): void {
+    if (this.state.config.speedEnabled) toggleLiveSpeed(this.state);
+    this.flashLife = 1500;
   }
 
   private measure(): { width: number; height: number } {
@@ -393,6 +419,7 @@ export class LivePerformanceGame implements MinigameHandle {
     this.drawCrowd(ctx, stage);
     if (this.skin.id === 'film_set') this.drawFilmSet(ctx, stage);
     else if (this.skin.id === 'live_broadcast') this.drawDesk(ctx, stage);
+    else if (this.skin.id === 'election_debate') this.drawPodium(ctx, stage);
     else this.drawConcertStage(ctx, stage);
 
     this.text(ctx, this.skin.stageLabel, stage.x + 12, stage.y + fonts.small + 6, {
@@ -446,6 +473,56 @@ export class LivePerformanceGame implements MinigameHandle {
       ctx.stroke();
     }
     ctx.lineWidth = 1;
+  }
+
+  private drawPodium(ctx: CanvasRenderingContext2D, stage: Rect): void {
+    const p = this.skin.palette;
+    const floorY = stage.y + stage.h * 0.8;
+    ctx.fillStyle = p.bgDeep;
+    ctx.fillRect(stage.x, floorY, stage.w, stage.h - (floorY - stage.y));
+
+    const podium = (x: number, width: number, height: number, fill: string) => {
+      ctx.fillStyle = fill;
+      this.roundRect(ctx, x - width / 2, floorY - height, width, height, 3);
+      ctx.fill();
+    };
+    podium(stage.x + stage.w * 0.36, stage.w * 0.16, stage.h * 0.2, p.stageLight);
+    podium(stage.x + stage.w * 0.64, stage.w * 0.16, stage.h * 0.2, p.panelAlt);
+
+    const head = (x: number, y: number, colour: string) => {
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(7, stage.w * 0.024), 0, Math.PI * 2);
+      ctx.fillStyle = colour;
+      ctx.fill();
+    };
+    const youX = stage.x + stage.w * 0.36;
+    const rivalX = stage.x + stage.w * 0.64;
+    head(youX, floorY - stage.h * 0.25, p.accentSoft);
+    head(rivalX, floorY - stage.h * 0.25, p.dim);
+    ctx.fillStyle = this.alpha(p.accentSoft, 0.4);
+    ctx.fillRect(youX - 2, floorY - stage.h * 0.21, 4, stage.h * 0.14);
+    ctx.fillStyle = this.alpha(p.dim, 0.3);
+    ctx.fillRect(rivalX - 2, floorY - stage.h * 0.21, 4, stage.h * 0.14);
+
+    const micX = stage.x + stage.w * 0.5;
+    ctx.fillStyle = p.panelAlt;
+    this.roundRect(ctx, micX - stage.w * 0.02, floorY - stage.h * 0.16, stage.w * 0.04, stage.h * 0.1, 3);
+    ctx.fill();
+    ctx.fillStyle = p.bgDeep;
+    ctx.beginPath();
+    ctx.arc(micX, floorY - stage.h * 0.2, Math.max(2, stage.w * 0.005), 0, Math.PI * 2);
+    ctx.fill();
+
+    this.text(ctx, 'YOUR PODIUM', youX, floorY - stage.h * 0.02, {
+      font: `700 ${this.layout.fonts.tiny}px Arial, sans-serif`,
+      color: p.accentSoft,
+      align: 'center',
+    });
+    this.text(ctx, 'OPPOSITION', rivalX, floorY - stage.h * 0.02, {
+      font: `700 ${this.layout.fonts.tiny}px Arial, sans-serif`,
+      color: p.dim,
+      align: 'center',
+    });
   }
 
   private drawConcertStage(ctx: CanvasRenderingContext2D, stage: Rect): void {
@@ -544,12 +621,17 @@ export class LivePerformanceGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, side.x, side.y, side.w, side.h, 8);
     ctx.fill();
-    this.text(ctx, 'ROOM METERS', side.x + 11, side.y + fonts.heading + 4, {
+    this.text(ctx, this.state.skin.id === 'election_debate' ? 'THE ROOM' : 'ROOM METERS', side.x + 11, side.y + fonts.heading + 4, {
       font: `800 ${fonts.heading}px Arial, sans-serif`,
       color: p.text,
     });
+    this.text(ctx, this.state.showLabel, side.x + 11, side.y + fonts.heading + fonts.tiny + 8, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.accent,
+      maxWidth: side.w - 22,
+    });
     const barW = side.w - 22;
-    let y = side.y + fonts.heading + fonts.body + 12;
+    let y = side.y + fonts.heading + fonts.body + fonts.tiny + 16;
     this.bar(ctx, 'HYPE', this.state.hype, 100, side.x + 11, y, barW, p.accent, p);
     y += fonts.body + 20;
     this.bar(ctx, 'COMPOSURE', this.state.composure, 100, side.x + 11, y, barW, p.good, p);
@@ -562,14 +644,22 @@ export class LivePerformanceGame implements MinigameHandle {
       color: p.dim,
       maxWidth: barW,
     });
+    if (this.state.skin.id === 'election_debate') {
+      this.text(ctx, `VOTERS ${voterSwing(this.state)}% · BUDGET RISK ${Math.round(this.state.budgetRisk)}%`, side.x + 11, statY - fonts.small - 3, {
+        font: `700 ${fonts.tiny}px "Courier New", monospace`,
+        color: this.state.budgetRisk > 55 ? p.bad : p.accentSoft,
+        maxWidth: barW,
+      });
+    }
     this.text(ctx, `BEST STREAK ${this.state.stats.bestStreak} · SCORE ${pct(liveScore(this.state) * 100)}`, side.x + 11, statY + fonts.small + 4, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.dim,
       maxWidth: barW,
     });
 
-    if (this.skin.id === 'live_broadcast') {
-      const radarH = Math.max(80, side.h * 0.42);
+    if (this.skin.id === 'live_broadcast' || this.skin.id === 'election_debate') {
+      const election = this.skin.id === 'election_debate';
+      const radarH = Math.max(80, side.h * (election ? 0.34 : 0.42));
       const radarY = side.y + side.h - radarH - fonts.small * 3.2;
       if (radarY > y + fonts.body * 2) {
         ctx.save();
@@ -581,9 +671,9 @@ export class LivePerformanceGame implements MinigameHandle {
           width: side.w - 12,
           height: radarH,
           reach: this.state.hype,
-          pressHeat: 100 - this.state.composure,
+          pressHeat: election ? this.state.context.pressHeat : 100 - this.state.composure,
           brandSafety: this.state.stamina,
-          title: 'CLOUT',
+          title: election ? 'VOTER REACH' : 'CLOUT',
         });
         ctx.restore();
       }
@@ -697,10 +787,26 @@ export class LivePerformanceGame implements MinigameHandle {
         align: 'right',
       });
     });
+        const speed = this.layout.speedButton;
+    ctx.fillStyle = p.panel;
+    this.roundRect(ctx, speed.x, speed.y, speed.w, speed.h, 5);
+    ctx.fill();
+    this.text(ctx, this.state.config.speedEnabled ? `SPEED ${this.state.speed}×` : 'SPEED —', speed.x + speed.w / 2, speed.y + fonts.body + 6, {
+      font: `800 ${fonts.tiny}px "Courier New", monospace`,
+      color: this.state.config.speedEnabled ? (this.state.speed > 1 ? p.accentSoft : p.dim) : p.line,
+      align: 'center',
+      maxWidth: speed.w - 8,
+    });
+    this.text(ctx, 'TAB', speed.x + speed.w - 5, speed.y + speed.h - 5, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.dim,
+      align: 'right',
+    });
+
     this.text(ctx, this.state.status, footer.x + 9, footer.y + footer.h - 5, {
       font: `600 ${fonts.tiny}px Arial, sans-serif`,
       color: this.flashLife > 0 ? p.accentSoft : p.dim,
-      maxWidth: footer.w * 0.72,
+      maxWidth: footer.w * 0.62,
     });
   }
 

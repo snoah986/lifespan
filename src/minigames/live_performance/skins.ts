@@ -2,12 +2,13 @@
  * Live Performance — venue books.
  *
  * The crowd is the same in every room: hype, composure, stamina and a timing window. The skins
- * change what the cue is called, who is watching and what a showstopper looks like.
+ * change what the cue is called, who is watching and what a showstopper looks like — a concert,
+ * a film set, a final, a live broadcast or a televised election debate.
  */
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
 
-export type LiveSkinId = 'concert_tour' | 'film_set' | 'championship_match' | 'live_broadcast';
+export type LiveSkinId = 'concert_tour' | 'film_set' | 'championship_match' | 'live_broadcast' | 'election_debate';
 
 export interface PerformanceCue {
   readonly id: string;
@@ -122,6 +123,24 @@ const BROADCAST_PALETTE: LivePalette = {
   grid: '#22313c',
 };
 
+const HUSTINGS_PALETTE: LivePalette = {
+  bg: '#0f1420',
+  bgDeep: '#080c14',
+  panel: '#1a2333',
+  panelAlt: '#25324a',
+  stage: '#1c2740',
+  stageLight: '#5b7fc4',
+  text: '#eef2fa',
+  dim: '#98a6bd',
+  accent: '#6f9ad6',
+  accentSoft: '#b6cfef',
+  good: '#72bd93',
+  bad: '#cf5b53',
+  warn: '#d9b657',
+  line: '#33435c',
+  grid: '#212c3f',
+};
+
 const CONCERT: LiveSkin = {
   id: 'concert_tour',
   venue: 'WEMBLEY ARENA · WORLD TOUR',
@@ -202,17 +221,39 @@ const BROADCAST: LiveSkin = {
   palette: BROADCAST_PALETTE,
 };
 
+const DEBATE: LiveSkin = {
+  id: 'election_debate',
+  venue: 'TOWN HALL · TELEVISED HUSTINGS',
+  role: 'candidate',
+  formatLabel: 'LIVE DEBATE',
+  stageLabel: 'THE PODIUM',
+  winLabel: 'CARRIED THE ROOM',
+  lossLabel: 'BOOED OFF THE STAGE',
+  attributes: ['publicSpeaking', 'charisma', 'analytical', 'stressTolerance'],
+  cues: [
+    { id: 'opening', label: 'Opening statement', safeLabel: 'Stay on the card', showstopperLabel: 'Open on the scandal', kind: 'opening' },
+    { id: 'plank', label: 'Policy plank', safeLabel: 'Defend the costing', showstopperLabel: 'Promise the full spend', kind: 'plank' },
+    { id: 'budget', label: 'Budget trade-off', safeLabel: 'Name the trade-off', showstopperLabel: 'Promise no cuts at all', kind: 'budget' },
+    { id: 'scandal', label: 'Opponent scandal', safeLabel: 'Let the moderator press', showstopperLabel: 'Name the donor on air', kind: 'scandal' },
+    { id: 'hostile', label: 'Hostile question', safeLabel: 'Answer the question asked', showstopperLabel: 'Turn it back on them', kind: 'question' },
+    { id: 'closing', label: 'Closing statement', safeLabel: 'Close on the plan', showstopperLabel: 'Go for the slogan', kind: 'finale' },
+  ],
+  palette: HUSTINGS_PALETTE,
+};
+
 export const LIVE_SKINS: Readonly<Record<LiveSkinId, LiveSkin>> = {
   concert_tour: CONCERT,
   film_set: FILM,
   championship_match: MATCH,
   live_broadcast: BROADCAST,
+  election_debate: DEBATE,
 };
 
 export function resolveLiveSkin(input: MinigameInput): LiveSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
-  if (/broadcast|talk_show|livestream|host|anchor|debate|channel|radio/.test(key)) return BROADCAST;
+  if (/election|debate|hustings|town_hall|candidate|mayor|councillor|mp_|politic|constituency/.test(key)) return DEBATE;
   if (/film|studio|actor|actress|shoot|cinema|director/.test(key)) return FILM;
+  if (/broadcast|talk_show|livestream|host|anchor|channel|radio/.test(key)) return BROADCAST;
   if (/championship|match|sport|athlet|final|varsity|league|cup|striker/.test(key)) return MATCH;
   if (/concert|tour|music|band|gig|singer|rapper|album|stage/.test(key)) return CONCERT;
   return CONCERT;

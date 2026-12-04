@@ -10,7 +10,7 @@ describe('live performance module entry', () => {
     expect(typeof livePerformance.autoResolve).toBe('function');
   });
 
-  it('lays out stage, side, cue and actions without overlap', () => {
+  it('lays out stage, side, cue, three moves and a speed chip without overlap', () => {
     for (const [w, h] of [[1280, 720], [1024, 640], [360, 280]] as const) {
       const layout = computeLiveLayout(w, h);
       expect(layout.stage.w).toBeGreaterThan(0);
@@ -23,7 +23,12 @@ describe('live performance module entry', () => {
       for (const action of layout.actions) {
         expect(action.x).toBeGreaterThanOrEqual(layout.footer.x);
         expect(action.x + action.w).toBeLessThanOrEqual(layout.footer.x + layout.footer.w + 0.01);
+        expect(action.w).toBeGreaterThan(0);
       }
+      expect(layout.actions.at(-1)!.x + layout.actions.at(-1)!.w).toBeLessThanOrEqual(layout.speedButton.x + 0.01);
+      expect(layout.speedButton.x + layout.speedButton.w).toBeLessThanOrEqual(
+        layout.footer.x + layout.footer.w + 0.01,
+      );
       expect(layout.fonts.tiny).toBeGreaterThan(0);
       expect(layout.fonts.title).toBeGreaterThan(layout.fonts.small);
     }

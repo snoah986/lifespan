@@ -7,6 +7,8 @@ import {
   type MinigameInput,
   type MinigameResult,
 } from '../types';
+import { readWorldContext } from '../shared/worldContext';
+import { MAX_LIVE_SECONDS, MIN_LIVE_SECONDS } from './logic';
 import { resolveLiveSkin } from './skins';
 
 function clamp01(value: number): number {
@@ -15,16 +17,26 @@ function clamp01(value: number): number {
 
 export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameResult {
   const skin = resolveLiveSkin(input);
+  const context = readWorldContext(input);
   const ability = autoResolveScore(input, skin.attributes, rng);
   const jitter = (rng.next() - 0.5) * 0.09;
+  // Standing fills a room before the first cue; attention already on you tightens it.
+  const contextBias =
+    ((context.clout - 50) * 0.08 + (context.reputation - 50) * 0.08 - (context.pressHeat - 50) * 0.09) / 100;
   const score = Math.min(
     AUTO_RESOLVE_SCORE_CAP,
-    clamp01(0.4 + ability * 0.42 - input.difficulty * 0.12 + jitter),
+    clamp01(0.4 + ability * 0.42 - input.difficulty * 0.12 + contextBias + jitter),
   );
   const safe = Math.round(3 + score * 8);
   const showstoppers = Math.max(0, Math.round(score * 5 - 1));
   const hits = Math.round(showstoppers * (0.2 + score * 0.6));
   const walkout = score < 0.18 ? 1 : 0;
+  const debate = skin.id === 'election_debate';
+  const promised = debate ? Math.round(1 + score * 3) : 0;
+  const budgetRisk = debate ? Math.round((1 - score) * 55 + promised * 6) : 0;
+  const sessionSeconds = Math.round(
+    Math.min(MAX_LIVE_SECONDS, Math.max(MIN_LIVE_SECONDS, input.targetDurationSec)),
+  );
   return capAutoResolve(input, score, {
     masteryGain: Math.round((0.08 + 0.18 * score) * 1000) / 1000,
     metrics: {
@@ -37,14 +49,22 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       showstopperMisses: showstoppers - hits,
       missed: Math.round((1 - score) * 4),
       recovered: Math.round((1 - score) * 3),
+      promised,
+      budgetRisk,
+      voterSwing: debate ? Math.round(clamp01(score * 0.8 + 0.1) * 100) : 0,
+      clout: context.clout,
+      reputation: context.reputation,
+      pressHeat: context.pressHeat,
+      rivals: context.rivals.length,
+      planks: context.policyPlanks.length,
       bestStreak: Math.round(score * 4),
       finale: walkout ? 0 : 1,
-      sessionSeconds: input.targetDurationSec,
+      sessionSeconds,
     },
     incidents: walkout
-      ? ['walkout']
+      ? ['walkout', ...(debate ? ['promises_made'] : [])]
       : score > 0.5
-        ? ['standing_ovation', 'showstopper_landed']
-        : ['finale'],
+        ? ['standing_ovation', 'showstopper_landed', ...(debate ? ['promises_made'] : [])]
+        : ['finale', ...(debate ? ['promises_made'] : [])],
   });
 }

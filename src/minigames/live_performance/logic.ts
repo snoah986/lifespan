@@ -2,7 +2,9 @@
  * Live Performance — pure seeded show simulation.
  *
  * Cues arrive inside a timing window. A safe move protects the room; a showstopper can lift the
- * roof or empty it. Hype, composure and stamina all move, and the room can walk out.
+ * roof or empty it. Hype, composure and stamina all move, and the room can walk out. An election
+ * debate additionally tracks the promises made against the budget, and the world context seeds the
+ * room's opening mood, the planks under debate and the opponent across the podium.
  */
 import type { RandomStream } from '../../engine/rng';
 import {
@@ -14,6 +16,7 @@ import {
   type MinigameInput,
   type MinigameResult,
 } from '../types';
+import { humanizeId, readWorldContext, type WorldContext } from '../shared/worldContext';
 import { resolveLiveSkin, type LiveSkin, type PerformanceCue } from './skins';
 
 export const LIVE_PERFORMANCE_ID = 'live_performance';
@@ -38,6 +41,11 @@ function round3(value: number): number {
 export type LiveMove = 'safe' | 'showstopper' | 'recover';
 export type LiveEnding = 'finale' | 'walkout';
 
+export const MIN_LIVE_SECONDS = 30;
+export const MAX_LIVE_SECONDS = 150;
+/** Speed and pause controls appear once a session is long enough to need them. */
+export const LIVE_ASSIST_SECONDS = 60;
+
 export interface LiveConfig {
   readonly difficulty: number;
   readonly intensity: Intensity;
@@ -45,6 +53,7 @@ export interface LiveConfig {
   readonly cueIntervalMs: number;
   readonly cueWindowMs: number;
   readonly mastery: number;
+  readonly speedEnabled: boolean;
 }
 
 export interface LiveCueState extends PerformanceCue {
@@ -60,6 +69,7 @@ export interface LiveStats {
   showstopperMisses: number;
   missed: number;
   recovered: number;
+  promised: number;
   streak: number;
   bestStreak: number;
 }
@@ -67,10 +77,16 @@ export interface LiveStats {
 export interface LiveState {
   readonly skin: LiveSkin;
   readonly config: LiveConfig;
+  readonly context: WorldContext;
+  readonly showLabel: string;
+  readonly cues: readonly PerformanceCue[];
   activeCue: LiveCueState | null;
   hype: number;
   composure: number;
   stamina: number;
+  /** 0–100 cost of promises made against the budget; only the debate really spends it. */
+  budgetRisk: number;
+  speed: 1 | 2;
   cueTimerMs: number;
   elapsedMs: number;
   nextCueId: number;
@@ -92,25 +108,72 @@ export function createLiveConfig(input: MinigameInput): LiveConfig {
   const difficulty = clamp01(Number.isFinite(input.difficulty) ? input.difficulty : 0.5);
   const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
   const pacing = PACING[intensity];
+  const sessionSeconds = Math.round(clamp(input.targetDurationSec, MIN_LIVE_SECONDS, MAX_LIVE_SECONDS));
   return {
     difficulty,
     intensity,
-    sessionSeconds: Math.round(clamp(input.targetDurationSec, 20, 300)),
+    sessionSeconds,
     cueIntervalMs: Math.round(clamp((7200 - difficulty * 2400) * pacing.cue, 2300, 12000)),
     cueWindowMs: Math.round(clamp((2400 - difficulty * 650) * pacing.window, 800, 3800)),
     mastery: clamp(input.mastery, 0, 20),
+    speedEnabled: sessionSeconds >= LIVE_ASSIST_SECONDS,
   };
+}
+
+/** The room's opening mood follows standing and the attention already on the player. */
+export function openingMeters(context: WorldContext, skin: LiveSkin): { hype: number; composure: number } {
+  const buzz = skin.id === 'election_debate' ? 1 : 0.6;
+  return {
+    hype: Math.round(clamp(42 + (context.clout - 50) * 0.14 * buzz + (context.reputation - 50) * 0.1, 15, 80)),
+    composure: Math.round(clamp(78 - (context.pressHeat - 50) * 0.15, 45, 95)),
+  };
+}
+
+/** Build the cue pool: the room's own beats plus the planks and opponents the world supplies. */
+export function buildCues(skin: LiveSkin, context: WorldContext): PerformanceCue[] {
+  const cues: PerformanceCue[] = [...skin.cues];
+  if (skin.id !== 'election_debate') return cues;
+  context.policyPlanks.slice(0, 2).forEach((plank, index) => {
+    cues.push({
+      id: `plank_${index}`,
+      label: `Plank: ${plank}`,
+      safeLabel: 'Defend the costing',
+      showstopperLabel: 'Promise the full spend',
+      kind: 'plank',
+    });
+  });
+  context.rivals.slice(0, 1).forEach((rival, index) => {
+    cues.push({
+      id: `rival_${index}`,
+      label: `${rival} and the money`,
+      safeLabel: 'Let the moderator press',
+      showstopperLabel: 'Name the donor on air',
+      kind: 'scandal',
+    });
+  });
+  return cues;
 }
 
 export function createLiveState(input: MinigameInput, skin: LiveSkin, rng: RandomStream): LiveState {
   const config = createLiveConfig(input);
+  const context = readWorldContext(input);
+  const meters = openingMeters(context, skin);
+  const showLabel =
+    skin.id === 'election_debate'
+      ? `${context.constituency.toUpperCase()} · ${humanizeId(context.city).toUpperCase()} ${context.year}`
+      : `${humanizeId(context.city).toUpperCase()} ${context.year}`;
   const state: LiveState = {
     skin,
     config,
+    context,
+    showLabel,
+    cues: buildCues(skin, context),
     activeCue: null,
-    hype: 42,
-    composure: 78,
+    hype: meters.hype,
+    composure: meters.composure,
     stamina: 88,
+    budgetRisk: 0,
+    speed: 1,
     cueTimerMs: config.cueIntervalMs * 0.35,
     elapsedMs: 0,
     nextCueId: 1,
@@ -121,11 +184,12 @@ export function createLiveState(input: MinigameInput, skin: LiveSkin, rng: Rando
       showstopperMisses: 0,
       missed: 0,
       recovered: 0,
+      promised: 0,
       streak: 0,
       bestStreak: 0,
     },
     momentum: [0],
-    status: `${skin.role} steps into ${skin.venue}.`,
+    status: `${skin.role} steps into ${skin.venue}. ${showLabel}.`,
     lastOutcome: 'neutral',
     finished: false,
     reason: null,
@@ -135,7 +199,7 @@ export function createLiveState(input: MinigameInput, skin: LiveSkin, rng: Rando
 }
 
 export function spawnCue(state: LiveState, rng: RandomStream): LiveCueState {
-  const cue = rng.pick(state.skin.cues);
+  const cue = rng.pick(state.cues);
   const active: LiveCueState = {
     ...cue,
     instanceId: state.nextCueId++,
@@ -165,6 +229,14 @@ function recordMomentum(state: LiveState): void {
   if (state.momentum.length > 48) state.momentum.shift();
 }
 
+/** Every debate answer is a promise; a bold one costs the budget headline more than a careful one. */
+function applyPromise(state: LiveState, cue: PerformanceCue, bold: boolean): void {
+  if (state.skin.id !== 'election_debate') return;
+  const weight = cue.kind === 'budget' ? 1.6 : cue.kind === 'plank' ? 0.9 : 0.2;
+  state.budgetRisk = clamp(state.budgetRisk + (bold ? 7 : 3) * weight, 0, 100);
+  if (cue.kind === 'budget' || cue.kind === 'plank') state.stats.promised += 1;
+}
+
 function reject(state: LiveState, move: LiveMove, message: string): LiveOutcome {
   state.status = message;
   state.lastOutcome = 'bad';
@@ -188,6 +260,7 @@ export function safeMove(state: LiveState): LiveOutcome {
   shift(state, 'composure', 1.5);
   shift(state, 'stamina', -(4 + (1 - timing) * 3));
   state.stats.safe += 1;
+  applyPromise(state, cue, false);
   state.activeCue = null;
   recordMomentum(state);
   state.status = `${cue.safeLabel}. The room stays with you.`;
@@ -216,6 +289,7 @@ export function showstopperMove(state: LiveState, rng: RandomStream): LiveOutcom
     shift(state, 'hype', gain);
     shift(state, 'composure', -6);
     shift(state, 'stamina', -16);
+    applyPromise(state, cue, true);
     state.stats.showstopperHits += 1;
     state.stats.streak += 1;
     state.stats.bestStreak = Math.max(state.stats.bestStreak, state.stats.streak);
@@ -247,6 +321,14 @@ export function recoverMove(state: LiveState): LiveOutcome {
   recordMomentum(state);
   state.status = hadCue ? 'You let the cue pass and reset the room.' : 'You take a breath between beats.';
   state.lastOutcome = 'neutral';
+  return { ok: true, move: 'recover', message: state.status };
+}
+
+/** Speed and pause are host controls; this is the deterministic 1×/2× toggle for long shows. */
+export function toggleLiveSpeed(state: LiveState): LiveOutcome {
+  if (!state.config.speedEnabled) return reject(state, 'recover', 'Short set: speed control locked.');
+  state.speed = state.speed === 1 ? 2 : 1;
+  state.status = `Show speed ${state.speed}×.`;
   return { ok: true, move: 'recover', message: state.status };
 }
 
@@ -287,7 +369,7 @@ export function tickLive(
   rng: RandomStream,
 ): { finished: boolean; reason: LiveEnding | null } {
   if (state.finished) return { finished: true, reason: state.reason };
-  const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_LIVE_STEP_MS);
+  const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_LIVE_STEP_MS) * state.speed;
   if (step <= 0) return { finished: false, reason: null };
   state.elapsedMs += step;
 
@@ -320,7 +402,16 @@ export function liveScore(state: LiveState): number {
   const answered = state.stats.safe + state.stats.showstopperHits + state.stats.showstopperMisses;
   const consistency = clamp01(state.stats.safe / Math.max(1, answered));
   const risk = clamp01(state.stats.showstopperHits / Math.max(1, state.stats.showstoppers));
-  return clamp01(0.5 * hype + 0.2 * composure + 0.15 * stamina + 0.1 * consistency + 0.05 * risk);
+  const base = 0.5 * hype + 0.2 * composure + 0.15 * stamina + 0.1 * consistency + 0.05 * risk;
+  if (state.skin.id !== 'election_debate') return clamp01(base);
+  // Voters punish a manifesto that has spent the budget three times over.
+  return clamp01(base + 0.05 * (state.context.reputation / 100) - 0.1 * (state.budgetRisk / 100));
+}
+
+/** Share of the room a debate performance is holding, 0–100; only the debate reports it. */
+export function voterSwing(state: LiveState): number {
+  const swing = state.hype * 0.6 + state.composure * 0.15 + (100 - state.budgetRisk) * 0.25;
+  return Math.round(clamp(swing, 0, 100));
 }
 
 export interface LiveSummary {
@@ -339,6 +430,8 @@ export function summarizeLive(state: LiveState): LiveSummary {
   if (state.stats.showstopperMisses > 0) incidents.push('showstopper_missed');
   if (state.stats.missed > 0) incidents.push('cue_missed');
   if (state.stats.bestStreak >= 2) incidents.push('hot_streak');
+  if (state.skin.id === 'election_debate' && state.stats.promised > 0) incidents.push('promises_made');
+  if (state.budgetRisk >= 60) incidents.push('budget_overrun');
   return {
     score,
     metrics: {
@@ -351,9 +444,18 @@ export function summarizeLive(state: LiveState): LiveSummary {
       showstopperMisses: state.stats.showstopperMisses,
       missed: state.stats.missed,
       recovered: state.stats.recovered,
+      promised: state.stats.promised,
+      budgetRisk: round2(state.budgetRisk),
+      voterSwing: state.skin.id === 'election_debate' ? voterSwing(state) : 0,
+      clout: state.context.clout,
+      reputation: state.context.reputation,
+      pressHeat: state.context.pressHeat,
+      rivals: state.context.rivals.length,
+      planks: state.context.policyPlanks.length,
       bestStreak: state.stats.bestStreak,
       elapsedSeconds: Math.round(state.elapsedMs / 1000),
       sessionSeconds: state.config.sessionSeconds,
+      speed: state.speed,
       finale: state.reason === 'finale' ? 1 : 0,
     },
     incidents,
