@@ -468,21 +468,34 @@ export class EvidenceBuilderGame implements MinigameHandle {
       });
 
       const titleY = groupY + fonts.title + 2;
-      this.wrappedText(ctx, doc.title, rect.x + pad, titleY, rect.w - pad * 2 - fonts.small * 1.6, {
-        font: `800 ${fonts.title}px Arial, sans-serif`,
-        color: linked ? '#1d3f24' : '#231d17',
-        lineHeight: fonts.title * 1.15,
-        maxLines: 2,
-      });
+      const titleLineHeight = fonts.title * 1.15;
+      const titleLines = this.wrappedText(
+        ctx,
+        doc.title,
+        rect.x + pad,
+        titleY,
+        rect.w - pad * 2 - fonts.small * 1.6,
+        {
+          font: `800 ${fonts.title}px Arial, sans-serif`,
+          color: linked ? '#1d3f24' : '#231d17',
+          lineHeight: titleLineHeight,
+          maxLines: 2,
+        },
+      );
 
-      const bodyTop = titleY + fonts.title * 1.2 + 4;
-      const bodyLines = Math.max(1, Math.floor((rect.y + rect.h - bodyTop - pad) / (fonts.body * 1.2)));
-      this.wrappedText(ctx, doc.text, rect.x + pad, bodyTop, rect.w - pad * 2, {
-        font: `${fonts.body}px Georgia, serif`,
-        color: '#3a332b',
-        lineHeight: fonts.body * 1.2,
-        maxLines: bodyLines,
-      });
+      const bodyTop = titleY + titleLines * titleLineHeight + 4;
+      const bodyLines = Math.max(
+        0,
+        Math.floor((rect.y + rect.h - bodyTop - pad) / (fonts.body * 1.2)),
+      );
+      if (bodyLines > 0) {
+        this.wrappedText(ctx, doc.text, rect.x + pad, bodyTop, rect.w - pad * 2, {
+          font: `${fonts.body}px Georgia, serif`,
+          color: '#3a332b',
+          lineHeight: fonts.body * 1.2,
+          maxLines: bodyLines,
+        });
+      }
 
       // Evidence check box.
       const box = this.layout.markBoxes[index]!;
@@ -557,7 +570,7 @@ export class EvidenceBuilderGame implements MinigameHandle {
     y: number,
     maxWidth: number,
     options: { font: string; color: string; lineHeight: number; maxLines: number },
-  ): void {
+  ): number {
     ctx.save();
     ctx.font = options.font;
     ctx.fillStyle = options.color;
@@ -586,6 +599,7 @@ export class EvidenceBuilderGame implements MinigameHandle {
     }
     lines.forEach((entry, index) => ctx.fillText(entry, x, y + index * options.lineHeight));
     ctx.restore();
+    return lines.length;
   }
 
   private roundRect(
