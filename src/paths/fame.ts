@@ -1,0 +1,427 @@
+/**
+ * Deep fame (DECISIONS.md #71): five lanes, each with its own clickable career moves. The work you release earns
+ * royalties, and there are contracts, agents, sponsorships, PR, paparazzi, rivals and awards.
+ *
+ *  - Lanes: Music, Acting and film, Sport, Online creator (from 1995), Author and TV personality. Choosing one is a
+ *    free decision once you are on the path. Sport wants a sporting record or real fitness.
+ *  - Works (singles, albums, films, books, videos…) get a quality score from skill, the minigame session (if played)
+ *    and luck. Hits (75+) move standing and reputation more. Royalties halve every two years.
+ *  - Contracts (a TV series, a season, a presenting job, a sponsorship) pay weekly for a year.
+ *  - An agent takes 15% of fees, contracts and royalties, but gets better fees (×1.3) and better sponsorship offers.
+ *  - Press: a publicist (scandal risk halved), interviews, going private, a public feud with a rival (an NPC).
+ *    Monthly paparazzi and sponsorship offers arrive as cards with choices.
+ *  - Awards season once a year: a nomination for last year's best work, attend or not, win or lose.
+ * Pure: no DOM or React. Rolls use the `events` stream, names the `text` stream, people the `npc` stream.
+ */
+import { addYears, yearOfDay, yearsBetween } from '../engine/calendar';
+import { log } from '../engine/events';
+import { multiply, type Money } from '../engine/money';
+import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
+import type { AttributeId } from '../engine/attributes';
+import type { Card } from '../engine/state';
+import { nudge } from './effects';
+import { awe, card, cash, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
+import type { FameLane, PathState } from './types';
+
+const AGENT_CUT = 0.15;
+
+export const LANES: Record<FameLane, { label: string; attrs: AttributeId[]; from?: number }> = {
+  music: { label: 'Music', attrs: ['creativity', 'charisma', 'coordination'] },
+  acting: { label: 'Acting and film', attrs: ['charisma', 'appearance', 'empathy'] },
+  sports: { label: 'Sport', attrs: ['fitness', 'coordination', 'stamina'] },
+  creator: { label: 'Online creator', attrs: ['creativity', 'charisma', 'humour'], from: 1995 },
+  author: { label: 'Author and TV personality', attrs: ['languageAptitude', 'creativity', 'publicSpeaking'] },
+};
+
+const fame = (sim: Sim) => paths(sim).fame;
+const year = (sim: Sim) => yearOfDay(sim.state.day);
+
+function platform(sim: Sim): string {
+  const y = year(sim);
+  return y >= 2012 ? 'social feeds' : y >= 2005 ? 'video channel' : 'website';
+}
+
+/** After the agent's cut (if any). */
+function net(f: PathState, m: Money): Money {
+  return f.agent ? multiply(m, 1 - f.agent.cut) : m;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Works and contracts
+
+interface MoveDef {
+  id: string;
+  lane: FameLane;
+  rank: number;
+  label: (sim: Sim) => string;
+  hint: string;
+  /** What gets made, if anything (a work earns royalties). */
+  work?: { kind: string; royaltyWeeks: number };
+  /** A fixed-term contract instead (weekly fee for a year). */
+  contract?: { kind: string; weekly: number };
+  /** One-off fee in weeks of average earnings (× rank + 1). */
+  fee: number;
+  standing: number;
+  heat: number;
+  /** Chance of injury (sport). */
+  danger?: number;
+}
+
+const TITLES: Record<string, readonly string[]> = {
+  single: ['Paper Moon', 'Last Bus Home', 'Northern Line', 'Coat of Many Weathers', 'Saturday Girl', 'Borrowed Light', 'Concrete Summer', 'Slow Burn'],
+  album: ['Late Trains', 'The Long Room', 'Hinterland', 'Small Hours', 'Half Term', 'Signal Box', 'Weathervane'],
+  film: ['The Quiet Quarter', 'A Room on Fournier Street', 'Low Tide', 'The Clerk', 'Night Ferry', 'Dead Reckoning'],
+  book: ['The Allotment', 'What the Lodger Saw', 'Second Post', 'A Short History of Rain', 'The Understudy', 'Margin of Error'],
+  video: ['A Week in My Life', 'Trying Every Bus Route', 'Reading Your Letters', 'The Kitchen Experiment', 'Answering the Hard Questions'],
+};
+
+const MOVES: readonly MoveDef[] = [
+  // Music
+  { id: 'fame_single', lane: 'music', rank: 0, label: () => 'Record and release a single', hint: 'Three minutes, one shot at the radio.', work: { kind: 'single', royaltyWeeks: 0.3 }, fee: 0.4, standing: 14, heat: 3 },
+  { id: 'fame_album', lane: 'music', rank: 1, label: () => 'Make an album', hint: 'Months in a studio. A record that lasts, or one that doesn’t.', work: { kind: 'album', royaltyWeeks: 0.8 }, fee: 1.2, standing: 22, heat: 5 },
+  { id: 'fame_world_tour', lane: 'music', rank: 3, label: () => 'Play a world tour', hint: 'Arenas, airports, hotel ceilings. Huge money and huge momentum.', fee: 8, standing: 30, heat: 12 },
+  // Acting
+  { id: 'fame_audition', lane: 'acting', rank: 0, label: () => 'Go to auditions', hint: 'Read for parts. Most say no; one yes changes everything.', fee: 0.2, standing: 12, heat: 2 },
+  { id: 'fame_film', lane: 'acting', rank: 2, label: () => 'Take a film role', hint: 'A real part in a real picture. Royalties if it lasts.', work: { kind: 'film', royaltyWeeks: 0.6 }, fee: 3, standing: 24, heat: 8 },
+  { id: 'fame_series', lane: 'acting', rank: 1, label: () => 'Sign for a TV series', hint: 'A year of steady weekly money and your face in every living room.', contract: { kind: 'series', weekly: 0.8 }, fee: 0, standing: 16, heat: 6 },
+  // Sport
+  { id: 'fame_big_match', lane: 'sports', rank: 0, label: () => 'Play the big match', hint: 'The fixture everyone watches. Make the highlights, or the injury list.', fee: 0.5, standing: 18, heat: 4, danger: 0.08 },
+  { id: 'fame_season', lane: 'sports', rank: 1, label: () => 'Sign a season contract', hint: 'A year’s wages for a year’s football, or cricket, or whatever you are good at.', contract: { kind: 'season', weekly: 1.2 }, fee: 0, standing: 14, heat: 4 },
+  { id: 'fame_transfer', lane: 'sports', rank: 2, label: () => 'Negotiate a transfer', hint: 'A bigger club, a signing fee, and a fan base that has not decided about you yet.', fee: 6, standing: 20, heat: 10 },
+  // Creator
+  { id: 'fame_upload', lane: 'creator', rank: 0, label: (sim) => `Post to your ${platform(sim)}`, hint: 'Something new for the people who follow you. Algorithms are fickle.', work: { kind: 'video', royaltyWeeks: 0.15 }, fee: 0.1, standing: 12, heat: 3 },
+  { id: 'fame_livestream', lane: 'creator', rank: 1, label: () => 'Go live', hint: 'Hours of unedited you. Loyal followers love it; one slip is forever.', fee: 0.6, standing: 16, heat: 7 },
+  { id: 'fame_collab', lane: 'creator', rank: 2, label: () => 'Do a brand collaboration', hint: 'A paid partnership: good money, a few followers lost.', fee: 4, standing: 10, heat: 4 },
+  // Author / TV
+  { id: 'fame_book', lane: 'author', rank: 0, label: () => 'Write a book', hint: 'Months alone with a manuscript. Books outlast their authors.', work: { kind: 'book', royaltyWeeks: 0.5 }, fee: 0.6, standing: 16, heat: 2 },
+  { id: 'fame_tv_appearance', lane: 'author', rank: 1, label: () => 'Appear on a talk show', hint: 'Seven minutes on a sofa, an anecdote polished to a shine.', fee: 0.5, standing: 14, heat: 6 },
+  { id: 'fame_present', lane: 'author', rank: 2, label: () => 'Present a TV series', hint: 'A year in front of the camera on someone else’s format.', contract: { kind: 'presenting', weekly: 1 }, fee: 0, standing: 16, heat: 6 },
+];
+
+function quality(sim: Sim, lane: FameLane, perf?: PathPerformance): number {
+  const base = 40 + skill(sim, LANES[lane].attrs) * 30 + (perf ? (perf.score - 0.5) * 40 : 0) + (sim.rng.events.next() - 0.5) * 30;
+  return Math.round(clamp(base + (fame(sim).mastery ?? 0), 0, 100));
+}
+
+function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
+  const s = sim.state;
+  const f = fame(sim);
+  f.operations++;
+  const q = quality(sim, m.lane, perf);
+  const hit = q >= 75;
+  const flop = q < 35;
+  const boost = f.agent ? 1.3 : 1;
+  if (m.danger && sim.rng.events.chance(m.danger * (perf ? 1.3 - perf.score * 0.6 : 1))) {
+    s.player.health = clamp(s.player.health - 15, 0, 100);
+    log(sim, { kind: 'system', title: 'Injured', text: 'Carried off in the second half.', significance: 3, eventId: 'fame_injury' });
+  }
+  // Auditions are mostly rejection: the one that works lands a part.
+  if (m.id === 'fame_audition' && !roll(sim, 0.35 + skill(sim, LANES.acting.attrs) * 0.3, perf)) {
+    f.setbacks++;
+    nudge(f, { standing: 3 });
+    return [card(sim, 'path_fame', 'Thank you, we’ll be in touch', 'You read for the part twice, once the way they asked and once the way you think it should be done. They will not be in touch.', { significance: 1 })];
+  }
+  const fee = net(f, multiply(awe(sim), m.fee * (f.rank + 1) * boost * (hit ? 1.5 : flop ? 0.5 : 1) * yieldOf(perf)));
+  if (fee.units > 0n) pay(sim, fee);
+  if (hit) f.successes++;
+  else if (flop) f.setbacks++;
+  nudge(f, { standing: progress(f, hit ? m.standing * 1.5 : flop ? m.standing * 0.3 : m.standing), heat: m.heat + (hit ? 4 : 0), reputation: hit ? 4 : flop ? -3 : 1 });
+  let made = '';
+  if (m.work) {
+    const title = sim.rng.text.pick(TITLES[m.work.kind] ?? TITLES.single!);
+    const royalty = multiply(awe(sim), m.work.royaltyWeeks * (f.rank + 1) * (q / 60));
+    (f.works ??= []).push({ kind: m.work.kind, title, day: s.day, quality: q, royalty });
+    if (f.works.length > 60) f.works.splice(0, f.works.length - 60);
+    made = ` “${title}”`;
+    if (hit) log(sim, { kind: 'milestone', title: `A hit: ${title}`, text: `${m.work.kind[0]!.toUpperCase()}${m.work.kind.slice(1)}, “${title}”, is a hit.`, significance: 4, eventId: 'fame_hit' });
+  }
+  if (m.contract) {
+    const weekly = net(f, multiply(awe(sim), m.contract.weekly * (f.rank + 1) * boost));
+    (f.contracts ??= []).push({ kind: m.contract.kind, label: m.label(sim).replace(/^Sign (for )?|^Present /, ''), weekly, until: addYears(s.day, 1) });
+  }
+  if (m.id === 'fame_world_tour') {
+    f.busy = 'tour';
+    f.busyUntil = s.day + 120;
+    f.prepared = perf?.score ?? 0.5;
+  }
+  if (m.id === 'fame_collab') nudge(f, { reputation: -5 });
+  const verdict = hit ? 'It is a hit: the reviews glow, the numbers climb, and strangers start using your first name.' : flop ? 'It sinks. A few kind words, mostly from people who know you.' : 'It does respectably: not a sensation, but it keeps your name in circulation.';
+  return [card(sim, 'path_fame', `${m.label(sim)}${made}`, `${verdict}${fee.units > 0n ? ` ${cash(sim, fee)} after everyone’s cut.` : ''}`, { significance: hit ? 4 : 2 })];
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Actions
+
+export function fameDeepActions(): ActionDef[] {
+  const active = (sim: Sim) => fame(sim).active;
+  const lanes: ActionDef[] = (Object.keys(LANES) as FameLane[]).map((lane) => ({
+    id: `fame_lane_${lane}`,
+    path: 'fame',
+    group: 'Choose a lane',
+    free: true,
+    label: () => LANES[lane].label,
+    hint: lane === 'sports' ? 'Sport: needs a sporting record from school or real fitness.' : `Make your name in ${LANES[lane].label.toLowerCase()}.`,
+    show: (sim) => active(sim) && !fame(sim).lane && (LANES[lane].from === undefined || year(sim) >= LANES[lane].from!),
+    blocker: (sim) => {
+      if (lane !== 'sports') return undefined;
+      const sc = sim.state.player.schooling;
+      const sporty = Object.values(sc?.sports ?? {}).some((r) => r.level >= 3) || sim.state.player.attributes.fitness >= 14 || sim.state.player.job?.careerId === 'athlete';
+      return sporty ? undefined : 'Needs a sporting record or real fitness.';
+    },
+    run: (sim) => {
+      fame(sim).lane = lane;
+      log(sim, { kind: 'milestone', title: LANES[lane].label, text: `Set out to make a name in ${LANES[lane].label.toLowerCase()}.`, significance: 2, eventId: 'fame_lane' });
+      return [card(sim, 'path_fame', LANES[lane].label, `From now on, this is what you are known for, or trying to be.`, { significance: 2 })];
+    },
+  }));
+  const moves: ActionDef[] = MOVES.map((m) => ({
+    id: m.id,
+    path: 'fame',
+    group: 'Work',
+    label: m.label,
+    hint: m.hint,
+    show: (sim: Sim) => active(sim) && fame(sim).lane === m.lane && fame(sim).rank >= Math.max(0, m.rank - 1),
+    blocker: (sim: Sim) => (fame(sim).rank < m.rank ? 'Needs a bigger name first.' : m.contract && (fame(sim).contracts ?? []).some((c) => c.kind === m.contract!.kind && c.until > sim.state.day) ? 'Already under contract.' : undefined),
+    run: (sim: Sim, perf?: PathPerformance) => runMove(sim, m, perf),
+  }));
+  const business: ActionDef[] = [
+    {
+      id: 'fame_change_lane',
+      path: 'fame',
+      group: 'Deals',
+      label: () => 'Change direction',
+      hint: 'Start again in another lane. You keep your name, not your momentum.',
+      show: (sim) => active(sim) && fame(sim).lane !== undefined,
+      run: (sim) => {
+        const f = fame(sim);
+        f.lane = undefined;
+        nudge(f, { standing: -20 });
+        return [card(sim, 'path_fame', 'A new direction', 'You announce a change of direction. Interviewers ask about it for years.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_hire_agent',
+      path: 'fame',
+      group: 'Deals',
+      free: true,
+      label: () => 'Sign with an agent',
+      hint: `Better fees and offers (×1.3), for ${Math.round(AGENT_CUT * 100)}% of everything.`,
+      show: (sim) => active(sim) && !fame(sim).agent && fame(sim).rank >= 1,
+      run: (sim) => {
+        const rng = sim.rng.npc;
+        const npc = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(30, 60)), context: 'work', occupation: 'agent', relationship: 30 });
+        fame(sim).agent = { npcId: npc.id, cut: AGENT_CUT };
+        return [card(sim, 'path_fame', 'Representation', `${npc.firstName} ${npc.surname} takes you on: a lunch, a contract, a promise to make you a great deal of money, most of which they intend to keep.`, { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_fire_agent',
+      path: 'fame',
+      group: 'Deals',
+      free: true,
+      label: () => 'Part company with your agent',
+      hint: 'Keep every penny; lose the deals.',
+      show: (sim) => active(sim) && !!fame(sim).agent,
+      run: (sim) => {
+        const f = fame(sim);
+        const npc = sim.state.npcs[f.agent!.npcId];
+        if (npc) npc.grudge = clamp((npc.grudge ?? 0) + 3, 0, 10);
+        f.agent = undefined;
+        return [card(sim, 'path_fame', 'Parting company', 'A short letter, a shorter phone call. Your former agent takes it with a smile that you will think about at three in the morning.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_publicist',
+      path: 'fame',
+      group: 'Press and PR',
+      free: true,
+      label: () => 'Hire a publicist',
+      hint: 'A year of someone managing the papers: scandals half as likely. Costs four weeks’ earnings.',
+      show: (sim) => active(sim) && fame(sim).rank >= 1 && (fame(sim).publicistUntil ?? 0) <= sim.state.day,
+      blocker: (sim) => (sim.state.player.money.units >= multiply(awe(sim), 4).units ? undefined : 'You cannot afford one.'),
+      run: (sim) => {
+        pay(sim, multiply(awe(sim), -4));
+        fame(sim).publicistUntil = addYears(sim.state.day, 1);
+        return [card(sim, 'path_fame', 'A publicist', 'Someone else now answers the phone when the papers call, and says “no comment” beautifully.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_interview',
+      path: 'fame',
+      group: 'Press and PR',
+      label: () => 'Give a big interview',
+      hint: 'Your side of the story, in your words. Reputation up; attention up.',
+      show: (sim) => active(sim) && fame(sim).rank >= 1,
+      run: (sim, perf) => {
+        const f = fame(sim);
+        if (roll(sim, 0.6 + skill(sim, ['charisma', 'publicSpeaking', 'humour']) * 0.3, perf)) {
+          nudge(f, { reputation: 8, heat: 6, standing: progress(f, 8) });
+          return [card(sim, 'path_fame', 'The interview', 'Warm, funny, a little more honest than intended. The headline is kind.', { significance: 2 })];
+        }
+        nudge(f, { reputation: -6, heat: 12 });
+        return [card(sim, 'path_fame', 'The interview', 'One answer, slightly misjudged, becomes the only answer anyone quotes.', { significance: 2 })];
+      },
+    },
+    {
+      id: 'fame_go_private',
+      path: 'fame',
+      group: 'Press and PR',
+      label: () => 'Go private for a while',
+      hint: 'No interviews, no parties, no photographs. The press cools; so does the momentum.',
+      show: (sim) => active(sim) && fame(sim).heat > 10,
+      run: (sim) => {
+        nudge(fame(sim), { heat: -18, standing: -5 });
+        return [card(sim, 'path_fame', 'Out of sight', 'A month in the country with the curtains drawn. The photographers find other people to follow.', { significance: 1 })];
+      },
+    },
+    {
+      id: 'fame_feud',
+      path: 'fame',
+      group: 'Press and PR',
+      label: () => 'Start a public feud',
+      hint: 'Pick a public fight with a rival. The papers love it; so, for a while, does the public.',
+      show: (sim) => active(sim) && fame(sim).rank >= 2,
+      run: (sim, perf) => {
+        const f = fame(sim);
+        let rival = f.rivalId ? sim.state.npcs[f.rivalId] : undefined;
+        if (!rival) {
+          const rng = sim.rng.npc;
+          rival = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(20, 50)), context: 'work', occupation: LANES[f.lane ?? 'music'].label.toLowerCase(), relationship: -20 });
+          f.rivalId = rival.id;
+        }
+        rival.grudge = clamp((rival.grudge ?? 0) + 2, 0, 10);
+        if (roll(sim, 0.5 + skill(sim, ['humour', 'assertiveness']) * 0.3, perf)) {
+          nudge(f, { standing: progress(f, 18), heat: 12, reputation: -2 });
+          return [card(sim, 'path_fame', 'The feud', `You say something memorable about ${rival.firstName} ${rival.surname}. It is printed everywhere. They will not forget it.`, { significance: 3 })];
+        }
+        nudge(f, { heat: 15, reputation: -8 });
+        return [card(sim, 'path_fame', 'The feud', `${rival.firstName} ${rival.surname} has the better line, and the last word.`, { significance: 3 })];
+      },
+    },
+  ];
+  return [...lanes, ...moves, ...business];
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Monthly: income, paparazzi, sponsorship offers, awards
+
+/** Royalties (halving every two years) and contracts, paid monthly. */
+export function fameIncome(sim: Sim): Money | undefined {
+  const s = sim.state;
+  const f = fame(sim);
+  let weekly: Money | undefined;
+  const addW = (m: Money) => {
+    weekly = weekly ? { currency: weekly.currency, units: weekly.units + sim.economy.convert(m, weekly.currency, s.day).units } : m;
+  };
+  for (const w of f.works ?? []) {
+    const decay = Math.pow(0.5, yearsBetween(w.day, s.day) / 2);
+    if (decay > 0.02) addW(net(f, multiply(w.royalty, decay)));
+  }
+  if (f.contracts?.length) {
+    f.contracts = f.contracts.filter((c) => c.until > s.day);
+    for (const c of f.contracts) addW(c.weekly);
+  }
+  return weekly;
+}
+
+/** Monthly royalties and contract money (paid even after leaving the path: old records keep selling). */
+export function payFameIncome(sim: Sim): void {
+  const income = fameIncome(sim);
+  if (income && income.units > 0n) pay(sim, multiply(income, 4.3));
+}
+
+/** Monthly fame events: awards season, paparazzi, sponsorship offers. */
+export function tickFameDepth(sim: Sim): Card | undefined {
+  const f = fame(sim);
+  if (!f.active || f.busy) return undefined;
+  const y = year(sim);
+  // Awards season: once a year, for last year's best work.
+  if (f.lastAwardsYear !== y && f.works?.length) {
+    f.lastAwardsYear = y;
+    const best = f.works.filter((w) => yearOfDay(w.day) === y - 1).sort((a, b) => b.quality - a.quality)[0];
+    if (best && best.quality >= 70) {
+      f.nominations = (f.nominations ?? 0) + 1;
+      return {
+        ...card(sim, 'path_awards', 'Nominated', write(sim, `“${best.title}” is nominated. There is a ceremony, a seating plan and a speech you are told not to prepare.`), { significance: 4, interrupt: 'people' }),
+        choices: [
+          { id: 'attend', label: 'Go to the ceremony', hint: 'Win on the night and it is front-page news. Lose and you smile for the cameras anyway.' },
+          { id: 'skip', label: 'Stay at home', hint: 'If you win, someone else reads your words.' },
+        ],
+      };
+    }
+  }
+  if (f.rank >= 1 && f.heat >= 40 && sim.rng.events.chance(0.12)) {
+    return {
+      ...card(sim, 'path_paparazzi', 'Photographers', write(sim, 'They are waiting outside the restaurant: a dozen lenses and somebody shouting your first name as if you were old friends.'), { significance: 2, interrupt: 'people' }),
+      choices: [
+        { id: 'smile', label: 'Smile and walk on', hint: 'Give them the picture. It is over sooner.' },
+        { id: 'confront', label: 'Tell them what you think', hint: 'Satisfying. Also tomorrow’s front page.' },
+        { id: 'back_door', label: 'Leave through the kitchens', hint: 'They will be at the front door next time, and the back door too.' },
+      ],
+    };
+  }
+  if (f.rank >= 1 && !(f.contracts ?? []).some((c) => c.kind === 'sponsor') && sim.rng.events.chance(f.agent ? 0.1 : 0.05)) {
+    const brand = sim.rng.text.pick(y < 1985 ? ['Brightway margarine', 'Halcyon cigarettes', 'Kestrel cola', 'Vantage motor oil'] : ['Kestrel cola', 'Lumen phones', 'Northgate building society', 'Vantage cars', 'Stride trainers']);
+    const weekly = multiply(awe(sim), 0.4 * f.rank * (f.agent ? 1.3 : 1));
+    return {
+      ...card(sim, 'path_sponsor', 'An offer', write(sim, `${brand} would like you to be the face of their next campaign: ${cash(sim, weekly)} a week for a year.`), { significance: 2, interrupt: 'money' }),
+      choices: [
+        { id: 'sign', label: 'Sign', hint: 'Money for nothing much. Some people will think less of you.' },
+        { id: 'reject', label: 'Turn it down', hint: 'Your integrity, intact and unpaid.' },
+        ...(f.agent ? [{ id: 'haggle', label: 'Have your agent hold out for more', hint: 'More money, or no deal at all.' }] : []),
+      ],
+    };
+  }
+  return undefined;
+}
+
+export function resolveFameChoice(sim: Sim, kind: string, choiceId: string): string {
+  const s = sim.state;
+  const f = fame(sim);
+  switch (kind) {
+    case 'path_awards': {
+      const best = (f.works ?? []).filter((w) => yearOfDay(w.day) === year(sim) - 1).sort((a, b) => b.quality - a.quality)[0];
+      const won = sim.rng.events.chance(clamp(((best?.quality ?? 70) - 60) / 60, 0.1, 0.6));
+      if (!won) {
+        if (choiceId === 'attend') nudge(f, { heat: 4 });
+        return choiceId === 'attend' ? 'The envelope opens on someone else’s name. You applaud with the face you practised.' : 'You watch it on television. Somebody else wins. You go to bed early.';
+      }
+      f.awards = (f.awards ?? 0) + 1;
+      nudge(f, { standing: progress(f, choiceId === 'attend' ? 30 : 18), reputation: 8, heat: choiceId === 'attend' ? 10 : 4 });
+      log(sim, { kind: 'milestone', title: 'An award', text: `Won for “${best?.title ?? 'the work'}”.`, significance: 5, eventId: 'fame_award' });
+      letter(sim, 'The Academy', 'Congratulations', `Congratulations on your award for “${best?.title ?? 'your work'}”.`);
+      return choiceId === 'attend' ? 'They read your name. You do not remember walking to the stage, or anything you said there, only the noise.' : 'You win. Someone reads out a message you scribbled on the back of an envelope. It gets a laugh.';
+    }
+    case 'path_paparazzi':
+      if (choiceId === 'smile') {
+        nudge(f, { heat: -3, reputation: 1 });
+        return 'You smile, you wave, you get in the car. A picture of you looking reasonable appears on page seven.';
+      }
+      if (choiceId === 'confront') {
+        nudge(f, { heat: 12, reputation: -6, standing: progress(f, 4) });
+        s.player.stress = clamp(s.player.stress - 4, 0, 100);
+        return 'You say it. They print it. It is the most-read thing you have done all year.';
+      }
+      nudge(f, { heat: -6 });
+      return 'Through the kitchens, past a startled pastry chef, into a taxi. For tonight, you got away.';
+    case 'path_sponsor': {
+      const weekly = multiply(awe(sim), 0.4 * Math.max(1, f.rank) * (f.agent ? 1.3 : 1));
+      if (choiceId === 'reject') {
+        nudge(f, { reputation: 4 });
+        return 'You say no. Your agent, if you have one, says nothing for a long time.';
+      }
+      if (choiceId === 'haggle' && !sim.rng.events.chance(0.6)) return 'Your agent holds out. The brand walks away. Somewhere, someone else is smiling about margarine.';
+      const amount = choiceId === 'haggle' ? multiply(weekly, 1.5) : weekly;
+      (f.contracts ??= []).push({ kind: 'sponsor', label: 'Sponsorship', weekly: net(f, amount), until: addYears(s.day, 1) });
+      nudge(f, { reputation: -4 });
+      return `Signed: ${cash(sim, net(f, amount))} a week for a year, for being photographed holding something.`;
+    }
+    default:
+      return '';
+  }
+}
+
+/** Scandal pressure is halved with a publicist on retainer (paths.ts tickFame). */
+export function scandalShield(sim: Sim): number {
+  return (fame(sim).publicistUntil ?? 0) > sim.state.day ? 0.5 : 1;
+}

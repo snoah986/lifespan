@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { loadContentDir } from '../content/loader';
+import { createLifeState } from '../engine/creation';
+import { Game } from '../engine/game';
+import { multiply } from '../engine/money';
+import { PATH_SESSIONS } from '../engine/sessions';
+import { listPathActions, resolvePathChoice, runPathAction, tickPaths } from './paths';
+import { LANES, fameIncome, tickFameDepth } from './fame';
+
+const content = loadContentDir('content');
+
+function star(seed: string, rank = 0, year = 1985): Game {
+  const game = Game.start(createLifeState(seed, { year, city: 'london' }, content), content);
+  const s = game.state;
+  s.player.birthDay = s.day - Math.round(25 * 365.25);
+  s.player.education = { ...s.player.education, stage: 'finished', level: 1 };
+  s.queue = [];
+  runPathAction(game.sim, 'fame_start');
+  s.player.paths.fame.rank = rank;
+  s.player.paths.fame.heat = 0;
+  s.player.money = multiply(game.sim.economy.averageWeeklyEarnings('UK', s.day), 100);
+  s.day += 31;
+  return game;
+}
+
+const view = (g: Game, id: string) => listPathActions(g.sim).find((a) => a.id === id);
+const ids = (g: Game) => listPathActions(g.sim).map((a) => a.id);
+const next = (g: Game) => (g.state.day += 31);
+
+describe('deep fame: lanes', () => {
+  it('offers five lanes (creator from 1995), sport only to the sporty', () => {
+    const old = star('lanes-old', 0, 1970);
+    expect(ids(old).filter((x) => x.startsWith('fame_lane_'))).toEqual(['fame_lane_music', 'fame_lane_acting', 'fame_lane_sports', 'fame_lane_author']);
+    expect(ids(star('lanes-new', 0, 2008))).toContain('fame_lane_creator');
+    const g = star('sport', 0);
+    g.state.player.attributes.fitness = 8;
+    expect(view(g, 'fame_lane_sports')!.available).toBe(false);
+    g.state.player.attributes.fitness = 16;
+    expect(view(g, 'fame_lane_sports')!.available).toBe(true);
+  });
+
+  it('a lane shows its own moves, unlocked by rank, each a playable session', () => {
+    const g = star('music', 0);
+    runPathAction(g.sim, 'fame_lane_music');
+    expect(g.state.player.paths.fame.lane).toBe('music');
+    expect(ids(g)).toEqual(expect.arrayContaining(['fame_single', 'fame_album']));
+    expect(view(g, 'fame_album')!.available).toBe(false);
+    expect(ids(g)).not.toContain('fame_book');
+    for (const id of ['fame_single', 'fame_album', 'fame_world_tour', 'fame_audition', 'fame_film', 'fame_big_match', 'fame_upload', 'fame_book', 'fame_present']) expect(PATH_SESSIONS[id], id).toBeDefined();
+    expect(Object.keys(LANES)).toHaveLength(5);
+  });
+});
+
+describe('deep fame: work, money and press', () => {
+  it('releases build a catalogue that earns decaying royalties', () => {
+    const g = star('royalties', 2);
+    runPathAction(g.sim, 'fame_lane_author');
+    runPathAction(g.sim, 'fame_book');
+    const f = g.state.player.paths.fame;
+    expect(f.works).toHaveLength(1);
+    const now = fameIncome(g.sim)!.units;
+    expect(now).toBeGreaterThan(0n);
+    g.state.day += 365 * 4;
+    expect(fameIncome(g.sim)!.units).toBeLessThan(now);
+  });
+
+  it('contracts pay weekly for a year; an agent takes a cut but gets more', () => {
+    const plain = star('contract', 2);
+    runPathAction(plain.sim, 'fame_lane_acting');
+    runPathAction(plain.sim, 'fame_series');
+    const c1 = plain.state.player.paths.fame.contracts![0]!;
+    expect(view(plain, 'fame_series')!.reason).toMatch(/under contract|this month/);
+    const agented = star('contract', 2);
+    runPathAction(agented.sim, 'fame_lane_acting');
+    runPathAction(agented.sim, 'fame_hire_agent');
+    runPathAction(agented.sim, 'fame_series');
+    const c2 = agented.state.player.paths.fame.contracts![0]!;
+    expect(c2.weekly.units).toBeGreaterThan(c1.weekly.units); // ×1.3 then −15%
+    plain.state.day = c1.until + 1;
+    fameIncome(plain.sim);
+    expect(plain.state.player.paths.fame.contracts).toEqual([]);
+  });
+
+  it('sponsorship offers, paparazzi and awards arrive as choices', () => {
+    const g = star('offers', 3);
+    runPathAction(g.sim, 'fame_lane_music');
+    runPathAction(g.sim, 'fame_hire_agent');
+    const f = g.state.player.paths.fame;
+    // Awards: a strong release last year.
+    f.works = [{ kind: 'album', title: 'Hinterland', day: g.state.day - 200, quality: 95, royalty: multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 1) }];
+    g.state.day += 366;
+    const nom = tickFameDepth(g.sim)!;
+    expect(nom.eventId).toBe('path_awards');
+    resolvePathChoice(g.sim, nom, 'attend');
+    expect(f.nominations).toBe(1);
+    let offer;
+    let snaps;
+    f.heat = 80;
+    for (let i = 0; i < 200 && !(offer && snaps); i++) {
+      g.state.day += 31;
+      f.lastAwardsYear = 9999;
+      const c = tickFameDepth(g.sim);
+      if (c?.eventId === 'path_sponsor') offer ??= c;
+      if (c?.eventId === 'path_paparazzi') snaps ??= c;
+      f.heat = 80;
+    }
+    expect(offer!.choices.map((x) => x.id)).toEqual(['sign', 'reject', 'haggle']);
+    expect(snaps!.choices.map((x) => x.id)).toEqual(['smile', 'confront', 'back_door']);
+    resolvePathChoice(g.sim, offer!, 'sign');
+    expect(f.contracts!.some((c) => c.kind === 'sponsor')).toBe(true);
+    const rep = f.reputation!;
+    resolvePathChoice(g.sim, snaps!, 'confront');
+    expect(f.reputation!).toBeLessThan(rep);
+  });
+
+  it('a publicist halves scandal risk; a feud makes a rival NPC', () => {
+    const g = star('press', 2);
+    runPathAction(g.sim, 'fame_lane_music');
+    runPathAction(g.sim, 'fame_publicist');
+    expect(g.state.player.paths.fame.publicistUntil).toBeGreaterThan(g.state.day);
+    runPathAction(g.sim, 'fame_feud');
+    const rival = g.state.player.paths.fame.rivalId!;
+    expect(g.state.npcs[rival]!.grudge).toBeGreaterThan(0);
+    next(g);
+    tickPaths(g.sim);
+  });
+});

@@ -9,6 +9,7 @@ import { yearOfDay } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
 import { CLEARANCE_LABELS, PATH_IDS, PATH_LABELS, rankTitle, type PathId, type PathState } from '../paths/types';
 import { busyDaysLeft, serviceWage, type PathActionView } from '../paths/paths';
+import { LANES } from '../paths/fame';
 
 const BUSY_LABEL: Record<NonNullable<PathState['busy']>, string> = {
   prison: 'In prison',
@@ -70,6 +71,16 @@ function details(game: Game, id: PathId, path: PathState): string[] {
     case 'fame':
       if (path.scandals) out.push(`${path.scandals} scandal${path.scandals === 1 ? '' : 's'}`);
       if (path.operations) out.push(`${path.operations} shows and releases`);
+      if (path.lane) out.push(`Known for: ${LANES[path.lane].label}`);
+      for (const w of (path.works ?? []).slice(-4).reverse()) out.push(`${yearOfDay(w.day)}: “${w.title}” (${w.kind})${w.quality >= 75 ? ' — a hit' : w.quality < 35 ? ' — a flop' : ''}`);
+      for (const c of (path.contracts ?? []).filter((x) => x.until > s.day)) out.push(`${c.label}: ${formatMoney(c.weekly, { date: s.day })} a week until ${yearOfDay(c.until)}`);
+      if (path.agent) {
+        const npc = s.npcs[path.agent.npcId];
+        out.push(`Agent: ${npc ? `${npc.firstName} ${npc.surname}` : 'yes'} (${Math.round(path.agent.cut * 100)}%)`);
+      }
+      if ((path.publicistUntil ?? 0) > s.day) out.push('A publicist handles the press');
+      if (path.rivalId && s.npcs[path.rivalId]) out.push(`Rival: ${s.npcs[path.rivalId]!.firstName} ${s.npcs[path.rivalId]!.surname}`);
+      if (path.awards || path.nominations) out.push(`Awards: ${path.awards ?? 0} won from ${path.nominations ?? 0} nominations`);
       break;
     case 'military': {
       if (path.track) out.push(path.track === 'officer' ? 'Commissioned officer' : 'Other ranks');

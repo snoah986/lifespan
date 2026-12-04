@@ -69,6 +69,21 @@ export interface PathState {
   scandals?: number;
   /** Fell from a higher rank (a comeback is possible). */
   fallen?: boolean;
+  /** Deep fame (src/paths/fame.ts, DECISIONS.md #71). */
+  lane?: FameLane;
+  /** Released work: records, films, books, seasons, channels. Royalties decay with age. */
+  works?: FameWork[];
+  /** Fixed-term income: a TV series, a season contract, a sponsorship, a presenting job. */
+  contracts?: { kind: string; label: string; weekly: Money; until: Day }[];
+  /** Agent or manager (an NPC) taking a cut of fees and contracts in exchange for better deals. */
+  agent?: { npcId: string; cut: number };
+  /** A publicist on retainer until this day: scandals are less likely and less damaging. */
+  publicistUntil?: Day;
+  /** A public rival (an NPC). */
+  rivalId?: string;
+  awards?: number;
+  nominations?: number;
+  lastAwardsYear?: number;
 
   // Military
   track?: 'enlisted' | 'officer';
@@ -91,6 +106,17 @@ export interface PathState {
   /** 0 Confidential · 1 Secret · 2 Top Secret · 3 Top Secret (compartmented). */
   clearance?: number;
   burned?: boolean;
+}
+
+export type FameLane = 'music' | 'acting' | 'sports' | 'creator' | 'author';
+export interface FameWork {
+  kind: string;
+  title: string;
+  day: Day;
+  /** 0–100. 75+ is a hit. */
+  quality: number;
+  /** Royalties per week when new (halving every two years). */
+  royalty: Money;
 }
 
 export type CrewRole = 'driver' | 'muscle' | 'fixer' | 'lookout' | 'hacker';

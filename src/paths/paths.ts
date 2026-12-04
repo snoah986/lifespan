@@ -16,6 +16,7 @@ import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { pathEducationBoost } from '../engine/pipelines';
+import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
 import { arrestCard, arrestShield, crimeDeepActions, frontBonus, informOn, resolveArrest, resolveParole, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 
@@ -718,7 +719,7 @@ const ENTRY_ACTIONS = new Set(['crime_join', 'fame_start', 'military_enlist', 'm
 let ALL: ActionDef[] | undefined;
 /** The original actions plus deep crime (crime.ts), built once on first use. */
 function allActions(): ActionDef[] {
-  return (ALL ??= [...ACTIONS, ...crimeDeepActions()]);
+  return (ALL ??= [...ACTIONS, ...crimeDeepActions(), ...fameDeepActions()]);
 }
 
 export function listPathActions(sim: Sim): PathActionView[] {
@@ -899,6 +900,7 @@ function arrest(sim: Sim): Card {
 function tickFame(sim: Sim): Card | undefined {
   const s = sim.state;
   const f = paths(sim).fame;
+  payFameIncome(sim);
   if (!f.active) return undefined;
   if (f.busy === 'tour') {
     if ((f.busyUntil ?? 0) > s.day) return undefined;
@@ -921,7 +923,7 @@ function tickFame(sim: Sim): Card | undefined {
     return card(sim, 'path_fame', 'Backlash', 'Bookings cancelled, a sponsor pulling out, a talk-show host making jokes at your expense. The public has decided it has had enough of you, and the public is not known for changing its mind quickly.', { significance: 4, interrupt: 'danger' });
   }
   const pressure = f.heat / 100;
-  if (f.rank >= 1 && sim.rng.events.chance(pressure * pressure * 0.3 + f.rank * 0.004)) {
+  if (f.rank >= 1 && sim.rng.events.chance((pressure * pressure * 0.3 + f.rank * 0.004) * scandalShield(sim))) {
     f.scandals = (f.scandals ?? 0) + 1;
     const story = sim.rng.text.pick(['photographs from a party you were assured were private', 'an old friend selling a story about you to a Sunday paper', 'a remark taken out of context and then put into a much worse one', 'a former partner with a book deal', 'an unpaid tax bill someone has helpfully leaked']);
     return systemCard(sim, 'path_scandal', {
@@ -936,7 +938,7 @@ function tickFame(sim: Sim): Card | undefined {
       interrupt: 'danger',
     });
   }
-  return undefined;
+  return tickFameDepth(sim);
 }
 
 function tickMilitary(sim: Sim): Card[] {
@@ -1120,6 +1122,10 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
       return resolveTrial(sim, choiceId);
     case 'path_parole':
       return resolveParole(sim, choiceId);
+    case 'path_awards':
+    case 'path_paparazzi':
+    case 'path_sponsor':
+      return resolveFameChoice(sim, card.eventId, choiceId);
     case 'path_scandal':
       return resolveScandal(sim, choiceId);
     case 'path_call_up': {
