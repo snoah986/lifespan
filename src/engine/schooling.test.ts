@@ -49,7 +49,7 @@ describe('school life: actions', () => {
     expect(game.takeSchoolAction('study')).toBeUndefined();
     game.takeSchoolAction('exam_prep');
     game.takeSchoolAction('club', 'debate');
-    expect(game.schoolActions().filter((a) => a.available && !['focus'].includes(a.id)).length).toBe(0);
+    expect(game.schoolActions().filter((a) => a.available && !['focus', 'effort', 'clique'].includes(a.id)).length).toBe(0);
     expect(game.state.player.schooling!.term.taken.length).toBe(TERM_ACTIONS);
     game.state.day += 130;
     expect(game.takeSchoolAction('study')).toBeDefined();

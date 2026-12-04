@@ -9,8 +9,10 @@
  */
 import { yearOfDay, yearsBetween, type Day } from './calendar';
 import { log } from './events';
-import { multiply } from './money';
+import { multiply, money } from './money';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from './sim';
+import { buyHome } from '../systems/finance';
+import { joinFameLane } from '../paths/fame';
 import type { VisibleAttributeId } from './attributes';
 import { sportsStageAt } from '../world/historicalRuntime';
 import type { SchoolLife } from './state';
@@ -40,6 +42,28 @@ const TERM_DAYS = 121.75;
 const MAX_SCHOOL_FRIENDS = 6;
 
 export const SPORT_LEVELS = ['Kickabout', 'House team', 'School team', 'District / county', 'Academy / varsity', 'Scouted'] as const;
+export const MUSIC_LEVELS = ['Bedroom demos', 'School band', 'Gigs around town', 'Support slots', 'Signed', 'Scouted'] as const;
+
+/** The four school crowds. They shape who you know, and who still knows you at forty. */
+export const CLIQUES: Record<NonNullable<SchoolLife['clique']>, { label: string; hint: string }> = {
+  popular: { label: 'Popular', hint: 'Parties, status and a wide circle. Reputation rises faster than grades.' },
+  brainy: { label: 'Brainy', hint: 'The library crowd. Grades and qualifications; fewer parties.' },
+  troublemakers: { label: 'Troublemakers', hint: 'The back row. Nerves, stories and a conduct record.' },
+  sporty: { label: 'Sporty', hint: 'Training, teams and early mornings. Scouting notices.' },
+};
+
+/** Upkeep is charged weekly by the finance system, in weeks of average earnings. */
+export const VEHICLES: Record<NonNullable<SchoolLife['vehicle']>, { label: string; costWeeks: number; upkeepWeeks: number }> = {
+  scooter: { label: 'Scooter', costWeeks: 8, upkeepWeeks: 0.03 },
+  car: { label: 'Second-hand car', costWeeks: 30, upkeepWeeks: 0.07 },
+};
+
+/** Where you live while studying. Deposits are real cash; rent and mortgages run through finance.ts. */
+export const LIVING: Record<NonNullable<SchoolLife['living']>, { label: string; depositWeeks: number; hint: string }> = {
+  family: { label: 'Family home', depositWeeks: 0, hint: 'No deposit, no freedom. Cheap and quiet.' },
+  flatshare: { label: 'Flatshare', depositWeeks: 4, hint: 'A room in a shared flat. Independence, thin walls.' },
+  own_place: { label: 'Your own place', depositWeeks: 12, hint: 'A small flat of your own. Expensive, and yours.' },
+};
 
 export function emptySchooling(): SchoolLife {
   return { grades: 50, conduct: 70, social: 40, dissertation: 0, internships: 0, sports: {}, clubs: {}, record: { detentions: 0, suspensions: 0, truancies: 0, expulsions: 0 }, qualifications: [], term: { index: -1, taken: [] } };
@@ -139,8 +163,27 @@ export const MAJORS: Record<string, { label: string; attributes: VisibleAttribut
 const HUSTLES: Record<string, { label: string; share: number; risky: boolean }> = {
   paper_round: { label: 'Paper round', share: 0.05, risky: false },
   saturday_job: { label: 'Saturday job', share: 0.1, risky: false },
+  babysitting: { label: 'Babysitting for the neighbours', share: 0.06, risky: false },
+  cafe_weekend: { label: 'Weekend café shift', share: 0.12, risky: false },
+  tutoring: { label: 'Tutoring the year below', share: 0.14, risky: false },
   selling: { label: 'Selling things in the playground', share: 0.12, risky: true },
+  ticket_tout: { label: 'Touting tickets outside the ground', share: 0.2, risky: true },
+  essay_mill: { label: 'Writing essays for money', share: 0.22, risky: true },
 };
+
+/** Exam marks read coursework as well as the running grade. */
+export function courseworkBonus(sim: Sim): number {
+  const sc = sim.state.player.schooling;
+  return sc ? (sc.coursework ?? 0) / 100 * 2 : 0;
+}
+
+/** Scouting bars for the two routes out of school sport and music. */
+export function scoutingBars(sim: Sim): { sports: { id: string; label: string; level: number; max: number; scouted: boolean }[]; music: { level: number; max: number; scouted: boolean } | undefined } {
+  const sc = sim.state.player.schooling;
+  const sports = Object.entries(sc?.sports ?? {}).filter(([, r]) => r.seasons > 0).map(([id, r]) => ({ id, label: SPORTS[id]?.[sim.state.region] ?? id, level: r.level, max: SPORT_LEVELS.length - 1, scouted: r.level >= 4 }));
+  const music = sc?.music ? { level: sc.music.level, max: MUSIC_LEVELS.length - 1, scouted: sc.music.level >= 3 } : undefined;
+  return { sports, music };
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Helpers
@@ -271,6 +314,7 @@ const ACTIONS: readonly ActionDef[] = [
       const focus = sc.focus ? SUBJECT_FOCUS[sc.focus]?.attributes : undefined;
       practise(sim, focus ?? ['intelligence', 'memory'], 0.3);
       bump(sc, 'grades', 4 + Math.round(skillOf(sim, ['intelligence', 'memory', 'analytical']) * 6));
+      sc.coursework = clamp((sc.coursework ?? 0) + 4, 0, 100);
       bump(sc, 'social', -1);
       return 'You put the work in. The teachers notice, and so, less kindly, does everyone else.';
     },
@@ -345,13 +389,58 @@ const ACTIONS: readonly ActionDef[] = [
     id: 'exam_prep',
     stages: ['secondary', 'college'],
     label: (sim) => (schoolStage(sim) === 'college' ? (sim.state.region === 'us' ? 'Cram for the SATs' : 'Revise for finals') : `Revise for ${examName(sim)}`),
-    hint: 'Past papers and late nights. Better results, at the price of some stress.',
+    hint: 'Past papers and late nights. Better results, at the price of some stress and sleep.',
     minAge: 14,
     run: (sim, sc) => {
-      bump(sc, 'grades', 6 + Math.round(skillOf(sim, ['memory', 'stressTolerance']) * 6));
-      sim.state.player.stress = clamp(sim.state.player.stress + 6, 0, 100);
+      const effort = sc.effort ?? 'steady';
+      const gain = (effort === 'cramming' ? 9 : effort === 'coasting' ? 3 : 6) + Math.round(skillOf(sim, ['memory', 'stressTolerance']) * 6);
+      bump(sc, 'grades', gain);
+      sc.coursework = clamp((sc.coursework ?? 0) + (effort === 'cramming' ? 8 : 4), 0, 100);
+      sim.state.player.stress = clamp(sim.state.player.stress + (effort === 'cramming' ? 12 : 6), 0, 100);
+      if (effort === 'cramming') sim.state.player.health = clamp(sim.state.player.health - 1, 0, 100);
       practise(sim, ['memory'], 0.3);
-      return 'Flashcards, past papers, a desk lamp at midnight. It goes in, mostly.';
+      return effort === 'cramming'
+        ? 'Past papers until two in the morning, every night for a fortnight. It goes in, and so does the tiredness.'
+        : 'Flashcards, past papers, a desk lamp at midnight. It goes in, mostly.';
+    },
+  },
+  {
+    id: 'effort',
+    stages: ['secondary', 'college', 'university'],
+    label: () => 'Set your study effort',
+    hint: 'Coast, keep steady, or cram. Cramming buys marks with stress and sleep.',
+    options: () => [
+      { id: 'coasting', label: 'Coast: do the minimum' },
+      { id: 'steady', label: 'Steady: keep up' },
+      { id: 'cramming', label: 'Cram: all hours' },
+    ],
+    chosen: (sc) => sc.effort,
+    free: true,
+    run: (sim, sc, option = 'steady') => {
+      sc.effort = option as NonNullable<SchoolLife['effort']>;
+      if (option === 'coasting') sim.state.player.stress = clamp(sim.state.player.stress - 4, 0, 100);
+      return option === 'coasting' ? 'You do enough to stay out of trouble, and not a page more.' : option === 'cramming' ? 'Every hour is a study hour from now on. Sleep is a rumour.' : 'A steady term: enough work, enough rest.';
+    },
+  },
+  {
+    id: 'cheat',
+    stages: ['secondary', 'college', 'university'],
+    label: () => 'Bend the rules',
+    hint: 'Copy the answers, buy the essay, use the phone in the exam. Grades now; a record if you are caught.',
+    minAge: 14,
+    run: (sim, sc) => {
+      const caught = sim.rng.events.chance(clamp(0.16 + (sc.cheated ?? 0) * 0.1 + (70 - sc.conduct) / 300, 0.1, 0.6));
+      if (caught) {
+        sc.cheated = (sc.cheated ?? 0) + 1;
+        bump(sc, 'grades', -6);
+        const severity = 12 + (sc.cheated ?? 1) * 6;
+        return `Caught. The paper is taken off you and the word “malpractice” goes in the file. ${trouble(sim, sc, severity)}`;
+      }
+      bump(sc, 'grades', 9);
+      sc.coursework = clamp((sc.coursework ?? 0) + 12, 0, 100);
+      bump(sc, 'conduct', -3);
+      practise(sim, ['assertiveness', 'analytical'], 0.25);
+      return 'It works. The marks are better than the work, and only you know the difference.';
     },
   },
   {
@@ -401,6 +490,60 @@ const ACTIONS: readonly ActionDef[] = [
       return `${h.label}: early mornings and a little money of your own.`;
     },
   },
+  {
+    id: 'band',
+    stages: ['secondary', 'college'],
+    label: () => 'Play in a band',
+    hint: 'Rehearsals in a garage, first gigs, a demo passed around. Scouting notices at three levels.',
+    minAge: 13,
+    run: (sim, sc) => {
+      const rec = (sc.music ??= { level: 0, terms: 0 });
+      rec.terms++;
+      practise(sim, ['creativity', 'coordination', 'charisma'], 0.4);
+      bump(sc, 'social', 3);
+      const odds = clamp(0.3 + skillOf(sim, ['creativity', 'coordination']) * 0.55 - rec.level * 0.07, 0.1, 0.9);
+      if (rec.level < MUSIC_LEVELS.length - 1 && sim.rng.events.chance(odds)) {
+        rec.level++;
+        if (rec.level >= 3) log(sim, { kind: 'milestone', title: `Music: ${MUSIC_LEVELS[rec.level]}`, text: `The band reaches ${MUSIC_LEVELS[rec.level]!.toLowerCase()}.`, significance: rec.level >= 4 ? 4 : 2, eventId: 'school_music' });
+        return `The band gets to ${MUSIC_LEVELS[rec.level]!.toLowerCase()}. Somebody in the audience knows somebody.`;
+      }
+      return rec.level >= MUSIC_LEVELS.length - 1 ? 'Another term of the same set, tighter every time. You are as good as this stage allows.' : 'Rehearsals, a cancelled gig, a demo nobody hears. Not this term.';
+    },
+  },
+  {
+    id: 'clique',
+    stages: ['secondary', 'college'],
+    label: () => 'Pick your crowd',
+    hint: 'Popular, brainy, troublemakers or sporty. It shapes your term, and the people who remember you.',
+    options: () => Object.entries(CLIQUES).map(([id, c]) => ({ id, label: c.label })),
+    chosen: (sc) => sc.clique,
+    free: true,
+    run: (sim, sc, option = 'popular') => {
+      const cafe = option as NonNullable<SchoolLife['clique']>;
+      sc.clique = cafe;
+      (sc.classmateIds ??= []);
+      const rng = sim.rng.npc;
+      const age = playerAge(sim);
+      const names: string[] = [];
+      for (let i = 0; i < 2; i++) {
+        if (sc.classmateIds.length >= 6) break;
+        const npc = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age), bond: 'friend', context: 'school', relationship: 40 });
+        sc.classmateIds.push(npc.id);
+        names.push(`${npc.firstName} ${npc.surname}`);
+      }
+      if (!sc.rivalId) {
+        const rival = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age), bond: 'acquaintance', context: 'school', relationship: -25 });
+        sc.rivalId = rival.id;
+        names.push(`${rival.firstName} ${rival.surname} (a rival, from the start)`);
+      }
+      bump(sc, 'social', cafe === 'popular' ? 8 : cafe === 'troublemakers' ? 3 : 4);
+      if (cafe === 'brainy') bump(sc, 'grades', 3);
+      if (cafe === 'troublemakers') bump(sc, 'conduct', -6);
+      if (cafe === 'sporty') practise(sim, ['fitness', 'stamina'], 0.5);
+      if (!sim.state.player.flags.includes(`school_clique_${cafe}`)) sim.state.player.flags.push(`school_clique_${cafe}`);
+      return `You fall in with the ${CLIQUES[cafe].label.toLowerCase()} crowd: ${names.join(', ') || 'the usual faces'}.`;
+    },
+  },
   // ---- College / sixth form ----
   {
     id: 'track',
@@ -420,11 +563,12 @@ const ACTIONS: readonly ActionDef[] = [
   },
   {
     id: 'coursework',
-    stages: ['college'],
+    stages: ['secondary', 'college'],
     label: () => 'Push the coursework',
-    hint: 'Folders, practicals and deadlines. Steady marks for steady work.',
+    hint: 'Folders, practicals and deadlines. Steady marks for steady work; exams read it.',
     run: (sim, sc) => {
-      bump(sc, 'grades', 5);
+      bump(sc, 'grades', 4);
+      sc.coursework = clamp((sc.coursework ?? 0) + 14, 0, 100);
       practise(sim, sc.track === 'vocational' || sc.track === 'apprenticeship' ? ['coordination', 'stamina'] : ['analytical', 'languageAptitude'], 0.35);
       return 'Everything handed in on time, which surprises everyone, including you.';
     },
@@ -543,8 +687,139 @@ const ACTIONS: readonly ActionDef[] = [
     run: (sim, sc) => {
       sim.state.player.education.stage = 'finished';
       sc.droppedOut = true;
+      sc.legacy = legacyFor(sim, sc, 'Left early, without finishing.');
       log(sim, { kind: 'milestone', title: 'Left early', text: `Left ${stageLabel(sim, 'university').toLowerCase()} without finishing.`, significance: 3, eventId: 'school_dropout' });
       return 'You pack your things. The world of work is waiting, and does not ask why.';
+    },
+  },
+  // ---- The way out: 16 and 18 ----
+  {
+    id: 'next_step',
+    stages: ['college'],
+    label: () => 'Choose what comes next',
+    hint: 'University, a trade or apprenticeship, a gap year, straight to work, or the scouting route in sport or music.',
+    options: () => [
+      { id: 'university', label: 'University / college' },
+      { id: 'trade', label: 'Trade or apprenticeship' },
+      { id: 'gap_year', label: 'Gap year' },
+      { id: 'work', label: 'Straight to work' },
+      { id: 'sports', label: 'Pro sports scouting' },
+      { id: 'music', label: 'Music scouting' },
+    ],
+    chosen: (sc) => sc.nextStep,
+    free: true,
+    minAge: 16,
+    blocker: (sim, sc) => {
+      if (sc.nextStep) return 'You have already chosen. Say it out loud enough times and it becomes true.';
+      return playerAge(sim) >= 16 ? undefined : 'This comes at sixteen.';
+    },
+    run: (sim, sc, option = 'work') => {
+      const ed = sim.state.player.education;
+      const choice = option as NonNullable<SchoolLife['nextStep']>;
+      if (choice === 'sports') {
+        const sporty = Object.values(sc.sports).some((r) => r.level >= 4) || sim.state.player.attributes.fitness >= 15;
+        if (!sporty) return 'No scout is interested yet. Get to academy level in a sport first.';
+        sc.nextStep = 'sports';
+        ed.stage = 'finished'; if (ed.level < 1) ed.level = 1;
+        joinFameLane(sim, 'sports', 'Signed as a young athlete, with a scout’s card in your pocket.');
+        sc.legacy = legacyFor(sim, sc, 'Left school for a trial, and a contract.');
+        log(sim, { kind: 'milestone', title: 'Scouted', text: 'A scout signs you on the strength of a school season.', significance: 4, eventId: 'school_scouted' });
+        return 'A scout watches you twice and offers a trial. You leave school with a contract and a coach who does not smile.';
+      }
+      if (choice === 'music') {
+        const musical = (sc.music?.level ?? 0) >= 3 || sc.clubs.music !== undefined;
+        if (!musical) return 'Nobody is listening yet. Play in a band until someone is.';
+        sc.nextStep = 'music';
+        ed.stage = 'finished'; if (ed.level < 1) ed.level = 1;
+        joinFameLane(sim, 'music', 'Signed off the back of a demo recorded in a bedroom.');
+        sc.legacy = legacyFor(sim, sc, 'Left school with a demo and a deal.');
+        log(sim, { kind: 'milestone', title: 'Signed', text: 'A small label picks up the demo.', significance: 4, eventId: 'school_scouted' });
+        return 'A small label hears the demo and offers a deal with a lot of clauses. You sign it anyway.';
+      }
+      sc.nextStep = choice;
+      if (choice === 'university') return 'You fill in the application. Now it belongs to somebody else.';
+      if (choice === 'trade') {
+        sc.track = 'apprenticeship';
+        ed.stage = 'finished'; if (ed.level < 1) ed.level = 1;
+        sc.legacy = legacyFor(sim, sc, 'Left school for a trade.');
+        log(sim, { kind: 'milestone', title: 'Apprenticeship', text: 'Left school for a trade, learning on the tools.', significance: 3, eventId: 'school_trade' });
+        return 'You take an apprenticeship: low pay, real work, and a qualification at the end that nobody can take away.';
+      }
+      if (choice === 'gap_year') {
+        ed.stage = 'finished';
+        sc.legacy = legacyFor(sim, sc, 'Took a year out before the rest of it.');
+        if (!sim.state.player.flags.includes('gap_year')) sim.state.player.flags.push('gap_year');
+        sim.state.player.happiness = clamp(sim.state.player.happiness + 6, 0, 100);
+        log(sim, { kind: 'milestone', title: 'A gap year', text: 'A year out before the rest of it.', significance: 2, eventId: 'school_gap_year' });
+        return 'A year out: a job that pays for the travel, and a rucksack that outlives it.';
+      }
+      ed.stage = 'finished';
+      sc.legacy = legacyFor(sim, sc, 'Left school and started earning.');
+      log(sim, { kind: 'milestone', title: 'Straight to work', text: 'Left school and started earning.', significance: 2, eventId: 'school_work' });
+      return 'You start work on Monday. The uniform is the wrong size and the money is real.';
+    },
+  },
+  // ---- Money and digs ----
+  {
+    id: 'digs',
+    stages: ['college', 'university'],
+    label: () => 'Sort out where you live',
+    hint: 'Family home, a flatshare, or a small place of your own. Deposits come out of your own cash.',
+    options: () => Object.entries(LIVING).map(([id, l]) => ({ id, label: `${l.label}${l.depositWeeks ? ` · deposit ${l.depositWeeks} weeks’ pay` : ''}` })),
+    chosen: (sc) => sc.living,
+    free: true,
+    minAge: 18,
+    run: (sim, sc, option = 'family') => {
+      const living = option as NonNullable<SchoolLife['living']>;
+      const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+      const deposit = multiply(awe, LIVING[living].depositWeeks);
+      if (deposit.units > 0n && sim.state.player.money.units < deposit.units) return `That deposit is ${LIVING[living].depositWeeks} weeks’ pay you do not have yet.`;
+      if (deposit.units > 0n) sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - deposit.units);
+      sc.living = living;
+      sim.state.player.happiness = clamp(sim.state.player.happiness + (living === 'family' ? -1 : 4), 0, 100);
+      sim.state.player.stress = clamp(sim.state.player.stress + (living === 'own_place' ? 3 : 1), 0, 100);
+      return living === 'family'
+        ? 'You stay in your old room, with the same posters and a shorter leash.'
+        : living === 'flatshare'
+          ? 'A room in a shared flat: two strangers, one bathroom, and a landlord who never answers.'
+          : 'A small flat of your own. The deposit hurts; the key does not.';
+    },
+  },
+  {
+    id: 'buy_vehicle',
+    stages: ['college', 'university'],
+    label: () => 'Buy a scooter or a car',
+    hint: 'Real freedom, real running costs. Insurance and upkeep are charged every week.',
+    options: () => Object.entries(VEHICLES).map(([id, v]) => ({ id, label: `${v.label} · ${v.costWeeks} weeks’ pay` })),
+    chosen: (sc) => sc.vehicle,
+    free: true,
+    minAge: 17,
+    blocker: (sc) => undefined,
+    run: (sim, sc, option = 'scooter') => {
+      const kind = option as NonNullable<SchoolLife['vehicle']>;
+      const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+      const cost = multiply(awe, VEHICLES[kind].costWeeks);
+      if (sim.state.player.money.units < cost.units) return `${VEHICLES[kind].label} costs ${VEHICLES[kind].costWeeks} weeks’ pay. You are short.`;
+      sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - cost.units);
+      sc.vehicle = kind;
+      sim.state.player.happiness = clamp(sim.state.player.happiness + 4, 0, 100);
+      return kind === 'scooter' ? 'A scooter, second-hand, with a dent in the panel and a full tank. The city shrinks overnight.' : 'A car old enough to vote. It starts on the third try and the radio only gets one station.';
+    },
+  },
+  {
+    id: 'buy_home',
+    stages: ['university'],
+    label: () => 'Put down a deposit',
+    hint: 'A mortgage of your own: a real deposit from cash, then monthly payments instead of rent.',
+    options: () => [{ id: 'variable', label: 'Variable-rate mortgage' }, { id: 'fixed', label: 'Fixed-rate mortgage' }],
+    free: true,
+    minAge: 20,
+    run: (sim, _sc, option = 'variable') => {
+      const rateType = option === 'fixed' ? 'fixed' : 'variable';
+      if (!sim.state.player.assets || sim.state.player.assets.housing.tenure !== 'renting') return 'You already own a home.';
+      if (!buyHome(sim, rateType)) return 'The deposit is more than you have. Keep saving, or aim smaller.';
+      log(sim, { kind: 'milestone', title: 'Bought a home', text: `A mortgage on a place of your own, ${rateType} rate.`, significance: 4, eventId: 'school_home' });
+      return 'You sign more papers than you have ever signed, and are handed a key that is actually yours.';
     },
   },
 ];
@@ -593,6 +868,16 @@ export function takeSchoolAction(sim: Sim, id: string, option?: string): string 
 // ---------------------------------------------------------------------------------------------------------------------
 // Qualifications and honours
 
+function legacyFor(sim: Sim, sc: SchoolLife, headline: string): string[] {
+  return [
+    headline,
+    ...(sc.clique ? [`School crowd: ${CLIQUES[sc.clique].label}.`] : []),
+    ...(sc.coursework ? [`Coursework banked: ${Math.round(sc.coursework)}/100.`] : []),
+    ...(sc.cheated ? [`Caught bending the rules ${sc.cheated} time${sc.cheated === 1 ? '' : 's'}.`] : []),
+    ...(sc.music?.level ? [`Music: ${MUSIC_LEVELS[sc.music.level]}.`] : []),
+  ];
+}
+
 function honoursFor(sim: Sim, sc: SchoolLife): string {
   const score = sc.grades * 0.7 + sc.dissertation * 0.3;
   if (sim.state.region === 'us') return score >= 85 ? 'summa cum laude' : score >= 75 ? 'magna cum laude' : score >= 65 ? 'cum laude' : 'no honours';
@@ -628,6 +913,13 @@ export function recordEducationChange(sim: Sim, before: { stage: string; level: 
       sc.majorDay = sim.state.day;
     }
     sc.honours = honoursFor(sim, sc);
+    sc.legacy = [
+      `${sc.honours} in ${MAJORS[sc.major]!.label.toLowerCase()}.`,
+      ...(sc.clique ? [`School crowd: ${CLIQUES[sc.clique].label}.`] : []),
+      ...(sc.coursework ? [`Coursework banked: ${Math.round(sc.coursework)}/100.`] : []),
+      ...(sc.cheated ? [`Caught bending the rules ${sc.cheated} time${sc.cheated === 1 ? '' : 's'}.`] : []),
+      ...(sc.music?.level ? [`Music: ${MUSIC_LEVELS[sc.music.level]}.`] : []),
+    ];
     const m = MAJORS[sc.major]!;
     add('degree', us ? `BA/BS, ${m.label}` : `BA/BSc, ${m.label}`, sc.honours);
     log(sim, { kind: 'milestone', title: 'Degree awarded', text: `${m.label}, ${sc.honours}.`, significance: 4, eventId: 'school_honours' });
@@ -642,6 +934,8 @@ export function describeSchooling(sc: SchoolLife | undefined, region: 'uk' | 'us
   if (sports.length) out.push(`Sport: ${sports.map(([id, r]) => `${SPORTS[id]?.[region] ?? id} (${SPORT_LEVELS[r.level]!.toLowerCase()})`).join(', ')}.`);
   const clubs = Object.keys(sc.clubs).map((id) => CLUBS[id]?.label.toLowerCase() ?? id);
   if (clubs.length) out.push(`Clubs and societies: ${clubs.join(', ')}.`);
+  if (sc.clique) out.push(`School crowd: ${CLIQUES[sc.clique].label}.`);
+  if (sc.music?.level) out.push(`Music: ${MUSIC_LEVELS[sc.music.level]}.`);
   if (sc.qualifications.length) out.push(`Qualifications: ${sc.qualifications.map((q) => `${q.label}${q.grade ? ` (${q.grade})` : ''}`).join('; ')}.`);
   const r = sc.record;
   if (r.expulsions || r.suspensions || r.detentions >= 3 || r.truancies >= 3) out.push(`School record: ${[r.expulsions && `${r.expulsions} expulsion${r.expulsions > 1 ? 's' : ''}`, r.suspensions && `${r.suspensions} suspension${r.suspensions > 1 ? 's' : ''}`, r.detentions && `${r.detentions} detentions`, r.truancies && `${r.truancies} days truant`].filter(Boolean).join(', ')}.`);

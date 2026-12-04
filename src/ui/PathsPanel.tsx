@@ -9,7 +9,7 @@ import { yearOfDay } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
 import { CLEARANCE_LABELS, PATH_IDS, PATH_LABELS, rankTitle, type PathId, type PathState } from '../paths/types';
 import { busyDaysLeft, serviceWage, type PathActionView } from '../paths/paths';
-import { LANES } from '../paths/fame';
+import { LANES, fameProfile } from '../paths/fame';
 import { Action, Group, Meter } from './kit';
 
 const BUSY_LABEL: Record<NonNullable<PathState['busy']>, string> = {
@@ -58,7 +58,14 @@ function details(game: Game, id: PathId, path: PathState): string[] {
       if (path.racket && path.racket.until > s.day) out.push(`Protection money: ${formatMoney(path.racket.weekly, { date: s.day })} a week`);
       if (path.prison && path.busy === 'prison') out.push(`Inside: ${path.prison.behaviour >= 70 ? 'a model prisoner' : path.prison.behaviour >= 40 ? 'keeping out of trouble' : 'a name on the governor’s list'}${path.prison.alliance === 'faction' ? ', with friends on the yard' : ''}`);
       break;
-    case 'fame':
+    case 'fame': {
+      const profile = fameProfile(game.sim);
+      out.push(`Tier: ${profile.tierLabel} · known for ${profile.knownFor.toLowerCase()}`);
+      out.push(`${profile.loveWord} by the public (${profile.love}/100); ${profile.heatWord.toLowerCase()}.`);
+      out.push(`Credibility ${profile.credibility}/100 · ${profile.perks[0] ?? 'No perks yet'}`);
+      if (path.viral) out.push(`${path.viral} moment${path.viral === 1 ? '' : 's'} went further than the work did`);
+      if (path.milestones) out.push(`${path.milestones} career milestone${path.milestones === 1 ? '' : 's'}`);
+      if (path.villain) out.push('Villain era: attention high, affection spent');
       if (path.scandals) out.push(`${path.scandals} scandal${path.scandals === 1 ? '' : 's'}`);
       if (path.operations) out.push(`${path.operations} shows and releases`);
       if (path.lane) out.push(`Known for: ${LANES[path.lane].label}`);
@@ -71,7 +78,9 @@ function details(game: Game, id: PathId, path: PathState): string[] {
       if ((path.publicistUntil ?? 0) > s.day) out.push('A publicist handles the press');
       if (path.rivalId && s.npcs[path.rivalId]) out.push(`Rival: ${s.npcs[path.rivalId]!.firstName} ${s.npcs[path.rivalId]!.surname}`);
       if (path.awards || path.nominations) out.push(`Awards: ${path.awards ?? 0} won from ${path.nominations ?? 0} nominations`);
+      out.push(`Press pressure: ${profile.pressure}`);
       break;
+    }
     case 'military': {
       if (path.track) out.push(path.track === 'officer' ? 'Commissioned officer' : 'Other ranks');
       if (path.deployments) out.push(`${path.deployments} tour${path.deployments === 1 ? '' : 's'} overseas${path.theatre ? `, last in ${path.theatre}` : ''}`);
@@ -151,6 +160,8 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
             <>
               <Meter label="Fanbase" value={path.fanbase ?? 0} tone="good" />
               <Meter label="Clout" value={path.clout ?? 0} tone="accent" />
+              <Meter label="Public love" value={path.love ?? 50} tone="good" word={fameProfile(game.sim).loveWord} />
+              <Meter label="Credibility" value={path.credibility ?? 55} tone="accent" />
             </>
           )}
           <ul className="path-facts">

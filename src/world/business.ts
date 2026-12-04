@@ -509,6 +509,11 @@ export function tickBusinesses(sim: Sim): void {
     c.auditHeat = clamp(c.auditHeat + (c.sector === 'finance' && c.debt.units > c.valuation.units ? 2 : -0.5), 0, 100);
     const growth = c.sector === 'tech' || c.sector === 'media' ? 1.025 : 1.012;
     c.valuation = add(multiply(c.valuation, growth), multiply(revenue, c.sector === 'tech' || c.sector === 'media' ? 1.1 : 0.45));
+    // Anchor the valuation to what the business actually earns. Without a cap the monthly "valuation + share of
+    // revenue" step compounds for a one-unit corner shop until it reads like a listed giant; growth sectors are
+    // allowed a wider multiple than shops and cafés, but still a multiple of current earnings.
+    const earningsCap = multiply(revenue, c.sector === 'tech' || c.sector === 'media' ? 90 : 48);
+    if (revenue.units > 0n && c.valuation.units > earningsCap.units) c.valuation = earningsCap;
     if (c.auditHeat > 70) c.valuation = multiply(c.valuation, 0.98);
     c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
     for (const p of ledger(sim).positions) if (p.companyId === c.id && ['public_stock', 'private_equity'].includes(p.kind)) {

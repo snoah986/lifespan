@@ -50,8 +50,11 @@ export function weeklyCosts(sim: Sim): Money {
   const floor = multiply(awe, 0.15);
   const lifestyle = multiply(income, 0.72);
   const childCost = multiply(awe, 0.08 * children);
+  // A scooter or car bought in your teens or at university: insurance, tax and repairs every week.
+  const vehicle = p.schooling?.vehicle === 'car' ? 0.07 : p.schooling?.vehicle === 'scooter' ? 0.03 : 0;
+  const vehicleCost = multiply(awe, vehicle);
   const tax = multiply(income, sim.state.policyModifiers.incomeTaxBp / 10_000);
-  return add(add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost), tax);
+  return add(add(add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost), vehicleCost), tax);
 }
 
 /** A level-payment estimate in exact pennies, with a transparent straight-line principal schedule. */

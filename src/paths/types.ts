@@ -90,6 +90,18 @@ export interface PathState {
   awards?: number;
   nominations?: number;
   lastAwardsYear?: number;
+  /** How much the public actually likes you, 0–100 (separate from reputation and audience size). */
+  love?: number;
+  /** How much the work is trusted, 0–100: merch and sell-out deals spend it. */
+  credibility?: number;
+  /** Career milestones recorded (hits, awards, headline shows). */
+  milestones?: number;
+  /** Moments that travelled further than you did. */
+  viral?: number;
+  /** Chose the villain era after a fall: attention up, affection down. */
+  villain?: boolean;
+  /** A merch line paying weekly until this day. */
+  merchUntil?: Day;
 
   // Military
   track?: 'enlisted' | 'officer';
@@ -154,6 +166,7 @@ export interface PrisonState {
   alliance?: 'none' | 'faction';
   appealed?: boolean;
   paroleHeard?: boolean;
+  /** The board approved release (kept after the transition for the record and the Chronicle). */
   paroleApproved?: boolean;
   paroleHearings?: number;
   lastParoleMonth?: number;

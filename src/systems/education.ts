@@ -8,7 +8,7 @@ import { yearOfDay } from '../engine/calendar';
 import { systemCard, log } from '../engine/events';
 import { clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
-import { academicScore } from '../engine/schooling';
+import { academicScore, courseworkBonus } from '../engine/schooling';
 import { openApplications } from '../engine/university';
 
 export function schoolLeavingAge(year: number): number {
@@ -64,7 +64,7 @@ export function onBirthdayEducation(sim: Sim): Card[] {
   if (age === leaving && ed.stage === 'secondary') {
     // O-levels / CSEs / GCSEs
     const schoolBonus = ed.school === 'grammar' || ed.school === 'private' ? 2 : ed.school === 'secondary_modern' && year < 1965 ? -3 : 0;
-    if (academicScore(sim) + schoolBonus + (sim.rng.events.next() - 0.5) * 4 >= 9.5) ed.level = 1;
+    if (academicScore(sim) + courseworkBonus(sim) + schoolBonus + (sim.rng.events.next() - 0.5) * 4 >= 9.5) ed.level = 1;
     cards.push(systemCard(sim, 'leave_school', {
       title: 'Leaving Age',
       body: write(sim, ed.level >= 1
@@ -79,12 +79,12 @@ export function onBirthdayEducation(sim: Sim): Card[] {
   }
 
   if (age === 18 && ed.stage === 'sixth_form') {
-    const good = academicScore(sim) + (sim.rng.events.next() - 0.5) * 4 >= 10;
+    const good = academicScore(sim) + courseworkBonus(sim) + (sim.rng.events.next() - 0.5) * 4 >= 10;
     ed.level = good ? 2 : ed.level;
     // University places expanded hugely over the period (~5% of school leavers in the 1960s, ~40% by the 2000s).
     // Whether the results make a university place likely is now decided course by course (src/engine/university.ts).
     const uniBar = year < 1965 ? 12.5 : year < 1990 ? 11.5 : year < 2000 ? 10.5 : 9.5;
-    const strong = good && academicScore(sim) >= uniBar;
+    const strong = good && academicScore(sim) + courseworkBonus(sim) >= uniBar;
     const us = s.region === 'us';
     cards.push(systemCard(sim, 'a_levels', {
       title: us ? 'Senior Year Grades' : 'A-Level Results',

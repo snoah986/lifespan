@@ -633,7 +633,10 @@ export function startLicence(sim: Sim): void {
   c.licence = { monthsRemaining: Math.max(1, pr.licenceMonths), startDay: sim.state.day, violations: 0, lastCheckInMonth: monthOrdinal(sim.state.day) - 1 };
 }
 
-/** Complete the custody-to-licence transition immediately after a board grant or sentence expiry. */
+/**
+ * Complete the custody-to-licence transition in one step. A granted hearing or a warrant expiry must never leave the
+ * player shown as still locked up (or still "refused") until some later monthly tick: release clears custody now.
+ */
 export function releaseOnLicence(sim: Sim, paroleApproved: boolean): void {
   const s = sim.state;
   const c = paths(sim).crime;
@@ -650,24 +653,32 @@ export function releaseOnLicence(sim: Sim, paroleApproved: boolean): void {
 
 /** A parole hearing played as a courtroom_trial (prison_parole) session: the board's decision comes from the module. */
 export function resolveParoleSession(sim: Sim, granted: boolean): string {
+  const s = sim.state;
+  const c = paths(sim).crime;
   const pr = prisonOf(sim);
   pr.paroleHeard = true;
   pr.paroleHearings = (pr.paroleHearings ?? 0) + 1;
-  if (!granted) return 'Parole refused. You made your case and the panel wrote it all down; it was not, they say, quite enough. You may apply again in six months.';
+  if (!granted) {
+    pr.paroleApproved = false;
+    return 'Parole refused. You made your case and the panel wrote it all down; it was not, they say, quite enough. You may apply again in six months.';
+  }
   releaseOnLicence(sim, true);
-  letter(sim, sim.state.region === 'uk' ? 'Parole Board' : 'State Board of Parole', 'Decision', 'The panel directs your release on licence. Your supervision conditions start today.');
-  return 'Parole granted. You answered every question the panel put to you, and they believed most of it. You leave custody today on licence.';
+  letter(sim, s.region === 'uk' ? 'Parole Board' : 'State Board of Parole', 'Decision', 'The panel directs your release on licence. Your supervision conditions start today.');
+  return 'Parole granted. You answered every question the panel put to you, and they believed most of it. You are out today, on licence.';
 }
 
 export function resolveParole(sim: Sim, choiceId: string): string {
   const s = sim.state;
   const pr = prisonOf(sim);
   const odds = 0.12 + pr.behaviour / 200 + pr.behaviourRecord.goodMonths * 0.01 + (pr.certificates?.length ?? 0) * 0.04 + (pr.parolePreparation ?? 0) * 0.05 + (choiceId === 'remorse' ? 0.15 : 0) + (pr.alliance === 'faction' ? -0.1 : 0) - pr.prisonHeat / 400;
+  pr.paroleHeard = true;
   if (sim.rng.events.chance(clamp(odds, 0.05, 0.9))) {
+    pr.paroleHearings = (pr.paroleHearings ?? 0) + 1;
     releaseOnLicence(sim, true);
     letter(sim, s.region === 'uk' ? 'Parole Board' : 'State Board of Parole', 'Decision', 'The panel directs your release on licence. Conditions apply.');
-    return 'Parole granted. You leave custody today on licence, with conditions you will be reminded of often.';
+    return 'Parole granted. You are out today, on licence, with conditions you will be reminded of often.';
   }
+  pr.paroleApproved = false;
   pr.paroleHearings = (pr.paroleHearings ?? 0) + 1;
   return 'Parole refused. The panel is not satisfied that the risk you pose has reduced. Next time, perhaps.';
 }

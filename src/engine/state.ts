@@ -126,8 +126,30 @@ export interface SchoolLife {
   internships: number;
   /** Sport → level 0–5 (kickabout … scouted) and seasons played. */
   sports: Record<string, { level: number; seasons: number }>;
+  /** Music progression for scouting: level 0–5 (bedroom demos … scouted). */
+  music?: { level: number; terms: number };
   /** Clubs and societies → day joined. */
   clubs: Record<string, Day>;
+  /** Study effort for the term: affects grades, stress and rest. */
+  effort?: 'coasting' | 'steady' | 'cramming';
+  /** Coursework banked, 0–100. Exam results read it as well as grades. */
+  coursework?: number;
+  /** Times caught bending the rules academically. */
+  cheated?: number;
+  /** Dominant school clique, carried into adulthood. */
+  clique?: 'popular' | 'brainy' | 'troublemakers' | 'sporty';
+  /** A named rival from school (NPC id). */
+  rivalId?: string;
+  /** Named classmates (NPC ids), the old crew that lasts. */
+  classmateIds?: string[];
+  /** The route chosen at 16/18. */
+  nextStep?: 'university' | 'trade' | 'gap_year' | 'work' | 'sports' | 'music';
+  /** Where you lived while studying. */
+  living?: 'family' | 'flatshare' | 'own_place';
+  /** A scooter or car bought in your teens: the upkeep is charged weekly. */
+  vehicle?: 'scooter' | 'car';
+  /** The story of your school years, written at the end (Living Legacy). */
+  legacy?: string[];
   record: { detentions: number; suspensions: number; truancies: number; expulsions: number };
   qualifications: { id: string; label: string; day: Day; grade?: string }[];
   honours?: string;

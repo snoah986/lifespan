@@ -1129,6 +1129,7 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
     case 'path_awards':
     case 'path_paparazzi':
     case 'path_sponsor':
+    case 'path_viral':
       return resolveFameChoice(sim, card.eventId, choiceId);
     case 'path_scandal':
       return resolveScandal(sim, choiceId);

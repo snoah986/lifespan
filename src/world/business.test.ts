@@ -24,6 +24,17 @@ describe('business, campaigns, and justice ledger', () => {
     expect(custodyCompany.auditHeat).toBeGreaterThan(ordinaryCompany.auditHeat);
   });
 
+  it('keeps a one-unit business valuation tied to its own earnings rather than compounding into the billions', () => {
+    const g = fresh('valuation-cap');
+    const capital = money('GBP', 10_000_000n);
+    const c = foundBusiness(g.sim, 'Corner Shop', 'retail', capital);
+    for (let month = 0; month < 600; month++) { g.state.day += 30; tickBusinesses(g.sim); }
+    const weekly = g.sim.economy.averageWeeklyEarnings('UK', g.state.day);
+    expect(c.valuation.units).toBeGreaterThan(capital.units);
+    // Weeks of average pay, not a listed-company valuation: the cap is 48× one month's revenue.
+    expect(Number(c.valuation.units) / Number(weekly.units)).toBeLessThan(300);
+  });
+
   it('records deterministic, save-friendly monthly market quotes for the workspace chart', () => {
     const g = fresh('market-chart-history');
     const asset = publicAssets(g.sim).find((quote) => quote.id === 'uk_broad_market')!;

@@ -601,9 +601,10 @@ function applyCard(sim: Sim, spec: Extract<BridgeSpec, { kind: 'card' }>, r: Min
     return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 });
   }
   if (spec.eventId === 'path_parole') {
-    // Some courtroom endings can carry a stale "denied" verdict label even after the board's win marker is set.
-    // The explicit win signal takes precedence so a completed winning hearing can never turn into a refusal.
-    const boardWon = r.metrics.won === 1 || r.incidents.includes('verdict_won');
+    // The board's own win marker is authoritative. A played session can end with a stale "denied" verdict label (the
+    // clock running out after the panel has already come down on your side, for one), and that must never turn a won
+    // hearing into a refusal that leaves the player locked up.
+    const boardWon = (r.metrics.won ?? 0) > 0 || r.incidents.includes('verdict_won');
     const granted = boardWon || verdictOf(r, r.score >= 0.5 ? 'paroled' : 'denied') === 'paroled';
     const text = resolveParoleSession(sim, granted);
     if (granted) {
