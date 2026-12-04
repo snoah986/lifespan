@@ -11,6 +11,7 @@ import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { pathOccupied } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
+import { careerDoor } from '../engine/pipelines';
 import {
   INTENSITY_RULES,
   MinigameInputSchema,
@@ -38,7 +39,9 @@ export function eligibleCareers(sim: Sim): CareerDef[] {
       age >= c.minAge &&
       p.education.level >= c.qualification &&
       (c.years?.from === undefined || year >= c.years.from) &&
-      (c.years?.to === undefined || year <= c.years.to),
+      (c.years?.to === undefined || year <= c.years.to) &&
+      // Education pipelines (src/engine/pipelines.ts): some jobs need a matching degree, track, club or sport.
+      careerDoor(sim, c).open,
   );
 }
 
@@ -62,15 +65,21 @@ function wageText(sim: Sim, c: CareerDef, level: 0 | 1 | 2): string {
 export function jobSearchCard(sim: Sim): Card | undefined {
   const options = eligibleCareers(sim);
   if (options.length === 0) return undefined;
-  const picks = [...options];
-  // Show up to four adverts, shuffled.
+  // Jobs the player's education specifically opened are shown first (up to two), then up to four in all, shuffled.
+  const opened = options.filter((c) => c.opens);
   const shown: CareerDef[] = [];
+  while (opened.length && shown.length < 2) shown.push(opened.splice(sim.rng.events.int(0, opened.length - 1), 1)[0]!);
+  const picks = options.filter((c) => !shown.includes(c));
   while (picks.length && shown.length < 4) shown.push(picks.splice(sim.rng.events.int(0, picks.length - 1), 1)[0]!);
   return systemCard(sim, 'job_search', {
     title: yearOfDay(sim.state.day) < 1995 ? 'Situations Vacant' : 'Job Adverts',
     body: write(sim, '{{@job_search_intro}}'),
     choices: [
-      ...shown.map((c) => ({ id: `job:${c.id}`, label: `${c.titles[0]} — ${wageText(sim, c, 0)}`, hint: c.advert })),
+      ...shown.map((c) => {
+        const door = careerDoor(sim, c);
+        const why = c.opens || door.startLevel ? ` (${door.reasons.join('; ')})` : '';
+        return { id: `job:${c.id}`, label: `${c.titles[door.startLevel]} — ${wageText(sim, c, door.startLevel)}`, hint: `${c.advert}${why}` };
+      }),
       { id: 'wait', label: 'Keep looking' },
     ],
     category: 'work',
@@ -82,13 +91,14 @@ export function startJob(sim: Sim, careerId: string): string {
   const s = sim.state;
   const c = careerById(careerId);
   if (!c) return '';
-  s.player.job = { careerId, level: 0, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, reviews: 0 };
+  const level = careerDoor(sim, c).startLevel;
+  s.player.job = { careerId, level, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, reviews: 0 };
   // A boss and a couple of colleagues — future karma.
   const rng = sim.rng.npc;
   createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(35, 58)), context: 'work', isBoss: true });
   for (let i = 0; i < 2; i++) createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(17, 55)), context: 'work' });
-  log(sim, { kind: 'milestone', title: 'New job', text: `Started work as a ${c.titles[0].toLowerCase()}.`, significance: 3 });
-  addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Appointment confirmed', body: `Your appointment as ${c.titles[0].toLowerCase()} is confirmed. Your first day is today.` });
+  log(sim, { kind: 'milestone', title: 'New job', text: `Started work as a ${c.titles[level].toLowerCase()}.`, significance: 3 });
+  addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Appointment confirmed', body: `Your appointment as ${c.titles[level].toLowerCase()} is confirmed. Your first day is today.` });
   return write(sim, `{{@first_day_at_work}}`);
 }
 

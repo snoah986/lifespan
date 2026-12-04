@@ -15,6 +15,7 @@ import type { Card } from '../engine/state';
 import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
+import { pathEducationBoost } from '../engine/pipelines';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 
 /** One player-initiated action per path per month. */
@@ -245,7 +246,7 @@ const ACTIONS: ActionDef[] = [
       joinPath(sim, 'crime');
       const c = paths(sim).crime;
       c.operations++;
-      if (roll(sim, 0.72 + skill(sim, ['courage', 'coordination', 'assertiveness']) * 0.15, perf)) {
+      if (roll(sim, 0.72 + skill(sim, ['courage', 'coordination', 'assertiveness']) * 0.15 + pathEducationBoost(sim, 'crime').bonus, perf)) {
         const take = multiply(awe(sim), (sim.rng.events.int(30, 90) / 100) * yieldOf(perf));
         addToStash(sim, c, take);
         c.successes++;
@@ -364,7 +365,7 @@ const ACTIONS: ActionDef[] = [
       joinPath(sim, 'fame');
       const f = paths(sim).fame;
       f.operations++;
-      nudge(f, { standing: 10 + Math.round(skill(sim, ['charisma', 'creativity']) * 8) });
+      nudge(f, { standing: 10 + Math.round(skill(sim, ['charisma', 'creativity']) * 8 + pathEducationBoost(sim, 'fame').bonus * 100) });
       return [card(sim, 'path_fame', 'Putting yourself forward', 'You sign up for {{an open-mic night|a talent contest|an audition in a draughty church hall|a reading above a pub}}. Nine people watch. One of them claps as if they mean it, and asks afterwards whether you have anything else.')];
     },
   },
@@ -501,7 +502,7 @@ const ACTIONS: ActionDef[] = [
     show: notActive('military'),
     blocker: (sim) => joinBlocker(sim, 'military', 'officer'),
     run: (sim, perf) => {
-      const odds = 0.55 + skill(sim, ['intelligence', 'assertiveness', 'fitness', 'publicSpeaking']) * 0.3;
+      const odds = 0.55 + skill(sim, ['intelligence', 'assertiveness', 'fitness', 'publicSpeaking']) * 0.3 + pathEducationBoost(sim, 'military').bonus;
       if (!roll(sim, odds, perf)) {
         paths(sim).military.setbacks++;
         return [card(sim, 'path_military', 'Not selected', `Three days of ${sim.state.region === 'uk' ? 'tests at the Regular Commissions Board' : 'interviews and assessments'}, and a thin letter at the end of it. The board thanks you for your interest. The ranks, it notes, are always recruiting.`, { significance: 2 })];
@@ -559,7 +560,7 @@ const ACTIONS: ActionDef[] = [
       const s = sim.state;
       const i = paths(sim).intelligence;
       const served = paths(sim).military.peakRank >= 2 ? 0.12 : 0;
-      const odds = 0.32 + skill(sim, ['intelligence', 'analytical', 'languageAptitude', 'stressTolerance', 'trustworthiness']) * 0.3 + served;
+      const odds = 0.32 + skill(sim, ['intelligence', 'analytical', 'languageAptitude', 'stressTolerance', 'trustworthiness']) * 0.3 + served + pathEducationBoost(sim, 'intelligence').bonus;
       if (!roll(sim, odds, perf)) {
         i.setbacks++;
         return [card(sim, 'path_intelligence', 'Thank you for your interest', 'Two interviews in an office with no name on the door, a man who asked about your uncle, and then a letter regretting that there is no suitable vacancy. There was never, you suspect, a vacancy at all.', { significance: 2 })];
@@ -703,6 +704,8 @@ function leaveIntelligence(sim: Sim, why: 'resign' | 'age' | 'burned' | 'convict
 }
 
 /** Every path action with whether it can be taken now (and why not). Prison blocks everything. */
+const ENTRY_ACTIONS = new Set(['crime_join', 'fame_start', 'military_enlist', 'military_commission', 'intel_apply']);
+
 export function listPathActions(sim: Sim): PathActionView[] {
   const s = sim.state;
   const views: PathActionView[] = [];
@@ -715,7 +718,10 @@ export function listPathActions(sim: Sim): PathActionView[] {
     else if (path.busy && path.active) reason = BUSY_TEXT[path.busy];
     else if (path.lastActionDay !== undefined && s.day - path.lastActionDay < ACTION_COOLDOWN_DAYS) reason = 'Already acted on this path this month.';
     else reason = a.blocker?.(sim);
-    views.push({ id: a.id, path: a.path, label: a.label(sim), hint: a.hint, available: reason === undefined, reason });
+    // Entry moves say what in the player's schooling helps (pipelines.ts).
+    const helped = ENTRY_ACTIONS.has(a.id) ? pathEducationBoost(sim, a.path).reasons : [];
+    const hint = helped.length ? `${a.hint} In your favour: ${helped.join(', ')}.` : a.hint;
+    views.push({ id: a.id, path: a.path, label: a.label(sim), hint, available: reason === undefined, reason });
   }
   return views;
 }

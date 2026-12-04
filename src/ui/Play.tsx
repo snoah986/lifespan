@@ -4,6 +4,7 @@
  */
 import { WorldPanel } from './WorldPanel';
 import { SchoolPanel } from './SchoolPanel';
+import { CareerDoors } from './CareerDoors';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
@@ -417,6 +418,7 @@ function CareerLedger({ game, onChange, onPlay }: { game: Game; onChange: () => 
           </>
         ) : <p className="meta">{inPrison(game.sim) ? 'Serving a prison sentence.' : state.player.retired ? 'Retired from work.' : 'No current job.'}</p>}
       </section>
+      <CareerDoors game={game} />
       <SessionHistory game={game} />
       <PathsPanel game={game} onChange={onChange} onPlay={onPlay} />
       <section className="career-history">

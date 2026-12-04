@@ -10,6 +10,7 @@ import { createLifeState } from '../src/engine/creation';
 import { buildChronicle, chronicleToText } from '../src/engine/chronicle';
 import { Game, hashActionPolicy, hashPolicy, hashSchoolPolicy, playToEnd } from '../src/engine/game';
 import { ageOf } from '../src/engine/sim';
+import { CAREERS } from '../src/data/careers';
 import { causeLabel } from '../src/systems/health';
 import { Economy } from '../src/world/economy';
 
@@ -52,6 +53,8 @@ let anchors = 0;
 let shiftSessions = 0;
 let counterfactuals = 0;
 let schooled = 0;
+const pipelineJobs = new Map<string, number>();
+const pipelineTitles = CAREERS.filter((c) => c.opens).flatMap((c) => c.titles.map((t) => [t.toLowerCase(), c.id] as const));
 let qualifications = 0;
 let sportsStars = 0;
 let expelled = 0;
@@ -95,6 +98,9 @@ for (let i = 0; i < lives; i++) {
   if ((military.injuries ?? 0) > 0) wounded++;
   if (intelligence.burned) burned++;
   for (const r of s.sessions ?? []) r.kind === 'shift' ? shiftSessions++ : pathSessions++;
+  const held = new Set<string>();
+  for (const entry of s.log) if (entry.title === 'New job') for (const [title, id] of pipelineTitles) if (entry.text.includes(` ${title}.`)) held.add(id);
+  for (const id of held) pipelineJobs.set(id, (pipelineJobs.get(id) ?? 0) + 1);
   if (s.player.schooling) {
     schooled++;
     qualifications += s.player.schooling.qualifications.length;
@@ -130,6 +136,7 @@ console.log(`Legacy records:   ${(descendantRecords / lives).toFixed(2)} descend
 console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].joined)} (mean peak ${pathStats[id].joined ? (pathStats[id].peakSum / pathStats[id].joined).toFixed(1) : '–'}, top ${pathStats[id].top})`).join(' · ')}`);
 console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
 console.log(`School life:      ${pct(schooled)} have a school record · ${(qualifications / Math.max(1, schooled)).toFixed(2)} qualifications each · academy/varsity sport ${pct(sportsStars)} · expelled ${pct(expelled)} · firsts/summa ${pct(honoursFirst)}`);
+console.log(`Pipeline jobs:    ${[...pipelineJobs].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${id} ${pct(n)}`).join(' · ') || 'none'}`);
 console.log(`World state:      ${(counterfactuals / lives).toFixed(2)} counterfactual headlines · ${(reactiveEvents / lives).toFixed(2)} anchor-reactive events per life`);
 console.log(`Sessions:         ${(pathSessions / lives).toFixed(2)} path sessions per life, auto-resolved (played shifts: ${shiftSessions})`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);

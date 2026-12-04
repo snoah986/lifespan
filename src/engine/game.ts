@@ -30,6 +30,7 @@ import { holderOn, primeMinisterOn } from '../world/offices';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
+import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor } from './pipelines';
 import { listSchoolActions, recordEducationChange, takeSchoolAction, type SchoolActionView } from './schooling';
 import { MinigameResultSchema, gradeForScore, type MinigameArchetype } from '../minigames/types';
 
@@ -179,6 +180,17 @@ export class Game {
   }
 
   /** Upper-tier path actions the player could take now (unavailable ones carry a reason). */
+  /** Every job with whether the player's education opens it, why, and the starting level (pipelines.ts). */
+  careerDoors(): CareerDoor[] {
+    return careerDoors(this.sim);
+  }
+
+  /** What in the player's schooling helps them into each upper-tier path. */
+  pathEducationBoosts(): Record<'crime' | 'fame' | 'military' | 'intelligence', string[]> {
+    const ids = ['crime', 'fame', 'military', 'intelligence'] as const;
+    return Object.fromEntries(ids.map((id) => [id, pathEducationBoost(this.sim, id).reasons])) as Record<(typeof ids)[number], string[]>;
+  }
+
   /** School-life actions for the current stage (schooling.ts). */
   schoolActions(): SchoolActionView[] {
     return this.blocked ? listSchoolActions(this.sim).map((a) => ({ ...a, available: false, reason: a.reason ?? 'Answer the current card first.' })) : listSchoolActions(this.sim);
@@ -187,7 +199,10 @@ export class Game {
   /** Take a school-life action; returns the outcome text (undefined if unavailable). */
   takeSchoolAction(id: string, option?: string): string | undefined {
     if (this.state.ended || this.blocked) return undefined;
-    return takeSchoolAction(this.sim, id, option);
+    const before = { stage: this.state.player.education.stage };
+    const text = takeSchoolAction(this.sim, id, option);
+    onEducationTransition(this.sim, before);
+    return text;
   }
 
   pathActions(): PathActionView[] {
@@ -447,6 +462,7 @@ export class Game {
     const eduBefore = { stage: p.education.stage, level: p.education.level };
     this.push(...onBirthdayEducation(sim));
     recordEducationChange(sim, eduBefore);
+    onEducationTransition(sim, eduBefore);
     this.push(...yearlyPaths(sim));
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
@@ -613,8 +629,12 @@ export class Game {
     const sim = this.sim;
     switch (card.eventId) {
       case 'leave_school':
-      case 'a_levels':
-        return resolveEducationChoice(sim, card.eventId, choiceId);
+      case 'a_levels': {
+        const before = { stage: sim.state.player.education.stage };
+        const text = resolveEducationChoice(sim, card.eventId, choiceId);
+        onEducationTransition(sim, before);
+        return text;
+      }
       case 'job_search':
         if (choiceId.startsWith('job:')) return startJob(sim, choiceId.slice(4));
         return write(sim, '{{@keep_looking_line}}');
