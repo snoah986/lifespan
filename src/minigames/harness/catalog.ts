@@ -157,6 +157,20 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
     ]),
   },
   {
+    archetype: 'heist_ops',
+    moduleId: 'heist_ops',
+    name: 'Heist Ops',
+    blurb: 'Crews, floorplans and response clocks: street crime, vaults, laundering or the case file.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, coordination: 15, analytical: 15, stressTolerance: 14 },
+    skins: skins([
+      { id: 'street_hustle_1970s', jobId: 'street_hustler', label: 'Street operator', palette: '1970s' },
+      { id: 'syndicate_heist_1980s', jobId: 'crew_leader', label: 'Crew lead', palette: '1980s' },
+      { id: 'turf_launder_1990s', jobId: 'money_mover', label: 'Money mover', palette: '1990s' },
+      { id: 'detective_case_2010s', jobId: 'detective', label: 'Detective', palette: '2010s' },
+    ]),
+  },
+  {
     archetype: 'courtroom_trial',
     moduleId: 'courtroom_trial',
     name: 'Courtroom Trial',

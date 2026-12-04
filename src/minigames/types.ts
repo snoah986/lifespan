@@ -32,6 +32,7 @@ export const MINIGAME_ARCHETYPES = [
   'resource_management', // farming, shopkeeping, small business
   'market_terminal', // equities, private business stakes, memecoin books
   'courtroom_trial', // criminal defence, civil claims, regulatory hearings, tribunals
+  'heist_ops', // street crime, crew heists, laundering, detective cases
   'live_performance', // concerts, film sets, championship matches, live broadcasts
   'interrogation_vetting', // police interviews, security vetting, press stings
   'training_circuit', // physical jobs, sports, military basic
@@ -93,6 +94,10 @@ export const MinigameInputSchema = z.strictObject({
   targetDurationSec: z.int().min(15).max(900).default(120),
   /** Archetype-specific tuning knobs from content (speeds, item lists, map ids…). */
   params: z.record(z.string(), z.unknown()).default({}),
+  /** Optional world-linked payload: real case ids, suspects, clues, crews, clauses, etc. */
+  context: z.record(z.string(), z.unknown()).optional(),
+  /** Alias used by some world systems; modules treat it like `context`. */
+  seedPayload: z.record(z.string(), z.unknown()).optional(),
 });
 export type MinigameInput = z.infer<typeof MinigameInputSchema>;
 
@@ -109,6 +114,9 @@ export function gradeForScore(score: number): Grade {
   if (score < 0.85) return 'good';
   return 'excellent';
 }
+
+export const MINIGAME_VERDICTS = ['acquitted', 'convicted', 'settled', 'paroled', 'denied'] as const;
+export type MinigameVerdict = (typeof MINIGAME_VERDICTS)[number];
 
 export const MinigameResultSchema = z
   .strictObject({
@@ -129,6 +137,14 @@ export const MinigameResultSchema = z
     metrics: z.record(z.string(), z.number()).default({}),
     /** Notable moments the engine may turn into events, e.g. "caught_defect_streak", "machine_jam_injury". */
     incidents: z.array(z.string().regex(/^[a-z][a-z0-9_]*$/)).default([]),
+    /** Optional legal outcome for courtroom-style modules. */
+    verdict: z.enum(MINIGAME_VERDICTS).optional(),
+    /** Multiplier applied by the engine to a sentence, if this result carries one. */
+    sentenceMultiplier: z.number().min(0).max(5).optional(),
+    /** Multiplier applied by the engine to a payout or damages award. */
+    payoutMultiplier: z.number().min(0).max(5).optional(),
+    /** Suggested reputation change, normalised -1..1. */
+    reputationDelta: z.number().min(-1).max(1).optional(),
   })
   .superRefine((r, ctx) => {
     if (r.grade !== gradeForScore(r.score)) {
@@ -226,7 +242,19 @@ export function autoResolveScore(
 export function capAutoResolve(
   input: MinigameInput,
   score: number,
-  extra: Partial<Pick<MinigameResult, 'attributeGains' | 'masteryGain' | 'metrics' | 'incidents'>> = {},
+  extra: Partial<
+    Pick<
+      MinigameResult,
+      | 'attributeGains'
+      | 'masteryGain'
+      | 'metrics'
+      | 'incidents'
+      | 'verdict'
+      | 'sentenceMultiplier'
+      | 'payoutMultiplier'
+      | 'reputationDelta'
+    >
+  > = {},
 ): MinigameResult {
   const capped = Math.max(0, Math.min(AUTO_RESOLVE_SCORE_CAP, score));
   return {
@@ -241,5 +269,9 @@ export function capAutoResolve(
     masteryGain: extra.masteryGain ?? 0,
     metrics: extra.metrics ?? {},
     incidents: extra.incidents ?? [],
+    ...(extra.verdict !== undefined ? { verdict: extra.verdict } : {}),
+    ...(extra.sentenceMultiplier !== undefined ? { sentenceMultiplier: extra.sentenceMultiplier } : {}),
+    ...(extra.payoutMultiplier !== undefined ? { payoutMultiplier: extra.payoutMultiplier } : {}),
+    ...(extra.reputationDelta !== undefined ? { reputationDelta: extra.reputationDelta } : {}),
   };
 }

@@ -22,6 +22,7 @@
         "resource_management",
         "market_terminal",
         "courtroom_trial",
+        "heist_ops",
         "live_performance",
         "interrogation_vetting",
         "training_circuit",
@@ -135,6 +136,20 @@
     },
     "params": {
       "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "context": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "seedPayload": {
       "type": "object",
       "propertyNames": {
         "type": "string"
