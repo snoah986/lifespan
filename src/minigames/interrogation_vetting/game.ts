@@ -1,8 +1,8 @@
 /**
  * Interrogation & Vetting — interview-room canvas.
  *
- * The recorder, the table, the investigator and four stances. Inputs arrive only through the
- * module handle; the room never registers a listener.
+ * The recorder, the table, the investigator and five stances, plus a speed chip on long sessions.
+ * Inputs arrive only through the module handle; the room never registers a listener.
  */
 import type {
   MinigameAction,
@@ -23,6 +23,7 @@ import {
   interrogationScore,
   summarizeInterrogation,
   tickInterrogation,
+  toggleInterrogationSpeed,
   type InterrogationState,
 } from './logic';
 
@@ -42,6 +43,7 @@ export interface InterrogationLayout {
   side: Rect;
   footer: Rect;
   actions: Rect[];
+  speedButton: Rect;
   fonts: { tiny: number; small: number; body: number; heading: number; title: number };
 }
 
@@ -61,11 +63,19 @@ export function computeInterrogationLayout(width: number, height: number): Inter
   const side: Rect = { x: room.x + room.w + gap, y: bodyTop, w: w - margin - (room.x + room.w + gap), h: bodyH };
 
   const actionGap = gap * 0.6;
-  const actionW = (footer.w - actionGap * 5) / 4;
+  const speedW = clamp(w * 0.075, 44, 84);
+  const actionArea = footer.w - speedW - actionGap;
+  const actionW = Math.max(24, (actionArea - actionGap * 6) / 5);
   const actions: Rect[] = [];
-  for (let index = 0; index < 4; index++) {
+  for (let index = 0; index < 5; index++) {
     actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
   }
+  const speedButton: Rect = {
+    x: footer.x + actionArea + actionGap * 0.35,
+    y: footer.y + 8,
+    w: speedW,
+    h: footer.h - 16,
+  };
 
   return {
     width: w,
@@ -76,6 +86,7 @@ export function computeInterrogationLayout(width: number, height: number): Inter
     side,
     footer,
     actions,
+    speedButton,
     fonts: {
       tiny: clamp(h * 0.0135, 7, 11),
       small: clamp(h * 0.017, 8, 13),
@@ -177,7 +188,7 @@ export class InterrogationVettingGame implements MinigameHandle {
     if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
   }
 
-  /** Enter / ↑ measured truth · X / → calculated bluff · B / ↓ no comment · ← deflect · P pause. */
+  /** Enter / ↑ measured truth · X / → bluff · ↓ trade favor · B no comment · ← deflect · Tab speed · P pause. */
   handleAction(action: MinigameAction, pressed = true): void {
     if (this.destroyed || !pressed) return;
     if (action === 'pause') {
@@ -199,14 +210,18 @@ export class InterrogationVettingGame implements MinigameHandle {
       case 'right':
         this.perform('calculated_bluff');
         break;
-      case 'back':
       case 'down':
+        this.perform('trade_favor');
+        break;
+      case 'back':
         this.perform('no_comment');
         break;
       case 'left':
+        this.perform('deflect');
+        break;
       case 'tab_prev':
       case 'tab_next':
-        this.perform('deflect');
+        this.performSpeed();
         break;
       default:
         break;
@@ -215,6 +230,10 @@ export class InterrogationVettingGame implements MinigameHandle {
 
   handlePointer(pointer: MinigamePointer): void {
     if (this.destroyed || pointer.kind !== 'down' || this.paused || this.state.finished) return;
+    if (this.state.config.speedEnabled && inside(this.layout.speedButton, pointer.x, pointer.y)) {
+      this.performSpeed();
+      return;
+    }
     const stances = availableStances();
     for (let index = 0; index < stances.length; index++) {
       if (inside(this.layout.actions[index]!, pointer.x, pointer.y)) {
@@ -227,6 +246,11 @@ export class InterrogationVettingGame implements MinigameHandle {
   private perform(stance: InterrogationStance): void {
     executeStance(this.state, stance, this.callbacks.rng);
     this.flashLife = 1900;
+  }
+
+  private performSpeed(): void {
+    if (this.state.config.speedEnabled) toggleInterrogationSpeed(this.state);
+    this.flashLife = 1500;
   }
 
   private measure(): { width: number; height: number } {
@@ -477,18 +501,30 @@ export class InterrogationVettingGame implements MinigameHandle {
       font: `800 ${fonts.heading}px Arial, sans-serif`,
       color: p.text,
     });
+    this.text(ctx, this.state.caseRef, side.x + 11, side.y + fonts.heading + fonts.tiny + 8, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.accent,
+      maxWidth: side.w - 22,
+    });
     const barW = side.w - 22;
-    let y = side.y + fonts.heading + fonts.body + 12;
+    let y = side.y + fonts.heading + fonts.body + fonts.tiny + 16;
     this.bar(ctx, 'STORY CONSISTENCY', this.state.consistency, 100, side.x + 11, y, barW, p.good, p);
-    y += fonts.body + 20;
+    y += fonts.body + 18;
     this.bar(ctx, 'STRESS / PULSE', this.state.stress, 100, side.x + 11, y, barW, p.warn, p);
-    y += fonts.body + 20;
+    y += fonts.body + 18;
     this.bar(ctx, 'INVESTIGATOR SUSPICION', this.state.suspicion, 100, side.x + 11, y, barW, p.bad, p);
+    y += fonts.body + 18;
+    this.bar(ctx, 'QUID-PRO-QUO TRAIL', this.state.quidProQuo, 100, side.x + 11, y, barW, this.state.quidProQuo > 55 ? p.bad : p.warn, p);
 
     const statY = side.y + side.h - fonts.small * 4.2;
     this.text(ctx, `CONTRADICTIONS ${this.state.stats.contradictions} · TIMEOUTS ${this.state.stats.timedOut}`, side.x + 11, statY, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: this.state.stats.contradictions > 0 ? p.bad : p.dim,
+      maxWidth: barW,
+    });
+    this.text(ctx, `FAVORS ${this.state.stats.favorsTraded} TRADED · ${this.state.sceneLabel}`, side.x + 11, statY + fonts.small * 2.6, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.dim,
       maxWidth: barW,
     });
     this.text(ctx, `BLUFFS ${this.state.stats.bluffsLanded}/${this.state.stats.bluffs} LANDED`, side.x + 11, statY + fonts.small + 4, {
@@ -541,6 +577,7 @@ export class InterrogationVettingGame implements MinigameHandle {
       measured_truth: 'ENTER',
       deflect: '←',
       calculated_bluff: 'X',
+      trade_favor: '↓',
     };
     stances.forEach((stance, index) => {
       const rect = actions[index];
@@ -565,10 +602,27 @@ export class InterrogationVettingGame implements MinigameHandle {
         align: 'right',
       });
     });
+
+    const speed = this.layout.speedButton;
+    ctx.fillStyle = p.panel;
+    this.roundRect(ctx, speed.x, speed.y, speed.w, speed.h, 5);
+    ctx.fill();
+    this.text(ctx, this.state.config.speedEnabled ? `SPEED ${this.state.speed}×` : 'SPEED —', speed.x + speed.w / 2, speed.y + fonts.body + 6, {
+      font: `800 ${fonts.tiny}px "Courier New", monospace`,
+      color: this.state.config.speedEnabled ? (this.state.speed > 1 ? p.accentSoft : p.dim) : p.line,
+      align: 'center',
+      maxWidth: speed.w - 8,
+    });
+    this.text(ctx, 'TAB', speed.x + speed.w - 5, speed.y + speed.h - 5, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.dim,
+      align: 'right',
+    });
+
     this.text(ctx, this.state.status, footer.x + 9, footer.y + footer.h - 5, {
       font: `600 ${fonts.tiny}px Arial, sans-serif`,
       color: this.flashLife > 0 ? p.accentSoft : p.dim,
-      maxWidth: footer.w * 0.7,
+      maxWidth: footer.w * 0.6,
     });
   }
 

@@ -1,14 +1,15 @@
 /**
  * Interrogation & Vetting — room books.
  *
- * One pressure model, three rooms: a police caution interview, a security clearance board and a
- * press ambush. Prompts can carry proof; stances trade consistency, stress and suspicion.
+ * One pressure model, four rooms: a police caution interview, a security clearance board, a press
+ * ambush and a parliamentary back room where votes are traded for favours. Prompts can carry proof;
+ * stances trade consistency, stress and suspicion.
  */
 import type { VisibleAttributeId } from '../../engine/attributes';
 import type { MinigameInput } from '../types';
 
-export type InterrogationSkinId = 'police_interview' | 'security_vetting' | 'press_sting';
-export type InterrogationStance = 'no_comment' | 'measured_truth' | 'deflect' | 'calculated_bluff';
+export type InterrogationSkinId = 'police_interview' | 'security_vetting' | 'press_sting' | 'backroom_lobby';
+export type InterrogationStance = 'no_comment' | 'measured_truth' | 'deflect' | 'calculated_bluff' | 'trade_favor';
 
 export interface InterrogationPrompt {
   readonly id: string;
@@ -111,6 +112,25 @@ const PRESS_PALETTE: InterrogationPalette = {
   grid: '#34261e',
 };
 
+const BACKROOM_PALETTE: InterrogationPalette = {
+  bg: '#17120f',
+  bgDeep: '#0c0907',
+  panel: '#2a211a',
+  panelAlt: '#3a2d22',
+  wall: '#43301f',
+  wallLight: '#6d5231',
+  table: '#3f2b1c',
+  text: '#f6eee2',
+  dim: '#b9a68b',
+  accent: '#c9a03c',
+  accentSoft: '#efd08c',
+  good: '#7fb08a',
+  bad: '#c95c4c',
+  warn: '#d4a746',
+  line: '#4a3724',
+  grid: '#31261a',
+};
+
 const POLICE: InterrogationSkin = {
   id: 'police_interview',
   venue: 'METROPOLITAN POLICE · INTERVIEW ROOM 3',
@@ -168,26 +188,54 @@ const PRESS: InterrogationSkin = {
   palette: PRESS_PALETTE,
 };
 
+const BACKROOM: InterrogationSkin = {
+  id: 'backroom_lobby',
+  venue: 'COMMITTEE ROOM 14 · WHIP’S OFFICE',
+  role: 'party whip',
+  subjectLabel: 'whip',
+  subtitle: 'A back room, a draft bill and a vote that has to be found by Thursday.',
+  winLabel: 'VOTE WHIPPED',
+  lossLabel: 'REFERRED TO THE COMMISSIONER',
+  attributes: ['publicSpeaking', 'charisma', 'analytical', 'stressTolerance'],
+  prompts: [
+    { id: 'clause', text: 'Clause four was rewritten overnight. Who asked?', kind: 'clause', hasProof: true, pressure: 0.78, proofHint: 'draft bill with tracked changes' },
+    { id: 'whipcount', text: 'Your whipping list does not match the division record.', kind: 'vote', hasProof: true, pressure: 0.84, proofHint: 'division list' },
+    { id: 'donor', text: 'The donor was in the room before the vote. Why?', kind: 'money', hasProof: false, pressure: 0.72, proofHint: 'donation register' },
+    { id: 'union', text: 'The union delivered its block. What did you promise?', kind: 'favour', hasProof: false, pressure: 0.66, proofHint: 'union delegation note' },
+    { id: 'quid', text: 'A colleague says there was a trade. Was there?', kind: 'quid_pro_quo', hasProof: false, pressure: 0.8, proofHint: 'colleague statement' },
+    { id: 'press', text: 'The lobby correspondent has the ledger. Comment?', kind: 'closing', hasProof: true, pressure: 0.9, proofHint: 'ledger copy' },
+  ],
+  palette: BACKROOM_PALETTE,
+};
+
 export const INTERROGATION_SKINS: Readonly<Record<InterrogationSkinId, InterrogationSkin>> = {
   police_interview: POLICE,
   security_vetting: VETTING,
   press_sting: PRESS,
+  backroom_lobby: BACKROOM,
 };
 
 export function resolveInterrogationSkin(input: MinigameInput): InterrogationSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
   if (/press|sting|journalist|ambush|reporter|media|hotel|tabloid/.test(key)) return PRESS;
   if (/vetting|mi5|cabinet|clearance|security|official_secret|dv_|background/.test(key)) return VETTING;
+  if (/backroom|lobby|whip|parliament|westminster|minister|committee|union_vote|donor|vote|bill|clause|councillor/.test(key))
+    return BACKROOM;
   if (/police|met_|nypd|interview|caution|solicitor|detective|custody/.test(key)) return POLICE;
   return POLICE;
 }
 
 export function stanceLabel(stance: InterrogationStance): string {
-  return stance === 'no_comment'
-    ? 'NO COMMENT'
-    : stance === 'measured_truth'
-      ? 'MEASURED TRUTH'
-      : stance === 'deflect'
-        ? 'DEFLECT'
-        : 'CALCULATED BLUFF';
+  switch (stance) {
+    case 'no_comment':
+      return 'NO COMMENT';
+    case 'measured_truth':
+      return 'MEASURED TRUTH';
+    case 'deflect':
+      return 'DEFLECT';
+    case 'calculated_bluff':
+      return 'CALCULATED BLUFF';
+    case 'trade_favor':
+      return 'TRADE FAVOR';
+  }
 }

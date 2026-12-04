@@ -1,8 +1,10 @@
 /**
  * Interrogation & Vetting — pure seeded pressure simulation.
  *
- * Every question can be answered four ways. Consistency, stress and suspicion move immediately;
- * hard proof makes a bluff very likely to be caught. No DOM is touched here.
+ * Every question can be answered five ways. Consistency, stress and suspicion move immediately;
+ * hard proof makes a bluff very likely to be caught, and a traded favour leaves a quid-pro-quo
+ * trail. World context seeds the case id, witnesses, clues, clause list and the starting heat.
+ * No DOM is touched here.
  */
 import type { RandomStream } from '../../engine/rng';
 import {
@@ -14,6 +16,7 @@ import {
   type MinigameInput,
   type MinigameResult,
 } from '../types';
+import { humanizeId, readWorldContext, type WorldContext } from '../shared/worldContext';
 import {
   resolveInterrogationSkin,
   stanceLabel,
@@ -43,6 +46,11 @@ function round3(value: number): number {
 
 export type InterrogationEnding = 'cleared' | 'exposed' | 'collapse';
 
+export const MIN_INTERROGATION_SECONDS = 30;
+export const MAX_INTERROGATION_SECONDS = 150;
+/** Speed and pause controls are only offered once a session is long enough to need them. */
+export const INTERROGATION_ASSIST_SECONDS = 60;
+
 export interface InterrogationConfig {
   readonly difficulty: number;
   readonly intensity: Intensity;
@@ -50,6 +58,7 @@ export interface InterrogationConfig {
   readonly promptIntervalMs: number;
   readonly patienceMs: number;
   readonly mastery: number;
+  readonly speedEnabled: boolean;
 }
 
 export interface PromptState extends InterrogationPrompt {
@@ -74,6 +83,7 @@ export interface InterrogationStats {
   bluffs: number;
   bluffsLanded: number;
   bluffsCaught: number;
+  favorsTraded: number;
   contradictions: number;
   timedOut: number;
 }
@@ -81,10 +91,17 @@ export interface InterrogationStats {
 export interface InterrogationState {
   readonly skin: InterrogationSkin;
   readonly config: InterrogationConfig;
+  readonly context: WorldContext;
+  readonly caseRef: string;
+  readonly sceneLabel: string;
+  readonly prompts: readonly InterrogationPrompt[];
   activePrompt: PromptState | null;
   consistency: number;
   stress: number;
   suspicion: number;
+  /** 0–100 trail left by traded favours; a full ledger exposes the room. */
+  quidProQuo: number;
+  speed: 1 | 2;
   promptTimerMs: number;
   elapsedMs: number;
   nextPromptId: number;
@@ -106,14 +123,58 @@ export function createInterrogationConfig(input: MinigameInput): InterrogationCo
   const difficulty = clamp01(Number.isFinite(input.difficulty) ? input.difficulty : 0.5);
   const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
   const pacing = PACING[intensity];
+  const sessionSeconds = Math.round(clamp(input.targetDurationSec, MIN_INTERROGATION_SECONDS, MAX_INTERROGATION_SECONDS));
   return {
     difficulty,
     intensity,
-    sessionSeconds: Math.round(clamp(input.targetDurationSec, 20, 300)),
+    sessionSeconds,
     promptIntervalMs: Math.round(clamp((6000 - difficulty * 1600) * pacing.prompt, 2200, 10000)),
     patienceMs: Math.round(clamp((11000 - difficulty * 3000) * pacing.patience, 4200, 18000)),
     mastery: clamp(input.mastery, 0, 20),
+    speedEnabled: sessionSeconds >= INTERROGATION_ASSIST_SECONDS,
   };
+}
+
+/** World context pushes the opening heat: known face and good name cool the room, press heat warms it. */
+export function initialSuspicion(context: WorldContext): number {
+  const bias = (context.pressHeat - 50) * 0.2 - (context.clout - 50) * 0.08 - (context.reputation - 50) * 0.08;
+  return Math.round(clamp(30 + bias, 10, 60));
+}
+
+/** Build the question pool: the room's own questions plus case-file and bill-clause material. */
+export function buildPrompts(skin: InterrogationSkin, context: WorldContext): InterrogationPrompt[] {
+  const pressureBias = (context.pressHeat - 50) / 400;
+  const prompts: InterrogationPrompt[] = skin.prompts.map((prompt) => ({
+    ...prompt,
+    pressure: clamp01(prompt.pressure + pressureBias),
+  }));
+
+  if (skin.id === 'backroom_lobby') {
+    context.billClauses.slice(0, 3).forEach((clause, index) => {
+      prompts.push({
+        id: `clause_${index}`,
+        text: `Clause ${index + 3}: “${clause}”. Who asked for it?`,
+        kind: 'clause',
+        hasProof: index === 0,
+        pressure: clamp01(0.6 + index * 0.08 + pressureBias),
+        proofHint: `draft bill ${context.caseId}`,
+      });
+    });
+  }
+
+  const clueProofs = context.forensicClues.slice(0, skin.id === 'backroom_lobby' ? 1 : 2);
+  clueProofs.forEach((clue, index) => {
+    prompts.push({
+      id: `case_clue_${index}`,
+      text: `The file holds ${clue}. Explain that.`,
+      kind: 'evidence',
+      hasProof: true,
+      pressure: clamp01(0.84 + pressureBias),
+      proofHint: clue,
+    });
+  });
+
+  return prompts;
 }
 
 export function createInterrogationState(
@@ -122,13 +183,25 @@ export function createInterrogationState(
   rng: RandomStream,
 ): InterrogationState {
   const config = createInterrogationConfig(input);
+  const context = readWorldContext(input);
+  const caseRef = `${context.caseId} · ${context.suspectId}`;
+  const sceneLabel =
+    skin.id === 'backroom_lobby'
+      ? `${context.constituency.toUpperCase()} · ${humanizeId(context.city).toUpperCase()} ${context.year}`
+      : `${humanizeId(context.city).toUpperCase()} ${context.year} · ${context.witnessIds.length} WITNESSES`;
   const state: InterrogationState = {
     skin,
     config,
+    context,
+    caseRef,
+    sceneLabel,
+    prompts: buildPrompts(skin, context),
     activePrompt: null,
     consistency: 68,
     stress: 38,
-    suspicion: 30,
+    suspicion: initialSuspicion(context),
+    quidProQuo: 0,
+    speed: 1,
     promptTimerMs: config.promptIntervalMs * 0.3,
     elapsedMs: 0,
     nextPromptId: 1,
@@ -139,11 +212,12 @@ export function createInterrogationState(
       bluffs: 0,
       bluffsLanded: 0,
       bluffsCaught: 0,
+      favorsTraded: 0,
       contradictions: 0,
       timedOut: 0,
     },
     history: [],
-    status: `${skin.role} takes the seat opposite ${skin.subjectLabel}. The recorder is running.`,
+    status: `${skin.role} takes the seat opposite ${skin.subjectLabel}. ${caseRef}. The recorder is running.`,
     lastOutcome: 'neutral',
     finished: false,
     reason: null,
@@ -153,7 +227,7 @@ export function createInterrogationState(
 }
 
 export function spawnPrompt(state: InterrogationState, rng: RandomStream): PromptState {
-  const prompt = rng.pick(state.skin.prompts);
+  const prompt = rng.pick(state.prompts);
   const active: PromptState = {
     ...prompt,
     instanceId: state.nextPromptId++,
@@ -167,7 +241,7 @@ export function spawnPrompt(state: InterrogationState, rng: RandomStream): Promp
 }
 
 export function availableStances(): readonly InterrogationStance[] {
-  return ['no_comment', 'measured_truth', 'deflect', 'calculated_bluff'];
+  return ['no_comment', 'measured_truth', 'deflect', 'calculated_bluff', 'trade_favor'];
 }
 
 export { stanceLabel };
@@ -312,6 +386,34 @@ export function calculatedBluff(state: InterrogationState, rng: RandomStream): S
   return { ok: true, stance: 'calculated_bluff', message: state.status, contradiction: true };
 }
 
+/**
+ * Call in a favour and trade a vote. Cheap on the record, expensive in the ledger: every trade
+ * adds a quid-pro-quo trail, and a room holding hard proof doubles it. At 100 the trail exposes you.
+ */
+export function tradeFavor(state: InterrogationState): StanceOutcome {
+  if (state.finished) return reject(state, 'trade_favor', 'The interview is over.');
+  const prompt = state.activePrompt;
+  if (!prompt) return reject(state, 'trade_favor', 'No question is live.');
+  const backroom = state.skin.id === 'backroom_lobby';
+  const leverage = state.context.clout / 100;
+  const risk = (prompt.hasProof ? 14 : 7) * (backroom ? 1.35 : 1) * (1.2 - leverage * 0.4);
+  state.quidProQuo = clamp(state.quidProQuo + risk, 0, 100);
+  shift(state, 'consistency', backroom ? 3 : 1);
+  shift(state, 'stress', -4);
+  shift(state, 'suspicion', -(6 + leverage * 4));
+  state.stats.favorsTraded += 1;
+  state.status = backroom
+    ? 'A vote for a vote. The ledger in the room is thicker than the one on the table.'
+    : 'You call in an old favour. Somebody will remember the price.';
+  state.lastOutcome = state.quidProQuo > 55 ? 'bad' : 'neutral';
+  recordAnswer(state, 'trade_favor', prompt, prompt.hasProof);
+  if (state.quidProQuo >= 100 && !state.finished) {
+    finish(state, 'exposed');
+    state.status = 'The favour ledger surfaces. The room was never off the record.';
+  }
+  return { ok: true, stance: 'trade_favor', message: state.status, contradiction: prompt.hasProof };
+}
+
 export function executeStance(
   state: InterrogationState,
   stance: InterrogationStance,
@@ -326,7 +428,17 @@ export function executeStance(
       return deflect(state);
     case 'calculated_bluff':
       return calculatedBluff(state, rng);
+    case 'trade_favor':
+      return tradeFavor(state);
   }
+}
+
+/** Speed and pause are host controls; this is the deterministic 1×/2× toggle for long sessions. */
+export function toggleInterrogationSpeed(state: InterrogationState): StanceOutcome {
+  if (!state.config.speedEnabled) return reject(state, 'measured_truth', 'Short interview: speed control locked.');
+  state.speed = state.speed === 1 ? 2 : 1;
+  state.status = `Interview speed ${state.speed}×.`;
+  return { ok: true, stance: 'measured_truth', message: state.status, contradiction: false };
 }
 
 function timeoutPrompt(state: InterrogationState): void {
@@ -348,7 +460,7 @@ export function tickInterrogation(
   rng: RandomStream,
 ): { finished: boolean; reason: InterrogationEnding | null } {
   if (state.finished) return { finished: true, reason: state.reason };
-  const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_INTERROGATION_STEP_MS);
+  const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_INTERROGATION_STEP_MS) * state.speed;
   if (step <= 0) return { finished: false, reason: null };
   state.elapsedMs += step;
 
@@ -388,7 +500,10 @@ export function interrogationScore(state: InterrogationState): number {
     state.stats.deflections +
     state.stats.bluffs;
   const responseRate = clamp01(answered / Math.max(1, answered + state.stats.timedOut));
-  return clamp01(0.5 * suspicion + 0.25 * consistency + 0.15 * composure + 0.1 * responseRate);
+  const cleanLedger = 1 - clamp01(state.quidProQuo / 100);
+  return clamp01(
+    0.45 * suspicion + 0.22 * consistency + 0.13 * composure + 0.1 * responseRate + 0.1 * cleanLedger,
+  );
 }
 
 export interface InterrogationSummary {
@@ -406,6 +521,8 @@ export function summarizeInterrogation(state: InterrogationState): Interrogation
   if (state.reason === 'collapse') incidents.push('account_collapsed');
   if (state.stats.bluffsLanded > 0) incidents.push('bluff_landed');
   if (state.stats.bluffsCaught > 0) incidents.push('bluff_caught');
+  if (state.stats.favorsTraded > 0) incidents.push('favor_traded');
+  if (state.quidProQuo >= 60) incidents.push('quid_pro_quo_risk');
   if (state.stats.contradictions > 0) incidents.push('contradiction');
   if (state.stats.timedOut > 0) incidents.push('hesitated');
   if (state.stats.measuredTruth >= 3) incidents.push('steady_account');
@@ -421,10 +538,18 @@ export function summarizeInterrogation(state: InterrogationState): Interrogation
       bluffs: state.stats.bluffs,
       bluffsLanded: state.stats.bluffsLanded,
       bluffsCaught: state.stats.bluffsCaught,
+      favorsTraded: state.stats.favorsTraded,
+      quidProQuo: round2(state.quidProQuo),
+      clout: state.context.clout,
+      reputation: state.context.reputation,
+      pressHeat: state.context.pressHeat,
+      witnesses: state.context.witnessIds.length,
+      clauses: state.context.billClauses.length,
       contradictions: state.stats.contradictions,
       timedOut: state.stats.timedOut,
       elapsedSeconds: Math.round(state.elapsedMs / 1000),
       sessionSeconds: state.config.sessionSeconds,
+      speed: state.speed,
       cleared: state.reason === 'cleared' ? 1 : 0,
     },
     incidents,

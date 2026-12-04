@@ -1,20 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import type { RandomStream } from '../../engine/rng';
 import { MinigameResultSchema } from '../types';
+import { readWorldContext } from '../shared/worldContext';
 import {
+  INTERROGATION_ASSIST_SECONDS,
   INTERROGATION_VETTING_ID,
+  MAX_INTERROGATION_SECONDS,
+  MIN_INTERROGATION_SECONDS,
   availableStances,
   buildInterrogationResult,
+  buildPrompts,
   calculatedBluff,
   createInterrogationConfig,
   createInterrogationState,
   deflect,
   executeStance,
+  initialSuspicion,
   interrogationScore,
   measuredTruth,
   noComment,
   summarizeInterrogation,
   tickInterrogation,
+  toggleInterrogationSpeed,
+  tradeFavor,
 } from './logic';
 import { INTERROGATION_SKINS } from './skins';
 import { sampleInput, seeded } from './testFixtures';
@@ -23,8 +31,12 @@ function state(overrides: Record<string, unknown> = {}, seed = 1) {
   return createInterrogationState(sampleInput(overrides), INTERROGATION_SKINS.police_interview, seeded(seed));
 }
 
+function backroom(overrides: Record<string, unknown> = {}, seed = 1) {
+  return createInterrogationState(sampleInput(overrides), INTERROGATION_SKINS.backroom_lobby, seeded(seed));
+}
+
 function setPrompt(court: ReturnType<typeof state>, id: string, seed = 1) {
-  const template = INTERROGATION_SKINS.police_interview.prompts.find((prompt) => prompt.id === id)!;
+  const template = court.prompts.find((prompt) => prompt.id === id)!;
   court.activePrompt = {
     ...template,
     instanceId: 99,
@@ -44,9 +56,18 @@ describe('interrogation logic', () => {
     expect(a.activePrompt?.text).toBe(b.activePrompt?.text);
     expect(a.consistency).toBe(68);
     expect(a.stress).toBe(38);
-    expect(a.suspicion).toBe(30);
-    expect(availableStances()).toEqual(['no_comment', 'measured_truth', 'deflect', 'calculated_bluff']);
+    expect(a.suspicion).toBe(initialSuspicion(readWorldContext(sampleInput())));
+    expect(a.quidProQuo).toBe(0);
+    expect(a.speed).toBe(1);
+    expect(availableStances()).toEqual([
+      'no_comment',
+      'measured_truth',
+      'deflect',
+      'calculated_bluff',
+      'trade_favor',
+    ]);
     expect(a.config.sessionSeconds).toBe(75);
+    expect(a.config.speedEnabled).toBe(true);
   });
 
   it('scales prompt cadence and patience with difficulty and intensity', () => {
@@ -58,35 +79,52 @@ describe('interrogation logic', () => {
     expect(hard.sessionSeconds).toBe(150);
   });
 
+  it('clamps every session into 30–150s and only unlocks speed once it reaches a minute', () => {
+    const short = createInterrogationConfig(sampleInput({ targetDurationSec: 15 }));
+    const routine = createInterrogationConfig(sampleInput({ targetDurationSec: 45 }));
+    const assisted = createInterrogationConfig(sampleInput({ targetDurationSec: INTERROGATION_ASSIST_SECONDS }));
+    const epic = createInterrogationConfig(sampleInput({ targetDurationSec: 900 }));
+    expect(short.sessionSeconds).toBe(MIN_INTERROGATION_SECONDS);
+    expect(routine.sessionSeconds).toBe(45);
+    expect(routine.speedEnabled).toBe(false);
+    expect(assisted.sessionSeconds).toBe(60);
+    expect(assisted.speedEnabled).toBe(true);
+    expect(epic.sessionSeconds).toBe(MAX_INTERROGATION_SECONDS);
+    expect(epic.speedEnabled).toBe(true);
+  });
+
   it('keeps the record clean with no comment and builds consistency with measured truth', () => {
     const court = state();
+    const start = court.suspicion;
     expect(noComment(court).ok).toBe(true);
     expect(court.consistency).toBe(69);
-    expect(court.suspicion).toBe(33);
+    expect(court.suspicion).toBe(start + 3);
     expect(court.stats.noComment).toBe(1);
     expect(noComment(court).ok).toBe(false);
 
     setPrompt(court, 'timeline');
     expect(measuredTruth(court).ok).toBe(true);
     expect(court.consistency).toBeGreaterThan(69);
-    expect(court.suspicion).toBeLessThan(33);
+    expect(court.suspicion).toBeLessThan(start + 3);
     expect(court.stats.measuredTruth).toBe(1);
   });
 
   it('turns a deflection into a contradiction when the investigator has proof', () => {
     const court = state();
+    const start = court.suspicion;
     setPrompt(court, 'cell');
     const outcome = deflect(court);
     expect(outcome.ok).toBe(true);
     expect(outcome.contradiction).toBe(true);
     expect(court.stats.contradictions).toBe(1);
     expect(court.consistency).toBe(59);
-    expect(court.suspicion).toBeGreaterThan(30);
+    expect(court.suspicion).toBeGreaterThan(start);
     expect(court.history.at(-1)?.contradiction).toBe(true);
   });
 
   it('catches a bluff cold when proof is on the table', () => {
     const court = state();
+    const start = court.suspicion;
     setPrompt(court, 'cell');
     const outcome = calculatedBluff(court, highRng);
     expect(outcome.ok).toBe(true);
@@ -95,7 +133,7 @@ describe('interrogation logic', () => {
     expect(court.stats.bluffsCaught).toBe(1);
     expect(court.stats.bluffsLanded).toBe(0);
     expect(court.stats.contradictions).toBe(1);
-    expect(court.suspicion).toBeGreaterThan(30);
+    expect(court.suspicion).toBeGreaterThan(start);
   });
 
   it('lands a bluff when there is no hard proof', () => {
@@ -110,7 +148,45 @@ describe('interrogation logic', () => {
     expect(court.suspicion).toBeLessThan(before);
   });
 
-  it('executes all four stances through one entry point', () => {
+  it('trades a favour for a cooler room and a longer quid-pro-quo trail', () => {
+    const court = state();
+    setPrompt(court, 'timeline');
+    const suspicion = court.suspicion;
+    const outcome = tradeFavor(court);
+    expect(outcome.ok).toBe(true);
+    expect(court.stats.favorsTraded).toBe(1);
+    expect(court.suspicion).toBeLessThan(suspicion);
+    expect(court.quidProQuo).toBeGreaterThan(0);
+    expect(court.history.at(-1)?.stance).toBe('trade_favor');
+    expect(tradeFavor(court).ok).toBe(false);
+  });
+
+  it('burns more of the ledger when the room already holds proof', () => {
+    const clean = state();
+    setPrompt(clean, 'timeline');
+    tradeFavor(clean);
+
+    const proved = state();
+    setPrompt(proved, 'cell');
+    const outcome = tradeFavor(proved);
+    expect(outcome.contradiction).toBe(true);
+    expect(proved.quidProQuo).toBeGreaterThan(clean.quidProQuo);
+    expect(proved.stats.favorsTraded).toBe(1);
+  });
+
+  it('exposes the room once the favour ledger is full', () => {
+    const court = backroom();
+    for (let index = 0; index < 40 && !court.finished; index++) {
+      setPrompt(court, 'donor');
+      tradeFavor(court);
+    }
+    expect(court.finished).toBe(true);
+    expect(court.reason).toBe('exposed');
+    expect(court.quidProQuo).toBe(100);
+    expect(court.status).toMatch(/ledger/);
+  });
+
+  it('executes all five stances through one entry point', () => {
     const court = state();
     expect(executeStance(court, 'no_comment', seeded(1)).ok).toBe(true);
     setPrompt(court, 'timeline');
@@ -119,6 +195,24 @@ describe('interrogation logic', () => {
     expect(executeStance(court, 'deflect', seeded(1)).ok).toBe(true);
     setPrompt(court, 'timeline');
     expect(executeStance(court, 'calculated_bluff', seeded(1)).ok).toBe(true);
+    setPrompt(court, 'timeline');
+    expect(executeStance(court, 'trade_favor', seeded(1)).ok).toBe(true);
+  });
+
+  it('locks the speed toggle on routine sessions and doubles the clock on long ones', () => {
+    const routine = state({ targetDurationSec: 40 });
+    expect(toggleInterrogationSpeed(routine).ok).toBe(false);
+    expect(routine.speed).toBe(1);
+
+    const long = state({ targetDurationSec: 120 });
+    expect(toggleInterrogationSpeed(long).ok).toBe(true);
+    expect(long.speed).toBe(2);
+    tickInterrogation(long, 100, seeded(1));
+    expect(Math.round(long.elapsedMs)).toBe(200);
+    toggleInterrogationSpeed(long);
+    expect(long.speed).toBe(1);
+    tickInterrogation(long, 100, seeded(1));
+    expect(Math.round(long.elapsedMs)).toBe(300);
   });
 
   it('raises suspicion when the answer window closes', () => {
@@ -135,12 +229,13 @@ describe('interrogation logic', () => {
   it('ends at the session clock with a valid result', () => {
     const input = sampleInput({ targetDurationSec: 20 });
     const court = createInterrogationState(input, INTERROGATION_SKINS.police_interview, seeded(4));
-    let result = tickInterrogation(court, 20_500, seeded(4));
-    for (let index = 0; index < 220 && !result.finished; index++) result = tickInterrogation(court, 100, seeded(index));
+    let result = tickInterrogation(court, 120, seeded(4));
+    for (let index = 0; index < 400 && !result.finished; index++) result = tickInterrogation(court, 120, seeded(index));
     expect(result.finished).toBe(true);
     const summary = summarizeInterrogation(court);
-    expect(summary.metrics.sessionSeconds).toBe(20);
-    const built = buildInterrogationResult(court, input, 20_500, false);
+    expect(summary.metrics.sessionSeconds).toBe(MIN_INTERROGATION_SECONDS);
+    expect(summary.metrics.speed).toBe(1);
+    const built = buildInterrogationResult(court, input, 30_500, false);
     expect(MinigameResultSchema.safeParse(built).success).toBe(true);
     expect(built.score).toBeGreaterThanOrEqual(0);
     expect(built.score).toBeLessThanOrEqual(1);
@@ -157,18 +252,57 @@ describe('interrogation logic', () => {
     expect(tickInterrogation(collapsed, 16, seeded(5)).reason).toBe('collapse');
   });
 
-  it('keeps score bounded and gives mastery only to played sessions', () => {
+  it('keeps score bounded, penalises a dirty ledger and gives mastery only to played sessions', () => {
     const court = state();
     court.suspicion = 0;
     court.consistency = 100;
     court.stress = 0;
-    expect(interrogationScore(court)).toBeLessThanOrEqual(1);
-    expect(interrogationScore(court)).toBeGreaterThan(0.6);
+    const clean = interrogationScore(court);
+    expect(clean).toBeLessThanOrEqual(1);
+    expect(clean).toBeGreaterThan(0.6);
+    court.quidProQuo = 100;
+    expect(interrogationScore(court)).toBeLessThan(clean);
+
+    court.quidProQuo = 0;
     const played = buildInterrogationResult(court, sampleInput(), 1000, false);
     const auto = buildInterrogationResult(court, sampleInput(), 1000, true);
     expect(Object.keys(played.attributeGains).length).toBeGreaterThan(0);
     expect(Object.keys(auto.attributeGains).length).toBe(0);
     expect(auto.score).toBeLessThanOrEqual(0.7);
     expect(INTERROGATION_VETTING_ID).toBe('interrogation_vetting');
+  });
+
+  it('pulls the case file and clause list into the question pool', () => {
+    const input = sampleInput({
+      context: {
+        caseId: 'CASE-441',
+        suspectId: 'suspect_kestrel',
+        witnessIds: ['witness_driver', 'witness_barman'],
+        forensicClues: ['burned ledger page'],
+        city: 'new_york',
+        year: 1977,
+      },
+      seedPayload: { billClauses: ['the licensing carve-out'] },
+    });
+    const court = createInterrogationState(input, INTERROGATION_SKINS.backroom_lobby, seeded(3));
+    expect(court.caseRef).toBe('CASE-441 · suspect_kestrel');
+    expect(court.sceneLabel).toContain('NEW YORK');
+    expect(court.prompts.length).toBeGreaterThan(INTERROGATION_SKINS.backroom_lobby.prompts.length);
+    expect(court.prompts.map((prompt) => prompt.text).join(' ')).toContain('burned ledger page');
+    expect(court.prompts.map((prompt) => prompt.text).join(' ')).toContain('the licensing carve-out');
+    expect(court.prompts.some((prompt) => prompt.proofHint === 'burned ledger page')).toBe(true);
+    expect(court.prompts.every((prompt) => prompt.pressure >= 0 && prompt.pressure <= 1)).toBe(true);
+    expect(summarizeInterrogation(court).metrics.witnesses).toBe(2);
+  });
+
+  it('scales the opening heat with clout, reputation and press heat', () => {
+    const cool = initialSuspicion({ ...readWorldContext(sampleInput()), clout: 95, reputation: 95, pressHeat: 5 });
+    const warm = initialSuspicion({ ...readWorldContext(sampleInput()), clout: 5, reputation: 10, pressHeat: 95 });
+    expect(cool).toBeLessThan(warm);
+    expect(cool).toBeGreaterThanOrEqual(10);
+    expect(warm).toBeLessThanOrEqual(60);
+    expect(buildPrompts(INTERROGATION_SKINS.police_interview, readWorldContext(sampleInput())).length).toBeGreaterThan(
+      INTERROGATION_SKINS.police_interview.prompts.length,
+    );
   });
 });

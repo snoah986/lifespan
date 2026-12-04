@@ -196,6 +196,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'film_shoot_1960s', jobId: 'actor', label: 'Lead actor', palette: '1960s' },
       { id: 'championship_final_1980s', jobId: 'athlete', label: 'Playmaker', palette: '1980s' },
       { id: 'talk_show_2000s', jobId: 'host', label: 'Broadcast host', palette: '2000s' },
+      { id: 'election_debate_2010s', jobId: 'candidate', label: 'Candidate', palette: '2010s' },
     ]),
   },
   {
@@ -209,6 +210,7 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'police_interview_1950s', jobId: 'solicitor', label: 'Duty solicitor', palette: '1950s' },
       { id: 'dv_vetting_2010s', jobId: 'vetting_officer', label: 'Vetting officer', palette: '2010s' },
       { id: 'press_sting_2000s', jobId: 'publicist', label: 'Media target', palette: '2000s' },
+      { id: 'backroom_lobby_2010s', jobId: 'party_whip', label: 'Party whip', palette: '2010s' },
     ]),
   },
 ];

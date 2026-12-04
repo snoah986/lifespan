@@ -7,7 +7,12 @@ const SKINS = [
   ['police_interview_1950s', 'solicitor'],
   ['dv_vetting_2010s', 'vetting_officer'],
   ['press_sting_2000s', 'publicist'],
+  ['backroom_lobby_2010s', 'party_whip'],
 ] as const;
+
+function clampedSeconds(value: number): number {
+  return Math.round(Math.min(150, Math.max(30, value)));
+}
 
 function input(id: string, jobId: string, overrides: Partial<MinigameInput> = {}): MinigameInput {
   return sampleInput({ skin: { id, jobId, label: id, palette: '1990s' }, ...overrides });
@@ -23,7 +28,7 @@ describe('interrogation autoResolve', () => {
           expect(result.score).toBeLessThanOrEqual(0.7);
           expect(result.autoResolved).toBe(true);
           expect(result.completed).toBe(true);
-          expect(result.metrics.sessionSeconds).toBe(duration);
+          expect(result.metrics.sessionSeconds).toBe(clampedSeconds(duration));
           expect(result.durationMs).toBe(0);
         });
       }
@@ -45,5 +50,26 @@ describe('interrogation autoResolve', () => {
     const two = autoResolve(weak, seeded('same'));
     expect(one).toEqual(two);
     expect(autoResolve(strong, seeded('same')).score).toBeGreaterThanOrEqual(one.score);
+  });
+
+  it('trades favours in the back room and reads the world context it is given', () => {
+    const backroom = autoResolve(
+      input('backroom_lobby_2010s', 'party_whip', { seedPayload: { billClauses: ['clause nine'] } }),
+      seeded('backroom'),
+    );
+    expect(backroom.metrics.favorsTraded).toBeGreaterThan(0);
+    expect(backroom.metrics.quidProQuo).toBeGreaterThan(0);
+    expect(backroom.metrics.clauses).toBe(1);
+    expect(backroom.incidents).toContain('favor_traded');
+
+    const cool = autoResolve(
+      input('police_interview_1950s', 'solicitor', { context: { clout: 95, reputation: 95, pressHeat: 5 } }),
+      seeded('cool'),
+    );
+    const hot = autoResolve(
+      input('police_interview_1950s', 'solicitor', { context: { clout: 5, reputation: 5, pressHeat: 95 } }),
+      seeded('hot'),
+    );
+    expect(cool.score).toBeGreaterThan(hot.score);
   });
 });
