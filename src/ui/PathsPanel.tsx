@@ -1,0 +1,181 @@
+/**
+ * Upper-tier path dashboards (src/paths/): status, rank, risks and the actions the player can take on each path.
+ * Shows only what the character would know — heat is "how hot things feel", never a hidden trait.
+ */
+import type { Game } from '../engine/game';
+import { yearOfDay } from '../engine/calendar';
+import { formatMoney } from '../engine/money';
+import { CLEARANCE_LABELS, PATH_IDS, PATH_LABELS, rankTitle, type PathId, type PathState } from '../paths/types';
+import { busyDaysLeft, serviceWage, type PathActionView } from '../paths/paths';
+
+const BUSY_LABEL: Record<NonNullable<PathState['busy']>, string> = {
+  prison: 'In prison',
+  deployment: 'On deployment',
+  assignment: 'On assignment',
+  tour: 'On tour',
+};
+
+function Meter({ label, value, tone }: { label: string; value: number; tone: 'good' | 'bad' }) {
+  return (
+    <div className="bar">
+      <span>{label}</span>
+      <div className="track" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)}>
+        <div className={`fill ${tone}`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** "Calm" … "Red hot": how a person would feel their exposure, without a number. */
+function heatWord(id: PathId, heat: number): string {
+  const words = id === 'fame' ? ['Ignored', 'Noticed', 'Followed', 'Hounded'] : id === 'military' ? ['Quiet', 'Tense', 'Dangerous', 'Under fire'] : ['Calm', 'Warm', 'Hot', 'Red hot'];
+  return words[heat >= 70 ? 3 : heat >= 40 ? 2 : heat >= 15 ? 1 : 0]!;
+}
+
+function statusLine(game: Game, id: PathId, path: PathState): string {
+  const s = game.state;
+  if (path.busy) {
+    const days = busyDaysLeft(path, s.day);
+    const until = days > 60 ? `until ${yearOfDay(path.busyUntil!)}` : `${Math.max(1, Math.round(days / 7))} more week${days > 7 ? 's' : ''}`;
+    return `${BUSY_LABEL[path.busy]} · ${until}`;
+  }
+  if (path.active) return id === 'military' && path.conscript ? 'Serving (called up)' : 'Active';
+  if (path.joinedDay === undefined && path.peakRank === 0) return 'Not on this path';
+  if (id === 'intelligence' && path.burned) return 'Burned — out of the service';
+  if (id === 'fame' && path.fallen) return 'Fallen from favour';
+  if (id === 'military' && path.veteran) return path.pensioned ? 'Veteran · pensioned' : 'Veteran';
+  return path.leftDay !== undefined ? `Left in ${yearOfDay(path.leftDay)}` : 'Inactive';
+}
+
+function details(game: Game, id: PathId, path: PathState): string[] {
+  const s = game.state;
+  const out: string[] = [];
+  switch (id) {
+    case 'crime':
+      if (path.stash && path.stash.units > 0n) out.push(`Unlaundered cash: ${formatMoney(path.stash, { date: s.day })}`);
+      if (path.convictions) out.push(`${path.convictions} conviction${path.convictions === 1 ? '' : 's'}`);
+      if (path.operations) out.push(`${path.successes} of ${path.operations} jobs came off`);
+      break;
+    case 'fame':
+      if (path.scandals) out.push(`${path.scandals} scandal${path.scandals === 1 ? '' : 's'}`);
+      if (path.operations) out.push(`${path.operations} shows and releases`);
+      break;
+    case 'military': {
+      if (path.track) out.push(path.track === 'officer' ? 'Commissioned officer' : 'Other ranks');
+      if (path.deployments) out.push(`${path.deployments} tour${path.deployments === 1 ? '' : 's'} overseas${path.theatre ? `, last in ${path.theatre}` : ''}`);
+      if (path.injuries) out.push(`Wounded ${path.injuries === 1 ? 'once' : `${path.injuries} times`}`);
+      const pay = path.active ? serviceWage(game.sim) : undefined;
+      if (pay) out.push(`Pay: ${formatMoney(pay, { date: s.day })} a week`);
+      break;
+    }
+    case 'intelligence': {
+      if (path.active || path.clearance) out.push(`Clearance: ${CLEARANCE_LABELS[path.clearance ?? 0]}`);
+      if (path.operations) out.push(`${path.operations} field assignment${path.operations === 1 ? '' : 's'}`);
+      const pay = path.active ? serviceWage(game.sim) : undefined;
+      if (pay) out.push(`Salary: ${formatMoney(pay, { date: s.day })} a week`);
+      break;
+    }
+  }
+  return out;
+}
+
+function PathCard({ game, id, actions, onAct }: { game: Game; id: PathId; actions: PathActionView[]; onAct: (id: string) => void }) {
+  const path = game.state.player.paths[id];
+  const label = PATH_LABELS[id];
+  const touched = path.active || path.joinedDay !== undefined || path.peakRank > 0 || (path.convictions ?? 0) > 0;
+  return (
+    <section className={`path-card${path.active ? ' active' : ''}`} aria-label={label.name}>
+      <header>
+        <h3>{label.name}</h3>
+        <p className="meta">{statusLine(game, id, path)}</p>
+      </header>
+      {touched && (
+        <>
+          <p className="path-rank">
+            {rankTitle(id, path, game.state.region)}
+            {path.peakRank > path.rank && <span className="meta"> · once {rankTitle(id, { ...path, rank: path.peakRank }, game.state.region)}</span>}
+          </p>
+          {path.active && <Meter label={label.standing} value={path.standing} tone="good" />}
+          {(path.active || path.heat > 0) && (
+            <div className="path-heat">
+              <Meter label={label.heat} value={path.heat} tone="bad" />
+              <span className={`heat-word heat-${Math.min(3, Math.floor(path.heat / 25))}`}>{heatWord(id, path.heat)}</span>
+            </div>
+          )}
+          {id === 'fame' && path.reputation !== undefined && <Meter label="Reputation" value={path.reputation} tone="good" />}
+          <ul className="path-facts">
+            {details(game, id, path).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {actions.length > 0 && (
+        <div className="path-actions">
+          {actions.map((a) => (
+            <button data-nav key={a.id} disabled={!a.available} title={a.reason ?? a.hint} onClick={() => onAct(a.id)}>
+              <strong>{a.label}</strong>
+              <span className="hint">{a.available ? a.hint : a.reason}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The four path dashboards with their actions (Career tab). */
+export function PathsPanel({ game, onChange }: { game: Game; onChange: () => void }) {
+  const actions = game.pathActions();
+  const locked = game.blocked || game.state.ended;
+  const act = (id: string) => {
+    if (game.takePathAction(id)) onChange();
+  };
+  const record = game.state.log.filter((entry) => entry.eventId?.startsWith('path_')).slice(-12).reverse();
+  return (
+    <div className="paths-panel">
+      <h3>Other lives</h3>
+      <p className="meta">
+        {locked ? 'Answer the card in front of you first.' : 'One move per path each month. Heat, press and risk build up; they also cool if you let them.'}
+      </p>
+      <div className="path-grid">
+        {PATH_IDS.map((id) => (
+          <PathCard key={id} game={game} id={id} actions={actions.filter((a) => a.path === id).map((a) => (locked ? { ...a, available: false, reason: a.reason ?? 'Answer the current card first.' } : a))} onAct={act} />
+        ))}
+      </div>
+      {record.length > 0 && (
+        <section className="career-history">
+          <h3>On the record</h3>
+          <ol className="career-entries">
+            {record.map((entry, i) => (
+              <li key={`${entry.day}-${i}`}>
+                <span className="meta">
+                  {yearOfDay(entry.day)} · age {entry.age}
+                </span>
+                <strong>{entry.title}</strong>
+                <p>{entry.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Compact sidebar summary: active paths with rank and the one risk that matters. */
+export function PathSummary({ game }: { game: Game }) {
+  const s = game.state;
+  const rows = PATH_IDS.map((id) => ({ id, path: s.player.paths[id] })).filter(({ path }) => path.active || path.busy || path.heat >= 15);
+  if (rows.length === 0) return null;
+  return (
+    <ul className="path-summary">
+      {rows.map(({ id, path }) => (
+        <li key={id}>
+          <span>{rankTitle(id, path, s.region)}</span>
+          <span className="meta">{path.busy ? BUSY_LABEL[path.busy] : `${PATH_LABELS[id].heat}: ${heatWord(id, path.heat).toLowerCase()}`}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -11,6 +11,7 @@ import type { Intensity } from '../minigames/types';
 import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
 import type { City, Country } from '../world/historyTypes';
+import { migratePaths, type PathsState } from '../paths/types';
 
 export const SAVE_VERSION = 1;
 
@@ -129,7 +130,8 @@ export interface Player extends Person {
   /** Peak net worth (for the Chronicle). */
   peakMoney: Money;
   office?: PlayerOffice;
-  paths: { crime: number; fame: number; military: number; intelligence: number };
+  /** Upper-tier paths: crime, fame, military service, intelligence (src/paths/). */
+  paths: PathsState;
   will?: { beneficiaries: string[]; signedDay: Day };
   /** Household balance sheet; absent only in saves created before the finance update. */
   assets?: HouseholdAssets;
@@ -259,7 +261,7 @@ export function deserialiseState(json: string): GameState {
   state.activeLaws ??= [];
   state.policyModifiers ??= { housingCostBp: 0, incomeTaxBp: 0 };
   state.legacy ??= [{ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay: state.player.birthDay }];
-  state.player.paths ??= { crime: 0, fame: 0, military: 0, intelligence: 0 };
+  state.player.paths = migratePaths(state.player.paths);
   const zero: Money = { currency: state.country === 'US' ? 'USD' : 'GBP', units: 0n };
   state.player.assets ??= {
     housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },

@@ -17,6 +17,7 @@ import { baseAnnualMortality, eraFactor } from '../systems/health';
 import { gradeForScore, MinigameInputSchema } from '../minigames/types';
 import { schoolLeavingAge } from '../systems/education';
 import { startJob } from '../systems/career';
+import { emptyPath, emptyPaths, type PathState } from '../paths/types';
 
 const content = loadContentDir('content');
 
@@ -227,13 +228,9 @@ describe('relationships and the Desk', () => {
     const game = Game.start(createLifeState('estate-paths', { year: 1980 }, content), content);
     const child = createNpc(game.sim, game.sim.rng.npc, { birthDay: game.state.day, context: 'family' });
     applyEffects(game.sim, [{ type: 'bond', role: 'child', bond: 'child' }], { child: child.id });
-    applyEffects(game.sim, [
-      { type: 'life_path', path: 'crime', delta: 8, flag: 'conviction' },
-      { type: 'life_path', path: 'fame', delta: 6 },
-      { type: 'life_path', path: 'military', delta: 5 },
-      { type: 'life_path', path: 'intelligence', delta: 4 },
-      { type: 'sign_will', beneficiaries: ['child'] },
-    ], { child: child.id });
+    applyEffects(game.sim, [{ type: 'sign_will', beneficiaries: ['child'] }], { child: child.id });
+    const record = (extra: Partial<PathState> = {}): PathState => ({ ...emptyPath(), joinedDay: game.state.day, leftDay: game.state.day, ...extra });
+    game.state.player.paths = { crime: record({ convictions: 1 }), fame: record(), military: record(), intelligence: record() };
     game.state.player.money = pounds(900);
     (game as unknown as { die: (cause: string) => void }).die('old age');
     const heir = game.state.legacy.find((member) => member.id === child.id);
@@ -243,7 +240,7 @@ describe('relationships and the Desk', () => {
     const chronicle = buildChronicle(game.state);
     expect(chronicle.legacyMap.some((member) => member.name === `${child.firstName} ${child.surname}`)).toBe(true);
     expect(chronicle.sections.find((section) => section.heading.startsWith('Documentary'))?.paragraphs[0]).toBe(
-      'The surviving records show a brush with the police, a moment in the local paper, a brief time in uniform and a little quiet work for the state.',
+      'The surviving records show a criminal conviction, a moment in the local paper, a brief time in uniform and a little quiet work for the state.',
     );
   });
 
@@ -303,8 +300,11 @@ describe('relationships and the Desk', () => {
   });
 
   it('says nothing about upper-tier tracks a life never touched', () => {
-    expect(describePaths({ crime: 0, fame: 0, military: 0, intelligence: 0 }, 'uk')).toBeUndefined();
-    expect(describePaths({ crime: 35, fame: 0, military: 12, intelligence: 0 }, 'us')).toBe('The surviving records show a long criminal record and a service record.');
+    expect(describePaths(emptyPaths(), 'uk')).toBeUndefined();
+    const paths = emptyPaths();
+    paths.crime = { ...emptyPath(), joinedDay: 1, peakRank: 4, rank: 4, convictions: 2 };
+    paths.military = { ...emptyPath(), joinedDay: 1, peakRank: 1, deployments: 2 };
+    expect(describePaths(paths, 'us')).toBe('The surviving records show a place near the top of a New York crew, 2 convictions and a service record with 2 tours overseas.');
     const quiet = buildChronicle(familyWithChildren('quiet-life', 0).game.state);
     const documentary = quiet.sections.find((section) => section.heading.startsWith('Documentary'))!;
     expect(documentary.paragraphs.join(' ')).not.toMatch(/record of 0|profile of 0/);

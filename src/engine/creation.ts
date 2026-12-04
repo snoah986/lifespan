@@ -14,6 +14,7 @@ import { givenName, surname as randomSurname } from '../data/names';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { City, Country } from '../world/historyTypes';
+import { emptyPaths } from '../paths/types';
 
 export const MIN_BIRTH_YEAR = 1945;
 export const MAX_BIRTH_YEAR = 2010;
@@ -172,7 +173,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     flags: [],
     memoryCards: [],
     peakMoney: zero,
-    paths: { crime: 0, fame: 0, military: 0, intelligence: 0 },
+    paths: emptyPaths(),
     assets: {
       housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },
       savings: zero, indexFund: zero, pensionPot: zero, lastValuationDay: birthDay,

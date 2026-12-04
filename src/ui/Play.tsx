@@ -16,6 +16,9 @@ import type { MinigameInput, MinigameModule } from '../minigames/types';
 import { findMinigame } from './minigames';
 import { MinigameHost } from './MinigameHost';
 import { Desk } from './Desk';
+import { PathSummary, PathsPanel } from './PathsPanel';
+import { PATH_LABELS, rankTitle } from '../paths/types';
+import { inPrison, serviceWage } from '../paths/paths';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
 
@@ -188,7 +191,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         </div>
         {tab === 'people' && <People game={game} />}
         {tab === 'log' && <LifeLog game={game} />}
-        {tab === 'career' && <CareerLedger game={game} />}
+        {tab === 'career' && <CareerLedger game={game} onChange={refresh} />}
         {tab === 'desk' && <Desk game={game} onChange={refresh} />}
         {tab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
       </aside>
@@ -226,8 +229,13 @@ function Sidebar({ game }: { game: Game }) {
             {career.titles[job.level]} · {formatMoney(weeklyWage(game.sim), { date: s.day })} a week
           </p>
         )}
-        {!job && <p className="meta">{p.retired ? 'Retired' : p.education.stage === 'finished' ? 'Not working' : educationText(game)}</p>}
+        {!job && <p className="meta">{notWorkingText(game)}</p>}
       </Section>
+      {(Object.values(p.paths).some((path) => path.active || path.busy || path.heat >= 15)) && (
+        <Section title="Other lives">
+          <PathSummary game={game} />
+        </Section>
+      )}
       <Section title="Wellbeing">
         <Bar label="Health" value={p.health} tone="good" />
         <Bar label="Happiness" value={p.happiness} tone="good" />
@@ -357,8 +365,21 @@ function People({ game }: { game: Game }) {
 }
 
 
-function CareerLedger({ game }: { game: Game }) {
+/** What the sidebar says when there is no civilian job: prison, service, retirement or study. */
+function notWorkingText(game: Game): string {
+  const p = game.state.player;
+  if (inPrison(game.sim)) return 'In prison';
+  const service = serviceWage(game.sim);
+  for (const id of ['military', 'intelligence'] as const) {
+    if (p.paths[id].active && service) return `${rankTitle(id, p.paths[id], game.state.region)} · ${formatMoney(service, { date: game.state.day })} a week`;
+  }
+  return p.retired ? 'Retired' : p.education.stage === 'finished' ? 'Not working' : educationText(game);
+}
+
+function CareerLedger({ game, onChange }: { game: Game; onChange: () => void }) {
   const state = game.state;
+  const paths = state.player.paths;
+  const servicePath = paths.military.active ? 'military' : paths.intelligence.active ? 'intelligence' : undefined;
   const job = state.player.job;
   const career = job && careerById(job.careerId);
   const history = state.log.filter((entry) => ['New job', 'Promotion', 'Let Go', 'Retirement'].includes(entry.title)).slice(-30).reverse();
@@ -373,8 +394,14 @@ function CareerLedger({ game }: { game: Game }) {
             <Bar label="Performance" value={Math.round(job.performance * 100)} tone="good" />
             <Bar label="Mastery" value={Math.round(job.mastery * 100)} tone="good" />
           </>
-        ) : <p className="meta">{state.player.retired ? 'Retired from work.' : 'No current job.'}</p>}
+        ) : servicePath ? (
+          <>
+            <h2>{rankTitle(servicePath, paths[servicePath], state.region)}</h2>
+            <p className="meta">{PATH_LABELS[servicePath].name} · {notWorkingText(game).split(' · ').slice(1).join(' · ')}</p>
+          </>
+        ) : <p className="meta">{inPrison(game.sim) ? 'Serving a prison sentence.' : state.player.retired ? 'Retired from work.' : 'No current job.'}</p>}
       </section>
+      <PathsPanel game={game} onChange={onChange} />
       <section className="career-history">
         <h3>Career history</h3>
         {history.length ? (

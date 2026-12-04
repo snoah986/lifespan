@@ -21,6 +21,7 @@ import {
 } from './sim';
 import type { Card, LogEntry, Npc } from './state';
 import { addCorrespondence, correspondenceKind } from './desk';
+import { applyLegacyLifePath, applyPathEffect } from '../paths/effects';
 import { ATTRIBUTES } from './attributes';
 import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
 import { LONDON_NEIGHBOURHOODS } from '../data/london';
@@ -482,12 +483,13 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         s.scheduled.push({ eventId: fx.event, day: s.day + weeks * 7, roles: carried });
         break;
       }
-      case 'life_path': {
-        s.player.paths[fx.path] = clamp(s.player.paths[fx.path] + fx.delta, 0, 100);
-        if (fx.flag && !s.player.flags.includes(fx.flag)) s.player.flags.push(fx.flag);
-        // No separate log line: the event card already tells the story, and the Chronicle reads the track in prose.
+      case 'life_path':
+        // Legacy counter nudge, mapped onto the path systems (src/paths/).
+        applyLegacyLifePath(sim, fx);
         break;
-      }
+      case 'path':
+        applyPathEffect(sim, fx);
+        break;
       case 'sign_will': {
         const beneficiaries = fx.beneficiaries.map((role) => roles[role]).filter((id): id is string => Boolean(id));
         s.player.will = { beneficiaries: [...new Set(beneficiaries)], signedDay: s.day };

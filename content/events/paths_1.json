@@ -1,0 +1,1193 @@
+{
+  "kind": "events",
+  "id": "paths_1",
+  "description": "Upper-tier path events: the underworld, public life, the armed forces and intelligence. Gated on player.paths.* (src/paths/).",
+  "events": [
+    {
+      "id": "crime_rival_crew",
+      "category": "crime",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.crime.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.crime.rank",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 4,
+      "interrupt": "danger",
+      "roles": [
+        {
+          "id": "rival",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Someone Else's Patch",
+      "body": "Word reaches you that {{role.rival.firstName}} {{role.rival.surname}} has been doing business on streets your people consider theirs. Nobody has said anything yet. Everybody is waiting to see whether you will.",
+      "choices": [
+        {
+          "id": "stand_ground",
+          "label": "Make it clear whose streets these are",
+          "hint": "Standing in the trade, at the cost of attention and an enemy.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "A conversation in a car park, conducted mostly by the people standing behind you. {{role.rival.firstName}} takes the point, and takes it personally.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "standing": 15,
+                  "heat": 12
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "was_driven_off_their_patch",
+                  "domain": "criminal",
+                  "valence": -3,
+                  "severity": 8
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "The message is delivered a little too firmly. Someone ends up in hospital, and a detective inspector ends up with a new file.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "standing": 10,
+                  "heat": 25
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "was_driven_off_their_patch",
+                  "domain": "criminal",
+                  "valence": -3,
+                  "severity": 9
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "label": "Come to an arrangement",
+          "hint": "Peace, of a kind.",
+          "outcomes": [
+            {
+              "text": "You meet in the back of a café and divide the map like two generals with a tablecloth. Some of your people think you have gone soft.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "standing": -6
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "made_a_deal_with_you",
+                  "domain": "criminal",
+                  "valence": 2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tip_off",
+          "label": "Let the police know where to look",
+          "hint": "Effective, and the worst thing anyone in the trade can do.",
+          "outcomes": [
+            {
+              "text": "An anonymous call, a raid, and {{role.rival.firstName}} is off the streets for a while. In your line of work, nothing stays anonymous for ever.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "heat": -10,
+                  "standing": -4
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "was_grassed_up",
+                  "domain": "criminal",
+                  "valence": -3,
+                  "severity": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crime_informant",
+      "category": "crime",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 16,
+        "max": 80
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.crime.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.crime.heat",
+            "op": ">=",
+            "value": 20
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 3,
+      "interrupt": "danger",
+      "roles": [
+        {
+          "id": "associate",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Loose Tongue",
+      "body": "{{role.associate.firstName}} has been seen drinking with people who ask too many questions, and the police seem to know things they shouldn't.",
+      "choices": [
+        {
+          "id": "confront",
+          "label": "Have it out with {{role.associate.firstName}}",
+          "outcomes": [
+            {
+              "text": "{{role.associate.firstName}} swears blind it was nothing. Whether it was or not, everyone now knows you are watching.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "heat": -8
+                },
+                {
+                  "type": "memory",
+                  "role": "associate",
+                  "interaction": "was_accused_of_grassing",
+                  "domain": "criminal",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cut_loose",
+          "label": "Cut {{role.associate.firstName}} out of everything",
+          "outcomes": [
+            {
+              "text": "No more work, no more calls. Whatever the police were hearing dries up, and so does a useful pair of hands.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "heat": -15,
+                  "standing": -5
+                },
+                {
+                  "type": "memory",
+                  "role": "associate",
+                  "interaction": "was_cut_out",
+                  "domain": "criminal",
+                  "valence": -2,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": "Assume it is nothing",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "It was nothing. This time.",
+              "effects": []
+            },
+            {
+              "weight": 2,
+              "text": "It was not nothing. A search warrant arrives at an address you had thought nobody knew.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "heat": 18
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crime_detective_offer",
+      "category": "crime",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 80
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.crime.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.crime.heat",
+            "op": ">=",
+            "value": 30
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "roles": [
+        {
+          "id": "detective",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Quiet Word",
+      "body": "Detective {{role.detective.surname}} buys you a drink you did not ask for. The suggestion, made very pleasantly, is that you could help each other: a name now and then, and certain files could go missing.",
+      "choices": [
+        {
+          "id": "inform",
+          "label": "Agree to talk",
+          "hint": "The heat drops. If it ever comes out, nothing else will matter.",
+          "outcomes": [
+            {
+              "text": "You give {{role.detective.surname}} a name nobody will miss. The pressure eases. You start checking your mirrors more often than before.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "heat": -30,
+                  "standing": -10,
+                  "flag": "police_informant"
+                },
+                {
+                  "type": "memory",
+                  "role": "detective",
+                  "interaction": "became_an_informant",
+                  "domain": "criminal",
+                  "valence": 2,
+                  "severity": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Finish your drink and leave",
+          "outcomes": [
+            {
+              "text": "{{role.detective.surname}} smiles as if this were the answer expected. The next month, your car is stopped three times.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "heat": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "detective",
+                  "interaction": "refused_to_inform",
+                  "domain": "criminal",
+                  "valence": -1,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crime_old_associate_returns",
+      "category": "crime",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 30,
+        "max": 75
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.crime.ever",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.crime.active",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.paths.crime.busy",
+            "op": "!=",
+            "value": "prison"
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "associate",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "One Last Job",
+      "body": "{{role.associate.firstName}} {{role.associate.surname}}, older and greyer, turns up on the doorstep with a proposition and the old grin. One job, a good one, and then everyone goes home rich.",
+      "choices": [
+        {
+          "id": "one_more",
+          "label": "Hear the plan",
+          "outcomes": [
+            {
+              "text": "The plan is good. That is always the problem. Within a week you are back in a world you had told yourself you'd left.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "join": true,
+                  "standing": 20,
+                  "heat": 10
+                },
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "memory",
+                  "role": "associate",
+                  "interaction": "pulled_you_back_in",
+                  "domain": "criminal",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Shut the door",
+          "outcomes": [
+            {
+              "text": "You make tea, talk about old times and send {{role.associate.firstName}} on {{role.associate:his}} way. It is harder than it should be.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "associate",
+                  "interaction": "turned_down_a_job",
+                  "domain": "criminal",
+                  "valence": -1,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fame_talent_scout",
+      "category": "celebrity",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 16,
+        "max": 60
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.fame.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.fame.rank",
+            "op": "<=",
+            "value": 1
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "scout",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Someone From the Business",
+      "body": "After a performance, a person in a good coat introduces {{role.scout:him}}self as {{role.scout.firstName}} {{role.scout.surname}} and hands you a card. {{role.scout:he:cap}} represents people. {{role.scout:he:cap}} would like to represent you.",
+      "choices": [
+        {
+          "id": "sign",
+          "label": "Sign with {{role.scout.firstName}}",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "{{role.scout.firstName}} takes fifteen per cent and makes three phone calls. Suddenly people return yours.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "standing": 25,
+                  "heat": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "scout",
+                  "interaction": "signed_you",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The contract is long and the small print is smaller. {{role.scout.firstName}} takes rather more than fifteen per cent, and does rather less.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "standing": 8
+                },
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "memory",
+                  "role": "scout",
+                  "interaction": "signed_you",
+                  "domain": "professional",
+                  "valence": -1,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Keep doing it your own way",
+          "outcomes": [
+            {
+              "text": "You thank {{role.scout:him}} and put the card in a drawer. Doing it yourself is slower, but every penny is yours.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fame_tabloid_sting",
+      "category": "celebrity",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 85
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.fame.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.fame.rank",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 3,
+      "roles": [],
+      "title": "A Friendly Journalist",
+      "body": "A charming stranger at a party turns out to be very interested in your private life, and to have a tape recorder in {{uk:her handbag|us:her purse}}.",
+      "choices": [
+        {
+          "id": "talk",
+          "label": "Talk freely — what harm can it do?",
+          "outcomes": [
+            {
+              "text": "Quite a lot, as it turns out. Sunday's paper runs four pages, most of them unflattering and all of them accurate.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 18,
+                  "reputation": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "guarded",
+          "label": "Smile and say nothing of interest",
+          "outcomes": [
+            {
+              "text": "The story runs anyway, padded with a 'friend' and a photograph of your car. It is dull enough that nobody reads past the headline.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fame_award_night",
+      "category": "celebrity",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 95
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.fame.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.fame.rank",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 2,
+      "roles": [],
+      "title": "Awards Night",
+      "body": "You are nominated. There is a dinner, a dress code and a long evening of watching other people's names read out, waiting to hear whether yours will be.",
+      "choices": [
+        {
+          "id": "attend",
+          "label": "Go, and hope",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "They read your name. You had prepared nothing, and the speech you improvise is quoted for years.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "standing": 20,
+                  "reputation": 6,
+                  "heat": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 3,
+              "text": "They read somebody else's name. You applaud with real generosity, which a camera catches and the papers admire.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 5
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_away",
+          "label": "Stay at home and watch on television",
+          "outcomes": [
+            {
+              "text": "Your absence is noticed and explained in several different unflattering ways.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": -3,
+                  "heat": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fame_reunion_offer",
+      "category": "celebrity",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 45,
+        "max": 85
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.fame.peakRank",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "path": "player.paths.fame.active",
+            "op": "==",
+            "value": false
+          }
+        ]
+      },
+      "weight": 3.0,
+      "oncePerLife": true,
+      "roles": [],
+      "title": "The Old Songs",
+      "body": "A promoter writes: there is an audience, older now, that remembers your work fondly. Would you consider doing it all again, one more time?",
+      "choices": [
+        {
+          "id": "return",
+          "label": "Do it",
+          "outcomes": [
+            {
+              "text": "The first night, your hands shake. By the third, it is as if you had never been away. The audience sings along to things you had forgotten you wrote.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "join": true,
+                  "standing": 25,
+                  "reputation": 8
+                },
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Leave it in the past",
+          "outcomes": [
+            {
+              "text": "You write back kindly and keep your memories exactly as they are.",
+              "effects": [
+                {
+                  "type": "memory_card",
+                  "title": "The old days",
+                  "text": "A letter asking you to do it all again, and the pleasure of saying no."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "military_comrade",
+      "category": "military",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 17,
+        "max": 55
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.military.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.military.deployments",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 6,
+      "roles": [
+        {
+          "id": "comrade",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Someone to Rely On",
+      "body": "In the long hours of the posting you come to depend on {{role.comrade.firstName}} {{role.comrade.surname}}: a steady voice, a terrible singer, the sort of person you would follow into a building.",
+      "choices": [
+        {
+          "id": "friend",
+          "label": "Stay close",
+          "outcomes": [
+            {
+              "text": "You stay friends long after the posting ends. Some things only make sense to someone who was there.",
+              "effects": [
+                {
+                  "type": "bond",
+                  "role": "comrade",
+                  "bond": "friend"
+                },
+                {
+                  "type": "relationship",
+                  "role": "comrade",
+                  "delta": 30
+                },
+                {
+                  "type": "memory",
+                  "role": "comrade",
+                  "interaction": "served_together",
+                  "domain": "social",
+                  "valence": 3,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "military_veteran_reunion",
+      "category": "military",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 35,
+        "max": 95
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.military.veteran",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.military.active",
+            "op": "==",
+            "value": false
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 10,
+      "roles": [],
+      "title": "The Reunion",
+      "body": "An invitation to a regimental reunion: a function room, a buffet, and the people who were young with you in uniform, now older than seems possible.",
+      "choices": [
+        {
+          "id": "go",
+          "label": "Go",
+          "outcomes": [
+            {
+              "text": "Names come back with faces, then stories. Someone mentions a person who did not come home, and the room goes quiet for exactly as long as it needs to.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -4
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The reunion",
+                  "text": "A function room full of old soldiers, and a toast to those who are not there."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_home",
+          "label": "Stay at home",
+          "outcomes": [
+            {
+              "text": "You put the invitation on the mantelpiece and leave it there for months.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intel_tap_on_shoulder",
+      "category": "legacy",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 21,
+        "max": 35
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.intelligence.ever",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.educationLevel",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "path": "player.paths.crime.convictions",
+            "op": "==",
+            "value": 0
+          },
+          {
+            "path": "player.paths.crime.active",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.paths.fame.rank",
+            "op": "<",
+            "value": 3
+          }
+        ]
+      },
+      "weight": 3.0,
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "tutor",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Tap on the Shoulder",
+      "body": "{{role.tutor.firstName}} {{role.tutor.surname}}, who once taught you, invites you to lunch and spends most of it asking about your views, your languages and your discretion. At the end {{role.tutor:he}} says some friends would like to meet you.",
+      "choices": [
+        {
+          "id": "meet",
+          "label": "Meet the friends",
+          "hint": "Takes you out of your current job and into the service.",
+          "outcomes": [
+            {
+              "text": "The friends have an office near the river and a great many forms. A month later, you have a new job you cannot describe to anyone.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "intelligence",
+                  "join": true,
+                  "standing": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "tutor",
+                  "interaction": "recruited_you",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Politely decline",
+          "outcomes": [
+            {
+              "text": "{{role.tutor.firstName}} nods as if this were also an acceptable answer, and pays for lunch.",
+              "effects": [
+                {
+                  "type": "memory",
+                  "role": "tutor",
+                  "interaction": "was_turned_down",
+                  "domain": "professional",
+                  "valence": 0,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intel_defector",
+      "category": "legacy",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 21,
+        "max": 60
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.intelligence.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.intelligence.busy",
+            "op": "==",
+            "value": "none"
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 5,
+      "interrupt": "danger",
+      "roles": [],
+      "title": "A Walk-In",
+      "body": "A man from a foreign delegation approaches you in a museum and says, in very careful English, that he would like to change sides. He has a family, a briefcase and about ten minutes.",
+      "choices": [
+        {
+          "id": "run_him",
+          "label": "Take him in yourself",
+          "hint": "Glory or exposure.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You get him, his family and the briefcase out by a route you improvise on the spot. The material keeps three sections busy for a year.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "intelligence",
+                  "standing": 25,
+                  "heat": 12
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "It is a provocation. Photographs appear in a foreign newspaper, and your face is now known to people who matter.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "intelligence",
+                  "standing": -5,
+                  "heat": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hand_over",
+          "label": "Pass him to the duty officer",
+          "outcomes": [
+            {
+              "text": "You make the call by the book. Someone else takes the credit, and none of the risk is yours.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "intelligence",
+                  "standing": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intel_home_questions",
+      "category": "legacy",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 21,
+        "max": 65
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.intelligence.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.hasPartner",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 3.0,
+      "cooldownYears": 4,
+      "roles": [
+        {
+          "id": "partner",
+          "select": "partner"
+        }
+      ],
+      "title": "Where Do You Go?",
+      "body": "{{role.partner.firstName}} asks, not for the first time, where exactly you were last week, and why your office never seems to have a phone number.",
+      "choices": [
+        {
+          "id": "lie",
+          "label": "Give the usual answer",
+          "outcomes": [
+            {
+              "text": "A conference, a dull one. {{role.partner.firstName}} lets it go. It is the letting go, rather than the question, that worries you.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hint",
+          "label": "Tell {{role.partner:him}} a little of the truth",
+          "outcomes": [
+            {
+              "text": "You say enough for {{role.partner.firstName}} to understand and not enough to repeat. It brings you closer, and it is a breach of everything you signed.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": 12
+                },
+                {
+                  "type": "path",
+                  "path": "intelligence",
+                  "heat": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import { loadContentDir } from '../src/content/loader';
 import { dayFromYmd } from '../src/engine/calendar';
 import { createLifeState } from '../src/engine/creation';
 import { buildChronicle, chronicleToText } from '../src/engine/chronicle';
-import { Game, hashPolicy, playToEnd } from '../src/engine/game';
+import { Game, hashActionPolicy, hashPolicy, playToEnd } from '../src/engine/game';
 import { ageOf } from '../src/engine/sim';
 import { causeLabel } from '../src/systems/health';
 import { Economy } from '../src/world/economy';
@@ -40,7 +40,15 @@ let graduates = 0;
 let married = 0;
 let willsSigned = 0;
 let descendantRecords = 0;
-const pathTotals = { crime: 0, fame: 0, military: 0, intelligence: 0 };
+const PATHS = ['crime', 'fame', 'military', 'intelligence'] as const;
+const pathStats = Object.fromEntries(PATHS.map((id) => [id, { joined: 0, peakSum: 0, top: 0 }])) as Record<(typeof PATHS)[number], { joined: number; peakSum: number; top: number }>;
+let convicted = 0;
+let imprisoned = 0;
+let scandals = 0;
+let deployed = 0;
+let wounded = 0;
+let burned = 0;
+let anchors = 0;
 const wealth: number[] = [];
 const cityCounts = new Map<string, number>();
 
@@ -49,7 +57,7 @@ for (let i = 0; i < lives; i++) {
   const city = i % 2 === 0 ? 'london' : 'new_york';
   const state = createLifeState(`${seed}:${i}`, { year, city }, content, economy);
   cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
-  const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed));
+  const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed), 20000, hashActionPolicy(seed));
   const s = game.state;
   ages.push(ageOf(s.player, s.player.deathDay ?? s.day));
   const cause = s.player.deathCause ? causeLabel(s.player.deathCause) : 'alive';
@@ -63,7 +71,21 @@ for (let i = 0; i < lives; i++) {
   if (s.log.some((l) => l.title === 'Married')) married++;
   if (s.player.will) willsSigned++;
   descendantRecords += s.legacy.filter((member) => member.generation > 0).length;
-  for (const path of Object.keys(pathTotals) as (keyof typeof pathTotals)[]) pathTotals[path] += s.player.paths[path];
+  for (const id of PATHS) {
+    const path = s.player.paths[id];
+    if (path.joinedDay === undefined) continue;
+    pathStats[id].joined++;
+    pathStats[id].peakSum += path.peakRank;
+    if (path.peakRank >= 4) pathStats[id].top++;
+  }
+  const { crime, fame, military, intelligence } = s.player.paths;
+  if ((crime.convictions ?? 0) > 0) convicted++;
+  if (s.log.some((l) => l.eventId === 'path_prison')) imprisoned++;
+  scandals += fame.scandals ?? 0;
+  if ((military.deployments ?? 0) > 0) deployed++;
+  if ((military.injuries ?? 0) > 0) wounded++;
+  if (intelligence.burned) burned++;
+  anchors += s.brokenAnchors.filter((a) => /^(crime_|public_|military_|intel_)/.test(a)).length;
   // Net worth at death in 2023 pounds, so lives from different eras compare.
   const end = s.player.deathDay ?? s.day;
   const wealthInGbp = economy.convert(s.player.money, 'GBP', end);
@@ -86,7 +108,8 @@ const q = (f: number) => `£${Math.round(wealth[Math.floor(f * (wealth.length - 
 console.log(`Net worth at death (2023 £): median ${q(0.5)}, 10th pct ${q(0.1)}, 90th pct ${q(0.9)}`);
 console.log(`Karma events:     ${(karma / lives).toFixed(2)} per life   nemeses: ${(nemeses / lives).toFixed(2)} per life`);
 console.log(`Legacy records:   ${(descendantRecords / lives).toFixed(2)} descendants per life   wills: ${pct(willsSigned)}`);
-console.log(`Upper-tier paths: crime ${(pathTotals.crime / lives).toFixed(1)} · fame ${(pathTotals.fame / lives).toFixed(1)} · military ${(pathTotals.military / lives).toFixed(1)} · intelligence ${(pathTotals.intelligence / lives).toFixed(1)} (mean 0–100)`);
+console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].joined)} (mean peak ${pathStats[id].joined ? (pathStats[id].peakSum / pathStats[id].joined).toFixed(1) : '–'}, top ${pathStats[id].top})`).join(' · ')}`);
+console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);
 console.log('Causes of death:');
 for (const [cause, n] of [...causes].sort((a, b) => b[1] - a[1])) console.log(`  ${cause.padEnd(30)} ${pct(n)}`);

@@ -10,6 +10,7 @@ import { add, compare, money, type Money } from './money';
 import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStream } from './rng';
 import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
 import { careerById } from '../data/careers';
+import { pathField } from '../paths/types';
 import { givenName, surname as randomSurname } from '../data/names';
 import type { LoadedContent } from '../content/loader';
 import { RepetitionMemory, renderTemplate, type TextContext } from '../writing/render';
@@ -237,6 +238,8 @@ function playerField(sim: Sim, parts: string[]): unknown {
       return Object.values(sim.state.npcs).some((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n));
     case 'childrenCount':
       return Object.values(sim.state.npcs).filter((n) => n.relation === 'child').length;
+    case 'paths':
+      return pathField(p.paths, sub, parts[2]);
     default:
       return undefined;
   }

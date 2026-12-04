@@ -1,0 +1,192 @@
+/**
+ * Upper-tier paths (DESIGN.md §17 Milestones 6–8, pulled forward): crime, fame, military service and intelligence.
+ *
+ * This file is data only — state shapes, rank tables and read helpers — so the save loader and the data-path
+ * resolver can import it without pulling in the path systems. Pure: no DOM, no React, no PixiJS.
+ */
+import type { Day } from '../engine/calendar';
+import type { Money } from '../engine/money';
+
+export const PATH_IDS = ['crime', 'fame', 'military', 'intelligence'] as const;
+export type PathId = (typeof PATH_IDS)[number];
+
+/** Why a path is temporarily out of the player's hands. */
+export type PathBusy = 'prison' | 'deployment' | 'assignment' | 'tour';
+
+export interface PathState {
+  active: boolean;
+  /** Index into the path's rank table. */
+  rank: number;
+  /** Highest rank ever held (the Chronicle and comeback arcs read it). */
+  peakRank: number;
+  /** Progress towards the next rank, 0–100. */
+  standing: number;
+  /** Crime: police heat · Fame: press heat · Military: operational risk · Intelligence: exposure. 0–100. */
+  heat: number;
+  joinedDay?: Day;
+  leftDay?: Day;
+  /** Day the rank last changed (promotion boards look at time in rank). */
+  rankSince?: Day;
+  /** Last player-initiated action (one per path per month). */
+  lastActionDay?: Day;
+  busy?: PathBusy;
+  busyUntil?: Day;
+  operations: number;
+  successes: number;
+  setbacks: number;
+
+  // Crime
+  /** Illicit cash that has not been laundered yet (seized on arrest). */
+  stash?: Money;
+  convictions?: number;
+  arrests?: number;
+  /** Severity of a charge awaiting trial. */
+  charge?: number;
+
+  // Fame
+  /** Public standing, 0–100. Separate from rank: a star can be loathed. */
+  reputation?: number;
+  scandals?: number;
+  /** Fell from a higher rank (a comeback is possible). */
+  fallen?: boolean;
+
+  // Military
+  track?: 'enlisted' | 'officer';
+  deployments?: number;
+  injuries?: number;
+  /** Served long enough (or was injured) for a service pension. */
+  veteran?: boolean;
+  pensioned?: boolean;
+  disability?: boolean;
+  /** Called up (National Service or the draft) rather than volunteered. */
+  /** Where the current or last deployment was. */
+  theatre?: string;
+  conscript?: boolean;
+  /** Re-engagement points already passed (6, 12 and 22 years). */
+  engagements?: number;
+  /** End of a fixed term of service (conscripts). */
+  serviceUntil?: Day;
+
+  // Intelligence
+  /** 0 Confidential · 1 Secret · 2 Top Secret · 3 Top Secret (compartmented). */
+  clearance?: number;
+  burned?: boolean;
+}
+
+export type PathsState = Record<PathId, PathState>;
+
+export function emptyPath(): PathState {
+  return { active: false, rank: 0, peakRank: 0, standing: 0, heat: 0, operations: 0, successes: 0, setbacks: 0 };
+}
+
+export function emptyPaths(): PathsState {
+  return { crime: emptyPath(), fame: emptyPath(), military: emptyPath(), intelligence: emptyPath() };
+}
+
+/**
+ * Saves written before the path systems stored a 0–100 counter per path. Keep what it meant: a non-zero counter
+ * becomes an inactive record at rank 0 with that much standing.
+ */
+export function migratePaths(raw: unknown): PathsState {
+  const paths = emptyPaths();
+  if (!raw || typeof raw !== 'object') return paths;
+  for (const id of PATH_IDS) {
+    const value = (raw as Record<string, unknown>)[id];
+    if (typeof value === 'number') {
+      if (value > 0) paths[id] = { ...emptyPath(), standing: Math.min(100, value), operations: 1 };
+    } else if (value && typeof value === 'object') {
+      paths[id] = { ...emptyPath(), ...(value as Partial<PathState>) };
+    }
+  }
+  return paths;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Rank tables
+
+type Region = 'uk' | 'us';
+
+const CRIME_RANKS: Record<Region, readonly string[]> = {
+  uk: ['Small-time', 'Runner', 'In the firm', "The firm's fixer", 'Lieutenant', 'Head of the firm'],
+  us: ['Small-time', 'Runner', 'Crew member', 'Crew chief', 'Lieutenant', 'Boss'],
+};
+const FAME_RANKS: readonly string[] = ['Unknown', 'Local name', 'Rising', 'Star', 'Household name', 'Icon'];
+const MILITARY_RANKS: Record<Region, Record<'enlisted' | 'officer', readonly string[]>> = {
+  uk: {
+    enlisted: ['Private', 'Lance Corporal', 'Corporal', 'Sergeant', 'Staff Sergeant', 'Warrant Officer'],
+    officer: ['Second Lieutenant', 'Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel'],
+  },
+  us: {
+    enlisted: ['Private', 'Private First Class', 'Corporal', 'Sergeant', 'Staff Sergeant', 'Sergeant Major'],
+    officer: ['Second Lieutenant', 'First Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel'],
+  },
+};
+const INTELLIGENCE_RANKS: Record<Region, readonly string[]> = {
+  uk: ['Probationer', 'Officer', 'Senior officer', 'Head of section', 'Director', 'Chief'],
+  us: ['Trainee', 'Case officer', 'Senior case officer', 'Station chief', 'Division chief', 'Deputy Director'],
+};
+
+export const MAX_RANK = 5;
+
+export const CLEARANCE_LABELS = ['Confidential', 'Secret', 'Top Secret', 'Top Secret (compartmented)'] as const;
+
+export function rankTitle(id: PathId, path: PathState, region: Region): string {
+  const r = Math.max(0, Math.min(MAX_RANK, path.rank));
+  switch (id) {
+    case 'crime':
+      return CRIME_RANKS[region][r]!;
+    case 'fame':
+      return FAME_RANKS[r]!;
+    case 'military':
+      return MILITARY_RANKS[region][path.track ?? 'enlisted'][r]!;
+    case 'intelligence':
+      return INTELLIGENCE_RANKS[region][r]!;
+  }
+}
+
+export const PATH_LABELS: Record<PathId, { name: string; heat: string; standing: string }> = {
+  crime: { name: 'The underworld', heat: 'Police heat', standing: 'Standing in the trade' },
+  fame: { name: 'Public life', heat: 'Press heat', standing: 'Momentum' },
+  military: { name: 'Armed forces', heat: 'Operational risk', standing: 'Towards promotion' },
+  intelligence: { name: 'Intelligence', heat: 'Exposure', standing: 'Towards promotion' },
+};
+
+/** Read one path field for conditions and templates: `player.paths.<path>.<field>`. */
+export function pathField(paths: PathsState, id: string | undefined, field: string | undefined): unknown {
+  if (!id || !(PATH_IDS as readonly string[]).includes(id)) return undefined;
+  const p = paths[id as PathId];
+  switch (field) {
+    case undefined:
+    case 'active':
+      return p.active;
+    case 'rank':
+    case 'peakRank':
+    case 'standing':
+    case 'heat':
+    case 'operations':
+    case 'successes':
+    case 'setbacks':
+      return p[field];
+    case 'ever':
+      return p.active || p.joinedDay !== undefined;
+    case 'busy':
+      return p.busy ?? 'none';
+    case 'convictions':
+    case 'arrests':
+    case 'scandals':
+    case 'deployments':
+    case 'injuries':
+    case 'clearance':
+      return p[field] ?? 0;
+    case 'reputation':
+      return p.reputation ?? 50;
+    case 'fallen':
+    case 'veteran':
+    case 'burned':
+      return p[field] ?? false;
+    case 'track':
+      return p.track ?? 'none';
+    default:
+      return undefined;
+  }
+}

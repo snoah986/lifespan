@@ -4,11 +4,20 @@
  */
 import { add, compare, money, multiply, scale, sub, type Money } from '../engine/money';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
+import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
 
 export function weeklyIncome(sim: Sim): Money {
-  const p = sim.state.player;
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+  if (inPrison(sim)) return money(awe.currency, 0n);
+  return add(baseIncome(sim, awe), pathExtraIncome(sim));
+}
+
+/** Wages, service pay or benefits (path royalties and pensions come on top). */
+function baseIncome(sim: Sim, awe: Money): Money {
+  const p = sim.state.player;
   if (p.job) return weeklyWage(sim);
+  const service = serviceWage(sim);
+  if (service) return service;
   if (p.retired) return multiply(awe, 0.25); // state pension (+ a little saved)
   if (p.education.stage === 'university') return multiply(awe, 0.3); // grant
   if (playerAge(sim) >= 16 && p.education.stage === 'finished') return multiply(awe, 0.15); // dole
@@ -20,11 +29,14 @@ export function weeklyCosts(sim: Sim): Money {
   const age = playerAge(sim);
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   if (age < 16 || (p.education.stage !== 'finished' && p.education.stage !== 'university')) return money(awe.currency, 0n);
+  // The state houses and feeds prisoners; service accommodation is cheap.
+  if (inPrison(sim)) return money(awe.currency, 0n);
+  const service = serviceWage(sim) !== undefined;
   const income = weeklyIncome(sim);
   const children = Object.values(sim.state.npcs).filter((n) => n.relation === 'child' && isAlive(n) && n.birthDay > sim.state.day - 18 * 365).length;
   // Housing: rent or a mortgage while working age; mostly paid off in retirement; housing benefit when out of work.
   const assets = p.assets;
-  const housingShare = p.retired ? 0.05 : p.job ? 0.18 : p.education.stage === 'university' ? 0.1 : 0.08;
+  const housingShare = p.retired ? 0.05 : p.job ? 0.18 : service ? 0.1 : p.education.stage === 'university' ? 0.1 : 0.08;
   const rent = multiply(multiply(awe, housingShare), Math.max(0.1, 1 + sim.state.policyModifiers.housingCostBp / 10_000));
   const mortgage = assets?.housing.tenure === 'mortgaged' ? mortgageWeeklyPayment(assets.housing.mortgageBalance, assets.housing.rateType === 'fixed' ? assets.housing.fixedRateBp ?? 600 : sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500, assets.housing.yearsLeft) : money(awe.currency, 0n);
   const housing = assets?.housing.tenure === 'owned' ? money(awe.currency, 0n) : assets?.housing.tenure === 'mortgaged' ? mortgage : rent;

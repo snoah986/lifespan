@@ -8,6 +8,7 @@ import { formatMoney, multiply } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
+import { pathOccupied } from '../paths/paths';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import {
   INTENSITY_RULES,
@@ -49,7 +50,7 @@ export function retirementAge(sim: Sim): number {
 export function canLookForWork(sim: Sim): boolean {
   const p = sim.state.player;
   const age = playerAge(sim);
-  return !p.job && !p.retired && p.education.stage === 'finished' && age >= 15 && age < retirementAge(sim);
+  return !p.job && !p.retired && !pathOccupied(sim) && p.education.stage === 'finished' && age >= 15 && age < retirementAge(sim);
 }
 
 function wageText(sim: Sim, c: CareerDef, level: 0 | 1 | 2): string {

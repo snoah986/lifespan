@@ -4,51 +4,476 @@
   "description": "Phase 4 upper-tier paths, family legacy, and documentary records.",
   "events": [
     {
-      "id": "crime_easy_money_offer", "category": "crime", "stages": ["adulthood"], "age": { "min": 18, "max": 60 }, "oncePerLife": true, "weight": 1.0, "roles": [{ "id": "accomplice", "select": "new_person", "createIfMissing": true }],
-      "title": "Easy Money", "body": "{{role.accomplice.firstName}} {{role.accomplice.surname}} says a back-room job could clear your debts in a night. The risks sound abstract until you see the alarm panel.",
+      "id": "crime_easy_money_offer",
+      "category": "crime",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "oncePerLife": true,
+      "weight": 1.0,
+      "roles": [
+        {
+          "id": "accomplice",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Easy Money",
+      "body": "{{role.accomplice.firstName}} {{role.accomplice.surname}} says a back-room job could clear your debts in a night. The risks sound abstract until you see the alarm panel.",
       "choices": [
-        { "id": "take_part", "label": "Help with the job", "outcomes": [{ "text": "The cash is real. So is the police file opened after a witness calls it in.", "effects": [{ "type": "life_path", "path": "crime", "delta": 10, "flag": "criminal_record" }, { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 8 } }, { "type": "memory", "role": "accomplice", "interaction": "joined_a_crime", "domain": "criminal", "valence": 1, "severity": 8 }, { "type": "follow_up", "event": "crime_court_hearing", "afterWeeks": { "min": 8, "max": 20 }, "roles": { "accomplice": "accomplice" } }] }] },
-        { "id": "walk_away", "label": "Leave it alone", "outcomes": [{ "text": "You walk out. The easy money stops looking easy once you are outside.", "effects": [{ "type": "life_path", "path": "crime", "delta": -1 }] }] }
-      ]
+        {
+          "id": "take_part",
+          "label": "Help with the job",
+          "outcomes": [
+            {
+              "text": "The cash is real. So is the police file opened after a witness calls it in.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "join": true,
+                  "standing": 15,
+                  "heat": 12
+                },
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "memory",
+                  "role": "accomplice",
+                  "interaction": "joined_a_crime",
+                  "domain": "criminal",
+                  "valence": 1,
+                  "severity": 8
+                },
+                {
+                  "type": "follow_up",
+                  "event": "crime_court_hearing",
+                  "afterWeeks": {
+                    "min": 8,
+                    "max": 20
+                  },
+                  "roles": {
+                    "accomplice": "accomplice"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "walk_away",
+          "label": "Leave it alone",
+          "outcomes": [
+            {
+              "text": "You walk out. The easy money stops looking easy once you are outside.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "flag": "walked_away_from_crime"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.paths.crime.active",
+        "op": "==",
+        "value": false
+      }
     },
     {
-      "id": "crime_court_hearing", "category": "crime", "stages": ["adulthood", "old_age"], "age": { "min": 18, "max": 99 }, "oncePerLife": true, "weight": 0.8, "roles": [{ "id": "accomplice", "select": "any_known", "createIfMissing": false }],
-      "title": "A Day in Court", "body": "The case has reached court. {{role.accomplice.firstName}} is waiting outside the courtroom, and the evidence against you is hard to dismiss.",
+      "id": "crime_court_hearing",
+      "category": "crime",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "oncePerLife": true,
+      "weight": 0.8,
+      "roles": [
+        {
+          "id": "accomplice",
+          "select": "any_known",
+          "createIfMissing": false
+        }
+      ],
+      "title": "A Day in Court",
+      "body": "The case has reached court. {{role.accomplice.firstName}} is waiting outside the courtroom, and the evidence against you is hard to dismiss.",
       "choices": [
-        { "id": "plead_guilty", "label": "Accept responsibility", "outcomes": [{ "text": "A conviction brings a fine and a record that follows you into later applications.", "effects": [{ "type": "life_path", "path": "crime", "delta": 10, "flag": "conviction" }, { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 12 } }, { "type": "life_stat", "stat": "happiness", "delta": -6 }] }] },
-        { "id": "contest_case", "label": "Contest the charge", "outcomes": [{ "text": "The case is dismissed on a technicality, but the fees and mistrust leave a mark.", "effects": [{ "type": "money", "direction": "out", "amount": { "weeksOfIncome": 6 } }, { "type": "life_stat", "stat": "stress", "delta": 5 }] }] }
-      ]
+        {
+          "id": "plead_guilty",
+          "label": "Accept responsibility",
+          "outcomes": [
+            {
+              "text": "A conviction brings a fine and a record that follows you into later applications.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "crime",
+                  "conviction": true
+                },
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 12
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "contest_case",
+          "label": "Contest the charge",
+          "outcomes": [
+            {
+              "text": "The case is dismissed on a technicality, but the fees and mistrust leave a mark.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.crime.ever",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.crime.heat",
+            "op": ">",
+            "value": 0
+          }
+        ]
+      }
     },
     {
-      "id": "fame_local_profile", "category": "celebrity", "stages": ["adulthood", "old_age"], "age": { "min": 18, "max": 85 }, "oncePerLife": true, "weight": 1.4, "roles": [],
-      "title": "A Story Finds Its Audience", "body": "A local paper asks to profile your work. The attention could open doors, but it will also put your private life in the public record.",
+      "id": "fame_local_profile",
+      "category": "celebrity",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 85
+      },
+      "oncePerLife": true,
+      "weight": 1.4,
+      "roles": [],
+      "title": "A Story Finds Its Audience",
+      "body": "A local paper asks to profile your work. The attention could open doors, but it will also put your private life in the public record.",
       "choices": [
-        { "id": "accept_profile", "label": "Tell your story", "outcomes": [{ "text": "The article travels further than expected. Invitations arrive, along with strangers who feel they know you.", "effects": [{ "type": "life_path", "path": "fame", "delta": 10, "flag": "public_profile" }, { "type": "life_stat", "stat": "happiness", "delta": 5 }, { "type": "memory_card", "title": "The interview", "text": "You saw your name in print and wondered which parts of the story belonged to you." }] }] },
-        { "id": "decline_profile", "label": "Keep your life private", "outcomes": [{ "text": "The reporter respects your decision and turns to another story.", "effects": [{ "type": "life_path", "path": "fame", "delta": -1 }] }] }
-      ]
+        {
+          "id": "accept_profile",
+          "label": "Tell your story",
+          "outcomes": [
+            {
+              "text": "The article travels further than expected. Invitations arrive, along with strangers who feel they know you.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "join": true,
+                  "standing": 20,
+                  "reputation": 5,
+                  "flag": "public_profile"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The interview",
+                  "text": "You saw your name in print and wondered which parts of the story belonged to you."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline_profile",
+          "label": "Keep your life private",
+          "outcomes": [
+            {
+              "text": "The reporter respects your decision and turns to another story.",
+              "effects": []
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.paths.fame.ever",
+        "op": "==",
+        "value": false
+      }
     },
     {
-      "id": "military_service_offer", "category": "military", "stages": ["adolescence", "adulthood"], "age": { "min": 17, "max": 35 }, "oncePerLife": true, "weight": 1.0, "roles": [],
-      "title": "A Service Offer", "body": "A recruiter describes a life of training, travel, discipline, and long stretches away from home. You ask what the work looks like when the ceremony ends.",
+      "id": "military_service_offer",
+      "category": "military",
+      "stages": [
+        "adolescence",
+        "adulthood"
+      ],
+      "age": {
+        "min": 17,
+        "max": 33
+      },
+      "oncePerLife": true,
+      "weight": 1.0,
+      "roles": [],
+      "title": "A Service Offer",
+      "body": "A recruiter describes a life of training, travel, discipline, and long stretches away from home. You ask what the work looks like when the ceremony ends.",
       "choices": [
-        { "id": "enlist", "label": "Join up", "outcomes": [{ "text": "Training is harder than the brochure suggested. The service record and the people beside you stay with you.", "effects": [{ "type": "life_path", "path": "military", "delta": 10, "flag": "served_in_armed_forces" }, { "type": "life_stat", "stat": "stress", "delta": 4 }, { "type": "memory_card", "title": "First posting", "text": "The first posting made the world feel both larger and less predictable." }] }] },
-        { "id": "decline_service", "label": "Choose civilian work", "outcomes": [{ "text": "You thank the recruiter and take another route into adult life.", "effects": [{ "type": "life_path", "path": "military", "delta": -1 }] }] }
-      ]
+        {
+          "id": "enlist",
+          "label": "Join up",
+          "outcomes": [
+            {
+              "text": "Training is harder than the brochure suggested. The service record and the people beside you stay with you.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "military",
+                  "join": true,
+                  "flag": "served_in_armed_forces"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                },
+                {
+                  "type": "memory_card",
+                  "title": "First posting",
+                  "text": "The first posting made the world feel both larger and less predictable."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline_service",
+          "label": "Choose civilian work",
+          "outcomes": [
+            {
+              "text": "You thank the recruiter and take another route into adult life.",
+              "effects": []
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.military.ever",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.paths.intelligence.active",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.health",
+            "op": ">=",
+            "value": 45
+          },
+          {
+            "path": "player.paths.crime.convictions",
+            "op": "<=",
+            "value": 1
+          }
+        ]
+      }
     },
     {
-      "id": "intelligence_civil_service", "category": "military", "stages": ["adulthood"], "age": { "min": 21, "max": 45 }, "oncePerLife": true, "weight": 0.9, "roles": [],
-      "title": "A Discreet Interview", "body": "A civil-service interviewer asks about languages, judgement, and whether you can keep quiet when a story would make you popular.",
+      "id": "intelligence_civil_service",
+      "category": "military",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 21,
+        "max": 40
+      },
+      "oncePerLife": true,
+      "weight": 0.9,
+      "roles": [],
+      "title": "A Discreet Interview",
+      "body": "A civil-service interviewer asks about languages, judgement, and whether you can keep quiet when a story would make you popular.",
       "choices": [
-        { "id": "join_intelligence", "label": "Take the confidential role", "outcomes": [{ "text": "The work is careful and often invisible. Your reports matter more than your name on them.", "effects": [{ "type": "life_path", "path": "intelligence", "delta": 10, "flag": "confidential_service" }, { "type": "life_stat", "stat": "stress", "delta": 3 }] }] },
-        { "id": "decline_intelligence", "label": "Decline", "outcomes": [{ "text": "You leave the interview with your ordinary life still your own.", "effects": [{ "type": "life_path", "path": "intelligence", "delta": -1 }] }] }
-      ]
+        {
+          "id": "join_intelligence",
+          "label": "Take the confidential role",
+          "outcomes": [
+            {
+              "text": "The work is careful and often invisible. Your reports matter more than your name on them.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "intelligence",
+                  "join": true,
+                  "flag": "confidential_service"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline_intelligence",
+          "label": "Decline",
+          "outcomes": [
+            {
+              "text": "You leave the interview with your ordinary life still your own.",
+              "effects": []
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "player.paths.intelligence.ever",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.paths.crime.convictions",
+            "op": "==",
+            "value": 0
+          },
+          {
+            "path": "player.paths.crime.active",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.paths.fame.rank",
+            "op": "<",
+            "value": 3
+          },
+          {
+            "any": [
+              {
+                "path": "player.educationLevel",
+                "op": ">=",
+                "value": 3
+              },
+              {
+                "path": "player.paths.military.peakRank",
+                "op": ">=",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "sign_will_with_child", "category": "legacy", "stages": ["adulthood", "old_age"], "age": { "min": 30, "max": 99 }, "oncePerLife": true, "weight": 1.45, "roles": [{ "id": "child", "select": "child", "createIfMissing": false }],
-      "title": "Instructions for the Future", "body": "{{role.child.firstName}} is old enough to understand why a will matters. You meet a solicitor to set down what you want to leave and to whom.",
+      "id": "sign_will_with_child",
+      "category": "legacy",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 30,
+        "max": 99
+      },
+      "oncePerLife": true,
+      "weight": 1.45,
+      "roles": [
+        {
+          "id": "child",
+          "select": "child",
+          "createIfMissing": false
+        }
+      ],
+      "title": "Instructions for the Future",
+      "body": "{{role.child.firstName}} is old enough to understand why a will matters. You meet a solicitor to set down what you want to leave and to whom.",
       "choices": [
-        { "id": "name_child", "label": "Name {{role.child.firstName}}", "outcomes": [{ "text": "The instructions are signed, with room to revise them as the family changes.", "effects": [{ "type": "sign_will", "beneficiaries": ["child"] }, { "type": "life_stat", "stat": "stress", "delta": -2 }] } ] },
-        { "id": "put_it_off", "label": "Put it off", "outcomes": [{ "text": "You fold the papers away, intending to return to them later.", "effects": [{ "type": "life_stat", "stat": "stress", "delta": 1 }] }] }
+        {
+          "id": "name_child",
+          "label": "Name {{role.child.firstName}}",
+          "outcomes": [
+            {
+              "text": "The instructions are signed, with room to revise them as the family changes.",
+              "effects": [
+                {
+                  "type": "sign_will",
+                  "beneficiaries": [
+                    "child"
+                  ]
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "put_it_off",
+          "label": "Put it off",
+          "outcomes": [
+            {
+              "text": "You fold the papers away, intending to return to them later.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
       ]
     }
   ]

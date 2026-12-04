@@ -10,6 +10,7 @@ import { formatMoney } from './money';
 import { ageOf, fullName, isAlive, netWorth } from './sim';
 import type { GameState, LogEntry, MemoryCard, Npc } from './state';
 import { causeLabel } from '../systems/health';
+import type { PathState, PathsState } from '../paths/types';
 
 export interface ChronicleSection {
   heading: string;
@@ -213,13 +214,37 @@ export function chronicleToText(c: Chronicle): string {
  * The four upper-tier tracks in prose, mentioning only those that moved. Untouched tracks say nothing; a life
  * with none returns undefined so the documentary doesn't open on a list of zeroes.
  */
-export function describePaths(paths: { crime: number; fame: number; military: number; intelligence: number }, region: 'uk' | 'us'): string | undefined {
-  const band = (value: number, low: string, mid: string, high: string) => (value >= 30 ? high : value >= 10 ? mid : low);
+export function describePaths(paths: PathsState, region: 'uk' | 'us'): string | undefined {
+  const touched = (p: PathState) => p.joinedDay !== undefined || p.peakRank > 0 || p.standing > 0 || (p.convictions ?? 0) > 0;
   const parts: string[] = [];
-  if (paths.crime > 0) parts.push(band(paths.crime, 'a brush with the police', 'a criminal record', 'a long criminal record'));
-  if (paths.fame > 0) parts.push(band(paths.fame, 'a moment in the local paper', 'a public profile', 'genuine fame'));
-  if (paths.military > 0) parts.push(band(paths.military, 'a brief time in uniform', 'a service record', 'a long military career'));
-  if (paths.intelligence > 0) parts.push(band(paths.intelligence, 'a little quiet work for the state', region === 'uk' ? 'years under the Official Secrets Act' : 'years behind a security clearance', 'a career in intelligence that the files still won\'t discuss'));
+  const crime = paths.crime;
+  if (touched(crime)) {
+    const convictions = crime.convictions ?? 0;
+    const record = convictions >= 2 ? `${convictions} convictions` : convictions === 1 ? 'a criminal conviction' : '';
+    const standing = crime.peakRank >= 4 ? `a place near the top of ${region === 'uk' ? 'a London firm' : 'a New York crew'}` : crime.peakRank >= 2 ? 'years in organised crime' : '';
+    if (standing && record) parts.push(standing, record);
+    else if (standing) parts.push(`${standing} that the police never quite proved`);
+    else parts.push(record || 'a brush with the underworld');
+  }
+  const fame = paths.fame;
+  if (touched(fame)) {
+    const base = fame.peakRank >= 4 ? 'genuine fame' : fame.peakRank >= 2 ? 'a public profile' : 'a moment in the local paper';
+    parts.push(fame.fallen ? `${base}, and a fall from grace` : base);
+  }
+  const mil = paths.military;
+  if (touched(mil)) {
+    const tours = mil.deployments ?? 0;
+    const base = mil.pensioned || mil.peakRank >= 3 ? 'a long military career' : mil.conscript || mil.peakRank >= 1 || tours > 0 ? 'a service record' : 'a brief time in uniform';
+    const extra = mil.disability ? ' that ended with a wound' : tours > 0 ? ` with ${tours === 1 ? 'one tour' : `${tours} tours`} overseas` : '';
+    parts.push(base + extra);
+  }
+  const intel = paths.intelligence;
+  if (touched(intel)) {
+    if (intel.burned) parts.push('a career in intelligence that ended abruptly, for reasons still classified');
+    else if (intel.peakRank >= 3) parts.push("a career in intelligence that the files still won't discuss");
+    else if (intel.peakRank >= 1 || intel.pensioned) parts.push(region === 'uk' ? 'years under the Official Secrets Act' : 'years behind a security clearance');
+    else parts.push('a little quiet work for the state');
+  }
   if (parts.length === 0) return undefined;
   const list = parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
   return `The surviving records show ${list}.`;

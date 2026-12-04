@@ -26,6 +26,7 @@ import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { HistoricalEvent } from '../world/historyTypes';
 import { holderOn, primeMinisterOn } from '../world/offices';
+import { listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView } from '../paths/paths';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -166,6 +167,23 @@ export class Game {
     cancelShift(this.sim);
   }
 
+  /** Upper-tier path actions the player could take now (unavailable ones carry a reason). */
+  pathActions(): PathActionView[] {
+    return listPathActions(this.sim);
+  }
+
+  /**
+   * Take a path action (src/paths/). Its cards go to the front of the queue so the player sees the outcome at once.
+   * Returns false if the action isn't available or a choice card is still waiting.
+   */
+  takePathAction(id: string): boolean {
+    if (this.state.ended || this.blocked) return false;
+    const cards = runPathAction(this.sim, id);
+    if (cards.length === 0) return false;
+    this.state.queue.unshift(...cards);
+    return true;
+  }
+
   setIntensity(intensity: Intensity): void {
     if (this.state.player.job) this.state.player.job.intensity = intensity;
   }
@@ -244,7 +262,10 @@ export class Game {
 
     // 5. Work and money
     const months = monthIndex(to) - monthIndex(from);
-    for (let m = 0; m < months; m++) this.push(...monthlyWork(sim, this.runner));
+    for (let m = 0; m < months; m++) {
+      this.push(...monthlyWork(sim, this.runner));
+      this.push(...tickPaths(sim));
+    }
     tickFinance(sim, stepDays / 7);
     // Send a household account statement per quarter, separate from the costs already debited.
     if (ageNow >= 16) {
@@ -334,6 +355,7 @@ export class Game {
     }
 
     this.push(...onBirthdayEducation(sim));
+    this.push(...yearlyPaths(sim));
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
@@ -493,7 +515,7 @@ export class Game {
         if (choiceId.startsWith('job:')) return startJob(sim, choiceId.slice(4));
         return write(sim, '{{@keep_looking_line}}');
       default:
-        return '';
+        return card.eventId.startsWith('path_') ? resolvePathChoice(sim, card, choiceId) : '';
     }
   }
 }
@@ -514,8 +536,37 @@ export function hashPolicy(salt = ''): ChoicePolicy {
   };
 }
 
+/** Picks a path action to take between advances (or none). Must not use an RNG stream. */
+export type ActionPolicy = (game: Game) => string | undefined;
+
+function fnv(text: string): number {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * A deterministic headless "persona" for the upper-tier paths: each life is drawn (by hash) towards at most one path
+ * and pursues it now and then, mostly by its working actions rather than by quitting.
+ */
+export function hashActionPolicy(salt = ''): ActionPolicy {
+  return (game) => {
+    const s = game.state;
+    const persona = fnv(`${salt}:${s.seed}:persona`) % 100;
+    const path = persona < 10 ? 'crime' : persona < 18 ? 'fame' : persona < 28 ? 'military' : persona < 33 ? 'intelligence' : undefined;
+    if (!path) return undefined;
+    const roll = fnv(`${salt}:${s.seed}:${s.day}`);
+    if (roll % 100 >= 35) return undefined;
+    const options = game.pathActions().filter((a) => a.available && a.path === path);
+    const leaving = (id: string) => /(_leave|_quit|_go_straight|_resign)$/.test(id);
+    const working = options.filter((a) => !leaving(a.id));
+    const pool = (roll >>> 8) % 100 < 3 ? options : working;
+    return pool.length ? pool[(roll >>> 16) % pool.length]!.id : undefined;
+  };
+}
+
 /** Play a whole life headlessly. Returns the finished game. */
-export function playToEnd(game: Game, policy: ChoicePolicy = hashPolicy(), maxSteps = 20000): Game {
+export function playToEnd(game: Game, policy: ChoicePolicy = hashPolicy(), maxSteps = 20000, actions?: ActionPolicy): Game {
   let steps = 0;
   while (!game.state.ended && steps < maxSteps) {
     while (game.currentCard) {
@@ -523,7 +574,10 @@ export function playToEnd(game: Game, policy: ChoicePolicy = hashPolicy(), maxSt
       if (card.choices.length > 0 && !card.outcome) game.choose(policy(card, game));
       game.acknowledge();
     }
-    steps += game.advance('next').steps;
+    const action = actions?.(game);
+    if (action && game.takePathAction(action)) continue;
+    // With an action policy, check in monthly so the persona can act between events.
+    steps += game.advance(actions ? 'month' : 'next').steps;
   }
   return game;
 }

@@ -182,6 +182,24 @@ export const EffectSchema = z.discriminatedUnion('type', [
     roles: z.record(RoleIdSchema, RoleIdSchema).optional(),
   }),
   z.strictObject({ type: z.literal('life_path'), path: z.enum(['crime', 'fame', 'military', 'intelligence']), delta: z.int().min(-10).max(10), flag: FlagNameSchema.optional() }),
+  z.strictObject({
+    type: z.literal('path'),
+    path: z.enum(['crime', 'fame', 'military', 'intelligence']),
+    /** Put the player on the path (respects the same eligibility rules as the player actions). */
+    join: z.boolean().optional(),
+    /** Military entry ladder when joining. */
+    track: z.enum(['enlisted', 'officer']).optional(),
+    leave: z.boolean().optional(),
+    /** Progress towards the next rank (0–100 scale). */
+    standing: z.int().min(-50).max(50).optional(),
+    /** Police heat / press heat / operational risk / exposure (0–100 scale). */
+    heat: z.int().min(-50).max(50).optional(),
+    /** Fame only: public reputation (0–100 scale). */
+    reputation: z.int().min(-50).max(50).optional(),
+    /** Crime only: record a conviction (the event text carries the sentence; a fine at most). */
+    conviction: z.boolean().optional(),
+    flag: FlagNameSchema.optional(),
+  }),
   z.strictObject({ type: z.literal('sign_will'), beneficiaries: z.array(RoleIdSchema).max(8) }),
 ]);
 export type Effect = z.infer<typeof EffectSchema>;

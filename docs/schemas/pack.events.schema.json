@@ -831,6 +831,64 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "path"
+                                },
+                                "path": {
+                                  "type": "string",
+                                  "enum": [
+                                    "crime",
+                                    "fame",
+                                    "military",
+                                    "intelligence"
+                                  ]
+                                },
+                                "join": {
+                                  "type": "boolean"
+                                },
+                                "track": {
+                                  "type": "string",
+                                  "enum": [
+                                    "enlisted",
+                                    "officer"
+                                  ]
+                                },
+                                "leave": {
+                                  "type": "boolean"
+                                },
+                                "standing": {
+                                  "type": "integer",
+                                  "minimum": -50,
+                                  "maximum": 50
+                                },
+                                "heat": {
+                                  "type": "integer",
+                                  "minimum": -50,
+                                  "maximum": 50
+                                },
+                                "reputation": {
+                                  "type": "integer",
+                                  "minimum": -50,
+                                  "maximum": 50
+                                },
+                                "conviction": {
+                                  "type": "boolean"
+                                },
+                                "flag": {
+                                  "type": "string",
+                                  "pattern": "^[a-z][a-z0-9_]*$"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "path"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "sign_will"
                                 },
                                 "beneficiaries": {
@@ -1459,6 +1517,64 @@
                     "type",
                     "path",
                     "delta"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "path"
+                    },
+                    "path": {
+                      "type": "string",
+                      "enum": [
+                        "crime",
+                        "fame",
+                        "military",
+                        "intelligence"
+                      ]
+                    },
+                    "join": {
+                      "type": "boolean"
+                    },
+                    "track": {
+                      "type": "string",
+                      "enum": [
+                        "enlisted",
+                        "officer"
+                      ]
+                    },
+                    "leave": {
+                      "type": "boolean"
+                    },
+                    "standing": {
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 50
+                    },
+                    "heat": {
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 50
+                    },
+                    "reputation": {
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 50
+                    },
+                    "conviction": {
+                      "type": "boolean"
+                    },
+                    "flag": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "path"
                   ],
                   "additionalProperties": false
                 },

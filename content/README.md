@@ -44,6 +44,7 @@ Anything else renders as blank and is counted as "missing text" by `npm run obse
 | `player.employed` `job` `jobTitle` `jobLevel` `wage` | Work (`job` is the career id, e.g. `factory_worker`) |
 | `player.educationLevel` (0–3) `educationStage` `school` | Schooling |
 | `player.married` `hasPartner` `childrenCount` | Family |
+| `player.paths.<crime\|fame\|military\|intelligence>.<field>` | Upper-tier paths: `active` `ever` `rank` (0–5) `peakRank` `standing` `heat` (0–100) `busy` (`none`/`prison`/`deployment`/`assignment`/`tour`) `operations` `successes` `setbacks`; crime `convictions` `arrests`; fame `reputation` `scandals` `fallen`; military `track` `deployments` `injuries` `veteran`; intelligence `clearance` (0–3) `burned` |
 | `role.<id>.firstName` `surname` `fullName` `age` `sex` `alive` `relationship` (−100…100) `favour` `grudge` `nemesis` `bond` `relation` `context` `occupation` `yearsKnown` `memories` | One of the event's people |
 | `npc.<field>` | Same fields, for the event's first role |
 | `family.surname` · `neighbourhood.name` · `city.name` · `country.name` · `year` · `age` · `date` · `world.averageWage` | Setting |
@@ -62,6 +63,15 @@ Pronouns: put the filter on the person, not a field — `{{role.mother:he}}` →
 - `memory` effects are what karma feeds on: severity 1–10 decides how long and how hard it echoes. Most everyday
   moments are 2–4; reserve 7+ for things a person would bring up at your funeral.
 - Keep labels short (they're buttons on a controller). Hints must never reveal hidden traits.
+- Upper-tier paths (`src/paths/`) are moved with the `path` effect:
+  `{ type: path, path: crime, join: true, standing: 15, heat: 12 }`. `join` respects the same eligibility rules as
+  the player's own actions (age, record, clearance), so gate the event with `player.paths.*` conditions to keep the
+  text honest. Other fields: `leave`, `track` (`enlisted`/`officer`), `reputation` (fame), `conviction: true`
+  (crime — records a conviction; the text carries any fine), `flag`. The old `life_path` effect still loads and is
+  mapped onto the same systems; prefer `path` in new content.
+- Path systems write World State divergence anchors a timeline event can name as its `divergence.anchor`:
+  `crime_syndicate_<london|new_york>`, `public_icon_<uk|us>`, `military_senior_command_<uk|us>`,
+  `intel_chief_<uk|us>` and `intel_operation_<year>`.
 
 ## History rules
 
