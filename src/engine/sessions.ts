@@ -37,6 +37,11 @@ export interface PathSessionDef {
   /** Skin id stem; the decade is appended (e.g. "crime_getaway_1960s"). */
   skin: string;
   seconds: number;
+  /**
+   * Skin stem and stakes when the action is played as a live_performance or interrogation_vetting session
+   * (DECISIONS.md #72): those modules pick their skin from keywords, and run 35 s for routine, 105 s for major stakes.
+   */
+  live?: { skin: string; major: boolean };
 }
 
 /** Path actions that can be played as a minigame session. Actions not listed here always resolve directly. */
@@ -61,34 +66,39 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   // Deep fame lanes (src/paths/fame.ts, DECISIONS.md #71).
   fame_single: { archetypes: ['music_composition', 'order_juggling'], label: 'The single', attributes: ['creativity', 'charisma', 'coordination'], skin: 'fame_studio', seconds: 75 },
   fame_album: { archetypes: ['music_composition', 'order_juggling'], label: 'The album', attributes: ['creativity', 'resilience', 'coordination'], skin: 'fame_studio', seconds: 120 },
-  fame_domestic_tour: { archetypes: ['route_optimiser', 'order_juggling'], label: 'The domestic tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120 },
-  fame_world_tour: { archetypes: ['route_optimiser', 'crisis_control'], label: 'The world tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 150 },
+  fame_domestic_tour: { archetypes: ['live_performance', 'route_optimiser', 'order_juggling'], label: 'The domestic tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120, live: { skin: 'concert_tour', major: false } },
+  fame_world_tour: { archetypes: ['live_performance', 'route_optimiser', 'crisis_control'], label: 'The world tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 150, live: { skin: 'concert_tour', major: true } },
   fame_audition: { archetypes: ['negotiation', 'order_juggling'], label: 'The audition', attributes: ['charisma', 'appearance', 'empathy'], skin: 'fame_audition', seconds: 60 },
   fame_film: { archetypes: ['crisis_control', 'order_juggling'], label: 'The shoot', attributes: ['charisma', 'empathy', 'stamina'], skin: 'fame_film_set', seconds: 120 },
   fame_series: { archetypes: ['order_juggling', 'negotiation'], label: 'The series', attributes: ['charisma', 'memory', 'stamina'], skin: 'fame_tv_set', seconds: 90 },
-  fame_big_match: { archetypes: ['athletic_match', 'training_circuit'], label: 'The big match', attributes: ['fitness', 'coordination', 'stamina'], skin: 'fame_stadium', seconds: 120 },
+  fame_big_match: { archetypes: ['live_performance', 'athletic_match', 'training_circuit'], label: 'The big match', attributes: ['fitness', 'coordination', 'stamina'], skin: 'fame_stadium', seconds: 120, live: { skin: 'match_day_final', major: true } },
   fame_season: { archetypes: ['training_circuit', 'athletic_match'], label: 'Pre-season', attributes: ['fitness', 'stamina', 'resilience'], skin: 'fame_training', seconds: 90 },
   fame_transfer: { archetypes: ['negotiation'], label: 'The transfer', attributes: ['assertiveness', 'charisma', 'networking'], skin: 'fame_boardroom', seconds: 75 },
   fame_upload: { archetypes: ['source_verification', 'order_juggling'], label: 'The post', attributes: ['creativity', 'humour', 'charisma'], skin: 'fame_creator', seconds: 60 },
-  fame_livestream: { archetypes: ['crisis_control', 'order_juggling'], label: 'Going live', attributes: ['charisma', 'humour', 'stressTolerance'], skin: 'fame_creator', seconds: 90 },
+  fame_livestream: { archetypes: ['live_performance', 'crisis_control', 'order_juggling'], label: 'Going live', attributes: ['charisma', 'humour', 'stressTolerance'], skin: 'fame_creator', seconds: 90, live: { skin: 'livestream', major: false } },
   fame_collab: { archetypes: ['negotiation'], label: 'The brand deal', attributes: ['charisma', 'networking', 'assertiveness'], skin: 'fame_deal', seconds: 75 },
   fame_book: { archetypes: ['source_verification', 'evidence_builder'], label: 'The manuscript', attributes: ['languageAptitude', 'creativity', 'resilience'], skin: 'fame_study', seconds: 120 },
-  fame_tv_appearance: { archetypes: ['negotiation', 'crisis_control'], label: 'The sofa', attributes: ['charisma', 'humour', 'publicSpeaking'], skin: 'fame_tv_set', seconds: 60 },
-  fame_present: { archetypes: ['order_juggling', 'crisis_control'], label: 'The show', attributes: ['publicSpeaking', 'charisma', 'memory'], skin: 'fame_tv_set', seconds: 90 },
-  fame_interview: { archetypes: ['negotiation', 'crisis_control'], label: 'The interview', attributes: ['charisma', 'publicSpeaking', 'humour'], skin: 'fame_press', seconds: 60 },
-  fame_feud: { archetypes: ['crisis_control', 'negotiation'], label: 'The feud', attributes: ['humour', 'assertiveness', 'charisma'], skin: 'fame_press', seconds: 60 },
-  fame_gig: { archetypes: ['music_composition', 'order_juggling'], label: 'The show', attributes: ['creativity', 'charisma', 'publicSpeaking'], skin: 'fame_stage', seconds: 90 },
+  fame_tv_appearance: { archetypes: ['live_performance', 'negotiation', 'crisis_control'], label: 'The sofa', attributes: ['charisma', 'humour', 'publicSpeaking'], skin: 'fame_tv_set', seconds: 60, live: { skin: 'talk_show', major: false } },
+  fame_present: { archetypes: ['live_performance', 'order_juggling', 'crisis_control'], label: 'The show', attributes: ['publicSpeaking', 'charisma', 'memory'], skin: 'fame_tv_set', seconds: 90, live: { skin: 'broadcast_live', major: false } },
+  fame_interview: { archetypes: ['interrogation_vetting', 'negotiation', 'crisis_control'], label: 'The interview', attributes: ['charisma', 'publicSpeaking', 'humour'], skin: 'fame_press', seconds: 60, live: { skin: 'press_interview', major: false } },
+  fame_feud: { archetypes: ['interrogation_vetting', 'crisis_control', 'negotiation'], label: 'The feud', attributes: ['humour', 'assertiveness', 'charisma'], skin: 'fame_press', seconds: 60, live: { skin: 'press_feud', major: false } },
+  fame_gig: { archetypes: ['live_performance', 'music_composition', 'order_juggling'], label: 'The show', attributes: ['creativity', 'charisma', 'publicSpeaking'], skin: 'fame_stage', seconds: 90, live: { skin: 'concert_stage', major: false } },
   fame_tour: { archetypes: ['route_optimiser', 'order_juggling'], label: 'Planning the tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120 },
   fame_endorse: { archetypes: ['negotiation', 'evidence_builder'], label: 'The deal', attributes: ['charisma', 'assertiveness', 'empathy'], skin: 'fame_deal', seconds: 75 },
-  fame_comeback: { archetypes: ['crisis_control', 'music_composition', 'negotiation', 'order_juggling'], label: 'The comeback', attributes: ['charisma', 'resilience', 'creativity'], skin: 'fame_comeback', seconds: 120 },
+  fame_comeback: { archetypes: ['crisis_control', 'live_performance', 'music_composition', 'negotiation', 'order_juggling'], label: 'The comeback', attributes: ['charisma', 'resilience', 'creativity'], skin: 'fame_comeback', seconds: 120, live: { skin: 'comeback_concert', major: true } },
   fame_charity: { archetypes: ['negotiation', 'order_juggling'], label: 'The fundraiser', attributes: ['empathy', 'charisma', 'networking'], skin: 'fame_deal', seconds: 75 },
   military_commission: { archetypes: ['training_circuit', 'negotiation', 'evidence_builder'], label: 'Selection board', attributes: ['intelligence', 'assertiveness', 'fitness'], skin: 'military_board', seconds: 90 },
   military_deploy: { archetypes: ['crisis_control', 'surveillance_monitor', 'route_optimiser'], label: 'The patrol', attributes: ['courage', 'coordination', 'stamina'], skin: 'military_patrol', seconds: 120 },
   military_course: { archetypes: ['training_circuit', 'conveyor_rhythm', 'evidence_builder'], label: 'The course', attributes: ['fitness', 'stamina', 'analytical'], skin: 'military_course', seconds: 90 },
   intel_apply: { archetypes: ['negotiation', 'evidence_builder'], label: 'The interview', attributes: ['intelligence', 'empathy', 'stressTolerance'], skin: 'intel_interview', seconds: 90 },
-  intel_vetting: { archetypes: ['negotiation', 'evidence_builder'], label: 'Vetting', attributes: ['stressTolerance', 'empathy', 'memory'], skin: 'intel_vetting', seconds: 75 },
+  intel_vetting: { archetypes: ['interrogation_vetting', 'negotiation', 'evidence_builder'], label: 'Vetting', attributes: ['stressTolerance', 'empathy', 'memory'], skin: 'intel_vetting', seconds: 75, live: { skin: 'security_vetting', major: true } },
   intel_assignment: { archetypes: ['crisis_control', 'evidence_builder', 'surveillance_monitor', 'route_optimiser'], label: 'The field', attributes: ['intelligence', 'languageAptitude', 'stressTolerance'], skin: 'intel_field', seconds: 120 },
 };
+
+/** Adaptive session length for live and press sessions: routine work is short, the big night is long. */
+export const ROUTINE_SECONDS = 35;
+export const MAJOR_SECONDS = 105;
+export const stakeSeconds = (major: boolean): number => (major ? MAJOR_SECONDS : ROUTINE_SECONDS);
 
 /** Keep the record bounded (oldest dropped); the Chronicle only needs the shape of a working life. */
 const MAX_RECORDS = 400;
@@ -106,18 +116,20 @@ export function pathSessionInput(sim: Sim, actionId: string, pathId: PathId, arc
   const path = s.player.paths[pathId];
   const year = yearOfDay(s.day);
   const decade = Math.floor(year / 10) * 10;
+  const live = def.live && (archetype === 'live_performance' || archetype === 'interrogation_vetting') ? def.live : undefined;
   return MinigameInputSchema.parse({
     sessionId,
     archetype,
-    skin: { id: `${def.skin}_${decade}s`, jobId: `path_${pathId}`, label: def.label, palette: `${decade}s` },
+    skin: { id: `${live?.skin ?? def.skin}_${decade}s`, jobId: `path_${pathId}`, label: def.label, palette: `${decade}s` },
     intensity: 'standard',
     difficulty: clamp(0.2 + path.rank * 0.12 + path.heat / 250, 0, 1),
     year,
     city: s.city,
     attributes: Object.fromEntries(def.attributes.map((a) => [a, s.player.attributes[a]])),
     mastery: clamp(path.mastery ?? 0, 0, 20),
-    targetDurationSec: def.seconds,
-    params: { pathAction: actionId, path: pathId, rank: path.rank },
+    targetDurationSec: live ? stakeSeconds(live.major) : def.seconds,
+    params: { pathAction: actionId, path: pathId, rank: path.rank, stakes: live ? (live.major ? 'major' : 'routine') : 'standard' },
+    ...(live ? { context: { city: s.city, year, clout: Math.round(path.clout ?? 0), reputation: Math.round(path.reputation ?? 50), pressHeat: Math.round(path.heat) } } : {}),
   });
 }
 

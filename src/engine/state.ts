@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { BridgeSpec } from './bridges';
 import type { AttributeId } from './attributes';
 import type { Day } from './calendar';
 import type { InterruptCategory, MemoryDomain } from './eventTypes';
@@ -328,6 +329,8 @@ export interface GameState {
   sessions?: SessionRecord[];
   /** A path action being played right now (cleared on load: a session never survives a reload). */
   openPathSession?: { actionId: string; sessionId: string; archetype: string };
+  /** A world-bridge minigame session in progress (engine/bridges.ts). Cleared on load. */
+  openBridgeSession?: { spec: BridgeSpec; sessionId: string; archetype: string };
   legacy: LegacyRecord[];
   scheduled: ScheduledEvent[];
   queue: Card[];
@@ -357,8 +360,8 @@ export interface BusinessExecutive { npcId: string; title: string; competence: n
 export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin' | 'index_fund' | 'sector_stock'; equityPct: number; invested: Money; shares: number; currentValue: Money; assetId?: string; }
 export interface MarketAsset { id: string; ticker: string; name: string; sector: BusinessCompany['sector'] | 'index' | 'memecoin'; city: City; currency: Money['currency']; price: Money; volatility: number; }
 export interface BusinessLedger { companies: BusinessCompany[]; positions: PortfolioPosition[]; marketAssets?: MarketAsset[]; }
-export interface PoliticsState { campaign?: { office: string; district: string; planks: string[]; funding: string; groundGame: number; media: number; support: number }; bills: { id: string; title: string; clauses: string[]; lobby: string[]; discipline: number; approval: number; status: 'draft' | 'passed' | 'failed'; day: Day }[]; }
-export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'paroled'; sentenceYears?: number; recordIds?: string[]; }
+export interface PoliticsState { campaign?: { office: string; district: string; planks: string[]; funding: string; groundGame: number; media: number; support: number; /** Day of the last played/auto-resolved debate (engine/bridges.ts). */ debated?: Day }; bills: { id: string; title: string; clauses: string[]; lobby: string[]; discipline: number; approval: number; status: 'draft' | 'passed' | 'failed'; day: Day }[]; }
+export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Serialisation (bigint-safe)
@@ -414,6 +417,7 @@ export function deserialiseState(json: string): GameState {
   state.headlines ??= [];
   state.world ??= {};
   state.openPathSession = undefined;
+  state.openBridgeSession = undefined;
   state.legacy ??= [{ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay: state.player.birthDay }];
   state.player.paths = migratePaths(state.player.paths);
   const zero: Money = { currency: state.country === 'US' ? 'USD' : 'GBP', units: 0n };

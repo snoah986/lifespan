@@ -33,8 +33,9 @@ import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } 
 import { recordCounterfactual } from './anchors';
 import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor } from './pipelines';
 import { listSchoolActions, recordEducationChange, takeSchoolAction, type SchoolActionView } from './schooling';
-import { MinigameResultSchema, gradeForScore, type MinigameArchetype } from '../minigames/types';
+import { MinigameResultSchema, capAutoResolve, gradeForScore, type MinigameArchetype } from '../minigames/types';
 import { tickBusinesses } from '../world/business';
+import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInput, bridgeUnavailable, cardSessionDef, resolveCardWithSession, type BridgeSpec } from './bridges';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -280,6 +281,83 @@ export class Game {
     }
     this.state.queue.unshift(...cards);
     return true;
+  }
+
+  // -------------------------------------------------------------------------------------------------------------------
+  // World bridges (engine/bridges.ts): case files, markets and deals, press doorsteps, debates and lobbying.
+
+  /** Why a bridge session can't start now (undefined = it can). */
+  bridgeUnavailable(spec: BridgeSpec): string | undefined {
+    if (this.state.ended) return 'This life is over.';
+    if (this.state.openBridgeSession || this.state.openPathSession) return 'Another session is open.';
+    if (spec.kind !== 'card' && this.blocked) return 'Answer the current card first.';
+    return bridgeUnavailable(this.sim, spec);
+  }
+
+  /** The archetype a bridge session is played with (the UI checks a real module exists). */
+  bridgeArchetype(spec: BridgeSpec): MinigameArchetype {
+    return bridgeArchetype(spec);
+  }
+
+  /** If this choice on the current card can be played as a session, its spec. */
+  cardSession(choiceId: string): BridgeSpec | undefined {
+    const card = this.currentCard;
+    if (!card || card.outcome || !cardSessionDef(card.eventId, choiceId)) return undefined;
+    return { kind: 'card', eventId: card.eventId, choiceId };
+  }
+
+  /** Start playing a bridge session. Only the open-session marker changes, so cancelling shifts no roll. */
+  beginBridgeSession(spec: BridgeSpec): { input: MinigameInput; rng: RandomStream } | undefined {
+    if (this.bridgeUnavailable(spec)) return undefined;
+    const sessionId = `bridge-${spec.kind}-${this.state.day}-${this.state.sessions?.length ?? 0}`;
+    const input = bridgeSessionInput(this.sim, spec, sessionId);
+    this.state.openBridgeSession = { spec, sessionId, archetype: input.archetype };
+    return { input, rng: createRng(`${this.state.seed}:${sessionId}`, 'minigame') };
+  }
+
+  /** Hand back a played bridge session's result: validated, then applied to the world. Returns the outcome text. */
+  recordBridgeSession(raw: unknown): string {
+    const open = this.state.openBridgeSession;
+    if (!open) throw new Error('no bridge session is open');
+    const result = MinigameResultSchema.parse(raw);
+    if (result.sessionId !== open.sessionId) throw new Error('result is not for the open bridge session');
+    if (result.archetype !== open.archetype) throw new Error(`expected a ${open.archetype} result`);
+    if (result.autoResolved) throw new Error('auto-resolved results are not played sessions');
+    this.state.openBridgeSession = undefined;
+    return this.applyBridge(open.spec, result);
+  }
+
+  /** The player quit part-way. A card still needs answering, so it resolves badly; anything else simply lapses. */
+  abandonBridgeSession(): string {
+    const open = this.state.openBridgeSession;
+    if (!open) return '';
+    this.state.openBridgeSession = undefined;
+    if (open.spec.kind !== 'card') return 'You walked away before anything was agreed.';
+    const input = bridgeSessionInput(this.sim, open.spec, open.sessionId);
+    const verdict = open.spec.eventId === 'path_trial' ? 'convicted' : open.spec.eventId === 'path_parole' ? 'denied' : undefined;
+    const poor = { ...capAutoResolve(input, 0.15, verdict ? { verdict, sentenceMultiplier: 1.2, payoutMultiplier: 0.2, reputationDelta: -0.2 } : {}), autoResolved: false, completed: false };
+    return this.applyBridge(open.spec, poor);
+  }
+
+  /** Close a bridge session without it counting (e.g. the module failed to load). */
+  cancelBridgeSession(): void {
+    this.state.openBridgeSession = undefined;
+  }
+
+  /** Resolve a bridge session without playing it (capped stat score). Returns the outcome text. */
+  autoBridgeSession(spec: BridgeSpec): string {
+    const why = this.bridgeUnavailable(spec);
+    if (why) throw new Error(why);
+    return this.applyBridge(spec, autoBridgeResult(this.sim, spec));
+  }
+
+  private applyBridge(spec: BridgeSpec, result: Parameters<typeof applyBridgeResult>[2]): string {
+    if (spec.kind === 'card') {
+      const card = this.currentCard;
+      if (!card || card.eventId !== spec.eventId || card.outcome) throw new Error('that card is no longer waiting');
+      return resolveCardWithSession(this.sim, card, spec, result);
+    }
+    return applyBridgeResult(this.sim, spec, result);
   }
 
   setIntensity(intensity: Intensity): void {

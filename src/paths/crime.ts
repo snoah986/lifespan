@@ -379,6 +379,18 @@ export function tickPrison(sim: Sim): Card | undefined {
   return undefined;
 }
 
+/** A parole hearing played as a courtroom_trial (prison_parole) session: the board's decision comes from the module. */
+export function resolveParoleSession(sim: Sim, granted: boolean): string {
+  const s = sim.state;
+  const c = paths(sim).crime;
+  const pr = prisonOf(sim);
+  pr.paroleHeard = true;
+  if (!granted) return 'Parole refused. You made your case and the panel wrote it all down; it was not, they say, quite enough. Next time, perhaps.';
+  c.busyUntil = s.day + 1;
+  letter(sim, s.region === 'uk' ? 'Parole Board' : 'State Board of Parole', 'Decision', 'The panel directs your release on licence. Conditions apply.');
+  return 'Parole granted. You answered every question the panel put to you, and they believed most of it. You will be out within days, on licence.';
+}
+
 export function resolveParole(sim: Sim, choiceId: string): string {
   const s = sim.state;
   const c = paths(sim).crime;

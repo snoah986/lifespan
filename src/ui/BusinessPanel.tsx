@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney, multiply } from '../engine/money';
-import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, BUYOUT_BOARD, chooseStaffAgreement, chooseSupplierStrategy, foundBusiness, injectCapital, investPrivateVenture, ipo, issueDebt, linkCrimeFront, publicAssets, quarterlyAction, scaleBusiness, scaleBusinessToFranchise, sellPosition, sweepDividend, tuneOperations, VENTURE_BOARD } from '../world/business';
+import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, BUYOUT_BOARD, chooseStaffAgreement, chooseSupplierStrategy, foundBusiness, injectCapital, investPrivateVenture, issueDebt, linkCrimeFront, publicAssets, quarterlyAction, scaleBusiness, scaleBusinessToFranchise, sellPosition, sweepDividend, tuneOperations, VENTURE_BOARD } from '../world/business';
 import type { BusinessCompany } from '../engine/state';
+import type { BridgeSpec } from '../engine/bridges';
 
 export type MarketTarget = { kind: 'company' | 'asset'; id: string };
 
-export function BusinessPanel({ game, onChange, onMarket, onAutoMarket }: { game: Game; onChange: () => void; onMarket: (target: MarketTarget) => void; onAutoMarket: (target: MarketTarget) => void }) {
+export function BusinessPanel({ game, onChange, onMarket, onAutoMarket, onBridge, onAutoBridge }: { game: Game; onChange: () => void; onMarket: (target: MarketTarget) => void; onAutoMarket: (target: MarketTarget) => void; onBridge: (spec: BridgeSpec) => void; onAutoBridge: (spec: BridgeSpec) => void }) {
   const [name, setName] = useState('');
   const [sector, setSector] = useState<BusinessCompany['sector']>('retail');
   const state = game.state.business ?? { companies: [], positions: [], marketAssets: [] };
@@ -37,12 +38,12 @@ export function BusinessPanel({ game, onChange, onMarket, onAutoMarket }: { game
 
     <section>
       <h4>Local acquisition board</h4>
-      <div className="actions">{BUYOUT_BOARD.map((listing) => <button key={listing.id} onClick={() => { try { buyoutListing(game.sim, listing.id); onChange(); } catch (err) { showError(err); } }}>Acquire {listing.name}</button>)}</div>
+      <div className="actions">{BUYOUT_BOARD.map((listing) => <span key={listing.id}><button onClick={() => { try { buyoutListing(game.sim, listing.id); onChange(); } catch (err) { showError(err); } }}>Acquire {listing.name}</button> <button onClick={() => onBridge({ kind: 'buyout', listingId: listing.id })}>Negotiate (terminal)</button></span>)}</div>
     </section>
 
     <section>
       <h4>Private venture round</h4>
-      <div className="actions">{VENTURE_BOARD.map((listing) => <button key={listing.id} onClick={() => { try { investPrivateVenture(game.sim, listing.id, 5); onChange(); } catch (err) { showError(err); } }}>Invest for 5%: {listing.name}</button>)}</div>
+      <div className="actions">{VENTURE_BOARD.map((listing) => <span key={listing.id}><button onClick={() => { try { investPrivateVenture(game.sim, listing.id, 5); onChange(); } catch (err) { showError(err); } }}>Invest for 5%: {listing.name}</button> <button onClick={() => onBridge({ kind: 'venture', listingId: listing.id })}>Pitch for a stake (terminal)</button></span>)}</div>
     </section>
 
     <section>
@@ -91,9 +92,11 @@ export function BusinessPanel({ game, onChange, onMarket, onAutoMarket }: { game
         <label>Staff terms <select value={c.staffAgreement} onChange={(e) => { chooseStaffAgreement(game.sim, c.id, e.target.value as typeof c.staffAgreement); onChange(); }}><option value="standard">Standard</option><option value="union">Union agreement</option><option value="lean">Lean staffing</option></select></label>
         <button onClick={() => { try { sweepDividend(game.sim, c.id, multiply(c.treasury, 0.1)); onChange(); } catch (err) { showError(err); } }}>Sweep 10% treasury dividend</button>
         {game.state.player.paths.crime.active && <button onClick={() => { try { linkCrimeFront(game.sim, c.id); onChange(); } catch (err) { showError(err); } }}>Link as Crime cash front</button>}
-        {c.public ? <button onClick={() => { try { buyPosition(game.sim, c.id, 'public_stock', marketStake, 1); onChange(); } catch (err) { showError(err); } }}>Buy own listed shares</button> : <button onClick={() => { try { ipo(game.sim, c.id); onChange(); } catch (err) { showError(err); } }}>Launch IPO</button>}
+        {c.public ? <button onClick={() => { try { buyPosition(game.sim, c.id, 'public_stock', marketStake, 1); onChange(); } catch (err) { showError(err); } }}>Buy own listed shares</button> : <><button onClick={() => onBridge({ kind: 'market', target: { kind: 'company', id: c.id }, deal: 'ipo' })}>IPO roadshow (terminal)</button> <button onClick={() => onAutoBridge({ kind: 'market', target: { kind: 'company', id: c.id }, deal: 'ipo' })}>IPO on the numbers</button></>}
         <button onClick={() => onMarket({ kind: 'company', id: c.id })}>Market terminal</button>
         <button onClick={() => onAutoMarket({ kind: 'company', id: c.id })}>Auto-resolve market</button>
+        <button onClick={() => onBridge({ kind: 'market', target: { kind: 'company', id: c.id }, deal: 'board' })}>Board meeting (terminal)</button>
+        <button onClick={() => onAutoBridge({ kind: 'market', target: { kind: 'company', id: c.id }, deal: 'board' })}>Board meeting on the papers</button>
         {c.executives.length < 3 && (c.units >= 3 || c.public) && <button onClick={() => { try { appointExecutive(game.sim, c.id, 'Operations director'); onChange(); } catch (err) { showError(err); } }}>Appoint executive</button>}
         <button onClick={() => { try { businessExit(game.sim, c.id); onChange(); } catch (err) { showError(err); } }}>Sell founder stake</button>
       </div>}

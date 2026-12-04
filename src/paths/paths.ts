@@ -1214,6 +1214,33 @@ function resolveTrial(sim: Sim, choiceId: string): string {
     if (!acquitted) months = months * 1.8 + 6;
     note = acquitted ? 'The key witness develops a sudden and total loss of memory. The case collapses.' : 'The witness talks — to the police, about you, and about the visit. The judge adds a sentence for interfering with the course of justice.';
   }
+  return concludeTrial(sim, months, acquitted, note);
+}
+
+/**
+ * A trial played as a courtroom_trial session (engine/bridges.ts): the module's verdict and sentence multiplier
+ * replace the plea roll. Same sentencing rules as the card: lawyer, record and rank still shape the base term.
+ */
+export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }): string {
+  const c = paths(sim).crime;
+  const severity = c.charge ?? c.heat;
+  c.charge = undefined;
+  const mods = trialModifiers(sim);
+  let months = (2 + severity / 6 + (c.convictions ?? 0) * 4 + c.rank * 2) * mods.sentence;
+  if (outcome.verdict === 'acquitted') return concludeTrial(sim, months, true, 'You hold the room. The prosecution case comes apart one exhibit at a time, and the jury is out for less than an hour.');
+  const mult = clamp(outcome.sentenceMultiplier, 0.25, 2.5);
+  if (outcome.verdict === 'settled') {
+    months *= 0.66 * Math.min(1, mult + 0.2);
+    return concludeTrial(sim, months, false, 'Halfway through, counsel come back from the corridor with an offer. You take the plea, and the judge takes it into account.');
+  }
+  months *= Math.max(1, mult);
+  return concludeTrial(sim, months, false, 'You do what you can from the dock. The jury is out for a day and a half, and comes back with the word you were dreading.');
+}
+
+function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: string): string {
+  const s = sim.state;
+  const p = s.player;
+  const c = p.paths.crime;
   if (acquitted) {
     const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
     if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'acquitted');
