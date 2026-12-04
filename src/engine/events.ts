@@ -3,6 +3,7 @@
  */
 import { yearOfDay, yearsBetween, dayFromIso, type Day } from './calendar';
 import type { Effect, EventDef, LifeStage, Role } from './eventTypes';
+import type { Law } from '../world/historyTypes';
 import { fromContent, multiply, neg, type Money } from './money';
 import {
   addMoney,
@@ -279,6 +280,63 @@ export function resolveContentChoice(sim: Sim, card: Card, choiceId: string): st
 // ---------------------------------------------------------------------------------------------------------------------
 // Effects
 
+function adjustLawPolicy(sim: Sim, law: Law, direction: 1 | -1): void {
+  const p = sim.state.policyModifiers;
+  const add = (key: keyof typeof p, delta: number, min = -5000, max = 5000) => { p[key] = clamp(p[key] + direction * delta, min, max); };
+  if (law.tags.includes('rent_control')) add('housingCostBp', -500);
+  if (law.tags.includes('income_tax_cut')) add('incomeTaxBp', -500, 0);
+  if (law.tags.includes('income_tax_rise')) add('incomeTaxBp', 500, 0);
+  if (law.tags.includes('civil_rights') || law.tags.includes('equal_employment')) {
+    add('employmentAccessBp', 1000, 0);
+    add('unrestBp', -300);
+  }
+  if (law.tags.includes('fair_housing')) {
+    add('housingAccessBp', 2000, 0);
+    add('housingCostBp', -250);
+  }
+  if (law.tags.includes('wage_floor')) add('wageBp', 500, 0);
+  if (law.tags.includes('employment_rights') || law.tags.includes('industrial_relations')) {
+    add('employmentAccessBp', 500, 0);
+    add('unrestBp', -400);
+  }
+  if (law.tags.includes('city_finance')) {
+    add('incomeTaxBp', 300, 0);
+    add('unrestBp', 500);
+  }
+}
+
+function setLawActive(sim: Sim, law: Law, active: boolean): void {
+  const s = sim.state;
+  const has = s.activeLaws.includes(law.id);
+  if (has === active) return;
+  if (active) {
+    s.activeLaws.push(law.id);
+    if (!s.player.flags.includes(`law_${law.id}`)) s.player.flags.push(`law_${law.id}`);
+    adjustLawPolicy(sim, law, 1);
+  } else {
+    s.activeLaws = s.activeLaws.filter((id) => id !== law.id);
+    s.player.flags = s.player.flags.filter((flag) => flag !== `law_${law.id}`);
+    adjustLawPolicy(sim, law, -1);
+  }
+}
+
+/** Reconcile current law effects with the player's date and jurisdiction. */
+export function syncHistoricalLaws(sim: Sim): void {
+  const s = sim.state;
+  for (const law of sim.content.laws.values()) {
+    const usJurisdiction = law.country === 'US' && ['us_federal', 'new_york_state', 'new_york_city'].includes(law.jurisdiction);
+    const ukJurisdiction = law.country === 'UK' && ['uk', 'greater_london'].includes(law.jurisdiction);
+    const inJurisdiction = s.country === law.country && (s.country === 'US' ? usJurisdiction : ukJurisdiction);
+    const override = s.lawOverrides[law.id];
+    const effectiveFrom = dayFromIso(law.inForce ?? law.enacted);
+    const ended = law.repealed !== undefined && s.day >= dayFromIso(law.repealed);
+    const diverged = law.divergence.mode === 'conditional' && (s.brokenAnchors.includes(law.divergence.anchor) || check(sim, law.divergence.breaksIf));
+    const historicallyActive = s.day >= effectiveFrom && !ended && !diverged;
+    const active = inJurisdiction && override !== 'off' && (override === 'on' ? !ended : historicallyActive);
+    setLawActive(sim, law, active);
+  }
+}
+
 function target(sim: Sim, who: string, roles: Record<string, string>) {
   if (who === 'player') return sim.state.player;
   const id = roles[who];
@@ -416,32 +474,36 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         s.player.flags = s.player.flags.filter((f) => f !== fx.flag);
         break;
       case 'break_anchor':
-        if (!s.brokenAnchors.includes(fx.anchor)) s.brokenAnchors.push(fx.anchor);
+        if (!s.brokenAnchors.includes(fx.anchor)) {
+          s.brokenAnchors.push(fx.anchor);
+          syncHistoricalLaws(sim);
+        }
         break;
       case 'law': {
         const law = sim.content.laws.get(fx.law);
         if (!law) break;
-        const i = s.activeLaws.indexOf(fx.law);
-        if (fx.action === 'enact' && i < 0) {
-          s.activeLaws.push(fx.law);
-          s.player.flags.push(`law_${fx.law}`);
-          if (law.tags.includes('rent_control')) s.policyModifiers.housingCostBp = clamp(s.policyModifiers.housingCostBp - 500, -5000, 5000);
-          if (law.tags.includes('income_tax_cut')) s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp - 500, 0, 5000);
-          if (law.tags.includes('income_tax_rise')) s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp + 500, 0, 5000);
-        } else if (fx.action === 'repeal' && i >= 0) {
-          s.activeLaws.splice(i, 1);
-          s.player.flags = s.player.flags.filter((flag) => flag !== `law_${fx.law}`);
-          if (law.tags.includes('rent_control')) s.policyModifiers.housingCostBp = clamp(s.policyModifiers.housingCostBp + 500, -5000, 5000);
-          if (law.tags.includes('income_tax_cut')) s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp + 500, 0, 5000);
-          if (law.tags.includes('income_tax_rise')) s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp - 500, 0, 5000);
-        }
+        s.lawOverrides[law.id] = fx.action === 'enact' ? 'on' : 'off';
+        setLawActive(sim, law, fx.action === 'enact');
         break;
       }
-      case 'policy':
-        s.policyModifiers[fx.key] = clamp(s.policyModifiers[fx.key] + fx.deltaBp, fx.key === 'housingCostBp' ? -5000 : 0, 5000);
+      case 'policy': {
+        const lower = fx.key === 'housingCostBp' || fx.key === 'unrestBp' ? -5000 : 0;
+        s.policyModifiers[fx.key] = clamp(s.policyModifiers[fx.key] + fx.deltaBp, lower, 5000);
         break;
+      }
       case 'emigrate': {
         if (fx.city === s.city) break;
+        const priorCity = s.city === 'new_york' ? 'New York' : 'London';
+        if (s.player.job) {
+          const oldJob = s.player.job;
+          const severance = multiply(weeklyWage(sim), 4);
+          if (severance.units > 0n) addMoney(sim, severance);
+          s.player.job = undefined;
+          s.player.retired = false;
+          log(sim, { kind: 'system', title: 'Employment ended on emigration', text: `Your ${oldJob.careerId.replace(/_/g, ' ')} position in ${priorCity} ended with four weeks of severance. You will need to find work locally after the move.`, significance: 3 });
+          addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: `${priorCity} personnel office`, subject: 'Your notice and final pay', body: `Your employment ended when you moved abroad. Four weeks of severance were added to your final pay.` });
+          s.eventHistory.job_search = [];
+        }
         const country = fx.city === 'new_york' ? 'US' : 'UK';
         const currency = country === 'US' ? 'USD' : 'GBP';
         const convert = (value: Money) => sim.economy.convert(value, currency, s.day);
@@ -458,6 +520,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         s.city = fx.city;
         s.country = country;
         s.region = country === 'US' ? 'us' : 'uk';
+        syncHistoricalLaws(sim);
         s.player.neighbourhood = sim.rng.events.pick((country === 'US' ? NEW_YORK_NEIGHBOURHOODS : LONDON_NEIGHBOURHOODS)[s.player.socialClass]);
         addCorrespondence(sim, { kind: correspondenceKind(sim), sender: country === 'US' ? 'Immigration services' : 'Home Office', subject: `Move to ${fx.city === 'new_york' ? 'New York' : 'London'} recorded`, body: `Your move to ${fx.city === 'new_york' ? 'New York' : 'London'} is complete. Household accounts have been converted at the historical exchange-rate estimate.` });
         break;

@@ -1,0 +1,544 @@
+{
+  "kind": "events",
+  "id": "adult_5",
+  "description": "New York civic choices that can change local history and public policy.",
+  "events": [
+    {
+      "id": "nyc_human_rights_petition_1965",
+      "category": "politics",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "years": {
+        "from": 1965,
+        "to": 1965
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "weight": 1.2,
+      "roles": [],
+      "title": "A Petition for Equal Treatment",
+      "body": "A neighbourhood group is collecting accounts of discrimination at work and in rented housing. The new city law promises stronger enforcement; organisers want the city to act on it.",
+      "choices": [
+        {
+          "id": "organise_petition",
+          "label": "Help organise the petition",
+          "outcomes": [
+            {
+              "text": "The complaints reach the Commission, and the city’s protections begin to change daily decisions.",
+              "effects": [
+                {
+                  "type": "law",
+                  "law": "nyc_human_rights_law_1965",
+                  "action": "enact"
+                },
+                {
+                  "type": "break_anchor",
+                  "anchor": "nyc_mayor_1954"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline_petition",
+          "label": "Leave the organisers to it",
+          "outcomes": [
+            {
+              "text": "You pass the clipboard along. The campaign continues without your name on it.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyc_grid_resilience_1965",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 65
+      },
+      "years": {
+        "from": 1965,
+        "to": 1965
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "weight": 0.8,
+      "roles": [],
+      "title": "The Grid Needs Attention",
+      "body": "A local engineer warns that overloaded lines could fail again. A tenants’ group is asking officials to fund neighbourhood backup systems before the next summer rush.",
+      "choices": [
+        {
+          "id": "fund_resilience",
+          "label": "Raise money and press for repairs",
+          "outcomes": [
+            {
+              "text": "The district gets a small resilience project. The wider grid remains fragile, but your block is better prepared.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "break_anchor",
+                  "anchor": "nyc_mayor_1954"
+                },
+                {
+                  "type": "life_path",
+                  "path": "fame",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave_repairs",
+          "label": "Leave it to the utility",
+          "outcomes": [
+            {
+              "text": "The warning is filed. Work begins elsewhere first.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyc_tenants_and_stabilization_1969",
+      "category": "housing",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 65
+      },
+      "years": {
+        "from": 1969,
+        "to": 1970
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "weight": 1.1,
+      "roles": [],
+      "title": "A Meeting About Rent",
+      "body": "Tenants compare rent notices and repairs in the basement of a walk-up. A new stabilization law covers many apartments, but neighbours want to know who will enforce it.",
+      "choices": [
+        {
+          "id": "organise_tenants",
+          "label": "Help tenants organise",
+          "outcomes": [
+            {
+              "text": "The association helps renters understand their protections and report unlawful increases.",
+              "effects": [
+                {
+                  "type": "law",
+                  "law": "nyc_rent_stabilization_1969",
+                  "action": "enact"
+                },
+                {
+                  "type": "break_anchor",
+                  "anchor": "nyc_mayor_1966"
+                },
+                {
+                  "type": "policy",
+                  "key": "housingCostBp",
+                  "deltaBp": -200
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_to_yourself",
+          "label": "Keep your head down",
+          "outcomes": [
+            {
+              "text": "You keep the lease papers in a drawer and hope the next increase is modest.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyc_fiscal_rescue_1975",
+      "category": "politics",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 1975,
+        "to": 1976
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "weight": 1.2,
+      "roles": [],
+      "title": "A City on the Brink",
+      "body": "The city is struggling to borrow. Neighbours debate layoffs, service cuts, and whether a local recovery fund can protect essential jobs while the state takes control of the budget.",
+      "choices": [
+        {
+          "id": "build_recovery_coalition",
+          "label": "Build a recovery coalition",
+          "outcomes": [
+            {
+              "text": "The coalition secures bridge funding and keeps a local service open while the city reorganises its accounts.",
+              "effects": [
+                {
+                  "type": "break_anchor",
+                  "anchor": "nyc_mayor_1974"
+                },
+                {
+                  "type": "policy",
+                  "key": "unrestBp",
+                  "deltaBp": -500
+                },
+                {
+                  "type": "law",
+                  "law": "ny_emergency_tenant_protection_1974",
+                  "action": "enact"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "protect_your_household",
+          "label": "Focus on your own household",
+          "outcomes": [
+            {
+              "text": "You take extra shifts and hold onto what you have. The city’s finances remain beyond your reach.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyc_blackout_neighbourhood_1977",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 1977,
+        "to": 1977
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "weight": 1,
+      "roles": [],
+      "title": "A Neighbourhood Keeps Its Lights",
+      "body": "After the earlier blackout, a block association has pooled money for emergency lighting and a phone tree. A forecast calls for another strained summer on the grid.",
+      "choices": [
+        {
+          "id": "fund_phone_tree",
+          "label": "Help fund the plan",
+          "outcomes": [
+            {
+              "text": "The power still fails elsewhere, but your building shares information and gets neighbours home safely.",
+              "effects": [
+                {
+                  "type": "break_anchor",
+                  "anchor": "nyc_mayor_1974"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "save_money",
+          "label": "Keep your contribution",
+          "outcomes": [
+            {
+              "text": "You save your money and hope the grid holds.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyc_transit_negotiation_2005",
+      "category": "work",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 65
+      },
+      "years": {
+        "from": 2005,
+        "to": 2005
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "weight": 1.3,
+      "roles": [],
+      "title": "Talks at the Transit Union Hall",
+      "body": "A local transport committee asks you to mediate between workers and management before holiday service is interrupted. Both sides are tired of being treated as a headline.",
+      "choices": [
+        {
+          "id": "mediate_transit",
+          "label": "Help broker an agreement",
+          "outcomes": [
+            {
+              "text": "A temporary agreement keeps trains and buses moving while a longer contract is negotiated.",
+              "effects": [
+                {
+                  "type": "break_anchor",
+                  "anchor": "nyc_mayor_2002"
+                },
+                {
+                  "type": "policy",
+                  "key": "unrestBp",
+                  "deltaBp": -250
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_out_of_talks",
+          "label": "Stay out of the dispute",
+          "outcomes": [
+            {
+              "text": "The meeting runs late without a deal. You head home before the last train.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyc_sandy_preparedness_2012",
+      "category": "neighbourhood",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "years": {
+        "from": 2012,
+        "to": 2012
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "weight": 1.1,
+      "roles": [],
+      "title": "A Storm Plan for the Block",
+      "body": "With a major storm approaching, neighbours need a plan for medicines, lifts, and older residents. The city has warned that coastal flooding may cut off whole streets.",
+      "choices": [
+        {
+          "id": "organise_flood_plan",
+          "label": "Organise a floor-by-floor plan",
+          "outcomes": [
+            {
+              "text": "The storm still reaches the coast, but the building has supplies, a contact list, and a safe route to higher ground.",
+              "effects": [
+                {
+                  "type": "break_anchor",
+                  "anchor": "nyc_mayor_2002"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -3
+                },
+                {
+                  "type": "life_path",
+                  "path": "fame",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_for_updates",
+          "label": "Wait for official instructions",
+          "outcomes": [
+            {
+              "text": "You keep the radio on and follow the city’s evacuation advice.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nyc_congestion_pricing_hearing_2024",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 99
+      },
+      "years": {
+        "from": 2024,
+        "to": 2025
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "weight": 1,
+      "roles": [],
+      "title": "A Hearing on the Manhattan Toll",
+      "body": "Drivers, shopkeepers, disability advocates, and transit riders fill a public hearing about congestion pricing. The MTA is preparing for a launch, but exemptions and local mitigation remain contested.",
+      "choices": [
+        {
+          "id": "secure_local_mitigation",
+          "label": "Organise for neighbourhood protections",
+          "outcomes": [
+            {
+              "text": "The city adds a local exemption and monitoring plan before the toll begins, changing how the programme lands in your community.",
+              "effects": [
+                {
+                  "type": "break_anchor",
+                  "anchor": "nyc_mayor_2022"
+                },
+                {
+                  "type": "policy",
+                  "key": "unrestBp",
+                  "deltaBp": -250
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "accept_the_plan",
+          "label": "Support the plan as written",
+          "outcomes": [
+            {
+              "text": "You support the funding for public transport and hope the city will monitor the impact fairly.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

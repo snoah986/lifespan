@@ -63,7 +63,9 @@ export function homePrice(sim: Sim): Money {
 export function buyHome(sim: Sim, rateType: 'fixed' | 'variable'): boolean {
   const p = sim.state.player, a = p.assets;
   if (!a || a.housing.tenure !== 'renting') return false;
-  const price = homePrice(sim), deposit = scale(price, 1n, 10n);
+  const price = homePrice(sim);
+  const depositRateBp = Math.max(500, 1000 - Math.round(sim.state.policyModifiers.housingAccessBp / 10));
+  const deposit = scale(price, BigInt(depositRateBp), 10_000n);
   if (p.money.units < deposit.units) return false;
   p.money = sub(p.money, deposit);
   const balance = sub(price, deposit);

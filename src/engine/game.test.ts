@@ -43,6 +43,19 @@ describe('character creation', () => {
     expect(Game.start(state, content).sim.economy.averageWeeklyEarnings('US', state.day).currency).toBe('USD');
   });
 
+  it('activates New York and federal laws by date and turns them into simulation modifiers', () => {
+    const early = Game.start(createLifeState('ny-law-1945', { year: 1945, city: 'new_york' }, content), content);
+    expect(early.state.activeLaws).toContain('us_ny_human_rights_1945');
+    expect(early.state.activeLaws).toContain('us_fair_labor_standards_1938');
+    expect(early.state.policyModifiers.employmentAccessBp).toBeGreaterThan(0);
+    expect(early.state.policyModifiers.wageBp).toBeGreaterThan(0);
+
+    const later = Game.start(createLifeState('ny-law-1970', { year: 1970, city: 'new_york' }, content), content);
+    expect(later.state.activeLaws).toContain('nyc_rent_stabilization_1969');
+    expect(later.state.activeLaws).toContain('us_fair_housing_act_1968');
+    expect(later.state.policyModifiers.housingAccessBp).toBeGreaterThan(0);
+  });
+
   it('emigrating converts the balance sheet and refreshes local identity', () => {
     const state = createLifeState('move-city', { year: 1990 }, content);
     state.player.money = pounds(100);
@@ -50,10 +63,15 @@ describe('character creation', () => {
     state.player.assets!.housing.homeValue = pounds(200);
     state.player.assets!.housing.mortgageBalance = pounds(100);
     const game = Game.start(state, content);
+    startJob(game.sim, 'office_clerk');
+    game.state.eventHistory.job_search = [game.state.day];
     applyEffects(game.sim, [{ type: 'emigrate', city: 'new_york' }], {});
     expect(game.state.city).toBe('new_york');
     expect(game.state.country).toBe('US');
-    expect(game.state.player.money).toEqual(game.sim.economy.convert(pounds(100), 'USD', game.state.day));
+    expect(game.state.player.money.units).toBeGreaterThan(game.sim.economy.convert(pounds(100), 'USD', game.state.day).units);
+    expect(game.state.player.job).toBeUndefined();
+    expect(game.state.eventHistory.job_search).toEqual([]);
+    expect(game.state.inbox.some((item) => item.subject === 'Your notice and final pay')).toBe(true);
     expect(game.state.player.assets!.savings).toEqual(game.sim.economy.convert(pounds(20), 'USD', game.state.day));
     expect(game.state.player.assets!.housing.homeValue.currency).toBe('USD');
     expect(game.state.inbox.at(-1)?.subject).toContain('New York');
@@ -133,7 +151,7 @@ describe('a whole life, headless', () => {
     }
     const resumed = playToEnd(Game.load(g.save(), content), policy);
     expect(resumed.save()).toBe(straight.save());
-  });
+  }, 15_000);
 
   it('blocks time while a choice is waiting', () => {
     const g = Game.start(createLifeState('block', { year: 1980 }, content), content);

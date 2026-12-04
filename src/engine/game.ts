@@ -7,7 +7,7 @@
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
 import { yearOfDay, ymdFromDay, dayFromIso, type Day } from './calendar';
-import { EVENTS_PER_YEAR, STEP_DAYS, cardFromEvent, dueScheduled, log, pickContentEvent, resolveContentChoice, stageForAge, systemCard } from './events';
+import { EVENTS_PER_YEAR, STEP_DAYS, cardFromEvent, dueScheduled, log, pickContentEvent, resolveContentChoice, stageForAge, systemCard, syncHistoricalLaws } from './events';
 import { ageOf, attachRng, clamp, check, isAlive, netWorth, playerAge, syncRng, write, type Sim } from './sim';
 import { deserialiseState, serialiseState, type Card, type GameState, type Npc } from './state';
 import type { Intensity, MinigameInput } from '../minigames/types';
@@ -65,6 +65,7 @@ export class Game {
       textMemory: RepetitionMemory.fromJSON(state.textMemory),
     };
     this.runner = opts.minigameRunner;
+    syncHistoricalLaws(this.sim);
   }
 
   /** Start a new life from a creation state (see `rollBabies` / `createLifeState`). */
@@ -242,6 +243,12 @@ export class Game {
     const stepDays = STEP_DAYS[stageForAge(ageBefore)];
     const to = from + stepDays;
     s.day = to;
+    const crossedLawDate = [...sim.content.laws.values()].some((law) => {
+      const effective = dayFromIso(law.inForce ?? law.enacted);
+      const repeal = law.repealed ? dayFromIso(law.repealed) : undefined;
+      return (from < effective && effective <= to) || (repeal !== undefined && from < repeal && repeal <= to);
+    });
+    if (crossedLawDate) syncHistoricalLaws(sim);
 
     // 1. Death
     const year = yearOfDay(to);
@@ -325,6 +332,8 @@ export class Game {
     const p = s.player;
     const age = playerAge(sim);
     ageHealth(p, age, sim.rng.health);
+    const unrestStress = Math.round(s.policyModifiers.unrestBp / 500);
+    if (unrestStress !== 0) p.stress = clamp(p.stress + unrestStress, 0, 100);
 
     for (const id of tickNpcsYearly(sim)) {
       const npc = s.npcs[id]!;

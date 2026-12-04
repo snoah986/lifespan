@@ -229,7 +229,8 @@ export interface GameState {
   firedHistory: string[];
   brokenAnchors: string[];
   activeLaws: string[];
-  policyModifiers: { housingCostBp: number; incomeTaxBp: number };
+  policyModifiers: { housingCostBp: number; incomeTaxBp: number; wageBp: number; employmentAccessBp: number; housingAccessBp: number; unrestBp: number };
+  lawOverrides: Record<string, 'on' | 'off'>;
   legacy: LegacyRecord[];
   scheduled: ScheduledEvent[];
   queue: Card[];
@@ -259,7 +260,12 @@ export function deserialiseState(json: string): GameState {
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
   state.inbox ??= [];
   state.activeLaws ??= [];
-  state.policyModifiers ??= { housingCostBp: 0, incomeTaxBp: 0 };
+  state.policyModifiers ??= { housingCostBp: 0, incomeTaxBp: 0, wageBp: 0, employmentAccessBp: 0, housingAccessBp: 0, unrestBp: 0 };
+  state.policyModifiers.wageBp ??= 0;
+  state.policyModifiers.employmentAccessBp ??= 0;
+  state.policyModifiers.housingAccessBp ??= 0;
+  state.policyModifiers.unrestBp ??= 0;
+  state.lawOverrides ??= {};
   state.legacy ??= [{ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay: state.player.birthDay }];
   state.player.paths = migratePaths(state.player.paths);
   const zero: Money = { currency: state.country === 'US' ? 'USD' : 'GBP', units: 0n };
