@@ -1,0 +1,87 @@
+{
+  "kind": "events",
+  "id": "path_collisions_1",
+  "description": "High-stakes collisions between public service, intelligence, crime, and fame in London and New York.",
+  "events": [
+    {
+      "id": "lon_dv_vetting_1983_uncle", "category": "politics", "stages": ["adulthood"], "age": {"min": 21, "max": 70},
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"year","op":">=","value":1983},{"path":"year","op":"<=","value":1989},{"path":"player.paths.intelligence.active","op":"==","value":true}]},
+      "oncePerLife": true, "weight": 0.4, "interrupt": "history", "roles": [{"id":"uncle","select":"new_person","createIfMissing":true}],
+      "title": "A Name in the Vetting File", "body": "A clearance review has turned up a relative, {{role.uncle.firstName}} {{role.uncle.surname}}, in an old domestic-violence report. The file is thin on context and thick on implication.",
+      "choices": [
+        {"id":"disclose","label":"Disclose the connection","hint":"Trust the process and accept scrutiny.","outcomes":[{"text":"You put the relationship on record. The interviewer marks it down and asks what else you have not said.","effects":[{"type":"path","path":"intelligence","heat":4,"standing":3},{"type":"correspondence","sender":"Security Vetting","subject":"Review interview recorded","body":"Your disclosure has been added to the case file. A review decision will follow."},{"type":"follow_up","event":"lon_tribunal_settlement_verdict","afterWeeks":{"min":3,"max":8},"roles":{"relative":"uncle"}}]}]},
+        {"id":"challenge","label":"Challenge the way the file is being used","hint":"Demand proper context; risk being marked difficult.","outcomes":[{"text":"You ask why a family report is being treated as your own conduct. The interviewer writes down that question too.","effects":[{"type":"path","path":"intelligence","heat":8,"standing":-2},{"type":"life_stat","target":"player","stat":"stress","delta":8},{"type":"follow_up","event":"lon_tribunal_settlement_verdict","afterWeeks":{"min":2,"max":6},"roles":{"relative":"uncle"}}]}]},
+        {"id":"say_nothing","label":"Say nothing unless asked directly","outcomes":[{"text":"The omission is noticed when the same name appears in a second file.","effects":[{"type":"path","path":"intelligence","heat":12,"standing":-4},{"type":"follow_up","event":"lon_tribunal_settlement_verdict","afterWeeks":{"min":1,"max":4},"roles":{"relative":"uncle"}}]}]}
+      ]
+    },
+    {
+      "id": "nyc_fame_endorsement_leak", "category": "celebrity", "stages": ["adulthood"], "age": {"min": 18, "max": 80},
+      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.paths.fame.active","op":"==","value":true},{"path":"player.paths.fame.rank","op":">=","value":2}]},
+      "oncePerLife": true, "weight": 0.45, "interrupt": "money", "title": "The Endorsement Leak",
+      "body": "A draft endorsement contract has surfaced online. Its private clause offers a bonus if you publicly attack a rival and keep quiet about the payment.",
+      "choices": [
+        {"id":"own_it","label":"Explain the deal and disclose the payment","outcomes":[{"text":"The brand is unhappy about the disclosure; your audience is less surprised than the press expected.","effects":[{"type":"path","path":"fame","reputation":6,"heat":6},{"type":"correspondence","sender":"Brand legal department","subject":"Endorsement withdrawn","body":"The company has withdrawn its offer after the contract terms became public."}]}]},
+        {"id":"deny","label":"Say the document is fabricated","outcomes":[{"text":"The denial buys a day. The signatures make the second story worse.","effects":[{"type":"path","path":"fame","reputation":-12,"heat":15},{"type":"correspondence","sender":"Your publicist","subject":"The press is calling","body":"Reporters have the draft contract. We need an agreed response today."}]}]},
+        {"id":"walk","label":"Walk away from the brand","outcomes":[{"text":"You decline the money and the attack line. The story runs, but there is no second instalment.","effects":[{"type":"path","path":"fame","reputation":4,"heat":-4}]}]}
+      ]
+    },
+    {
+      "id": "lon_veteran_private_armour", "category": "crime", "stages": ["adulthood"], "age": {"min": 25, "max": 80},
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"player.paths.military.veteran","op":"==","value":true},{"path":"player.paths.crime.active","op":"==","value":true}]},
+      "oncePerLife": true, "weight": 0.5, "interrupt": "danger", "title": "Private Armour",
+      "body": "A former unit contact offers you a cash job providing security for a businessman whose name keeps appearing in your criminal circle.",
+      "choices": [
+        {"id":"take","label":"Take the security contract","outcomes":[{"text":"The pay is good, the client wants discretion, and the old unit code sits uneasily beside the new one.","effects":[{"type":"money","direction":"in","amount":{"weeksOfIncome":8}},{"type":"path","path":"crime","standing":5,"heat":8},{"type":"path","path":"military","heat":4},{"type":"set_flag","flag":"veteran_private_security"}]}]},
+        {"id":"refuse","label":"Refuse and document the approach","outcomes":[{"text":"You keep a copy of the offer and send it to the right desk. The contact stops calling.","effects":[{"type":"path","path":"crime","heat":-4},{"type":"path","path":"military","standing":3},{"type":"correspondence","sender":"Regimental Association","subject":"Thanks for the note","body":"Your information has been passed to the service welfare and security staff."}]}]}
+      ]
+    },
+    {
+      "id": "nyc_wall_street_past_favor", "category": "money", "stages": ["adulthood"], "age": {"min": 21, "max": 75},
+      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.paths.crime.active","op":"==","value":true},{"path":"player.educationLevel","op":">=","value":2}]},
+      "oncePerLife": true, "weight": 0.5, "interrupt": "danger", "title": "The Favor on Wall Street",
+      "body": "A former associate asks you to move a sealed envelope through the finance district. The name on the account belongs to a client under federal investigation.",
+      "choices": [
+        {"id":"deliver","label":"Deliver the envelope","outcomes":[{"text":"The hand-off takes less than a minute. The account numbers stay in your head longer.","effects":[{"type":"money","direction":"in","amount":{"weeksOfIncome":6}},{"type":"follow_up","event":"nyc_fbi_dawn_indictment","afterWeeks":{"min":2,"max":6}},{"type":"set_flag","flag":"wall_street_favor_delivered"}]}]},
+        {"id":"refuse","label":"Refuse and keep the message","outcomes":[{"text":"You decline. Before dawn, a familiar number calls twice and then goes quiet.","effects":[{"type":"path","path":"crime","heat":-3},{"type":"memory_card","title":"The envelope","text":"You kept the account number and the name of the person who offered you the favor."}]}]},
+        {"id":"warn","label":"Warn the account holder","outcomes":[{"text":"The account is emptied overnight. Someone decides you have become useful to the authorities.","effects":[{"type":"path","path":"crime","standing":-5,"heat":12},{"type":"follow_up","event":"nyc_fbi_dawn_indictment","afterWeeks":{"min":1,"max":4}}]}]}
+      ]
+    },
+    {
+      "id": "nyc_fame_blackmail_syndicate", "category": "celebrity", "stages": ["adulthood"], "age": {"min": 18, "max": 80},
+      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.paths.fame.rank","op":">=","value":2},{"path":"player.paths.crime.active","op":"==","value":true}]},
+      "oncePerLife": true, "weight": 0.45, "interrupt": "danger", "roles": [{"id":"caller","select":"new_person","createIfMissing":true}],
+      "title": "A Syndicate Has Your Photograph", "body": "{{role.caller.firstName}} {{role.caller.surname}} has a photograph that would damage your career and a list of people who can make it travel.",
+      "choices": [
+        {"id":"pay","label":"Pay for the negative","outcomes":[{"text":"The money changes hands. The photograph does not appear, but the list gets longer.","effects":[{"type":"money","direction":"out","amount":{"weeksOfIncome":12}},{"type":"path","path":"crime","standing":4,"heat":8},{"type":"memory","role":"caller","interaction":"was_paid_to_silence_blackmail","domain":"criminal","valence":-2,"severity":7}]}]},
+        {"id":"expose","label":"Go to the police and your publicist","outcomes":[{"text":"The story breaks on your terms, though the name of your visitor remains in the file.","effects":[{"type":"path","path":"fame","reputation":-4,"heat":12},{"type":"path","path":"crime","heat":-5},{"type":"correspondence","sender":"Your publicist","subject":"Statement issued","body":"The statement is out. Journalists have been given no comment on the investigation."}]}]},
+        {"id":"threaten","label":"Threaten the syndicate","outcomes":[{"text":"The caller leaves. The photograph reaches one editor anyway.","effects":[{"type":"path","path":"crime","standing":8,"heat":18},{"type":"path","path":"fame","reputation":-8,"heat":15},{"type":"memory","role":"caller","interaction":"was_threatened_over_blackmail","domain":"criminal","valence":-3,"severity":9}]}]}
+      ]
+    },
+    {
+      "id": "lon_mp_vetting_cold_war_file", "category": "politics", "stages": ["adulthood"], "age": {"min": 25, "max": 75},
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"year","op":"<=","value":1990},{"path":"player.paths.intelligence.clearance","op":">=","value":1}]},
+      "oncePerLife": true, "weight": 0.4, "interrupt": "history", "title": "The Cold War File",
+      "body": "A vetting officer asks you about a sealed Cold War file and whether its source should ever be named in Parliament.",
+      "choices": [
+        {"id":"protect_source","label":"Protect the source","outcomes":[{"text":"You keep the name out of the record. The committee chair keeps you off the next briefing.","effects":[{"type":"path","path":"intelligence","standing":5,"heat":5},{"type":"life_stat","target":"player","stat":"stress","delta":6}]}]},
+        {"id":"refer","label":"Refer the file for independent review","outcomes":[{"text":"The review takes months, but the paper trail is no longer yours alone.","effects":[{"type":"path","path":"intelligence","heat":-3},{"type":"correspondence","sender":"Parliamentary Counsel","subject":"Independent review opened","body":"The Cold War file has been referred for an independent review. Retain your notes."}]}]}
+      ]
+    },
+    {
+      "id": "lon_tribunal_settlement_verdict", "category": "politics", "stages": ["adulthood"], "age": {"min": 21, "max": 80}, "oncePerLife": true, "weight": 1, "roles": [{"id":"relative","select":"any_known","createIfMissing":true}],
+      "title": "The Tribunal Decision", "body": "The tribunal has finished reviewing the vetting file involving {{role.relative.firstName}} {{role.relative.surname}}. The panel's decision arrives by post.",
+      "choices": [
+        {"id":"clear","label":"Accept the finding and keep the clearance","outcomes":[{"text":"The panel finds no reason to withhold your clearance.","effects":[{"type":"path","path":"intelligence","heat":-8,"standing":5},{"type":"correspondence","sender":"Security Vetting Tribunal","subject":"Finding: clearance retained","body":"The tribunal found that the family file was not evidence of your conduct."}]}]},
+        {"id":"appeal","label":"Appeal the finding","outcomes":[{"text":"The appeal keeps the file open and puts your judgement under scrutiny.","effects":[{"type":"path","path":"intelligence","heat":8,"standing":-3}]}]}
+      ]
+    },
+    {
+      "id": "nyc_fbi_dawn_indictment", "category": "crime", "stages": ["adulthood"], "age": {"min": 18, "max": 80}, "oncePerLife": true, "weight": 1,
+      "title": "The FBI at Dawn", "body": "Agents arrive with a warrant tied to the Wall Street account. They ask you to come downtown and explain the favor.",
+      "choices": [
+        {"id":"cooperate","label":"Cooperate through your lawyer","outcomes":[{"text":"You hand over the message and keep your own account straight.","effects":[{"type":"path","path":"crime","heat":-6,"standing":-2},{"type":"correspondence","sender":"Federal Bureau of Investigation","subject":"Interview recorded","body":"Your counsel has a copy of the interview record and the next court date."}]}]},
+        {"id":"refuse","label":"Say nothing","outcomes":[{"text":"The interview ends. The grand jury will decide what to do with the account records.","effects":[{"type":"path","path":"crime","heat":12},{"type":"life_stat","target":"player","stat":"stress","delta":12}]}]}
+      ]
+    }
+  ]
+}

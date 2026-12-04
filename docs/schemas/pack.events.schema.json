@@ -564,6 +564,81 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "correspondence"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "letter",
+                                    "bill",
+                                    "job_notice",
+                                    "email"
+                                  ]
+                                },
+                                "sender": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "subject": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "body": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "sender",
+                                "subject",
+                                "body"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "business_start"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "sector": {
+                                  "type": "string",
+                                  "enum": [
+                                    "hospitality",
+                                    "retail",
+                                    "franchise",
+                                    "media",
+                                    "tech",
+                                    "logistics",
+                                    "finance",
+                                    "property"
+                                  ]
+                                },
+                                "capitalWeeks": {
+                                  "type": "number",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 520
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "name",
+                                "sector",
+                                "capitalWeeks"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "set_flag"
                                 },
                                 "flag": {
@@ -1254,6 +1329,81 @@
                   },
                   "required": [
                     "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "correspondence"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "letter",
+                        "bill",
+                        "job_notice",
+                        "email"
+                      ]
+                    },
+                    "sender": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "subject": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "body": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "sender",
+                    "subject",
+                    "body"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "business_start"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sector": {
+                      "type": "string",
+                      "enum": [
+                        "hospitality",
+                        "retail",
+                        "franchise",
+                        "media",
+                        "tech",
+                        "logistics",
+                        "finance",
+                        "property"
+                      ]
+                    },
+                    "capitalWeeks": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 520
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "name",
+                    "sector",
+                    "capitalWeeks"
                   ],
                   "additionalProperties": false
                 },

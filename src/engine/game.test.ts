@@ -186,6 +186,17 @@ describe('a whole life, headless', () => {
 });
 
 describe('relationships and the Desk', () => {
+  it('starts a content-driven second-act business and adds its Desk correspondence', () => {
+    const game = Game.start(createLifeState('midlife-business', { year: 1980 }, content), content);
+    game.state.player.money = pounds(100_000);
+    applyEffects(game.sim, [
+      { type: 'business_start', name: 'Neighbourhood Table & Trade', sector: 'hospitality', capitalWeeks: 26 },
+      { type: 'correspondence', kind: 'letter', sender: 'Business adviser', subject: 'Opening checklist', body: 'Review the lease and cash plan.' },
+    ], {});
+    expect(game.state.business?.companies[0]?.name).toBe('Neighbourhood Table & Trade');
+    expect(game.state.inbox.some((item) => item.subject === 'Opening checklist' && item.kind === 'letter')).toBe(true);
+  });
+
   it('tracks partner, spouse, former partner, child, and correspondence state', () => {
     const game = Game.start(createLifeState('relationships', { year: 1980 }, content), content);
     const partner = createNpc(game.sim, game.sim.rng.npc, { birthDay: game.state.day, context: 'romance' });

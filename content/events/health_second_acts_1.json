@@ -1,0 +1,81 @@
+{
+  "kind": "events",
+  "id": "health_second_acts_1",
+  "description": "Health shocks, care choices, workplace injuries, and midlife second acts in New York and London.",
+  "events": [
+    {
+      "id": "nyc_insurance_denial_surgery", "category": "health", "stages": ["adulthood", "old_age"], "age": {"min": 18, "max": 85},
+      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.health","op":"<=","value":55}]},
+      "oncePerLife": true, "weight": 0.5, "interrupt": "money", "title": "The Denial Letter",
+      "body": "The insurer has rejected the surgery your doctor recommended. The appeal deadline is printed beside a code that no one at the call centre can explain.",
+      "choices": [
+        {"id":"appeal","label":"Appeal with your doctor's records","outcomes":[{"text":"The review is slow, but a clinician finally reads the notes.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":5},{"type":"correspondence","kind":"letter","sender":"Health plan appeals unit","subject":"Medical review opened","body":"Your appeal is under clinical review. Keep copies of your records and receipts."}]}]},
+        {"id":"pay","label":"Pay for treatment yourself","outcomes":[{"text":"You arrange the procedure and take on a bill that will follow you for years.","effects":[{"type":"money","direction":"out","amount":{"weeksOfIncome":18}},{"type":"life_stat","target":"player","stat":"health","delta":20},{"type":"correspondence","kind":"bill","sender":"Hospital billing office","subject":"Payment plan","body":"Your treatment balance has been placed on a monthly payment plan."}]}]},
+        {"id":"wait","label":"Wait and manage the symptoms","outcomes":[{"text":"You postpone the decision. The condition remains part of every plan you make.","effects":[{"type":"life_stat","target":"player","stat":"health","delta":-8},{"type":"life_stat","target":"player","stat":"stress","delta":8}]}]}
+      ]
+    },
+    {
+      "id": "lon_nhs_queue_vs_harley_street", "category": "health", "stages": ["adulthood", "old_age"], "age": {"min": 18, "max": 85},
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"player.health","op":"<=","value":60}]},
+      "oncePerLife": true, "weight": 0.5, "interrupt": "money", "title": "Two Waiting Rooms",
+      "body": "Your NHS appointment is months away. A private clinic can see you next week, for a fee that would take a real bite from the household budget.",
+      "choices": [
+        {"id":"nhs","label":"Stay on the NHS list","outcomes":[{"text":"You keep the appointment and ask your GP what can be done in the meantime.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":4},{"type":"correspondence","kind":"letter","sender":"NHS appointments","subject":"Waiting list update","body":"Your referral remains active. Contact your GP if your symptoms change."}]}]},
+        {"id":"private","label":"Use the private clinic","outcomes":[{"text":"The faster appointment costs dearly, but you receive a treatment plan.","effects":[{"type":"money","direction":"out","amount":{"weeksOfIncome":10}},{"type":"life_stat","target":"player","stat":"health","delta":15}]}]},
+        {"id":"second_opinion","label":"Ask for another NHS opinion","outcomes":[{"text":"A second clinician reviews the referral and adjusts the plan.","effects":[{"type":"life_stat","target":"player","stat":"health","delta":7},{"type":"life_stat","target":"player","stat":"stress","delta":-4}]}]}
+      ]
+    },
+    {
+      "id": "nyc_midtown_burnout_collapse", "category": "health", "stages": ["adulthood"], "age": {"min": 25, "max": 65},
+      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.stress","op":">=","value":75}]},
+      "oncePerLife": true, "weight": 0.6, "interrupt": "danger", "title": "The Midtown Collapse",
+      "body": "After weeks of long shifts and missed meals, you collapse on the concourse. Your manager asks when you expect to be back before the paramedics have finished.",
+      "choices": [
+        {"id":"leave","label":"Take medical leave","outcomes":[{"text":"You step away long enough to recover, though the missed pay hurts.","effects":[{"type":"life_stat","target":"player","stat":"health","delta":12},{"type":"life_stat","target":"player","stat":"stress","delta":-22},{"type":"money","direction":"out","amount":{"weeksOfIncome":2}},{"type":"correspondence","kind":"job_notice","sender":"Human resources","subject":"Leave paperwork","body":"Your medical leave is recorded. Send the return-to-work note before your planned date."}]}]},
+        {"id":"keep_working","label":"Return as soon as you can","outcomes":[{"text":"You return quickly. The schedule does not get kinder, and your body has not forgotten.","effects":[{"type":"life_stat","target":"player","stat":"health","delta":-8},{"type":"life_stat","target":"player","stat":"stress","delta":8}]}]},
+        {"id":"negotiate","label":"Ask for reduced hours","outcomes":[{"text":"Your manager agrees to a shorter schedule for now.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":-12},{"type":"money","direction":"out","amount":{"weeksOfIncome":1}},{"type":"correspondence","kind":"job_notice","sender":"Human resources","subject":"Temporary schedule change","body":"Your reduced-hours arrangement is approved for the next review period."}]}]}
+      ]
+    },
+    {
+      "id": "lon_career_ending_knee_or_service", "category": "health", "stages": ["adulthood"], "age": {"min": 20, "max": 60},
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"player.health","op":"<=","value":50}]},
+      "oncePerLife": true, "weight": 0.45, "interrupt": "people", "title": "The Knee Gives Way",
+      "body": "The specialist says the injury may end the physical work you have built your life around. Rehabilitation could restore some strength, but not on the old timetable.",
+      "choices": [
+        {"id":"rehab","label":"Commit to rehabilitation","outcomes":[{"text":"The exercises are slow and frustrating, but the joint begins to respond.","effects":[{"type":"life_stat","target":"player","stat":"health","delta":14},{"type":"life_stat","target":"player","stat":"stress","delta":-5}]}]},
+        {"id":"adapt","label":"Move into training or supervision","outcomes":[{"text":"You turn experience into a less physical role, with a smaller wage at first.","effects":[{"type":"money","direction":"out","amount":{"weeksOfIncome":3}},{"type":"correspondence","kind":"job_notice","sender":"Workforce manager","subject":"Redeployment offer","body":"A training and supervision position is available subject to occupational-health review."}]}]},
+        {"id":"push","label":"Try to carry on as before","outcomes":[{"text":"You get through the next shift, but the pain is worse by the end of it.","effects":[{"type":"life_stat","target":"player","stat":"health","delta":-12},{"type":"life_stat","target":"player","stat":"stress","delta":8}]}]}
+      ]
+    },
+    {
+      "id": "nyc_site_scaffold_nda_settlement", "category": "work", "stages": ["adulthood"], "age": {"min": 18, "max": 70},
+      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.paths.crime.active","op":"==","value":false}]},
+      "oncePerLife": true, "weight": 0.35, "interrupt": "money", "title": "The Scaffold Settlement",
+      "body": "A fall at a construction site has left you with an injury and a settlement offer. The insurer wants a confidentiality agreement before releasing the money.",
+      "choices": [
+        {"id":"sign","label":"Sign and accept the settlement","outcomes":[{"text":"The money arrives, but the agreement limits what you can say about the site.","effects":[{"type":"money","direction":"in","amount":{"weeksOfIncome":24}},{"type":"life_stat","target":"player","stat":"health","delta":-5},{"type":"follow_up","event":"nyc_scaffold_law_verdict","afterWeeks":{"min":8,"max":30}},{"type":"correspondence","kind":"letter","sender":"Claims administrator","subject":"Settlement executed","body":"The settlement is complete. The confidentiality terms remain in force."}]}]},
+        {"id":"reject","label":"Reject it and seek an independent review","outcomes":[{"text":"You refuse the quick payment and ask regulators to inspect the site.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":10},{"type":"follow_up","event":"nyc_scaffold_law_verdict","afterWeeks":{"min":4,"max":18}},{"type":"correspondence","kind":"email","sender":"Workplace safety investigator","subject":"Site review opened","body":"An inspector has been assigned. Preserve photographs and contact details from the day of the fall."}]}]},
+        {"id":"public","label":"Tell the local press what happened","outcomes":[{"text":"The story puts pressure on the contractor. Their lawyers respond with a demand for your records.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":6},{"type":"follow_up","event":"nyc_scaffold_law_verdict","afterWeeks":{"min":3,"max":15}},{"type":"correspondence","kind":"email","sender":"Local newsroom","subject":"We would like to speak","body":"A reporter is investigating site safety and would like to verify your account."}]}]}
+      ]
+    },
+    {
+      "id": "lon_midlife_second_act_pivot", "category": "work", "stages": ["adulthood"], "age": {"min": 40, "max": 65},
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"}]},
+      "oncePerLife": true, "weight": 0.35, "interrupt": "people", "title": "A Second Act",
+      "body": "A reorganisation has left you asking what the next decade should look like. You have enough experience to start again, though not enough time to waste on a plan that is only someone else's.",
+      "choices": [
+        {"id":"retrain","label":"Retrain for a new profession","outcomes":[{"text":"The course costs time and money, but opens a door you had stopped considering.","effects":[{"type":"money","direction":"out","amount":{"weeksOfIncome":8}},{"type":"life_stat","target":"player","stat":"stress","delta":-4},{"type":"correspondence","kind":"letter","sender":"Adult education college","subject":"Your course place","body":"Your place is confirmed. The first term begins next month."}]}]},
+        {"id":"consult","label":"Offer your experience as a consultant","outcomes":[{"text":"You begin with a small client list and a reputation built one referral at a time.","effects":[{"type":"life_stat","target":"player","stat":"happiness","delta":8},{"type":"correspondence","kind":"job_notice","sender":"Former colleague","subject":"First consulting contract","body":"A former colleague has offered a short advisory contract. They will send the brief this week."}]}]},
+        {"id":"venture","label":"Open a neighbourhood trade and hospitality venture","outcomes":[{"text":"You put savings into a local business: modest at first, but it is finally yours to shape.","effects":[{"type":"business_start","name":"Neighbourhood Table & Trade","sector":"hospitality","capitalWeeks":26},{"type":"life_stat","target":"player","stat":"happiness","delta":10},{"type":"correspondence","kind":"letter","sender":"Business adviser","subject":"Your opening checklist","body":"Your hospitality venture is registered. Review the lease, insurance, and first-quarter cash plan before opening."}]}]}
+      ]
+    },
+    {
+      "id": "nyc_scaffold_law_verdict", "category": "history", "stages": ["adulthood"], "age": {"min": 18, "max": 80}, "oncePerLife": true, "weight": 1,
+      "title": "The Site Safety Decision", "body": "The investigation concludes that the contractor failed to maintain adequate fall protection. The ruling prompts a new inspection drive across the district.",
+      "choices": [
+        {"id":"accept","label":"Accept the finding and use the compensation process","outcomes":[{"text":"Your records become part of the enforcement file, and the company must correct the hazards.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":-6},{"type":"correspondence","kind":"letter","sender":"Workplace Safety Office","subject":"Inspection finding issued","body":"The contractor has been cited and must correct the fall-protection failures."}]}]},
+        {"id":"appeal","label":"Appeal the settlement terms","outcomes":[{"text":"The case remains open while both sides submit further evidence.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":5},{"type":"correspondence","kind":"letter","sender":"Claims tribunal","subject":"Further evidence requested","body":"The hearing will be rescheduled after both parties submit supporting documents."}]}]}
+      ]
+    }
+  ]
+}

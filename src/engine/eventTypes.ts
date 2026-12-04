@@ -152,6 +152,19 @@ export const EffectSchema = z.discriminatedUnion('type', [
   }),
   /** The player has a child (with their current partner/spouse if any). */
   z.strictObject({ type: z.literal('have_child') }),
+  z.strictObject({
+    type: z.literal('correspondence'),
+    kind: z.enum(['letter', 'bill', 'job_notice', 'email']).optional(),
+    sender: z.string().min(1),
+    subject: z.string().min(1),
+    body: z.string().min(1),
+  }),
+  z.strictObject({
+    type: z.literal('business_start'),
+    name: z.string().min(1),
+    sector: z.enum(['hospitality', 'retail', 'franchise', 'media', 'tech', 'logistics', 'finance', 'property']),
+    capitalWeeks: z.number().positive().max(520),
+  }),
   z.strictObject({ type: z.literal('set_flag'), flag: FlagNameSchema }),
   z.strictObject({ type: z.literal('clear_flag'), flag: FlagNameSchema }),
   /** Break a history anchor so its conditional timeline branch no longer runs. */

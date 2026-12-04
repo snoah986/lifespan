@@ -4,7 +4,7 @@
 import { yearOfDay, yearsBetween, dayFromIso, type Day } from './calendar';
 import type { Effect, EventDef, LifeStage, Role } from './eventTypes';
 import type { Law } from '../world/historyTypes';
-import { fromContent, multiply, neg, type Money } from './money';
+import { fromContent, multiply, neg, zero as zeroMoney, type Money } from './money';
 import {
   addMoney,
   birthDayForAge,
@@ -468,6 +468,31 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
         addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${child.firstName} ${child.surname} has been entered in the family record.` });
         s.legacy.push({ id: child.id, name: fullName(child), relation: 'child', generation: 1, birthDay: child.birthDay, parentId: s.player.id });
+        break;
+      }
+      case 'correspondence':
+        addCorrespondence(sim, {
+          kind: correspondenceKind(sim, fx.kind ?? 'letter'),
+          sender: write(sim, fx.sender, roles),
+          subject: write(sim, fx.subject, roles),
+          body: write(sim, fx.body, roles),
+        });
+        break;
+      case 'business_start': {
+        const capital = multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), fx.capitalWeeks);
+        if (capital.units <= 0n || s.player.money.units < capital.units) {
+          log(sim, { kind: 'system', title: 'The venture could not start', text: 'The plans were sound, but the start-up money was not there.', significance: 2 });
+          break;
+        }
+        addMoney(sim, neg(capital));
+        const zero = zeroMoney(sim.state.country === 'US' ? 'USD' : 'GBP');
+        const company = {
+          id: newId(sim, 'co'), name: write(sim, fx.name, roles), sector: fx.sector, city: s.city, founded: s.day,
+          treasury: capital, debt: zero, units: 1, staff: 0, weeklyWage: zero, valuation: multiply(capital, 1.2),
+          public: false, equityPct: 100, auditHeat: 0, clout: 0, marginBp: 2800, marketingBp: 500, staffMorale: 60,
+        };
+        (s.business ??= { companies: [], positions: [] }).companies.push(company);
+        log(sim, { kind: 'milestone', title: `${company.name} opens`, text: `A ${fx.sector} venture begins in ${s.city === 'london' ? 'London' : 'New York'}.`, significance: 3, eventId });
         break;
       }
       case 'set_flag':
