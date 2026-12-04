@@ -21,6 +21,21 @@ const defs = [...content.lifeEvents.values()];
 const byId = (id: string) => defs.find((def) => def.id === id)!;
 
 describe('life events: content and triggers', () => {
+  it('ingests the lx batch with batch stage names mapped onto engine stages', () => {
+    const lx = defs.filter((def) => def.id.startsWith('lx_'));
+    expect(lx).toHaveLength(10);
+    expect(new Set(lx.map((def) => def.id)).size).toBe(10);
+    const base = { id: 'x_stage', category: 'crime_street', headline: 'H', body: 'B', choices: [{ id: 'a', label: 'A' }] };
+    for (const stage of ['teen_school', 'young_adult', 'prime_hustle', 'adulthood']) {
+      expect(LifeEventDefinitionSchema.safeParse({ ...base, stage, triggers: {} }).success).toBe(true);
+    }
+    expect(LifeEventDefinitionSchema.safeParse({ ...base, stage: 'midlife_crisis', triggers: {} }).success).toBe(false);
+    // teen_school → adolescence: a London 16-year-old in 1995 qualifies for the boxing corner, a 30-year-old does not.
+    const boxing = byId('lx_boxing_corner_spit_bucket');
+    expect(lifeEventEligible(adult('lx-teen', 16).sim, boxing)).toBe(true);
+    expect(lifeEventEligible(adult('lx-adult', 30).sim, boxing)).toBe(false);
+  });
+
   it('loads context-filtered definitions with validated delayed callbacks', () => {
     expect(content.lifeEvents.size).toBeGreaterThanOrEqual(34);
     const callbacks = defs.filter((def) => def.delayedCallback);

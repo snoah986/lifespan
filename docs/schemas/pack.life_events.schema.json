@@ -52,7 +52,12 @@
               "finance_shocks",
               "travel_relocation",
               "crew_memory",
-              "endgame_legacy"
+              "endgame_legacy",
+              "crime_street",
+              "career_fame",
+              "property_economy",
+              "dating_family",
+              "wildcard_shock"
             ]
           },
           "title": {
@@ -74,7 +79,10 @@
               "childhood",
               "adolescence",
               "adulthood",
-              "old_age"
+              "old_age",
+              "teen_school",
+              "young_adult",
+              "prime_hustle"
             ]
           },
           "isWildcardShock": {
@@ -117,7 +125,10 @@
                     "childhood",
                     "adolescence",
                     "adulthood",
-                    "old_age"
+                    "old_age",
+                    "teen_school",
+                    "young_adult",
+                    "prime_hustle"
                   ]
                 }
               },
@@ -128,7 +139,10 @@
                   "childhood",
                   "adolescence",
                   "adulthood",
-                  "old_age"
+                  "old_age",
+                  "teen_school",
+                  "young_adult",
+                  "prime_hustle"
                 ]
               },
               "age": {

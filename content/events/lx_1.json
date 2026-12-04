@@ -1,0 +1,516 @@
+{
+  "kind": "life_events",
+  "id": "lx_batch_1",
+  "description": "Choice-first lx_* batch (part 1 of 2): street crime, hustles, property and wildcard shocks across London, US metro, Marbella and Dubai, with delayed consequences. Cash is nominal GBP, so each event carries an era gate.",
+  "events": [
+    {
+      "id": "lx_sunday_car_boot_knockoffs",
+      "category": "youth_education",
+      "stage": "childhood",
+      "headline": "Trading Standards Walks Past Your Uncle's Knockoff Stall",
+      "body": "It is 6am on a freezing Essex field and you are helping your uncle shift boxed designer perfume for twenty quid a bottle. Two council inspectors with clipboards start checking tables three rows away.",
+      "oncePerLife": true,
+      "triggers": {
+        "minAge": 9,
+        "maxAge": 11,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 1990
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "pack_boxes_quiet_fast",
+          "label": "Throw a tarpaulin over the stock and whistle your uncle back",
+          "effects": {
+            "cashDelta": 80,
+            "heatDelta": 2,
+            "crewLoyaltyDelta": 5,
+            "reputationTag": "sharp_lookout"
+          },
+          "outcome": "By the time the clipboards arrive the table holds a kettle, three paperbacks and a very innocent child. Your uncle slips you eighty quid and a look of professional respect.",
+          "delayedCallback": {
+            "yearsLater": 5,
+            "callbackHeadline": "Uncle's Market Contact Pays Off",
+            "callbackBody": "Your uncle sets you up with cheap wholesale clearance stock for your first solo side hustle.",
+            "cashDelta": 900
+          }
+        },
+        {
+          "id": "walk_off_buy_bacon_roll",
+          "label": "Walk straight to the burger van so nobody ties you to it",
+          "effects": {
+            "stressDelta": -2,
+            "reputationTag": "clean_hands"
+          },
+          "outcome": "You eat a bacon roll in the drizzle and watch your uncle explain, at length, that the perfume is a gift for his mother."
+        }
+      ]
+    },
+    {
+      "id": "lx_e_scooter_phone_snatch_crew",
+      "category": "crime_street",
+      "stage": "teen_school",
+      "headline": "Masked E-Bike Crew Wants a Fast West End Runner",
+      "body": "Two older lads on silent black electric bikes brag about clearing £1,500 an evening snatching unlocked phones outside Soho bars. They offer you a balaclava and a thirty-percent cut tonight.",
+      "oncePerLife": true,
+      "triggers": {
+        "minAge": 14,
+        "maxAge": 17,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2017
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "ride_pillion_snatch_phones",
+          "label": "Pull the bally down and grab three phones on Oxford Street",
+          "effects": {
+            "cashDelta": 900,
+            "heatDelta": 14,
+            "stressDelta": 8,
+            "reputationTag": "moped_snatcher"
+          },
+          "outcome": "Three phones, nine hundred quid, and a heartbeat that does not settle until Tuesday.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "Tactical Box-In on CCTV",
+            "callbackBody": "Met facial recognition links your distinctive tracksuit to the Soho spree and drags you into youth court.",
+            "heatDelta": 10,
+            "cashDelta": -600
+          }
+        },
+        {
+          "id": "refuse_stick_to_gym",
+          "label": "Tell them you're not catching prison time for a phone",
+          "effects": {
+            "stressDelta": 2,
+            "fameDelta": 1,
+            "reputationTag": "unbothered"
+          },
+          "outcome": "They call you soft and ride off. Word gets round that you said no to their faces, which counts for something."
+        }
+      ]
+    },
+    {
+      "id": "lx_boxing_corner_spit_bucket",
+      "category": "career_fame",
+      "stage": "teen_school",
+      "headline": "Loaded Plaster Spotted in the Rival Fighter's Hand Wraps",
+      "body": "Helping in your gym mate's corner before an amateur regional final, you catch the rival coach slipping hard tape under his boy's gauze. Raising hell right now risks getting the whole show shut down.",
+      "oncePerLife": true,
+      "triggers": {
+        "minAge": 15,
+        "maxAge": 17,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 1995
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "call_referee_expose_wraps",
+          "label": "March straight to the ring doctor and demand a wrap check",
+          "effects": {
+            "fameDelta": 5,
+            "crewLoyaltyDelta": 12,
+            "stressDelta": 6,
+            "reputationTag": "honest_corner"
+          },
+          "outcome": "The wraps come off, the tape comes out, and the hall goes very quiet. Your mate wins on points with his face intact.",
+          "delayedCallback": {
+            "yearsLater": 3,
+            "callbackHeadline": "Head Coach Backs Your Debut",
+            "callbackBody": "Your gym head never forgets how you protected his fighter and lines up your first paid undercard slot.",
+            "cashDelta": 2500,
+            "fameDelta": 6
+          }
+        },
+        {
+          "id": "stay_quiet_slip_warning",
+          "label": "Keep quiet to save the ticket pot and tell your mate stay tall",
+          "effects": {
+            "cashDelta": 250,
+            "crewLoyaltyDelta": -8,
+            "stressDelta": 4
+          },
+          "outcome": "The show goes on and so does the beating. Your share of the door is two hundred and fifty pounds, which does not feel like enough."
+        }
+      ]
+    },
+    {
+      "id": "lx_airbnb_party_squatter_lockout",
+      "category": "property_economy",
+      "stage": "young_adult",
+      "headline": "Short-Term Guests Drill Your Locks and Squat the Flat",
+      "body": "You let your Zone 2 flat on a weekend rental app to cover the mortgage—and return Monday to find the barrel locks drilled out and four loud strangers laughing behind your chain. Police call it a civil matter.",
+      "oncePerLife": true,
+      "interrupt": "money",
+      "triggers": {
+        "minAge": 21,
+        "maxAge": 29,
+        "minCash": 10000,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2012
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "hire_bailiffs_wait_court",
+          "label": "Pay £6,000 in High Court writ fees to evict them clean",
+          "requirementsText": "Requires £6,000 cash",
+          "requires": {
+            "minCash": 6000
+          },
+          "effects": {
+            "cashDelta": -6000,
+            "stressDelta": 10,
+            "reputationTag": "by_the_book"
+          },
+          "outcome": "Five weeks, two hearings and a bailiff called Derek. The flat is yours again, minus the curtains."
+        },
+        {
+          "id": "bring_heavies_cut_power",
+          "label": "Kill the fuse box outside and hire three lads to walk them out",
+          "effects": {
+            "cashDelta": -1200,
+            "heatDelta": 9,
+            "stressDelta": 8,
+            "reputationTag": "no_nonsense_landlord"
+          },
+          "outcome": "The lights go out at nine and the guests are on the pavement by ten. Someone films the corridor.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "Unlawful Eviction Fine",
+            "callbackBody": "One of the squatters takes your corridor video to the council and lands you with a hefty penalty.",
+            "cashDelta": -5500
+          }
+        }
+      ]
+    },
+    {
+      "id": "lx_ghost_kitchen_hygiene_fail",
+      "category": "finance_shocks",
+      "stage": "young_adult",
+      "headline": "Fridge Dies Right Before a Viral Food Drop",
+      "body": "Your late-night smash-burger delivery kitchen is pulling hot cash until the main walk-in cooler dies at midnight. A huge local food creator is parked outside filming while the beef warms up.",
+      "oncePerLife": true,
+      "interrupt": "money",
+      "triggers": {
+        "minAge": 20,
+        "maxAge": 28,
+        "minCash": 3940,
+        "cityHub": "US_METRO",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2016
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "bin_stock_kill_stream",
+          "label": "Bin $2,500 of meat, shut the app, and protect your rep",
+          "effects": {
+            "cashDelta": -1970,
+            "stressDelta": 6,
+            "reputationTag": "clean_kitchen"
+          },
+          "outcome": "Forty pounds of chuck goes in the dumpster. The creator films a closed shutter and moves on to a taco truck."
+        },
+        {
+          "id": "grill_hot_ride_hype",
+          "label": "Cook hot anyway and cash in on the viral rush",
+          "effects": {
+            "cashDelta": 5120,
+            "fameDelta": 6,
+            "heatDelta": 5,
+            "reputationTag": "greasy_hustler"
+          },
+          "outcome": "The video does three million views. The orders do not stop until four in the morning.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "Health Raid Slams Shutters",
+            "callbackBody": "Food-poisoning complaints bring city inspectors down hard and wipe out your brand.",
+            "cashDelta": -7090,
+            "fameDelta": -8
+          }
+        }
+      ]
+    },
+    {
+      "id": "lx_catfish_sugar_daddy_blackmail",
+      "category": "dating_family",
+      "stage": "young_adult",
+      "headline": "Glossy Match Turns Into a Sextortion Trap",
+      "body": "After three nights chatting with a 'private-jet' match, edited screenshots hit your phone with a threat to blast them to your family and boss unless £1,800 lands in crypto.",
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "triggers": {
+        "minAge": 19,
+        "maxAge": 26,
+        "cityHub": "ANY",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2016
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "block_cold_call_bluff",
+          "label": "Block every account cold and refuse to pay a penny",
+          "effects": {
+            "stressDelta": 10,
+            "fameDelta": -2,
+            "reputationTag": "cold_nerves"
+          },
+          "outcome": "Two cousins receive something strange and delete it. Your boss never mentions it. You do not sleep well for a fortnight."
+        },
+        {
+          "id": "pay_extortion_panicked",
+          "label": "Pay £1,800 fast to keep family out of it",
+          "requirementsText": "Requires £1,800 cash",
+          "requires": {
+            "minCash": 1800
+          },
+          "effects": {
+            "cashDelta": -1800,
+            "stressDelta": 14,
+            "reputationTag": "soft_target"
+          },
+          "outcome": "The money goes. The account goes quiet. The quiet does not feel like an ending.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "Blackmailer Comes Back Hungry",
+            "callbackBody": "Paying once flags you as easy money—they return demanding another three grand.",
+            "cashDelta": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "lx_marbella_jet_ski_collision",
+      "category": "lifestyle_vip_parties",
+      "stage": "young_adult",
+      "isWildcardShock": true,
+      "headline": "Jet-Ski Crash Off Banus Pier",
+      "body": "Showing off after beach drinks, you clip a swell and slam a hired jet-ski into a moored tender. The dock boss holds your ID demanding €12,000 cash before calling police.",
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "triggers": {
+        "minAge": 20,
+        "maxAge": 32,
+        "minCash": 15000,
+        "cityHub": "MARBELLA",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2002
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "pay_dock_keep_clean",
+          "label": "Hit ATMs, pay £10,500 cash, and stay off police logs",
+          "requirementsText": "Requires £10,500 cash",
+          "requires": {
+            "minCash": 10500
+          },
+          "effects": {
+            "cashDelta": -10500,
+            "stressDelta": 8,
+            "heatDelta": -2
+          },
+          "outcome": "Four cash machines and one counted envelope later, the dock boss hands back your passport and wishes you a pleasant holiday."
+        },
+        {
+          "id": "refuse_cash_face_court",
+          "label": "Refuse to pay and get pulled into a Spanish court cell",
+          "effects": {
+            "cashDelta": -14000,
+            "heatDelta": 10,
+            "healthDelta": -4,
+            "stressDelta": 14,
+            "reputationTag": "reckless_expat"
+          },
+          "outcome": "Two nights in a Málaga cell, a lawyer who bills by the sigh, and a final figure considerably larger than the envelope would have been."
+        }
+      ]
+    },
+    {
+      "id": "lx_dubai_crypto_influencer_rug",
+      "category": "career_fame",
+      "stage": "prime_hustle",
+      "headline": "Sixty Grand for One Hype Story",
+      "body": "A slick Dubai promoter slides £60,000 in stablecoins across a hotel table for one story pushing a new coin—knowing insiders dump it at midnight.",
+      "oncePerLife": true,
+      "triggers": {
+        "minAge": 25,
+        "maxAge": 42,
+        "minFame": 1,
+        "cityHub": "DUBAI",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2018
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "post_hype_bank_sixty_k",
+          "label": "Post the hype clip, pocket £60,000, and delete by Friday",
+          "effects": {
+            "cashDelta": 60000,
+            "fameDelta": -10,
+            "heatDelta": 6,
+            "reputationTag": "scam_shill"
+          },
+          "outcome": "Fifteen seconds of enthusiasm, sixty thousand pounds, and a coin chart that looks like a cliff by Thursday.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "Fraud Sleuth Exposes Wallet",
+            "callbackBody": "A viral breakdown links your promo to the rug-pull and torches sponsor deals.",
+            "fameDelta": -14,
+            "cashDelta": -25000
+          }
+        },
+        {
+          "id": "warn_followers_walk",
+          "label": "Pass on the cash and warn your crowd off fake coins",
+          "effects": {
+            "fameDelta": 8,
+            "stressDelta": 2,
+            "reputationTag": "trusted_voice"
+          },
+          "outcome": "The promoter finds someone else by the end of lunch. When the coin collapses, your old warning does the rounds."
+        }
+      ]
+    },
+    {
+      "id": "lx_london_black_cab_test_or_uber_gang",
+      "category": "property_economy",
+      "stage": "prime_hustle",
+      "headline": "Dodgy VIP Plates vs. Learning the Knowledge",
+      "body": "Late-night driving barely beats rent. A fixer offers cloned private-hire plates for £3,500 tomorrow—or you grind two gruelling years for a proper Black Cab badge.",
+      "oncePerLife": true,
+      "triggers": {
+        "minAge": 26,
+        "maxAge": 40,
+        "maxCash": 25000,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2013
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "grind_knowledge_badge",
+          "label": "Grind every street on a bike and earn the real badge",
+          "effects": {
+            "cashDelta": -2000,
+            "stressDelta": 9,
+            "reputationTag": "proper_cabbie"
+          },
+          "outcome": "Twenty-five thousand streets, a bike in all weathers, and an examiner who asks for the quickest way from Wapping to Willesden as if it were a kindness.",
+          "delayedCallback": {
+            "yearsLater": 3,
+            "callbackHeadline": "Badge Money Locks In",
+            "callbackBody": "Your badge turns into steady, unshakeable London cash year after year.",
+            "cashDelta": 28000,
+            "fameDelta": 3
+          }
+        },
+        {
+          "id": "buy_dodgy_plates",
+          "label": "Pay £3,500 for fast VIP airport runs right now",
+          "requirementsText": "Requires £3,500 cash",
+          "requires": {
+            "minCash": 3500
+          },
+          "effects": {
+            "cashDelta": 9500,
+            "heatDelta": 7,
+            "reputationTag": "ghost_chauffeur"
+          },
+          "outcome": "Heathrow, Luton, Heathrow again. The money is good and the plates belong to a Prius in Croydon."
+        }
+      ]
+    },
+    {
+      "id": "lx_night_shift_nhs_pharmacy_theft",
+      "category": "health_vices",
+      "stage": "prime_hustle",
+      "headline": "Old Mate Corners You by the Loading Bay",
+      "body": "Working late logistics near a hospital, an old estate face steps out by the skips offering £2,500 cash if a crate of painkillers 'goes missing.'",
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "triggers": {
+        "minAge": 26,
+        "maxAge": 44,
+        "minCrimeHeat": 10,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 1995
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "leave_bay_unlocked",
+          "label": "Leave the side cage unlocked five minutes for £2,500",
+          "effects": {
+            "cashDelta": 2500,
+            "heatDelta": 12,
+            "stressDelta": 8,
+            "reputationTag": "pill_plug"
+          },
+          "outcome": "Five minutes on your phone in the canteen. The stock count is short on Thursday and everyone is asked where they were."
+        },
+        {
+          "id": "slam_shutter_shut",
+          "label": "Slam the steel shutter and tell him to stay away",
+          "effects": {
+            "stressDelta": 4,
+            "healthDelta": 2,
+            "reputationTag": "drew_the_line"
+          },
+          "outcome": "The shutter comes down hard enough to rattle the skips. He does not come back to that bay."
+        }
+      ]
+    }
+  ]
+}

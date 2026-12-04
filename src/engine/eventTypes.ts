@@ -49,6 +49,12 @@ export const EVENT_CATEGORIES = [
   'travel_relocation',
   'crew_memory',
   'endgame_legacy',
+  // Choice-first batch categories (lx_* life events).
+  'crime_street',
+  'career_fame',
+  'property_economy',
+  'dating_family',
+  'wildcard_shock',
 ] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 

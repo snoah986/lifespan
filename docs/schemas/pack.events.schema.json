@@ -52,7 +52,12 @@
               "finance_shocks",
               "travel_relocation",
               "crew_memory",
-              "endgame_legacy"
+              "endgame_legacy",
+              "crime_street",
+              "career_fame",
+              "property_economy",
+              "dating_family",
+              "wildcard_shock"
             ]
           },
           "title": {

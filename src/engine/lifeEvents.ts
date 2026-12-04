@@ -45,11 +45,21 @@ const moneyWeeks = (sim: Sim): number => {
   return Number(sim.state.player.money.units) / Number(awe.units);
 };
 
+/**
+ * Stage names used by authored batches, mapped onto the engine's life stages (stageForAge). Accepted wherever a
+ * life event names a stage; ages in `triggers` still do the fine filtering.
+ */
+export const LIFE_EVENT_STAGE_ALIASES = { teen_school: 'adolescence', young_adult: 'adulthood', prime_hustle: 'adulthood' } as const;
+const LIFE_EVENT_STAGES = [...LIFE_STAGES, ...(Object.keys(LIFE_EVENT_STAGE_ALIASES) as (keyof typeof LIFE_EVENT_STAGE_ALIASES)[])] as const;
+const StageSchema = z.enum(LIFE_EVENT_STAGES);
+type LifeEventStage = (typeof LIFE_EVENT_STAGES)[number];
+const engineStage = (stage: LifeEventStage): string => (LIFE_EVENT_STAGE_ALIASES as Record<string, string>)[stage] ?? stage;
+
 const TriggerSchema = z
   .strictObject({
-    stages: z.array(z.enum(LIFE_STAGES)).optional(),
+    stages: z.array(StageSchema).optional(),
     /** Single-stage shorthand used by the newer batches. */
-    stage: z.enum(LIFE_STAGES).optional(),
+    stage: StageSchema.optional(),
     age: z.strictObject({ min: z.int().min(0).max(130), max: z.int().min(0).max(130) }).optional(),
     minAge: z.int().min(0).max(130).optional(),
     maxAge: z.int().min(0).max(130).optional(),
@@ -149,7 +159,7 @@ export const LifeEventDefinitionSchema = z
     headline: TextTemplateSchema.optional(),
     body: TextTemplateSchema,
     /** Single-stage shorthand. */
-    stage: z.enum(LIFE_STAGES).optional(),
+    stage: StageSchema.optional(),
     /** A once-in-a-life shock: the card UI calls it out. */
     isWildcardShock: z.boolean().default(false),
     /** Relative frequency among the events this life qualifies for. */
@@ -236,6 +246,11 @@ const CATEGORY_LABELS: Record<string, string> = {
   travel_relocation: 'Travel',
   crew_memory: 'Crew',
   endgame_legacy: 'Legacy',
+  crime_street: 'Street',
+  career_fame: 'Career & fame',
+  property_economy: 'Property',
+  dating_family: 'Dating & family',
+  wildcard_shock: 'Wildcard',
 };
 
 /** Card kicker label, never a raw snake_case category. */
@@ -252,7 +267,8 @@ function memoryOf(sim: Sim): LifeEventMemory {
 }
 
 function stageList(def: LifeEventDefinition): readonly string[] | undefined {
-  return def.triggers.stages ?? (def.stage ? [def.stage] : def.triggers.stage ? [def.triggers.stage] : undefined);
+  const named = def.triggers.stages ?? (def.stage ? [def.stage] : def.triggers.stage ? [def.triggers.stage] : undefined);
+  return named?.map(engineStage);
 }
 
 function ageRange(def: LifeEventDefinition): { min: number; max: number } | undefined {
