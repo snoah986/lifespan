@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "world_rules"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "anchorRipples": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "triggerAnchors": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          },
+          "fromYear": {
+            "type": "integer",
+            "minimum": 1945,
+            "maximum": 2200
+          },
+          "toYear": {
+            "type": "integer",
+            "minimum": 1945,
+            "maximum": 2200
+          },
+          "effect": {
+            "type": "object",
+            "properties": {
+              "incomeTaxBp": {
+                "type": "integer",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "wageBp": {
+                "type": "integer",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "employmentAccessBp": {
+                "type": "integer",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "housingCostBp": {
+                "type": "integer",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "housingAccessBp": {
+                "type": "integer",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "unrestBp": {
+                "type": "integer",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "turnLawsOn": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                }
+              },
+              "turnLawsOff": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 8
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "triggerAnchors",
+          "fromYear",
+          "effect",
+          "headline",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "anchorRipples"
+  ],
+  "additionalProperties": false
+}

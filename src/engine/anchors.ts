@@ -53,7 +53,29 @@ export function breakAnchor(sim: Sim, anchor: string, source: string, note?: str
   if (note) log(sim, { kind: 'milestone', title: 'The record diverges', text: note, significance: 4, eventId: `anchor_${domain}` });
   addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender: paperName(s.region), subject: title, body: note ?? title });
   react(sim, rec);
+  applyTransatlanticRipples(sim, rec);
   return true;
+}
+
+function applyTransatlanticRipples(sim: Sim, rec: AnchorRecord): void {
+  const year = yearOfDay(rec.day);
+  const world = (sim.state.world ??= {});
+  const applied = (world.appliedRipples ??= []);
+  for (const pack of sim.content.worldRules) for (const ripple of pack.anchorRipples) {
+    if (applied.includes(ripple.id) || year < ripple.fromYear || (ripple.toYear !== undefined && year > ripple.toYear)) continue;
+    if (!ripple.triggerAnchors.includes(rec.anchor)) continue;
+    const fx = ripple.effect;
+    for (const key of ['incomeTaxBp', 'wageBp', 'employmentAccessBp', 'housingCostBp', 'housingAccessBp', 'unrestBp'] as const) {
+      const delta = fx[key] ?? 0;
+      if (delta) sim.state.policyModifiers[key] = clamp(sim.state.policyModifiers[key] + delta, -5000, 5000);
+    }
+    for (const id of fx.turnLawsOn) sim.state.lawOverrides[id] = 'on';
+    for (const id of fx.turnLawsOff) sim.state.lawOverrides[id] = 'off';
+    applied.push(ripple.id);
+    syncHistoricalLaws(sim);
+    addHeadline(sim, { kind: 'divergence', title: ripple.headline, text: `A cross-Atlantic consequence of ${rec.anchor.replace(/_/g, ' ')} reshapes policy and law.`, anchor: rec.anchor });
+    addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender: 'Foreign affairs desk', subject: ripple.headline, body: `A policy response has been recorded following ${rec.anchor.replace(/_/g, ' ')}. The linked statutory rules have been updated.` });
+  }
 }
 
 /** The world pushes back. Each reaction is mechanical and read by the systems through worldView / state.world. */

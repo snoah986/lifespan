@@ -4,7 +4,7 @@ import { createLifeState } from './creation';
 import { Game } from './game';
 import { breakAnchor } from './anchors';
 import { anchorWeightBoost, anchorsReferenced, worldField } from './worldView';
-import { applyEffects, isEligible } from './events';
+import { applyEffects, isEligible, syncHistoricalLaws } from './events';
 import { check } from './sim';
 import { dayFromIso } from './calendar';
 import { buildChronicle } from './chronicle';
@@ -95,6 +95,21 @@ describe('world state anchors', () => {
     expect(game.state.policyModifiers.unrestBp).toBeGreaterThan(0);
     game.state.city = 'new_york';
     expect(worldField(game.state, ['crackdown'])).toBe(false);
+  });
+
+  it('applies cross-Atlantic anchor ripples once and activates linked statutes', () => {
+    const game = adult('ripple');
+    game.state.day = dayFromIso('1980-01-01');
+    syncHistoricalLaws(game.sim);
+    const before = game.state.policyModifiers.housingCostBp;
+    breakAnchor(game.sim, 'uk_pm_1979', 'office');
+    expect(game.state.world!.appliedRipples).toContain('uk_deregulation_cross_border_finance');
+    expect(game.state.policyModifiers.housingCostBp).toBe(before + 250);
+    expect(game.state.lawOverrides.uk_employment_act_1980).toBe('on');
+    expect(game.state.inbox.some((paper) => paper.sender === 'Foreign affairs desk')).toBe(true);
+    const after = game.state.policyModifiers.housingCostBp;
+    breakAnchor(game.sim, 'uk_pm_1979', 'office');
+    expect(game.state.policyModifiers.housingCostBp).toBe(after);
   });
 
   it('history whose anchor broke does not happen, and is recorded as a counterfactual', () => {

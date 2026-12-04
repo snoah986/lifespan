@@ -509,3 +509,30 @@ export const MediaRulesPackSchema = z.strictObject({
   })).min(1),
 });
 export type MediaRulesPack = z.infer<typeof MediaRulesPackSchema>;
+
+/** Cross-Atlantic consequences of a player-diverged history anchor. */
+export const WorldRulesPackSchema = z.strictObject({
+  kind: z.literal('world_rules'),
+  id: IdSchema,
+  anchorRipples: z.array(z.strictObject({
+    id: IdSchema,
+    triggerAnchors: z.array(IdSchema).min(1),
+    fromYear: z.int().min(1945).max(2200),
+    toYear: z.int().min(1945).max(2200).optional(),
+    effect: z.strictObject({
+      incomeTaxBp: z.int().min(-5000).max(5000).optional(),
+      wageBp: z.int().min(-5000).max(5000).optional(),
+      employmentAccessBp: z.int().min(-5000).max(5000).optional(),
+      housingCostBp: z.int().min(-5000).max(5000).optional(),
+      housingAccessBp: z.int().min(-5000).max(5000).optional(),
+      unrestBp: z.int().min(-5000).max(5000).optional(),
+      turnLawsOn: z.array(IdSchema).default([]),
+      turnLawsOff: z.array(IdSchema).default([]),
+    }),
+    headline: z.string().min(8),
+    ...sourced,
+  }).superRefine((r, ctx) => {
+    if (r.toYear !== undefined && r.toYear < r.fromYear) ctx.addIssue({ code: 'custom', path: ['toYear'], message: 'toYear is before fromYear' });
+  })).min(1),
+});
+export type WorldRulesPack = z.infer<typeof WorldRulesPackSchema>;

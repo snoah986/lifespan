@@ -9,7 +9,7 @@ import { LineCounter, isNode, parseDocument, type Document } from 'yaml';
 import type { z } from 'zod';
 import type { EventDef } from '../engine/eventTypes';
 import { referencedRules, type GrammarVariant } from '../writing/types';
-import type { EconomicsPack, EducationPack, HistoricalEvent, JusticePack, Law, MediaRulesPack, OfficeHoldersPack, QualificationPack, SportsPathwayPack } from '../world/historyTypes';
+import type { EconomicsPack, EducationPack, HistoricalEvent, JusticePack, Law, MediaRulesPack, OfficeHoldersPack, QualificationPack, SportsPathwayPack, WorldRulesPack } from '../world/historyTypes';
 import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
 
 export interface ContentError {
@@ -55,6 +55,7 @@ export interface LoadedContent {
   sportsPathways: SportsPathwayPack[];
   justice: JusticePack[];
   mediaRules: MediaRulesPack[];
+  worldRules: WorldRulesPack[];
 }
 
 type PathKey = string | number;
@@ -209,6 +210,7 @@ export function crossCheck(
     sportsPathways: [],
     justice: [],
     mediaRules: [],
+    worldRules: [],
   };
 
   const packIds = new Map<string, string>();
@@ -273,6 +275,9 @@ export function crossCheck(
       case 'media_rules':
         content.mediaRules.push(pack);
         break;
+      case 'world_rules':
+        content.worldRules.push(pack);
+        break;
     }
   }
 
@@ -298,6 +303,17 @@ export function crossCheck(
   const usedRules = new Set<string>();
   const officeAnchors = new Set(content.offices.flatMap((pack) => pack.holders.map((holder) => holder.anchor)));
   const knownAnchors = new Set([...officeAnchors, ...[...content.timeline.values()].flatMap((event) => event.divergence.mode === 'conditional' ? [event.divergence.anchor] : [])]);
+  const rippleOwner = new Map<string, string>();
+  for (const f of files) if (f.pack.kind === 'world_rules') f.pack.anchorRipples.forEach((ripple, i) => {
+    if (rippleOwner.has(ripple.id)) err(f, ['anchorRipples', i, 'id'], `duplicate anchor ripple id "${ripple.id}" (also in ${rippleOwner.get(ripple.id)})`);
+    rippleOwner.set(ripple.id, f.file);
+    ripple.triggerAnchors.forEach((anchor, ai) => {
+      if (!knownAnchors.has(anchor)) err(f, ['anchorRipples', i, 'triggerAnchors', ai], `ripple refers to unknown anchor "${anchor}"`);
+    });
+    [...ripple.effect.turnLawsOn, ...ripple.effect.turnLawsOff].forEach((law, li) => {
+      if (!content.laws.has(law)) err(f, ['anchorRipples', i, 'effect', li < ripple.effect.turnLawsOn.length ? 'turnLawsOn' : 'turnLawsOff', li < ripple.effect.turnLawsOn.length ? li : li - ripple.effect.turnLawsOn.length], `ripple refers to unknown law "${law}"`);
+    });
+  });
   for (const f of files) {
     for (const { path, text } of templatesOf(f.pack)) {
       for (const rule of referencedRules(text)) {

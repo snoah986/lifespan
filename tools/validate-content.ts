@@ -20,5 +20,6 @@ console.log(
     `${content!.laws.size} laws, ${content!.offices.length} office lists, ${content!.education.length} education systems, ` +
     `${content!.qualifications.length} qualification maps, ${content!.sportsPathways.length} sports pathways, ` +
     `${content!.justice.length} justice systems, ${content!.mediaRules.length} media rule sets, ` +
-    `${content!.mediaRules.reduce((n, pack) => n + pack.timelineHooks.length, 0)} media timeline hooks.`,
+    `${content!.mediaRules.reduce((n, pack) => n + pack.timelineHooks.length, 0)} media timeline hooks, ` +
+    `${content!.worldRules.reduce((n, pack) => n + pack.anchorRipples.length, 0)} anchor ripples.`,
 );

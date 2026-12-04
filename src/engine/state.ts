@@ -300,7 +300,7 @@ export interface GameState {
   /** Newspaper headlines about the world: divergences and the history that did not happen. */
   headlines?: Headline[];
   /** Downstream world reactions to broken anchors (worldView.ts reads them). */
-  world?: { crackdownCity?: City; crackdownUntil?: Day };
+  world?: { crackdownCity?: City; crackdownUntil?: Day; appliedRipples?: string[] };
   activeLaws: string[];
   policyModifiers: { housingCostBp: number; incomeTaxBp: number; wageBp: number; employmentAccessBp: number; housingAccessBp: number; unrestBp: number };
   lawOverrides: Record<string, 'on' | 'off'>;
