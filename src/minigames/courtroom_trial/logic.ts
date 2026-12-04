@@ -13,7 +13,9 @@ import {
   type Intensity,
   type MinigameInput,
   type MinigameResult,
+  type MinigameVerdict,
 } from '../types';
+import { readWorldContext, type WorldContext } from '../shared/worldContext';
 import {
   resolveCourtSkin,
   type CourtClaimTemplate,
@@ -44,8 +46,8 @@ function round3(value: number): number {
 }
 
 export type CourtPanel = 'exhibits' | 'witnesses';
-export type CourtAction = 'present' | 'cross' | 'object' | 'rebut';
-export type CourtEnding = 'verdict' | 'mistrial';
+export type CourtAction = 'present' | 'cross' | 'object' | 'plea';
+export type CourtEnding = 'verdict' | 'mistrial' | 'plea';
 
 export interface CourtConfig {
   readonly difficulty: number;
@@ -54,6 +56,15 @@ export interface CourtConfig {
   readonly claimIntervalMs: number;
   readonly objectionWindowMs: number;
   readonly maxClaims: number;
+  readonly speedEnabled: boolean;
+}
+
+export interface CourtCaseFile {
+  readonly caseId: string;
+  readonly suspectId: string;
+  readonly witnessIds: readonly string[];
+  readonly forensicClues: readonly string[];
+  evidenceStrength: number;
 }
 
 export interface CourtExhibitState extends CourtExhibit {
@@ -84,7 +95,7 @@ export interface CourtStats {
   objections: number;
   sustained: number;
   overruled: number;
-  rebuttals: number;
+  pleas: number;
   claimsLanded: number;
   claimsMissed: number;
   witnessBreaks: number;
@@ -93,12 +104,16 @@ export interface CourtStats {
 export interface CourtState {
   readonly skin: CourtSkin;
   readonly config: CourtConfig;
+  readonly context: WorldContext;
+  readonly caseFile: CourtCaseFile;
+  caseLabel: string;
   readonly exhibits: CourtExhibitState[];
   readonly witnesses: CourtWitnessState[];
   readonly claims: CourtClaimState[];
   activeClaim: CourtClaimState | null;
   jurySway: number;
   composure: number;
+  speed: 1 | 2;
   claimTimerMs: number;
   elapsedMs: number;
   nextClaimId: number;
@@ -107,6 +122,11 @@ export interface CourtState {
   stats: CourtStats;
   status: string;
   lastOutcome: 'neutral' | 'good' | 'bad';
+  pleaEntered: boolean;
+  verdict: MinigameVerdict | null;
+  sentenceMultiplier: number;
+  payoutMultiplier: number;
+  reputationDelta: number;
   finished: boolean;
   reason: CourtEnding | null;
 }
@@ -126,7 +146,7 @@ export function createCourtConfig(input: MinigameInput): CourtConfig {
   const difficulty = clamp01(Number.isFinite(input.difficulty) ? input.difficulty : 0.5);
   const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
   const pacing = PACING[intensity];
-  const sessionSeconds = Math.round(clamp(input.targetDurationSec, 20, 300));
+  const sessionSeconds = Math.round(clamp(input.targetDurationSec, 30, 180));
   return {
     difficulty,
     intensity,
@@ -134,6 +154,7 @@ export function createCourtConfig(input: MinigameInput): CourtConfig {
     claimIntervalMs: Math.round(clamp((8200 - difficulty * 2400) * pacing.claim, 2800, 14000)),
     objectionWindowMs: Math.round(clamp((2800 - difficulty * 700) * pacing.window, 900, 4200)),
     maxClaims: Math.min(MAX_CLAIMS, Math.max(3, Math.round(sessionSeconds / 12))),
+    speedEnabled: sessionSeconds >= 60,
   };
 }
 
@@ -143,15 +164,40 @@ function makeWitness(witness: CourtWitness): CourtWitnessState {
 
 export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: RandomStream): CourtState {
   const config = createCourtConfig(input);
+  const context = readWorldContext(input);
+  const caseLabel =
+    typeof context.raw.caseLabel === 'string' && context.raw.caseLabel.trim().length > 0
+      ? context.raw.caseLabel.trim()
+      : `${context.caseId} · ${context.suspectId}`;
+  const contextExhibits = context.forensicClues
+    .slice(0, Math.max(0, 6 - skin.exhibits.length))
+    .map((clue, index) => ({
+      id: `case_clue_${index}`,
+      label: clue,
+      detail: `Drawn from case file ${context.caseId}.`,
+      strength: 0.58 + index * 0.05,
+      relevance: 0.78,
+      kind: 'case_file',
+    }));
   const state: CourtState = {
     skin,
     config,
-    exhibits: skin.exhibits.map((exhibit) => ({ ...exhibit, used: false })),
+    context,
+    caseFile: {
+      caseId: context.caseId,
+      suspectId: context.suspectId,
+      witnessIds: context.witnessIds,
+      forensicClues: context.forensicClues,
+      evidenceStrength: 0,
+    },
+    caseLabel,
+    exhibits: [...skin.exhibits, ...contextExhibits].map((exhibit) => ({ ...exhibit, used: false })),
     witnesses: skin.witnesses.map(makeWitness),
     claims: [],
     activeClaim: null,
     jurySway: 50,
     composure: 100,
+    speed: 1,
     claimTimerMs: config.claimIntervalMs * 0.45,
     elapsedMs: 0,
     nextClaimId: 1,
@@ -163,13 +209,18 @@ export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: Ran
       objections: 0,
       sustained: 0,
       overruled: 0,
-      rebuttals: 0,
+      pleas: 0,
       claimsLanded: 0,
       claimsMissed: 0,
       witnessBreaks: 0,
     },
-    status: `${skin.role} rises. ${skin.caseLabel} is called.`,
+    status: `${skin.role} rises. ${caseLabel} is called.`,
     lastOutcome: 'neutral',
+    pleaEntered: false,
+    verdict: null,
+    sentenceMultiplier: 1,
+    payoutMultiplier: 1,
+    reputationDelta: 0,
     finished: false,
     reason: null,
   };
@@ -192,11 +243,11 @@ export function currentSelection(state: CourtState): CourtExhibitState | CourtWi
 }
 
 export function availableCourtActions(): readonly CourtAction[] {
-  return ['present', 'cross', 'object', 'rebut'];
+  return ['present', 'cross', 'object', 'plea'];
 }
 
 export function courtActionLabel(action: CourtAction): string {
-  return action === 'present' ? 'PRESENT EXHIBIT' : action === 'cross' ? 'CROSS-EXAMINE' : action === 'object' ? 'OBJECT' : 'REBUT';
+  return action === 'present' ? 'PRESENT EXHIBIT' : action === 'cross' ? 'CROSS-EXAMINE' : action === 'object' ? 'OBJECT' : 'PLEA / SETTLEMENT';
 }
 
 /** Spawn the next opposing point; it becomes the live objection window. */
@@ -252,6 +303,7 @@ export function presentExhibit(state: CourtState): CourtActionOutcome {
   const quality = exhibit.strength * exhibit.relevance;
   const move = (quality - 0.32) * 18;
   shiftSway(state, move);
+  state.caseFile.evidenceStrength = clamp(state.caseFile.evidenceStrength + quality * 22, 0, 100);
   state.status = `${exhibit.label} entered. ${quality > 0.55 ? 'The jury leans in.' : 'The judge looks unimpressed.'}`;
   state.lastOutcome = move >= 0 ? 'good' : 'bad';
   return { ok: true, action: 'present', message: state.status };
@@ -318,24 +370,14 @@ export function objectToClaim(state: CourtState): CourtActionOutcome {
   return { ok: true, action: 'object', message: state.status };
 }
 
-/** Rebut a live claim: softer than an objection, but usable outside the window. */
-export function rebutClaim(state: CourtState): CourtActionOutcome {
-  if (state.finished) return reject(state, 'rebut', 'The court has risen.');
-  state.stats.rebuttals += 1;
-  shiftComposure(state, -6);
-  const claim = state.activeClaim;
-  if (!claim || claim.resolved) {
-    shiftSway(state, 1);
-    state.status = 'You make a short rebuttal to the room.';
-    state.lastOutcome = 'neutral';
-    return { ok: true, action: 'rebut', message: state.status };
-  }
-  shiftSway(state, claim.impact * 0.45);
-  claim.resolved = true;
-  state.activeClaim = null;
-  state.status = `Rebuttal lands: ${claim.text}`;
-  state.lastOutcome = claim.impact > 0 ? 'good' : 'neutral';
-  return { ok: true, action: 'rebut', message: state.status };
+/** Accept a plea or settlement: end the case and lock the verdict economics. */
+export function enterPlea(state: CourtState): CourtActionOutcome {
+  if (state.finished) return reject(state, 'plea', 'The court has risen.');
+  state.stats.pleas += 1;
+  state.pleaEntered = true;
+  state.verdict = state.jurySway >= 50 ? state.skin.verdictWin : state.skin.verdictLoss;
+  finish(state, 'plea');
+  return { ok: true, action: 'plea', message: state.status };
 }
 
 export function executeCourtAction(state: CourtState, action: CourtAction): CourtActionOutcome {
@@ -346,9 +388,17 @@ export function executeCourtAction(state: CourtState, action: CourtAction): Cour
       return crossWitness(state);
     case 'object':
       return objectToClaim(state);
-    case 'rebut':
-      return rebutClaim(state);
+    case 'plea':
+      return enterPlea(state);
   }
+}
+
+/** Long hearings can run at 2×; routine sessions keep the control locked. */
+export function toggleCourtSpeed(state: CourtState): CourtActionOutcome {
+  if (!state.config.speedEnabled) return reject(state, 'plea', 'Short hearing: speed control locked.');
+  state.speed = state.speed === 1 ? 2 : 1;
+  state.status = `Hearing speed ${state.speed}×.`;
+  return { ok: true, action: 'plea', message: state.status };
 }
 
 export function selectPanel(state: CourtState, panel: CourtPanel): void {
@@ -372,21 +422,59 @@ function applyClaim(state: CourtState, claim: CourtClaimState, missed: boolean):
   state.lastOutcome = 'bad';
 }
 
+function applyVerdictEconomics(state: CourtState): void {
+  const score = courtScore(state);
+  const verdict = state.verdict ?? state.skin.verdictLoss;
+  switch (verdict) {
+    case 'convicted':
+      state.sentenceMultiplier = clamp(1.05 + (1 - score) * 0.4, 0, 5);
+      break;
+    case 'denied':
+      state.sentenceMultiplier = clamp(1.0 + (1 - score) * 0.3, 0, 5);
+      break;
+    case 'settled':
+      state.sentenceMultiplier = 0.55;
+      break;
+    case 'paroled':
+      state.sentenceMultiplier = 0.25;
+      break;
+    case 'acquitted':
+      state.sentenceMultiplier = 0;
+      break;
+  }
+  const payoutBase: Record<MinigameVerdict, number> = {
+    acquitted: 1,
+    settled: 1.1,
+    paroled: 0.75,
+    convicted: 0.4,
+    denied: 0.2,
+  };
+  state.payoutMultiplier = clamp(payoutBase[verdict] + score * 0.15, 0, 1.5);
+  const favourable = verdict === 'acquitted' || verdict === 'settled' || verdict === 'paroled';
+  state.reputationDelta = clamp((favourable ? score : score - 1) * 0.6, -1, 1);
+}
+
 function finish(state: CourtState, reason: CourtEnding): void {
   state.finished = true;
   state.reason = reason;
   if (reason === 'mistrial') {
+    state.verdict = state.skin.verdictLoss;
     state.status = 'Mistrial. The room is lost.';
     state.lastOutcome = 'bad';
   } else {
-    state.status = state.jurySway >= 55 ? `Verdict: ${state.skin.winVerdict}.` : `Verdict: ${state.skin.lossVerdict}.`;
+    if (!state.verdict) {
+      const won = state.jurySway >= 55;
+      state.verdict = won ? state.skin.verdictWin : state.skin.verdictLoss;
+    }
+    state.status = `Verdict: ${state.verdict}.`;
   }
+  applyVerdictEconomics(state);
 }
 
 /** Advance the claim clock; claims land if the objection window is allowed to close. */
 export function tickCourt(state: CourtState, deltaMs: number, rng: RandomStream): { finished: boolean; reason: CourtEnding | null } {
   if (state.finished) return { finished: true, reason: state.reason };
-  const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_COURT_STEP_MS);
+  const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_COURT_STEP_MS) * state.speed;
   if (step <= 0) return { finished: false, reason: null };
   state.elapsedMs += step;
 
@@ -416,13 +504,18 @@ export function courtScore(state: CourtState): number {
   const sway = clamp01(state.jurySway / 100);
   const composure = clamp01(state.composure / 100);
   const totalClaims = Math.max(1, state.stats.claimsLanded + state.stats.sustained);
-  const answered = clamp01((state.stats.sustained + state.stats.rebuttals * 0.5) / totalClaims);
+  const answered = clamp01((state.stats.sustained + state.stats.pleas * 0.5) / totalClaims);
   const exhibitUse = clamp01(state.stats.presented / Math.max(1, state.exhibits.length));
-  return clamp01(0.55 * sway + 0.2 * composure + 0.15 * answered + 0.1 * exhibitUse);
+  const evidence = clamp01(state.caseFile.evidenceStrength / 100);
+  return clamp01(0.45 * sway + 0.18 * composure + 0.15 * answered + 0.1 * exhibitUse + 0.12 * evidence);
 }
 
 export interface CourtSummary {
   score: number;
+  verdict: MinigameVerdict;
+  sentenceMultiplier: number;
+  payoutMultiplier: number;
+  reputationDelta: number;
   metrics: Record<string, number>;
   incidents: string[];
   masteryGain: number;
@@ -438,9 +531,22 @@ export function summarizeCourt(state: CourtState): CourtSummary {
   if (state.stats.overruled > 0) incidents.push('objection_overruled');
   if (state.stats.claimsMissed > 0) incidents.push('claim_landed');
   if (state.stats.presented > 0) incidents.push('exhibit_used');
+  if (state.pleaEntered && !incidents.includes('plea_entered')) incidents.push('plea_entered');
+  const verdict = state.verdict ?? state.skin.verdictLoss;
+  const verdictCode: Record<MinigameVerdict, number> = {
+    acquitted: 1,
+    convicted: 2,
+    settled: 3,
+    paroled: 4,
+    denied: 5,
+  };
 
   return {
     score,
+    verdict,
+    sentenceMultiplier: round2(state.sentenceMultiplier),
+    payoutMultiplier: round2(state.payoutMultiplier),
+    reputationDelta: round2(state.reputationDelta),
     metrics: {
       jurySway: round2(state.jurySway),
       composure: round2(state.composure),
@@ -449,7 +555,11 @@ export function summarizeCourt(state: CourtState): CourtSummary {
       objections: state.stats.objections,
       sustained: state.stats.sustained,
       overruled: state.stats.overruled,
-      rebuttals: state.stats.rebuttals,
+      pleas: state.stats.pleas,
+      verdictCode: verdictCode[verdict],
+      sentenceMultiplier: round2(state.sentenceMultiplier),
+      payoutMultiplier: round2(state.payoutMultiplier),
+      reputationDelta: round2(state.reputationDelta),
       claimsLanded: state.stats.claimsLanded,
       claimsMissed: state.stats.claimsMissed,
       witnessBreaks: state.stats.witnessBreaks,
@@ -484,6 +594,10 @@ export function buildCourtResult(
     durationMs: Math.max(0, Math.round(durationMs)),
     attributeGains: gains as MinigameResult['attributeGains'],
     masteryGain: autoResolved ? Math.min(summary.masteryGain, round3(0.1 + 0.25 * score)) : summary.masteryGain,
+    verdict: summary.verdict,
+    sentenceMultiplier: summary.sentenceMultiplier,
+    payoutMultiplier: summary.payoutMultiplier,
+    reputationDelta: summary.reputationDelta,
     metrics: summary.metrics,
     incidents: summary.incidents,
   });

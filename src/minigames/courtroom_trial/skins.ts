@@ -1,14 +1,13 @@
 /**
  * Courtroom Trial — case books and skins.
  *
- * Four rooms, one simulation: a criminal defence, a civil claim, a regulatory hearing and a
- * disciplinary tribunal. Skins supply exhibits, witnesses, opposing claims and the words the
- * verdict uses; the score always means the same thing.
+ * Four rooms, one simulation: defence, prosecution, civil/regulatory and parole. Skins supply the
+ * exhibits, witnesses and claims; the verdict codes are the shared output contract.
  */
 import type { VisibleAttributeId } from '../../engine/attributes';
-import type { MinigameInput } from '../types';
+import type { MinigameInput, MinigameVerdict } from '../types';
 
-export type CourtSkinId = 'criminal_defense' | 'civil_suit' | 'regulatory_hearing' | 'tribunal';
+export type CourtSkinId = 'criminal_defense' | 'prosecution_brief' | 'civil_regulatory' | 'prison_parole';
 
 export interface CourtExhibit {
   readonly id: string;
@@ -63,8 +62,9 @@ export interface CourtSkin {
   readonly role: string;
   readonly subtitle: string;
   readonly caseLabel: string;
-  readonly winVerdict: string;
-  readonly lossVerdict: string;
+  readonly panelLabel: string;
+  readonly verdictWin: MinigameVerdict;
+  readonly verdictLoss: MinigameVerdict;
   readonly attributes: readonly VisibleAttributeId[];
   readonly exhibits: readonly CourtExhibit[];
   readonly witnesses: readonly CourtWitness[];
@@ -90,6 +90,24 @@ const CRIMINAL_PALETTE: CourtPalette = {
   grid: '#332823',
 };
 
+const PROSECUTION_PALETTE: CourtPalette = {
+  bg: '#161414',
+  bgDeep: '#0d0b0b',
+  panel: '#29201f',
+  panelAlt: '#382b29',
+  wood: '#4f302c',
+  woodLight: '#7b4c42',
+  text: '#f5eae2',
+  dim: '#bca79d',
+  accent: '#c96b55',
+  accentSoft: '#eba38e',
+  good: '#78b28b',
+  bad: '#cf5c52',
+  warn: '#d4ab52',
+  line: '#4e3935',
+  grid: '#352a28',
+};
+
 const CIVIL_PALETTE: CourtPalette = {
   bg: '#15181c',
   bgDeep: '#0c0e11',
@@ -108,50 +126,33 @@ const CIVIL_PALETTE: CourtPalette = {
   grid: '#29333a',
 };
 
-const REGULATORY_PALETTE: CourtPalette = {
-  bg: '#12171a',
-  bgDeep: '#0a0e10',
-  panel: '#1d272a',
-  panelAlt: '#273438',
-  wood: '#2f464a',
-  woodLight: '#487075',
-  text: '#e6f1ef',
-  dim: '#8eaaa5',
-  accent: '#5fc0a0',
-  accentSoft: '#a3e3cc',
-  good: '#5fbf8b',
-  bad: '#d05f58',
-  warn: '#d3b04f',
-  line: '#334a4c',
-  grid: '#243537',
-};
-
-const TRIBUNAL_PALETTE: CourtPalette = {
-  bg: '#1a1713',
-  bgDeep: '#100e0b',
-  panel: '#2b251d',
-  panelAlt: '#393126',
-  wood: '#58452f',
-  woodLight: '#806743',
-  text: '#f3ecdd',
-  dim: '#b7a88e',
-  accent: '#c6a04f',
-  accentSoft: '#e6c982',
-  good: '#7dac73',
-  bad: '#c4624d',
-  warn: '#d2a34b',
-  line: '#4d4030',
-  grid: '#342d22',
+const PAROLE_PALETTE: CourtPalette = {
+  bg: '#17140f',
+  bgDeep: '#0e0c08',
+  panel: '#29241c',
+  panelAlt: '#383225',
+  wood: '#4b3c2a',
+  woodLight: '#786344',
+  text: '#f4eddf',
+  dim: '#b7a98f',
+  accent: '#bfa25b',
+  accentSoft: '#e4cf93',
+  good: '#7eaf81',
+  bad: '#c96654',
+  warn: '#d4ad50',
+  line: '#4a3f2f',
+  grid: '#332c22',
 };
 
 const CRIMINAL: CourtSkin = {
   id: 'criminal_defense',
   venue: 'CROWN COURT · OLD BAILEY',
   role: 'defence counsel',
-  subtitle: 'Crown Court and SDNY criminal trials: hold the Crown to its proof.',
+  subtitle: 'Crown Court and SDNY defence: hold the Crown to its proof.',
   caseLabel: 'THE CROWN v. HALE',
-  winVerdict: 'ACQUITTED',
-  lossVerdict: 'CONVICTED',
+  panelLabel: 'JURY',
+  verdictWin: 'acquitted',
+  verdictLoss: 'convicted',
   attributes: ['analytical', 'publicSpeaking', 'stressTolerance'],
   exhibits: [
     { id: 'forensic', label: 'Forensic report', detail: 'Seal intact; sample logged two hours late.', strength: 0.74, relevance: 0.82, kind: 'document' },
@@ -173,106 +174,111 @@ const CRIMINAL: CourtSkin = {
   palette: CRIMINAL_PALETTE,
 };
 
+const PROSECUTION: CourtSkin = {
+  id: 'prosecution_brief',
+  venue: 'CROWN PROSECUTION SERVICE · COURT 2',
+  role: 'prosecuting counsel',
+  subtitle: 'Prove the world case beyond reasonable doubt without overreaching the file.',
+  caseLabel: 'R v. HALE',
+  panelLabel: 'JURY',
+  verdictWin: 'convicted',
+  verdictLoss: 'acquitted',
+  attributes: ['analytical', 'publicSpeaking', 'memory', 'stressTolerance'],
+  exhibits: [
+    { id: 'chain', label: 'Chain of custody', detail: 'Signed at every transfer, with one courier gap at 02:10.', strength: 0.72, relevance: 0.84, kind: 'document' },
+    { id: 'cell', label: 'Cell-site record', detail: 'Puts the handset at the lock-up within a 400m sector.', strength: 0.8, relevance: 0.9, kind: 'data' },
+    { id: 'swab', label: 'Forensic swab', detail: 'A mixed profile; the major contributor is not the defendant.', strength: 0.76, relevance: 0.86, kind: 'forensics' },
+    { id: 'statement', label: 'Witness statement', detail: 'The eyewitness picked the defendant from a six-person array.', strength: 0.62, relevance: 0.74, kind: 'testimony' },
+    { id: 'custody', label: 'Custody log', detail: 'Shows a lawful arrest but a late caution.', strength: 0.55, relevance: 0.58, kind: 'log' },
+  ],
+  witnesses: [
+    { id: 'io', name: 'DS Hale', role: 'investigating officer', credibility: 76, resistance: 72 },
+    { id: 'scientist', name: 'Dr Voss', role: 'forensic scientist', credibility: 84, resistance: 64 },
+    { id: 'analyst', name: 'Priya Shah', role: 'CCTV analyst', credibility: 68, resistance: 55 },
+  ],
+  claims: [
+    { text: 'The defence says the cell-site sector is too broad to place the defendant.', impact: -7, objectionable: true, kind: 'cell-site' },
+    { text: 'The defence accepts the arrest itself was lawful.', impact: -2, objectionable: false, kind: 'stipulation' },
+    { text: 'The defence says the swab was contaminated in the lab.', impact: -6, objectionable: true, kind: 'forensics' },
+    { text: 'The defence invites the jury to disregard the eyewitness identification.', impact: -5, objectionable: true, kind: 'witness' },
+  ],
+  palette: PROSECUTION_PALETTE,
+};
+
 const CIVIL: CourtSkin = {
-  id: 'civil_suit',
-  venue: 'HIGH COURT · CIVIL LIST',
-  role: 'civil advocate',
-  subtitle: 'Employment, probate, medical and scaffold negligence claims.',
-  caseLabel: 'REED v. MERIDIAN SITE SERVICES',
-  winVerdict: 'CLAIM UPHELD',
-  lossVerdict: 'CLAIM DISMISSED',
+  id: 'civil_regulatory',
+  venue: 'HIGH COURT · CIVIL / REGULATORY LIST',
+  role: 'civil-regulatory advocate',
+  subtitle: 'Employment, medical and scaffold negligence, probate and FCA/SEC notices.',
+  caseLabel: 'REED v. MERIDIAN / FCA NOTICE',
+  panelLabel: 'PANEL',
+  verdictWin: 'settled',
+  verdictLoss: 'denied',
   attributes: ['analytical', 'empathy', 'publicSpeaking'],
   exhibits: [
     { id: 'contract', label: 'Employment contract', detail: 'Clause 14 limits the notice period to four weeks.', strength: 0.7, relevance: 0.76, kind: 'contract' },
     { id: 'inspection', label: 'Scaffold inspection', detail: 'The last signed inspection predates the accident by nine days.', strength: 0.82, relevance: 0.88, kind: 'inspection' },
     { id: 'medical', label: 'Medical report', detail: 'The consultant links the injury to the fall, with caveats.', strength: 0.64, relevance: 0.74, kind: 'expert' },
-    { id: 'payroll', label: 'Payroll ledger', detail: 'Shows unpaid overtime but not the disputed dismissal.', strength: 0.38, relevance: 0.32, kind: 'ledger' },
+    { id: 'memo', label: 'Compliance memo', detail: 'Warns staff about a possible leak three weeks earlier.', strength: 0.72, relevance: 0.8, kind: 'memo' },
+    { id: 'tradelog', label: 'Trade log', detail: 'The flagged order precedes the announcement by six minutes.', strength: 0.78, relevance: 0.86, kind: 'data' },
   ],
   witnesses: [
     { id: 'hr', name: 'Marion Bell', role: 'HR director', credibility: 66, resistance: 68 },
     { id: 'foreman', name: 'Terry Shaw', role: 'site foreman', credibility: 72, resistance: 54 },
-    { id: 'consultant', name: 'Mr Adeyemi', role: 'medical expert', credibility: 86, resistance: 70 },
+    { id: 'compliance', name: 'Priya Shah', role: 'compliance officer', credibility: 80, resistance: 66 },
   ],
   claims: [
     { text: 'The defendant says the claimant ignored the safety briefing.', impact: -7, objectionable: true, kind: 'contributory' },
     { text: 'The defendant accepts the scaffold was inspected late.', impact: 4, objectionable: false, kind: 'admission' },
-    { text: 'The defendant argues the medical report is speculative.', impact: -6, objectionable: true, kind: 'expert' },
-    { text: 'The defendant says the dismissal was a redundancy, not a reprisal.', impact: -8, objectionable: true, kind: 'motive' },
+    { text: 'The regulator says the trade log is complete and unaltered.', impact: -6, objectionable: true, kind: 'evidence' },
+    { text: 'The defendant says the dismissal was redundancy, not reprisal.', impact: -8, objectionable: true, kind: 'motive' },
   ],
   palette: CIVIL_PALETTE,
 };
 
-const REGULATORY: CourtSkin = {
-  id: 'regulatory_hearing',
-  venue: 'REGULATORY PANEL · FCA / SEC',
-  role: 'regulatory counsel',
-  subtitle: 'Market conduct, official secrets and compliance hearings.',
-  caseLabel: 'FCA v. COBALT GRID plc',
-  winVerdict: 'CLEARED',
-  lossVerdict: 'SANCTIONED',
-  attributes: ['analytical', 'memory', 'stressTolerance'],
+const PAROLE: CourtSkin = {
+  id: 'prison_parole',
+  venue: 'PAROLE BOARD · HEARING ROOM 1',
+  role: "prisoner's advocate",
+  subtitle: 'A parole or disciplinary board: show rehabilitation, risk and a workable plan.',
+  caseLabel: 'IN RE: HALE',
+  panelLabel: 'BOARD',
+  verdictWin: 'paroled',
+  verdictLoss: 'denied',
+  attributes: ['empathy', 'publicSpeaking', 'stressTolerance'],
   exhibits: [
-    { id: 'tradelog', label: 'Trade log', detail: 'The flagged order precedes the public announcement by six minutes.', strength: 0.78, relevance: 0.9, kind: 'data' },
-    { id: 'memo', label: 'Compliance memo', detail: 'Warns staff about a possible leak three weeks earlier.', strength: 0.72, relevance: 0.8, kind: 'memo' },
-    { id: 'email', label: 'Encrypted email', detail: 'The metadata is incomplete; the body is heavily redacted.', strength: 0.44, relevance: 0.62, kind: 'email' },
-    { id: 'privilege', label: 'Privilege log', detail: 'Lists counsel copied on the investigation but not the trading desk.', strength: 0.3, relevance: 0.28, kind: 'log' },
+    { id: 'record', label: 'Prison conduct record', detail: 'Eighteen months without a adjudication; one missed workshop.', strength: 0.74, relevance: 0.82, kind: 'record' },
+    { id: 'rehab', label: 'Rehabilitation certificate', detail: 'Completes the violence-reduction programme with a mentor note.', strength: 0.8, relevance: 0.88, kind: 'certificate' },
+    { id: 'psych', label: 'Psychiatric report', detail: 'Assesses risk as moderate but falling with structured support.', strength: 0.62, relevance: 0.76, kind: 'expert' },
+    { id: 'job', label: 'Employment offer', detail: 'A garage offers supervised work and a stable address.', strength: 0.7, relevance: 0.84, kind: 'support' },
+    { id: 'victim', label: 'Victim statement', detail: 'The victim does not oppose release but wants no contact.', strength: 0.48, relevance: 0.58, kind: 'statement' },
   ],
   witnesses: [
-    { id: 'compliance', name: 'Priya Shah', role: 'compliance officer', credibility: 76, resistance: 66 },
-    { id: 'regulator', name: 'Inspector Doyle', role: 'regulator', credibility: 82, resistance: 78 },
-    { id: 'admin', name: 'Luca Moretti', role: 'IT administrator', credibility: 62, resistance: 45 },
+    { id: 'officer', name: 'Officer Bell', role: 'prison officer', credibility: 70, resistance: 60 },
+    { id: 'probation', name: 'Ruth Adeyemi', role: 'probation officer', credibility: 82, resistance: 58 },
+    { id: 'psychologist', name: 'Dr Shaw', role: 'psychologist', credibility: 86, resistance: 68 },
   ],
   claims: [
-    { text: 'The regulator says the trade log is complete and unaltered.', impact: -8, objectionable: true, kind: 'evidence' },
-    { text: 'The regulator accepts the compliance memo was circulated.', impact: 3, objectionable: false, kind: 'admission' },
-    { text: 'The regulator alleges the encrypted email was deliberately deleted.', impact: -7, objectionable: true, kind: 'spoliation' },
-    { text: 'The regulator asks the panel to infer intent from the six-minute gap.', impact: -6, objectionable: true, kind: 'inference' },
+    { text: 'The board says the index offence involved sustained violence.', impact: -8, objectionable: true, kind: 'risk' },
+    { text: 'The board accepts the conduct record is clean for eighteen months.', impact: 4, objectionable: false, kind: 'admission' },
+    { text: 'The board says the employment offer is not yet confirmed.', impact: -5, objectionable: true, kind: 'support' },
+    { text: 'The board says a release now would undermine public confidence.', impact: -7, objectionable: true, kind: 'public' },
   ],
-  palette: REGULATORY_PALETTE,
-};
-
-const TRIBUNAL: CourtSkin = {
-  id: 'tribunal',
-  venue: 'DISCIPLINARY TRIBUNAL · HEARING ROOM 2',
-  role: 'advocate',
-  subtitle: 'Sport, union and workplace disciplinary panels.',
-  caseLabel: 'NORTHGATE ATHLETIC v. PLAYER R',
-  winVerdict: 'APPEAL ALLOWED',
-  lossVerdict: 'SANCTION UPHELD',
-  attributes: ['publicSpeaking', 'empathy', 'stressTolerance'],
-  exhibits: [
-    { id: 'match', label: 'Match report', detail: 'The referee recorded the incident after the final whistle.', strength: 0.62, relevance: 0.78, kind: 'report' },
-    { id: 'texts', label: 'Text messages', detail: 'Shows a heated exchange, but not the alleged threat.', strength: 0.52, relevance: 0.68, kind: 'messages' },
-    { id: 'policy', label: 'HR policy', detail: 'Requires a union representative at every disciplinary interview.', strength: 0.8, relevance: 0.7, kind: 'policy' },
-    { id: 'medical', label: 'Medical note', detail: 'Clears the player for training, not contact sessions.', strength: 0.35, relevance: 0.36, kind: 'medical' },
-  ],
-  witnesses: [
-    { id: 'coach', name: 'Coach Mercer', role: 'head coach', credibility: 68, resistance: 58 },
-    { id: 'steward', name: 'Aisha Grant', role: 'match steward', credibility: 74, resistance: 64 },
-    { id: 'union', name: 'Bill Pryce', role: 'union representative', credibility: 80, resistance: 60 },
-  ],
-  claims: [
-    { text: 'The club says the player refused a lawful instruction.', impact: -7, objectionable: true, kind: 'misconduct' },
-    { text: 'The club accepts the union representative arrived late.', impact: 3, objectionable: false, kind: 'admission' },
-    { text: 'The club says the text messages prove a threat.', impact: -6, objectionable: true, kind: 'evidence' },
-    { text: 'The club asks the panel to ignore the procedural breach.', impact: -8, objectionable: true, kind: 'procedure' },
-  ],
-  palette: TRIBUNAL_PALETTE,
+  palette: PAROLE_PALETTE,
 };
 
 export const COURT_SKINS: Readonly<Record<CourtSkinId, CourtSkin>> = {
   criminal_defense: CRIMINAL,
-  civil_suit: CIVIL,
-  regulatory_hearing: REGULATORY,
-  tribunal: TRIBUNAL,
+  prosecution_brief: PROSECUTION,
+  civil_regulatory: CIVIL,
+  prison_parole: PAROLE,
 };
 
-/** Resolve by skin.id / jobId; specific rooms beat the civil fallback. */
 export function resolveCourtSkin(input: MinigameInput): CourtSkin {
   const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
-  if (/criminal|crown|sdny|defen[cs]e|prosecut|barrister|old_bailey/.test(key)) return CRIMINAL;
-  if (/regulat|fca|sec_|official_secret|compliance|sanction|hearing/.test(key)) return REGULATORY;
-  if (/tribunal|sport|union|disciplinary|doping|appeal|club/.test(key)) return TRIBUNAL;
-  if (/civil|employment|probate|negligence|scaffold|medical|claim/.test(key)) return CIVIL;
+  if (/prosecut|cps|district_attorney|da_|crown_prosecution/.test(key)) return PROSECUTION;
+  if (/parole|prison|board|disciplinary|probation/.test(key)) return PAROLE;
+  if (/civil|regulatory|fca|sec_|negligence|probate|contract|medical|scaffold|employment/.test(key)) return CIVIL;
+  if (/criminal|crown|sdny|defen[cs]e|barrister|old_bailey/.test(key)) return CRIMINAL;
   return CIVIL;
 }

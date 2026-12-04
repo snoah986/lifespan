@@ -28,6 +28,7 @@ import {
   selectPanel,
   summarizeCourt,
   tickCourt,
+  toggleCourtSpeed,
   type CourtAction,
   type CourtPanel,
   type CourtState,
@@ -51,6 +52,7 @@ export interface CourtLayout {
   footer: Rect;
   cards: Rect[];
   actions: Rect[];
+  speedButton: Rect;
   fonts: { tiny: number; small: number; body: number; heading: number; title: number };
 }
 
@@ -61,7 +63,7 @@ export function computeCourtLayout(width: number, height: number): CourtLayout {
   const gap = clamp(w * 0.012, 7, 16);
   const headerH = clamp(h * 0.105, 48, 104);
   const footerH = clamp(h * 0.115, 52, 100);
-  const deckH = clamp(h * 0.19, 66, 150);
+  const deckH = clamp(h * 0.2, 72, 158);
   const header: Rect = { x: margin, y: margin, w: w - margin * 2, h: headerH };
   const footer: Rect = { x: margin, y: h - footerH - margin, w: w - margin * 2, h: footerH };
   const deck: Rect = { x: margin, y: footer.y - deckH - gap, w: w - margin * 2, h: deckH };
@@ -72,9 +74,9 @@ export function computeCourtLayout(width: number, height: number): CourtLayout {
   const witness: Rect = { x: court.x + court.w + gap, y: bodyTop, w: w - margin - (court.x + court.w + gap), h: bodyH };
 
   const cardGap = gap * 0.7;
-  const cardW = (deck.w - cardGap * 4) / 4;
+  const cardW = (deck.w - cardGap * 7) / 6;
   const cards: Rect[] = [];
-  for (let index = 0; index < 4; index++) {
+  for (let index = 0; index < 6; index++) {
     cards.push({ x: deck.x + cardGap + index * (cardW + cardGap), y: deck.y + 24, w: cardW, h: deck.h - 31 });
   }
   const actionGap = gap * 0.7;
@@ -83,6 +85,12 @@ export function computeCourtLayout(width: number, height: number): CourtLayout {
   for (let index = 0; index < 4; index++) {
     actions.push({ x: footer.x + actionGap + index * (actionW + actionGap), y: footer.y + 8, w: actionW, h: footer.h - 16 });
   }
+  const speedButton: Rect = {
+    x: deck.x + deck.w - clamp(w * 0.075, 60, 88),
+    y: deck.y + 5,
+    w: clamp(w * 0.07, 56, 82),
+    h: clamp(h * 0.03, 16, 24),
+  };
 
   const title = clamp(h * 0.038, 17, 34);
   return {
@@ -96,6 +104,7 @@ export function computeCourtLayout(width: number, height: number): CourtLayout {
     footer,
     cards,
     actions,
+    speedButton,
     fonts: {
       tiny: clamp(h * 0.0135, 7, 11),
       small: clamp(h * 0.017, 8, 13),
@@ -197,7 +206,7 @@ export class CourtroomTrialGame implements MinigameHandle {
     if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
   }
 
-  /** ↑↓ item · ←→ / Tab panel · Enter present or cross · X object · B rebut · P pause. */
+  /** ↑↓ item · ←→ panel · Tab speed · Enter present or cross · X object · B plea · P pause. */
   handleAction(action: MinigameAction, pressed = true): void {
     if (this.destroyed || !pressed) return;
     if (action === 'pause') {
@@ -220,9 +229,11 @@ export class CourtroomTrialGame implements MinigameHandle {
         break;
       case 'left':
       case 'right':
+        selectPanel(this.state, this.state.selectedPanel === 'exhibits' ? 'witnesses' : 'exhibits');
+        break;
       case 'tab_next':
       case 'tab_prev':
-        selectPanel(this.state, this.state.selectedPanel === 'exhibits' ? 'witnesses' : 'exhibits');
+        this.performSpeed();
         break;
       case 'confirm':
         this.perform(this.state.selectedPanel === 'exhibits' ? 'present' : 'cross');
@@ -231,7 +242,7 @@ export class CourtroomTrialGame implements MinigameHandle {
         this.perform('object');
         break;
       case 'back':
-        this.perform('rebut');
+        this.perform('plea');
         break;
       default:
         break;
@@ -240,6 +251,13 @@ export class CourtroomTrialGame implements MinigameHandle {
 
   handlePointer(pointer: MinigamePointer): void {
     if (this.destroyed || pointer.kind !== 'down' || this.paused || this.state.finished) return;
+    if (
+      this.state.config.speedEnabled &&
+      inside(this.layout.speedButton, pointer.x, pointer.y)
+    ) {
+      this.performSpeed();
+      return;
+    }
     const actions = availableCourtActions();
     for (let index = 0; index < actions.length; index++) {
       if (inside(this.layout.actions[index]!, pointer.x, pointer.y)) {
@@ -258,6 +276,11 @@ export class CourtroomTrialGame implements MinigameHandle {
   private perform(action: CourtAction): void {
     executeCourtAction(this.state, action);
     this.flashLife = 1800;
+  }
+
+  private performSpeed(): void {
+    if (this.state.config.speedEnabled) toggleCourtSpeed(this.state);
+    this.flashLife = 1500;
   }
 
   private measure(): { width: number; height: number } {
@@ -334,12 +357,23 @@ export class CourtroomTrialGame implements MinigameHandle {
         color: p.accentSoft,
         align: 'center',
       });
-      const verdict = this.state.jurySway >= 55 ? this.skin.winVerdict : this.skin.lossVerdict;
-      this.text(ctx, verdict, w / 2, h * 0.55, {
+      const verdict = this.state.verdict ?? this.skin.verdictLoss;
+      this.text(ctx, verdict.toUpperCase(), w / 2, h * 0.55, {
         font: `800 ${this.layout.fonts.heading}px Arial, sans-serif`,
-        color: this.state.jurySway >= 55 ? p.good : p.bad,
+        color: this.state.reason === 'mistrial' ? p.bad : p.good,
         align: 'center',
       });
+      this.text(
+        ctx,
+        `SENTENCE ×${this.state.sentenceMultiplier.toFixed(2)} · PAYOUT ×${this.state.payoutMultiplier.toFixed(2)} · REP ${this.state.reputationDelta >= 0 ? '+' : ''}${this.state.reputationDelta.toFixed(2)}`,
+        w / 2,
+        h * 0.62,
+        {
+          font: `700 ${this.layout.fonts.small}px "Courier New", monospace`,
+          color: p.dim,
+          align: 'center',
+        },
+      );
     } else if (this.paused) {
       ctx.fillStyle = 'rgba(7,6,5,0.62)';
       ctx.fillRect(0, 0, w, h);
@@ -363,7 +397,7 @@ export class CourtroomTrialGame implements MinigameHandle {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.accent,
     });
-    this.text(ctx, this.skin.caseLabel, header.x + 11, header.y + fonts.heading + 7, {
+    this.text(ctx, this.state.caseLabel, header.x + 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px Georgia, serif`,
       color: p.text,
       maxWidth: header.w * 0.6,
@@ -538,11 +572,22 @@ export class CourtroomTrialGame implements MinigameHandle {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.text,
     });
-    this.text(ctx, 'TAB / ←→ SWITCH · ↑↓ SELECT', deck.x + deck.w - 9, deck.y + fonts.small + 5, {
+    this.text(ctx, '←→ SWITCH · ↑↓ SELECT · P PAUSE', deck.x + deck.w - 9 - this.layout.speedButton.w - 8, deck.y + fonts.small + 5, {
       font: `700 ${fonts.tiny}px Arial, sans-serif`,
       color: p.dim,
       align: 'right',
     });
+    if (this.state.config.speedEnabled) {
+      const button = this.layout.speedButton;
+      ctx.fillStyle = p.panelAlt;
+      this.roundRect(ctx, button.x, button.y, button.w, button.h, 4);
+      ctx.fill();
+      this.text(ctx, `SPEED ${this.state.speed}×`, button.x + button.w / 2, button.y + button.h * 0.68, {
+        font: `800 ${fonts.tiny}px "Courier New", monospace`,
+        color: this.state.speed > 1 ? p.accentSoft : p.dim,
+        align: 'center',
+      });
+    }
     const list = this.state.selectedPanel === 'exhibits' ? this.state.exhibits : this.state.witnesses;
     cards.forEach((card, index) => {
       const entry = list[index];

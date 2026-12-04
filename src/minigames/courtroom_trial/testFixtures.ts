@@ -28,6 +28,14 @@ export function sampleInput(overrides: Partial<MinigameInput> = {}): MinigameInp
     mastery: 4,
     targetDurationSec: TARGET_SECONDS[intensity],
     params: {},
+    context: {
+      caseId: 'CASE-WORLD-0007',
+      suspectId: 'suspect_hale',
+      witnessIds: ['witness_hale', 'witness_voss', 'witness_reed'],
+      forensicClues: ['cctv clock drift', 'partial fingerprint'],
+      city: 'london',
+      year: 1958,
+    },
   });
   return { ...base, ...overrides };
 }

@@ -24,6 +24,10 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
   const sway = Math.round(35 + score * 55);
   const won = sway >= 55;
   const claims = Math.max(3, Math.round(input.targetDurationSec / 12));
+  const verdict = won ? skin.verdictWin : skin.verdictLoss;
+  const sentenceMultiplier =
+    verdict === 'convicted' ? 1.2 : verdict === 'denied' ? 1.1 : verdict === 'settled' ? 0.55 : verdict === 'paroled' ? 0.25 : 0;
+  const payoutMultiplier = won ? Math.min(1.2, 0.85 + score * 0.25) : 0.2 + score * 0.2;
   return capAutoResolve(input, score, {
     masteryGain: Math.round((0.08 + 0.18 * score) * 1000) / 1000,
     metrics: {
@@ -33,11 +37,19 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       crossExams: Math.round(1 + score * 3),
       objections: claims,
       sustained: Math.round(claims * (0.25 + score * 0.6)),
-      rebuttals: Math.round(1 + score * 2),
+      pleas: Math.round(score * 2),
       claimsLanded: claims - Math.round(claims * (0.25 + score * 0.6)),
       won: won ? 1 : 0,
-      sessionSeconds: input.targetDurationSec,
+      verdictCode: won ? 1 : 2,
+      sentenceMultiplier,
+      payoutMultiplier,
+      reputationDelta: won ? score * 0.5 : -score * 0.5,
+      sessionSeconds: Math.min(180, Math.max(30, Math.round(input.targetDurationSec))),
     },
+    verdict,
+    sentenceMultiplier,
+    payoutMultiplier,
+    reputationDelta: won ? score * 0.5 : -score * 0.5,
     incidents: won ? ['verdict_won'] : ['verdict_lost'],
   });
 }

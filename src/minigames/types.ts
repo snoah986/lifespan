@@ -31,7 +31,7 @@ export const MINIGAME_ARCHETYPES = [
   'crisis_control', // high-stakes paths: crime, fame, military/intel, executive/finance
   'resource_management', // farming, shopkeeping, small business
   'market_terminal', // equities, private business stakes, memecoin books
-  'courtroom_trial', // criminal defence, civil claims, regulatory hearings, tribunals
+  'courtroom_trial', // defence, prosecution, civil/regulatory and parole boards
   'heist_ops', // street crime, crew heists, laundering, detective cases
   'live_performance', // concerts, film sets, championship matches, live broadcasts
   'interrogation_vetting', // police interviews, security vetting, press stings

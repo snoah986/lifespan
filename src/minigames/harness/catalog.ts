@@ -179,9 +179,9 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
     attributes: { ...COMMON_ATTRIBUTES, analytical: 15, publicSpeaking: 15, stressTolerance: 14 },
     skins: skins([
       { id: 'criminal_trial_1950s', jobId: 'barrister', label: 'Defence counsel', palette: '1950s' },
-      { id: 'civil_suit_1990s', jobId: 'solicitor', label: 'Civil advocate', palette: '1990s' },
-      { id: 'regulatory_hearing_2010s', jobId: 'compliance_officer', label: 'Regulatory counsel', palette: '2010s' },
-      { id: 'sports_tribunal_1970s', jobId: 'union_rep', label: 'Tribunal advocate', palette: '1970s' },
+      { id: 'prosecution_brief_1980s', jobId: 'prosecutor', label: 'Prosecuting counsel', palette: '1980s' },
+      { id: 'civil_negligence_2010s', jobId: 'solicitor', label: 'Civil-regulatory advocate', palette: '2010s' },
+      { id: 'parole_board_2020s', jobId: 'probation_officer', label: "Prisoner's advocate", palette: '2020s' },
     ]),
   },
   {
