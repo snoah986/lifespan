@@ -313,6 +313,13 @@ export interface GameState {
   headlines?: Headline[];
   /** Downstream world reactions to broken anchors (worldView.ts reads them). */
   world?: { crackdownCity?: City; crackdownUntil?: Day; appliedRipples?: string[] };
+  /** Player-owned enterprise and portfolio ledger (optional in legacy saves). */
+  business?: { companies: BusinessCompany[]; positions: PortfolioPosition[] };
+  /** Campaigns and bill drafts. */
+  politics?: PoliticsState;
+  /** Shared cases involving the player, crew, and named NPCs. */
+  justiceLedger?: JusticeCase[];
+  creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };
   immigration?: ImmigrationStatus;
   activeLaws: string[];
   policyModifiers: { housingCostBp: number; incomeTaxBp: number; wageBp: number; employmentAccessBp: number; housingAccessBp: number; unrestBp: number };
@@ -336,6 +343,16 @@ export interface GameState {
   stats: { karmaEvents: number; nemesesCreated: number; minigameSessions: number; missingText: number };
 }
 
+export interface BusinessCompany {
+  id: string; name: string; sector: 'hospitality' | 'retail' | 'franchise' | 'media' | 'tech' | 'logistics' | 'finance' | 'property';
+  city: City; founded: Day; treasury: Money; debt: Money; units: number; staff: number; weeklyWage: Money;
+  valuation: Money; public: boolean; equityPct: number; auditHeat: number; clout: number;
+  marginBp: number; marketingBp: number; staffMorale: number;
+}
+export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin'; equityPct: number; invested: Money; }
+export interface PoliticsState { campaign?: { office: string; district: string; planks: string[]; funding: string; groundGame: number; media: number; support: number }; bills: { id: string; title: string; clauses: string[]; lobby: string[]; discipline: number; approval: number; status: 'draft' | 'passed' | 'failed'; day: Day }[]; }
+export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'paroled'; sentenceYears?: number; recordIds?: string[]; }
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Serialisation (bigint-safe)
 
@@ -349,6 +366,9 @@ export function deserialiseState(json: string): GameState {
   ) as GameState;
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
   state.inbox ??= [];
+  state.business ??= { companies: [], positions: [] };
+  state.politics ??= { bills: [] };
+  state.justiceLedger ??= [];
   state.world ??= {};
   state.activeLaws ??= [];
   state.policyModifiers ??= { housingCostBp: 0, incomeTaxBp: 0, wageBp: 0, employmentAccessBp: 0, housingAccessBp: 0, unrestBp: 0 };

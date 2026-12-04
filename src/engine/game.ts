@@ -34,6 +34,7 @@ import { recordCounterfactual } from './anchors';
 import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor } from './pipelines';
 import { listSchoolActions, recordEducationChange, takeSchoolAction, type SchoolActionView } from './schooling';
 import { MinigameResultSchema, gradeForScore, type MinigameArchetype } from '../minigames/types';
+import { tickBusinesses } from '../world/business';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -369,6 +370,7 @@ export class Game {
     for (let m = 0; m < months; m++) {
       this.push(...monthlyWork(sim, this.runner));
       this.push(...tickPaths(sim));
+      tickBusinesses(sim);
     }
     tickFinance(sim, stepDays / 7);
     // Send a household account statement per quarter, separate from the costs already debited.

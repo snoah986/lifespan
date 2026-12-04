@@ -15,6 +15,7 @@ import type { Card } from '../engine/state';
 import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
+import { openCases, setCaseStatus } from '../engine/justiceLedger';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
 import { arrestCard, arrestShield, crimeDeepActions, frontBonus, informOn, resolveArrest, resolveParole, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
@@ -889,6 +890,8 @@ function arrest(sim: Sim): Card {
   const s = sim.state;
   const c = paths(sim).crime;
   c.arrests = (c.arrests ?? 0) + 1;
+  const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(s.player.id));
+  if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'charged');
   c.charge = Math.round(c.heat);
   c.defence = undefined;
   s.player.stress = clamp(s.player.stress + 15, 0, 100);
@@ -1212,11 +1215,15 @@ function resolveTrial(sim: Sim, choiceId: string): string {
     note = acquitted ? 'The key witness develops a sudden and total loss of memory. The case collapses.' : 'The witness talks — to the police, about you, and about the visit. The judge adds a sentence for interfering with the course of justice.';
   }
   if (acquitted) {
+    const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
+    if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'acquitted');
     nudge(c, { heat: -10 });
     p.stress = clamp(p.stress - 10, 0, 100);
     return `${note} You walk out of court a free ${p.sex === 'female' ? 'woman' : 'man'}, with the distinct impression that the detectives will be back.`;
   }
   c.convictions = (c.convictions ?? 0) + 1;
+  const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
+  if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] });
   if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
   const seized = c.stash && c.stash.units > 0n ? c.stash : undefined;
   c.stash = money(p.money.currency, 0n);

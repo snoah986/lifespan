@@ -107,7 +107,9 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
   const s = sim.state;
   const f = fame(sim);
   f.operations++;
-  const q = quality(sim, m.lane, perf);
+  const project = m.work ? s.creativeProject : undefined;
+  const rolloutBoost = project?.rollout === 'mainstream' ? 8 : project?.rollout === 'underground' ? 5 : project?.rollout === 'beef' ? 10 : project?.rollout === 'message' ? 3 : 0;
+  const q = Math.round(clamp(quality(sim, m.lane, perf) + rolloutBoost + Math.min(5, (project?.marketing ?? 0) / 20), 0, 100));
   const hit = q >= 75;
   const flop = q < 35;
   const boost = f.agent ? 1.3 : 1;
@@ -121,7 +123,8 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
     nudge(f, { standing: 3 });
     return [card(sim, 'path_fame', 'Thank you, we’ll be in touch', 'You read for the part twice, once the way they asked and once the way you think it should be done. They will not be in touch.', { significance: 1 })];
   }
-  const fee = net(f, multiply(awe(sim), m.fee * (f.rank + 1) * boost * (hit ? 1.5 : flop ? 0.5 : 1) * yieldOf(perf)));
+  const rightsCut = project?.deal === 'label' || project?.deal === 'studio' || project?.deal === 'agency' ? 0.65 : 1;
+  const fee = net(f, multiply(awe(sim), m.fee * (f.rank + 1) * boost * (hit ? 1.5 : flop ? 0.5 : 1) * yieldOf(perf) * (project?.deal === 'independent' ? 0.8 : 1) * (project?.rights === 'cash' ? 1.2 : 1)));
   if (fee.units > 0n) pay(sim, fee);
   if (hit) f.successes++;
   else if (flop) f.setbacks++;
@@ -129,8 +132,8 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
   let made = '';
   if (m.work) {
     const title = sim.rng.text.pick(TITLES[m.work.kind] ?? TITLES.single!);
-    const royalty = multiply(awe(sim), m.work.royaltyWeeks * (f.rank + 1) * (q / 60));
-    (f.works ??= []).push({ kind: m.work.kind, title, day: s.day, quality: q, royalty });
+    const royalty = multiply(awe(sim), m.work.royaltyWeeks * (f.rank + 1) * (q / 60) * rightsCut);
+    (f.works ??= []).push({ kind: project?.format ?? m.work.kind, title, day: s.day, quality: q, royalty });
     if (f.works.length > 60) f.works.splice(0, f.works.length - 60);
     made = ` “${title}”`;
     if (hit) log(sim, { kind: 'milestone', title: `A hit: ${title}`, text: `${m.work.kind[0]!.toUpperCase()}${m.work.kind.slice(1)}, “${title}”, is a hit.`, significance: 4, eventId: 'fame_hit' });
@@ -143,6 +146,13 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
     f.busy = 'tour';
     f.busyUntil = s.day + 120;
     f.prepared = perf?.score ?? 0.5;
+  }
+  if (project) {
+    const spend = multiply(awe(sim), (project.marketing ?? 0) / 100);
+    if (spend.units > 0n && s.player.money.units >= spend.units) pay(sim, spend);
+    nudge(f, { reputation: project.pr === 'protect' ? 4 : project.rollout === 'beef' ? -5 : 0, heat: project.rollout === 'beef' ? 10 : project.pr === 'protect' ? -3 : 0 });
+    if (project.collaborator) made += ` with ${project.collaborator}`;
+    s.creativeProject = undefined;
   }
   if (m.id === 'fame_collab') nudge(f, { reputation: -5 });
   const verdict = hit ? 'It is a hit: the reviews glow, the numbers climb, and strangers start using your first name.' : flop ? 'It sinks. A few kind words, mostly from people who know you.' : 'It does respectably: not a sensation, but it keeps your name in circulation.';

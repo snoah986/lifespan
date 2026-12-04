@@ -423,11 +423,12 @@ button.link {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
 }
 
 .tabs button {
-  flex: 1;
+  flex: 1 0 20%;
   border: none;
   border-radius: 0;
   background: none;

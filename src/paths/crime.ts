@@ -17,6 +17,7 @@ import { addYears, yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { multiply } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
+import { recordCrimeCase } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { nudge } from './effects';
@@ -88,6 +89,7 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
     const weeks = op.take[0] + sim.rng.events.next() * (op.take[1] - op.take[0]);
     const take = multiply(awe(sim), weeks * yieldOf(perf) * (c.solo ? 1.3 : 1));
     addToStash(sim, c, take);
+    recordCrimeCase(sim, { crimeType: op.id, stolenAmount: take.units, perpetratorIds: [sim.state.player.id, ...crewOf(c).map((m) => m.npcId)], forensicClues: sim.rng.events.chance(0.55) ? ['trace evidence', `${sim.state.city}_scene`] : [], witnessIds: [] });
     c.successes++;
     nudge(c, { standing: progress(c, op.standing), heat: heatOf(op.heat, perf) });
     if (op.id === 'protection') c.racket = { weekly: multiply(awe(sim), 0.3 + c.rank * 0.1), until: addYears(sim.state.day, 1) };
