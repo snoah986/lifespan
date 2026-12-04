@@ -170,6 +170,20 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'sports_tribunal_1970s', jobId: 'union_rep', label: 'Tribunal advocate', palette: '1970s' },
     ]),
   },
+  {
+    archetype: 'live_performance',
+    moduleId: 'live_performance',
+    name: 'Live Performance',
+    blurb: 'Hype, composure and stamina: hit the cue window or gamble on a showstopper.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, charisma: 15, stamina: 14, stressTolerance: 14 },
+    skins: skins([
+      { id: 'concert_tour_1980s', jobId: 'musician', label: 'Headliner', palette: '1980s' },
+      { id: 'film_shoot_1960s', jobId: 'actor', label: 'Lead actor', palette: '1960s' },
+      { id: 'championship_final_1980s', jobId: 'athlete', label: 'Playmaker', palette: '1980s' },
+      { id: 'talk_show_2000s', jobId: 'host', label: 'Broadcast host', palette: '2000s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {

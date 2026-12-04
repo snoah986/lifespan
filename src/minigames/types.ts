@@ -32,6 +32,7 @@ export const MINIGAME_ARCHETYPES = [
   'resource_management', // farming, shopkeeping, small business
   'market_terminal', // equities, private business stakes, memecoin books
   'courtroom_trial', // criminal defence, civil claims, regulatory hearings, tribunals
+  'live_performance', // concerts, film sets, championship matches, live broadcasts
   'training_circuit', // physical jobs, sports, military basic
   'precision_timing', // craft, surgery-lite, machining
   // Bespoke headline careers

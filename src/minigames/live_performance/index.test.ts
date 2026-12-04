@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import livePerformance from './index';
+import { computeLiveLayout } from './game';
+
+describe('live performance module entry', () => {
+  it('registers the module and archetype', () => {
+    expect(livePerformance.id).toBe('live_performance');
+    expect(livePerformance.archetype).toBe('live_performance');
+    expect(typeof livePerformance.mount).toBe('function');
+    expect(typeof livePerformance.autoResolve).toBe('function');
+  });
+
+  it('lays out stage, side, cue and actions without overlap', () => {
+    for (const [w, h] of [[1280, 720], [1024, 640], [360, 280]] as const) {
+      const layout = computeLiveLayout(w, h);
+      expect(layout.stage.w).toBeGreaterThan(0);
+      expect(layout.side.w).toBeGreaterThan(0);
+      expect(layout.cue.h).toBeGreaterThan(0);
+      expect(layout.actions).toHaveLength(3);
+      expect(layout.stage.y + layout.stage.h).toBeLessThanOrEqual(layout.cue.y + 0.01);
+      expect(layout.side.y + layout.side.h).toBeLessThanOrEqual(layout.cue.y + 0.01);
+      expect(layout.cue.y + layout.cue.h).toBeLessThanOrEqual(layout.footer.y + 0.01);
+      for (const action of layout.actions) {
+        expect(action.x).toBeGreaterThanOrEqual(layout.footer.x);
+        expect(action.x + action.w).toBeLessThanOrEqual(layout.footer.x + layout.footer.w + 0.01);
+      }
+      expect(layout.fonts.tiny).toBeGreaterThan(0);
+      expect(layout.fonts.title).toBeGreaterThan(layout.fonts.small);
+    }
+  });
+});
