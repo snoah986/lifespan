@@ -1,7 +1,7 @@
 /**
  * Event engine: eligibility, NPC role casting, card creation, choice resolution and effects.
  */
-import { yearOfDay, yearsBetween, dayFromIso, type Day } from './calendar';
+import { yearOfDay, yearsBetween, dayFromIso, isoFromDay, type Day } from './calendar';
 import type { Effect, EventDef, LifeStage, Role } from './eventTypes';
 import type { Law } from '../world/historyTypes';
 import { fromContent, money, multiply, neg, zero as zeroMoney, type Money } from './money';
@@ -29,6 +29,7 @@ import { anchorWeightBoost } from './worldView';
 import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
 import { LONDON_NEIGHBOURHOODS } from '../data/london';
 import { assessMigration, establishMigration } from '../world/migration';
+import { activeHistoricalLaws } from '../world/historicalRuntime';
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -326,6 +327,10 @@ function setLawActive(sim: Sim, law: Law, active: boolean): void {
 /** Reconcile current law effects with the player's date and jurisdiction. */
 export function syncHistoricalLaws(sim: Sim): void {
   const s = sim.state;
+  const jurisdictions = [...new Set([...sim.content.laws.values()].filter((law) => law.country === s.country &&
+    (s.country === 'US' ? ['us_federal', 'new_york_state', 'new_york_city'].includes(law.jurisdiction) : ['uk', 'greater_london', 'england_wales'].includes(law.jurisdiction)))
+    .map((law) => law.jurisdiction))];
+  const datedLaws = new Set(jurisdictions.flatMap((jurisdiction) => activeHistoricalLaws(sim.content.laws.values(), s.country, isoFromDay(s.day), jurisdiction, s.lawOverrides, s.brokenAnchors)));
   for (const law of sim.content.laws.values()) {
     const usJurisdiction = law.country === 'US' && ['us_federal', 'new_york_state', 'new_york_city'].includes(law.jurisdiction);
     const ukJurisdiction = law.country === 'UK' && ['uk', 'greater_london'].includes(law.jurisdiction);
@@ -334,8 +339,8 @@ export function syncHistoricalLaws(sim: Sim): void {
     const effectiveFrom = dayFromIso(law.inForce ?? law.enacted);
     const ended = law.repealed !== undefined && s.day >= dayFromIso(law.repealed);
     const diverged = law.divergence.mode === 'conditional' && (s.brokenAnchors.includes(law.divergence.anchor) || check(sim, law.divergence.breaksIf));
-    const historicallyActive = s.day >= effectiveFrom && !ended && !diverged;
-    const active = inJurisdiction && override !== 'off' && (override === 'on' ? !ended : historicallyActive);
+    const historicallyActive = datedLaws.has(law.id) && !(law.divergence.mode === 'conditional' && check(sim, law.divergence.breaksIf));
+    const active = inJurisdiction && override !== 'off' && (override === 'on' ? !ended : historicallyActive && !diverged);
     setLawActive(sim, law, active);
   }
 }

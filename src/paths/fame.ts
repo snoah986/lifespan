@@ -15,6 +15,7 @@
  */
 import { addYears, yearOfDay, yearsBetween } from '../engine/calendar';
 import { log } from '../engine/events';
+import { mediaDistributionAt } from '../world/historicalRuntime';
 import { multiply, type Money } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
 import type { AttributeId } from '../engine/attributes';
@@ -355,7 +356,10 @@ export function fameIncome(sim: Sim): Money | undefined {
   };
   for (const w of f.works ?? []) {
     const decay = Math.pow(0.5, yearsBetween(w.day, s.day) / 2);
-    if (decay > 0.02) addW(net(f, multiply(w.royalty, decay * (0.75 + (f.fanbase ?? 0) / 100))));
+    const medium = /film|tv|series|actor/i.test(w.kind) ? 'television' : /video|creator/i.test(w.kind) ? 'internet' : /book/i.test(w.kind) ? 'press' : 'music';
+    const distribution = mediaDistributionAt(sim.content.mediaRules, s.country, medium, `${yearOfDay(s.day)}-01-01`);
+    const marketReach = distribution ? distribution.audienceReachBp / 10_000 * distribution.royaltyOpportunityBp / 10_000 : 1;
+    if (decay > 0.02 && marketReach > 0) addW(net(f, multiply(w.royalty, decay * (0.75 + (f.fanbase ?? 0) / 100) * marketReach)));
   }
   if (f.contracts?.length) {
     f.contracts = f.contracts.filter((c) => c.until > s.day);

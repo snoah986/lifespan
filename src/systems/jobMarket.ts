@@ -17,6 +17,8 @@ import { clamp, playerAge, type Sim } from '../engine/sim';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { pathOccupied } from '../paths/paths';
 import { credentialCareerAccess } from '../world/migration';
+import { assessJobOffer, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
+import { justiceRulesAt } from '../world/historicalRuntime';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
 
 export { LEVEL_EXPERIENCE_YEARS };
@@ -92,7 +94,11 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   if (c.opens) reqs.push({ label: 'Route in', detail: door.reasons.join('; '), met: door.open, hard: true });
   const months = experienceMonths(sim, c.id);
   const years = Math.round((months / 12) * 10) / 10;
-  const needYears = level <= door.startLevel ? 0 : LEVEL_EXPERIENCE_YEARS[level];
+  const tier: JobTier = level === 0 ? 'entry' : level === 1 ? 'mid' : 'senior';
+  const profile = jobMarketAt(sim.content.worldRules, s.country, c.id, yearOfDay(s.day));
+  const needYears = Math.max(level <= door.startLevel ? 0 : LEVEL_EXPERIENCE_YEARS[level], profile?.era.tiers[tier].minimumExperienceYears ?? 0);
+  const minQualification = profile?.era.tiers[tier].minimumQualificationLevel;
+  if (minQualification !== undefined && p.education.level < minQualification) reqs.push({ label: 'Historical qualification', detail: `${qualificationName(sim, minQualification)} required`, met: false, hard: true });
   if (needYears > 0 || level > 0) {
     reqs.push({ label: 'Experience', detail: needYears ? `${needYears} years in the trade · you have ${years}` : door.reasons.at(-1) ?? 'None asked', met: years >= needYears, hard: true });
   }
@@ -100,12 +106,19 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   const bar = LEVEL_SKILL_BAR[level];
   reqs.push({ label: 'Skills', detail: `${bar}+ wanted · yours ${Math.round(skill * 10) / 10}`, met: skill >= bar, hard: false });
   const record = p.flags.includes('criminal_record');
+  const convictions = (s.justiceLedger ?? []).filter((item) => item.perpetratorIds.includes(p.id) && ['convicted', 'paroled'].includes(item.status));
+  const spentAfter = justiceRulesAt(sim.content.justice, s.country, `${yearOfDay(s.day)}-12-31`, s.country === 'US' ? 'new_york_state' : 'england_wales')
+    .filter((rule) => ['record_spending', 'rehabilitation'].includes(rule.rule))
+    .reduce((minimum, rule) => Math.max(minimum, rule.effects.recordSpentAfterMonths ?? 0), 0);
+  const recordSpent = record && convictions.length > 0 && convictions.every((item) => spentAfter > 0 && (yearOfDay(s.day) - item.year) * 12 >= spentAfter);
+  const recordStatus = record ? (recordSpent ? 'spent' : 'unspent') : 'none';
+  const hiringOutcome = assessJobOffer(sim.content.worldRules, s.country, c.id, tier, yearOfDay(s.day), years, p.education.level, recordStatus);
   const barred = RECORD_BARRED.has(c.id);
   reqs.push({
     label: barred ? `Enhanced ${recordCheckName(sim)}` : recordCheckName(sim),
-    detail: record ? (barred ? 'A conviction closes this profession' : 'A conviction must be declared') : 'Clear',
-    met: !record,
-    hard: barred && record,
+    detail: record ? (recordSpent ? 'Spent under the current rehabilitation period' : barred ? 'An unspent conviction closes this profession' : 'A conviction must be declared') : 'Clear',
+    met: !record || recordSpent,
+    hard: barred && record && !recordSpent,
   });
   const access = credentialCareerAccess(sim, c.id);
   if (!access.allowed) reqs.push({ label: 'Recognised credentials', detail: access.reason ?? 'Not recognised here', met: false, hard: true });
@@ -116,11 +129,13 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds = 0.55 + 0.05 * (skill - bar) - 0.08 * level + 0.03 * Math.min(4, Math.max(0, years - needYears));
     if (c.opens && door.open) odds += 0.1;
     if (p.job?.careerId === c.id) odds += 0.08; // known to the trade
-    if (record) odds -= 0.25;
+    if (record) odds -= (10_000 - hiringOutcome.hiringChanceBp) / 10_000;
+    if (hiringOutcome.reviewRequired && record && !recordSpent) odds -= 0.05;
     odds *= 1 + s.policyModifiers.employmentAccessBp / 10_000;
     odds = clamp(odds, 0.05, 0.92);
   }
-  const pay = multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), c.wage[level]);
+  const pay = weeklySalaryEstimate(sim.content.worldRules, sim.economy, s.country, c.id, tier, yearOfDay(s.day), s.day)
+    ?? multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), c.wage[level]);
   return { career: c, level, title: c.titles[level], pay, requirements: reqs, odds, eligible: odds > 0 && !current, current, experienceYears: years };
 }
 

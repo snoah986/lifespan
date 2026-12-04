@@ -11,7 +11,7 @@
       "pattern": "^[a-z][a-z0-9_]*$"
     },
     "anchorRipples": {
-      "minItems": 1,
+      "default": [],
       "type": "array",
       "items": {
         "type": "object",
@@ -147,12 +147,233 @@
         ],
         "additionalProperties": false
       }
+    },
+    "jobMarkets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US"
+            ]
+          },
+          "career": {
+            "type": "string",
+            "enum": [
+              "factory_worker",
+              "shop_assistant",
+              "office_clerk",
+              "bus_driver",
+              "nurse",
+              "teacher"
+            ]
+          },
+          "sector": {
+            "type": "string",
+            "enum": [
+              "manufacturing",
+              "retail",
+              "transport",
+              "healthcare",
+              "education",
+              "administration"
+            ]
+          },
+          "eras": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromYear": {
+                  "type": "integer",
+                  "minimum": 1945,
+                  "maximum": 2200
+                },
+                "toYear": {
+                  "type": "integer",
+                  "minimum": 1945,
+                  "maximum": 2200
+                },
+                "tiers": {
+                  "type": "object",
+                  "properties": {
+                    "entry": {
+                      "type": "object",
+                      "properties": {
+                        "salaryMultiplier": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 20
+                        },
+                        "minimumExperienceYears": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "minimumQualificationLevel": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      },
+                      "required": [
+                        "salaryMultiplier",
+                        "minimumExperienceYears",
+                        "minimumQualificationLevel"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mid": {
+                      "type": "object",
+                      "properties": {
+                        "salaryMultiplier": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 20
+                        },
+                        "minimumExperienceYears": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "minimumQualificationLevel": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      },
+                      "required": [
+                        "salaryMultiplier",
+                        "minimumExperienceYears",
+                        "minimumQualificationLevel"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "senior": {
+                      "type": "object",
+                      "properties": {
+                        "salaryMultiplier": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 20
+                        },
+                        "minimumExperienceYears": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "minimumQualificationLevel": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      },
+                      "required": [
+                        "salaryMultiplier",
+                        "minimumExperienceYears",
+                        "minimumQualificationLevel"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "executiveSpecialist": {
+                      "type": "object",
+                      "properties": {
+                        "salaryMultiplier": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 20
+                        },
+                        "minimumExperienceYears": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "minimumQualificationLevel": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      },
+                      "required": [
+                        "salaryMultiplier",
+                        "minimumExperienceYears",
+                        "minimumQualificationLevel"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "entry",
+                    "mid",
+                    "senior",
+                    "executiveSpecialist"
+                  ],
+                  "additionalProperties": false
+                },
+                "vetting": {
+                  "type": "object",
+                  "properties": {
+                    "recordCheck": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "basic",
+                        "enhanced",
+                        "licensed_profession"
+                      ]
+                    },
+                    "unspentRecordBarrierBp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "spentRecordBarrierBp": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "reviewRequired": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "recordCheck",
+                    "unspentRecordBarrierBp",
+                    "spentRecordBarrierBp",
+                    "reviewRequired"
+                  ],
+                  "additionalProperties": false
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fromYear",
+                "tiers",
+                "vetting"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "country",
+          "career",
+          "sector",
+          "eras"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "kind",
-    "id",
-    "anchorRipples"
+    "id"
   ],
   "additionalProperties": false
 }

@@ -58,6 +58,13 @@ describe('university applications', () => {
     expect(course(game, 'law').odds).toBeGreaterThan(0);
   });
 
+  it('applies dated course thresholds after scaling the 1–20 intelligence stat to 0–100', () => {
+    const low = applicant('uni-historical-threshold', {}, 1, 1998);
+    const law = assessCourse(low.sim, COURSES.find((course) => course.id === 'law')!);
+    expect(law.requirements.find((requirement) => requirement.label === 'Historical entry standard')?.met).toBe(false);
+    expect(law.requirements.find((requirement) => requirement.label === 'Historical entry standard')?.detail).toMatch(/intelligence/);
+  });
+
   it('clubs and intelligence move the odds', () => {
     const plain = applicant('uni-plain', {}, 12);
     const debater = applicant('uni-debate', { clubs: { debate: 0 } }, 12);

@@ -19,6 +19,7 @@ import type { RandomStream } from '../engine/rng';
 import type { MinigameInput, MinigameModule } from '../minigames/types';
 import { findMinigame, findPlayable } from './minigames';
 import { MinigameHost } from './MinigameHost';
+import { MinigameErrorBoundary } from './MinigameErrorBoundary';
 import { Desk } from './Desk';
 import { PathSummary, PathsPanel } from './PathsPanel';
 import { UpdatesPanel } from './UpdatesPanel';
@@ -157,6 +158,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   if (shift) {
     return (
+      <MinigameErrorBoundary key={shift.input.sessionId} onFailure={() => shift.kind === 'bridge' ? game.cancelBridgeSession() : shift.kind === 'path' ? game.cancelPathSession() : game.cancelShift()}>
       <MinigameHost
         module={shift.module}
         input={shift.input}
@@ -176,6 +178,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         }}
         onAbandon={() => endShift(shift.kind === 'bridge' ? game.abandonBridgeSession() : shift.kind === 'path' ? game.abandonPathSession() : game.abandonShift())}
       />
+      </MinigameErrorBoundary>
     );
   }
 

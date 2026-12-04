@@ -69,12 +69,19 @@ export function MinigameHost({ module, input, rng, onFinish, onAbandon }: Miniga
       fn();
     };
     leave.current = () => finish(() => callbacks.current.onAbandon());
-    const handle = module.mount(el, input, {
-      rng,
-      onFinish: (r) => finish(() => callbacks.current.onFinish(r)),
-      onAbandon: () => finish(() => callbacks.current.onAbandon()),
-      onProgress: (p) => setProgress(p),
-    });
+    let handle: ReturnType<typeof module.mount>;
+    try {
+      handle = module.mount(el, input, {
+        rng,
+        onFinish: (r) => finish(() => callbacks.current.onFinish(r)),
+        onAbandon: () => finish(() => callbacks.current.onAbandon()),
+        onProgress: (p) => setProgress(p),
+      });
+    } catch (error) {
+      console.error('Minigame failed to mount; resolving with stats instead.', error);
+      finish(() => callbacks.current.onAbandon());
+      return () => undefined;
+    }
     const size = () => handle.resize(el.clientWidth, el.clientHeight);
     size();
     const ro = new ResizeObserver(size);

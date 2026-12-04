@@ -40,6 +40,17 @@ function npcId(game: Game): string {
 }
 
 describe('justice bridge', () => {
+  it('keeps player convictions and case status in sync without double counting', () => {
+    const g = adult('case-conviction-sync');
+    const c = recordCrimeCase(g.sim, { crimeType: 'fraud' });
+    setCaseStatus(g.sim, c.caseId, 'charged');
+    setCaseStatus(g.sim, c.caseId, 'convicted', { sentenceYears: 1, recordIds: [`record_${c.caseId}`] });
+    setCaseStatus(g.sim, c.caseId, 'convicted');
+    expect(c.status).toBe('convicted');
+    expect(g.state.player.paths.crime.convictions).toBe(1);
+    expect(g.state.player.flags).toContain('criminal_record');
+  });
+
   it('sends an open case to heist_ops as a detective file, with the case-file context', () => {
     const g = adult('case-ctx');
     const suspect = npcId(g);

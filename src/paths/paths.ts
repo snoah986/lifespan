@@ -1248,9 +1248,9 @@ function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: strin
     p.stress = clamp(p.stress - 10, 0, 100);
     return `${note} You walk out of court a free ${p.sex === 'female' ? 'woman' : 'man'}, with the distinct impression that the detectives will be back.`;
   }
-  c.convictions = (c.convictions ?? 0) + 1;
   const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
-  if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] });
+    if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] });
+    else c.convictions = (c.convictions ?? 0) + 1;
   if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
   const seized = c.stash && c.stash.units > 0n ? c.stash : undefined;
   c.stash = money(p.money.currency, 0n);

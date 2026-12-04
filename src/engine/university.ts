@@ -18,6 +18,8 @@ import { multiply } from './money';
 import { addMoney, clamp, type Sim } from './sim';
 import { CLUBS, MAJORS, SPORTS, academicScore, schooling } from './schooling';
 import type { Card, UniversityApplication, UniversityApplications } from './state';
+import { universityCoursesAt, assessUniversityAdmission } from '../world/employment';
+import { educationFinanceAt } from '../world/historicalRuntime';
 
 export const MAX_APPLICATIONS = 3;
 /** Days the application window stays open, and how long a decision takes. */
@@ -144,6 +146,28 @@ export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requi
   const academic = academicScore(sim);
   const bar = eraBar(year);
   const reqs: Requirement[] = [];
+  let historicalEntryPenalty = 0;
+  const contentCourses = universityCoursesAt(sim.content.education, us ? 'US' : 'UK', year);
+  const aliases: Record<string, string[]> = {
+    law: ['law', 'business_and_accounting'], medicine: ['medicine_and_nursing'], engineering: ['engineering'],
+    business: ['business_and_accounting'], stem: ['engineering'], politics: ['teacher_education', 'business_and_accounting'],
+    media: ['teacher_education'], education: ['teacher_education'], sports_science: ['teacher_education'],
+  };
+  const datedCourse = contentCourses.find((candidate) => (aliases[course.id] ?? [course.id]).includes(candidate.id));
+  if (datedCourse) {
+    const result = assessUniversityAdmission(datedCourse, year, {
+      intelligence: Math.round(((p.attributes.intelligence - 1) / 19) * 100),
+      schoolCertificatePasses: p.education.level >= 1 ? 5 : 0,
+      oLevelPasses: p.education.level >= 1 ? 5 : 0,
+      gcsePasses: p.education.level >= 1 ? 5 : 0,
+      aLevelPoints: p.education.level >= 2 ? Math.round(sc.grades * 1.2) : 0,
+      gpaHundredths: p.education.level >= 2 ? Math.round(sc.grades) : 0,
+    });
+    if (result.missing.length) {
+      historicalEntryPenalty = Math.min(0.4, result.missing.length * 0.12);
+      reqs.push({ label: 'Historical entry standard', detail: result.missing.join(', '), met: false, hard: false });
+    }
+  }
   reqs.push({ label: us ? 'High school diploma' : 'A-levels', detail: p.education.level >= 2 ? 'Passed' : 'Not passed', met: p.education.level >= 2, hard: true });
   reqs.push({ label: 'Intelligence', detail: `${course.minIntelligence}+ wanted · yours ${p.attributes.intelligence}`, met: p.attributes.intelligence >= course.minIntelligence, hard: false });
   reqs.push({ label: 'School grades', detail: `${major.minGrades}+ wanted · yours ${Math.round(sc.grades)}`, met: sc.grades >= major.minGrades, hard: false });
@@ -174,7 +198,7 @@ export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requi
   if (sportCounts) odds += course.id === 'sports_science' ? 0.1 : 0.04;
   if (record) odds -= course.recordCheck === 'serious' ? 0.35 : 0.15;
   if (expelled) odds -= 0.1;
-  return { requirements: reqs, odds: clamp(odds, 0.03, 0.95) };
+  return { requirements: reqs, odds: clamp(odds * (1 - historicalEntryPenalty), 0.03, 0.95) };
 }
 
 /** Funding attached to an offer: a scholarship where the record earns one, otherwise the era's terms. */
@@ -188,6 +212,22 @@ function fundingFor(sim: Sim, course: CourseDef): NonNullable<UniversityApplicat
   const academic = academicScore(sim);
   if (academic >= Math.max(15, eraBar(yearOfDay(sim.state.day)) + 3.5) && course.competition < 0.15) {
     return { kind: 'scholarship', label: us ? 'A merit scholarship' : 'A college scholarship for academic promise' };
+  }
+  const dated = educationFinanceAt(sim.content.education, us ? 'US' : 'UK', yearOfDay(sim.state.day));
+  if (dated) {
+    const tuitionOnLoan = dated.tuitionLoanShareBp > 0;
+    const livingGrant = dated.maintenanceGrantShareBp > 0;
+    const tuitionUnit = dated.tuitionFee.unit === 'old_pence' ? 240 : 100;
+    const tuitionPounds = dated.tuitionFee.amount / tuitionUnit;
+    if (!us && tuitionPounds > 0 && yearOfDay(sim.state.day) < 2006) {
+      const amount = String(Math.round(tuitionPounds)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return { kind: tuitionOnLoan ? 'loan' : 'grant', label: `£${amount} a year in tuition fees; ${tuitionOnLoan ? 'student-loan' : 'grant'} support applies` };
+    }
+    if (dated.aidPrograms.includes('gi_bill_veteran_education')) return { kind: 'grant', label: 'GI Bill veteran education support where eligible' };
+    if (us === false && yearOfDay(sim.state.day) < 1962 && dated.aidPrograms.includes('local_authority_awards')) return { kind: 'grant', label: 'A county award, if the council will give one' };
+    if (!tuitionOnLoan && livingGrant) return { kind: 'grant', label: 'Tuition covered; maintenance grant support is means-tested' };
+    if (tuitionOnLoan && livingGrant) return { kind: 'need_grant', label: 'Tuition and living costs financed through student loans with means-tested grant support' };
+    if (tuitionOnLoan) return { kind: 'loan', label: 'Tuition and maintenance financed mainly through student loans' };
   }
   return eraFunding(sim);
 }

@@ -6,7 +6,7 @@
  * teenagers, a week for adults, a season in old age). Each step runs, in order: death check → birthdays (ageing, NPC
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
-import { yearOfDay, ymdFromDay, dayFromIso, type Day } from './calendar';
+import { yearOfDay, ymdFromDay, isoFromDay, dayFromIso, type Day } from './calendar';
 import { EVENTS_PER_YEAR, STEP_DAYS, cardFromEvent, dueScheduled, log, pickContentEvent, resolveContentChoice, stageForAge, systemCard, syncHistoricalLaws } from './events';
 import { ageOf, attachRng, clamp, check, isAlive, netWorth, playerAge, syncRng, write, type Sim } from './sim';
 import { deserialiseState, serialiseState, type Card, type GameState, type Npc } from './state';
@@ -28,6 +28,7 @@ import { Economy } from '../world/economy';
 import { tickMigration } from '../world/migration';
 import type { HistoricalEvent } from '../world/historyTypes';
 import { holderOn, primeMinisterOn } from '../world/offices';
+import { mediaHooksBetween } from '../world/historicalRuntime';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
@@ -642,6 +643,12 @@ export class Game {
       const body = write(sim, this.historyBody(h));
       log(sim, { kind: 'history', title, text: body, eventId: h.id, significance: 2 });
       this.push({ id: `c${(s.nextId++).toString(36)}`, day: s.day, source: 'history', eventId: h.id, category: h.category, interrupt: 'history', title, body, choices: [], roles: {} });
+    }
+    for (const hook of mediaHooksBetween(sim.content.mediaRules, isoFromDay(from), isoFromDay(to))) {
+      const id = `media_hook_${hook.id}`;
+      if (s.firedHistory.includes(id)) continue;
+      s.firedHistory.push(id);
+      log(sim, { kind: 'history', title: hook.title, text: hook.note ?? `The media landscape shifts: ${hook.title.toLowerCase()}.`, eventId: id, significance: 2 });
     }
   }
 

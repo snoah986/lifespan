@@ -7,6 +7,7 @@ import type { SchoolLife } from '../engine/state';
 import { careerById } from '../data/careers';
 import { LEVEL_EXPERIENCE_YEARS, assessVacancy, jobMarket } from './jobMarket';
 import { monthlyWork, routineShiftScore, startJob } from './career';
+import { jobMarketAt, weeklySalaryEstimate } from '../world/employment';
 
 const content = loadContentDir('content');
 
@@ -23,6 +24,14 @@ function worker(seed: string, age: number, level: 0 | 1 | 2 | 3, school: Partial
 const vacancy = (g: Game, id: string, level: 0 | 1 | 2) => assessVacancy(g.sim, careerById(id)!, level);
 
 describe('job market', () => {
+  it('uses dated employment-pack salary multipliers in the live vacancy list', () => {
+    const game = worker('jm-historical-pay', 22, 0, {}, 1955);
+    const dated = jobMarketAt(content.worldRules, 'UK', 'factory_worker', 1955)!;
+    const expected = weeklySalaryEstimate(content.worldRules, game.sim.economy, 'UK', 'factory_worker', 'entry', 1955, game.state.day)!;
+    expect(dated.era.tiers.entry.salaryMultiplier).not.toBe(1);
+    expect(vacancy(game, 'factory_worker', 0).pay).toEqual(expected);
+  });
+
   it('lists vacancies with qualification, route, experience, skills, record check, pay and odds', () => {
     const game = worker('jm-list', 22, 3, { major: 'law' });
     const market = jobMarket(game.sim);
@@ -41,7 +50,8 @@ describe('job market', () => {
   it('senior posts ask for years in the trade', () => {
     const game = worker('jm-exp', 30, 0);
     expect(vacancy(game, 'factory_worker', 2).odds).toBe(0);
-    game.state.player.experience = { factory_worker: LEVEL_EXPERIENCE_YEARS[2] * 12 };
+    // The historical job-market profile sets this sector's senior threshold at eight years.
+    game.state.player.experience = { factory_worker: 8 * 12 };
     expect(vacancy(game, 'factory_worker', 2).odds).toBeGreaterThan(0);
     expect(vacancy(game, 'factory_worker', 2).requirements.find((r) => r.label === 'Experience')!.met).toBe(true);
   });

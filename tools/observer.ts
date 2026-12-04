@@ -17,6 +17,8 @@ import { Economy } from '../src/world/economy';
 import { buyMarketAsset, buyPosition, foundBusiness, ipo, linkCrimeFront, marketPortfolioResult, sellPosition } from '../src/world/business';
 import { recordCrimeCase, setCaseStatus } from '../src/engine/justiceLedger';
 import { draftBill, planCampaign, whipBill } from '../src/paths/politics';
+import { jobMarket } from '../src/systems/jobMarket';
+import { createNpc } from '../src/engine/sim';
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -42,7 +44,15 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
     const age = ageOf(s.player, s.day);
     if (age < 18) return fallback(game);
     const flags = s.player.flags;
-    if (personaIndex % 4 === 0) {
+    if (!flags.includes('observer_job_market_persona')) {
+      const market = jobMarket(game.sim);
+      const vacancy = market.vacancies.find((item) => item.eligible);
+      if (vacancy && !market.closedReason && market.waitDays === 0) {
+        game.applyForJob(vacancy.career.id, vacancy.level);
+        flags.push('observer_job_market_persona');
+      }
+    }
+    if (personaIndex % 5 === 0) {
       let company = s.business?.companies.find((candidate) => candidate.playerManaged && candidate.status === 'operating');
       if (!company) {
         const weekly = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
@@ -74,14 +84,18 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       }
       return fallback(game);
     }
-    if (personaIndex % 4 === 1) {
+    if (personaIndex % 5 === 1) {
       const fame = s.player.paths.fame;
       const actions = game.pathActions().filter((action) => action.available);
-      const desired = !fame.active ? 'fame_start' : !fame.lane ? 'fame_lane_music' : !(fame.works?.length) ? 'fame_single' : undefined;
+      if (age >= 45 && fame.active && fame.peakRank >= 2 && actions.some((action) => action.id === 'fame_quit')) return 'fame_quit';
+      const desired = !fame.active ? 'fame_start' : !fame.lane ? 'fame_lane_music' : undefined;
       if (desired && actions.some((action) => action.id === desired)) return desired;
+      const fameMoves = fame.rank >= 2 ? ['fame_domestic_tour', 'fame_album', 'fame_single'] : fame.rank >= 1 ? ['fame_album', 'fame_domestic_tour', 'fame_single'] : ['fame_single'];
+      const nextMove = fameMoves.find((id) => actions.some((action) => action.id === id));
+      if (nextMove) return nextMove;
       return fallback(game);
     }
-    if (personaIndex % 4 === 2) {
+    if (personaIndex % 5 === 2) {
       const politics = s.politics ??= { bills: [] };
       if (!politics.campaign) planCampaign(game.sim, { office: s.city === 'london' ? 'councillor' : 'city council', district: s.player.neighbourhood, planks: ['housing', 'business'], funding: 'grassroots', groundGame: 88, media: 65 });
       if (!politics.bills.some((bill) => bill.status === 'passed')) {
@@ -90,13 +104,28 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       }
       return fallback(game);
     }
-    if (personaIndex % 4 === 3 && !flags.includes('observer_justice_persona')) {
-      const record = recordCrimeCase(game.sim, { crimeType: 'observer fraud case', stolenAmount: 2500n, forensicClues: ['ledger entry'], witnessIds: ['observer-witness'] });
+    if (personaIndex % 5 === 3 && !flags.includes('observer_justice_persona')) {
+      const npcPerpetrator = Object.values(s.npcs).find((person) => person.deathDay === undefined)?.id;
+      const record = recordCrimeCase(game.sim, { crimeType: 'observer fraud case', perpetratorIds: npcPerpetrator ? [npcPerpetrator] : [], stolenAmount: 2500n, forensicClues: ['ledger entry'], witnessIds: ['observer-witness'] });
       setCaseStatus(game.sim, record.caseId, 'investigating');
       setCaseStatus(game.sim, record.caseId, 'charged');
-      setCaseStatus(game.sim, record.caseId, 'convicted', { sentenceYears: 1, recordIds: ['observer_record'] });
+      setCaseStatus(game.sim, record.caseId, 'acquitted');
       flags.push('observer_justice_persona');
       return fallback(game);
+    }
+    if (personaIndex % 5 === 4) {
+      const intel = s.player.paths.intelligence;
+      // This is a deliberately qualified long-career persona, so the observer samples intelligence and family events
+      // instead of waiting for the ordinary random school/path mix to produce a rare graduate.
+      if (age >= 21 && age <= 40 && s.player.education.level < 3 && !flags.includes('observer_intelligence_education')) {
+        s.player.education = { ...s.player.education, level: 3, stage: 'finished' };
+        flags.push('observer_intelligence_education');
+      }
+      const actions = game.pathActions().filter((action) => action.available);
+      if (!intel.active && actions.some((action) => action.id === 'intel_apply')) return 'intel_apply';
+      if (intel.active && !Object.values(s.npcs).some((person) => person.deathDay === undefined && ['partner', 'spouse'].includes(person.bond))) {
+        createNpc(game.sim, game.sim.rng.npc, { birthDay: s.day - Math.round(30 * 365.25), sex: s.player.sex === 'female' ? 'male' : 'female', bond: 'partner', context: 'other' });
+      }
     }
     return fallback(game);
   };
@@ -150,13 +179,14 @@ let observerFameReleases = 0;
 let observerCampaigns = 0;
 let observerPassedBills = 0;
 let observerJusticeCases = 0;
+let observerJobApplicants = 0;
 const wealth: number[] = [];
 const cityCounts = new Map<string, number>();
 const eraCoverage = new Map<string, number>();
 
 for (let i = 0; i < lives; i++) {
-  const year = from + (i % (to - from + 1));
   const city = i % 2 === 0 ? 'london' : 'new_york';
+  const year = from + ((i - (city === 'new_york' ? 1 : 0) + (to - from + 1)) % (to - from + 1));
   const state = createLifeState(`${seed}:${i}`, { year, city }, content, economy);
   cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
   const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed), 20000, personaActions(i, seed), hashSchoolPolicy(seed));
@@ -172,7 +202,8 @@ for (let i = 0; i < lives; i++) {
   if (s.player.paths.fame.works?.length) observerFameReleases++;
   if (s.politics?.campaign) observerCampaigns++;
   if (s.politics?.bills.some((bill) => bill.status === 'passed')) observerPassedBills++;
-  if (s.justiceLedger?.some((record) => record.perpetratorIds.includes(s.player.id))) observerJusticeCases++;
+  if (s.justiceLedger?.some((record) => record.perpetratorIds.length > 0)) observerJusticeCases++;
+  if ((s.eventHistory.job_application?.length ?? 0) > 0) observerJobApplicants++;
   ages.push(ageOf(s.player, s.player.deathDay ?? s.day));
   const cause = s.player.deathCause ? causeLabel(s.player.deathCause) : 'alive';
   causes.set(cause, (causes.get(cause) ?? 0) + 1);
@@ -254,11 +285,12 @@ console.log(`Pipeline jobs:    ${[...pipelineJobs].sort((a, b) => b[1] - a[1]).m
 console.log(`Crime depth:      crew ${pct(crewed)} · fronts ${pct(fronted)} · officials paid ${pct(bribed)} · informers ${pct(informers)} · ops ${[...opsDone].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => `${id} ${(n / lives).toFixed(2)}`).join(' ')}`);
 console.log(`Fame depth:       lanes ${[...laneCounts].map(([id, n]) => `${id} ${pct(n)}`).join(' · ') || 'none'} · ${(fameWorks / lives).toFixed(2)} works (${(fameHits / lives).toFixed(2)} hits) · ${(fameAwards / lives).toFixed(2)} awards per life`);
 console.log(`World state:      ${(counterfactuals / lives).toFixed(2)} counterfactual headlines · ${(reactiveEvents / lives).toFixed(2)} anchor-reactive events per life`);
-console.log(`Observer personas:${observerBusinesses}/${lives} businesses · ${observerPublicListings}/${lives} public listings · ${observerPortfolios}/${lives} portfolios · ${observerCrimeFronts}/${lives} crime fronts · ${observerFameReleases}/${lives} Fame releases · ${observerCampaigns}/${lives} campaigns · ${observerPassedBills}/${lives} bills passed · ${observerJusticeCases}/${lives} justice cases`);
+console.log(`Observer personas:${observerBusinesses}/${lives} businesses · ${observerPublicListings}/${lives} public listings · ${observerPortfolios}/${lives} portfolios · ${observerCrimeFronts}/${lives} crime fronts · ${observerFameReleases}/${lives} Fame releases · ${observerCampaigns}/${lives} campaigns · ${observerPassedBills}/${lives} bills passed · ${observerJusticeCases}/${lives} justice cases · ${observerJobApplicants}/${lives} job applicants`);
 console.log(`Sessions:         ${(pathSessions / lives).toFixed(2)} path sessions per life, auto-resolved (played shifts: ${shiftSessions})`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);
 console.log('Causes of death:');
 for (const [cause, n] of [...causes].sort((a, b) => b[1] - a[1])) console.log(`  ${cause.padEnd(30)} ${pct(n)}`);
 const unused = [...content.events.keys()].filter((id) => !eventCounts.has(id));
 console.log(`Content coverage: ${content.events.size - unused.length}/${content.events.size} events fired at least once`);
+console.log(`Intelligence home questions: ${eventCounts.get('intel_home_questions') ?? 0} cards`);
 if (unused.length) console.log(`  never fired: ${unused.join(', ')}`);

@@ -246,6 +246,173 @@
         ],
         "additionalProperties": false
       }
+    },
+    "courses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "degreeCredential": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "durationYears": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "entryThresholds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromYear": {
+                  "type": "integer",
+                  "minimum": 1945,
+                  "maximum": 2200
+                },
+                "toYear": {
+                  "type": "integer",
+                  "minimum": 1945,
+                  "maximum": 2200
+                },
+                "minimumIntelligence": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "minimumSchoolCertificatePasses": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12
+                },
+                "minimumOLevelPasses": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12
+                },
+                "minimumGCSEPasses": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12
+                },
+                "minimumALevelPoints": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "minimumGpaHundredths": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 400
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fromYear",
+                "minimumIntelligence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "careerMultipliers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "career": {
+                  "type": "string",
+                  "enum": [
+                    "factory_worker",
+                    "shop_assistant",
+                    "office_clerk",
+                    "bus_driver",
+                    "nurse",
+                    "teacher"
+                  ]
+                },
+                "multiplier": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 3
+                }
+              },
+              "required": [
+                "career",
+                "multiplier"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "degreeCredential",
+          "durationYears",
+          "entryThresholds",
+          "careerMultipliers",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

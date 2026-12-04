@@ -12,6 +12,7 @@ import { log } from './events';
 import { multiply } from './money';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from './sim';
 import type { VisibleAttributeId } from './attributes';
+import { sportsStageAt } from '../world/historicalRuntime';
 import type { SchoolLife } from './state';
 
 export type SchoolStage = 'primary' | 'secondary' | 'college' | 'university';
@@ -205,13 +206,17 @@ function sportAction(sim: Sim, sc: SchoolLife, sport: string, ceiling: number): 
   practise(sim, def.attributes, 0.4);
   const odds = 0.25 + skillOf(sim, def.attributes) * 0.6 - rec.level * 0.08;
   const name = sportName(sim, sport);
-  if (rec.level < ceiling && sim.rng.events.chance(clamp(odds, 0.05, 0.9))) {
+  const score = Math.round(def.attributes.reduce((sum, id) => sum + (sim.state.player.attributes[id] ?? 10), 0) / def.attributes.length / 20 * 100);
+  const datedStage = sportsStageAt(sim.content.sportsPathways, sim.state.country, sport === 'bat_ball' ? (sim.state.country === 'US' ? 'baseball' : 'cricket') : sport, playerAge(sim), score);
+  const datedStages = sim.content.sportsPathways.find((pack) => pack.country === sim.state.country)?.sports.find((item) => item.id === (sport === 'bat_ball' ? (sim.state.country === 'US' ? 'baseball' : 'cricket') : sport))?.stages ?? [];
+  const datedCeiling = datedStage ? Math.min(ceiling, Math.max(1, datedStages.findIndex((stage) => stage.id === datedStage.id) + 2)) : ceiling;
+  if (rec.level < datedCeiling && sim.rng.events.chance(clamp(odds, 0.05, 0.9))) {
     rec.level++;
     bump(sc, 'social', 3);
     if (rec.level >= 3) log(sim, { kind: 'milestone', title: `${name}: ${SPORT_LEVELS[rec.level]}`, text: `Picked for ${SPORT_LEVELS[rec.level]!.toLowerCase()} ${name.toLowerCase()}.`, significance: rec.level >= 4 ? 4 : 2, eventId: 'school_sport' });
     return `${name}: you make the ${SPORT_LEVELS[rec.level]!.toLowerCase()}.`;
   }
-  return rec.level >= ceiling ? `${name}: another season at ${SPORT_LEVELS[rec.level]!.toLowerCase()} level. You are as good as this stage of life allows.` : `${name}: a season of mud and early mornings. Not picked this time.`;
+  return rec.level >= datedCeiling ? `${name}: another season at ${SPORT_LEVELS[rec.level]!.toLowerCase()} level. You are as good as this stage of life allows.` : `${name}: a season of mud and early mornings. Not picked this time.`;
 }
 
 function clubAction(sim: Sim, sc: SchoolLife, club: string): string {
