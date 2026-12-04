@@ -104,6 +104,9 @@ events:
     expect(content.justice).toHaveLength(2);
     expect(content.mediaRules).toHaveLength(2);
     expect(content.mediaRules.flatMap((pack) => pack.timelineHooks).some((hook) => hook.id === 'uk_itv_launch')).toBe(true);
+    expect(content.timeline.has('uk_itv_launch')).toBe(false);
+    expect(content.timeline.get('itv_launch_1955')?.description).toContain('Independent Television begins');
+    expect([...content.timeline.values()].some((event) => event.description.includes('FTC updates endorsement disclosure guidance'))).toBe(true);
     expect(content.laws.has('us_first_step_act_2018')).toBe(true);
   });
 });

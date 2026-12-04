@@ -9,7 +9,7 @@ import { LineCounter, isNode, parseDocument, type Document } from 'yaml';
 import type { z } from 'zod';
 import type { EventDef } from '../engine/eventTypes';
 import { referencedRules, type GrammarVariant } from '../writing/types';
-import type { EconomicsPack, EducationPack, HistoricalEvent, JusticePack, Law, MediaRulesPack, MigrationRulesPack, OfficeHoldersPack, QualificationPack, SportsPathwayPack, WorldRulesPack } from '../world/historyTypes';
+import { yearOf, type EconomicsPack, type EducationPack, type HistoricalEvent, type JusticePack, type Law, type MediaRulesPack, type MigrationRulesPack, type OfficeHoldersPack, type QualificationPack, type SportsPathwayPack, type WorldRulesPack } from '../world/historyTypes';
 import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
 
 export interface ContentError {
@@ -299,12 +299,25 @@ export function crossCheck(
   });
   const mediaHookOwner = new Map<string, string>();
   for (const f of files) if (f.pack.kind === 'media_rules') {
-    const regimeIds = new Set(f.pack.regimes.map((regime) => regime.id));
-    f.pack.timelineHooks.forEach((hook, i) => {
+    const mediaPack = f.pack;
+    const regimeIds = new Set(mediaPack.regimes.map((regime) => regime.id));
+    mediaPack.timelineHooks.forEach((hook, i) => {
       if (mediaHookOwner.has(hook.id)) err(f, ['timelineHooks', i, 'id'], `duplicate media timeline hook id "${hook.id}" (also in ${mediaHookOwner.get(hook.id)})`);
       mediaHookOwner.set(hook.id, f.file);
+      if (content.timeline.has(hook.id)) err(f, ['timelineHooks', i, 'id'], `media timeline hook id "${hook.id}" collides with a timeline event`);
       if (hook.regimeId && !regimeIds.has(hook.regimeId)) err(f, ['timelineHooks', i, 'regimeId'], `media timeline hook refers to unknown regime "${hook.regimeId}"`);
       if (hook.lawId && !content.laws.has(hook.lawId)) err(f, ['timelineHooks', i, 'lawId'], `media timeline hook refers to unknown law "${hook.lawId}"`);
+      const country = mediaPack.regimes.find((regime) => regime.id === hook.regimeId)?.country ?? mediaPack.regimes[0]!.country;
+      const linkedRegime = mediaPack.regimes.find((regime) => regime.id === hook.regimeId);
+      const legalHook = Boolean(hook.lawId) || /fcc|ftc|payola|disclosure|regulation|act_/i.test(`${hook.id} ${linkedRegime?.regime ?? ''}`);
+      const candidates = [...content.timeline.values()].filter((event) => event.countries.includes(country) && Math.abs(yearOf(event.date) - yearOf(hook.date)) <= 2);
+      candidates.sort((a, b) => Math.abs(yearOf(a.date) - yearOf(hook.date)) - Math.abs(yearOf(b.date) - yearOf(hook.date))
+        || Number(!['culture', 'technology', 'law', 'social'].includes(a.category)) - Number(!['culture', 'technology', 'law', 'social'].includes(b.category)));
+      const historyEvent = candidates[0];
+      if (historyEvent) {
+        const kind = legalHook ? 'Regulatory milestone' : 'Media milestone';
+        historyEvent.description += `\n\n${kind}: ${hook.title}.${hook.note ? ` ${hook.note}` : ''}`;
+      }
     });
   }
 

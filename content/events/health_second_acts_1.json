@@ -27,8 +27,8 @@
     },
     {
       "id": "nyc_midtown_burnout_collapse", "category": "health", "stages": ["adulthood"], "age": {"min": 25, "max": 65},
-      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.stress","op":">=","value":75}]},
-      "oncePerLife": true, "weight": 0.6, "interrupt": "danger", "title": "The Midtown Collapse",
+      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.stress","op":">=","value":55}]},
+      "oncePerLife": true, "weight": 1.4, "interrupt": "danger", "title": "The Midtown Collapse",
       "body": "After weeks of long shifts and missed meals, you collapse on the concourse. Your manager asks when you expect to be back before the paramedics have finished.",
       "choices": [
         {"id":"leave","label":"Take medical leave","outcomes":[{"text":"You step away long enough to recover, though the missed pay hurts.","effects":[{"type":"life_stat","target":"player","stat":"health","delta":12},{"type":"life_stat","target":"player","stat":"stress","delta":-22},{"type":"money","direction":"out","amount":{"weeksOfIncome":2}},{"type":"correspondence","kind":"job_notice","sender":"Human resources","subject":"Leave paperwork","body":"Your medical leave is recorded. Send the return-to-work note before your planned date."}]}]},
@@ -38,7 +38,7 @@
     },
     {
       "id": "lon_career_ending_knee_or_service", "category": "health", "stages": ["adulthood"], "age": {"min": 20, "max": 60},
-      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"player.health","op":"<=","value":50}]},
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"player.health","op":"<=","value":70}]},
       "oncePerLife": true, "weight": 0.45, "interrupt": "people", "title": "The Knee Gives Way",
       "body": "The specialist says the injury may end the physical work you have built your life around. Rehabilitation could restore some strength, but not on the old timetable.",
       "choices": [

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
+import { activeHistoricalLaws, educationFinanceAt, justiceRulesAt, mediaDistributionAt, mediaHooksBetween, mediaRegimesAt, sportsStageAt } from './historicalRuntime';
 
 const content = loadContentDir('content');
 
@@ -46,5 +47,40 @@ describe('historical education, sport, justice, and media data', () => {
     expect(content.mediaRules.flatMap((pack) => pack.timelineHooks).some((hook) => hook.id === 'us_ftc_endorsement_guides')).toBe(true);
     expect(content.laws.has('uk_defamation_act_2013')).toBe(true);
     expect(content.laws.has('us_communications_amendments_payola_1960')).toBe(true);
+  });
+
+  it('resolves education funding, sport eligibility, laws, and media distribution by era', () => {
+    const uk50 = educationFinanceAt(content.education, 'UK', 1955)!;
+    const uk90 = educationFinanceAt(content.education, 'UK', 1998)!;
+    const uk20 = educationFinanceAt(content.education, 'UK', 2020)!;
+    expect(uk50.maintenanceGrantShareBp).toBe(8500);
+    expect(uk90.tuitionFee.amount).toBe(100_000);
+    expect(uk20.maintenanceGrantShareBp).toBe(0);
+    expect(educationFinanceAt(content.education, 'US', 1950)!.aidPrograms).toContain('gi_bill_veteran_education');
+    expect(educationFinanceAt(content.education, 'US', 2020)!.aidPrograms).toContain('pell_grants');
+
+    const sports = sportsStageAt(content.sportsPathways, 'UK', 'football', 17, 95);
+    expect(sports?.progression).toBe('professional_contract');
+    expect(sportsStageAt(content.sportsPathways, 'UK', 'football', 17, 5)).toBeUndefined();
+
+    const laws = content.laws.values();
+    expect(activeHistoricalLaws(laws, 'US', '1967-01-01', 'us_federal')).not.toContain('us_fair_housing_act_1968');
+    expect(activeHistoricalLaws(content.laws.values(), 'US', '1969-01-01', 'us_federal')).toContain('us_fair_housing_act_1968');
+    expect(activeHistoricalLaws(content.laws.values(), 'UK', '2014-01-01', 'england_wales', { uk_defamation_act_2013: 'off' })).not.toContain('uk_defamation_act_2013');
+    expect(activeHistoricalLaws(content.laws.values(), 'UK', '2014-01-01', 'england_wales', { uk_defamation_act_2013: 'on' })).toContain('uk_defamation_act_2013');
+
+    const pirate = mediaDistributionAt(content.mediaRules, 'UK', 'radio', '1965-06-01', false)!;
+    expect(pirate.regime.id).toBe('uk_pirate_radio_1964');
+    expect(pirate.censored).toBe(true);
+    expect(pirate.audienceReachBp).toBe(0);
+    const online90 = mediaDistributionAt(content.mediaRules, 'US', 'internet', '1999-01-01')!;
+    const creator20 = mediaDistributionAt(content.mediaRules, 'US', 'social_media', '2020-01-01')!;
+    expect(online90.audienceReachBp).toBeLessThan(creator20.audienceReachBp);
+    expect(creator20.disclosureRequired).toBe(true);
+    expect(mediaRegimesAt(content.mediaRules, 'UK', '1952-01-01').some((rule) => rule.id === 'uk_public_broadcasting_1945')).toBe(true);
+    expect(mediaHooksBetween(content.mediaRules, '1955-01-01', '1956-01-01').some((hook) => hook.id === 'uk_itv_launch')).toBe(true);
+
+    expect(justiceRulesAt(content.justice, 'UK', '1985-01-01', 'england_wales').some((rule) => rule.id === 'uk_pace_1984')).toBe(true);
+    expect(justiceRulesAt(content.justice, 'UK', '1970-01-01', 'england_wales').some((rule) => rule.id === 'uk_rehabilitation_offenders_1974')).toBe(false);
   });
 });

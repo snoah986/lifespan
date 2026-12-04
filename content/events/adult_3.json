@@ -36,7 +36,7 @@
       ]
     },
     {
-      "id": "uk_strike_ballot_1979", "category": "work", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1978, "to": 1980 }, "cities": ["london"], "oncePerLife": true, "weight": 0.5,
+      "id": "uk_strike_ballot_1979", "category": "work", "stages": ["adulthood"], "age": { "min": 18, "max": 64 }, "years": { "from": 1978, "to": 1980 }, "cities": ["london"], "oncePerLife": true, "weight": 1.2,
       "roles": [{ "id": "colleague", "select": "colleague", "createIfMissing": true }],
       "title": "A Ballot in the Canteen", "body": "{{role.colleague.firstName}} slides the ballot paper across the table. Pay, picket lines, and the right to strike are suddenly part of every break-room conversation.",
       "choices": [

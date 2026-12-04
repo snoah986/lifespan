@@ -74,6 +74,7 @@ export function foundBusiness(sim: Sim, name: string, sector: BusinessCompany['s
   p.money = money(p.money.currency, p.money.units - capital.units);
   const c = makeCompany(sim, name, sector, capital);
   ledger(sim).companies.push(c);
+  if (!p.flags.includes('business_owner')) p.flags.push('business_owner');
   log(sim, { kind: 'milestone', title: `${c.name} opens`, text: `A ${sector} business begins in ${c.city === 'london' ? 'London' : 'New York'}.`, significance: 3, eventId: 'business_founded' });
   notice(sim, 'Business register', `${c.name} is open`, `The ${sector} venture begins trading with ${formatMoney(c.treasury, { date: sim.state.day })} in its treasury.`);
   return c;
@@ -143,6 +144,7 @@ export function linkCrimeFront(sim: Sim, companyId: string): void {
   if (sim.state.player.money.units < fee.units) throw new Error('The compliance and cash-handling setup fee is beyond your available personal cash.');
   sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - fee.units);
   (path.fronts ??= []).push({ kind: c.sector, bought: sim.state.day }); c.auditHeat = clamp(c.auditHeat + 12, 0, 100);
+  if (!sim.state.player.flags.includes('business_crime_front')) sim.state.player.flags.push('business_crime_front');
   log(sim, { kind: 'milestone', title: `${c.name} linked to the crew`, text: 'The company now provides a cash-laundering route, with extra audit exposure.', significance: 4, eventId: 'business_crime_front' });
   notice(sim, 'Accountant', 'Cash handling arrangement opened', `${c.name} is linked to the operation. Keep the books separate and the audit exposure in view.`);
 }
@@ -203,6 +205,7 @@ export function buyoutListing(sim: Sim, listingId: (typeof BUYOUT_BOARD)[number]
   c.valuation = asking; c.units = listing.units; c.staff = listing.staff; c.reputation = listing.reputation;
   c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.55);
   ledger(sim).companies.push(c);
+  if (!sim.state.player.flags.includes('business_owner')) sim.state.player.flags.push('business_owner');
   log(sim, { kind: 'milestone', title: `${c.name} acquired`, text: `You completed a local buyout for ${formatMoney(asking, { date: sim.state.day })}.`, significance: 4, eventId: 'business_buyout' });
   notice(sim, 'Business transfer agent', `${c.name} acquisition closed`, `The sale transferred ${c.units} operating units and ${c.staff} staff to your ownership.`);
   return c;
@@ -225,6 +228,7 @@ export function investPrivateVenture(sim: Sim, listingId: (typeof VENTURE_BOARD)
   c.equityPct -= pct;
   const inCompanyCurrency = convert(sim, cost, c.valuation.currency);
   const position: PortfolioPosition = { id: `pos_${sim.state.nextId++}`, companyId: c.id, assetId: c.id, kind: 'private_equity', equityPct: pct, invested: cost, shares: Number(inCompanyCurrency.units) / Math.max(1, Number(c.sharePrice.units)), currentValue: inCompanyCurrency };
+  if (!sim.state.player.flags.includes('business_owner')) sim.state.player.flags.push('business_owner');
   ledger(sim).positions.push(position);
   log(sim, { kind: 'milestone', title: `Invested in ${c.name}`, text: `You acquired a ${pct}% private stake.`, significance: 3, eventId: 'private_venture_investment' });
   notice(sim, 'Venture counsel', `Investment recorded in ${c.name}`, `Your ${pct}% stake is in the portfolio ledger and can be sold from the Markets view.`);
@@ -258,6 +262,7 @@ export function ipo(sim: Sim, companyId: string, soldPct = 20): void {
   if (c.equityPct < 5) throw new Error('At least 5% founder ownership is required to float shares.');
   const pct = Math.min(c.equityPct, Math.max(5, Math.min(100, soldPct)));
   const raise = multiply(c.valuation, pct / 100); c.public = true; c.equityPct -= pct; c.publicFloatPct += pct;
+  if (!sim.state.player.flags.includes('business_public_company')) sim.state.player.flags.push('business_public_company');
   c.ticker = tickerFor(sim, c.id, c.name); c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
   c.treasury = add(c.treasury, raise);
   log(sim, { kind: 'milestone', title: `${c.name} lists as ${c.ticker}`, text: `The IPO sold ${pct}% of the company and raised ${formatMoney(raise, { date: sim.state.day })} for expansion.`, significance: 5, eventId: 'business_ipo' });

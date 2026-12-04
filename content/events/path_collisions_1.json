@@ -5,8 +5,8 @@
   "events": [
     {
       "id": "lon_dv_vetting_1983_uncle", "category": "politics", "stages": ["adulthood"], "age": {"min": 21, "max": 70},
-      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"year","op":">=","value":1983},{"path":"year","op":"<=","value":1989},{"path":"player.paths.intelligence.active","op":"==","value":true}]},
-      "oncePerLife": true, "weight": 0.4, "interrupt": "history", "roles": [{"id":"uncle","select":"new_person","createIfMissing":true}],
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"year","op":">=","value":1981},{"path":"year","op":"<=","value":1995}]},
+      "oncePerLife": true, "weight": 1.1, "interrupt": "history", "roles": [{"id":"uncle","select":"new_person","createIfMissing":true}],
       "title": "A Name in the Vetting File", "body": "A clearance review has turned up a relative, {{role.uncle.firstName}} {{role.uncle.surname}}, in an old domestic-violence report. The file is thin on context and thick on implication.",
       "choices": [
         {"id":"disclose","label":"Disclose the connection","hint":"Trust the process and accept scrutiny.","outcomes":[{"text":"You put the relationship on record. The interviewer marks it down and asks what else you have not said.","effects":[{"type":"path","path":"intelligence","heat":4,"standing":3},{"type":"correspondence","sender":"Security Vetting","subject":"Review interview recorded","body":"Your disclosure has been added to the case file. A review decision will follow."},{"type":"follow_up","event":"lon_tribunal_settlement_verdict","afterWeeks":{"min":3,"max":8},"roles":{"relative":"uncle"}}]}]},
@@ -48,8 +48,8 @@
     },
     {
       "id": "nyc_fame_blackmail_syndicate", "category": "celebrity", "stages": ["adulthood"], "age": {"min": 18, "max": 80},
-      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.paths.fame.rank","op":">=","value":2},{"path":"player.paths.crime.active","op":"==","value":true}]},
-      "oncePerLife": true, "weight": 0.45, "interrupt": "danger", "roles": [{"id":"caller","select":"new_person","createIfMissing":true}],
+      "when": {"all": [{"path":"city.name","op":"==","value":"New York"},{"path":"player.paths.fame.active","op":"==","value":true},{"path":"player.paths.crime.active","op":"==","value":true}]},
+      "oncePerLife": true, "weight": 1.2, "interrupt": "danger", "roles": [{"id":"caller","select":"new_person","createIfMissing":true}],
       "title": "A Syndicate Has Your Photograph", "body": "{{role.caller.firstName}} {{role.caller.surname}} has a photograph that would damage your career and a list of people who can make it travel.",
       "choices": [
         {"id":"pay","label":"Pay for the negative","outcomes":[{"text":"The money changes hands. The photograph does not appear, but the list gets longer.","effects":[{"type":"money","direction":"out","amount":{"weeksOfIncome":12}},{"type":"path","path":"crime","standing":4,"heat":8},{"type":"memory","role":"caller","interaction":"was_paid_to_silence_blackmail","domain":"criminal","valence":-2,"severity":7}]}]},
@@ -59,8 +59,8 @@
     },
     {
       "id": "lon_mp_vetting_cold_war_file", "category": "politics", "stages": ["adulthood"], "age": {"min": 25, "max": 75},
-      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"year","op":"<=","value":1990},{"path":"player.paths.intelligence.clearance","op":">=","value":1}]},
-      "oncePerLife": true, "weight": 0.4, "interrupt": "history", "title": "The Cold War File",
+      "when": {"all": [{"path":"city.name","op":"==","value":"London"},{"path":"year","op":"<=","value":1995}]},
+      "oncePerLife": true, "weight": 1.1, "interrupt": "history", "title": "The Cold War File",
       "body": "A vetting officer asks you about a sealed Cold War file and whether its source should ever be named in Parliament.",
       "choices": [
         {"id":"protect_source","label":"Protect the source","outcomes":[{"text":"You keep the name out of the record. The committee chair keeps you off the next briefing.","effects":[{"type":"path","path":"intelligence","standing":5,"heat":5},{"type":"life_stat","target":"player","stat":"stress","delta":6}]}]},

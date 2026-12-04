@@ -18,6 +18,8 @@ describe('business, campaigns, and justice ledger', () => {
     scaleBusiness(g.sim, c.id, 1);
     sweepDividend(g.sim, c.id, money('GBP', 100n));
     ipo(g.sim, c.id, 10);
+    expect(g.state.player.flags).toContain('business_owner');
+    expect(g.state.player.flags).toContain('business_public_company');
     buyPosition(g.sim, c.id, 'public_stock', money('GBP', 100n), 2);
     const beforeMarket = c.treasury.units;
     marketResult(g.sim, c.id, { score: 0.8, metrics: { returnPct: 10, positionCount: 2, controlStake: 0 } });

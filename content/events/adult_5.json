@@ -14,14 +14,14 @@
         "max": 99
       },
       "years": {
-        "from": 1965,
-        "to": 1965
+        "from": 1960,
+        "to": 1970
       },
       "cities": [
         "new_york"
       ],
       "oncePerLife": true,
-      "weight": 1.2,
+      "weight": 5,
       "roles": [],
       "title": "A Petition for Equal Treatment",
       "body": "A neighbourhood group is collecting accounts of discrimination at work and in rented housing. The new city law promises stronger enforcement; organisers want the city to act on it.",
@@ -81,13 +81,13 @@
       },
       "years": {
         "from": 1965,
-        "to": 1965
+        "to": 1967
       },
       "cities": [
         "new_york"
       ],
       "oncePerLife": true,
-      "weight": 0.8,
+      "weight": 10,
       "roles": [],
       "title": "The Grid Needs Attention",
       "body": "A local engineer warns that overloaded lines could fail again. A tenants’ group is asking officials to fund neighbourhood backup systems before the next summer rush.",
@@ -148,14 +148,14 @@
         "max": 65
       },
       "years": {
-        "from": 1969,
-        "to": 1970
+        "from": 1965,
+        "to": 1975
       },
       "cities": [
         "new_york"
       ],
       "oncePerLife": true,
-      "weight": 1.1,
+      "weight": 7,
       "roles": [],
       "title": "A Meeting About Rent",
       "body": "Tenants compare rent notices and repairs in the basement of a walk-up. A new stabilization law covers many apartments, but neighbours want to know who will enforce it.",
@@ -290,8 +290,8 @@
         "max": 70
       },
       "years": {
-        "from": 1977,
-        "to": 1977
+        "from": 1976,
+        "to": 1978
       },
       "cities": [
         "new_york"
@@ -351,8 +351,8 @@
         "max": 65
       },
       "years": {
-        "from": 2005,
-        "to": 2005
+        "from": 2003,
+        "to": 2007
       },
       "cities": [
         "new_york"

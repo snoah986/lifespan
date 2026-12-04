@@ -5,14 +5,18 @@
  *   npm run observe -- --lives 1 --chronicle        # print one full Chronicle
  */
 import { loadContentDir } from '../src/content/loader';
-import { dayFromYmd } from '../src/engine/calendar';
+import { dayFromYmd, ymdFromDay } from '../src/engine/calendar';
 import { createLifeState } from '../src/engine/creation';
 import { buildChronicle, chronicleToText } from '../src/engine/chronicle';
-import { Game, hashActionPolicy, hashPolicy, hashSchoolPolicy, playToEnd } from '../src/engine/game';
+import { Game, hashActionPolicy, hashPolicy, hashSchoolPolicy, playToEnd, type ActionPolicy } from '../src/engine/game';
 import { ageOf } from '../src/engine/sim';
+import { money, multiply } from '../src/engine/money';
 import { CAREERS } from '../src/data/careers';
 import { causeLabel } from '../src/systems/health';
 import { Economy } from '../src/world/economy';
+import { buyMarketAsset, buyPosition, foundBusiness, ipo, linkCrimeFront, marketPortfolioResult, sellPosition } from '../src/world/business';
+import { recordCrimeCase, setCaseStatus } from '../src/engine/justiceLedger';
+import { draftBill, planCampaign, whipBill } from '../src/paths/politics';
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -29,6 +33,74 @@ const showChronicle = process.argv.includes('--chronicle');
 const content = loadContentDir(contentDir);
 const economy = new Economy(content.economics);
 const started = performance.now();
+
+/** Rotating observer personas deliberately exercise one newer system per life without editing engine/path code. */
+function personaActions(personaIndex: number, salt: string): ActionPolicy {
+  const fallback = hashActionPolicy(`${salt}:${personaIndex}`);
+  return (game) => {
+    const s = game.state;
+    const age = ageOf(s.player, s.day);
+    if (age < 18) return fallback(game);
+    const flags = s.player.flags;
+    if (personaIndex % 4 === 0) {
+      let company = s.business?.companies.find((candidate) => candidate.playerManaged && candidate.status === 'operating');
+      if (!company) {
+        const weekly = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
+        s.player.money = multiply(weekly, 220);
+        company = foundBusiness(game.sim, 'Observer Neighbourhood Works', 'hospitality', multiply(weekly, 100));
+        flags.push('observer_business_persona');
+      } else if (!company.public) {
+        try { ipo(game.sim, company.id, 20); } catch { /* A weak balance sheet remains a valid business outcome. */ }
+      } else if (!flags.includes('observer_portfolio_persona')) {
+        const weekly = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
+        const position = buyPosition(game.sim, company.id, 'public_stock', multiply(weekly, 5));
+        marketPortfolioResult(game.sim, 'uk_broad_market', { score: 0.62, metrics: { returnPct: 4, positionCount: 1 } });
+        sellPosition(game.sim, position.id);
+        const fund = buyMarketAsset(game.sim, 'uk_broad_market', multiply(weekly, 3));
+        sellPosition(game.sim, fund.id);
+        flags.push('observer_portfolio_persona');
+      }
+      if (company && !s.player.paths.crime.active) {
+        const join = game.pathActions().find((action) => action.id === 'crime_join' && action.available);
+        if (join) return join.id;
+      }
+      if (company && s.player.paths.crime.active && !flags.includes('observer_front_persona')) {
+        try { linkCrimeFront(game.sim, company.id); flags.push('observer_front_persona'); } catch { /* Not every location/cash state can sustain a front. */ }
+      }
+      if (flags.includes('observer_portfolio_persona')) {
+        const fame = s.player.paths.fame;
+        const desired = !fame.active ? 'fame_start' : !fame.lane ? 'fame_lane_music' : !(fame.works?.length) ? 'fame_single' : undefined;
+        if (desired && game.pathActions().some((action) => action.id === desired && action.available)) return desired;
+      }
+      return fallback(game);
+    }
+    if (personaIndex % 4 === 1) {
+      const fame = s.player.paths.fame;
+      const actions = game.pathActions().filter((action) => action.available);
+      const desired = !fame.active ? 'fame_start' : !fame.lane ? 'fame_lane_music' : !(fame.works?.length) ? 'fame_single' : undefined;
+      if (desired && actions.some((action) => action.id === desired)) return desired;
+      return fallback(game);
+    }
+    if (personaIndex % 4 === 2) {
+      const politics = s.politics ??= { bills: [] };
+      if (!politics.campaign) planCampaign(game.sim, { office: s.city === 'london' ? 'councillor' : 'city council', district: s.player.neighbourhood, planks: ['housing', 'business'], funding: 'grassroots', groundGame: 88, media: 65 });
+      if (!politics.bills.some((bill) => bill.status === 'passed')) {
+        const id = draftBill(game.sim, { title: 'Observer local enterprise and housing bill', clauses: ['housing', 'business'], lobby: ['unions', 'small_business', 'tenants'], discipline: 100 });
+        whipBill(game.sim, id);
+      }
+      return fallback(game);
+    }
+    if (personaIndex % 4 === 3 && !flags.includes('observer_justice_persona')) {
+      const record = recordCrimeCase(game.sim, { crimeType: 'observer fraud case', stolenAmount: 2500n, forensicClues: ['ledger entry'], witnessIds: ['observer-witness'] });
+      setCaseStatus(game.sim, record.caseId, 'investigating');
+      setCaseStatus(game.sim, record.caseId, 'charged');
+      setCaseStatus(game.sim, record.caseId, 'convicted', { sentenceYears: 1, recordIds: ['observer_record'] });
+      flags.push('observer_justice_persona');
+      return fallback(game);
+    }
+    return fallback(game);
+  };
+}
 
 const ages: number[] = [];
 const causes = new Map<string, number>();
@@ -70,16 +142,37 @@ let expelled = 0;
 let honoursFirst = 0;
 let reactiveEvents = 0;
 let pathSessions = 0;
+let observerBusinesses = 0;
+let observerPublicListings = 0;
+let observerPortfolios = 0;
+let observerCrimeFronts = 0;
+let observerFameReleases = 0;
+let observerCampaigns = 0;
+let observerPassedBills = 0;
+let observerJusticeCases = 0;
 const wealth: number[] = [];
 const cityCounts = new Map<string, number>();
+const eraCoverage = new Map<string, number>();
 
 for (let i = 0; i < lives; i++) {
   const year = from + (i % (to - from + 1));
   const city = i % 2 === 0 ? 'london' : 'new_york';
   const state = createLifeState(`${seed}:${i}`, { year, city }, content, economy);
   cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
-  const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed), 20000, hashActionPolicy(seed), hashSchoolPolicy(seed));
+  const game = playToEnd(Game.start(state, content, { economy }), hashPolicy(seed), 20000, personaActions(i, seed), hashSchoolPolicy(seed));
   const s = game.state;
+  const lifeEndYear = ymdFromDay(s.player.deathDay ?? s.day).year;
+  for (const [era, start, end] of [['postwar 1945–1959', 1945, 1959], ['1960s–1980s', 1960, 1989], ['1990s', 1990, 1999], ['2000s–2010s', 2000, 2019], ['2020s+', 2020, 2200]] as const) {
+    if (year <= end && lifeEndYear >= start) eraCoverage.set(era, (eraCoverage.get(era) ?? 0) + 1);
+  }
+  if (s.business?.companies.some((c) => c.playerManaged)) observerBusinesses++;
+  if (s.business?.companies.some((c) => c.playerManaged && c.public)) observerPublicListings++;
+  if (s.player.flags.includes('observer_portfolio_persona')) observerPortfolios++;
+  if (s.player.flags.includes('observer_front_persona')) observerCrimeFronts++;
+  if (s.player.paths.fame.works?.length) observerFameReleases++;
+  if (s.politics?.campaign) observerCampaigns++;
+  if (s.politics?.bills.some((bill) => bill.status === 'passed')) observerPassedBills++;
+  if (s.justiceLedger?.some((record) => record.perpetratorIds.includes(s.player.id))) observerJusticeCases++;
   ages.push(ageOf(s.player, s.player.deathDay ?? s.day));
   const cause = s.player.deathCause ? causeLabel(s.player.deathCause) : 'alive';
   causes.set(cause, (causes.get(cause) ?? 0) + 1);
@@ -145,6 +238,7 @@ const pct = (n: number) => `${((n / lives) * 100).toFixed(1)}%`;
 
 console.log(`LIFESPAN observer — ${lives} lives, born ${from}–${to}, seed "${seed}"`);
 console.log(`Cities:           ${cityCounts.get('london') ?? 0} London / ${cityCounts.get('new_york') ?? 0} New York`);
+console.log(`Life-era coverage:${[...eraCoverage].map(([era, n]) => `${era} ${n}/${lives}`).join(' · ')}`);
 console.log(`Speed:            ${(ms / lives).toFixed(1)} ms per life (${(ms / 1000).toFixed(1)} s total)`);
 console.log(`Lifespan:         mean ${mean.toFixed(1)}, median ${ages[Math.floor(ages.length / 2)]}, min ${ages[0]}, max ${ages.at(-1)}`);
 console.log(`Ever employed:    ${pct(employed)}   graduates: ${pct(graduates)}   ever married: ${pct(married)}`);
@@ -160,6 +254,7 @@ console.log(`Pipeline jobs:    ${[...pipelineJobs].sort((a, b) => b[1] - a[1]).m
 console.log(`Crime depth:      crew ${pct(crewed)} · fronts ${pct(fronted)} · officials paid ${pct(bribed)} · informers ${pct(informers)} · ops ${[...opsDone].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => `${id} ${(n / lives).toFixed(2)}`).join(' ')}`);
 console.log(`Fame depth:       lanes ${[...laneCounts].map(([id, n]) => `${id} ${pct(n)}`).join(' · ') || 'none'} · ${(fameWorks / lives).toFixed(2)} works (${(fameHits / lives).toFixed(2)} hits) · ${(fameAwards / lives).toFixed(2)} awards per life`);
 console.log(`World state:      ${(counterfactuals / lives).toFixed(2)} counterfactual headlines · ${(reactiveEvents / lives).toFixed(2)} anchor-reactive events per life`);
+console.log(`Observer personas:${observerBusinesses}/${lives} businesses · ${observerPublicListings}/${lives} public listings · ${observerPortfolios}/${lives} portfolios · ${observerCrimeFronts}/${lives} crime fronts · ${observerFameReleases}/${lives} Fame releases · ${observerCampaigns}/${lives} campaigns · ${observerPassedBills}/${lives} bills passed · ${observerJusticeCases}/${lives} justice cases`);
 console.log(`Sessions:         ${(pathSessions / lives).toFixed(2)} path sessions per life, auto-resolved (played shifts: ${shiftSessions})`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);
 console.log('Causes of death:');
