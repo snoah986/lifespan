@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest';
+import { MinigameResultSchema } from '../types';
+import {
+  advanceMarket,
+  availableTradeActions,
+  buildMarketResult,
+  createMarketConfig,
+  createMarketState,
+  executeTrade,
+  netWorth,
+  positionFor,
+  quote,
+  selectedAsset,
+  selectedAction,
+  shortFor,
+  summarizeMarket,
+} from './logic';
+import { resolveMarketSkin } from './skins';
+import { sampleInput, seeded } from './testFixtures';
+
+function stateFor(overrides: Parameters<typeof sampleInput>[0] = {}) {
+  const input = sampleInput(overrides);
+  const skin = resolveMarketSkin(input);
+  return { input, skin, state: createMarketState(input, skin, seeded(`state-${JSON.stringify(overrides)}`)) };
+}
+
+function run(state: ReturnType<typeof stateFor>['state'], ms: number, seed = 'run') {
+  const rng = seeded(seed);
+  for (let elapsed = 0; elapsed < ms; elapsed += 100) advanceMarket(state, 100, rng);
+}
+
+describe('market terminal logic', () => {
+  it('creates a deterministic opening book', () => {
+    const input = sampleInput();
+    const skin = resolveMarketSkin(input);
+    const first = createMarketState(input, skin, seeded('opening'));
+    const second = createMarketState(input, skin, seeded('opening'));
+    expect(second).toEqual(first);
+    expect(first.assets).toHaveLength(3);
+    expect(first.cash).toBe(skin.startingCash);
+    expect(first.startNetWorth).toBe(skin.startingCash);
+    expect(first.assets[0]!.candles.length).toBeGreaterThan(0);
+  });
+
+  it('advances prices, candles and news deterministically', () => {
+    const input = sampleInput({ targetDurationSec: 75 });
+    const skin = resolveMarketSkin(input);
+    const first = createMarketState(input, skin, seeded('tick'));
+    const second = createMarketState(input, skin, seeded('tick'));
+    const rngA = seeded('tick-run');
+    const rngB = seeded('tick-run');
+    for (let index = 0; index < 120; index++) {
+      advanceMarket(first, 100, rngA);
+      advanceMarket(second, 100, rngB);
+    }
+    expect(second.assets.map((asset) => asset.price)).toEqual(first.assets.map((asset) => asset.price));
+    expect(second.news).toEqual(first.news);
+    expect(first.assets[0]!.candles.length).toBeGreaterThan(1);
+    expect(first.news.length).toBeGreaterThan(0);
+    expect(first.elapsedMs).toBe(12_000);
+  });
+
+  it('pays the ask and charges spread, fees and size slippage', () => {
+    const { state } = stateFor();
+    const asset = selectedAsset(state);
+    const before = quote(asset);
+    const cashBefore = state.cash;
+    const result = executeTrade(state, 'buy_max');
+    const position = positionFor(state, asset.spec.id);
+    expect(result.ok).toBe(true);
+    expect(position).toBeDefined();
+    expect(position!.units).toBeGreaterThan(0);
+    expect(position!.avgPrice).toBeGreaterThan(before.ask);
+    expect(state.cash).toBeLessThan(cashBefore);
+    expect(state.feesPaid).toBeGreaterThan(0);
+    expect(state.slippagePaid).toBeGreaterThan(0);
+    expect(netWorth(state)).toBeLessThan(state.startNetWorth);
+  });
+
+  it('supports half closes and a full short/cover cycle', () => {
+    const { state } = stateFor();
+    expect(executeTrade(state, 'buy_50').ok).toBe(true);
+    const asset = selectedAsset(state);
+    const units = positionFor(state, asset.spec.id)!.units;
+    expect(executeTrade(state, 'sell_half').ok).toBe(true);
+    expect(positionFor(state, asset.spec.id)!.units).toBeLessThan(units);
+    expect(executeTrade(state, 'close').ok).toBe(true);
+    expect(positionFor(state, asset.spec.id)).toBeUndefined();
+
+    expect(availableTradeActions(state)).toContain('open_short');
+    expect(executeTrade(state, 'open_short').ok).toBe(true);
+    expect(shortFor(state, asset.spec.id)).toBeDefined();
+    expect(executeTrade(state, 'cover_half').ok).toBe(true);
+    expect(executeTrade(state, 'cover_all').ok).toBe(true);
+    expect(shortFor(state, asset.spec.id)).toBeUndefined();
+  });
+
+  it('lets a venture buyer take control and use diligence', () => {
+    const { state } = stateFor({
+      skin: { id: 'venture_deal_2010s', jobId: 'private_equity_scout', label: 'Private equity', palette: '2010s' },
+    });
+    const asset = selectedAsset(state);
+    expect(executeTrade(state, 'buy_max').ok).toBe(true);
+    expect(positionFor(state, asset.spec.id)!.units).toBeGreaterThanOrEqual(51);
+    expect(state.flags.controlStake).toBe(true);
+    expect(state.incidents).toContain('control_stake');
+    expect(executeTrade(state, 'diligence').ok).toBe(true);
+    expect(state.diligence[asset.spec.id]).toBe(true);
+    expect(state.analyses).toBe(1);
+  });
+
+  it('scales the clock, news, volatility and fees with inputs', () => {
+    const skin = resolveMarketSkin(sampleInput());
+    const minimal = createMarketConfig(sampleInput({ intensity: 'minimal', difficulty: 0, targetDurationSec: 30 }), skin);
+    const intense = createMarketConfig(sampleInput({ intensity: 'intense', difficulty: 1, targetDurationSec: 150 }), skin);
+    expect(minimal.sessionSeconds).toBe(30);
+    expect(intense.sessionSeconds).toBe(150);
+    expect(minimal.volatilityScale).toBeLessThan(intense.volatilityScale);
+    expect(minimal.newsIntervalMs).toBeGreaterThan(intense.newsIntervalMs);
+    expect(minimal.candleMs).toBeGreaterThan(intense.candleMs);
+    expect(minimal.feeScale).toBeLessThan(intense.feeScale);
+    expect(minimal.dividendIntervalMs).toBeLessThan(intense.dividendIntervalMs);
+  });
+
+  it('pays dividends to a held equity position', () => {
+    const { state } = stateFor({ targetDurationSec: 75 });
+    expect(executeTrade(state, 'buy_max').ok).toBe(true);
+    run(state, 23_000, 'dividend');
+    expect(state.dividends).toBeGreaterThan(0);
+    expect(state.incidents).toContain('dividend_collected');
+  });
+
+  it('ends at the target duration with a valid result', () => {
+    const { state, input } = stateFor({ targetDurationSec: 20 });
+    run(state, 21_000, 'close');
+    expect(state.finished).toBe(true);
+    expect(state.reason).toBe('timeout');
+    const summary = summarizeMarket(state);
+    expect(summary.score).toBeGreaterThanOrEqual(0);
+    expect(summary.score).toBeLessThanOrEqual(1);
+    const result = buildMarketResult(state, input, 20_000, false);
+    expect(() => MinigameResultSchema.parse(result)).not.toThrow();
+    expect(result.metrics.netWorth).toBeGreaterThanOrEqual(0);
+    expect(result.incidents).toContain('closing_bell');
+  });
+
+  it('rejects orders that do not fit the current ticket', () => {
+    const { state } = stateFor({ skin: { id: 'venture_deal_2010s', jobId: 'owner', label: 'Owner', palette: '2010s' } });
+    expect(executeTrade(state, 'open_short').ok).toBe(false);
+    expect(executeTrade(state, 'close').ok).toBe(false);
+    expect(selectedAction(state)).toBe('buy_25');
+  });
+});

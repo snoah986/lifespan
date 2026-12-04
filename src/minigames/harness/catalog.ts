@@ -143,6 +143,19 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'pr_meltdown_2000s', jobId: 'publicist', label: 'Publicist', palette: '2000s' },
     ]),
   },
+  {
+    archetype: 'resource_management',
+    moduleId: 'market_terminal',
+    name: 'Market Terminal',
+    blurb: 'Candles, spreads and private stakes: trade three asset books without blowing the account.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, analytical: 15, stressTolerance: 14 },
+    skins: skins([
+      { id: 'equities_desk_1980s', jobId: 'equity_trader', label: 'Equity desk', palette: '1980s' },
+      { id: 'venture_deal_2010s', jobId: 'private_equity_scout', label: 'Private equity scout', palette: '2010s' },
+      { id: 'memecoin_desk_2020s', jobId: 'degen_trader', label: 'Degen trader', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
