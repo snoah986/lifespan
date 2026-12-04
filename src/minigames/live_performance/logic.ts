@@ -154,6 +154,13 @@ export function buildCues(skin: LiveSkin, context: WorldContext): PerformanceCue
   return cues;
 }
 
+/** Side-panel tag: seat/city plus the opponents, planks or crew the world supplied. */
+export function liveTagLine(state: LiveState): string {
+  return state.skin.id === 'election_debate'
+    ? `${state.showLabel} · ${state.context.rivals.length} RIVALS · ${state.context.policyPlanks.length} PLANKS`
+    : `${state.showLabel} · ${state.context.crew.length} CREW`;
+}
+
 export function createLiveState(input: MinigameInput, skin: LiveSkin, rng: RandomStream): LiveState {
   const config = createLiveConfig(input);
   const context = readWorldContext(input);

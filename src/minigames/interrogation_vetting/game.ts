@@ -11,6 +11,7 @@ import type {
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
+import { splitHudColumns } from '../shared/hud';
 import { resolveInterrogationSkin, stanceLabel, type InterrogationSkin, type InterrogationStance } from './skins';
 import {
   MAX_INTERROGATION_STEP_MS,
@@ -21,6 +22,7 @@ import {
   createInterrogationState,
   executeStance,
   interrogationScore,
+  interrogationTagLine,
   summarizeInterrogation,
   tickInterrogation,
   toggleInterrogationSpeed,
@@ -32,6 +34,11 @@ interface Rect {
   y: number;
   w: number;
   h: number;
+}
+
+/** Header columns: venue/role on the left, suspicion/T- on the right, never meeting. */
+export function interrogationHeaderColumns(width: number) {
+  return splitHudColumns(width);
 }
 
 export interface InterrogationLayout {
@@ -356,24 +363,30 @@ export class InterrogationVettingGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, header.x, header.y, header.w, header.h, 8);
     ctx.fill();
+    const cols = interrogationHeaderColumns(header.w);
     this.text(ctx, this.skin.venue, header.x + 11, header.y + fonts.small + 4, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.accent,
+      maxWidth: cols.leftLimit,
     });
     this.text(ctx, `${this.skin.role.toUpperCase()} · ${this.skin.subjectLabel.toUpperCase()}`, header.x + 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px Georgia, serif`,
       color: p.text,
-      maxWidth: header.w * 0.6,
+      maxWidth: cols.leftLimit,
     });
-    this.text(ctx, `SUSPICION ${pct(this.state.suspicion)} · ${this.state.activePrompt ? 'QUESTION LIVE' : 'WRITING NOTES'}`, header.x + header.w - 11, header.y + fonts.small + 4, {
+    this.text(ctx, cols.compact
+      ? `SUS ${pct(this.state.suspicion)}`
+      : `SUSPICION ${pct(this.state.suspicion)} · ${this.state.activePrompt ? 'QUESTION LIVE' : 'WRITING NOTES'}`, header.x + header.w - 11, header.y + fonts.small + 4, {
       font: `700 ${fonts.small}px "Courier New", monospace`,
       color: this.state.suspicion > 65 ? p.bad : p.dim,
       align: 'right',
+      maxWidth: cols.rightLimit,
     });
     this.text(ctx, `T-${Math.ceil(remaining)}s`, header.x + header.w - 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px "Courier New", monospace`,
       color: remaining < 10 ? p.warn : p.accentSoft,
       align: 'right',
+      maxWidth: cols.rightLimit,
     });
   }
 
@@ -501,7 +514,7 @@ export class InterrogationVettingGame implements MinigameHandle {
       font: `800 ${fonts.heading}px Arial, sans-serif`,
       color: p.text,
     });
-    this.text(ctx, this.state.caseRef, side.x + 11, side.y + fonts.heading + fonts.tiny + 8, {
+    this.text(ctx, interrogationTagLine(this.state), side.x + 11, side.y + fonts.heading + fonts.tiny + 8, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.accent,
       maxWidth: side.w - 22,
@@ -522,7 +535,7 @@ export class InterrogationVettingGame implements MinigameHandle {
       color: this.state.stats.contradictions > 0 ? p.bad : p.dim,
       maxWidth: barW,
     });
-    this.text(ctx, `FAVORS ${this.state.stats.favorsTraded} TRADED · ${this.state.sceneLabel}`, side.x + 11, statY + fonts.small * 2.6, {
+    this.text(ctx, `FAVORS ${this.state.stats.favorsTraded} TRADED · QUID ${pct(this.state.quidProQuo)}`, side.x + 11, statY + fonts.small * 2.6, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.dim,
       maxWidth: barW,

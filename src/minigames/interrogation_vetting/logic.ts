@@ -187,8 +187,8 @@ export function createInterrogationState(
   const caseRef = `${context.caseId} · ${context.suspectId}`;
   const sceneLabel =
     skin.id === 'backroom_lobby'
-      ? `${context.constituency.toUpperCase()} · ${humanizeId(context.city).toUpperCase()} ${context.year}`
-      : `${humanizeId(context.city).toUpperCase()} ${context.year} · ${context.witnessIds.length} WITNESSES`;
+      ? `${context.constituency.toUpperCase()} · ${humanizeId(context.city).toUpperCase()} ${context.year} · ${context.billClauses.length} CLAUSES`
+      : `${humanizeId(context.city).toUpperCase()} ${context.year} · ${context.witnessIds.length} WITNESSES · ${context.forensicClues.length} CLUES`;
   const state: InterrogationState = {
     skin,
     config,
@@ -238,6 +238,11 @@ export function spawnPrompt(state: InterrogationState, rng: RandomStream): Promp
   state.status = `“${active.text}”`;
   state.lastOutcome = 'neutral';
   return active;
+}
+
+/** Side-panel tag: case, suspect, city/year and the witness and clue counts behind the room. */
+export function interrogationTagLine(state: InterrogationState): string {
+  return `${state.caseRef} · ${state.sceneLabel}`;
 }
 
 export function availableStances(): readonly InterrogationStance[] {

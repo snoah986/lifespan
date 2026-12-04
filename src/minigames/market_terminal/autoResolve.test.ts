@@ -38,4 +38,52 @@ describe('market terminal auto-resolve', () => {
       }
     }
   });
+
+  it('reads the business context into its score and summary metrics', () => {
+    const base = sampleInput({
+      skin: { id: 'venture_deal_2010s', jobId: 'private_equity_scout', label: 'Private equity', palette: '2010s' },
+    });
+    const trusted = autoResolve(
+      {
+        ...base,
+        context: {
+          companyName: 'Camden Coffee Roasters',
+          ticker: 'CDN',
+          valuation: 900_000,
+          revenue: 700_000,
+          debt: 30_000,
+          partnerTrust: 92,
+          dueDiligence: ['the partner has opened the accounts'],
+          marketRegime: 'stagnant',
+        },
+      },
+      seeded('trusted'),
+    );
+    const levered = autoResolve(
+      {
+        ...base,
+        context: {
+          companyName: 'Harbour & Finch',
+          valuation: 900_000,
+          revenue: 200_000,
+          debt: 700_000,
+          partnerTrust: 12,
+          dueDiligence: ['heavy leverage against the valuation', 'a soft quarter was booked as a one-off'],
+          marketRegime: 'volatile',
+        },
+      },
+      seeded('trusted'),
+    );
+    expect(trusted.score).toBeGreaterThan(levered.score);
+    expect(trusted.metrics.leveragePct).toBeCloseTo(3.3, 1);
+    expect(levered.metrics.leveragePct).toBeCloseTo(77.8, 1);
+    expect(trusted.metrics.partnerTrust).toBe(92);
+    expect(trusted.metrics.clueCount).toBe(1);
+    expect(trusted.metrics.regime).toBe(4);
+    expect(levered.metrics.regime).toBe(2);
+    expect(trusted.metrics.valuation).toBeGreaterThan(0);
+    expect(trusted.metrics.stakePct).toBeGreaterThan(0);
+    expect(Number.isFinite(trusted.metrics.payout)).toBe(true);
+    expect(levered.score).toBeLessThanOrEqual(AUTO_RESOLVE_SCORE_CAP);
+  });
 });

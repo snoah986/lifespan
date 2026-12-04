@@ -1,11 +1,27 @@
 /**
  * Optional world-linked payload shared by crime and justice minigames.
  *
- * Modules accept real case ids, suspects, witnesses, clues, stolen amounts and named crews from the
- * simulation. Standalone harness runs get deterministic ids and names instead, so a preview never
- * depends on a live save.
+ * Modules accept real case ids, suspects, witnesses, clues, stolen amounts, named crews and
+ * business/market ledgers from the simulation. Standalone harness runs get deterministic ids,
+ * names and figures instead, so a preview never depends on a live save.
  */
 import type { MinigameInput } from '../types';
+
+export const BUSINESS_SECTORS = [
+  'hospitality',
+  'retail',
+  'franchise',
+  'media',
+  'tech',
+  'fame_brand',
+  'logistics',
+  'finance',
+  'property',
+] as const;
+export type BusinessSector = (typeof BUSINESS_SECTORS)[number];
+
+export const WORLD_MARKET_REGIMES = ['bull', 'bear', 'volatile', 'bubble', 'stagnant'] as const;
+export type WorldMarketRegime = (typeof WORLD_MARKET_REGIMES)[number];
 
 export interface WorldContext {
   readonly caseId: string;
@@ -27,6 +43,19 @@ export interface WorldContext {
   readonly constituency: string;
   /** Policy planks a candidate is defending, used as debate beats. */
   readonly policyPlanks: readonly string[];
+  /** Business ledger id for the company under review. */
+  readonly businessId: string;
+  readonly companyName: string;
+  readonly sector: BusinessSector;
+  /** Whole-currency company valuation (never used for gameplay money). */
+  readonly valuation: number;
+  readonly revenue: number;
+  readonly debt: number;
+  /** 0–100: how far the partner can be trusted with the books. */
+  readonly partnerTrust: number;
+  readonly dueDiligenceClues: readonly string[];
+  readonly ticker: string;
+  readonly marketRegime: WorldMarketRegime;
   readonly crew: readonly string[];
   readonly rivals: readonly string[];
   readonly businesses: readonly string[];
@@ -45,6 +74,55 @@ const BILL_CLAUSE_FALLBACK = [
   'the evening licensing exemption',
 ];
 const POLICY_PLANK_FALLBACK = ['homes before speculation', 'fund the clinics', 'cut the licence fees'];
+const COMPANY_FALLBACK = ['Harbour Grill', 'Blue Line Motors', 'Lantern Media', 'Kestrel Property'];
+const DILIGENCE_FALLBACK = [
+  'revenue is concentrated in one contract',
+  'a soft quarter was booked as a one-off',
+  'the lease renewal is below market',
+  'supplier terms are shorter than the sector norm',
+];
+
+const SECTOR_PATTERNS: ReadonlyArray<{ sector: BusinessSector; pattern: RegExp }> = [
+  { sector: 'hospitality', pattern: /hospitality|hotel|restaurant|bar\b|cafe|food|drink|leisure|nightclub/ },
+  { sector: 'retail', pattern: /retail|shop|store|outlet|grocer|market_stall/ },
+  { sector: 'franchise', pattern: /franchise|chain|licen[cs]e|branch_network/ },
+  { sector: 'media', pattern: /media|press|news|tv|radio|film|studio|publish|podcast/ },
+  { sector: 'tech', pattern: /tech|software|app\b|digital|saas|platform|data|cyber/ },
+  { sector: 'fame_brand', pattern: /fame|brand|influencer|talent|celebrity|agency|merch/ },
+  { sector: 'logistics', pattern: /logistic|haul|freight|courier|fleet|shipping|warehouse|transport/ },
+  { sector: 'finance', pattern: /financ|bank|fund|capital|insurance|broker|credit|equit/ },
+  { sector: 'property', pattern: /property|estate|land\b|letting|developer|rent|build/ },
+];
+
+/** Map any sector wording the simulation sends onto the nine business sectors. */
+export function coerceSector(value: string | undefined, hash: number): BusinessSector {
+  const key = (value ?? '').toLowerCase().trim();
+  const direct = BUSINESS_SECTORS.find((sector) => sector === key.replace(/[\s-]+/g, '_'));
+  if (direct) return direct;
+  for (const entry of SECTOR_PATTERNS) {
+    if (entry.pattern.test(key)) return entry.sector;
+  }
+  return BUSINESS_SECTORS[hash % BUSINESS_SECTORS.length]!;
+}
+
+/** Map a free-text regime label ("credit crunch", "dot-com boom") onto the five tags. */
+export function coerceMarketRegime(value: string | undefined, hash: number): WorldMarketRegime {
+  const key = (value ?? '').toLowerCase().trim();
+  const direct = WORLD_MARKET_REGIMES.find((regime) => regime === key);
+  if (direct) return direct;
+  if (/bubble|boom|mania|frenzy|dot-?com boom|speculat/.test(key)) return 'bubble';
+  if (/crash|panic|volatile|choppy|turbulen|uncertain/.test(key)) return 'volatile';
+  if (/bull|rally|recover|growth/.test(key)) return 'bull';
+  if (/bear|bust|crunch|recession|lockdown|slump|depress/.test(key)) return 'bear';
+  if (/stagnant|flat|stall|stagnat|quiet/.test(key)) return 'stagnant';
+  return WORLD_MARKET_REGIMES[hash % WORLD_MARKET_REGIMES.length]!;
+}
+
+function tickerFor(name: string, hash: number): string {
+  const letters = name.toUpperCase().replace(/[^A-Z]/g, '');
+  if (letters.length >= 3) return letters.slice(0, 4);
+  return `B${100 + (hash % 900)}`;
+}
 
 /** Turn a machine id such as `new_york` into `New York` for room labels. */
 export function humanizeId(value: string): string {
@@ -123,6 +201,16 @@ export function readWorldContext(input: MinigameInput): WorldContext {
   const districts = list(merged, ['districts', 'turf']).length ? list(merged, ['districts', 'turf']) : DISTRICT_FALLBACK;
   const billClauses = list(merged, ['billClauses', 'bill_clauses', 'clauses']);
   const policyPlanks = list(merged, ['policyPlanks', 'policy_planks', 'planks', 'policies']);
+  const companyName =
+    text(merged, ['companyName', 'company_name', 'businessName', 'business_name', 'business']) ??
+    COMPANY_FALLBACK[hash % COMPANY_FALLBACK.length]!;
+  const valuation = Math.max(0, Math.round(numberValue(merged, ['valuation', 'companyValuation', 'price']) ?? 40_000 + (hash % 60) * 25_000));
+  const revenue = Math.max(0, Math.round(numberValue(merged, ['revenue', 'turnover', 'sales']) ?? valuation * (0.5 + ((hash >>> 7) % 45) / 100)));
+  const debt = Math.max(0, Math.round(numberValue(merged, ['debt', 'borrowings']) ?? valuation * (((hash >>> 11) % 38) / 100)));
+  const partnerTrust = percent(merged, ['partnerTrust', 'partner_trust', 'trust'], 40 + ((hash >>> 13) % 50));
+  const diligenceClues = list(merged, ['dueDiligenceClues', 'due_diligence_clues', 'dueDiligence', 'due_diligence']);
+  const leverageClue = debt * 2 > valuation ? 'heavy leverage against the valuation' : 'debt is serviced but the covenant is tight';
+  const trustClue = partnerTrust < 55 ? 'the partner keeps a second set of books' : 'the partner has opened the accounts';
 
   return {
     caseId,
@@ -136,6 +224,20 @@ export function readWorldContext(input: MinigameInput): WorldContext {
     reputation: percent(merged, ['reputation', 'standing'], 40 + ((hash >>> 3) % 45)),
     pressHeat: percent(merged, ['pressHeat', 'press_heat', 'heat'], 20 + ((hash >>> 5) % 50)),
     billClauses: billClauses.length ? billClauses : BILL_CLAUSE_FALLBACK,
+    businessId:
+      text(merged, ['businessId', 'business_id', 'companyId', 'company_id', 'listingId', 'listing_id']) ??
+      `BIZ-${year}-${suffix}`,
+    companyName,
+    sector: coerceSector(text(merged, ['sector', 'industry', 'trade']), hash),
+    valuation,
+    revenue,
+    debt,
+    partnerTrust,
+    dueDiligenceClues: diligenceClues.length
+      ? diligenceClues
+      : [leverageClue, trustClue, DILIGENCE_FALLBACK[hash % DILIGENCE_FALLBACK.length]!].slice(0, 3),
+    ticker: (text(merged, ['ticker', 'symbol']) ?? tickerFor(companyName, hash)).toUpperCase().slice(0, 6),
+    marketRegime: coerceMarketRegime(text(merged, ['marketRegime', 'market_regime', 'regime']), hash),
     constituency:
       text(merged, ['constituency', 'seat', 'ward']) ??
       `${districts[hash % districts.length] ?? DISTRICT_FALLBACK[0]} ${humanizeId(city)}`,

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { MinigameInputSchema, type MinigameInput } from '../types';
-import { readWorldContext } from './worldContext';
+import {
+  BUSINESS_SECTORS,
+  WORLD_MARKET_REGIMES,
+  coerceMarketRegime,
+  coerceSector,
+  readWorldContext,
+} from './worldContext';
 
 function input(overrides: Record<string, unknown> = {}): MinigameInput {
   const base = MinigameInputSchema.parse({
@@ -94,5 +100,93 @@ describe('world context payload', () => {
       input({ context: { witnesses: [{ name: 'Iris Bell' }, { name: '  ' }, 'Rook Adeyemi'] } }),
     );
     expect(context.witnessIds).toEqual(['Iris Bell', 'Rook Adeyemi']);
+  });
+
+  it('falls back to a coherent business ledger', () => {
+    const trade = readWorldContext(input());
+    expect(trade.businessId).toMatch(/^BIZ-1958-[0-9A-Z]+$/);
+    expect(trade.companyName.length).toBeGreaterThan(2);
+    expect(BUSINESS_SECTORS).toContain(trade.sector);
+    expect(trade.valuation).toBeGreaterThan(0);
+    expect(trade.revenue).toBeGreaterThan(0);
+    expect(trade.debt).toBeGreaterThanOrEqual(0);
+    expect(trade.partnerTrust).toBeGreaterThanOrEqual(0);
+    expect(trade.partnerTrust).toBeLessThanOrEqual(100);
+    expect(trade.dueDiligenceClues.length).toBeGreaterThan(0);
+    expect(trade.ticker).toMatch(/^[A-Z0-9]{2,6}$/);
+    expect(WORLD_MARKET_REGIMES).toContain(trade.marketRegime);
+    expect(readWorldContext(input())).toEqual(trade);
+  });
+
+  it('reads a full business and market payload from the simulation', () => {
+    const trade = readWorldContext(
+      input({
+        context: {
+          listingId: 'LIST-9',
+          companyName: 'Harbour & Finch',
+          sector: 'Banking',
+          valuation: 2_400_000,
+          revenue: 900_000,
+          debt: 600_000,
+          partnerTrust: 31,
+          dueDiligence: ['a soft quarter was booked as a one-off'],
+          ticker: 'hfn',
+          regime: 'credit crunch: forced sellers',
+        },
+      }),
+    );
+    expect(trade.businessId).toBe('LIST-9');
+    expect(trade.companyName).toBe('Harbour & Finch');
+    expect(trade.sector).toBe('finance');
+    expect(trade.valuation).toBe(2_400_000);
+    expect(trade.revenue).toBe(900_000);
+    expect(trade.debt).toBe(600_000);
+    expect(trade.partnerTrust).toBe(31);
+    expect(trade.dueDiligenceClues).toEqual(['a soft quarter was booked as a one-off']);
+    expect(trade.ticker).toBe('HFN');
+    expect(trade.marketRegime).toBe('bear');
+  });
+
+  it('maps free-text sectors and regimes onto the fixed vocabularies', () => {
+    const cases: ReadonlyArray<[string, string]> = [
+      ['Hospitality', 'hospitality'],
+      ['Food & drink', 'hospitality'],
+      ['Banking', 'finance'],
+      ['Technology', 'tech'],
+      ['Property', 'property'],
+      ['Freight and haulage', 'logistics'],
+      ['Talent agency', 'fame_brand'],
+      ['Subscription software', 'tech'],
+      ['franchise', 'franchise'],
+      ['media', 'media'],
+    ];
+    for (const [raw, expected] of cases) {
+      expect(coerceSector(raw, 5)).toBe(expected);
+    }
+    expect(BUSINESS_SECTORS).toContain(coerceSector('unknown trade', 3));
+
+    const regimes: ReadonlyArray<[string, string]> = [
+      ['dot-com boom', 'bubble'],
+      ['credit crunch', 'bear'],
+      ['lockdown', 'bear'],
+      ['bond sell-off panic', 'volatile'],
+      ['bull run', 'bull'],
+      ['stagnant high street', 'stagnant'],
+      ['bubble', 'bubble'],
+    ];
+    for (const [raw, expected] of regimes) {
+      expect(coerceMarketRegime(raw, 2)).toBe(expected);
+    }
+    expect(WORLD_MARKET_REGIMES).toContain(coerceMarketRegime(undefined, 4));
+  });
+
+  it('clamps business percentages and keeps revenue and debt non-negative', () => {
+    const trade = readWorldContext(
+      input({ context: { partnerTrust: 400, revenue: -50, debt: -10, valuation: -1 } }),
+    );
+    expect(trade.partnerTrust).toBe(100);
+    expect(trade.revenue).toBe(0);
+    expect(trade.debt).toBe(0);
+    expect(trade.valuation).toBe(0);
   });
 });

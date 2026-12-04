@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AUTO_RESOLVE_SCORE_CAP, MINIGAME_ARCHETYPES, MinigameResultSchema } from '../types';
 import marketTerminal, { MARKET_TERMINAL_ID } from './index';
-import { computeMarketLayout } from './game';
+import { computeMarketLayout, marketHeaderColumns } from './game';
 import { sampleInput, seeded } from './testFixtures';
 
 describe('market terminal module contract', () => {
@@ -42,6 +42,17 @@ describe('market terminal module contract', () => {
       }
       expect(layout.tabs).toHaveLength(3);
       expect(layout.actions).toHaveLength(8);
+    }
+  });
+
+  it('keeps the context tags and readouts in separate header columns', () => {
+    for (const width of [360, 420, 520, 760, 1024, 1920, 3840] as const) {
+      const cols = marketHeaderColumns(width);
+      expect(cols.contextLimit).toBeGreaterThanOrEqual(80);
+      expect(cols.valueLimit).toBeGreaterThanOrEqual(60);
+      expect(cols.contextLimit + 24).toBeLessThanOrEqual(cols.rightStart + 0.01);
+      expect(cols.rightStart + cols.valueLimit).toBeLessThanOrEqual(width - 24 + 0.01);
+      expect(cols.compact).toBe(width < 520);
     }
   });
 });

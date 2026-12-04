@@ -12,6 +12,7 @@ import type {
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
+import { splitHudColumns } from '../shared/hud';
 import { renderFameRadar, renderSportsPitch } from '../widgets';
 import { resolveLiveSkin, type LiveSkin } from './skins';
 import {
@@ -24,6 +25,7 @@ import {
   executeLiveMove,
   liveMoveLabel,
   liveScore,
+  liveTagLine,
   summarizeLive,
   tickLive,
   toggleLiveSpeed,
@@ -37,6 +39,11 @@ interface Rect {
   y: number;
   w: number;
   h: number;
+}
+
+/** Header columns: venue/format on the left, hype/streak and T- on the right. */
+export function liveHeaderColumns(width: number) {
+  return splitHudColumns(width);
 }
 
 export interface LiveLayout {
@@ -361,24 +368,30 @@ export class LivePerformanceGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, header.x, header.y, header.w, header.h, 8);
     ctx.fill();
+    const cols = liveHeaderColumns(header.w);
     this.text(ctx, this.skin.venue, header.x + 11, header.y + fonts.small + 4, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.accent,
+      maxWidth: cols.leftLimit,
     });
     this.text(ctx, `${this.skin.formatLabel} · ${this.skin.role.toUpperCase()}`, header.x + 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px Georgia, serif`,
       color: p.text,
-      maxWidth: header.w * 0.6,
+      maxWidth: cols.leftLimit,
     });
-    this.text(ctx, `HYPE ${pct(this.state.hype)} · ${this.state.stats.streak > 0 ? `STREAK ${this.state.stats.streak}` : 'ROOM HELD'}`, header.x + header.w - 11, header.y + fonts.small + 4, {
+    this.text(ctx, cols.compact
+      ? `HYPE ${pct(this.state.hype)}`
+      : `HYPE ${pct(this.state.hype)} · ${this.state.stats.streak > 0 ? `STREAK ${this.state.stats.streak}` : 'ROOM HELD'}`, header.x + header.w - 11, header.y + fonts.small + 4, {
       font: `700 ${fonts.small}px "Courier New", monospace`,
       color: p.dim,
       align: 'right',
+      maxWidth: cols.rightLimit,
     });
     this.text(ctx, `T-${Math.ceil(remaining)}s`, header.x + header.w - 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px "Courier New", monospace`,
       color: remaining < 10 ? p.warn : p.accentSoft,
       align: 'right',
+      maxWidth: cols.rightLimit,
     });
   }
 
@@ -625,7 +638,7 @@ export class LivePerformanceGame implements MinigameHandle {
       font: `800 ${fonts.heading}px Arial, sans-serif`,
       color: p.text,
     });
-    this.text(ctx, this.state.showLabel, side.x + 11, side.y + fonts.heading + fonts.tiny + 8, {
+    this.text(ctx, liveTagLine(this.state), side.x + 11, side.y + fonts.heading + fonts.tiny + 8, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: p.accent,
       maxWidth: side.w - 22,

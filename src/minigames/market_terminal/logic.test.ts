@@ -183,4 +183,99 @@ describe('market terminal logic', () => {
     expect(executeTrade(state, 'close').ok).toBe(false);
     expect(selectedAction(state)).toBe('buy_25');
   });
+
+  it('seeds the primary asset from the world business and market context', () => {
+    const input = sampleInput({
+      skin: { id: 'venture_deal_2010s', jobId: 'private_equity_scout', label: 'Private equity', palette: '2010s' },
+      context: {
+        companyName: 'Harbour & Finch',
+        ticker: 'HFN',
+        sector: 'Banking',
+        valuation: 2_400_000,
+        revenue: 900_000,
+        debt: 600_000,
+        partnerTrust: 31,
+        dueDiligence: ['a soft quarter was booked as a one-off'],
+        regime: 'credit crunch: forced sellers',
+      },
+    });
+    const state = createMarketState(input, resolveMarketSkin(input), seeded('context-seed'));
+    const asset = state.assets[state.seed.primaryIndex]!;
+    expect(state.seed.primaryIndex).toBe(0);
+    expect(asset.spec.name).toBe('Harbour & Finch');
+    expect(asset.spec.symbol).toBe('HFN');
+    expect(asset.spec.basePrice).toBeCloseTo(24_000, 5);
+    expect(asset.spec.venture?.revenue).toBe(900_000);
+    expect(asset.spec.venture?.debt).toBe(600_000);
+    expect(asset.spec.venture?.partnerTrust).toBeCloseTo(0.31, 5);
+    expect(asset.spec.venture?.clue).toContain('soft quarter');
+    expect(state.seed.leveragePct).toBe(25);
+    expect(state.seed.partnerTrust).toBe(31);
+    expect(state.seed.clues).toHaveLength(1);
+    expect(state.seed.regime).toBe('bear');
+    expect(state.seed.sector).toBe('finance');
+    expect(state.regime).toBe('bear');
+    expect(state.news[0]?.headline).toContain('diligence');
+    expect(state.status).toContain('Harbour & Finch');
+    expect(createMarketState(input, resolveMarketSkin(input), seeded('context-seed'))).toEqual(state);
+  });
+
+  it('maps a company valuation onto a playable share price', () => {
+    const input = sampleInput({
+      context: { companyName: 'Cobalt Grid', ticker: 'CBL', sector: 'tech', valuation: 186_000_000, regime: 'dot-com boom' },
+    });
+    const state = createMarketState(input, resolveMarketSkin(input), seeded('equity-context'));
+    const primary = state.assets[state.seed.primaryIndex]!;
+    expect(primary.spec.symbol).toBe('CBL');
+    expect(primary.spec.name).toBe('Cobalt Grid');
+    expect(primary.spec.basePrice).toBeLessThanOrEqual(900);
+    expect(primary.spec.basePrice).toBeGreaterThan(0);
+    expect(state.seed.regime).toBe('bubble');
+    expect(state.regime).toBe('bull');
+  });
+
+  it('scales opening volatility with the market regime', () => {
+    const skin = resolveMarketSkin(sampleInput());
+    const config = (regime: string) =>
+      createMarketConfig(sampleInput({ context: { marketRegime: regime } }), skin);
+    expect(config('volatile').volatilityScale).toBeGreaterThan(config('stagnant').volatilityScale);
+    expect(config('bubble').volatilityScale).toBeGreaterThan(config('bull').volatilityScale);
+    expect(config('bear').volatilityScale).toBeGreaterThan(config('stagnant').volatilityScale);
+  });
+
+  it('reports stake, payout, valuation and regime metrics in the result', () => {
+    const input = sampleInput({
+      skin: { id: 'venture_deal_2010s', jobId: 'private_equity_scout', label: 'Private equity', palette: '2010s' },
+      context: {
+        companyName: 'Harbour & Finch',
+        ticker: 'HFN',
+        valuation: 2_400_000,
+        revenue: 900_000,
+        debt: 1_800_000,
+        partnerTrust: 20,
+        dueDiligence: ['heavy leverage against the valuation', 'the partner keeps a second set of books'],
+        regime: 'volatile',
+      },
+    });
+    const state = createMarketState(input, resolveMarketSkin(input), seeded('metrics'));
+    expect(executeTrade(state, 'buy_max').ok).toBe(true);
+    run(state, 21_000, 'metrics');
+    const summary = summarizeMarket(state);
+    expect(summary.metrics.stakePct).toBeGreaterThan(0);
+    expect(summary.metrics.stakeValue).toBeGreaterThan(0);
+    expect(summary.metrics.valuation).toBeGreaterThan(0);
+    expect(summary.metrics.leveragePct).toBe(75);
+    expect(summary.metrics.partnerTrust).toBe(20);
+    expect(summary.metrics.clueCount).toBe(2);
+    expect(summary.metrics.regime).toBe(2);
+    expect(summary.metrics.regimeVolatility).toBe(1.5);
+    expect(summary.metrics.payout).toBeCloseTo(summary.metrics.netWorth - state.startNetWorth, 0);
+    expect(summary.incidents).toContain('regime_volatile');
+    expect(summary.incidents).toContain('diligence_flags');
+    expect(summary.incidents).toContain('over_leveraged');
+    const built = buildMarketResult(state, input, 21_000, false);
+    expect(built.metrics.valuation).toBe(summary.metrics.valuation);
+    expect(built.metrics.regime).toBe(2);
+    expect(built.metrics.stakePct).toBe(summary.metrics.stakePct);
+  });
 });

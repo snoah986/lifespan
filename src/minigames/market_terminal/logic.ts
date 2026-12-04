@@ -13,6 +13,11 @@ import {
   type MinigameInput,
   type MinigameResult,
 } from '../types';
+import {
+  readWorldContext,
+  type WorldContext,
+  type WorldMarketRegime,
+} from '../shared/worldContext';
 import { resolveMarketSkin, type MarketAssetSpec, type MarketSkin } from './skins';
 
 export const MARKET_TERMINAL_ID = 'market_terminal';
@@ -39,6 +44,102 @@ function round3(value: number): number {
 
 export type MarketRegime = 'bull' | 'bear' | 'sideways';
 export type MarketEnding = 'timeout' | 'ruin';
+
+/** Volatility multiplier applied to the configured scale for each world regime. */
+export const REGIME_VOLATILITY: Readonly<Record<WorldMarketRegime, number>> = {
+  bull: 0.92,
+  bear: 1.2,
+  volatile: 1.5,
+  bubble: 1.35,
+  stagnant: 0.72,
+};
+
+/** Stable numeric code for the regime, so the result payload stays `Record<string, number>`. */
+export const REGIME_INDEX: Readonly<Record<WorldMarketRegime, number>> = {
+  bull: 0,
+  bear: 1,
+  volatile: 2,
+  bubble: 3,
+  stagnant: 4,
+};
+
+/** The five world regimes collapse onto the three simulation regimes. */
+export function toInternalRegime(regime: WorldMarketRegime): MarketRegime {
+  if (regime === 'bull' || regime === 'bubble') return 'bull';
+  if (regime === 'bear') return 'bear';
+  return 'sideways';
+}
+
+/** The business/market facts a session is seeded with, resolved from the shared world context. */
+export interface MarketContextSeed {
+  readonly companyName: string;
+  readonly ticker: string;
+  readonly sector: string;
+  readonly valuation: number;
+  readonly revenue: number;
+  readonly debt: number;
+  /** 0–100 partner trust, as the world reports it. */
+  readonly partnerTrust: number;
+  /** Debt as a percentage of valuation. */
+  readonly leveragePct: number;
+  readonly clues: readonly string[];
+  readonly regime: WorldMarketRegime;
+  /** Index of the asset the context describes. */
+  readonly primaryIndex: number;
+}
+
+export function marketSeed(context: WorldContext, skin: MarketSkin): MarketContextSeed {
+  const named = skin.assets.findIndex(
+    (asset) =>
+      asset.symbol.toUpperCase() === context.ticker ||
+      asset.name.toLowerCase() === context.companyName.toLowerCase(),
+  );
+  return {
+    companyName: context.companyName,
+    ticker: context.ticker,
+    sector: context.sector,
+    valuation: context.valuation,
+    revenue: context.revenue,
+    debt: context.debt,
+    partnerTrust: context.partnerTrust,
+    leveragePct: Math.round((context.debt / Math.max(1, context.valuation)) * 1000) / 10,
+    clues: context.dueDiligenceClues,
+    regime: context.marketRegime,
+    primaryIndex: Math.max(0, named),
+  };
+}
+
+/** Rewrite the primary asset so the world's company, price and books become the opening market. */
+function seedSpec(spec: MarketAssetSpec, seed: MarketContextSeed, primary: boolean): MarketAssetSpec {
+  if (!primary) return spec;
+  const symbol = seed.ticker.length >= 2 ? seed.ticker.slice(0, 6) : spec.symbol;
+  const name = seed.companyName.length > 0 ? seed.companyName : spec.name;
+  if (spec.assetClass === 'venture') {
+    const profile = spec.venture;
+    return {
+      ...spec,
+      symbol,
+      name,
+      basePrice: Math.max(1, seed.valuation / 100),
+      volatility: spec.volatility * (1 + clamp(seed.leveragePct / 100, 0, 0.6)),
+      venture: profile
+        ? {
+            ...profile,
+            revenue: seed.revenue,
+            debt: seed.debt,
+            partnerTrust: seed.partnerTrust / 100,
+            clue: seed.clues[0] ?? profile.clue,
+          }
+        : profile,
+    };
+  }
+  if (spec.assetClass === 'memecoin') {
+    return { ...spec, symbol, name, basePrice: seed.valuation > 0 ? seed.valuation : spec.basePrice };
+  }
+  // A company valuation is not a share price: map it onto a playable per-share band.
+  const sharePrice = seed.valuation > 0 ? clamp(seed.valuation / 1_000_000, 0.5, 900) : spec.basePrice;
+  return { ...spec, symbol, name, basePrice: sharePrice };
+}
 export type TradeAction =
   | 'buy_25'
   | 'buy_50'
@@ -120,6 +221,8 @@ export interface MarketFlags {
 export interface MarketState {
   readonly skin: MarketSkin;
   readonly config: MarketConfig;
+  readonly context: WorldContext;
+  readonly seed: MarketContextSeed;
   readonly assets: MarketAssetState[];
   readonly positions: Record<string, MarketPosition>;
   readonly shorts: Record<string, MarketShort>;
@@ -133,6 +236,7 @@ export interface MarketState {
   selectedIndex: number;
   selectedAction: number;
   regime: MarketRegime;
+  regimeShifts: number;
   regimeTimerMs: number;
   newsTimerMs: number;
   dividendTimerMs: number;
@@ -175,6 +279,7 @@ export function createMarketConfig(input: MinigameInput, skin: MarketSkin): Mark
   const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
   const pacing = PACING[intensity];
   const sessionSeconds = Math.round(clamp(input.targetDurationSec, 20, 300));
+  const regime = readWorldContext(input).marketRegime;
 
   return {
     difficulty,
@@ -184,7 +289,7 @@ export function createMarketConfig(input: MinigameInput, skin: MarketSkin): Mark
     newsIntervalMs: Math.round(clamp((10000 - difficulty * 3000) * pacing.news, 3800, 17000)),
     regimeIntervalMs: Math.round(clamp(19000 - difficulty * 5000, 8000, 26000)),
     dividendIntervalMs: Math.round(clamp((sessionSeconds * 1000) / 3, 5000, 22000)),
-    volatilityScale: round3(pacing.volatility * (0.85 + difficulty * 0.35)),
+    volatilityScale: round3(pacing.volatility * (0.85 + difficulty * 0.35) * REGIME_VOLATILITY[regime]),
     feeScale: round3(pacing.fee * (0.9 + difficulty * 0.25)),
     startingCash: skin.startingCash,
   };
@@ -204,7 +309,10 @@ export function createMarketState(
   rng: RandomStream,
 ): MarketState {
   const config = createMarketConfig(input, skin);
-  const assets = skin.assets.map((spec) => ({
+  const context = readWorldContext(input);
+  const seed = marketSeed(context, skin);
+  const specs = skin.assets.map((spec, index) => seedSpec(spec, seed, index === seed.primaryIndex));
+  const assets = specs.map((spec) => ({
     spec,
     price: spec.basePrice,
     fairValue: spec.assetClass === 'venture' ? ventureFairValue(spec) : spec.basePrice,
@@ -228,6 +336,8 @@ export function createMarketState(
   const state: MarketState = {
     skin,
     config,
+    context,
+    seed,
     assets,
     positions: {},
     shorts: {},
@@ -240,7 +350,8 @@ export function createMarketState(
     elapsedMs: 0,
     selectedIndex: 0,
     selectedAction: 0,
-    regime: 'sideways',
+    regime: toInternalRegime(seed.regime),
+    regimeShifts: 0,
     regimeTimerMs: config.regimeIntervalMs,
     newsTimerMs: config.newsIntervalMs * 0.65,
     dividendTimerMs: config.dividendIntervalMs,
@@ -253,11 +364,21 @@ export function createMarketState(
     dividends: 0,
     peakNetWorth: config.startingCash,
     maxDrawdownPct: 0,
-    status: `${skin.role} online. ${skin.subtitle}`,
+    status: `${skin.role} online. ${seed.companyName} · ${seed.regime.toUpperCase()} market.${seed.clues.length ? ` ${seed.clues.length} diligence flags on file.` : ''}`,
     lastOutcome: 'neutral',
     finished: false,
     reason: null,
   };
+
+  if (seed.clues.length > 0) {
+    pushNews(
+      state,
+      `${seed.companyName}: ${seed.clues.length} diligence flag${seed.clues.length === 1 ? '' : 's'} on file`,
+      0,
+      assets[seed.primaryIndex]?.spec.id ?? null,
+      'diligence',
+    );
+  }
 
   // Seed the opening book with a little movement so the first frame has a chart.
   advanceMarket(state, config.candleMs, rng);
@@ -687,6 +808,7 @@ export function advanceMarket(state: MarketState, deltaMs: number, rng: RandomSt
   state.regimeTimerMs -= step;
   if (state.regimeTimerMs <= 0) {
     state.regime = pickRegime(state.skin, rng);
+    state.regimeShifts += 1;
     state.regimeTimerMs = state.config.regimeIntervalMs * (0.8 + rng.next() * 0.5);
     state.status = `Regime shift: ${state.regime.toUpperCase()}.`;
   }
@@ -697,7 +819,8 @@ export function advanceMarket(state: MarketState, deltaMs: number, rng: RandomSt
   for (const asset of state.assets) {
     const spec = asset.spec;
     const isVenture = spec.assetClass === 'venture';
-    const vol = spec.volatility * state.config.volatilityScale;
+    // Leverage makes every candle a little louder.
+    const vol = spec.volatility * state.config.volatilityScale * (1 + state.seed.leveragePct / 400);
     const drift = spec.drift + regimeDrift * (isVenture ? 0.18 : 1) + asset.newsBias;
     const shock = vol * sqrtMinutes * gaussian(rng);
     let next = asset.price * Math.exp(drift * minutes + shock);
@@ -792,11 +915,39 @@ export interface MarketSummary {
   masteryGain: number;
 }
 
+/** Stake and valuation readout for the result payload and the terminal HUD. */
+export interface MarketStakeSummary {
+  /** Whole percentage points held in the context company (0 outside venture books). */
+  stakePct: number;
+  /** Mark-to-market value of that stake. */
+  stakeValue: number;
+  /** Cash gained or lost against the starting book. */
+  payout: number;
+  /** Context valuation marked by the session return. */
+  valuation: number;
+}
+
+export function stakeSummary(state: MarketState): MarketStakeSummary {
+  const primary = state.assets[state.seed.primaryIndex] ?? state.assets[0];
+  const position = primary ? state.positions[primary.spec.id] : undefined;
+  const venture = primary?.spec.assetClass === 'venture';
+  return {
+    stakePct: venture ? Math.round(position?.units ?? 0) : 0,
+    stakeValue: primary ? round2((position?.units ?? 0) * primary.price) : 0,
+    payout: round2(netWorth(state) - state.startNetWorth),
+    valuation: round2(Math.max(0, state.seed.valuation * (1 + returnPct(state) / 100))),
+  };
+}
+
 export function summarizeMarket(state: MarketState): MarketSummary {
   const score = round3(marketScore(state));
   const incidents = [...state.incidents];
   if (state.reason === 'ruin' && !incidents.includes('ruined')) incidents.push('ruined');
   if (state.reason === 'timeout' && !incidents.includes('closing_bell')) incidents.push('closing_bell');
+  if (!incidents.includes(`regime_${state.seed.regime}`)) incidents.push(`regime_${state.seed.regime}`);
+  if (state.seed.clues.length > 0 && !incidents.includes('diligence_flags')) incidents.push('diligence_flags');
+  if (state.seed.leveragePct >= 60 && !incidents.includes('over_leveraged')) incidents.push('over_leveraged');
+  const stake = stakeSummary(state);
 
   const memecoins = state.assets.filter((asset) => asset.spec.assetClass === 'memecoin');
   return {
@@ -824,6 +975,16 @@ export function summarizeMarket(state: MarketState): MarketSummary {
       bondingProgress: round2(Math.max(0, ...memecoins.map((asset) => asset.bondingProgress))),
       hype: round2(memecoins.length ? memecoins.reduce((sum, asset) => sum + asset.hype, 0) / memecoins.length : 0),
       heldToClose: state.reason === 'timeout' ? 1 : 0,
+      stakePct: stake.stakePct,
+      stakeValue: stake.stakeValue,
+      payout: stake.payout,
+      valuation: stake.valuation,
+      leveragePct: state.seed.leveragePct,
+      partnerTrust: state.seed.partnerTrust,
+      clueCount: state.seed.clues.length,
+      regime: REGIME_INDEX[state.seed.regime],
+      regimeVolatility: REGIME_VOLATILITY[state.seed.regime],
+      regimeShifts: state.regimeShifts,
     },
     incidents,
     masteryGain: round3(clamp01(0.1 + 0.25 * score)),

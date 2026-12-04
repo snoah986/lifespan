@@ -12,6 +12,8 @@ import {
   type MinigameInput,
   type MinigameResult,
 } from '../types';
+import { readWorldContext } from '../shared/worldContext';
+import { REGIME_INDEX, REGIME_VOLATILITY, marketSeed } from './logic';
 import { resolveMarketSkin } from './skins';
 
 function clamp01(value: number): number {
@@ -20,6 +22,7 @@ function clamp01(value: number): number {
 
 export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameResult {
   const skin = resolveMarketSkin(input);
+  const seed = marketSeed(readWorldContext(input), skin);
   const ability = autoResolveScore(input, skin.attributes, rng);
   const skill = clamp01((ability - 0.08) / 0.62);
   const noise = (rng.next() - 0.5) * 7;
@@ -28,6 +31,11 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
   const fees = startingCash * (0.0009 + input.difficulty * 0.0012 + (1 - skill) * 0.0015);
   const drawdown = Math.max(0, 6 + (1 - skill) * 26 + input.difficulty * 8 + (rng.next() - 0.5) * 4);
   const netWorth = Math.max(0, startingCash * (1 + returnPct / 100) - fees);
+  // Trust helps, leverage and a wild regime hurt.
+  const contextBias =
+    (seed.partnerTrust / 100 - 0.5) * 0.06 -
+    Math.min(0.6, seed.leveragePct / 100) * 0.1 -
+    (REGIME_VOLATILITY[seed.regime] - 1) * 0.06;
   const score = Math.min(
     AUTO_RESOLVE_SCORE_CAP,
     clamp01(
@@ -35,7 +43,8 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
         (returnPct / 100) * 1.1 +
         (skill - 0.5) * 0.12 -
         (fees / startingCash) * 8 -
-        (drawdown / 100) * 0.1,
+        (drawdown / 100) * 0.1 +
+        contextBias,
     ),
   );
   const orders = Math.round(3 + skill * 10 + input.targetDurationSec / 45);
@@ -52,6 +61,16 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       positionCount: Math.min(3, Math.max(1, Math.round(1 + skill * 3))),
       rugPulls: skin.id === 'memecoin' && skill < 0.35 ? 1 : 0,
       controlStake: skin.id === 'venture_equity' && skill > 0.78 ? 1 : 0,
+      stakePct: skin.id === 'venture_equity' ? Math.round(20 + skill * 45) : 0,
+      stakeValue: Math.round(startingCash * 0.3 * (1 + returnPct / 100)),
+      payout: Math.round(netWorth - startingCash),
+      valuation: Math.round(seed.valuation * (1 + returnPct / 100)),
+      leveragePct: seed.leveragePct,
+      partnerTrust: seed.partnerTrust,
+      clueCount: seed.clues.length,
+      regime: REGIME_INDEX[seed.regime],
+      regimeVolatility: REGIME_VOLATILITY[seed.regime],
+      regimeShifts: 0,
     },
     incidents:
       skin.id === 'memecoin' && skill < 0.35

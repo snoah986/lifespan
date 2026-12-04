@@ -11,6 +11,7 @@ import type {
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
+import { splitHudColumns } from '../shared/hud';
 import { resolveHeistSkin, type HeistSkin } from './skins';
 import {
   MAX_HEIST_STEP_MS,
@@ -22,6 +23,7 @@ import {
   executeHeistAction,
   heistActionLabel,
   heistScore,
+  heistTagLine,
   requiredObjectives,
   selectHeistCrew,
   selectHeistNode,
@@ -38,6 +40,11 @@ interface Rect {
   y: number;
   w: number;
   h: number;
+}
+
+/** Header columns leave 138px for the pause/speed buttons and never overlap the title. */
+export function heistHeaderColumns(width: number) {
+  return splitHudColumns(width, { rightInset: 138 });
 }
 
 export interface HeistLayout {
@@ -393,27 +400,33 @@ export class HeistOpsGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, header.x, header.y, header.w, header.h, 8);
     ctx.fill();
+    const cols = heistHeaderColumns(header.w);
     this.text(ctx, this.skin.venue, header.x + 11, header.y + fonts.small + 4, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.accent,
-      maxWidth: header.w * 0.52,
+      maxWidth: cols.leftLimit,
     });
-    this.text(ctx, `${this.state.context.caseId} · ${this.skin.phaseLabels[this.state.phase]}`, header.x + 11, header.y + fonts.heading + 7, {
+    this.text(ctx, `${heistTagLine(this.state)} · ${this.skin.phaseLabels[this.state.phase]}`, header.x + 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px Georgia, serif`,
       color: p.text,
-      maxWidth: header.w * 0.55,
+      maxWidth: cols.leftLimit,
     });
-    this.text(ctx, `T-${Math.ceil(remaining)}s · NOISE ${pct(this.state.noise)} · HEAT ${pct(this.state.heat)}`, header.x + header.w - 138, header.y + fonts.small + 4, {
+    const readoutRight = header.x + header.w - cols.rightInset;
+    this.text(ctx, cols.compact
+      ? `T-${Math.ceil(remaining)}s`
+      : `T-${Math.ceil(remaining)}s · NOISE ${pct(this.state.noise)} · HEAT ${pct(this.state.heat)}`, readoutRight, header.y + fonts.small + 4, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: this.state.heat > 65 ? p.bad : p.dim,
       align: 'right',
-      maxWidth: 190,
+      maxWidth: cols.rightLimit,
     });
-    this.text(ctx, `TRACE ${pct(this.state.trace)} · RESPONSE ${Math.ceil(this.state.responseMs / 1000)}s`, header.x + header.w - 138, header.y + fonts.heading + 7, {
+    this.text(ctx, cols.compact
+      ? `HEAT ${pct(this.state.heat)}`
+      : `TRACE ${pct(this.state.trace)} · RESPONSE ${Math.ceil(this.state.responseMs / 1000)}s`, readoutRight, header.y + fonts.heading + 7, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: this.state.trace > 65 ? p.warn : p.dim,
       align: 'right',
-      maxWidth: 190,
+      maxWidth: cols.rightLimit,
     });
     this.button(ctx, pauseButton, this.paused ? 'RESUME' : 'PAUSE', p.accentSoft, p.panelAlt);
     this.button(ctx, speedButton, this.state.speed === 2 ? '2×' : '1×', this.state.config.speedEnabled ? p.accent : p.dim, p.bgDeep);

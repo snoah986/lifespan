@@ -242,6 +242,11 @@ export function currentSelection(state: CourtState): CourtExhibitState | CourtWi
   return state.selectedPanel === 'exhibits' ? selectedExhibit(state) : selectedWitness(state);
 }
 
+/** Header tag: the case label plus the witness and clue count behind it. */
+export function courtTagLine(state: CourtState): string {
+  return `${state.caseLabel} · WIT ${state.caseFile.witnessIds.length} · CLUE ${state.caseFile.forensicClues.length}`;
+}
+
 export function availableCourtActions(): readonly CourtAction[] {
   return ['present', 'cross', 'object', 'plea'];
 }

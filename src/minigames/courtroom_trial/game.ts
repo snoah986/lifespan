@@ -10,6 +10,7 @@ import type {
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
+import { splitHudColumns } from '../shared/hud';
 import { resolveCourtSkin, type CourtSkin } from './skins';
 import {
   MAX_COURT_STEP_MS,
@@ -19,6 +20,7 @@ import {
   clamp01,
   courtActionLabel,
   courtScore,
+  courtTagLine,
   createCourtState,
   currentSelection,
   executeCourtAction,
@@ -39,6 +41,11 @@ interface Rect {
   y: number;
   w: number;
   h: number;
+}
+
+/** Header columns: case label on the left, jury/composure readout on the right, no overlap. */
+export function courtHeaderColumns(width: number) {
+  return splitHudColumns(width);
 }
 
 export interface CourtLayout {
@@ -393,24 +400,30 @@ export class CourtroomTrialGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, header.x, header.y, header.w, header.h, 8);
     ctx.fill();
+    const cols = courtHeaderColumns(header.w);
     this.text(ctx, this.skin.venue, header.x + 11, header.y + fonts.small + 4, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.accent,
+      maxWidth: cols.leftLimit,
     });
-    this.text(ctx, this.state.caseLabel, header.x + 11, header.y + fonts.heading + 7, {
+    this.text(ctx, courtTagLine(this.state), header.x + 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px Georgia, serif`,
       color: p.text,
-      maxWidth: header.w * 0.6,
+      maxWidth: cols.leftLimit,
     });
-    this.text(ctx, `JURY SWAY ${pct(this.state.jurySway)} · COMPOSURE ${pct(this.state.composure)}`, header.x + header.w - 11, header.y + fonts.small + 4, {
+    this.text(ctx, cols.compact
+      ? `JURY ${pct(this.state.jurySway)} · CMP ${pct(this.state.composure)}`
+      : `JURY SWAY ${pct(this.state.jurySway)} · COMPOSURE ${pct(this.state.composure)}`, header.x + header.w - 11, header.y + fonts.small + 4, {
       font: `700 ${fonts.small}px "Courier New", monospace`,
       color: p.dim,
       align: 'right',
+      maxWidth: cols.rightLimit,
     });
     this.text(ctx, `T-${Math.ceil(remaining)}s`, header.x + header.w - 11, header.y + fonts.heading + 7, {
       font: `800 ${fonts.heading}px "Courier New", monospace`,
       color: remaining < 10 ? p.warn : p.accentSoft,
       align: 'right',
+      maxWidth: cols.rightLimit,
     });
   }
 

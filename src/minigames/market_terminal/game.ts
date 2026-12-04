@@ -11,6 +11,7 @@ import type {
   MinigamePointer,
   MinigameSessionCallbacks,
 } from '../types';
+import { tagLine } from '../shared/hud';
 import { resolveMarketSkin, type MarketAssetSpec, type MarketSkin } from './skins';
 import {
   MAX_MARKET_STEP_MS,
@@ -31,6 +32,7 @@ import {
   selectedAction,
   selectedAsset,
   shortFor,
+  stakeSummary,
   summarizeMarket,
   tradeActionLabel,
   type MarketAssetState,
@@ -43,6 +45,23 @@ interface Rect {
   y: number;
   w: number;
   h: number;
+}
+
+/** Header columns: the title block and context tags never reach under the net-worth readout. */
+export function marketHeaderColumns(width: number): {
+  compact: boolean;
+  rightStart: number;
+  contextLimit: number;
+  valueLimit: number;
+} {
+  const w = Math.max(200, Number.isFinite(width) ? width : 1280);
+  const rightStart = w * 0.63;
+  return {
+    compact: w < 520,
+    rightStart,
+    contextLimit: Math.max(80, rightStart - 24),
+    valueLimit: Math.max(60, w - rightStart - 24),
+  };
 }
 
 export interface MarketLayout {
@@ -431,55 +450,76 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.strokeStyle = p.line;
     ctx.stroke();
 
+    const cols = marketHeaderColumns(header.w);
     this.text(ctx, this.skin.venue, header.x + 13, header.y + fonts.small + 5, {
       font: `800 ${fonts.small}px Arial, sans-serif`,
       color: p.accent,
+      maxWidth: cols.contextLimit,
     });
     this.text(ctx, 'MARKET TERMINAL', header.x + 13, header.y + fonts.title + 8, {
       font: `900 ${fonts.title}px "Courier New", monospace`,
       color: p.text,
+      maxWidth: cols.contextLimit,
     });
-    this.text(ctx, this.skin.subtitle, header.x + 13, header.y + header.h - fonts.small - 2, {
-      font: `600 ${fonts.small}px Arial, sans-serif`,
-      color: p.dim,
-      maxWidth: header.w * 0.48,
+    const contextLine = tagLine([
+      state.seed.companyName,
+      state.seed.ticker,
+      state.seed.sector.toUpperCase(),
+      state.seed.regime.toUpperCase(),
+    ]);
+    const contextY = cols.compact
+      ? header.y + header.h - fonts.small - 2
+      : header.y + fonts.title + 8 + fonts.tiny * 1.7;
+    this.text(ctx, contextLine, header.x + 13, contextY, {
+      font: `700 ${fonts.tiny}px "Courier New", monospace`,
+      color: p.accentSoft,
+      maxWidth: cols.contextLimit,
     });
+    if (!cols.compact) {
+      this.text(ctx, this.skin.subtitle, header.x + 13, header.y + header.h - fonts.small - 2, {
+        font: `600 ${fonts.small}px Arial, sans-serif`,
+        color: p.dim,
+        maxWidth: cols.contextLimit,
+      });
+    }
 
     const net = netWorth(state);
     const pnl = returnPct(state);
     const remaining = Math.max(0, state.config.sessionSeconds - state.elapsedMs / 1000);
-    const x = header.x + header.w * 0.63;
+    const x = header.x + cols.rightStart;
+    const valueRight = header.x + header.w - 13;
     this.text(ctx, 'NET WORTH', x, header.y + fonts.small + 4, {
       font: `700 ${fonts.tiny}px Arial, sans-serif`,
       color: p.dim,
     });
-    this.text(ctx, money(net), header.x + header.w - 13, header.y + fonts.small + 4, {
+    this.text(ctx, money(net), valueRight, header.y + fonts.small + 4, {
       font: `800 ${fonts.small}px "Courier New", monospace`,
       color: p.text,
       align: 'right',
+      maxWidth: cols.valueLimit,
     });
     this.text(ctx, 'P&L', x, header.y + fonts.heading + 11, {
       font: `700 ${fonts.tiny}px Arial, sans-serif`,
       color: p.dim,
     });
-    this.text(ctx, pctText(pnl), header.x + header.w - 13, header.y + fonts.heading + 11, {
+    this.text(ctx, pctText(pnl), valueRight, header.y + fonts.heading + 11, {
       font: `800 ${fonts.heading}px "Courier New", monospace`,
       color: pnl >= 0 ? p.good : p.bad,
       align: 'right',
+      maxWidth: cols.valueLimit,
     });
-    this.text(ctx, `CASH ${money(state.cash)}`, x, header.y + header.h - fonts.small - 4, {
-      font: `700 ${fonts.small}px "Courier New", monospace`,
-      color: p.dim,
-    });
-    const regimeColor = state.regime === 'bull' ? p.good : state.regime === 'bear' ? p.bad : p.warn;
-    this.text(ctx, state.regime.toUpperCase(), x + header.w * 0.22, header.y + header.h - fonts.small - 4, {
-      font: `800 ${fonts.small}px Arial, sans-serif`,
-      color: regimeColor,
-    });
-    this.text(ctx, `T-${Math.ceil(remaining)}s`, header.x + header.w - 13, header.y + header.h - fonts.small - 4, {
+    if (!cols.compact) {
+      this.text(ctx, `CASH ${money(state.cash)}`, x, header.y + header.h - fonts.small - 4, {
+        font: `700 ${fonts.small}px "Courier New", monospace`,
+        color: p.dim,
+        maxWidth: cols.valueLimit * 0.62,
+      });
+    }
+    this.text(ctx, `T-${Math.ceil(remaining)}s`, valueRight, header.y + header.h - fonts.small - 4, {
       font: `700 ${fonts.small}px "Courier New", monospace`,
       color: remaining < 10 ? p.warn : p.dim,
       align: 'right',
+      maxWidth: cols.valueLimit * 0.35,
     });
   }
 
@@ -767,10 +807,11 @@ export class MarketTerminalGame implements MinigameHandle {
         color: pnl >= 0 ? p.good : p.bad,
       });
       if (asset.spec.assetClass === 'venture' && pos.units >= 51) {
-        this.text(ctx, 'CONTROLLING STAKE', trade.x + trade.w - 10, positionY, {
+        this.text(ctx, 'CONTROL', trade.x + trade.w - 10, positionY, {
           font: `800 ${fonts.tiny}px Arial, sans-serif`,
           color: p.good,
           align: 'right',
+          maxWidth: trade.w * 0.35,
         });
       }
     } else {
@@ -783,13 +824,16 @@ export class MarketTerminalGame implements MinigameHandle {
     const detailY = positionY + fonts.small * 2.5;
     if (asset.spec.venture) {
       const v = asset.spec.venture;
-      this.text(ctx, `REV ${money(v.revenue)} · ${v.revenueMultiple.toFixed(2)}× · DEBT ${money(v.debt)}`, trade.x + 10, detailY, {
+      this.text(ctx, `REV ${money(v.revenue)} · ${v.revenueMultiple.toFixed(2)}× · DEBT ${money(v.debt)} · LEV ${this.state.seed.leveragePct.toFixed(0)}%`, trade.x + 10, detailY, {
         font: `700 ${fonts.tiny}px "Courier New", monospace`,
         color: p.dim,
         maxWidth: trade.w - 20,
       });
       const revealed = this.state.diligence[asset.spec.id];
-      this.text(ctx, revealed ? `TRUST ${Math.round(v.partnerTrust * 100)}% · ${v.clue}` : `TRUST ${Math.round(v.partnerTrust * 100)}% · CLUE LOCKED`, trade.x + 10, detailY + fonts.tiny + 3, {
+      const flags = this.state.seed.clues.length;
+      this.text(ctx, revealed
+        ? `TRUST ${Math.round(v.partnerTrust * 100)}% · ${v.clue}`
+        : `TRUST ${Math.round(v.partnerTrust * 100)}% · ${flags > 0 ? `${flags} CLUES LOCKED` : 'NO CLUES'}`, trade.x + 10, detailY + fonts.tiny + 3, {
         font: `600 ${fonts.tiny}px Arial, sans-serif`,
         color: revealed ? p.accentSoft : p.dim,
         maxWidth: trade.w - 20,
@@ -858,8 +902,13 @@ export class MarketTerminalGame implements MinigameHandle {
     ctx.fill();
     const latest = this.state.news[0];
     const newsColor = latest ? (latest.impact >= 0 ? p.good : p.bad) : p.dim;
-    const tape = this.state.assets
-      .map((asset) => `${asset.spec.symbol} ${pctText(assetChange(asset))}`)
+    const stake = stakeSummary(this.state);
+    const tape = [
+      this.state.seed.regime.toUpperCase(),
+      ...this.state.assets.map((asset) => `${asset.spec.symbol} ${pctText(assetChange(asset))}`),
+      stake.stakePct > 0 ? `STAKE ${stake.stakePct}%` : null,
+    ]
+      .filter((part): part is string => part !== null)
       .join('  ·  ');
     this.text(ctx, tape, footer.x + 11, footer.y + fonts.tiny + 3, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
@@ -882,12 +931,13 @@ export class MarketTerminalGame implements MinigameHandle {
     this.text(ctx, `${this.speed}×`, speed.x + 8, speed.y + speed.h / 2 + fonts.tiny * 0.35, {
       font: `900 ${fonts.body}px "Courier New", monospace`,
       color: p.accentSoft,
+      maxWidth: speed.w * 0.32,
     });
-    this.text(ctx, '←→ ASSET · ↑↓ ORDER · ENTER TRADE', speed.x + speed.w - 8, speed.y + speed.h / 2 + fonts.tiny * 0.35, {
+    this.text(ctx, 'TAB', speed.x + speed.w - 8, speed.y + speed.h / 2 + fonts.tiny * 0.35, {
       font: `700 ${fonts.tiny}px Arial, sans-serif`,
       color: p.dim,
       align: 'right',
-      maxWidth: speed.w * 0.72,
+      maxWidth: speed.w * 0.4,
     });
   }
 
