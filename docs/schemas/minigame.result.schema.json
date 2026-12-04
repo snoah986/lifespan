@@ -18,6 +18,7 @@
         "node_logic",
         "source_verification",
         "negotiation",
+        "crisis_control",
         "resource_management",
         "training_circuit",
         "precision_timing",
