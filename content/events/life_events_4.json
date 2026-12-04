@@ -337,6 +337,57 @@
           }
         }
       ]
+    },
+    {
+      "id": "audit_unexplained_wealth",
+      "category": "finance_shocks",
+      "headline": "The money doesn't add up",
+      "body": "A journalist has a spreadsheet with {{player.firstName}}'s name at the top. The salary is one column; the house, the car and the holidays are another. She asks for ten minutes.",
+      "isWildcardShock": true,
+      "stage": "adulthood",
+      "triggers": { "minAge": 25, "minCash": 25000, "all": [{ "flag": "washed_cash" }] },
+      "choices": [
+        {
+          "id": "show_receipts",
+          "label": "Bring in an accountant",
+          "requirementsText": "Requires £1,500 cash",
+          "requires": { "minCash": 1500 },
+          "effects": { "cashDelta": -1500, "stressDelta": 5, "heatDelta": -4 },
+          "outcome": "The accountant produces a boring folder. Boring is exactly what you need.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "The story dies quietly",
+            "callbackBody": "The journalist moves to another lead. Your accountant sends a bill and a bottle.",
+            "stressDelta": -6
+          }
+        },
+        {
+          "id": "say_nothing",
+          "label": "Say nothing",
+          "effects": { "fameDelta": -2, "heatDelta": 5, "stressDelta": 7 },
+          "outcome": "No comment is still a quote. The piece runs with a photograph of the closed door.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The questions come back",
+            "callbackBody": "A different outlet picks up the thread. This time they bring a photographer.",
+            "heatDelta": 4,
+            "stressDelta": 8
+          }
+        },
+        {
+          "id": "sell_the_story",
+          "label": "Sell her the story instead",
+          "effects": { "cashDelta": 4000, "fameDelta": 3, "stressDelta": 3, "reputationTag": "wildcard" },
+          "outcome": "You give her a better story than the spreadsheet. The interview runs long and the cheque clears.",
+          "delayedCallback": {
+            "yearsLater": 1,
+            "callbackHeadline": "The story has a price",
+            "callbackBody": "The magazine wants a follow-up, and the people in the first piece want a word.",
+            "cashDelta": -1000,
+            "stressDelta": 6
+          }
+        }
+      ]
     }
   ]
 }

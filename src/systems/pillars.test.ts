@@ -10,9 +10,12 @@ import { computeParanoia, paranoiaSpill, seekRecovery, tickVices, useVice, viceS
 import { attendParty, auditStash, buyStatus, hideCash, hostParty, partyTier, recoverCash, spendBlackmail, stashTotal, washCash } from './lifestyle';
 import { HUBS, fleeAbroad, hubOf, moveCost, relocationBlocker, relocate, returnHome, taxRateBp, travelState } from './travel';
 import { investInNpc, loyaltyOf, snitchRiskOf, tickNpcMemory } from './npcMemory';
-import { groomHeir, heirSummary, legacyTitleFor, memoirEligible, releaseWork } from './memoir';
+import { groomHeir, heirPreview, heirSummary, legacyTitleFor, memoirEligible, releaseWork, transferHeir } from './memoir';
+import { makeWill, settleEstate } from './estate';
+import { weeklyCosts } from './finance';
 import { chooseYouthTrack, finishYouth, takeYouthMoment, youthStage } from './youth';
 import { buyProperty } from '../world/property';
+import type { OwnedProperty } from '../engine/state';
 
 const content = loadContentDir('content');
 
@@ -69,6 +72,7 @@ describe('vices, paranoia and recovery', () => {
     viceState(g.sim).injuries.push({ id: 'injury-test', label: 'Broken hand', untilDay: g.state.day + 20, severity: 2 });
     seekRecovery(g.sim, 'clinic');
     expect(viceState(g.sim).injuries).toHaveLength(0);
+    expect(g.state.player.flags).toContain('prime_extended');
     vi.restoreAllMocks();
   });
 
@@ -184,6 +188,16 @@ describe('lifestyle: VIP parties', () => {
     expect(attendParty(g.sim)).toMatch(/last month/i);
     vi.restoreAllMocks();
   });
+
+  it('can put the host in the back of a police car', () => {
+    const g = adult('party-arrest', 35, 700);
+    vi.spyOn(g.sim.rng.events, 'chance').mockReturnValueOnce(true);
+    vi.spyOn(g.sim.rng.events, 'next').mockReturnValueOnce(0.8);
+    hostParty(g.sim, { guestTier: 'underworld', security: 'none', vibe: 'wild', wildness: 3 });
+    expect(g.state.lifestyle?.parties.at(-1)?.outcome).toBe('arrest');
+    expect(g.state.player.flags).toContain('party_arrest');
+    vi.restoreAllMocks();
+  });
 });
 
 describe('travel and relocation', () => {
@@ -217,6 +231,14 @@ describe('travel and relocation', () => {
     paths(g.sim).crime.heat = 10;
     expect(returnHome(g.sim)).toMatch(/home/i);
     expect(travelState(g.sim).exile).toBe(false);
+  });
+
+  it('applies the new base tax to weekly costs', () => {
+    const g = adult('travel-tax', 30, 100);
+    g.state.policyModifiers.incomeTaxBp = 2000;
+    const london = weeklyCosts(g.sim).units;
+    relocate(g.sim, 'dubai');
+    expect(weeklyCosts(g.sim).units).toBeLessThan(london);
   });
 });
 
@@ -271,6 +293,29 @@ describe('memoir, legacy and heir', () => {
     expect(g.state.memoir?.heirId).toBe(child.id);
     expect(g.state.memoir?.groomed).toBe(true);
     expect(g.state.player.flags).toContain('heir_groomed');
+  });
+
+  it('carries the will split, hidden cash, property and rivals to a groomed heir', () => {
+    const g = adult('heir-packet', 30, 500);
+    const child = childOf(g, 16);
+    g.state.legacy.push({ id: child.id, name: `${child.firstName} ${child.surname}`, relation: 'child', generation: 1, birthDay: child.birthDay, parentId: g.state.player.id });
+    g.state.memoir = { works: [], heirId: child.id, groomed: true };
+    makeWill(g.sim, [child.id]);
+    const property: OwnedProperty = { id: 'prop-heir', kind: 'flat', value: money('GBP', 20_000_000n), mortgage: money('GBP', 0n), rateType: 'fixed', rentWeekly: money('GBP', 20_000n), costsWeekly: money('GBP', 5_000n), bought: g.state.day };
+    g.state.property = { owned: [property], manager: false };
+    hideCash(g.sim, 'offshore', money('GBP', 500_000n));
+    const rival = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.player.birthDay, context: 'other', bond: 'acquaintance', relationship: -20 });
+    rival.grudge = 12;
+    settleEstate(g.sim);
+    const packet = transferHeir(g.sim);
+    const record = g.state.legacy.find((member) => member.id === child.id)!;
+    expect(packet?.heirId).toBe(child.id);
+    expect(packet?.cash.units).toBeGreaterThan(0n);
+    expect(record.willSplit?.units).toBe(packet?.cash.units);
+    expect(record.stash?.units).toBe(500_000n);
+    expect(record.properties).toHaveLength(1);
+    expect(record.rivals?.some((entry) => entry.id === rival.id)).toBe(true);
+    expect(heirPreview(g.sim).groomed).toBe(true);
   });
 });
 

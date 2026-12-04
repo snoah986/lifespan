@@ -25,7 +25,7 @@ export const VICE_DEFS: Record<ViceId, ViceDef> = {
   drink: { label: 'Drink the week away', hint: 'The pub, then the other pub. Cheap, effective, corrosive.', costWeeks: 0.2, stress: -6, happiness: 3, risk: 0.05 },
   gamble: { label: 'A serious flutter', hint: 'A private table and a stake that would pay a deposit. It might pay twice.', costWeeks: 1.2, stress: -4, happiness: 2, risk: 0.18 },
   pills: { label: 'Something to keep going', hint: 'A pill from a person you would not name in daylight. The week gets shorter.', costWeeks: 0.35, stress: -14, happiness: 1, risk: 0.12 },
-  peds: { label: 'A course of PEDs', hint: 'Faster recovery, harder training, and a test with your name on it.', costWeeks: 1.5, stress: -2, happiness: 1, risk: 0.1 },
+  peds: { label: 'A course of PEDs', hint: 'Drugs that build muscle and speed recovery. They can also put your name on a failed test.', costWeeks: 1.5, stress: -2, happiness: 1, risk: 0.1 },
 };
 
 export function viceState(sim: Sim): ViceState {
@@ -112,7 +112,7 @@ export function useVice(sim: Sim, id: ViceId): string {
 
 const RECOVERY: Record<'rehab' | 'clinic' | 'physio', { label: string; weeks: number; hint: string }> = {
   rehab: { label: 'Check into rehab', weeks: 6, hint: 'Six weeks off the wheel. The tabs keep running; the habit loses its grip.' },
-  clinic: { label: 'A private clinic', weeks: 26, hint: 'The best doctors money can book. Health, recovery and a little more prime.' },
+  clinic: { label: 'Private surgery & stem cells', weeks: 26, hint: 'A surgeon, a private wing and a stem-cell course. You buy back health and a little of your prime.' },
   physio: { label: 'Private physio', weeks: 3, hint: 'A specialist who works weekends. Injuries mend faster than the NHS queue.' },
 };
 
@@ -145,7 +145,8 @@ export function seekRecovery(sim: Sim, kind: keyof typeof RECOVERY): string {
     vice.paranoia = clamp(vice.paranoia - 10, 0, 100);
     vice.injuries = [];
     if (playerAge(sim) < 40) s.player.attributes.fitness = clamp(s.player.attributes.fitness + 1, 1, 20);
-    text = 'A private wing, a consultant who uses your first name, and a recovery plan nobody will ever read. You come out younger than you went in.';
+    s.player.flags.push('prime_extended');
+    text = 'A private wing, a surgeon who uses your first name, and a stem-cell course nobody will ever read about. You come out younger than you went in.';
   } else {
     const worst = [...vice.injuries].sort((a, b) => b.severity - a.severity)[0];
     if (!worst) return 'Nothing to treat. Save the money.';

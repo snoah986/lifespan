@@ -3,7 +3,7 @@
  * property portfolio, minus nothing (debts die with the player). Children carry their coached attributes and path into
  * the legacy record, so the heir starts where the parenting left off.
  */
-import { add, type Money } from '../engine/money';
+import { add, formatMoney, type Money } from '../engine/money';
 import { addCorrespondence } from '../engine/desk';
 import { log } from '../engine/events';
 import { isAlive, netWorth, type Sim } from '../engine/sim';
@@ -134,7 +134,7 @@ export function settleEstate(sim: Sim): void {
     if (units <= 0n) return;
     const share: Money = { currency: estate.currency, units };
     if (id === CHARITY_ID) {
-      addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'A gift in the will', body: `The charity receives its share of the estate: ${units} in the smallest unit. A receipt follows.` });
+      addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'A gift in the will', body: `The charity receives its share of the estate: ${formatMoney(share, { date: s.day })}. A receipt follows.` });
       return;
     }
     const person = s.npcs[id]!;
@@ -155,7 +155,7 @@ export function settleEstate(sim: Sim): void {
       kind: 'letter',
       sender: 'Estate solicitor',
       subject: `Inheritance for ${person.firstName} ${person.surname}`,
-      body: `${person.firstName} ${person.surname} is named in the estate record and receives ${share.units} in the smallest unit. The will and household accounts have been settled.`,
+      body: `${person.firstName} ${person.surname} is named in the estate record and receives ${formatMoney(share, { date: s.day })}. The will and household accounts have been settled.`,
     });
   });
 }
@@ -164,6 +164,6 @@ export function settleEstate(sim: Sim): void {
 export function shareSummary(preview: WillPreview): string {
   if (!preview.rows.length) return 'No beneficiaries named yet.';
   return preview.rows
-    .map((row) => `${row.name}: ${Math.round(row.share * 100)}% (${row.amount.units} units)`)
+    .map((row) => `${row.name}: ${Math.round(row.share * 100)}%`)
     .join(' · ');
 }

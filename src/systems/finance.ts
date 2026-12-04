@@ -7,6 +7,7 @@ import { yearOfDay } from '../engine/calendar';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { hubTaxReliefBp } from './travel';
 
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
@@ -53,7 +54,8 @@ export function weeklyCosts(sim: Sim): Money {
   // A scooter or car bought in your teens or at university: insurance, tax and repairs every week.
   const vehicle = p.schooling?.vehicle === 'car' ? 0.07 : p.schooling?.vehicle === 'scooter' ? 0.03 : 0;
   const vehicleCost = multiply(awe, vehicle);
-  const tax = multiply(income, sim.state.policyModifiers.incomeTaxBp / 10_000);
+  const taxBp = Math.max(0, sim.state.policyModifiers.incomeTaxBp + hubTaxReliefBp(sim));
+  const tax = multiply(income, taxBp / 10_000);
   return add(add(add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost), vehicleCost), tax);
 }
 

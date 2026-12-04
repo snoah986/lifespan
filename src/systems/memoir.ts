@@ -5,8 +5,10 @@
  */
 import { log } from '../engine/events';
 import { addMoney, ageOf, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
-import { multiply, neg, zero, type Money } from '../engine/money';
+import { formatMoney, multiply, neg, zero, type Money } from '../engine/money';
 import type { Npc } from '../engine/state';
+import { stashTotal } from './lifestyle';
+import { willPreview } from './estate';
 
 export type MemoirKind = 'memoir' | 'docuseries';
 
@@ -48,7 +50,7 @@ export function releaseWork(sim: Sim, kind: MemoirKind): string {
   const title = kind === 'memoir' ? 'The Whole Story' : 'The Life, In Three Parts';
   s.memoir.works.push({ kind, title, day: s.day, earned: fee });
   s.player.flags.push('told_all');
-  let text = `${MEMOIR_KINDS[kind].label} is released. ${fee.units} in the smallest unit arrives, and a version of your life that you do not entirely recognise becomes the official one.`;
+  let text = `${MEMOIR_KINDS[kind].label} is released. ${formatMoney(fee, { date: s.day })} arrives, and a version of your life that you do not entirely recognise becomes the official one.`;
   if ((s.player.flags.includes('criminal_record') || s.player.flags.includes('civil_suit') || (crime.convictions ?? 0) > 0) && sim.rng.events.chance(0.28)) {
     const damages = multiply(awe(sim), 20);
     addMoney(sim, neg(damages.units > s.player.money.units ? s.player.money : damages));
@@ -97,6 +99,7 @@ export interface HeirSummary {
   age?: number;
   path?: string;
   ready: boolean;
+  groomed: boolean;
   note: string;
 }
 
@@ -105,7 +108,7 @@ export function heirSummary(sim: Sim): HeirSummary {
   const chosen = s.memoir?.heirId ? s.npcs[s.memoir.heirId] : undefined;
   const children = Object.values(s.npcs).filter((npc) => npc.relation === 'child' && isAlive(npc));
   const child = chosen && isAlive(chosen) ? chosen : [...children].sort((a, b) => b.relationship - a.relationship)[0];
-  if (!child) return { ready: false, note: 'No living child to carry the name. The estate will go to whoever the will names.' };
+  if (!child) return { ready: false, groomed: false, note: 'No living child to carry the name. The estate will go to whoever the will names.' };
   const age = ageOf(child, s.day);
   return {
     child,
@@ -113,6 +116,7 @@ export function heirSummary(sim: Sim): HeirSummary {
     age,
     path: child.lifePath,
     ready: age >= 16,
+    groomed: Boolean(s.memoir?.groomed && s.memoir.heirId === child.id),
     note: age >= 16
       ? `${child.firstName} is old enough to take the name, the assets and the enemies that come with them.`
       : `${child.firstName} is ${age}. Groom them now; the hand-off needs an adult.`,
@@ -138,10 +142,57 @@ export function groomHeir(sim: Sim, childId?: string): string {
   return `${child.firstName} is groomed to take over: the will, the assets, the name and the people who will come looking.`;
 }
 
-export function heirCarryover(sim: Sim): { heirId?: string; name?: string; title?: string; cash: Money } {
+export interface HeirPacket {
+  heirId?: string;
+  name?: string;
+  title: string;
+  /** The share the will actually pays out. */
+  cash: Money;
+  /** Hidden cash the heir knows where to find. */
+  stash: Money;
+  properties: { kind: string; value: Money }[];
+  rivals: { id: string; name: string; grudge: number }[];
+  groomed: boolean;
+}
+
+/** What the chosen heir takes on, before or after the will is settled. */
+export function heirPreview(sim: Sim): HeirPacket {
+  const s = sim.state;
   const summary = heirSummary(sim);
-  const title = sim.state.memoir?.legacyTitle ?? legacyTitleFor(sim);
-  return { ...(summary.child ? { heirId: summary.child.id, name: summary.name } : {}), title, cash: zero(sim.state.player.money.currency) };
+  const title = s.memoir?.legacyTitle ?? legacyTitleFor(sim);
+  const child = summary.child;
+  const row = child ? willPreview(sim).rows.find((entry) => entry.id === child.id) : undefined;
+  const cash = child?.inheritance ?? row?.amount ?? zero(s.player.money.currency);
+  const properties = (s.property?.owned ?? []).map((property) => ({ kind: property.kind, value: property.value }));
+  const rivals = Object.values(s.npcs)
+    .filter((npc) => npc.deathDay === undefined && npc.id !== child?.id && (npc.nemesis || npc.grudge > 0))
+    .map((npc) => ({ id: npc.id, name: `${npc.firstName} ${npc.surname}`, grudge: npc.grudge }));
+  return { ...(child ? { heirId: child.id, name: `${child.firstName} ${child.surname}` } : {}), title, cash, stash: stashTotal(sim), properties, rivals, groomed: summary.groomed };
+}
+
+export function heirCarryover(sim: Sim): HeirPacket {
+  return heirPreview(sim);
+}
+
+/** Write the groomed heir's packet onto the legacy record once the estate has paid out. */
+export function transferHeir(sim: Sim): HeirPacket | undefined {
+  const s = sim.state;
+  if (!s.memoir?.groomed || !s.memoir.heirId) return undefined;
+  const packet = heirPreview(sim);
+  if (!packet.heirId) return undefined;
+  const person = s.npcs[packet.heirId];
+  if (!person) return undefined;
+  let record = s.legacy.find((member) => member.id === packet.heirId);
+  if (!record) {
+    record = { id: person.id, name: `${person.firstName} ${person.surname}`, relation: 'child', generation: 1, birthDay: person.birthDay, parentId: s.player.id };
+    s.legacy.push(record);
+  }
+  record.willSplit = packet.cash;
+  record.stash = packet.stash;
+  record.properties = packet.properties;
+  record.rivals = packet.rivals;
+  record.inheritedTitle = packet.title;
+  return packet;
 }
 
 export const memoirMath = { multiply, neg };

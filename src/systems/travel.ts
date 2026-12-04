@@ -24,12 +24,12 @@ export const HUBS: Record<HubId, HubDef> = {
   london: {
     id: 'london',
     label: 'London',
-    hint: 'Home. HMRC, the Met and a press that knows your address.',
+    hint: 'Home. The tax office, the police and a press that knows your address.',
     taxBp: 4000,
     extradition: 'full',
     minWeeks: 0,
     felonyVisa: false,
-    note: 'UK jurisdiction. Warrant-friendly, press-friendly, tax-heavy.',
+    note: 'UK law. Warrants travel easily, the press knows the address, and the tax is heavy.',
   },
   new_york: {
     id: 'new_york',
@@ -39,7 +39,7 @@ export const HUBS: Record<HubId, HubDef> = {
     extradition: 'full',
     minWeeks: 10,
     felonyVisa: true,
-    note: 'US jurisdiction. A felony record needs a waiver that is rarely granted.',
+    note: 'US law. A felony record needs a waiver that is rarely granted.',
   },
   dubai: {
     id: 'dubai',
@@ -59,7 +59,7 @@ export const HUBS: Record<HubId, HubDef> = {
     extradition: 'limited',
     minWeeks: 25,
     felonyVisa: false,
-    note: 'Spanish jurisdiction. Underworld haven with a working extradition treaty.',
+    note: 'Spanish law. An underworld haven with a working extradition treaty.',
   },
   safe_haven: {
     id: 'safe_haven',
@@ -132,7 +132,7 @@ export function relocate(sim: Sim, hub: HubId): string {
   if (target.taxBp === 0) crime.heat = clamp(crime.heat - 12, 0, 100);
   if (target.extradition === 'none') crime.heat = clamp(crime.heat - 10, 0, 100);
   log(sim, { kind: 'milestone', title: `Moved: ${target.label}`, text: `${target.note} The flight lands, the keys change hands and the address on the file changes with them.`, significance: 4, eventId: `relocate_${hub}` });
-  return `You are based in ${target.label}. ${target.note} Tax ${(target.taxBp / 100).toFixed(0)}%.`;
+  return `You are based in ${target.label}. ${target.note} Tax break: ${((HUBS.london.taxBp - target.taxBp) / 100).toFixed(0)}% against London.`;
 }
 
 /** Flee a warrant: a bolt-hole move that cannot be blocked by a felony record. */
@@ -170,6 +170,16 @@ export function returnHome(sim: Sim): string {
 /** Tax rate to show and use in the UI. Offshore bases are zero-rated. */
 export function taxRateBp(sim: Sim): number {
   return hubOf(sim).taxBp;
+}
+
+/** Tax relief relative to London, so a move changes the weekly cost without rebalancing the home economy. */
+export function hubTaxReliefBp(sim: Sim): number {
+  return taxRateBp(sim) - HUBS.london.taxBp;
+}
+
+/** Positive = how much less tax this base takes than London. Plain copy for the UI. */
+export function taxBreakBp(sim: Sim): number {
+  return HUBS.london.taxBp - taxRateBp(sim);
 }
 
 export function jurisdictionNote(sim: Sim): string {

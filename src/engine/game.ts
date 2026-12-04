@@ -48,7 +48,7 @@ import { tickVices } from '../systems/vices';
 import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
-import { sealLegacy } from '../systems/memoir';
+import { sealLegacy, transferHeir } from '../systems/memoir';
 import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
@@ -780,6 +780,7 @@ export class Game {
     recordAnnal(sim, playerAge(sim));
     s.ended = true;
     this.settleEstate();
+    transferHeir(sim);
     const founder = s.legacy.find((member) => member.id === p.id);
     if (founder) founder.deathDay = s.day;
     s.queue = [

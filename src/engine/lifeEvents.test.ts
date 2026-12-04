@@ -37,7 +37,7 @@ describe('life events: content and triggers', () => {
 
   it('ingests the two choice batches with requirements, tags and 1–5 year callbacks', () => {
     const batch = defs.filter((def) => def.id.startsWith('audit_'));
-    expect(batch).toHaveLength(14);
+    expect(batch).toHaveLength(15);
     const tags = new Set<string>();
     let callbacks = 0;
     for (const def of batch) {

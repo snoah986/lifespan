@@ -4,7 +4,7 @@
  */
 import { log } from '../engine/events';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
-import { multiply } from '../engine/money';
+import { formatMoney, multiply } from '../engine/money';
 import { paths } from '../paths/paths';
 import type { AttributeId } from '../engine/attributes';
 
@@ -130,7 +130,7 @@ export function takeYouthMoment(sim: Sim, option: 'push' | 'balance' | 'hustle')
     }
     if (track.id === 'academy') s.player.flags.push('scouted_early');
     text = stage === 'moment1'
-      ? `You turn the track into a payday early: ${cash.units} in the smallest unit, and a contact who expects to hear from you again.`
+      ? `You turn the track into a payday early: ${formatMoney(cash, { date: s.day })}, and a contact who expects to hear from you again.`
       : 'You leave school with cash, a contact list and no certificate worth framing. It is a start, not a safety net.';
   }
   s.player.stress = clamp(s.player.stress, 0, 100);

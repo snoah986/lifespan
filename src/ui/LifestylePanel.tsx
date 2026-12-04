@@ -5,11 +5,16 @@
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney } from '../engine/money';
-import { multiply, type Money } from '../engine/money';
+import { multiply, zero, type Money } from '../engine/money';
 import { playerAge } from '../engine/sim';
 import {
   PARTY_DEFAULTS,
+  PARTY_GUEST_LABELS,
+  PARTY_OUTCOME_LABELS,
+  PARTY_SECURITY_LABELS,
+  PARTY_VIBE_LABELS,
   STATUS_ITEMS,
+  STASH_HINTS,
   attendParty,
   buyStatus,
   hasStatus,
@@ -37,7 +42,7 @@ import {
   relocationBlocker,
   relocate,
   returnHome,
-  taxRateBp,
+  taxBreakBp,
   travelState,
 } from '../systems/travel';
 import type { HubId, StashMethod } from '../engine/state';
@@ -140,18 +145,21 @@ function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
     <>
       {note && <p className="shift-note">{note}</p>}
       <Group title="Stash & wash" meta={money(stashTotal(game.sim))} collapsible open>
-        <p className="meta">Hidden cash is out of the bank and out of the estate, and can be lost to a search. Offshore is hardest to touch; buried cash is easiest to find.</p>
+        <p className="meta">Hidden cash is out of the bank and out of the estate, and can be lost to a search. A Dubai or Swiss account is hardest to touch; buried cash is easiest to find.</p>
         <label className="dating-filters">
           <span className="meta">Amount, in weeks of pay</span>
           <input type="number" min={0} max={500} value={weeks} onChange={(event) => setWeeks(Math.max(0, Number(event.target.value) || 0))} />
         </label>
         <p className="meta">Moving {money(amount)}.</p>
         <div className="parenting-actions">
-          {(['buried', 'crypto', 'offshore'] as const).map((method) => (
-            <button key={method} data-nav type="button" className="link" disabled={amount.units <= 0n} onClick={() => hide(method)}>
-              Hide in {stashLabel(method).toLowerCase()} ({money(lifestyle?.stash[method] ?? amount)} held)
-            </button>
-          ))}
+          {(['buried', 'crypto', 'offshore'] as const).map((method) => {
+            const held = lifestyle?.stash[method] ?? zero(s.player.money.currency);
+            return (
+              <button key={method} data-nav type="button" className="link" disabled={amount.units <= 0n} onClick={() => hide(method)} title={STASH_HINTS[method]}>
+                Stash in {stashLabel(method).toLowerCase()} · {money(held)} held
+              </button>
+            );
+          })}
         </div>
         <div className="parenting-actions">
           {(['buried', 'crypto', 'offshore'] as const).map((method) => (
@@ -162,13 +170,13 @@ function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
         </div>
       </Group>
       <Group title="Wash it clean" meta="15% fee" collapsible open>
-        <p className="meta">A business or a let property turns cash into income. The fee is real, and the books get a story that has to hold.</p>
+        <p className="meta">A nightclub, a business or a let property turns cash into income. The fee is real, and the books get a story that has to hold.</p>
         <button data-nav type="button" className="opening-apply" disabled={amount.units <= 0n} onClick={wash}>
           Wash {money(amount)}
         </button>
       </Group>
       <Group title="Leverage" meta={`${lifestyle?.blackmail ?? 0}/100`} collapsible open>
-        <p className="meta">Kompromat and favours. Spending 30 makes a police problem smaller and returns a favour in cash.</p>
+        <p className="meta">Secrets and favours. Spending 30 makes a police problem smaller and returns a favour in cash.</p>
         <button data-nav type="button" className="link" disabled={(lifestyle?.blackmail ?? 0) < 30} onClick={() => { setNote(spendBlackmail(game.sim)); onChange(); }}>
           Call in a favour
         </button>
@@ -204,25 +212,25 @@ function Parties({ game, onChange }: { game: Game; onChange: () => void }) {
           <label>
             Guest list
             <select value={config.guestTier} onChange={(event) => update({ guestTier: event.target.value as PartyConfig['guestTier'] })}>
-              <option value="mixed">Mixed room</option>
-              <option value="power">Power: politics and money</option>
-              <option value="underworld">Underworld</option>
+              <option value="mixed">{PARTY_GUEST_LABELS.mixed}</option>
+              <option value="power">{PARTY_GUEST_LABELS.power}: politics and money</option>
+              <option value="underworld">{PARTY_GUEST_LABELS.underworld}</option>
             </select>
           </label>
           <label>
             Security
             <select value={config.security} onChange={(event) => update({ security: event.target.value as PartyConfig['security'] })}>
-              <option value="nda">NDAs at the door</option>
-              <option value="phones">Phones in a bowl</option>
-              <option value="none">No phones policy (trust)</option>
+              <option value="nda">{PARTY_SECURITY_LABELS.nda}</option>
+              <option value="phones">{PARTY_SECURITY_LABELS.phones}</option>
+              <option value="none">{PARTY_SECURITY_LABELS.none}</option>
             </select>
           </label>
           <label>
             Vibe
             <select value={config.vibe} onChange={(event) => update({ vibe: event.target.value as PartyConfig['vibe'] })}>
-              <option value="networking">Networking</option>
-              <option value="wild">Wild</option>
-              <option value="charity">Charity gala</option>
+              <option value="networking">{PARTY_VIBE_LABELS.networking}</option>
+              <option value="wild">{PARTY_VIBE_LABELS.wild}</option>
+              <option value="charity">{PARTY_VIBE_LABELS.charity}</option>
             </select>
           </label>
           <label>
@@ -234,7 +242,7 @@ function Parties({ game, onChange }: { game: Game; onChange: () => void }) {
             </select>
           </label>
         </div>
-        <p className="meta">The room is yours: {config.guestTier}, {config.vibe}, wildness {config.wildness}. Every extra degree buys more leverage and more ways for the night to follow you home.</p>
+        <p className="meta">The room is yours: {PARTY_GUEST_LABELS[config.guestTier]}, {PARTY_VIBE_LABELS[config.vibe]}, wildness {config.wildness}. Every extra degree buys more leverage and more ways for the night to follow you home.</p>
         <Action
           label={tier >= 3 ? `Host (${money(cost)})` : 'Hosting locked'}
           hint={tier >= 3 ? `Risk: ${risk}%. Leaks, raids, lawsuits, RICO.` : 'Needs party tier 3: serious money, fame, office or criminal rank.'}
@@ -247,7 +255,7 @@ function Parties({ game, onChange }: { game: Game; onChange: () => void }) {
             {recentParties(game.sim).map((party, index) => (
               <li key={`${party.day}-${index}`}>
                 <strong>{party.headline}</strong>
-                <span className="meta"> · {party.guests} guests · {party.outcome}</span>
+                <span className="meta"> · {party.guests} guests · {PARTY_OUTCOME_LABELS[party.outcome]}</span>
               </li>
             ))}
           </ul>
@@ -271,14 +279,14 @@ function Travel({ game, onChange }: { game: Game; onChange: () => void }) {
     <>
       <Pills>
         <Pill label="Based" value={current.label} tone="accent" />
-        <Pill label="Tax" value={`${(taxRateBp(game.sim) / 100).toFixed(0)}%`} />
+        <Pill label="Tax break" value={`${(taxBreakBp(game.sim) / 100).toFixed(0)}%`} />
         <Pill label="Extradition" value={current.extradition} tone={current.extradition === 'none' ? 'good' : undefined} />
         <Pill label="Moves" value={String(travel.moves)} />
       </Pills>
       <p className="meta">{jurisdictionNote(game.sim)}</p>
       {note && <p className="shift-note">{note}</p>}
       <Group title="Bases" meta={`Move: ${money(moveCost(game.sim))}`} collapsible open>
-        <p className="meta">London and the US metros are the simulated cities; Dubai, Marbella and the bolt-hole are bases. They change tax, legal exposure and who can reach you while the life continues.</p>
+        <p className="meta">London and New York are full cities. Dubai, Marbella and the bolt-hole are bases: they change the tax, the police and who can reach you.</p>
         <div className="property-buy">
           {hubList().map((hub) => {
             const blocker = relocationBlocker(game.sim, hub.id);
@@ -286,7 +294,7 @@ function Travel({ game, onChange }: { game: Game; onChange: () => void }) {
               <div className="property-card" key={hub.id}>
                 <strong>{hub.label}</strong>
                 <p className="meta">{hub.hint}</p>
-                <p className="meta">Tax {hub.taxBp / 100}% · {hub.extradition} extradition · {hub.minWeeks} weeks minimum</p>
+                <p className="meta">Tax break {Math.max(0, 4000 - hub.taxBp) / 100}% · {hub.extradition} extradition · {hub.minWeeks} weeks minimum</p>
                 <button data-nav type="button" className="opening-apply" disabled={Boolean(blocker)} onClick={() => move(hub.id)}>
                   {hub.id === travel.hub ? 'Current base' : blocker ? 'Locked' : 'Move here'}
                 </button>

@@ -11,7 +11,7 @@ import { PropertyPanel } from './PropertyPanel';
 import { FamilyPanel } from './FamilyPanel';
 import { LifestylePanel } from './LifestylePanel';
 import { VICE_DEFS, activeInjuries, addictionLabel, computeParanoia, recoveryOptions, seekRecovery, useVice } from '../systems/vices';
-import { MEMOIR_KINDS, groomHeir, heirSummary, legacyTitleFor, memoirEligible, releaseWork, worksOf } from '../systems/memoir';
+import { MEMOIR_KINDS, groomHeir, heirPreview, heirSummary, legacyTitleFor, memoirEligible, releaseWork, worksOf } from '../systems/memoir';
 import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } from '../systems/npcMemory';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
@@ -622,7 +622,7 @@ function Vitals({ game, onChange }: { game: Game; onChange: () => void }) {
         <Pill label="Addiction" value={String(vice?.addiction ?? 0)} tone={(vice?.addiction ?? 0) > 50 ? 'bad' : undefined} />
       </Pills>
       {paranoia >= 55 && <p className="meta bad">High paranoia: snapped answers, ruined interviews and people deciding you have changed.</p>}
-      {injuries.map((injury) => <p className="meta" key={injury.id}>{injury.label} · out until day {injury.untilDay}</p>)}
+      {injuries.map((injury) => <p className="meta" key={injury.id}>{injury.label} · out until {formatDate(injury.untilDay, s.region)}</p>)}
       {note && <p className="shift-note">{note}</p>}
       <p className="meta">A vice buys a few good hours and sends the bill later. PEDs raise fitness; a failed test can take the career.</p>
       {Object.entries(VICE_DEFS).map(([id, def]) => (
@@ -640,6 +640,8 @@ function LegacyDesk({ game, onChange }: { game: Game; onChange: () => void }) {
   const blocker = memoirEligible(game.sim);
   const works = worksOf(game.sim);
   const heir = heirSummary(game.sim);
+  const packet = heirPreview(game.sim);
+  const day = game.state.day;
   const act = (text: string) => {
     setNote(text);
     onChange();
@@ -647,7 +649,7 @@ function LegacyDesk({ game, onChange }: { game: Game; onChange: () => void }) {
   return (
     <Group title="The story, sold" meta={legacyTitleFor(game.sim)} collapsible open={Boolean(blocker) && works.length > 0}>
       <p className="meta">A memoir or docuseries cashes in the life. Defamation suits and cold-case units come with the same contract.</p>
-      {works.map((work) => <p className="meta" key={`${work.kind}-${work.day}`}>{work.title} · {work.kind} · day {work.day}</p>)}
+      {works.map((work) => <p className="meta" key={`${work.kind}-${work.day}`}>{work.title} · {MEMOIR_KINDS[work.kind].label.toLowerCase()} · {yearOfDay(work.day)}</p>)}
       {blocker && <p className="meta">{blocker}</p>}
       {note && <p className="shift-note">{note}</p>}
       <div className="parenting-actions">
@@ -662,6 +664,12 @@ function LegacyDesk({ game, onChange }: { game: Game; onChange: () => void }) {
         <button data-nav type="button" className="link" disabled={!heir.ready} onClick={() => act(groomHeir(game.sim, heir.child!.id))}>
           Groom {heir.name} as the heir
         </button>
+      )}
+      {heir.groomed && (
+        <p className="meta">
+          The hand-off: {formatMoney(packet.cash, { date: day })} from the will · {formatMoney(packet.stash, { date: day })} hidden ·{' '}
+          {packet.properties.length} propert{packet.properties.length === 1 ? 'y' : 'ies'} · {packet.rivals.length} enem{packet.rivals.length === 1 ? 'y' : 'ies'}.
+        </p>
       )}
     </Group>
   );

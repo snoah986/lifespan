@@ -73,7 +73,7 @@ export interface PartyRecord {
   headline: string;
   guests: number;
   wildness: number;
-  outcome: 'clean' | 'leak' | 'raid' | 'lawsuit' | 'rico';
+  outcome: 'clean' | 'leak' | 'raid' | 'arrest' | 'lawsuit' | 'rico';
 }
 
 export interface LifestyleState {
@@ -350,6 +350,12 @@ export interface LegacyRecord {
   lifePath?: string;
   /** The final epitaph (systems/memoir.ts). */
   title?: string;
+  /** What the groomed heir actually took on: the will split, hidden cash, property and living enemies. */
+  willSplit?: Money;
+  stash?: Money;
+  properties?: { kind: string; value: Money }[];
+  rivals?: { id: string; name: string; grudge: number }[];
+  inheritedTitle?: string;
 }
 
 /** One property in the player's portfolio (src/world/property.ts). */

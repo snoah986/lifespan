@@ -5,11 +5,12 @@
  */
 import { log } from '../engine/events';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from '../engine/sim';
-import { add, multiply, neg, sub, zero, type Money } from '../engine/money';
+import { add, formatMoney, multiply, neg, sub, zero, type Money } from '../engine/money';
 import { paths } from '../paths/paths';
 import type { HubId, LifestyleState, PartyRecord, StashMethod } from '../engine/state';
 
 const awe = (sim: Sim): Money => sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day);
+const cash = (sim: Sim, value: Money): string => formatMoney(value, { date: sim.state.day });
 
 export interface StatusItem {
   id: string;
@@ -80,6 +81,12 @@ export function stashLabel(method: StashMethod): string {
   return method === 'buried' ? 'Buried cash' : method === 'crypto' ? 'Cold wallet' : 'Offshore account';
 }
 
+export const STASH_HINTS: Record<StashMethod, string> = {
+  buried: 'Easiest to reach, easiest to find. A police search can take most of it.',
+  crypto: 'A cold wallet and a seed phrase. Hard to trace, easy to lose.',
+  offshore: 'A Dubai or Swiss account. The hardest to touch, and the paperwork stays off-screen.',
+};
+
 /** Move clean money out of sight. Hidden money is not counted in the estate until it is brought back. */
 export function hideCash(sim: Sim, method: StashMethod, amount: Money): string {
   const state = lifestyleState(sim);
@@ -87,8 +94,8 @@ export function hideCash(sim: Sim, method: StashMethod, amount: Money): string {
   if (sim.state.player.money.units < amount.units) return 'You do not have that much clean money.';
   addMoney(sim, neg(amount));
   state.stash[method] = add(state.stash[method], amount);
-  log(sim, { kind: 'system', title: `Cash moved: ${stashLabel(method)}`, text: `${amount.units} in the smallest unit goes off the books.`, significance: 2, eventId: `stash_${method}` });
-  return `${stashLabel(method)} now holds ${state.stash[method].units}. It is out of the bank and out of the estate.`;
+  log(sim, { kind: 'system', title: `Cash moved: ${stashLabel(method)}`, text: `${cash(sim, amount)} goes off the books.`, significance: 2, eventId: `stash_${method}` });
+  return `${stashLabel(method)} now holds ${cash(sim, state.stash[method])}. It is out of the bank and out of the estate.`;
 }
 
 /** Bring hidden money back into the open. */
@@ -98,7 +105,7 @@ export function recoverCash(sim: Sim, method: StashMethod): string {
   if (amount.units <= 0n) return 'That stash is empty.';
   state.stash[method] = zero(amount.currency);
   addMoney(sim, amount);
-  return `${amount.units} comes back into the account.`;
+  return `${cash(sim, amount)} comes back into the account.`;
 }
 
 /** Turn dirty money clean through a business or a let property. Fee 15%. */
@@ -112,8 +119,8 @@ export function washCash(sim: Sim, amount: Money): string {
   addMoney(sim, neg(fee));
   s.player.flags.push('washed_cash');
   if (paths(sim).crime.active) paths(sim).crime.heat = clamp(paths(sim).crime.heat + 3, 0, 100);
-  log(sim, { kind: 'system', title: 'Money washed', text: `${amount.units} goes through the books and comes back as income, minus the fee.`, significance: 2, eventId: 'wash_cash' });
-  return `The books absorb it. You lose ${fee.units} to the fee and gain a clean explanation.`;
+  log(sim, { kind: 'system', title: 'Money washed', text: `${cash(sim, amount)} goes through the books and comes back as income, minus the fee.`, significance: 2, eventId: 'wash_cash' });
+  return `The books absorb it. You lose ${cash(sim, fee)} to the fee and gain a clean explanation.`;
 }
 
 /** Monthly check: a high-heat life can lose part of a stash to a freeze or a search. */
@@ -130,7 +137,7 @@ export function auditStash(sim: Sim): void {
   const pot = state.stash[method];
   const seized = multiply(pot, 1 - STASH_SECRECY[method]);
   state.stash[method] = sub(pot, seized);
-  log(sim, { kind: 'system', title: 'A stash is found', text: `A search turns up ${seized.units} of the ${stashLabel(method).toLowerCase()}. The rest stays hidden.`, significance: 3, eventId: 'stash_seized' });
+  log(sim, { kind: 'system', title: 'A stash is found', text: `A search turns up ${cash(sim, seized)} of the ${stashLabel(method).toLowerCase()}. The rest stays hidden.`, significance: 3, eventId: 'stash_seized' });
 }
 
 export function spendBlackmail(sim: Sim): string {
@@ -150,6 +157,18 @@ export function spendBlackmail(sim: Sim): string {
 export type GuestTier = 'mixed' | 'power' | 'underworld';
 export type PartySecurity = 'nda' | 'phones' | 'none';
 export type PartyVibe = 'networking' | 'wild' | 'charity';
+
+export const PARTY_GUEST_LABELS: Record<GuestTier, string> = { mixed: 'Mixed room', power: 'Power and money', underworld: 'Underworld' };
+export const PARTY_SECURITY_LABELS: Record<PartySecurity, string> = { nda: 'NDAs at the door', phones: 'Phones in a bowl', none: 'No checks' };
+export const PARTY_VIBE_LABELS: Record<PartyVibe, string> = { networking: 'Networking', wild: 'Wild', charity: 'Charity gala' };
+export const PARTY_OUTCOME_LABELS: Record<PartyRecord['outcome'], string> = {
+  clean: 'No fallout',
+  leak: 'Tape leaked',
+  raid: 'Police raid',
+  arrest: 'Arrested',
+  lawsuit: 'Lawsuit',
+  rico: 'Organised-crime file',
+};
 
 export interface PartyConfig {
   guestTier: GuestTier;
@@ -246,7 +265,7 @@ export function hostParty(sim: Sim, config: PartyConfig): string {
   if (tier < 3) return `Hosting this needs more weight than you have. ${partyAccess(sim)}`;
   const state = lifestyleState(sim);
   const cost = partyCost(sim, config);
-  if (s.player.money.units < cost.units) return `The party costs ${cost.units} in the smallest unit. You cannot cover the staff alone.`;
+  if (s.player.money.units < cost.units) return `The party costs ${cash(sim, cost)}. You cannot cover the staff alone.`;
   addMoney(sim, neg(cost));
   state.lastPartyDay = s.day;
   const guestCount = 20 + config.wildness * 25 + (config.guestTier === 'power' ? 30 : config.guestTier === 'underworld' ? 10 : 0);
@@ -259,8 +278,8 @@ export function hostParty(sim: Sim, config: PartyConfig): string {
   s.player.happiness = clamp(s.player.happiness + 6, 0, 100);
   s.player.stress = clamp(s.player.stress - 8, 0, 100);
   const risk = partyRisk(sim, config);
-  const record: PartyRecord = { day: s.day, kind: 'hosted', headline: `${config.guestTier} ${config.vibe} party`, guests: guestCount, wildness: config.wildness, outcome: 'clean' };
-  let text = `${guestCount} guests, ${config.security === 'none' ? 'no phones' : config.security === 'nda' ? 'NDAs at the door' : 'phones in a bowl'}, and a night that will be described differently by everyone there. Clout +${gain}.`;
+  const record: PartyRecord = { day: s.day, kind: 'hosted', headline: `${PARTY_GUEST_LABELS[config.guestTier]} ${PARTY_VIBE_LABELS[config.vibe].toLowerCase()} party`, guests: guestCount, wildness: config.wildness, outcome: 'clean' };
+  let text = `${guestCount} guests, ${PARTY_SECURITY_LABELS[config.security].toLowerCase()}, and a night that will be described differently by everyone there. Clout +${gain}.`;
   if (sim.rng.events.chance(risk)) {
     const hazard = sim.rng.events.next();
     if (hazard < 0.45) {
@@ -269,13 +288,19 @@ export function hostParty(sim: Sim, config: PartyConfig): string {
       if (s.player.paths.fame.active) s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) - 10, 0, 100);
       state.blackmail = clamp(state.blackmail - 12, 0, 100);
       text = 'Someone kept a phone. The tape is cut, captioned and online by lunchtime; the room’s denials make it worse.';
-    } else if (hazard < 0.75) {
+    } else if (hazard < 0.72) {
       record.outcome = 'raid';
       const crime = paths(sim).crime;
       crime.heat = clamp(crime.heat + 25, 0, 100);
       s.player.flags.push('party_raid');
       text = 'The police come through the service entrance at two in the morning. Nobody is charged tonight, but every guest is now a name in a notebook.';
-    } else if (hazard < 0.92) {
+    } else if (hazard < 0.9) {
+      record.outcome = 'arrest';
+      const crime = paths(sim).crime;
+      crime.heat = clamp(crime.heat + 30, 0, 100);
+      s.player.flags.push('party_arrest');
+      text = 'The police put the host in the back of a car while the guests film it. You are home before morning; the clip is not.';
+    } else if (hazard < 0.97) {
       record.outcome = 'lawsuit';
       const damages = multiply(awe(sim), 25);
       addMoney(sim, neg(damages.units > s.player.money.units ? s.player.money : damages));
