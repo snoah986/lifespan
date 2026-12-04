@@ -9,6 +9,7 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
   const assets = game.state.player.assets!;
   const price = homePrice(game.sim);
   const contribution = multiply(game.sim.economy.averageWeeklyEarnings(game.state.country, game.state.day), 4);
+  const fame = game.state.player.paths.fame;
   return (
     <div className="desk">
       <p className="meta">Letters, bills, job notices and later email.</p>
@@ -30,6 +31,11 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
         </div>
         <p className="meta">Home values follow earnings; cash savings and pension keep pace with prices, while the broad index fund includes a modest long-run real return. Variable mortgages follow the historical bank rate when available.</p>
       </article>
+      {(fame.active || fame.works?.length || fame.contracts?.length) && <article className="desk-item">
+        <h3>Public life accounts</h3>
+        <p>Fanbase: {fame.fanbase ?? 0}/100 · clout: {fame.clout ?? 0}/100 · reputation: {fame.reputation ?? 50}/100 · press heat: {fame.heat}/100</p>
+        <p>{fame.works?.length ?? 0} released work(s) and {fame.contracts?.filter((c) => c.until > game.state.day).length ?? 0} active deal(s). Royalties and offers respond to audience size and reputation.</p>
+      </article>}
       {items.length === 0 && <p className="empty">The desk is clear. Letters and account notices will arrive here.</p>}
       {items.map((item) => (
         <article key={item.id} className={`desk-item ${item.read ? 'read' : 'unread'}`}>

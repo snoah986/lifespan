@@ -61,6 +61,7 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   // Deep fame lanes (src/paths/fame.ts, DECISIONS.md #71).
   fame_single: { archetypes: ['music_composition', 'order_juggling'], label: 'The single', attributes: ['creativity', 'charisma', 'coordination'], skin: 'fame_studio', seconds: 75 },
   fame_album: { archetypes: ['music_composition', 'order_juggling'], label: 'The album', attributes: ['creativity', 'resilience', 'coordination'], skin: 'fame_studio', seconds: 120 },
+  fame_domestic_tour: { archetypes: ['route_optimiser', 'order_juggling'], label: 'The domestic tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120 },
   fame_world_tour: { archetypes: ['route_optimiser', 'crisis_control'], label: 'The world tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 150 },
   fame_audition: { archetypes: ['negotiation', 'order_juggling'], label: 'The audition', attributes: ['charisma', 'appearance', 'empathy'], skin: 'fame_audition', seconds: 60 },
   fame_film: { archetypes: ['crisis_control', 'order_juggling'], label: 'The shoot', attributes: ['charisma', 'empathy', 'stamina'], skin: 'fame_film_set', seconds: 120 },
@@ -80,6 +81,7 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   fame_tour: { archetypes: ['route_optimiser', 'order_juggling'], label: 'Planning the tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120 },
   fame_endorse: { archetypes: ['negotiation', 'evidence_builder'], label: 'The deal', attributes: ['charisma', 'assertiveness', 'empathy'], skin: 'fame_deal', seconds: 75 },
   fame_comeback: { archetypes: ['crisis_control', 'music_composition', 'negotiation', 'order_juggling'], label: 'The comeback', attributes: ['charisma', 'resilience', 'creativity'], skin: 'fame_comeback', seconds: 120 },
+  fame_charity: { archetypes: ['negotiation', 'order_juggling'], label: 'The fundraiser', attributes: ['empathy', 'charisma', 'networking'], skin: 'fame_deal', seconds: 75 },
   military_commission: { archetypes: ['training_circuit', 'negotiation', 'evidence_builder'], label: 'Selection board', attributes: ['intelligence', 'assertiveness', 'fitness'], skin: 'military_board', seconds: 90 },
   military_deploy: { archetypes: ['crisis_control', 'surveillance_monitor', 'route_optimiser'], label: 'The patrol', attributes: ['courage', 'coordination', 'stamina'], skin: 'military_patrol', seconds: 120 },
   military_course: { archetypes: ['training_circuit', 'conveyor_rhythm', 'evidence_builder'], label: 'The course', attributes: ['fitness', 'stamina', 'analytical'], skin: 'military_course', seconds: 90 },

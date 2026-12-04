@@ -46,12 +46,27 @@ describe('deep fame: lanes', () => {
     expect(ids(g)).toEqual(expect.arrayContaining(['fame_single', 'fame_album']));
     expect(view(g, 'fame_album')!.available).toBe(false);
     expect(ids(g)).not.toContain('fame_book');
-    for (const id of ['fame_single', 'fame_album', 'fame_world_tour', 'fame_audition', 'fame_film', 'fame_big_match', 'fame_upload', 'fame_book', 'fame_present']) expect(PATH_SESSIONS[id], id).toBeDefined();
+    for (const id of ['fame_single', 'fame_album', 'fame_domestic_tour', 'fame_world_tour', 'fame_audition', 'fame_film', 'fame_big_match', 'fame_upload', 'fame_book', 'fame_present', 'fame_charity', 'fame_comeback']) expect(PATH_SESSIONS[id], id).toBeDefined();
     expect(Object.keys(LANES)).toHaveLength(5);
   });
 });
 
 describe('deep fame: work, money and press', () => {
+  it('tracks fanbase, clout, reputation, and press heat as separate save fields', () => {
+    const g = star('fame-metrics', 0);
+    runPathAction(g.sim, 'fame_lane_music');
+    const beforeReputation = g.state.player.paths.fame.reputation;
+    runPathAction(g.sim, 'fame_single', { score: 1, completed: true, played: true, masteryGain: 0, incidents: [] });
+    const p = g.state.player.paths.fame;
+    expect(p.fanbase).toBeGreaterThan(0);
+    expect(p.clout).toBeGreaterThan(0);
+    expect(p.reputation).not.toBe(beforeReputation);
+    expect(p.heat).toBeGreaterThan(0);
+    const resumed = Game.load(g.save(), content).state.player.paths.fame;
+    expect(resumed.fanbase).toBe(p.fanbase);
+    expect(resumed.clout).toBe(p.clout);
+  });
+
   it('releases build a catalogue that earns decaying royalties', () => {
     const g = star('royalties', 2);
     runPathAction(g.sim, 'fame_lane_author');

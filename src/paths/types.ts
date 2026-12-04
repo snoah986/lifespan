@@ -66,6 +66,10 @@ export interface PathState {
   // Fame
   /** Public standing, 0–100. Separate from rank: a star can be loathed. */
   reputation?: number;
+  /** Active audience, 0–100. Drives royalties and sponsor tiers. */
+  fanbase?: number;
+  /** Public attention, separate from audience and reputation, 0–100. */
+  clout?: number;
   scandals?: number;
   /** Fell from a higher rank (a comeback is possible). */
   fallen?: boolean;
@@ -135,7 +139,7 @@ export function emptyPath(): PathState {
 }
 
 export function emptyPaths(): PathsState {
-  return { crime: emptyPath(), fame: emptyPath(), military: emptyPath(), intelligence: emptyPath() };
+  return { crime: emptyPath(), fame: { ...emptyPath(), fanbase: 0, clout: 0 }, military: emptyPath(), intelligence: emptyPath() };
 }
 
 /**
@@ -148,9 +152,13 @@ export function migratePaths(raw: unknown): PathsState {
   for (const id of PATH_IDS) {
     const value = (raw as Record<string, unknown>)[id];
     if (typeof value === 'number') {
-      if (value > 0) paths[id] = { ...emptyPath(), standing: Math.min(100, value), operations: 1 };
+      if (value > 0) paths[id] = { ...emptyPath(), ...(id === 'fame' ? { fanbase: 0, clout: 0 } : {}), standing: Math.min(100, value), operations: 1 };
     } else if (value && typeof value === 'object') {
       paths[id] = { ...emptyPath(), ...(value as Partial<PathState>) };
+      if (id === 'fame') {
+        paths.fame.fanbase ??= 0;
+        paths.fame.clout ??= 0;
+      }
     }
   }
   return paths;

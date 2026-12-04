@@ -79,6 +79,7 @@ const MOVES: readonly MoveDef[] = [
   // Music
   { id: 'fame_single', lane: 'music', rank: 0, label: () => 'Record and release a single', hint: 'Three minutes, one shot at the radio.', work: { kind: 'single', royaltyWeeks: 0.3 }, fee: 0.4, standing: 14, heat: 3 },
   { id: 'fame_album', lane: 'music', rank: 1, label: () => 'Make an album', hint: 'Months in a studio. A record that lasts, or one that doesn’t.', work: { kind: 'album', royaltyWeeks: 0.8 }, fee: 1.2, standing: 22, heat: 5 },
+  { id: 'fame_domestic_tour', lane: 'music', rank: 1, label: () => 'Book a domestic tour', hint: 'A run of halls and clubs. Build an audience town by town.', fee: 3.5, standing: 20, heat: 6 },
   { id: 'fame_world_tour', lane: 'music', rank: 3, label: () => 'Play a world tour', hint: 'Arenas, airports, hotel ceilings. Huge money and huge momentum.', fee: 8, standing: 30, heat: 12 },
   // Acting
   { id: 'fame_audition', lane: 'acting', rank: 0, label: () => 'Go to auditions', hint: 'Read for parts. Most say no; one yes changes everything.', fee: 0.2, standing: 12, heat: 2 },
@@ -129,6 +130,8 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
   if (hit) f.successes++;
   else if (flop) f.setbacks++;
   nudge(f, { standing: progress(f, hit ? m.standing * 1.5 : flop ? m.standing * 0.3 : m.standing), heat: m.heat + (hit ? 4 : 0), reputation: hit ? 4 : flop ? -3 : 1 });
+  f.fanbase = clamp((f.fanbase ?? 0) + (hit ? 8 : flop ? -4 : 2), 0, 100);
+  f.clout = clamp((f.clout ?? 0) + (hit ? 5 : flop ? 1 : 2) + (m.heat > 8 ? 2 : 0), 0, 100);
   let made = '';
   if (m.work) {
     const title = sim.rng.text.pick(TITLES[m.work.kind] ?? TITLES.single!);
@@ -136,13 +139,16 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
     (f.works ??= []).push({ kind: project?.format ?? m.work.kind, title, day: s.day, quality: q, royalty });
     if (f.works.length > 60) f.works.splice(0, f.works.length - 60);
     made = ` “${title}”`;
-    if (hit) log(sim, { kind: 'milestone', title: `A hit: ${title}`, text: `${m.work.kind[0]!.toUpperCase()}${m.work.kind.slice(1)}, “${title}”, is a hit.`, significance: 4, eventId: 'fame_hit' });
+    if (hit) {
+      log(sim, { kind: 'milestone', title: `A hit: ${title}`, text: `${m.work.kind[0]!.toUpperCase()}${m.work.kind.slice(1)}, “${title}”, is a hit.`, significance: 4, eventId: 'fame_hit' });
+      letter(sim, 'Your distributor', 'A new audience', `“${title}” has found listeners. Your fanbase is now ${f.fanbase}/100, and the next royalty statement should reflect the larger audience.`);
+    }
   }
   if (m.contract) {
     const weekly = net(f, multiply(awe(sim), m.contract.weekly * (f.rank + 1) * boost));
     (f.contracts ??= []).push({ kind: m.contract.kind, label: m.label(sim).replace(/^Sign (for )?|^Present /, ''), weekly, until: addYears(s.day, 1) });
   }
-  if (m.id === 'fame_world_tour') {
+  if (m.id === 'fame_world_tour' || m.id === 'fame_domestic_tour') {
     f.busy = 'tour';
     f.busyUntil = s.day + 120;
     f.prepared = perf?.score ?? 0.5;
@@ -302,11 +308,28 @@ export function fameDeepActions(): ActionDef[] {
         rival.grudge = clamp((rival.grudge ?? 0) + 2, 0, 10);
         if (roll(sim, 0.5 + skill(sim, ['humour', 'assertiveness']) * 0.3, perf)) {
           nudge(f, { standing: progress(f, 18), heat: 12, reputation: -2 });
+          f.clout = clamp((f.clout ?? 0) + 12, 0, 100);
+          f.fanbase = clamp((f.fanbase ?? 0) + 3, 0, 100);
           return [card(sim, 'path_fame', 'The feud', `You say something memorable about ${rival.firstName} ${rival.surname}. It is printed everywhere. They will not forget it.`, { significance: 3 })];
         }
         nudge(f, { heat: 15, reputation: -8 });
+        f.clout = clamp((f.clout ?? 0) + 8, 0, 100);
+        f.fanbase = clamp((f.fanbase ?? 0) - 2, 0, 100);
         return [card(sim, 'path_fame', 'The feud', `${rival.firstName} ${rival.surname} has the better line, and the last word.`, { significance: 3 })];
       },
+    },
+    {
+      id: 'fame_charity', path: 'fame', group: 'Public life', free: true,
+      label: () => 'Back a local cause', hint: 'Give time and money to a city cause. Reputation rises, and the press may take an interest.',
+      show: (sim) => active(sim) && fame(sim).rank >= 1,
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 2).units ? undefined : 'You cannot afford the donation and event costs.',
+      run: (sim) => { const f = fame(sim); pay(sim, multiply(awe(sim), -2)); nudge(f, { reputation: 8, standing: 4, heat: 2 }); f.fanbase = clamp((f.fanbase ?? 0) + 2, 0, 100); log(sim, { kind: 'milestone', title: 'A local cause', text: 'A neighbourhood fundraiser raises money and puts your name beside a cause people care about.', significance: 2, eventId: 'fame_charity' }); letter(sim, 'Community organiser', 'Thank you for showing up', 'The local group thanks you for the donation and the afternoon you gave them.'); return [card(sim, 'path_fame', 'A local cause', 'The hall is full, the raffle tickets sell, and people see a different side of you.', { significance: 2 })]; },
+    },
+    {
+      id: 'fame_comeback', path: 'fame', group: 'Public life',
+      label: () => 'Plan a comeback', hint: 'Take responsibility, make something worth hearing, and try to be known for it.',
+      show: (sim) => active(sim) && (fame(sim).fallen || (fame(sim).reputation ?? 50) < 30),
+      run: (sim, perf) => { const f = fame(sim); const recovery = perf ? perf.score >= 0.55 : sim.rng.events.chance(0.55); if (recovery) { f.fallen = false; nudge(f, { reputation: 15, standing: 10, heat: -12 }); f.fanbase = clamp((f.fanbase ?? 0) + 6, 0, 100); } else nudge(f, { reputation: -2, heat: 5 }); return [card(sim, 'path_fame', recovery ? 'A way back' : 'Not yet', recovery ? 'The work speaks for itself, at least to some of the people who still want to listen.' : 'The apology and the first new work land badly. Time is the only useful thing now.', { significance: 3 })]; },
     },
   ];
   return [...lanes, ...moves, ...business];
@@ -325,7 +348,7 @@ export function fameIncome(sim: Sim): Money | undefined {
   };
   for (const w of f.works ?? []) {
     const decay = Math.pow(0.5, yearsBetween(w.day, s.day) / 2);
-    if (decay > 0.02) addW(net(f, multiply(w.royalty, decay)));
+    if (decay > 0.02) addW(net(f, multiply(w.royalty, decay * (0.75 + (f.fanbase ?? 0) / 100))));
   }
   if (f.contracts?.length) {
     f.contracts = f.contracts.filter((c) => c.until > s.day);
@@ -370,9 +393,19 @@ export function tickFameDepth(sim: Sim): Card | undefined {
       ],
     };
   }
-  if (f.rank >= 1 && !(f.contracts ?? []).some((c) => c.kind === 'sponsor') && sim.rng.events.chance(f.agent ? 0.1 : 0.05)) {
+  if ((f.reputation ?? 50) < 25 && (f.contracts ?? []).some((c) => c.kind === 'sponsor' && c.until > sim.state.day) && sim.rng.events.chance(0.12)) {
+    return {
+      ...card(sim, 'path_sponsor_drop', 'The sponsor is reconsidering', write(sim, 'The brand is worried about the photographs and the headlines. Their contract is under review.'), { significance: 3, interrupt: 'money' }),
+      choices: [
+        { id: 'apologise', label: 'Make a public apology', hint: 'Protect the deal at the cost of admitting fault.' },
+        { id: 'stand_firm', label: 'Stand by what you said', hint: 'The contract may go; your supporters may stay.' },
+      ],
+    };
+  }
+  if (f.rank >= 1 && !(f.contracts ?? []).some((c) => c.kind === 'sponsor') && sim.rng.events.chance((f.agent ? 0.07 : 0.035) + (f.fanbase ?? 0) / 500 + (f.reputation ?? 50) / 1000)) {
     const brand = sim.rng.text.pick(y < 1985 ? ['Brightway margarine', 'Halcyon cigarettes', 'Kestrel cola', 'Vantage motor oil'] : ['Kestrel cola', 'Lumen phones', 'Northgate building society', 'Vantage cars', 'Stride trainers']);
-    const weekly = multiply(awe(sim), 0.4 * f.rank * (f.agent ? 1.3 : 1));
+    const tier = (f.reputation ?? 50) < 25 ? 0.6 : (f.reputation ?? 50) >= 75 ? 1.2 : 1;
+    const weekly = multiply(awe(sim), (0.25 + (f.fanbase ?? 0) / 80) * f.rank * tier * (f.agent ? 1.3 : 1));
     return {
       ...card(sim, 'path_sponsor', 'An offer', write(sim, `${brand} would like you to be the face of their next campaign: ${cash(sim, weekly)} a week for a year.`), { significance: 2, interrupt: 'money' }),
       choices: [
@@ -405,26 +438,36 @@ export function resolveFameChoice(sim: Sim, kind: string, choiceId: string): str
     case 'path_paparazzi':
       if (choiceId === 'smile') {
         nudge(f, { heat: -3, reputation: 1 });
+        f.clout = clamp((f.clout ?? 0) + 2, 0, 100);
         return 'You smile, you wave, you get in the car. A picture of you looking reasonable appears on page seven.';
       }
       if (choiceId === 'confront') {
         nudge(f, { heat: 12, reputation: -6, standing: progress(f, 4) });
+        f.clout = clamp((f.clout ?? 0) + 8, 0, 100);
         s.player.stress = clamp(s.player.stress - 4, 0, 100);
         return 'You say it. They print it. It is the most-read thing you have done all year.';
       }
       nudge(f, { heat: -6 });
       return 'Through the kitchens, past a startled pastry chef, into a taxi. For tonight, you got away.';
     case 'path_sponsor': {
-      const weekly = multiply(awe(sim), 0.4 * Math.max(1, f.rank) * (f.agent ? 1.3 : 1));
+      const tier = (f.reputation ?? 50) < 25 ? 0.6 : (f.reputation ?? 50) >= 75 ? 1.2 : 1;
+      const weekly = multiply(awe(sim), (0.25 + (f.fanbase ?? 0) / 80) * Math.max(1, f.rank) * tier * (f.agent ? 1.3 : 1));
       if (choiceId === 'reject') {
         nudge(f, { reputation: 4 });
+        f.clout = clamp((f.clout ?? 0) - 1, 0, 100);
         return 'You say no. Your agent, if you have one, says nothing for a long time.';
       }
       if (choiceId === 'haggle' && !sim.rng.events.chance(0.6)) return 'Your agent holds out. The brand walks away. Somewhere, someone else is smiling about margarine.';
       const amount = choiceId === 'haggle' ? multiply(weekly, 1.5) : weekly;
       (f.contracts ??= []).push({ kind: 'sponsor', label: 'Sponsorship', weekly: net(f, amount), until: addYears(s.day, 1) });
       nudge(f, { reputation: -4 });
+      f.clout = clamp((f.clout ?? 0) + 2, 0, 100);
       return `Signed: ${cash(sim, net(f, amount))} a week for a year, for being photographed holding something.`;
+    }
+    case 'path_sponsor_drop': {
+      f.contracts = (f.contracts ?? []).filter((c) => c.kind !== 'sponsor');
+      if (choiceId === 'apologise') { nudge(f, { reputation: 8, heat: -5 }); return 'The brand keeps its distance in public and the contract ends quietly. You salvage a little respect.'; }
+      nudge(f, { reputation: -3, heat: 8 }); f.clout = clamp((f.clout ?? 0) + 7, 0, 100); return 'The brand walks away. The row travels farther than the product ever did.';
     }
     default:
       return '';

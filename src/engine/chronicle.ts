@@ -240,7 +240,10 @@ export function describePaths(paths: PathsState, region: 'uk' | 'us'): string | 
   const fame = paths.fame;
   if (touched(fame)) {
     const base = fame.peakRank >= 4 ? 'genuine fame' : fame.peakRank >= 2 ? 'a public profile' : 'a moment in the local paper';
-    parts.push(fame.fallen ? `${base}, and a fall from grace` : base);
+    const publicLife = fame.fallen ? `${base}, and a fall from grace` : base;
+    const audience = (fame.fanbase ?? 0) >= 70 ? 'a devoted audience' : (fame.fanbase ?? 0) >= 30 ? 'a following' : '';
+    const attention = (fame.clout ?? 0) >= 70 ? 'high public attention' : (fame.clout ?? 0) >= 30 ? 'a run of headlines' : '';
+    parts.push([publicLife, audience, attention].filter(Boolean).join(' with '));
   }
   const mil = paths.military;
   if (touched(mil)) {

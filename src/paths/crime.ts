@@ -78,7 +78,8 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
   c.operations++;
   const done = ((c.expertise ??= {})[op.id] = (c.expertise[op.id] ?? 0) + 1);
   const crewBonus = crewOf(c).length * 0.02 + (hasRole(c, 'lookout') ? 0.04 : 0);
-  const odds = op.odds + skill(sim, op.attrs) * 0.2 + Math.min(0.1, done * 0.01) + crewBonus - c.heat / 300 - (c.solo && op.rank >= 3 ? 0.1 : 0);
+  const degreeBonus = op.id === 'fraud' && sim.state.player.education.level >= 3 ? 0.08 : 0;
+  const odds = op.odds + skill(sim, op.attrs) * 0.2 + degreeBonus + Math.min(0.1, done * 0.01) + crewBonus - c.heat / 300 - (c.solo && op.rank >= 3 ? 0.1 : 0);
   const name = op.label(sim);
   if (op.danger && sim.rng.events.chance(op.danger)) {
     const p = sim.state.player;
