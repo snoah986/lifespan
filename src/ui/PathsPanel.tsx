@@ -57,6 +57,15 @@ function details(game: Game, id: PathId, path: PathState): string[] {
       if (path.stash && path.stash.units > 0n) out.push(`Unlaundered cash: ${formatMoney(path.stash, { date: s.day })}`);
       if (path.convictions) out.push(`${path.convictions} conviction${path.convictions === 1 ? '' : 's'}`);
       if (path.operations) out.push(`${path.successes} of ${path.operations} jobs came off`);
+      if (path.solo) out.push('Working alone');
+      for (const m of path.crew ?? []) {
+        const npc = s.npcs[m.npcId];
+        if (npc) out.push(`Crew: ${npc.firstName} ${npc.surname} (${m.role}) · ${m.loyalty >= 70 ? 'loyal' : m.loyalty >= 35 ? 'reliable enough' : 'wavering'}`);
+      }
+      for (const k of (path.contacts ?? []).filter((x) => x.until > s.day)) out.push(`On the payroll: ${k.kind === 'police' ? 'a police officer' : k.kind === 'court' ? 'a court clerk' : 'a customs officer'} until ${yearOfDay(k.until)}`);
+      if (path.fronts?.length) out.push(`Fronts: ${path.fronts.map((f) => f.kind).join(', ')}`);
+      if (path.racket && path.racket.until > s.day) out.push(`Protection money: ${formatMoney(path.racket.weekly, { date: s.day })} a week`);
+      if (path.prison && path.busy === 'prison') out.push(`Inside: ${path.prison.behaviour >= 70 ? 'a model prisoner' : path.prison.behaviour >= 40 ? 'keeping out of trouble' : 'a name on the governor’s list'}${path.prison.alliance === 'faction' ? ', with friends on the yard' : ''}`);
       break;
     case 'fame':
       if (path.scandals) out.push(`${path.scandals} scandal${path.scandals === 1 ? '' : 's'}`);
@@ -104,6 +113,17 @@ function usePlayable(game: Game, ids: string[]): Record<string, string | null> {
   return found;
 }
 
+/** Ungrouped actions first, then each named group in first-seen order (crime: Jobs, Crew and contacts, Money, Prison). */
+function groupActions(actions: PathActionView[]): [string, PathActionView[]][] {
+  const groups = new Map<string, PathActionView[]>();
+  for (const a of actions) {
+    const key = a.group ?? '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(a);
+  }
+  return [...groups].sort(([a], [b]) => (a === '' ? -1 : b === '' ? 1 : 0));
+}
+
 function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; id: PathId; actions: PathActionView[]; onAct: (id: string) => void; onPlay?: (id: string) => void; playable: Record<string, string | null> }) {
   const path = game.state.player.paths[id];
   const label = PATH_LABELS[id];
@@ -135,9 +155,10 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
           </ul>
         </>
       )}
-      {actions.length > 0 && (
-        <div className="path-actions">
-          {actions.map((a) => {
+      {groupActions(actions).map(([group, list]) => (
+        <div className="path-actions" key={group || 'main'} role="group" aria-label={group || 'Actions'}>
+          {group && <h4 className="path-group">{group}</h4>}
+          {list.map((a) => {
             const session = playable[a.id];
             return (
               <div className="path-action" key={a.id}>
@@ -157,7 +178,7 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
             );
           })}
         </div>
-      )}
+      ))}
     </section>
   );
 }

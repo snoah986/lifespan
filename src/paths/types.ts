@@ -46,6 +46,22 @@ export interface PathState {
   arrests?: number;
   /** Severity of a charge awaiting trial. */
   charge?: number;
+  /** Deep crime (src/paths/crime.ts, DECISIONS.md #70). */
+  crew?: CrewMember[];
+  /** Bribed officials and when the arrangement runs out. */
+  contacts?: { kind: ContactKind; npcId: string; until: Day }[];
+  /** Front businesses for laundering (bought outright). */
+  fronts?: { kind: string; bought: Day }[];
+  /** Working alone: bigger shares, no crew to help or betray. */
+  solo?: boolean;
+  /** Operation type → how many times done (expertise). */
+  expertise?: Record<string, number>;
+  /** Protection racket income per month (into the stash), while it lasts. */
+  racket?: { weekly: Money; until: Day };
+  /** Lawyer for the case in hand: 0 duty solicitor / public defender, 1 a good brief, 2 the best money can buy. */
+  defence?: 0 | 1 | 2;
+  /** Prison life while inside. */
+  prison?: { behaviour: number; alliance?: 'none' | 'faction'; appealed?: boolean; paroleHeard?: boolean; startDay: Day; sentenceDays: number };
 
   // Fame
   /** Public standing, 0–100. Separate from rank: a star can be loathed. */
@@ -75,6 +91,15 @@ export interface PathState {
   /** 0 Confidential · 1 Secret · 2 Top Secret · 3 Top Secret (compartmented). */
   clearance?: number;
   burned?: boolean;
+}
+
+export type CrewRole = 'driver' | 'muscle' | 'fixer' | 'lookout' | 'hacker';
+export type ContactKind = 'police' | 'court' | 'customs';
+export interface CrewMember {
+  npcId: string;
+  role: CrewRole;
+  /** 0–100; low loyalty talks to the police. */
+  loyalty: number;
 }
 
 export type PathsState = Record<PathId, PathState>;

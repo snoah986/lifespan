@@ -90,18 +90,27 @@ describe('crime', () => {
     c.heat = 100;
     c.rank = 3;
     let arrest;
-    for (let i = 0; i < 200 && !arrest; i++) arrest = tickPaths(game.sim).find((card) => card.eventId === 'path_trial');
+    for (let i = 0; i < 200 && !arrest; i++) arrest = tickPaths(game.sim).find((card) => card.eventId === 'path_arrest');
     expect(arrest).toBeDefined();
-    expect(arrest!.choices.map((x) => x.id)).toEqual(['plead_guilty', 'fight', 'lean']);
+    expect(arrest!.choices[0]!.id).toBe('duty');
+    // Step 1: the lawyer. Step 2 (queued after the arrest card): the plea.
+    game.state.queue = [arrest!];
+    resolvePathChoice(game.sim, arrest!, 'duty');
+    const trial = game.state.queue[1]!;
+    expect(trial.eventId).toBe('path_trial');
+    expect(trial.choices.map((x) => x.id)).toEqual(['plead_guilty', 'fight', 'deal', 'lean']);
     c.convictions = 2; // a record makes a custodial sentence certain
-    const text = resolvePathChoice(game.sim, arrest!, 'plead_guilty');
+    const text = resolvePathChoice(game.sim, trial, 'plead_guilty');
     expect(text).toMatch(/sentence/);
     expect(c.busy).toBe('prison');
     expect(game.state.player.job).toBeUndefined();
     expect(weeklyIncome(game.sim).units).toBe(0n);
     expect(weeklyCosts(game.sim).units).toBe(0n);
     expect(canLookForWork(game.sim)).toBe(false);
-    expect(listPathActions(game.sim).every((a) => !a.available)).toBe(true);
+    // Only prison life is open while inside.
+    expect(listPathActions(game.sim).filter((a) => a.available).every((a) => a.group === 'Prison')).toBe(true);
+    game.state.day += 31; // a month on (the arrest month's move was already used)
+    expect(listPathActions(game.sim).some((a) => a.id === 'prison_head_down' && a.available)).toBe(true);
     expect(game.state.inbox.some((m) => m.subject === 'Notice of sentence')).toBe(true);
     game.state.day = c.busyUntil!;
     const released = tickPaths(game.sim).find((card) => card.eventId === 'path_prison');

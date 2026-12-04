@@ -16,6 +16,7 @@ import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { pathEducationBoost } from '../engine/pipelines';
+import { arrestCard, arrestShield, crimeDeepActions, frontBonus, informOn, resolveArrest, resolveParole, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 
 /** One player-initiated action per path per month. */
@@ -29,23 +30,25 @@ export interface PathActionView {
   available: boolean;
   /** Why it can't be taken right now (shown on the disabled button). */
   reason?: string;
+  /** UI section, if the path groups its actions. */
+  group?: string;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Small helpers
 
-const awe = (sim: Sim): Money => sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
-const cash = (sim: Sim, m: Money): string => formatMoney(m, { date: sim.state.day });
-const paths = (sim: Sim) => sim.state.player.paths;
+export const awe = (sim: Sim): Money => sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+export const cash = (sim: Sim, m: Money): string => formatMoney(m, { date: sim.state.day });
+export const paths = (sim: Sim) => sim.state.player.paths;
 
 /** Express an amount in the player's own currency (it differs from the local one after emigrating). */
-function own(sim: Sim, m: Money): Money {
+export function own(sim: Sim, m: Money): Money {
   const currency = sim.state.player.money.currency;
   return m.currency === currency ? m : sim.economy.convert(m, currency, sim.state.day);
 }
 
 /** Pay the player (or charge them, with a negative amount). */
-function pay(sim: Sim, m: Money): void {
+export function pay(sim: Sim, m: Money): void {
   addMoney(sim, own(sim, m));
 }
 
@@ -53,23 +56,23 @@ function pay(sim: Sim, m: Money): void {
 const LADDER = [1, 0.65, 0.42, 0.26, 0.15, 0.1];
 
 /** Standing earned by an action, scaled down the higher the player already stands. */
-function progress(path: PathState, amount: number): number {
+export function progress(path: PathState, amount: number): number {
   return Math.max(1, Math.round(amount * LADDER[path.rank]!));
 }
 
-function addToStash(sim: Sim, c: PathState, m: Money): void {
+export function addToStash(sim: Sim, c: PathState, m: Money): void {
   const amount = own(sim, m);
   c.stash = c.stash ? add(own(sim, c.stash), amount) : amount;
 }
 
 /** Average of attributes mapped to roughly −1…1 (10 is ordinary). Hidden traits may steer rolls, never text. */
-function skill(sim: Sim, ids: AttributeId[]): number {
+export function skill(sim: Sim, ids: AttributeId[]): number {
   const a = sim.state.player.attributes;
   const mean = ids.reduce((sum, id) => sum + (a[id] ?? 10), 0) / ids.length;
   return clamp((mean - 10) / 10, -1, 1);
 }
 
-function letter(sim: Sim, sender: string, subject: string, body: string): void {
+export function letter(sim: Sim, sender: string, subject: string, body: string): void {
   addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender, subject, body });
 }
 
@@ -202,19 +205,19 @@ export interface PathPerformance {
 }
 
 /** A success roll; a played session moves the odds by how well it went. */
-function roll(sim: Sim, odds: number, perf?: PathPerformance): boolean {
+export function roll(sim: Sim, odds: number, perf?: PathPerformance): boolean {
   if (!perf) return sim.rng.events.chance(odds);
   const p = clamp(odds + (perf.score - 0.5) * 0.8 - (perf.completed ? 0 : 0.2), 0.03, 0.97);
   return sim.rng.events.chance(p);
 }
 
 /** Rewards scale with the quality of the work (1 when nothing was played). */
-const yieldOf = (perf?: PathPerformance): number => (perf ? 0.7 + perf.score * 0.6 : 1);
+export const yieldOf = (perf?: PathPerformance): number => (perf ? 0.7 + perf.score * 0.6 : 1);
 
 /** Clean work draws less attention; sloppy work draws more. */
-const heatOf = (heat: number, perf?: PathPerformance): number => Math.round(perf ? heat * (1.3 - perf.score * 0.6) : heat);
+export const heatOf = (heat: number, perf?: PathPerformance): number => Math.round(perf ? heat * (1.3 - perf.score * 0.6) : heat);
 
-interface ActionDef {
+export interface ActionDef {
   id: string;
   path: PathId;
   label: (sim: Sim) => string;
@@ -224,12 +227,18 @@ interface ActionDef {
   /** Why it's greyed out, beyond the shared checks. */
   blocker?: (sim: Sim) => string | undefined;
   run: (sim: Sim, perf?: PathPerformance) => Card[];
+  /** UI section (e.g. "Jobs", "Crew and contacts", "Prison"). */
+  group?: string;
+  /** Doesn't use the path's one move a month (arranging things rather than doing them). */
+  free?: boolean;
+  /** Can be taken in prison (everything else is locked while inside). */
+  inPrison?: boolean;
 }
 
 const active = (id: PathId) => (sim: Sim) => paths(sim)[id].active;
 const notActive = (id: PathId) => (sim: Sim) => !paths(sim)[id].active;
 
-function card(sim: Sim, kind: string, title: string, body: string, opts: { significance?: number; interrupt?: Card['interrupt'] } = {}): Card {
+export function card(sim: Sim, kind: string, title: string, body: string, opts: { significance?: number; interrupt?: Card['interrupt'] } = {}): Card {
   return systemCard(sim, kind, { title, body: write(sim, body), category: 'path', interrupt: opts.interrupt ?? 'none', significance: opts.significance ?? 3 });
 }
 
@@ -313,7 +322,7 @@ const ACTIONS: ActionDef[] = [
       const s = sim.state;
       const c = paths(sim).crime;
       const stash = own(sim, c.stash!);
-      const keep = clamp((c.rank >= 3 ? 0.85 : 0.7) + (perf ? (perf.score - 0.5) * 0.2 : 0), 0.5, 0.95);
+      const keep = clamp((c.rank >= 3 ? 0.85 : 0.7) + frontBonus(c) + (perf ? (perf.score - 0.5) * 0.2 : 0), 0.5, 0.95);
       const clean = multiply(stash, keep);
       pay(sim, clean);
       c.stash = money(stash.currency, 0n);
@@ -706,22 +715,28 @@ function leaveIntelligence(sim: Sim, why: 'resign' | 'age' | 'burned' | 'convict
 /** Every path action with whether it can be taken now (and why not). Prison blocks everything. */
 const ENTRY_ACTIONS = new Set(['crime_join', 'fame_start', 'military_enlist', 'military_commission', 'intel_apply']);
 
+let ALL: ActionDef[] | undefined;
+/** The original actions plus deep crime (crime.ts), built once on first use. */
+function allActions(): ActionDef[] {
+  return (ALL ??= [...ACTIONS, ...crimeDeepActions()]);
+}
+
 export function listPathActions(sim: Sim): PathActionView[] {
   const s = sim.state;
   const views: PathActionView[] = [];
-  for (const a of ACTIONS) {
+  for (const a of allActions()) {
     if (!a.show(sim)) continue;
     const path = s.player.paths[a.path];
     let reason: string | undefined;
     if (s.ended) reason = 'This life is over.';
-    else if (inPrison(sim)) reason = `In prison until ${yearOfDay(paths(sim).crime.busyUntil ?? s.day)}.`;
-    else if (path.busy && path.active) reason = BUSY_TEXT[path.busy];
-    else if (path.lastActionDay !== undefined && s.day - path.lastActionDay < ACTION_COOLDOWN_DAYS) reason = 'Already acted on this path this month.';
+    else if (inPrison(sim) && !a.inPrison) reason = `In prison until ${yearOfDay(paths(sim).crime.busyUntil ?? s.day)}.`;
+    else if (path.busy && path.active && !(a.inPrison && path.busy === 'prison')) reason = BUSY_TEXT[path.busy];
+    else if (!a.free && path.lastActionDay !== undefined && s.day - path.lastActionDay < ACTION_COOLDOWN_DAYS) reason = 'Already acted on this path this month.';
     else reason = a.blocker?.(sim);
     // Entry moves say what in the player's schooling helps (pipelines.ts).
     const helped = ENTRY_ACTIONS.has(a.id) ? pathEducationBoost(sim, a.path).reasons : [];
     const hint = helped.length ? `${a.hint} In your favour: ${helped.join(', ')}.` : a.hint;
-    views.push({ id: a.id, path: a.path, label: a.label(sim), hint, available: reason === undefined, reason });
+    views.push({ id: a.id, path: a.path, label: a.label(sim), hint, available: reason === undefined, reason, ...(a.group ? { group: a.group } : {}) });
   }
   return views;
 }
@@ -735,7 +750,7 @@ const BUSY_TEXT: Record<NonNullable<PathState['busy']>, string> = {
 
 /** The path an action belongs to (undefined for an unknown id). */
 export function actionPath(id: string): PathId | undefined {
-  return ACTIONS.find((a) => a.id === id)?.path;
+  return allActions().find((a) => a.id === id)?.path;
 }
 
 /**
@@ -759,10 +774,10 @@ function applyIncidents(sim: Sim, id: PathId, perf: PathPerformance): Card[] {
 export function runPathAction(sim: Sim, id: string, perf?: PathPerformance): Card[] {
   const view = listPathActions(sim).find((v) => v.id === id);
   if (!view?.available) return [];
-  const def = ACTIONS.find((a) => a.id === id)!;
+  const def = allActions().find((a) => a.id === id)!;
   const cards = def.run(sim, perf);
   const path = sim.state.player.paths[def.path];
-  path.lastActionDay = sim.state.day;
+  if (!def.free) path.lastActionDay = sim.state.day;
   if (perf) cards.push(...applyIncidents(sim, def.path, perf));
   const promotion = maybePromote(sim, def.path, true);
   return promotion ? [...cards, promotion] : cards;
@@ -826,20 +841,24 @@ function tickCrime(sim: Sim): Card | undefined {
   const s = sim.state;
   const c = paths(sim).crime;
   if (c.busy === 'prison') {
-    if ((c.busyUntil ?? 0) > s.day) return undefined;
+    if ((c.busyUntil ?? 0) > s.day) return tickPrison(sim);
     c.busy = undefined;
     c.busyUntil = undefined;
+    c.prison = undefined;
+    c.defence = undefined;
     s.player.happiness = clamp(s.player.happiness + 10, 0, 100);
     letter(sim, s.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Conditions of release', 'You are released on licence. You must report to your supervising officer weekly and notify us of any change of address.');
     return card(sim, 'path_prison', 'Released', 'The gate opens on a morning like any other. Your clothes are out of fashion and so, you suspect, are you. Somebody has to start again from here, and it is going to have to be you.', { significance: 4, interrupt: 'danger' });
   }
   if (c.heat <= 0 && !c.active) return undefined;
   // A crackdown in this city (a new underworld power: anchors.ts) keeps the police interested for longer.
-  const cooling = crackdownActive(s) ? 0.5 : 1;
+  const cooling = (crackdownActive(s) ? 0.5 : 1) * (arrestShield(sim) < 1 ? 1.5 : 1);
   nudge(c, { heat: (c.active ? -2 : -4) * cooling });
   // Arrest: the police catch up with recent work; old heat can still catch up after going straight.
   const pressure = c.heat / 100;
-  const arrestChance = c.active ? pressure * pressure * 0.3 : c.heat >= 30 ? pressure * pressure * 0.1 : 0;
+  const arrestChance = (c.active ? pressure * pressure * 0.3 : c.heat >= 30 ? pressure * pressure * 0.1 : 0) * arrestShield(sim);
+  const upkeep = c.active ? tickCrimeDepth(sim) : undefined;
+  if (upkeep) return upkeep;
   if (arrestChance > 0 && sim.rng.events.chance(arrestChance)) return arrest(sim);
   if (drifted(sim, 'crime')) return undefined;
   if (c.active && c.rank >= 2) {
@@ -870,20 +889,11 @@ function arrest(sim: Sim): Card {
   const c = paths(sim).crime;
   c.arrests = (c.arrests ?? 0) + 1;
   c.charge = Math.round(c.heat);
+  c.defence = undefined;
   s.player.stress = clamp(s.player.stress + 15, 0, 100);
   letter(sim, s.region === 'uk' ? 'Crown Prosecution Service' : 'Office of the District Attorney', 'Notice of charge', `You have been charged and will appear before the court. You are entitled to legal representation.`);
-  const choices: Card['choices'] = [
-    { id: 'plead_guilty', label: 'Plead guilty', hint: 'A lighter sentence, and it is over sooner.' },
-    { id: 'fight', label: 'Fight it in court', hint: 'Walk free, or go down for longer.' },
-  ];
-  if (c.rank >= 3) choices.push({ id: 'lean', label: 'Have a word with a witness', hint: 'People can be persuaded. It is noticed when they are.' });
-  return systemCard(sim, 'path_trial', {
-    title: 'Arrested',
-    body: write(sim, `A knock at six in the morning: two detectives, a warrant and a {{uk:Black Maria|us:squad car}} at the kerb. After a long day in an interview room you are charged.${c.rank >= 2 ? ' They know more about your business than you would like.' : ''}`),
-    choices,
-    category: 'path',
-    interrupt: 'danger',
-  });
+  // Two steps (crime.ts): choose a lawyer, then how to plead.
+  return arrestCard(sim);
 }
 
 function tickFame(sim: Sim): Card | undefined {
@@ -1100,8 +1110,16 @@ function conscript(sim: Sim): string {
 
 export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): string {
   switch (card.eventId) {
+    case 'path_arrest': {
+      const text = resolveArrest(sim, choiceId);
+      // The plea comes straight after (the arrest card is at the front of the queue).
+      sim.state.queue.splice(1, 0, trialCard(sim));
+      return text;
+    }
     case 'path_trial':
       return resolveTrial(sim, choiceId);
+    case 'path_parole':
+      return resolveParole(sim, choiceId);
     case 'path_scandal':
       return resolveScandal(sim, choiceId);
     case 'path_call_up': {
@@ -1144,7 +1162,7 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
   }
 }
 
-function imprison(sim: Sim, months: number): void {
+export function imprison(sim: Sim, months: number): void {
   const s = sim.state;
   const p = s.player;
   const c = p.paths.crime;
@@ -1164,14 +1182,21 @@ function resolveTrial(sim: Sim, choiceId: string): string {
   const c = p.paths.crime;
   const severity = c.charge ?? c.heat;
   c.charge = undefined;
-  let months = 2 + severity / 6 + (c.convictions ?? 0) * 4 + c.rank * 2;
+  const mods = trialModifiers(sim);
+  let months = (2 + severity / 6 + (c.convictions ?? 0) * 4 + c.rank * 2) * mods.sentence;
   let acquitted = false;
   let note = '';
-  if (choiceId === 'plead_guilty') {
+  if (choiceId === 'deal') {
+    const named = informOn(sim);
+    months *= 0.4;
+    nudge(c, { standing: -25, heat: -10 });
+    if (!p.flags.includes('informer')) p.flags.push('informer');
+    note = `You give them ${named}. The prosecution is suddenly in a forgiving mood. Word of these things gets around.`;
+  } else if (choiceId === 'plead_guilty') {
     months *= 0.66;
     note = 'You plead guilty and the judge takes it into account, in the tone of someone doing you a favour.';
   } else if (choiceId === 'fight') {
-    acquitted = sim.rng.events.chance(0.3 + skill(sim, ['intelligence', 'assertiveness', 'publicSpeaking']) * 0.2);
+    acquitted = sim.rng.events.chance(0.3 + skill(sim, ['intelligence', 'assertiveness', 'publicSpeaking']) * 0.2 + mods.acquittal);
     if (!acquitted) months *= 1.4;
     note = acquitted ? 'Your barrister takes the prosecution case apart one witness at a time. The jury is out for less than an hour.' : 'The jury is out for a day and a half. Not guilty would have been quicker.';
   } else {
@@ -1199,6 +1224,7 @@ function resolveTrial(sim: Sim, choiceId: string): string {
   }
   const whole = Math.max(3, Math.round(months));
   imprison(sim, whole);
+  startPrison(sim);
   nudge(c, { standing: 8 }); // inside, you meet people
   const term = whole >= 24 ? `${Math.round(whole / 12)} years` : `${whole} months`;
   letter(sim, s.region === 'uk' ? 'Crown Court' : 'Supreme Court of the State of New York', 'Notice of sentence', `You were convicted and sentenced to ${term} imprisonment.`);

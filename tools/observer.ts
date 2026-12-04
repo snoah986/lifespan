@@ -53,6 +53,11 @@ let anchors = 0;
 let shiftSessions = 0;
 let counterfactuals = 0;
 let schooled = 0;
+let crewed = 0;
+let fronted = 0;
+let bribed = 0;
+let informers = 0;
+const opsDone = new Map<string, number>();
 const pipelineJobs = new Map<string, number>();
 const pipelineTitles = CAREERS.filter((c) => c.opens).flatMap((c) => c.titles.map((t) => [t.toLowerCase(), c.id] as const));
 let qualifications = 0;
@@ -101,6 +106,12 @@ for (let i = 0; i < lives; i++) {
   const held = new Set<string>();
   for (const entry of s.log) if (entry.title === 'New job') for (const [title, id] of pipelineTitles) if (entry.text.includes(` ${title}.`)) held.add(id);
   for (const id of held) pipelineJobs.set(id, (pipelineJobs.get(id) ?? 0) + 1);
+  const deep = s.player.paths.crime;
+  if ((deep.crew?.length ?? 0) > 0) crewed++;
+  if ((deep.fronts?.length ?? 0) > 0) fronted++;
+  if ((deep.contacts?.length ?? 0) > 0) bribed++;
+  if (s.player.flags.includes('informer')) informers++;
+  for (const [op, n] of Object.entries(deep.expertise ?? {})) opsDone.set(op, (opsDone.get(op) ?? 0) + n);
   if (s.player.schooling) {
     schooled++;
     qualifications += s.player.schooling.qualifications.length;
@@ -137,6 +148,7 @@ console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].jo
 console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
 console.log(`School life:      ${pct(schooled)} have a school record · ${(qualifications / Math.max(1, schooled)).toFixed(2)} qualifications each · academy/varsity sport ${pct(sportsStars)} · expelled ${pct(expelled)} · firsts/summa ${pct(honoursFirst)}`);
 console.log(`Pipeline jobs:    ${[...pipelineJobs].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${id} ${pct(n)}`).join(' · ') || 'none'}`);
+console.log(`Crime depth:      crew ${pct(crewed)} · fronts ${pct(fronted)} · officials paid ${pct(bribed)} · informers ${pct(informers)} · ops ${[...opsDone].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => `${id} ${(n / lives).toFixed(2)}`).join(' ')}`);
 console.log(`World state:      ${(counterfactuals / lives).toFixed(2)} counterfactual headlines · ${(reactiveEvents / lives).toFixed(2)} anchor-reactive events per life`);
 console.log(`Sessions:         ${(pathSessions / lives).toFixed(2)} path sessions per life, auto-resolved (played shifts: ${shiftSessions})`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);

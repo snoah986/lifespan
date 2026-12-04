@@ -709,14 +709,19 @@ export function hashSchoolPolicy(salt = ''): (game: Game) => { id: string; optio
 export function playToEnd(game: Game, policy: ChoicePolicy = hashPolicy(), maxSteps = 20000, actions?: ActionPolicy, school?: ReturnType<typeof hashSchoolPolicy>): Game {
   let steps = 0;
   let schoolTries = 0;
+  let pathTries = 0;
   while (!game.state.ended && steps < maxSteps) {
     while (game.currentCard) {
       const card = game.currentCard;
       if (card.choices.length > 0 && !card.outcome) game.choose(policy(card, game));
       game.acknowledge();
     }
-    const action = actions?.(game);
-    if (action && game.takePathAction(action)) continue;
+    // Free moves (recruiting, bribes, decisions) don't use the month, so cap moves per check-in to avoid loops.
+    const action = pathTries < 3 ? actions?.(game) : undefined;
+    if (action && game.takePathAction(action)) {
+      pathTries++;
+      continue;
+    }
     // A few school actions per check-in at most (a failed pick, e.g. a course you lack the grades for, is not retried).
     const lesson = schoolTries < 4 ? school?.(game) : undefined;
     if (lesson) {
@@ -725,6 +730,7 @@ export function playToEnd(game: Game, policy: ChoicePolicy = hashPolicy(), maxSt
       continue;
     }
     schoolTries = 0;
+    pathTries = 0;
     // With an action policy, check in monthly so the persona can act between events.
     steps += game.advance(actions ? 'month' : 'next').steps;
   }

@@ -28,6 +28,9 @@ export interface CareerDoor {
 
 const GOOD_HONOURS = /First|Upper second|summa|magna/;
 
+/** Jobs that vet applicants and will not take anyone with a conviction. */
+export const RECORD_BARRED = new Set(['lawyer', 'doctor', 'teacher', 'nurse', 'analyst']);
+
 function bestSport(sc: SchoolLife | undefined): { id: string; level: number } | undefined {
   if (!sc) return undefined;
   let best: { id: string; level: number } | undefined;
@@ -60,6 +63,11 @@ export function careerDoor(sim: Sim, c: CareerDef): CareerDoor {
       ];
       reasons.push(`Needs ${routes.join(', or ')}`);
     }
+  }
+  // A conviction closes the professions that vet for one (and the doors stay shut: no spent convictions here).
+  if (open && RECORD_BARRED.has(c.id) && sim.state.player.flags.includes('criminal_record')) {
+    open = false;
+    reasons.splice(0, reasons.length, 'Closed by a criminal record');
   }
   let startLevel: 0 | 1 = 0;
   if (open && sc) {
