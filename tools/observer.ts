@@ -23,8 +23,8 @@ import { makeWill } from '../src/systems/estate';
 import { relocate } from '../src/systems/travel';
 import { recordCrimeCase, setCaseStatus } from '../src/engine/justiceLedger';
 import { bankrollCampaign, contestElection, draftBill, startCampaign, whipBill } from '../src/paths/politics';
-import { recruitFraudPartner, startFraud } from '../src/paths/fraud';
-import { hireLieutenant, secureSupplyRoute, startSyndicate } from '../src/paths/syndicate';
+import { startScheme } from '../src/paths/fraud';
+import { startSyndicate, syndicateMove } from '../src/paths/syndicate';
 import { jobMarket } from '../src/systems/jobMarket';
 import { createNpc } from '../src/engine/sim';
 
@@ -103,16 +103,11 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       }
       if (!flags.includes('observer_syndicate_persona')) {
         const weekly = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
-        s.player.money = multiply(weekly, 700);
-        s.player.paths.crime.active = true;
-        s.player.paths.crime.rank = Math.max(2, s.player.paths.crime.rank);
-        s.player.paths.crime.standing = Math.max(65, s.player.paths.crime.standing);
-        try {
-          startSyndicate(game.sim, 80);
-          hireLieutenant(game.sim, 'finance');
-          secureSupplyRoute(game.sim);
-          flags.push('observer_syndicate_persona');
-        } catch { /* The remaining life can still exercise markets and business if its crime tier is too low. */ }
+        s.player.money = multiply(weekly, 900);
+        startSyndicate(game.sim, 'found');
+        syndicateMove(game.sim, 'route');
+        // Flagged only when it opened: under-21s and closed crime doors leave the life to markets and business.
+        if (s.syndicate) flags.push('observer_syndicate_persona');
       }
       if (flags.includes('observer_portfolio_persona')) {
         const fame = s.player.paths.fame;
@@ -188,11 +183,15 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       setCaseStatus(game.sim, record.caseId, 'investigating');
       setCaseStatus(game.sim, record.caseId, 'charged');
       setCaseStatus(game.sim, record.caseId, 'acquitted');
-      const weekly = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
-      s.player.money = multiply(weekly, 100);
-      const insider = recruitFraudPartner(game.sim);
-      try { startFraud(game.sim, 'shell_invoices', [insider.id]); flags.push('observer_fraud_persona'); } catch { /* The justice case still counts if the scheme is unaffordable. */ }
       flags.push('observer_justice_persona');
+      return fallback(game);
+    }
+    // Schemes open at 21, so the same persona comes back for one once it is old enough.
+    if (personaIndex % 5 === 3 && age >= 21 && !flags.includes('observer_fraud_attempt')) {
+      flags.push('observer_fraud_attempt');
+      s.player.money = multiply(game.sim.economy.averageWeeklyEarnings(s.country, s.day), 100);
+      startScheme(game.sim, 'tax_grant', 1, 0.7);
+      if (s.schemes?.length) flags.push('observer_fraud_persona');
       return fallback(game);
     }
     if (personaIndex % 5 === 4) {

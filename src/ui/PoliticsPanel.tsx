@@ -39,6 +39,8 @@ import {
   stageCoup,
   startCampaign,
   whipBill,
+  whipOdds,
+  WHIP_MODES,
   type DefenceOrder,
   type LobbyGroup,
 } from '../paths/politics';
@@ -111,8 +113,8 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
             <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { const result = bribeOfficial(game.sim, 'official'); apply(result.text); }}>
               Buy access · 24 weeks' pay
             </button>
-            <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { const result = bribeOfficial(game.sim, 'judge'); apply(result.text); }}>
-              Pay a judge · 24 weeks' pay
+            <button data-nav type="button" disabled={Boolean(lock)} title="A bought judge throws out the next charge against you or your people, once." onClick={() => { const result = bribeOfficial(game.sim, 'judge'); apply(result.text); }}>
+              Pay a judge · 24 weeks' pay{s.ventures?.bribed.judges ? ` · ${s.ventures.bribed.judges} on the payroll` : ''}
             </button>
             <button
               data-nav
@@ -480,16 +482,21 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
                       </button>
                     </>
                   )}
-                  <button
-                    data-nav
-                    type="button"
-                    className="btn-play"
-                    disabled={Boolean(blocked)}
-                    onClick={() => apply(whipBill(game.sim, bill.id) ? `${bill.title} passes.` : `${bill.title} is defeated.`)}
-                  >
-                    Whip the vote
-                  </button>
                 </ButtonRow>
+              )}
+              {bill.status === 'draft' && !age && (
+                <div className="whip-modes">
+                  {WHIP_MODES.map((mode) => (
+                    <Action
+                      key={mode.id}
+                      label={`${mode.label} · ${Math.round(whipOdds(game.sim, bill.id, mode.id) * 100)}% to pass`}
+                      hint={mode.hint}
+                      tags={mode.tags}
+                      reason={blocked}
+                      onClick={() => apply(whipBill(game.sim, bill.id, mode.id) ? `${bill.title} passes.` : `${bill.title} is defeated.`)}
+                    />
+                  ))}
+                </div>
               )}
             </Group>
           );

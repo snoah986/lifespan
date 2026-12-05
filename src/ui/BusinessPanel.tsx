@@ -16,6 +16,7 @@ import { formatDate } from '../engine/calendar';
 import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, BUYOUT_BOARD, chooseStaffAgreement, chooseSupplierStrategy, closeOption, estimateOptionPremium, foundBusiness, injectCapital, investPrivateVenture, ipo, issueDebt, linkCrimeFront, openOption, optionPayoutAtPrice, publicAssets, quarterlyAction, repayDebt, scaleBusiness, scaleBusinessToFranchise, sellPosition, sweepDividend, tuneOperations, VENTURE_BOARD } from '../world/business';
 import type { BusinessCompany, MarketAsset, OptionContract, PortfolioPosition } from '../engine/state';
 import { BigPlays } from './WealthPanel';
+import { FraudGroup } from './VenturesPanel';
 import { equityOf } from '../systems/wealth';
 import { ButtonRow, Facts, Field, Group, LockNote, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
 
@@ -282,6 +283,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
             </article>
           </div>
           <BigPlays game={game} lock={lock} onNote={(text) => { setNote(text); onChange(); }} />
+          {!age && <FraudGroup game={game} onChange={onChange} />}
         </section>
       )}
 

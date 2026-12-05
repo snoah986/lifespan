@@ -38,8 +38,7 @@ import { partnerMonthly } from '../systems/partner';
 import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
 import { serviceTick } from '../systems/service';
-import { tickFraud } from '../paths/fraud';
-import { tickSyndicate } from '../paths/syndicate';
+import { POWER_CARDS, monthlyPower, resolvePowerChoice } from '../paths/powerCards';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
 import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor } from './pipelines';
@@ -612,9 +611,8 @@ export class Game {
       partnerMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
-      tickFraud(sim);
-      tickSyndicate(sim);
       this.push(...monthlyDepth(sim));
+      this.push(...monthlyPower(sim));
     }
     tickFinance(sim, stepDays / 7);
     // Send a household account statement per quarter, separate from the costs already debited.
@@ -918,6 +916,7 @@ export class Game {
         return write(sim, '{{@keep_looking_line}}');
       default:
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);
+        if (POWER_CARDS.has(card.eventId)) return resolvePowerChoice(sim, card, choiceId);
         return card.eventId.startsWith('path_') ? resolvePathChoice(sim, card, choiceId) : '';
     }
   }

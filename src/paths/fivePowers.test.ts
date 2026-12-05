@@ -3,10 +3,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
-import { deserialiseState, serialiseState } from '../engine/state';
 import { startCampaign, bankrollCampaign, bribeOfficial, fundCoup, politicsContext } from './politics';
-import { adjustFraudSplit, recruitFraudPartner, startFraud, tickFraud } from './fraud';
-import { hireLieutenant, secureSupplyRoute, startSyndicate, tickSyndicate } from './syndicate';
 import { foundBusiness } from '../world/business';
 
 const content = loadContentDir('content');
@@ -18,50 +15,8 @@ function adult(seed: string): Game {
   return game;
 }
 
-describe('syndicate and partnered fraud systems', () => {
-  it('uses bankroll to scale lieutenants and routes, then creates monthly dirty proceeds', () => {
-    const game = adult('syndicate-ledger');
-    const c = game.state.player.paths.crime;
-    c.active = true; c.rank = 2; c.standing = 65;
-    const before = game.state.player.money.units;
-    startSyndicate(game.sim, 80);
-    hireLieutenant(game.sim, 'finance');
-    secureSupplyRoute(game.sim);
-    tickSyndicate(game.sim);
-    expect(game.state.syndicate?.bankroll.units).toBeGreaterThan(0n);
-    expect(game.state.syndicate?.lieutenants).toHaveLength(1);
-    expect(game.state.syndicate?.routes).toBe(1);
-    expect(c.stash?.units).toBeGreaterThan(0n);
-    expect(game.state.player.money.units).toBeLessThan(before);
-  });
-
-  it('ties a recruited scheme partner to an investigating case when they turn', () => {
-    const game = adult('fraud-partner-case');
-    const partner = recruitFraudPartner(game.sim);
-    startFraud(game.sim, 'shell_invoices', [partner.id]);
-    game.state.npcs[partner.id]!.relationship = 0;
-    vi.spyOn(game.sim.rng.legal, 'chance').mockReturnValue(true);
-    tickFraud(game.sim);
-    expect(game.state.fraud?.caseId).toBeDefined();
-    expect(game.state.justiceLedger?.some((record) => record.status === 'investigating' && record.crimeType.includes('fraud partner leak'))).toBe(true);
-  });
-
-  it('round-trips syndicate bankroll and fraud partner/case state through saves', () => {
-    const game = adult('power-save-roundtrip');
-    const crime = game.state.player.paths.crime;
-    crime.active = true; crime.rank = 2; crime.standing = 65;
-    startSyndicate(game.sim, 80);
-    const insider = recruitFraudPartner(game.sim);
-    startFraud(game.sim, 'crypto_fund', [insider.id]);
-    adjustFraudSplit(game.sim, 0, 50);
-    expect(game.state.fraud?.partnerCuts[0]).toBe(50);
-    game.state.fraud!.caseId = 'case_save_test';
-    const restored = deserialiseState(serialiseState(game.state));
-    expect(restored.syndicate?.bankroll.units).toBe(game.state.syndicate?.bankroll.units);
-    expect(restored.fraud?.partnerIds).toEqual([insider.id]);
-    expect(restored.fraud?.caseId).toBe('case_save_test');
-  });
-
+// Syndicates and schemes themselves are covered in ventures.test.ts.
+describe('money and leverage in politics', () => {
   it('lets wealth fund campaigns and makes failed bribes a real case', () => {
     const game = adult('political-money');
     const campaign = startCampaign(game.sim, { officeId: 'uk_councillor', groundGame: 60, media: 30 });
@@ -87,7 +42,7 @@ describe('syndicate and partnered fraud systems', () => {
     company.clout = 90;
     game.state.lifestyle = { items: [], stash: { buried: { currency: 'GBP', units: 0n }, crypto: { currency: 'GBP', units: 0n }, offshore: { currency: 'GBP', units: 0n } }, blackmail: 0, clout: 80, parties: [] };
     game.state.player.paths.crime.standing = 20;
-    game.state.syndicate = { active: true, bankroll: { currency: 'GBP', units: 0n }, tier: 3, lieutenants: [], routes: 0, turf: 40, heat: 0, informants: 0, fronts: [] };
+    game.state.syndicate = { name: 'the Estuary Syndicate', founded: game.state.day, invested: { currency: 'GBP', units: 0n }, lieutenants: [{ npcId: 'n1', loyalty: 60, role: 'underboss' }, { npcId: 'n2', loyalty: 60, role: 'lieutenant' }, { npcId: 'n3', loyalty: 60, role: 'lieutenant' }], routes: { city: 50 }, turf: 40, customsHeat: 0, informants: 0, pipeline: 0 };
     const leverage = politicsContext(game.sim);
     expect(leverage.weeks).toBeGreaterThan(before);
     expect(leverage.media).toBe(80);

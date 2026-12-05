@@ -85,7 +85,8 @@ export function resolveCaseFile(sim: Sim, card: Card, choiceId: string): string 
       return 'The witness tells the police about the visit. Now there are two charges to worry about.';
     }
     case 'settle': {
-      const amount = multiply(c.stolenAmount, 1.2);
+      // A case filed in one city's currency can be settled after the player has emigrated.
+      const amount = sim.economy.convert(multiply(c.stolenAmount, 1.2), s.player.money.currency, s.day);
       addMoney(sim, neg(s.player.money.units >= amount.units ? amount : s.player.money));
       setCaseStatus(sim, c.caseId, 'settled');
       c.settlement = amount;

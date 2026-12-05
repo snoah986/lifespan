@@ -3228,3 +3228,11 @@ em.down { color: var(--bad); }
 .big-play .outcome-tags { margin: .15rem 0; }
 .big-play .lock-reason { font-style: italic; }
 .big-positions { margin-top: .6rem; display: grid; gap: .4rem; }
+
+/* Politics: the three ways to carry a vote, side by side where there is room. */
+.whip-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

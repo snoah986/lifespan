@@ -624,10 +624,10 @@ export interface GameState {
   politics?: PoliticsState;
   /** Bankroll-backed organised crime (optional in legacy saves). */
   syndicate?: SyndicateState;
-  /** A live partnered white-collar scheme (optional in legacy saves). */
-  fraud?: FraudState;
-  /** Contacts recruited for a future partnered scheme. */
-  fraudContacts?: string[];
+  /** White-collar schemes, running and finished (optional in legacy saves). */
+  schemes?: FraudScheme[];
+  /** Bribes, cooldowns and ids shared by syndicates, schemes and power cards. */
+  ventures?: VenturesState;
   /** Shared cases involving the player, crew, and named NPCs. */
   justiceLedger?: JusticeCase[];
   /** The crown: birth, marriage, coronation and the autocratic path (systems/royalty.ts). */
@@ -788,6 +788,8 @@ export interface BillRecord {
   approval: number;
   status: 'draft' | 'passed' | 'failed';
   day: Day;
+  /** How the vote was carried (paths/politics.ts whipBill). */
+  whip?: 'whip' | 'deal' | 'free';
 }
 
 export interface RoyaltyState {
@@ -950,32 +952,46 @@ export interface PoliticsState {
   forces?: PoliticsForces;
   regime?: RegimeState;
 }
-export interface SyndicateLieutenant { npcId: string; name: string; role: 'operations' | 'finance' | 'enforcer'; loyalty: number; cutPct: number; }
+/** A bankrolled syndicate (paths/syndicate.ts), layered on the crime path. */
 export interface SyndicateState {
-  active: boolean;
-  bankroll: Money;
-  tier: number;
-  lieutenants: SyndicateLieutenant[];
-  routes: number;
+  name: string;
+  founded: Day;
+  invested: Money;
+  lieutenants: { npcId: string; loyalty: number; role: string }[];
+  /** Route id → control 0–100. */
+  routes: Record<string, number>;
   turf: number;
-  heat: number;
+  customsHeat: number;
+  /** Informants inside the organisation that nobody has found yet. */
   informants: number;
-  fronts: string[];
-  lastMonth?: number;
+  /** Laundering pipeline capacity through real fronts, 0–3. */
+  pipeline: number;
+  rivalWar?: { faction: string; intensity: number; since: Day };
+  lastGross?: Money;
 }
-export type FraudKind = 'shell_invoices' | 'insider_ring' | 'grant_fraud' | 'rigged_tender' | 'crypto_fund';
-export interface FraudState {
-  schemeId: string;
-  kind: FraudKind;
-  active: boolean;
-  capital: Money;
-  partnerIds: string[];
-  partnerCuts: number[];
-  auditHeat: number;
-  months: number;
-  lastMonth?: number;
+
+/** One white-collar scheme (paths/fraud.ts). */
+export interface FraudScheme {
+  id: string;
+  kind: string;
+  started: Day;
+  partners: { npcId: string; cut: number; loyalty: number; role: string }[];
+  /** The player's share of the take, 0–1. */
+  playerCut: number;
+  take: Money;
+  /** Regulator and auditor attention, 0–100. */
+  heat: number;
+  status: 'running' | 'wound_down' | 'exposed';
   caseId?: string;
-  seized?: Money;
+}
+
+/** Shared bookkeeping for syndicates, schemes and the power cards (paths/ventures.ts). */
+export interface VenturesState {
+  /** Officials and judges currently on the payroll; a bought judge is spent when they throw out a charge. */
+  bribed: { officials: number; judges: number };
+  /** Day each cooldown key was last used. */
+  last: Record<string, Day>;
+  seq: number;
 }
 export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; }
 
@@ -1021,6 +1037,11 @@ export function deserialiseState(json: string): GameState {
     position.currentValue ??= position.invested;
   }
   state.politics ??= { bills: [] };
+  // Saves from the first syndicate/fraud draft used a different shape; that state is dropped rather than misread.
+  const legacy = state as GameState & { fraud?: unknown; fraudContacts?: unknown };
+  if (state.syndicate && typeof state.syndicate.routes !== 'object') delete state.syndicate;
+  delete legacy.fraud;
+  delete legacy.fraudContacts;
   state.justiceLedger ??= [];
   state.world ??= {};
   state.activeLaws ??= [];

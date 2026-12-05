@@ -27,6 +27,7 @@ import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { recordCrimeCase } from '../engine/justiceLedger';
 import { imprison } from './paths';
 import { crimeTier } from './crimeScale';
+import { recordBribe } from './ventures';
 import {
   POLICY_KEYS,
   billEffect,
@@ -120,7 +121,7 @@ export function politicsContext(sim: Sim): PoliticsContext {
     weeks,
     media: Math.max(Math.round(s.player.paths.fame.clout ?? 0), Math.round(s.lifestyle?.clout ?? 0), ...((s.business?.companies ?? []).filter((company) => company.status !== 'exited' && company.sector === 'media').map((company) => Math.round(company.clout * 0.7))), 0),
     crimeTier: crimeTier(crime).index,
-    crimeStanding: Math.min(100, crime.standing + (s.syndicate?.active ? s.syndicate.tier * 5 + s.syndicate.turf * 0.1 : 0)),
+    crimeStanding: Math.min(100, crime.standing + (s.syndicate ? s.syndicate.lieutenants.length * 5 + s.syndicate.turf * 0.1 : 0)),
   };
 }
 
@@ -258,7 +259,7 @@ export function bankrollCampaign(sim: Sim, weeks = 20): string {
 export function bribeOfficial(sim: Sim, target: 'official' | 'judge' = 'official', weeks = 24): { ok: boolean; text: string } {
   const s = sim.state;
   const p = politicsOf(sim);
-  if (!p.office && !p.campaign && !p.regime) return { ok: false, text: 'You need a live campaign or office before trying to buy access.' };
+  if (!p.office && !p.campaign && !p.regime && !s.syndicate) return { ok: false, text: 'You need a live campaign, an office or a syndicate before trying to buy access.' };
   const amount = Math.max(12, Math.min(250, Math.round(weeks)));
   const cost = sim.economy.convert(multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), amount), s.player.money.currency, s.day);
   if (s.player.money.units < cost.units) return { ok: false, text: 'You do not have enough clean cash for the offer.' };
@@ -269,7 +270,14 @@ export function bribeOfficial(sim: Sim, target: 'official' | 'judge' = 'official
     p.standing.approval = clamp(p.standing.approval - 2, 0, 100);
     p.standing.scandal = clamp(p.standing.scandal + 6, 0, 100);
     if (target === 'judge') s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 4, 0, 100);
-    return { ok: true, text: `The ${target} takes the meeting. You gain inside access, but the secret can still come out.` };
+    recordBribe(sim, target);
+    return {
+      ok: true,
+      text:
+        target === 'judge'
+          ? 'The judge takes the meeting. The next charge against you or your people can be thrown out, once.'
+          : 'The official takes the meeting. Customs and inspectors look the other way, for now.',
+    };
   }
   const record = recordCrimeCase(sim, { crimeType: `political bribe to ${target}`, perpetratorIds: [s.player.id], stolenAmount: cost.units, forensicClues: ['donor transfer', 'meeting record'], witnessIds: [] });
   record.status = 'investigating';
@@ -527,31 +535,53 @@ function applyPolicy(sim: Sim, modifiers: Partial<GameState['policyModifiers']>,
   }
 }
 
+/** How a vote is carried: the whips, a deal with waverers, or a free vote. */
+export type WhipMode = 'whip' | 'deal' | 'free';
+export const WHIP_MODES: readonly { id: WhipMode; label: string; hint: string; tags: string[] }[] = [
+  { id: 'whip', label: 'Three-line whip', hint: 'Party discipline. A defeat costs you with the party.', tags: ['Full effect', 'Loss: −Party, +Rivals'] },
+  { id: 'deal', label: 'Cut a deal', hint: 'Concessions and a cheque for the waverers.', tags: ['Better odds', 'Watered down', 'Costs 40 weeks or party goodwill'] },
+  { id: 'free', label: 'Free vote', hint: 'Let the chamber decide. Nobody blames you if it falls.', tags: ['Worse odds', 'Pass: +Approval', 'Loss: no party cost'] },
+];
+const DEAL_WEEKS = 40;
+
+/** Chance a draft passes under a given whip mode, 0.05–0.95. */
+export function whipOdds(sim: Sim, id: string, mode: WhipMode = 'whip'): number {
+  const s = sim.state;
+  const p = politicsState(s);
+  const bill = p.bills.find((candidate) => candidate.id === id);
+  if (!bill) return 0;
+  const office = currentOffice(s);
+  const rank = office?.rank ?? (s.politics?.regime ? 3 : 0);
+  const base =
+    0.18 +
+    bill.discipline / 220 +
+    bill.approval / 260 +
+    bill.lobby.length * 0.03 +
+    rank * 0.04 +
+    p.standing.party / 500 -
+    p.standing.scandal / 400;
+  return clamp(base + (mode === 'deal' ? 0.15 : mode === 'free' ? -0.12 : 0), 0.05, 0.95);
+}
+
 /** Whip the vote. Returns whether the bill passed; the effects land in the same call. */
-export function whipBill(sim: Sim, id: string): boolean {
+export function whipBill(sim: Sim, id: string, mode: WhipMode = 'whip'): boolean {
   const s = sim.state;
   const p = politicsOf(sim);
   const bill = p.bills.find((candidate) => candidate.id === id);
   if (!bill || bill.status !== 'draft') return false;
-  const office = currentOffice(s);
-  const rank = office?.rank ?? (s.politics?.regime ? 3 : 0);
-  const chance = clamp(
-    0.18 +
-      bill.discipline / 220 +
-      bill.approval / 260 +
-      bill.lobby.length * 0.03 +
-      rank * 0.04 +
-      p.standing.party / 500 -
-      p.standing.scandal / 400,
-    0.05,
-    0.95,
-  );
+  const chance = whipOdds(sim, id, mode);
+  bill.whip = mode;
+  if (mode === 'deal') {
+    const cost = sim.economy.convert(multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), DEAL_WEEKS), s.player.money.currency, s.day);
+    if (s.player.money.units >= cost.units) s.player.money = money(s.player.money.currency, s.player.money.units - cost.units);
+    else p.standing.party = clamp(p.standing.party - 6, 0, 100);
+  }
   if (sim.rng.political.chance(chance)) {
     bill.status = 'passed';
     const effect = billEffect(bill.area, bill.direction);
-    const weight = billWeight(bill);
+    const weight = billWeight(bill) * (mode === 'deal' ? 0.75 : 1);
     applyPolicy(sim, effect.modifiers, weight);
-    p.standing.approval = clamp(p.standing.approval + Math.round(effect.approval * weight), 0, 100);
+    p.standing.approval = clamp(p.standing.approval + Math.round(effect.approval * weight) + (mode === 'free' ? 3 : 0), 0, 100);
     p.standing.party = clamp(p.standing.party + Math.round(effect.party * weight), 0, 100);
     p.standing.credibility = clamp(p.standing.credibility + 3, 0, 100);
     if (effect.heat !== 0) s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + Math.round(effect.heat * weight), 0, 100);
@@ -574,13 +604,18 @@ export function whipBill(sim: Sim, id: string): boolean {
     });
   } else {
     bill.status = 'failed';
-    p.standing.approval = clamp(p.standing.approval - 2, 0, 100);
-    p.standing.party = clamp(p.standing.party - 3, 0, 100);
-    p.standing.rivals += 1;
+    p.standing.approval = clamp(p.standing.approval - (mode === 'free' ? 1 : 2), 0, 100);
+    if (mode !== 'free') {
+      p.standing.party = clamp(p.standing.party - 3, 0, 100);
+      p.standing.rivals += 1;
+    }
     log(sim, {
       kind: 'milestone',
       title: `Bill defeated: ${bill.title}`,
-      text: `The whip count falls short. ${bill.lobby.join(', ') || 'The party'} will remember who asked them for what.`,
+      text:
+        mode === 'free'
+          ? 'A free vote, and the chamber says no. Nobody blames you; nobody thanks you either.'
+          : `The whip count falls short. ${bill.lobby.join(', ') || 'The party'} will remember who asked them for what.`,
       significance: 4,
       eventId: 'politics_bill',
     });
