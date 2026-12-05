@@ -55,6 +55,7 @@ export const EVENT_CATEGORIES = [
   'property_economy',
   'dating_family',
   'wildcard_shock',
+  'legal_prison',
 ] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 

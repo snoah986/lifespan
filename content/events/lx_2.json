@@ -1,0 +1,488 @@
+{
+  "kind": "life_events",
+  "id": "lx_batch_2",
+  "description": "Choice-first lx_* batch (part 2 of 2): prison wings, school gates, fame, exile, crew memory and late-life reckonings, with delayed consequences. Cash is nominal GBP, so each event carries an era gate.",
+  "events": [
+    {
+      "id": "lx_miami_hurricane_loot_insurance",
+      "category": "wildcard_shock",
+      "stage": "prime_hustle",
+      "isWildcardShock": true,
+      "headline": "Hurricane Floods Warehouse While Adjuster Winks",
+      "body": "Storm water floods your stockroom. A crooked adjuster whispers that faking $120,000 in vanished goods will pay huge before inspectors look closer.",
+      "oncePerLife": true,
+      "interrupt": "money",
+      "triggers": {
+        "minAge": 26,
+        "maxAge": 55,
+        "minCash": 23620,
+        "cityHub": "US_METRO",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2000
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "pad_claim_big",
+          "label": "Sign the inflated claim and chase $120,000",
+          "effects": {
+            "cashDelta": 94490,
+            "heatDelta": 13,
+            "stressDelta": 10,
+            "reputationTag": "fraud_artist"
+          },
+          "outcome": "The cheque clears in six weeks. The adjuster's cut clears in four, which tells you who has done this before.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "Fraud Investigators Knock",
+            "callbackBody": "An ex-worker hands shipping logs to investigators—fines and heat hit hard.",
+            "cashDelta": -114170,
+            "heatDelta": 15
+          }
+        },
+        {
+          "id": "file_real_claim",
+          "label": "File honest storm damage and rebuild clean",
+          "effects": {
+            "cashDelta": -9450,
+            "stressDelta": 5,
+            "reputationTag": "straight_shooter"
+          },
+          "outcome": "The insurer pays for the shelving and argues about the stock. You mop, restock and keep every receipt."
+        }
+      ]
+    },
+    {
+      "id": "lx_prison_kitchen_razor_shakedown",
+      "category": "legal_prison",
+      "stage": "behind_bars",
+      "headline": "Wing Boss Orders Blade Smuggled From Kitchen",
+      "body": "Your cushy prison kitchen shift keeps you fed—until the wing boss tells you to hide a paring blade in tomorrow's bread tray or get jumped on the yard.",
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "triggers": {
+        "requiresInPrison": true,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 1970
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "hide_blade_in_tray",
+          "label": "Hide the blade and pray the metal gate stays loose",
+          "effects": {
+            "heatDelta": 15,
+            "crewLoyaltyDelta": 10,
+            "stressDelta": 12,
+            "reputationTag": "wing_tooler"
+          },
+          "outcome": "The tray goes through under a tea towel. The wing boss nods at you on association, which is worse than it sounds."
+        },
+        {
+          "id": "drop_kitchen_face_beef",
+          "label": "Quit kitchen rota and take your chances on the wing",
+          "effects": {
+            "healthDelta": -10,
+            "heatDelta": -3,
+            "stressDelta": 8,
+            "reputationTag": "nobodys_errand_boy"
+          },
+          "outcome": "Two of his lads catch you by the showers. The cut needs stitches; the point is made, and so is yours."
+        }
+      ]
+    },
+    {
+      "id": "lx_prison_drone_drop_battery_snag",
+      "category": "crime_street",
+      "stage": "behind_bars",
+      "headline": "Contraband Drone Snags Outside Cell Bars",
+      "body": "At 1:30am your outside crew flies mini phones and hash toward your window—and the drone tangles in netting while screw boots echo down the landing.",
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "triggers": {
+        "requiresInPrison": true,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2015
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "hook_parcel_fast",
+          "label": "Rig a long pole and yank the parcel in before lights flip",
+          "effects": {
+            "cashDelta": 6000,
+            "heatDelta": 10,
+            "stressDelta": 14,
+            "reputationTag": "wing_connect"
+          },
+          "outcome": "A broom handle, two bootlaces and forty seconds. By breakfast the wing knows whose window to knock on."
+        },
+        {
+          "id": "cut_line_lay_low",
+          "label": "Cut the line and dive under your blanket",
+          "effects": {
+            "cashDelta": -2500,
+            "heatDelta": -2,
+            "stressDelta": 6
+          },
+          "outcome": "The drone drops into the netting and stays there till morning. Your crew want their money back regardless."
+        }
+      ]
+    },
+    {
+      "id": "lx_kids_school_gate_mums_gossip",
+      "category": "dating_family",
+      "stage": "prime_hustle",
+      "headline": "School Gate Parents Spot Your Old Mugshot",
+      "body": "At school drop-off, rival parents whisper over old arrest clips on their phones and start freezing your kid out of party invites.",
+      "oncePerLife": true,
+      "interrupt": "people",
+      "triggers": {
+        "minAge": 30,
+        "maxAge": 48,
+        "requiresKids": true,
+        "minCrimeHeat": 20,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2010
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "fund_school_kit",
+          "label": "Drop £5,000 on new school sports kit and flip the room",
+          "requirementsText": "Requires £5,000 cash",
+          "requires": {
+            "minCash": 5000
+          },
+          "effects": {
+            "cashDelta": -5000,
+            "fameDelta": 3,
+            "stressDelta": -4,
+            "reputationTag": "quiet_benefactor"
+          },
+          "outcome": "The under-elevens take the field in new strips. The party invitations resume, addressed with slightly too much warmth."
+        },
+        {
+          "id": "move_kid_schools",
+          "label": "Move your kid somewhere nobody cares about your past",
+          "effects": {
+            "cashDelta": -2500,
+            "partnerLoveDelta": -4,
+            "stressDelta": 8
+          },
+          "outcome": "New uniform, new route, a longer drive. Your kid asks why, and you give an answer neither of you believes."
+        }
+      ]
+    },
+    {
+      "id": "lx_dubai_desert_camel_club_brawl",
+      "category": "lifestyle_vip_parties",
+      "stage": "fame_boss_era",
+      "headline": "Connected Heir Disrespects Partner in Desert Camp",
+      "body": "At a desert VIP camp, a loud billionaire's nephew mocks your partner to their face. Swinging here risks serious local lockup.",
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "triggers": {
+        "minAge": 34,
+        "maxAge": 60,
+        "minFame": 2,
+        "requiresPartner": true,
+        "cityHub": "DUBAI",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2005
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "keep_cool_get_barred",
+          "label": "Keep your head, walk out with pride, and get him barred",
+          "effects": {
+            "partnerLoveDelta": 10,
+            "stressDelta": 8,
+            "fameDelta": 2,
+            "reputationTag": "cool_under_fire"
+          },
+          "outcome": "One quiet word with the camp manager. By dessert the nephew is explaining himself to a man with an earpiece."
+        },
+        {
+          "id": "drop_him_bolt",
+          "label": "Drop him on the spot and bolt for the highway",
+          "effects": {
+            "cashDelta": -45000,
+            "heatDelta": 16,
+            "fameDelta": 8,
+            "partnerLoveDelta": 6,
+            "reputationTag": "unhinged_brawler"
+          },
+          "outcome": "One punch, one very fast Land Cruiser, and a settlement negotiated through three lawyers before your flight is allowed to leave."
+        }
+      ]
+    },
+    {
+      "id": "lx_fame_fan_stalker_breakin",
+      "category": "wildcard_shock",
+      "stage": "fame_boss_era",
+      "isWildcardShock": true,
+      "headline": "Stalker Live-Streams From Your Pool Deck",
+      "body": "At 3am alarms scream: an unhinged fan hops your wall with a blade and stolen mail while streaming live to thousands.",
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "triggers": {
+        "minAge": 30,
+        "maxAge": 58,
+        "minFame": 2,
+        "cityHub": "US_METRO",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2016
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "lock_down_call_police",
+          "label": "Lock down inside and let police clear the grounds",
+          "effects": {
+            "cashDelta": -11810,
+            "stressDelta": 14,
+            "partnerLoveDelta": 4
+          },
+          "outcome": "Eleven minutes in the panic room, then flashing lights on the lawn. The security upgrade invoice arrives before the restraining order."
+        },
+        {
+          "id": "chase_off_driveway",
+          "label": "Grab a golf club and run them off your property",
+          "effects": {
+            "healthDelta": -6,
+            "fameDelta": 12,
+            "stressDelta": 12,
+            "reputationTag": "fearless_star"
+          },
+          "outcome": "The stream catches all of it, including the cut on your forearm. By noon the clip has more views than your last album."
+        }
+      ]
+    },
+    {
+      "id": "lx_non_extradition_pirate_radio_empire",
+      "category": "travel_relocation",
+      "stage": "fame_boss_era",
+      "headline": "Banned TV Host Pitches Pirate Show Abroad",
+      "body": "Out of extradition reach, a cancelled presenter pitches a wild uncensored stream and betting tie-in aimed straight back home.",
+      "oncePerLife": true,
+      "triggers": {
+        "minAge": 38,
+        "maxAge": 62,
+        "minCash": 80000,
+        "cityHub": "NON_EXTRADITION",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2012
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "fund_pirate_studio",
+          "label": "Put up £35,000 and launch the uncensored stream",
+          "requirementsText": "Requires £35,000 cash",
+          "requires": {
+            "minCash": 35000
+          },
+          "effects": {
+            "cashDelta": 55000,
+            "fameDelta": 16,
+            "heatDelta": 6,
+            "reputationTag": "exile_broadcaster"
+          },
+          "outcome": "A rented villa, two ring lights and a presenter who has never once been told no. The betting link pays for all of it by the third week."
+        },
+        {
+          "id": "pass_keep_quiet",
+          "label": "Buy one drink and keep cameras off your compound",
+          "effects": {
+            "heatDelta": -3,
+            "stressDelta": -2
+          },
+          "outcome": "You pay for his gin and wish him luck. Six months later his studio is raided and your name is not in the paperwork."
+        }
+      ]
+    },
+    {
+      "id": "lx_crew_funeral_debt_envelope",
+      "category": "crew_memory",
+      "stage": "fame_boss_era",
+      "headline": "Loyal Driver Dies Leaving Widow in Arrears",
+      "body": "A loyal wheelman who never snitched passes suddenly, leaving his widow £45,000 behind while the whole crew watches how you respond.",
+      "oncePerLife": true,
+      "interrupt": "people",
+      "triggers": {
+        "minAge": 40,
+        "maxAge": 64,
+        "cityHub": "LONDON",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 1995
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "clear_widow_debt",
+          "label": "Quietly wire £45,000 to clear her arrears",
+          "requirementsText": "Requires £45,000 cash",
+          "requires": {
+            "minCash": 45000
+          },
+          "effects": {
+            "cashDelta": -45000,
+            "crewLoyaltyDelta": 25,
+            "stressDelta": -5,
+            "reputationTag": "proper_guvnor"
+          },
+          "outcome": "You never mention it. She does, to everyone, and the crew stand a little straighter around you for years."
+        },
+        {
+          "id": "drop_five_hundred",
+          "label": "Drop £500 at the wake and keep your vault tight",
+          "requirementsText": "Requires £500 cash",
+          "requires": {
+            "minCash": 500
+          },
+          "effects": {
+            "cashDelta": -500,
+            "crewLoyaltyDelta": -20,
+            "reputationTag": "tight_fisted"
+          },
+          "outcome": "The envelope is counted in the kitchen before the sandwiches are finished. Nobody says anything to your face."
+        }
+      ]
+    },
+    {
+      "id": "lx_marbella_golf_club_laundry_audit",
+      "category": "finance_shocks",
+      "stage": "fame_boss_era",
+      "headline": "Tax Inspectors Count Empty Tables at Front",
+      "body": "Inspectors hit your glossy restaurant after suspiciously huge cash nights—and start checking books against empty tables.",
+      "oncePerLife": true,
+      "interrupt": "money",
+      "triggers": {
+        "minAge": 42,
+        "maxAge": 64,
+        "minCash": 150000,
+        "cityHub": "MARBELLA",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2002
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "settle_with_counsel",
+          "label": "Pay £45,000 in counsel and back fees to close it clean",
+          "requirementsText": "Requires £45,000 cash",
+          "requires": {
+            "minCash": 45000
+          },
+          "effects": {
+            "cashDelta": -45000,
+            "heatDelta": -6,
+            "stressDelta": 6
+          },
+          "outcome": "A Madrid tax lawyer, four months of letters and a settlement nobody has to read aloud. The tables stay empty; the books do not."
+        },
+        {
+          "id": "dump_site_fast",
+          "label": "Walk from the lease and eat the £80,000 loss",
+          "effects": {
+            "cashDelta": -80000,
+            "heatDelta": 4,
+            "stressDelta": 10
+          },
+          "outcome": "You hand back the keys on a Tuesday. The inspectors keep the file open, out of professional curiosity."
+        }
+      ]
+    },
+    {
+      "id": "lx_senior_museum_heist_confession",
+      "category": "endgame_legacy",
+      "stage": "senior_legacy",
+      "headline": "Stolen Old Canvas Found Hidden in Loft",
+      "body": "At seventy, clearing the loft turns up a rolled painting stolen decades ago—worth £350,000 if you move it quietly.",
+      "oncePerLife": true,
+      "triggers": {
+        "minAge": 68,
+        "minCrimeHeat": 25,
+        "cityHub": "ANY",
+        "all": [
+          {
+            "path": "year",
+            "op": ">=",
+            "value": 2005
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "return_anonymously",
+          "label": "Return it quietly and clear your name",
+          "effects": {
+            "fameDelta": 6,
+            "heatDelta": -12,
+            "stressDelta": -14,
+            "reputationTag": "ghost_gentleman"
+          },
+          "outcome": "A courier, no return address, and a museum press release about the generosity of an anonymous donor. You frame the clipping."
+        },
+        {
+          "id": "flip_private_buyer",
+          "label": "Move it to a private buyer for £220,000 cash",
+          "effects": {
+            "cashDelta": 220000,
+            "heatDelta": 8,
+            "reputationTag": "last_caper"
+          },
+          "outcome": "The buyer arrives in a Volvo and leaves with a tube under his arm. You have not felt this young in thirty years.",
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "Art Squad Traces Sale",
+            "callbackBody": "Old paperwork resurfaces and brings detectives knocking on your door.",
+            "heatDelta": 15,
+            "cashDelta": -90000
+          }
+        }
+      ]
+    }
+  ]
+}

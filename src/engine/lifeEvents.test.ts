@@ -24,10 +24,10 @@ const byId = (id: string) => defs.find((def) => def.id === id)!;
 describe('life events: content and triggers', () => {
   it('ingests the lx batch with batch stage names mapped onto engine stages', () => {
     const lx = defs.filter((def) => def.id.startsWith('lx_'));
-    expect(lx).toHaveLength(10);
-    expect(new Set(lx.map((def) => def.id)).size).toBe(10);
+    expect(lx).toHaveLength(20);
+    expect(new Set(lx.map((def) => def.id)).size).toBe(20);
     const base = { id: 'x_stage', category: 'crime_street', headline: 'H', body: 'B', choices: [{ id: 'a', label: 'A' }] };
-    for (const stage of ['teen_school', 'young_adult', 'prime_hustle', 'adulthood']) {
+    for (const stage of ['teen_school', 'young_adult', 'prime_hustle', 'fame_boss_era', 'senior_legacy', 'behind_bars', 'adulthood']) {
       expect(LifeEventDefinitionSchema.safeParse({ ...base, stage, triggers: {} }).success).toBe(true);
     }
     expect(LifeEventDefinitionSchema.safeParse({ ...base, stage: 'midlife_crisis', triggers: {} }).success).toBe(false);
@@ -35,6 +35,15 @@ describe('life events: content and triggers', () => {
     const boxing = byId('lx_boxing_corner_spit_bucket');
     expect(lifeEventEligible(adult('lx-teen', 16).sim, boxing)).toBe(true);
     expect(lifeEventEligible(adult('lx-adult', 30).sim, boxing)).toBe(false);
+    // behind_bars matches on being inside, at any adult age.
+    const kitchen = byId('lx_prison_kitchen_razor_shakedown');
+    const free = adult('lx-free', 40);
+    expect(lifeEventEligible(free.sim, kitchen)).toBe(false);
+    for (const age of [40, 70]) {
+      const inside = adult(`lx-inside-${age}`, age);
+      inside.state.player.paths.crime.busy = 'prison';
+      expect(lifeEventEligible(inside.sim, kitchen)).toBe(true);
+    }
   });
 
   it('loads context-filtered definitions with validated delayed callbacks', () => {

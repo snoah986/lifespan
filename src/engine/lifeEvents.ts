@@ -265,6 +265,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   property_economy: 'Property',
   dating_family: 'Dating & family',
   wildcard_shock: 'Wildcard',
+  legal_prison: 'Prison',
 };
 
 /** Card kicker label, never a raw snake_case category. */
