@@ -203,6 +203,20 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
     ]),
   },
   {
+    archetype: 'live_arena',
+    moduleId: 'live_arena',
+    name: 'Live Arena',
+    blurb: 'Club to stadium, studio to town hall: ride the crowd, protect composure and time the big swing.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, charisma: 15, stamina: 15, stressTolerance: 14 },
+    skins: skins([
+      { id: 'concert_tour_2020s', jobId: 'musician', label: 'Headliner', palette: '2020s' },
+      { id: 'film_broadcast_2010s', jobId: 'actor', label: 'Lead / host', palette: '2010s' },
+      { id: 'pro_match_1980s', jobId: 'athlete', label: 'Playmaker', palette: '1980s' },
+      { id: 'election_debate_2020s', jobId: 'candidate', label: 'Candidate', palette: '2020s' },
+    ]),
+  },
+  {
     archetype: 'interrogation_vetting',
     moduleId: 'interrogation_vetting',
     name: 'Interrogation & Vetting',

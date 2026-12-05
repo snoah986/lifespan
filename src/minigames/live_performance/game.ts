@@ -161,7 +161,12 @@ export class LivePerformanceGame implements MinigameHandle {
   private flashLife = 2200;
   private readonly flash = createFlash();
 
-  constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
+  constructor(
+    host: HTMLElement,
+    input: MinigameInput,
+    callbacks: MinigameSessionCallbacks,
+    private readonly moduleId: 'live_performance' | 'live_arena' = 'live_performance',
+  ) {
     this.host = host;
     this.input = input;
     this.callbacks = callbacks;
@@ -170,12 +175,12 @@ export class LivePerformanceGame implements MinigameHandle {
     this.startedAt = performance.now();
 
     this.canvas = document.createElement('canvas');
-    this.canvas.dataset.minigame = 'live_performance';
+    this.canvas.dataset.minigame = this.moduleId;
     this.canvas.style.display = 'block';
     this.canvas.style.width = '100%';
     this.canvas.style.height = '100%';
     this.canvas.style.touchAction = 'none';
-    this.canvas.setAttribute('aria-label', `${this.skin.venue}: live performance`);
+    this.canvas.setAttribute('aria-label', `${this.skin.venue}: ${this.moduleId === 'live_arena' ? 'live arena' : 'live performance'}`);
     host.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d');
 

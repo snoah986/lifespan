@@ -113,7 +113,7 @@ afterAll(() => {
 
 describe('harness catalog', () => {
   it('lists every registered minigame with skins that build valid input', () => {
-    expect(HARNESS_GAMES).toHaveLength(11);
+    expect(HARNESS_GAMES).toHaveLength(12);
     expect(new Set(HARNESS_GAMES.map((game) => game.archetype)).size).toBe(HARNESS_GAMES.length);
     expect(new Set(HARNESS_GAMES.map((game) => game.moduleId)).size).toBe(HARNESS_GAMES.length);
 

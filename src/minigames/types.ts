@@ -34,6 +34,7 @@ export const MINIGAME_ARCHETYPES = [
   'courtroom_trial', // defence, prosecution, civil/regulatory and parole boards
   'heist_ops', // street crime, crew heists, laundering, detective cases
   'live_performance', // concerts, film sets, championship matches, live broadcasts
+  'live_arena', // club-to-stadium tours, film/broadcast sets, pro fixtures, election debates
   'interrogation_vetting', // police interviews, security vetting, press stings
   'training_circuit', // physical jobs, sports, military basic
   'precision_timing', // craft, surgery-lite, machining
