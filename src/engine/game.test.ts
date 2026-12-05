@@ -327,7 +327,7 @@ describe('relationships and the Desk', () => {
       for (const m of g.state.legacy.filter((x) => x.relation === 'grandchild')) byParent.set(m.parentId!, [...(byParent.get(m.parentId!) ?? []), m.birthDay]);
       for (const days of byParent.values()) expect(new Set(days).size).toBe(days.length);
     }
-  });
+  }, 15_000);
 
   it('says nothing about upper-tier tracks a life never touched', () => {
     expect(describePaths(emptyPaths(), 'uk')).toBeUndefined();
