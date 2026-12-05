@@ -26,8 +26,14 @@ export type WorldMarketRegime = (typeof WORLD_MARKET_REGIMES)[number];
 export interface WorldContext {
   readonly caseId: string;
   readonly suspectId: string;
+  /** The subject's stated whereabouts; police and vetting rooms must not contradict a corroborated account. */
+  readonly alibi: string;
+  /** Named interviewer, officer or counterpart in the room. */
+  readonly counterpart: string;
   readonly witnessIds: readonly string[];
   readonly forensicClues: readonly string[];
+  /** Evidence facts stated plainly, distinct from the forensic shorthand. */
+  readonly evidenceFacts: readonly string[];
   readonly stolenAmount: number;
   readonly city: string;
   readonly year: number;
@@ -41,6 +47,8 @@ export interface WorldContext {
   readonly billClauses: readonly string[];
   /** Seat or ward the player answers for, e.g. "Bermondsey North". */
   readonly constituency: string;
+  /** Electors or members the seat answers for, used in lobby and debate copy. */
+  readonly constituencyVotes: number;
   /** Policy planks a candidate is defending, used as debate beats. */
   readonly policyPlanks: readonly string[];
   /** Business ledger id for the company under review. */
@@ -68,6 +76,8 @@ const RIVAL_FALLBACK = ['The Kestrel', 'Bell Brothers', 'Mister Glass'];
 const BUSINESS_FALLBACK = ['Harbour Grill', 'Blue Line Car Wash', 'The Lantern Club', 'Kestrel Property'];
 const DISTRICT_FALLBACK = ['Bermondsey', 'Soho', 'Docklands', 'Camden'];
 const CLUE_FALLBACK = ['CCTV clock drift', 'partial fingerprint', 'cell-site handoff', 'ledger micro-edit'];
+const ALIBI_FALLBACK = 'a late shift at the depot, signed in by two colleagues';
+const COUNTERPART_FALLBACK = 'the officer across the table';
 const BILL_CLAUSE_FALLBACK = [
   'procurement thresholds raised without a vote',
   'the union recognition carve-out',
@@ -195,8 +205,13 @@ export function readWorldContext(input: MinigameInput): WorldContext {
   const city = text(merged, ['city', 'homeCity']) ?? input.city;
   const caseId = text(merged, ['caseId', 'case_id', 'case']) ?? `CASE-${year}-${suffix}`;
   const suspectId = text(merged, ['suspectId', 'suspect_id', 'suspect']) ?? `suspect_${suffix.toLowerCase()}`;
+  const alibi = text(merged, ['alibi', 'alibiStatement', 'alibi_statement', 'whereabouts']) ?? ALIBI_FALLBACK;
+  const counterpart =
+    text(merged, ['counterpart', 'counterpartName', 'counterpart_name', 'interviewer', 'investigator', 'officer']) ??
+    COUNTERPART_FALLBACK;
   const witnessIds = list(merged, ['witnessIds', 'witness_ids', 'witnesses']);
   const forensicClues = list(merged, ['forensicClues', 'forensic_clues', 'clues', 'evidence']);
+  const evidenceFacts = list(merged, ['evidenceFacts', 'evidence_facts', 'evidence']);
   const stolenAmount = Math.max(0, numberValue(merged, ['stolenAmount', 'stolen_amount', 'haul']) ?? 8000 + (hash % 24) * 1250);
   const districts = list(merged, ['districts', 'turf']).length ? list(merged, ['districts', 'turf']) : DISTRICT_FALLBACK;
   const billClauses = list(merged, ['billClauses', 'bill_clauses', 'clauses']);
@@ -215,8 +230,11 @@ export function readWorldContext(input: MinigameInput): WorldContext {
   return {
     caseId,
     suspectId,
+    alibi,
+    counterpart,
     witnessIds: witnessIds.length ? witnessIds : ['witness_cctv', 'witness_forensic', 'witness_informant'],
     forensicClues: forensicClues.length ? forensicClues : CLUE_FALLBACK.slice(0, 3),
+    evidenceFacts: evidenceFacts.length ? evidenceFacts : (forensicClues.length ? forensicClues : CLUE_FALLBACK.slice(0, 3)),
     stolenAmount,
     city,
     year,
@@ -241,6 +259,7 @@ export function readWorldContext(input: MinigameInput): WorldContext {
     constituency:
       text(merged, ['constituency', 'seat', 'ward']) ??
       `${districts[hash % districts.length] ?? DISTRICT_FALLBACK[0]} ${humanizeId(city)}`,
+    constituencyVotes: Math.max(0, Math.round(numberValue(merged, ['constituencyVotes', 'constituency_votes', 'electors', 'turnout']) ?? 8_000 + (hash % 18_000))),
     policyPlanks: policyPlanks.length ? policyPlanks : POLICY_PLANK_FALLBACK,
     crew: list(merged, ['crew', 'crewNames', 'collaborators']).length
       ? list(merged, ['crew', 'crewNames', 'collaborators'])

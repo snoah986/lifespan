@@ -112,6 +112,10 @@ export interface InterrogationState {
   consistency: number;
   stress: number;
   suspicion: number;
+  /** Public standing carried into a press room; answers can repair or spend it. */
+  reputation: number;
+  /** Attention already on the story; a bad answer feeds it. */
+  pressHeat: number;
   /** 0–100 trail left by traded favours; a full ledger exposes the room. */
   quidProQuo: number;
   speed: 1 | 2;
@@ -189,6 +193,28 @@ export function buildPrompts(skin: InterrogationSkin, context: WorldContext): In
     });
   });
 
+  if (skin.id === 'police_interview') {
+    prompts.push({
+      id: 'alibi_check',
+      text: `You say ${context.alibi}. The file already agrees. Walk me through it.`,
+      kind: 'alibi',
+      hasProof: false,
+      pressure: clamp01(0.38 + pressureBias),
+      proofHint: 'corroborated alibi',
+    });
+  }
+
+  if (skin.id === 'security_vetting') {
+    prompts.push({
+      id: 'counterpart_check',
+      text: `${context.counterpart} wants to know who introduced you to your closest contact.`,
+      kind: 'association',
+      hasProof: false,
+      pressure: clamp01(0.52 + pressureBias),
+      proofHint: 'associations register',
+    });
+  }
+
   return prompts;
 }
 
@@ -202,7 +228,7 @@ export function createInterrogationState(
   const caseRef = `${context.caseId} · ${context.suspectId}`;
   const sceneLabel =
     skin.id === 'backroom_lobby'
-      ? `${context.constituency.toUpperCase()} · ${humanizeId(context.city).toUpperCase()} ${context.year} · ${context.billClauses.length} CLAUSES`
+      ? `${context.constituency.toUpperCase()} · ${context.constituencyVotes >= 1000 ? `${(context.constituencyVotes / 1000).toFixed(1)}k` : context.constituencyVotes} V. · ${context.billClauses.length} CLAUSES`
       : `${humanizeId(context.city).toUpperCase()} ${context.year} · ${context.witnessIds.length} WITNESSES · ${context.forensicClues.length} CLUES`;
   const state: InterrogationState = {
     skin,
@@ -215,6 +241,8 @@ export function createInterrogationState(
     consistency: 68,
     stress: 38,
     suspicion: initialSuspicion(context),
+    reputation: context.reputation,
+    pressHeat: context.pressHeat,
     quidProQuo: 0,
     speed: 1,
     promptTimerMs: config.promptIntervalMs * 0.3,
@@ -235,7 +263,7 @@ export function createInterrogationState(
     },
     risk: createRiskTrack(),
     history: [],
-    status: `${skin.role} takes the seat opposite ${skin.subjectLabel}. ${caseRef}. The recorder is running.`,
+    status: `${skin.role} takes the seat opposite ${skin.subjectLabel}. ${context.counterpart}. ${caseRef}. The recorder is running.`,
     lastOutcome: 'neutral',
     finished: false,
     reason: null,
@@ -261,7 +289,7 @@ export function spawnPrompt(state: InterrogationState, rng: RandomStream): Promp
 
 /** Side-panel tag: case, suspect, city/year and the witness and clue counts behind the room. */
 export function interrogationTagLine(state: InterrogationState): string {
-  return `${state.caseRef} · ${state.sceneLabel}`;
+  return `${state.caseRef} · ${state.context.counterpart} · ${state.sceneLabel}`;
 }
 
 /** Suspicion at or above this is close to enough; the HUD marks it. */
@@ -382,6 +410,12 @@ function shift(state: InterrogationState, key: 'consistency' | 'stress' | 'suspi
   state[key] = clamp(state[key] + amount, 0, 100);
 }
 
+/** Press rooms carry two more dials: the public name and the heat already on the story. */
+function shiftMedia(state: InterrogationState, reputation: number, pressHeat: number): void {
+  state.reputation = clamp(state.reputation + reputation, 0, 100);
+  state.pressHeat = clamp(state.pressHeat + pressHeat, 0, 100);
+}
+
 function finish(state: InterrogationState, reason: InterrogationEnding): void {
   state.finished = true;
   state.reason = reason;
@@ -436,6 +470,7 @@ export function noComment(state: InterrogationState): StanceOutcome {
   shift(state, 'consistency', 1);
   shift(state, 'stress', -5);
   shift(state, 'suspicion', 3 + (prompt.hasProof ? 2 : 0));
+  shiftMedia(state, 0, 1);
   state.stats.noComment += 1;
   decayMomentum(state.risk, 0.03);
   state.status = 'No comment. The solicitor’s note is clean; the silence is not.';
@@ -452,6 +487,7 @@ export function measuredTruth(state: InterrogationState): StanceOutcome {
   shift(state, 'consistency', 7 + (prompt.hasProof ? 3 : 0));
   shift(state, 'suspicion', -5);
   shift(state, 'stress', 6);
+  shiftMedia(state, 1, -3);
   state.stats.measuredTruth += 1;
   awardStreak(state.risk, 0.9);
   state.status = prompt.hasProof
@@ -471,6 +507,7 @@ export function deflect(state: InterrogationState): StanceOutcome {
   shift(state, 'stress', -7);
   shift(state, 'consistency', contradiction ? -9 : -3);
   shift(state, 'suspicion', contradiction ? 9 : 4);
+  shiftMedia(state, -1, contradiction ? 5 : 3);
   state.stats.deflections += 1;
   if (contradiction) {
     state.stats.contradictions += 1;
@@ -497,6 +534,7 @@ export function calculatedBluff(state: InterrogationState, rng: RandomStream): S
     shift(state, 'suspicion', -9);
     shift(state, 'consistency', 3);
     shift(state, 'stress', 9);
+    shiftMedia(state, 1, -2);
     state.stats.bluffsLanded += 1;
     awardStreak(state.risk, 1.2);
     state.status = 'The bluff lands. The investigator changes tack.';
@@ -507,6 +545,7 @@ export function calculatedBluff(state: InterrogationState, rng: RandomStream): S
   shift(state, 'suspicion', 15);
   shift(state, 'consistency', -11);
   shift(state, 'stress', 12);
+  shiftMedia(state, -3, 7);
   state.stats.bluffsCaught += 1;
   state.stats.contradictions += 1;
   breakStreak(state.risk, 1.3);
@@ -533,6 +572,7 @@ export function tradeFavor(state: InterrogationState): StanceOutcome {
   shift(state, 'consistency', backroom ? 3 : 1);
   shift(state, 'stress', -4);
   shift(state, 'suspicion', -(6 + leverage * 4));
+  shiftMedia(state, -2, backroom ? 4 : 2);
   state.stats.favorsTraded += 1;
   if (state.quidProQuo >= 60) breakStreak(state.risk, 0.8);
   else decayMomentum(state.risk, 0.02);
@@ -567,6 +607,7 @@ export function boldBluff(state: InterrogationState, rng: RandomStream): StanceO
     shift(state, 'suspicion', -(12 + 6 * roll.multiplier));
     shift(state, 'consistency', 4);
     shift(state, 'stress', 10);
+    shiftMedia(state, 1, -1);
     state.quidProQuo = clamp(state.quidProQuo + 4, 0, 100);
     state.status = `You bluff the room and it holds. The investigator changes tack (${Math.round(roll.chance * 100)}% play).`;
     state.lastOutcome = 'good';
@@ -577,6 +618,7 @@ export function boldBluff(state: InterrogationState, rng: RandomStream): StanceO
   shift(state, 'suspicion', 18);
   shift(state, 'consistency', -14);
   shift(state, 'stress', 14);
+  shiftMedia(state, -3, 8);
   state.quidProQuo = clamp(state.quidProQuo + 9, 0, 100);
   if (prompt.hasProof) state.stats.contradictions += 1;
   state.status = prompt.hasProof
@@ -624,6 +666,7 @@ function timeoutPrompt(state: InterrogationState): void {
   shift(state, 'suspicion', 5);
   shift(state, 'stress', 6);
   shift(state, 'consistency', -3);
+  shiftMedia(state, -1, 2);
   state.stats.timedOut += 1;
   breakStreak(state.risk, 0.8);
   state.status = 'You hesitate too long. The investigator fills the silence.';
@@ -677,9 +720,10 @@ export function interrogationScore(state: InterrogationState): number {
     state.stats.bluffs;
   const responseRate = clamp01(answered / Math.max(1, answered + state.stats.timedOut));
   const cleanLedger = 1 - clamp01(state.quidProQuo / 100);
-  return clamp01(
-    0.45 * suspicion + 0.22 * consistency + 0.13 * composure + 0.1 * responseRate + 0.1 * cleanLedger,
-  );
+  const base = 0.45 * suspicion + 0.22 * consistency + 0.13 * composure + 0.1 * responseRate + 0.1 * cleanLedger;
+  if (state.skin.id !== 'press_sting') return clamp01(base);
+  // A press sting is not only a clean record: the name and the story's heat are part of the result.
+  return clamp01(base * 0.85 + 0.08 * (state.reputation / 100) + 0.07 * (1 - state.pressHeat / 100));
 }
 
 export interface InterrogationSummary {
@@ -726,6 +770,8 @@ export function summarizeInterrogation(state: InterrogationState): Interrogation
       clout: state.context.clout,
       reputation: state.context.reputation,
       pressHeat: state.context.pressHeat,
+      reputationNow: round2(state.reputation),
+      pressHeatNow: round2(state.pressHeat),
       witnesses: state.context.witnessIds.length,
       clauses: state.context.billClauses.length,
       contradictions: state.stats.contradictions,

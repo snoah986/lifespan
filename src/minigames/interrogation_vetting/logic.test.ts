@@ -17,6 +17,7 @@ import {
   deflect,
   executeStance,
   initialSuspicion,
+  interrogationTagLine,
   interrogationScore,
   measuredTruth,
   noComment,
@@ -411,5 +412,42 @@ describe('interrogation logic', () => {
     expect(buildPrompts(INTERROGATION_SKINS.police_interview, readWorldContext(sampleInput())).length).toBeGreaterThan(
       INTERROGATION_SKINS.police_interview.prompts.length,
     );
+  });
+
+  it('uses the supplied alibi, interviewer and constituency numbers without inventing a contradiction', () => {
+    const input = sampleInput({
+      context: {
+        alibi: 'a signed night shift at the print works',
+        counterpart: 'Detective Rowan',
+        constituencyVotes: 12430,
+        evidenceFacts: ['the time clock agrees'],
+      },
+    });
+    const context = readWorldContext(input);
+    const police = createInterrogationState(input, INTERROGATION_SKINS.police_interview, seeded(4));
+    const alibi = police.prompts.find((prompt) => prompt.id === 'alibi_check')!;
+    expect(alibi.text).toContain('signed night shift');
+    expect(alibi.hasProof).toBe(false);
+    expect(alibi.proofHint).toContain('corroborated');
+    expect(interrogationTagLine(police)).toContain('Detective Rowan');
+    expect(context.evidenceFacts).toEqual(['the time clock agrees']);
+
+    const lobby = createInterrogationState(input, INTERROGATION_SKINS.backroom_lobby, seeded(4));
+    expect(lobby.sceneLabel).toContain('12.4k');
+  });
+
+  it('moves press reputation and heat in opposite directions', () => {
+    const press = createInterrogationState(
+      sampleInput({ context: { reputation: 42, pressHeat: 68 } }),
+      INTERROGATION_SKINS.press_sting,
+      seeded(5),
+    );
+    expect(press.reputation).toBe(42);
+    expect(press.pressHeat).toBe(68);
+    const heat = press.pressHeat;
+    measuredTruth(press);
+    expect(press.reputation).toBeGreaterThan(42);
+    expect(press.pressHeat).toBeLessThan(heat);
+    expect(summarizeInterrogation(press).metrics).toMatchObject({ reputationNow: 43, pressHeatNow: 65 });
   });
 });

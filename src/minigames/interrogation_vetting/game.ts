@@ -595,15 +595,25 @@ export class InterrogationVettingGame implements MinigameHandle {
       capLabel: 'EXPOSED 100',
     });
     y += barStep;
-    this.bar(ctx, 'QUID-PRO-QUO TRAIL', this.state.quidProQuo, 100, side.x + 11, y, barW, this.state.quidProQuo > LEDGER_DANGER ? p.bad : p.warn, p, {
-      tickAt: LEDGER_DANGER,
-      capLabel: 'EXPOSED 100',
-    });
+    const pressRoom = this.state.skin.id === 'press_sting';
+    if (pressRoom) {
+      this.bar(ctx, 'PRESS HEAT', this.state.pressHeat, 100, side.x + 11, y, barW, this.state.pressHeat >= 70 ? p.bad : p.warn, p, {
+        tickAt: 70,
+        capLabel: 'FIRE 100',
+      });
+    } else {
+      this.bar(ctx, 'QUID-PRO-QUO TRAIL', this.state.quidProQuo, 100, side.x + 11, y, barW, this.state.quidProQuo > LEDGER_DANGER ? p.bad : p.warn, p, {
+        tickAt: LEDGER_DANGER,
+        capLabel: 'EXPOSED 100',
+      });
+    }
 
     // Bottom block: stats, the streak line and the last answer, laid out on one line grid.
     const lineH = compactSide ? fonts.tiny + 2 : fonts.small;
     const statY = side.y + side.h - lineH * 4.2;
-    this.text(ctx, `CONTRADICTIONS ${this.state.stats.contradictions} · TIMEOUTS ${this.state.stats.timedOut}`, side.x + 11, statY, {
+    this.text(ctx, pressRoom
+      ? `REPUTATION ${Math.round(this.state.reputation)} · CONTRADICTIONS ${this.state.stats.contradictions}`
+      : `CONTRADICTIONS ${this.state.stats.contradictions} · TIMEOUTS ${this.state.stats.timedOut}`, side.x + 11, statY, {
       font: `700 ${fonts.tiny}px "Courier New", monospace`,
       color: this.state.stats.contradictions > 0 ? p.bad : p.dim,
       maxWidth: barW,

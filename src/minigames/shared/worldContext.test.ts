@@ -32,8 +32,11 @@ describe('world context payload', () => {
     expect(first).toEqual(second);
     expect(first.caseId).toMatch(/^CASE-1958-[0-9A-Z]+$/);
     expect(first.suspectId).toMatch(/^suspect_/);
+    expect(first.alibi.length).toBeGreaterThan(10);
+    expect(first.counterpart.length).toBeGreaterThan(5);
     expect(first.witnessIds.length).toBeGreaterThan(0);
     expect(first.forensicClues.length).toBeGreaterThan(0);
+    expect(first.evidenceFacts.length).toBeGreaterThan(0);
     expect(first.city).toBe('london');
     expect(first.year).toBe(1958);
     expect(first.clout).toBeGreaterThanOrEqual(0);
@@ -43,6 +46,7 @@ describe('world context payload', () => {
     expect(first.billClauses.length).toBeGreaterThan(0);
     expect(first.policyPlanks.length).toBeGreaterThan(0);
     expect(first.constituency.length).toBeGreaterThan(0);
+    expect(first.constituencyVotes).toBeGreaterThan(0);
     expect(first.crew.length).toBeGreaterThan(0);
   });
 
@@ -52,8 +56,11 @@ describe('world context payload', () => {
         context: {
           caseId: 'CASE-77',
           suspectId: 'suspect_kestrel',
+          alibi: 'a booked taxi and a signed visitor log',
+          counterpart: 'Inspector Vale',
           witnessIds: ['w1', 'w2'],
           forensicClues: ['burned ledger'],
+          evidenceFacts: ['the visitor log agrees'],
           city: 'new_york',
           year: 1974,
           clout: 81,
@@ -67,13 +74,17 @@ describe('world context payload', () => {
           billClauses: ['clause nine: the licensing carve-out'],
           policyPlanks: ['homes before speculation'],
           constituency: 'Bermondsey North',
+          constituencyVotes: 9120,
         },
       }),
     );
     expect(context.caseId).toBe('CASE-77');
     expect(context.suspectId).toBe('suspect_kestrel');
+    expect(context.alibi).toBe('a booked taxi and a signed visitor log');
+    expect(context.counterpart).toBe('Inspector Vale');
     expect(context.witnessIds).toEqual(['w1', 'w2']);
     expect(context.forensicClues).toEqual(['burned ledger']);
+    expect(context.evidenceFacts).toEqual(['the visitor log agrees']);
     expect(context.city).toBe('new_york');
     expect(context.year).toBe(1974);
     expect(context.clout).toBe(81);
@@ -82,6 +93,7 @@ describe('world context payload', () => {
     expect(context.billClauses).toEqual(['clause nine: the licensing carve-out']);
     expect(context.policyPlanks).toEqual(['homes before speculation']);
     expect(context.constituency).toBe('Bermondsey North');
+    expect(context.constituencyVotes).toBe(9120);
     expect(context.crew).toEqual(['Mara Voss']);
     expect(context.rivals).toEqual(['Mister Glass']);
   });
