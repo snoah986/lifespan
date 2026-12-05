@@ -21,7 +21,8 @@ export function setCaseStatus(sim: Sim, id: string, status: JusticeCase['status'
     const sentencing = justiceRulesAt(sim.content.justice, sim.state.country, isoFromDay(sim.state.day), jurisdiction).filter((rule) => rule.rule === 'sentencing');
     const severityBp = sentencing.reduce((best, rule) => Math.max(best, rule.effects.sentencingSeverityBp ?? 10_000), 10_000);
     const minimumMonths = sentencing.reduce((best, rule) => Math.max(best, rule.effects.mandatoryMinimumMonths ?? 0), 0);
-    const months = Math.max(Math.ceil(outcome.sentenceYears * 12 * severityBp / 10_000), minimumMonths);
+    const policyBp = 10_000 + (sim.state.policyModifiers.sentencingBp ?? 0);
+    const months = Math.max(Math.ceil(outcome.sentenceYears * 12 * severityBp / 10_000 * Math.max(0.3, policyBp / 10_000)), minimumMonths);
     c.sentenceYears = Math.ceil(months / 12);
   }
   if (outcome?.recordIds) c.recordIds = outcome.recordIds;

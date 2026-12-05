@@ -7,7 +7,7 @@ import { monthlyRipples } from './ripples';
 import { estateValue, recordAnnal } from './annals';
 import { netWorth } from './sim';
 import { foundBusiness } from '../world/business';
-import { planCampaign } from '../paths/politics';
+import { startCampaign } from '../paths/politics';
 import { PATH_SESSIONS } from './sessions';
 
 const content = loadContentDir('content');
@@ -27,7 +27,7 @@ function withEverything(seed: string): Game {
   const awe = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
   s.player.money = multiply(awe, 200);
   foundBusiness(game.sim, 'Harbour Coffee', 'hospitality', multiply(awe, 40));
-  planCampaign(game.sim, { office: 'Councillor', district: 'Lewisham', planks: ['housing'], funding: 'grassroots', groundGame: 60, media: 40 });
+  startCampaign(game.sim, { officeId: 'uk_councillor', district: 'Lewisham', planks: ['housing'], funding: 'grassroots', groundGame: 60, media: 40 });
   Object.assign(s.player.paths.fame, { active: true, reputation: 55, heat: 10, clout: 20, fanbase: 20 });
   monthlyRipples(game.sim); // first sight: nothing is retroactive
   return game;
@@ -65,7 +65,7 @@ describe('cross-system ripples', () => {
     const s = game.state;
     const company = s.business!.companies[0]!;
     const margin = company.marginBp;
-    s.politics!.bills.push({ id: 'bill_x', title: 'Enterprise Bill', clauses: ['business'], lobby: ['business'], discipline: 60, approval: 60, status: 'passed', day: s.day });
+    s.politics!.bills.push({ id: 'bill_x', title: 'Enterprise Bill', area: 'economy', direction: 'growth', clauses: ['economy', 'growth'], lobby: ['business'], discipline: 60, approval: 60, status: 'passed', day: s.day });
     monthlyRipples(game.sim);
     expect(company.marginBp).toBe(margin + 150);
     monthlyRipples(game.sim);

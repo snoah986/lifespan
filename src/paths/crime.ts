@@ -21,7 +21,7 @@ import { openCases, recordCrimeCase } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { leavePath, nudge } from './effects';
-import { addToStash, awe, card, cash, heatOf, imprison, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
+import { addToStash, awe, card, cash, crimeHeat, heatOf, imprison, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
 import type { ContactKind, CrewMember, CrewRole, PathState } from './types';
 import {
   CORRUPTION_OFFERS,
@@ -122,13 +122,13 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
     addToStash(sim, c, take);
     recordCrimeCase(sim, { crimeType: op.id, stolenAmount: take.units, perpetratorIds: [sim.state.player.id, ...crewOf(c).map((m) => m.npcId)], forensicClues: sim.rng.events.chance(0.55) ? ['trace evidence', `${sim.state.city}_scene`] : [], witnessIds: [] });
     c.successes++;
-    nudge(c, { standing: progress(c, op.standing), heat: heatOf(op.heat, perf) });
+          nudge(c, { standing: progress(c, op.standing), heat: crimeHeat(sim, op.heat, perf) });
     if (op.id === 'protection') c.racket = { weekly: multiply(awe(sim), 0.3 + c.rank * 0.1), until: addYears(sim.state.day, 1) };
     for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty + 3, 0, 100);
     return [card(sim, 'path_crime', name, `It comes off. Your end is ${cash(sim, take)}, in the stash until it can be cleaned.${op.id === 'protection' ? ' The shops on the parade will be paying every week from now on.' : ''}`, { significance: op.rank >= 3 ? 4 : 2 })];
   }
   c.setbacks++;
-  nudge(c, { standing: -Math.round(op.standing / 3), heat: heatOf(op.heat * 1.8, perf) });
+        nudge(c, { standing: -Math.round(op.standing / 3), heat: crimeHeat(sim, op.heat * 1.8, perf) });
   for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty - 5, 0, 100);
   return [card(sim, 'path_crime', `${name}: it went wrong`, 'Someone was early, someone was late, and someone saw your face. You get away with nothing but a description.', { significance: op.rank >= 3 ? 4 : 2 })];
 }
@@ -261,7 +261,7 @@ export function resolveScoreCall(sim: Sim, choiceId: string): string {
       break;
   }
   addToStash(sim, c, take);
-  nudge(c, { heat, standing: progress(c, 8 + crimeTier(c).index * 3) });
+  nudge(c, { heat: crimeHeat(sim, heat), standing: progress(c, 8 + crimeTier(c).index * 3) });
   clearPrep(c);
   log(sim, { kind: 'system', title: 'A score closed', text: `${cash(sim, take)} in the stash.`, significance: 3, eventId: 'crime_score' });
   return `${text} ${cash(sim, take)} goes into the stash.`;

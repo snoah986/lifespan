@@ -428,7 +428,8 @@ export interface OwnedVehicle {
 }
 
 export interface PlayerOffice {
-  office: 'uk_prime_minister' | 'us_president' | 'nyc_mayor' | 'london_mayor';
+  /** The anchor offices events grant, or the top of the political ladder; any office id is allowed. */
+  office: string;
   party: string;
   from: Day;
 }
@@ -601,8 +602,20 @@ export interface GameState {
   anchorLog?: AnchorRecord[];
   /** Newspaper headlines about the world: divergences and the history that did not happen. */
   headlines?: Headline[];
-  /** Downstream world reactions to broken anchors (worldView.ts reads them). */
-  world?: { crackdownCity?: City; crackdownUntil?: Day; appliedRipples?: string[] };
+  /** Downstream world reactions to broken anchors, and the war room (worldView.ts reads them). */
+  world?: {
+    crackdownCity?: City;
+    crackdownUntil?: Day;
+    appliedRipples?: string[];
+    /** International temperature, 0–100: rises with strikes and wars. */
+    tension?: number;
+    /** Wars started from the Politics tab. */
+    wars?: WarRecord[];
+    /** Powers currently allied with the player's country. */
+    alliances?: string[];
+    /** Sanctions in force against the player's country. */
+    sanctions?: { by: string; since: Day }[];
+  };
   /** Player-owned enterprise and portfolio ledger (optional in legacy saves). */
   business?: BusinessLedger;
   /** Campaigns and bill drafts. */
@@ -650,7 +663,26 @@ export interface GameState {
   creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };
   immigration?: ImmigrationStatus;
   activeLaws: string[];
-  policyModifiers: { housingCostBp: number; incomeTaxBp: number; wageBp: number; employmentAccessBp: number; housingAccessBp: number; unrestBp: number };
+  policyModifiers: {
+    housingCostBp: number;
+    incomeTaxBp: number;
+    wageBp: number;
+    employmentAccessBp: number;
+    housingAccessBp: number;
+    unrestBp: number;
+    /** Crime heat gain, from policing bills and Home Office policy. */
+    policeHeatBp: number;
+    /** Sentence length, from sentencing bills. */
+    sentencingBp: number;
+    /** Business operating costs, from tax and regulation bills. */
+    businessCostBp: number;
+    /** Market and investment conditions. */
+    marketBp: number;
+    /** Weekly health recovery from health and welfare bills. */
+    healthBp: number;
+    /** Stress relief from welfare policy. */
+    welfareBp: number;
+  };
   lawOverrides: Record<string, 'on' | 'off'>;
   /** Minigame sessions (sessions.ts); absent in older saves. */
   sessions?: SessionRecord[];
@@ -697,7 +729,58 @@ export interface PortfolioPosition { id: string; companyId: string; kind: 'publi
 export interface MarketAsset { id: string; ticker: string; name: string; sector: BusinessCompany['sector'] | 'index' | 'memecoin'; city: City; currency: Money['currency']; price: Money; volatility: number; priceHistory?: { day: Day; price: Money }[]; }
 export interface OptionContract { id: string; assetId: string; side: 'call' | 'put'; strike: Money; premiumPaid: Money; currentValue: Money; contracts: number; openedDay: Day; expiryDay: Day; status: 'open' | 'closed' | 'expired'; closedPayout?: Money; }
 export interface BusinessLedger { companies: BusinessCompany[]; positions: PortfolioPosition[]; marketAssets?: MarketAsset[]; optionContracts?: OptionContract[]; }
-export interface PoliticsState { campaign?: { office: string; district: string; planks: string[]; funding: string; groundGame: number; media: number; support: number; /** Day of the last played/auto-resolved debate (engine/bridges.ts). */ debated?: Day }; bills: { id: string; title: string; clauses: string[]; lobby: string[]; discipline: number; approval: number; status: 'draft' | 'passed' | 'failed'; day: Day }[]; }
+export interface WarRecord { id: string; targetId: string; startedDay: Day; weariness: number; casualties: number; endedDay?: Day; }
+
+export type BillArea = 'housing' | 'policing' | 'economy' | 'health';
+export type BillDirection = 'tenants' | 'landlords' | 'tough' | 'reform' | 'redistribute' | 'growth' | 'invest' | 'austerity';
+export type Portfolio = 'defence' | 'home' | 'treasury' | 'foreign';
+
+export interface CampaignState {
+  /** Display title, kept where older code and the bridges read `campaign.office`. */
+  office: string;
+  officeId?: string;
+  district: string;
+  planks: string[];
+  funding: string;
+  groundGame: number;
+  media: number;
+  support: number;
+  party?: string;
+  startedDay?: Day;
+  /** Day of the last played/auto-resolved debate (engine/bridges.ts). */
+  debated?: Day;
+}
+
+export interface PoliticalTerm { officeId: string; party: string; from: Day; to?: Day; }
+export interface HeldOffice { officeId: string; party: string; from: Day; portfolio?: Portfolio; }
+export interface PoliticsStanding { credibility: number; approval: number; party: number; scandal: number; rivals: number; }
+export interface PoliticsForces { troops: number; readiness: number; morale: number; /** How much the officer corps would follow an unlawful order. */ loyalty: number; /** Defence budget in weeks of average earnings. */ budgetWeeks: number; }
+export interface RegimeState { kind: 'dictatorship'; since: Day; martialLaw: boolean; purges: number; }
+export interface BillRecord {
+  id: string;
+  title: string;
+  area: BillArea;
+  direction: BillDirection;
+  /** Kept for the bridge context: [area, direction]. */
+  clauses: string[];
+  lobby: string[];
+  discipline: number;
+  approval: number;
+  status: 'draft' | 'passed' | 'failed';
+  day: Day;
+}
+
+export interface PoliticsState {
+  campaign?: CampaignState;
+  bills: BillRecord[];
+  /** The office held through the ladder (distinct from `player.office`, which events grant for anchors). */
+  office?: HeldOffice;
+  /** Every seat ever held, so the gates can read a real rung. */
+  terms?: PoliticalTerm[];
+  standing?: PoliticsStanding;
+  forces?: PoliticsForces;
+  regime?: RegimeState;
+}
 export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -745,11 +828,30 @@ export function deserialiseState(json: string): GameState {
   state.justiceLedger ??= [];
   state.world ??= {};
   state.activeLaws ??= [];
-  state.policyModifiers ??= { housingCostBp: 0, incomeTaxBp: 0, wageBp: 0, employmentAccessBp: 0, housingAccessBp: 0, unrestBp: 0 };
+  state.policyModifiers ??= {
+    housingCostBp: 0,
+    incomeTaxBp: 0,
+    wageBp: 0,
+    employmentAccessBp: 0,
+    housingAccessBp: 0,
+    unrestBp: 0,
+    policeHeatBp: 0,
+    sentencingBp: 0,
+    businessCostBp: 0,
+    marketBp: 0,
+    healthBp: 0,
+    welfareBp: 0,
+  };
   state.policyModifiers.wageBp ??= 0;
   state.policyModifiers.employmentAccessBp ??= 0;
   state.policyModifiers.housingAccessBp ??= 0;
   state.policyModifiers.unrestBp ??= 0;
+  state.policyModifiers.policeHeatBp ??= 0;
+  state.policyModifiers.sentencingBp ??= 0;
+  state.policyModifiers.businessCostBp ??= 0;
+  state.policyModifiers.marketBp ??= 0;
+  state.policyModifiers.healthBp ??= 0;
+  state.policyModifiers.welfareBp ??= 0;
   state.lawOverrides ??= {};
   state.sessions ??= [];
   // annals, ripples and crossLinks stay absent until first written (straight play and save→load must match).

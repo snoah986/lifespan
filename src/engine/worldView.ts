@@ -7,6 +7,10 @@
  *   world.diverged.<domain>       broken anchors per domain (politics, crime, fame, military, intelligence, history)
  *   world.unrest                  social unrest in basis points (laws and events move it)
  *   world.crackdown               true while a police crackdown follows a new underworld power in this city
+ *   world.tension                 international temperature, 0–100 (strikes and wars push it up)
+ *   world.wars                    active wars the player's country is fighting
+ *   world.warWeariness            the worst weariness of any active war, 0–100
+ *   world.sanctioned              true while any power sanctions the player's country
  *   world.averageWage             (resolved by sim.ts: needs the economy)
  *
  * Pure: reads GameState only, no imports beyond types and the calendar.
@@ -56,6 +60,16 @@ export function worldField(state: GameState, parts: readonly string[]): unknown 
       return state.policyModifiers.unrestBp;
     case 'crackdown':
       return crackdownActive(state);
+    case 'tension':
+      return state.world?.tension ?? 20;
+    case 'wars':
+      return (state.world?.wars ?? []).filter((war) => war.endedDay === undefined).length;
+    case 'warWeariness': {
+      const live = (state.world?.wars ?? []).filter((war) => war.endedDay === undefined);
+      return live.reduce((worst, war) => Math.max(worst, war.weariness), 0);
+    }
+    case 'sanctioned':
+      return (state.world?.sanctions ?? []).length > 0;
     default:
       return undefined;
   }

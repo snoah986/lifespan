@@ -27,6 +27,7 @@ import { clamp, playerAge, type Sim } from './sim';
 import type { VisibleAttributeId } from './attributes';
 import type { BusinessCompany, Card, JusticeCase } from './state';
 import { liveArenaFields, recordSession, stakeSeconds } from './sessions';
+import { campaignMajor } from '../paths/politics';
 import {
   MinigameInputSchema,
   autoResolveScore,
@@ -396,14 +397,14 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
     }
     case 'debate': {
       const camp = s.politics!.campaign!;
-      const major = camp.office !== 'Councillor';
+      const major = campaignMajor(camp);
       const ctx = { office: camp.office, district: camp.district, constituency: camp.district, planks: camp.planks, policyPlanks: camp.planks, support: Math.round(camp.support), reputation: Math.round(camp.support), city: s.city, year: yearOfDay(s.day) };
       const arena = liveArenaFields('election_debate', 0, major).params;
       return baseInput(sim, { sessionId, archetype: 'live_arena', skin: 'election_debate', jobId: 'campaign_debate', label: `${camp.office}: the debate`, attributes: DEBATE_ATTRS, seconds: stakeSeconds(major), difficulty: 0.35 + (major ? 0.15 : 0) + (camp.support < 30 ? 0.1 : 0), params: { ...ctx, ...arena }, context: ctx });
     }
     case 'lobby': {
       const b = s.politics!.bills.find((x) => x.id === spec.billId)!;
-      const major = b.clauses.length >= 3 || b.clauses.some((c) => c === 'tax');
+      const major = b.area === 'economy';
       const camp = s.politics!.campaign;
       const ctx = { billId: b.id, title: b.title, clauses: b.clauses, billClauses: b.clauses, coalition: b.lobby, approval: b.approval, discipline: b.discipline, clout: Math.round(b.discipline), reputation: Math.round(camp?.support ?? 50), ...(camp ? { constituency: camp.district } : {}), city: s.city, year: yearOfDay(s.day) };
       return baseInput(sim, { sessionId, archetype: 'interrogation_vetting', skin: 'backroom_lobby', jobId: 'party_whip', label: `${b.title}: the back rooms`, attributes: LOBBY_ATTRS, seconds: stakeSeconds(major), difficulty: 0.55 - b.approval / 250, params: { ...ctx, stakes: major ? 'major' : 'routine' }, context: ctx });

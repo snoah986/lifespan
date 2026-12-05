@@ -47,7 +47,11 @@ const RULES: Partial<Record<DrawerTab, Rule>> = {
   cases: { age: 16, what: 'Court cases and investigations.', inUse: (sim) => (sim.state.justiceLedger ?? []).some((c) => c.perpetratorIds.includes(sim.state.player.id) && (c.status === 'investigating' || c.status === 'charged')) },
   desk: { age: 16, what: 'Letters, bills and email.', inUse: (sim) => sim.state.inbox.some((m) => !m.read) },
   property: { age: 18, what: 'Buying, letting and the mortgage.', inUse: (sim) => (sim.state.property?.owned.length ?? 0) > 0 },
-  politics: { age: 18, what: 'Campaigns, bills and the back rooms.', inUse: (sim) => Boolean(sim.state.politics?.campaign) },
+  politics: {
+    age: 18,
+    what: 'Campaigns, bills and the back rooms.',
+    inUse: (sim) => Boolean(sim.state.politics?.campaign ?? sim.state.politics?.office ?? sim.state.politics?.regime),
+  },
 };
 
 /** Every drawer tab with whether it is open yet. */

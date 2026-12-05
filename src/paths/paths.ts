@@ -220,6 +220,11 @@ export const yieldOf = (perf?: PathPerformance): number => (perf ? 0.7 + perf.sc
 /** Clean work draws less attention; sloppy work draws more. */
 export const heatOf = (heat: number, perf?: PathPerformance): number => Math.round(perf ? heat * (1.3 - perf.score * 0.6) : heat);
 
+/** Police heat after a crime, after the policing and sentencing bills have had their say. */
+export function crimeHeat(sim: Sim, heat: number, perf?: PathPerformance): number {
+  return Math.round(heatOf(heat, perf) * (1 + (sim.state.policyModifiers.policeHeatBp ?? 0) / 10_000));
+}
+
 export interface ActionDef {
   id: string;
   path: PathId;
@@ -262,11 +267,11 @@ const ACTIONS: ActionDef[] = [
         const take = multiply(awe(sim), (sim.rng.events.int(30, 90) / 100) * yieldOf(perf));
         addToStash(sim, c, take);
         c.successes++;
-        nudge(c, { standing: progress(c, 22), heat: heatOf(6, perf) });
+        nudge(c, { standing: progress(c, 22), heat: crimeHeat(sim, 6, perf) });
         return [card(sim, 'path_crime', 'A small job', `A man in a {{car coat|sheepskin|leather jacket}} needed something moved and nobody asked what it was. It went where it was going, and ${cash(sim, take)} came back the other way, in notes that had been somewhere damp.`)];
       }
       c.setbacks++;
-      nudge(c, { standing: 8, heat: heatOf(14, perf) });
+      nudge(c, { standing: 8, heat: crimeHeat(sim, 14, perf) });
       return [card(sim, 'path_crime', 'A small job, badly done', 'The parcel arrived. So, a few minutes later, did a {{uk:panda car|us:patrol car}}, slowing to look. Nothing came of it, except that someone now knows your face.')];
     },
   },
@@ -284,11 +289,11 @@ const ACTIONS: ActionDef[] = [
         const take = multiply(awe(sim), (sim.rng.events.int(50, 150) / 100) * (c.rank + 1) * yieldOf(perf));
         addToStash(sim, c, take);
         c.successes++;
-        nudge(c, { standing: progress(c, sim.rng.events.int(12, 18)), heat: heatOf(9, perf) });
+        nudge(c, { standing: progress(c, sim.rng.events.int(12, 18)), heat: crimeHeat(sim, 9, perf) });
         return [card(sim, 'path_crime', 'A job', `It went the way these things are supposed to and rarely do. Your share is ${cash(sim, take)}, which is not yet money anyone can be seen spending.`)];
       }
       c.setbacks++;
-      nudge(c, { standing: -5, heat: heatOf(18, perf) });
+      nudge(c, { standing: -5, heat: crimeHeat(sim, 18, perf) });
       return [card(sim, 'path_crime', 'A job gone wrong', 'An alarm nobody had mentioned, a dog nobody had mentioned, and a long walk home by the back roads with nothing to show for it but a description now pinned up in a station somewhere.')];
     },
   },
@@ -306,11 +311,11 @@ const ACTIONS: ActionDef[] = [
         const take = multiply(awe(sim), sim.rng.events.int(3, 8) * c.rank * yieldOf(perf));
         addToStash(sim, c, take);
         c.successes++;
-        nudge(c, { standing: progress(c, sim.rng.events.int(18, 26)), heat: heatOf(14, perf) });
+        nudge(c, { standing: progress(c, sim.rng.events.int(18, 26)), heat: crimeHeat(sim, 14, perf) });
         return [card(sim, 'path_crime', 'An operation', `Weeks of planning, one long night, and ${cash(sim, take)} to divide after everyone else has had theirs. People in your line of work are starting to say your name carefully.`, { significance: 4 })];
       }
       c.setbacks++;
-      nudge(c, { standing: -8, heat: heatOf(25, perf) });
+      nudge(c, { standing: -8, heat: crimeHeat(sim, 25, perf) });
       return [card(sim, 'path_crime', 'An operation that fell apart', 'Someone talked, or someone was followed, or someone was simply unlucky. Two of the crew are helping police with their enquiries, and you are wondering how much help they intend to be.', { significance: 4 })];
     },
   },

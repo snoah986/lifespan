@@ -89,7 +89,11 @@ export function snapshotOf(s: GameState, age: number): AnnalSnapshot {
     clout: Math.round(fame.clout ?? 0),
     reputation: Math.round(fame.reputation ?? 50),
     heat: Math.round(p.paths.crime.heat),
-    influence: p.office ? 100 : Math.round(s.politics?.campaign?.support ?? 0),
+    influence: p.office
+      ? 100
+      : s.politics?.office
+        ? Math.round(60 + (s.politics.standing?.approval ?? 45) * 0.4)
+        : Math.round(s.politics?.campaign?.support ?? 0),
     happiness: Math.round(p.happiness),
     health: Math.round(p.health),
     stress: Math.round(p.stress),

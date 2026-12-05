@@ -492,7 +492,7 @@ export function tickBusinesses(sim: Sim): void {
     const disruption = c.supplierStrategy === 'discount' && sim.rng.world.chance(0.02);
     const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * Math.max(0.4, policy) * macro * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
     if (disruption) c.reputation = Math.max(0, c.reputation - 2);
-    const wageMultiplier = c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1;
+    const wageMultiplier = (c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1) * (1 + (sim.state.policyModifiers.businessCostBp ?? 0) / 10_000);
     const wageCost = convert(sim, multiply(c.weeklyWage, c.staff * 4 * wageMultiplier), c.treasury.currency);
     const supplierCost = multiply(revenue, c.supplierStrategy === 'resilient' ? 0.05 : c.supplierStrategy === 'discount' ? 0.01 : 0.03);
     const interest = multiply(c.debt, 0.005);
@@ -521,7 +521,8 @@ export function tickBusinesses(sim: Sim): void {
     }
   }
   for (const asset of marketAssets(sim)) {
-    const macroDrift = asset.sector === 'memecoin' ? (sim.rng.world.next() - 0.53) * asset.volatility : (sim.rng.world.next() - 0.48) * asset.volatility * 0.25 + 0.004;
+    const policyDrift = (sim.state.policyModifiers.marketBp ?? 0) / 100_000;
+    const macroDrift = (asset.sector === 'memecoin' ? (sim.rng.world.next() - 0.53) * asset.volatility : (sim.rng.world.next() - 0.48) * asset.volatility * 0.25 + 0.004) + policyDrift;
     asset.price = multiply(asset.price, Math.max(0.35, 1 + macroDrift));
     recordMarketQuote(sim, asset);
     for (const p of ledger(sim).positions) if (p.assetId === asset.id) p.currentValue = multiply(p.currentValue, Math.max(0.05, 1 + macroDrift));

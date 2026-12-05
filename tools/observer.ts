@@ -22,7 +22,7 @@ import { groomHeir, heirSummary, memoirEligible, releaseWork } from '../src/syst
 import { makeWill } from '../src/systems/estate';
 import { relocate } from '../src/systems/travel';
 import { recordCrimeCase, setCaseStatus } from '../src/engine/justiceLedger';
-import { draftBill, planCampaign, whipBill } from '../src/paths/politics';
+import { contestElection, draftBill, startCampaign, whipBill } from '../src/paths/politics';
 import { jobMarket } from '../src/systems/jobMarket';
 import { createNpc } from '../src/engine/sim';
 
@@ -146,9 +146,17 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
     }
     if (personaIndex % 5 === 2) {
       const politics = s.politics ??= { bills: [] };
-      if (!politics.campaign) planCampaign(game.sim, { office: s.city === 'london' ? 'councillor' : 'city council', district: s.player.neighbourhood, planks: ['housing', 'business'], funding: 'grassroots', groundGame: 88, media: 65 });
-      if (!politics.bills.some((bill) => bill.status === 'passed')) {
-        const id = draftBill(game.sim, { title: 'Observer local enterprise and housing bill', clauses: ['housing', 'business'], lobby: ['unions', 'small_business', 'tenants'], discipline: 100 });
+      const officeId = s.country === 'UK' ? 'uk_councillor' : 'us_council';
+      if (!politics.office && !politics.campaign && !politics.regime) {
+        try {
+          startCampaign(game.sim, { officeId, district: s.player.neighbourhood, planks: ['housing', 'business'], funding: 'grassroots', groundGame: 88, media: 65 });
+        } catch {
+          // The life was not eligible for a seat yet; the ordinary policy carries on.
+        }
+      }
+      if (politics.campaign) contestElection(game.sim);
+      if (politics.office && !politics.bills.some((bill) => bill.status === 'passed')) {
+        const id = draftBill(game.sim, { title: 'Observer local enterprise and housing bill', area: 'housing', direction: 'tenants', lobby: ['unions'], discipline: 100 });
         whipBill(game.sim, id);
       }
       return fallback(game);

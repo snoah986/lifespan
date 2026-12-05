@@ -243,13 +243,12 @@ function politicsRipples(sim: Sim): void {
   for (const b of s.politics?.bills ?? []) {
     if (b.status !== 'passed') continue;
     once(sim, `bill:${b.id}`, () => {
-      const clauses = b.clauses.map((c) => c.toLowerCase());
       const effects: string[] = [];
-      if (companies.length && clauses.includes('business')) {
+      if (companies.length && b.area === 'economy' && b.direction === 'growth') {
         for (const c of companies) c.marginBp = clamp(c.marginBp + 150, 0, 9000);
         effects.push('margins at your companies improve');
       }
-      if (companies.length && clauses.includes('tax')) {
+      if (companies.length && b.area === 'economy' && b.direction === 'redistribute') {
         for (const c of companies) c.valuation = multiply(c.valuation, 0.97);
         effects.push('the market marks your companies down for the new tax');
       }
@@ -257,9 +256,14 @@ function politicsRipples(sim: Sim): void {
         for (const c of companies) c.clout = clamp(c.clout + 5, 0, 100);
         effects.push('the business lobby remembers who carried their bill');
       }
-      if (clauses.includes('housing') && s.player.assets?.housing.tenure === 'renting') {
+      if (b.area === 'housing' && b.direction === 'tenants' && s.player.assets?.housing.tenure === 'renting') {
         s.player.happiness = clamp(s.player.happiness + 2, 0, 100);
         effects.push('your own rent eases');
+      }
+      if (b.area === 'health' && b.direction === 'invest') {
+        s.player.health = clamp(s.player.health + 2, 0, 100);
+        s.player.stress = clamp(s.player.stress - 2, 0, 100);
+        effects.push('the waiting list moves for you too');
       }
       if (!effects.length) return;
       note(sim, 'politics', ['business', 'money'], `${b.title}: the consequences`, `${effects.join('; ').replace(/^./, (x) => x.toUpperCase())}.`, 3);

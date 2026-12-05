@@ -18,6 +18,7 @@ export const RNG_STREAMS = [
   'npc', // background NPC lives
   'health', // illness, injury, death
   'minigame', // minigame sessions and auto-resolve
+  'political', // elections, reshuffles, coups, wars and the yearly political weather (isolated from events)
   'text', // procedural writing variation (cosmetic only)
 ] as const;
 

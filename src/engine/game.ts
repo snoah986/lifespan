@@ -30,6 +30,7 @@ import type { HistoricalEvent } from '../world/historyTypes';
 import { holderOn, primeMinisterOn } from '../world/offices';
 import { mediaHooksBetween } from '../world/historicalRuntime';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
+import { tickPolitics } from '../paths/politics';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
 import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor } from './pipelines';
@@ -701,6 +702,11 @@ export class Game {
     onEducationTransition(sim, eduBefore);
     this.push(...yearlyPaths(sim));
     this.push(...footballBirthday(sim));
+    tickPolitics(sim);
+    const policyHealth = Math.round(s.policyModifiers.healthBp / 2000);
+    const policyStress = Math.round(s.policyModifiers.welfareBp / 2500);
+    if (policyHealth !== 0) p.health = clamp(p.health + policyHealth, 0, 100);
+    if (policyStress !== 0) p.stress = clamp(p.stress - policyStress, 0, 100);
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;

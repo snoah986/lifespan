@@ -5,7 +5,7 @@ import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { createNpc } from '../engine/sim';
 import { PATH_SESSIONS } from '../engine/sessions';
-import { planCampaign } from './politics';
+import { startCampaign } from './politics';
 import { foundBusiness } from '../world/business';
 import { listPathActions, resolvePathChoice, runPathAction, tickPaths } from './paths';
 import { LANES, fameIncome, tickFameDepth } from './fame';
@@ -59,7 +59,7 @@ describe('deep fame: work, money and press', () => {
     const g = star('fame-public-power', 2);
     const f = g.state.player.paths.fame;
     f.love = 72; f.clout = 80; f.reputation = 75;
-    planCampaign(g.sim, { office: 'Councillor', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 55, media: 45 });
+    startCampaign(g.sim, { officeId: 'uk_councillor', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 55, media: 45 });
     const support = g.state.politics!.campaign!.support;
     runPathAction(g.sim, 'fame_endorse_candidate');
     expect(g.state.politics!.campaign!.support).toBeGreaterThan(support);

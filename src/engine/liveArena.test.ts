@@ -8,7 +8,7 @@ import { createLifeState } from './creation';
 import { Game } from './game';
 import { LIVE_ARENA_CROWDS, PATH_SESSIONS, autoPathPerformance, pathSessionInput, type LiveArenaBooking } from './sessions';
 import { bridgeArchetype, bridgeSessionInput } from './bridges';
-import { planCampaign } from '../paths/politics';
+import { startCampaign } from '../paths/politics';
 import { gradeForScore, MinigameInputSchema, type MinigameInput, type MinigameResult } from '../minigames/types';
 // Test-only: the module's own resolvers, to prove the engine's skin ids land on the crowds it expects.
 import { liveArenaSkinId, resolveLiveArenaSkin } from '../minigames/live_arena/skins';
@@ -72,7 +72,9 @@ describe('live arena: routing and skins', () => {
 
   it('runs election debates in the arena with the town-hall crowd', () => {
     const g = star('arena-debate');
-    planCampaign(g.sim, { office: 'MP', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 60, media: 40 });
+    g.state.player.paths.fame.clout = 40;
+    g.state.politics = { bills: [], standing: { credibility: 45, approval: 50, party: 50, scandal: 0, rivals: 0 } };
+    startCampaign(g.sim, { officeId: 'uk_mp', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 60, media: 40 });
     const input = bridgeSessionInput(g.sim, { kind: 'debate' }, 'd');
     expect(input.archetype).toBe('live_arena');
     expect(liveArenaSkinId(input)).toBe('election_debate');
@@ -112,7 +114,9 @@ describe('live arena: resolving and applying outcomes', () => {
 
   it('a played debate moves campaign support', () => {
     const g = star('arena-debate-play');
-    planCampaign(g.sim, { office: 'MP', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 60, media: 40 });
+    g.state.player.paths.fame.clout = 40;
+    g.state.politics = { bills: [], standing: { credibility: 45, approval: 50, party: 50, scandal: 0, rivals: 0 } };
+    startCampaign(g.sim, { officeId: 'uk_mp', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 60, media: 40 });
     const begun = g.beginBridgeSession({ kind: 'debate' })!;
     expect(begun.input.archetype).toBe('live_arena');
     const support = s(g).politics!.campaign!.support;

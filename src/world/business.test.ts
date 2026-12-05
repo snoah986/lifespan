@@ -5,7 +5,7 @@ import { Game } from '../engine/game';
 import { money } from '../engine/money';
 import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
-import { draftBill, planCampaign, whipBill } from '../paths/politics';
+import { draftBill, startCampaign, whipBill } from '../paths/politics';
 import { imprison } from '../paths/paths';
 
 const content = loadContentDir('content');
@@ -191,11 +191,12 @@ describe('business, campaigns, and justice ledger', () => {
 
   it('stores a campaign plan and resolves a negotiated bill into policy modifiers and a headline', () => {
     const g = fresh('politics-ledger');
-    planCampaign(g.sim, { office: 'Mayor', district: 'Manhattan', planks: ['housing'], funding: 'grassroots', groundGame: 80, media: 20 });
-    const id = draftBill(g.sim, { title: 'Housing access', clauses: ['housing'], lobby: ['tenants'], discipline: 100 });
+    startCampaign(g.sim, { officeId: 'uk_councillor', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 80, media: 20 });
+    g.state.politics = { ...g.state.politics, bills: g.state.politics?.bills ?? [], office: { officeId: 'uk_councillor', party: 'Labour', from: g.state.day } };
+    const id = draftBill(g.sim, { title: 'Housing access', area: 'housing', direction: 'tenants', lobby: ['tenants'], discipline: 100 });
     const before = g.state.policyModifiers.housingAccessBp; whipBill(g.sim, id);
     const bill = g.state.politics?.bills[0];
-    expect(g.state.politics?.campaign?.district).toBe('Manhattan');
+    expect(g.state.politics?.campaign?.district).toBe('Hackney');
     expect(['passed', 'failed']).toContain(bill?.status);
     if (bill?.status === 'passed') { expect(g.state.policyModifiers.housingAccessBp).toBeGreaterThan(before); expect(g.state.headlines?.some(h => h.title.includes('Housing access'))).toBe(true); }
   });

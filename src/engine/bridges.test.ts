@@ -13,7 +13,7 @@ import { resolveInterrogationSkin } from '../minigames/interrogation_vetting/ski
 import { resolveLiveSkin } from '../minigames/live_performance/skins';
 import { resolveMarketSkin } from '../minigames/market_terminal/skins';
 import { foundBusiness } from '../world/business';
-import { draftBill, planCampaign } from '../paths/politics';
+import { draftBill, startCampaign } from '../paths/politics';
 import { imprison, runPathAction } from '../paths/paths';
 import { arrestCard } from '../paths/crime';
 
@@ -272,12 +272,12 @@ describe('fame and politics triggers', () => {
 
   it('a debate is the election-debate skin whose length follows the office, and it moves support', () => {
     const g = adult('debate');
-    planCampaign(g.sim, { office: 'Councillor', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 60, media: 40 });
+    startCampaign(g.sim, { officeId: 'uk_councillor', district: 'Hackney', planks: ['housing'], funding: 'grassroots', groundGame: 60, media: 40 });
     const routine = bridgeSessionInput(g.sim, { kind: 'debate' }, 'd1');
     expect(resolveLiveSkin(routine).id).toBe('election_debate');
     expect(routine.context).toMatchObject({ constituency: 'Hackney', policyPlanks: ['housing'] });
     expect(routine.targetDurationSec).toBe(ROUTINE_SECONDS);
-    g.state.politics!.campaign!.office = 'MP';
+    g.state.politics!.campaign!.officeId = 'uk_mp';
     const begun = g.beginBridgeSession({ kind: 'debate' })!;
     expect(begun.input.targetDurationSec).toBe(MAJOR_SECONDS);
     const before = g.state.politics!.campaign!.support;
@@ -288,10 +288,11 @@ describe('fame and politics triggers', () => {
 
   it('backroom lobbying uses the backroom_lobby skin and shifts the bill', () => {
     const g = adult('lobby');
-    const id = draftBill(g.sim, { title: 'Homes bill', clauses: ['housing'], lobby: [], discipline: 50 });
+    g.state.politics = { bills: [], office: { officeId: 'uk_councillor', party: 'Labour', from: g.state.day } };
+    const id = draftBill(g.sim, { title: 'Homes bill', area: 'housing', direction: 'tenants', lobby: [], discipline: 50 });
     const begun = g.beginBridgeSession({ kind: 'lobby', billId: id })!;
     expect(resolveInterrogationSkin(begun.input).id).toBe('backroom_lobby');
-    expect(begun.input.context).toMatchObject({ billClauses: ['housing'] });
+    expect(begun.input.context).toMatchObject({ billClauses: ['housing', 'tenants'] });
     const bill = g.state.politics!.bills[0]!;
     const approval = bill.approval;
     g.recordBridgeSession(played(begun.input, 0.9, { metrics: { cleared: 1 } }));
@@ -303,7 +304,7 @@ describe('fame and politics triggers', () => {
     const run = () => {
       const g = adult('auto-all');
       const c = recordCrimeCase(g.sim, { crimeType: 'robbery', perpetratorIds: [npcId(g)] });
-      planCampaign(g.sim, { office: 'Mayor', district: 'City', planks: [], funding: 'grassroots', groundGame: 50, media: 50 });
+      startCampaign(g.sim, { officeId: 'uk_councillor', district: 'City', planks: [], funding: 'grassroots', groundGame: 50, media: 50 });
       const specs: BridgeSpec[] = [{ kind: 'case', caseId: c.caseId, mode: 'investigate' }, { kind: 'debate' }, { kind: 'buyout', listingId: 'parcel_route' }];
       return specs.map((spec) => {
         const r = autoBridgeResult(g.sim, spec);
