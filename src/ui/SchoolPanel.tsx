@@ -11,6 +11,7 @@ import { CLUBS, CLIQUES, LIVING, MAJORS, MUSIC_LEVELS, SPORTS, SPORT_LEVELS, SUB
 import { formatMoney } from '../engine/money';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
 import { UniversityApplications } from './Openings';
+import { FootballGroup } from './FootballPanel';
 import { YOUTH_TRACKS, chooseYouthTrack, takeYouthMoment, youthMomentOptions, youthStage, youthSummary, type YouthTrackId } from '../systems/youth';
 
 type SchoolTab = 'hub' | 'life' | 'next' | 'legacy';
@@ -94,6 +95,7 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
       {tab === 'hub' && (
         <section className="business-view">
           <p className="meta">{actions.length > 0 ? (game.blocked ? 'Answer the card in front of you first.' : 'Three things a term, plus free choices such as subjects, effort and your crowd.') : finished ? 'Your schooldays are behind you; the record stays with you.' : `School starts at five. You are ${game.age}.`}</p>
+          {game.age >= 5 && <FootballGroup game={game} onChange={onChange} />}
           <YouthTrack game={game} onChange={onChange} />
           <UniversityApplications game={game} onChange={onChange} />
           {sc && (

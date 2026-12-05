@@ -48,6 +48,7 @@ import { tickVices } from '../systems/vices';
 import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
+import { footballBirthday, footballView, joinFootball, leaveFootball, resolveFootballChoice, setDoubleUp, setTrainingFocus, tickFootball, type FootballView, type TrainingFocus } from '../systems/football';
 import { sealLegacy, transferHeir } from '../systems/memoir';
 import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 
@@ -266,6 +267,28 @@ export class Game {
     const text = takeSchoolAction(this.sim, id, option);
     onEducationTransition(this.sim, before);
     return text;
+  }
+
+  /** Football: club, tier, pay, training focus, form and recent results. */
+  football(): FootballView {
+    return footballView(this.sim);
+  }
+
+  /** One-tap football moves: join a club, set the weekly focus, toggle school fixtures, or stop. */
+  footballAction(action: 'join' | 'focus' | 'double_up' | 'club_only' | 'leave', focus?: TrainingFocus): string | undefined {
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
+    switch (action) {
+      case 'join':
+        return joinFootball(this.sim);
+      case 'focus':
+        return focus ? setTrainingFocus(this.sim, focus) : undefined;
+      case 'double_up':
+        return setDoubleUp(this.sim, true);
+      case 'club_only':
+        return setDoubleUp(this.sim, false);
+      case 'leave':
+        return leaveFootball(this.sim);
+    }
   }
 
   /** The job market: every career's vacancy at the rung within reach, with requirements, pay and odds. */
@@ -570,6 +593,9 @@ export class Game {
       }
     }
 
+    // 5b. Football: training, fixtures, knocks, and a matchday card now and then.
+    this.push(...tickFootball(sim, stepDays));
+
     // 6. Random content events (Poisson, at most two per step)
     const stepYears = stepDays / 365.25;
     const expected = inPrison(sim) ? 0 : EVENTS_PER_YEAR[stageForAge(ageNow)] * stepYears;
@@ -649,6 +675,7 @@ export class Game {
     recordEducationChange(sim, eduBefore);
     onEducationTransition(sim, eduBefore);
     this.push(...yearlyPaths(sim));
+    this.push(...footballBirthday(sim));
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
@@ -818,6 +845,14 @@ export class Game {
         const before = { stage: sim.state.player.education.stage };
         const text = choiceId.startsWith('accept:') ? acceptOffer(sim, choiceId.slice(7)) : declineOffers(sim);
         onEducationTransition(sim, before);
+        return text;
+      }
+      case 'football_matchday':
+      case 'football_trial':
+      case 'football_pro':
+      case 'football_release': {
+        const { text, cards } = resolveFootballChoice(sim, card, choiceId);
+        this.push(...cards);
         return text;
       }
       case 'job_search':

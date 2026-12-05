@@ -53,6 +53,13 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       if (stage === 'pick') chooseYouthTrack(game.sim, (['academics', 'academy', 'street', 'trades'] as const)[personaIndex % 4]!);
       else if (stage === 'moment1' || stage === 'moment2') takeYouthMoment(game.sim, 'balance');
     }
+    // Football persona: a quarter of lives join a club between U6 and U11, pick a focus, and half of those also play
+    // for school; matchday, trial and release cards are then answered by the choice policy like any other card.
+    if (personaIndex % 4 === 1 && age >= 5 && age <= 10 && !s.player.football) {
+      game.footballAction('join');
+      game.footballAction('focus', (['finishing', 'pace', 'composure', 'engine'] as const)[(personaIndex >> 2) % 4]!);
+    }
+    if (personaIndex % 8 === 1 && age >= 7 && age <= 17 && s.player.football && !s.player.football.stopped && !s.player.football.doubleUp) game.footballAction('double_up');
     if (age < 18) return fallback(game);
     // Exercise the context-filtered event engine: offers are earned by the life, and consecutive lives de-prioritise
     // what the last one already saw (recentLifeEvents is threaded through Game.start).
@@ -237,6 +244,7 @@ let memoirs = 0;
 let relocations = 0;
 let heirPackets = 0;
 const youthTracks = new Set<string>();
+const footy = { joined: 0, apps: 0, trials: 0, missed: 0, releases: 0, nonLeague: 0, academy: 0, pro: 0 };
 
 for (let i = 0; i < lives; i++) {
   const city = i % 2 === 0 ? 'london' : 'new_york';
@@ -258,6 +266,18 @@ for (let i = 0; i < lives; i++) {
   relocations += s.travel?.moves ?? 0;
   heirPackets += s.legacy.filter((member) => member.willSplit !== undefined || member.stash !== undefined).length;
   if (s.player.schooling?.youthTrack) youthTracks.add(s.player.schooling.youthTrack);
+  const fb = s.player.football;
+  if (fb) {
+    footy.joined++;
+    footy.apps += fb.apps;
+    footy.trials += fb.trials;
+    footy.missed += fb.trialsMissed;
+    footy.releases += fb.releases;
+    const signed = s.log.filter((entry) => entry.eventId === 'football_signed').map((entry) => entry.title);
+    if (signed.some((t) => /Non-league|Semi-pro/.test(t))) footy.nonLeague++;
+    if (signed.some((t) => /Academy|forms|centre|squad|Development|club/i.test(t))) footy.academy++;
+    if (signed.some((t) => /Professional/.test(t))) footy.pro++;
+  }
   const lifeEndYear = ymdFromDay(s.player.deathDay ?? s.day).year;
   for (const [era, start, end] of [['postwar 1945–1959', 1945, 1959], ['1960s–1980s', 1960, 1989], ['1990s', 1990, 1999], ['2000s–2010s', 2000, 2019], ['2020s+', 2020, 2200]] as const) {
     if (year <= end && lifeEndYear >= start) eraCoverage.set(era, (eraCoverage.get(era) ?? 0) + 1);
@@ -350,6 +370,7 @@ console.log(`Property:         ${propertyOwners}/${lives} own property · ${prop
 console.log(`Depth:            paranoia ${(paranoiaSum / lives).toFixed(1)} at death · ${hostedParties} hosted parties · ${memoirs} memoirs · ${relocations} moves · youth tracks ${youthTracks.size}/4 · heir packets ${heirPackets}`);
 console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].joined)} (mean peak ${pathStats[id].joined ? (pathStats[id].peakSum / pathStats[id].joined).toFixed(1) : '–'}, top ${pathStats[id].top})`).join(' · ')}`);
 console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
+console.log(`Football:         ${footy.joined}/${lives} joined a club · ${(footy.apps / Math.max(1, footy.joined)).toFixed(0)} games each · trials ${(footy.trials / Math.max(1, footy.joined)).toFixed(1)} (missed ${footy.missed}) · non-league ${footy.nonLeague} · academy ${footy.academy} · pro ${footy.pro} · released ${footy.releases}`);
 console.log(`School life:      ${pct(schooled)} have a school record · ${(qualifications / Math.max(1, schooled)).toFixed(2)} qualifications each · academy/varsity sport ${pct(sportsStars)} · expelled ${pct(expelled)} · firsts/summa ${pct(honoursFirst)}`);
 console.log(`Pipeline jobs:    ${[...pipelineJobs].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${id} ${pct(n)}`).join(' · ') || 'none'}`);
 console.log(`Crime depth:      crew ${pct(crewed)} · fronts ${pct(fronted)} · officials paid ${pct(bribed)} · informers ${pct(informers)} · ops ${[...opsDone].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => `${id} ${(n / lives).toFixed(2)}`).join(' ')}`);

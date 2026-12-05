@@ -184,6 +184,44 @@ export interface Job {
 
 export type SchoolType = 'primary' | 'grammar' | 'secondary_modern' | 'comprehensive' | 'private';
 
+/** Grassroots → school football → scout trials (src/systems/football.ts). Absent until the player joins a club. */
+export interface FootballLife {
+  /** 0 grassroots · 1 top grassroots · 2 non-league · 3 academy · 4 professional. */
+  tier: 0 | 1 | 2 | 3 | 4;
+  club: string;
+  joinedDay: Day;
+  /** Weekly training focus (one tap; it stays set). */
+  focus: 'finishing' | 'pace' | 'composure' | 'engine' | 'rest';
+  /** Also playing school and cup fixtures. */
+  doubleUp: boolean;
+  /** 0–100. */
+  form: number;
+  /** 0–100. */
+  fatigue: number;
+  /** Days still out with a knock or injury. */
+  outDays: number;
+  /** 0–100: how much the scouts have heard. */
+  buzz: number;
+  apps: number;
+  goals: number;
+  standouts: number;
+  trials: number;
+  trialsMissed: number;
+  releases: number;
+  /** Fractional attribute progress from training, banked until it reaches a whole point. */
+  progress: Partial<Record<'coordination' | 'fitness' | 'stressTolerance' | 'stamina', number>>;
+  /** The featured fixture waiting on its matchday card. */
+  matchday?: { opponent: string; comp: 'league' | 'school' | 'cup'; knock: boolean };
+  /** A trial offer waiting on its card. */
+  offer?: { tier: 1 | 2 | 3 | 4; club: string };
+  /** No new trial before this day (scouts wait a season after a trial). */
+  nextTrialDay?: Day;
+  /** Out of the game (quit, released and stopped, or retired). */
+  stopped?: { day: Day; reason: string };
+  /** Last few results, newest last, for the panel. */
+  recent: string[];
+}
+
 /** Interactive school life (schooling.ts, DECISIONS.md #68). Absent in older saves until first used. */
 export interface SchoolLife {
   /** 0–100: how the teachers would grade you right now (50 = middling). */
@@ -292,6 +330,8 @@ export interface Player extends Person {
   education: Education;
   /** Interactive school life (schooling.ts). */
   schooling?: SchoolLife;
+  /** Youth and amateur football (football.ts). */
+  football?: FootballLife;
   job?: Job;
   /** Months worked in each career (by career id): the experience vacancies and promotions ask for. */
   experience?: Record<string, number>;
