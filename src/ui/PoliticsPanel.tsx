@@ -180,8 +180,8 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
         </Group>
       )}
 
-      {!age && !office && !p.regime && (
-        <Group title="The next rung" meta={`${country === 'UK' ? 'Wards, Westminster and the cabinet' : 'Districts, states and the cabinet'}`} collapsible open>
+      {!age && !p.regime && (!office || choices.length > 0) && (
+        <Group title="The next rung" meta={office ? 'Go higher without giving up your seat; lose, and you keep it' : `${country === 'UK' ? 'Wards, Westminster and the cabinet' : 'Districts, states and the cabinet'}`} collapsible open={!office}>
           {choices.length === 0 && <p className="meta">No seat is open to you yet. Build credibility, a party base, or the money to buy one.</p>}
           {choices.map(({ office: option, gate }) => (
             <div className="gate-row" key={option.id}>

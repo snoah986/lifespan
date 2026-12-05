@@ -214,6 +214,14 @@ export function syndicateGross(sim: Sim, syn: SyndicateState): Money {
   return weeks(sim, (syn.turf / 100) * routeYield * 40 * (1 + syn.lieutenants.length * 0.12) * warDrag);
 }
 
+/** Chance of a raid card this month: heat and customs together, plus every informant inside. 0 while one is fresh. */
+export function syndicateRaidRisk(sim: Sim): number {
+  const syn = syndicateOf(sim);
+  if (!syn || !cooledFor(sim, 'syndicate_raid', 240)) return 0;
+  const crime = paths(sim).crime;
+  return (crime.heat >= 80 && syn.customsHeat >= 60 ? 0.25 : 0) + syn.informants * 0.04;
+}
+
 export function tickSyndicate(sim: Sim): Card | undefined {
   const syn = syndicateOf(sim);
   if (!syn) return undefined;
@@ -248,8 +256,7 @@ export function tickSyndicate(sim: Sim): Card | undefined {
   if (syn.informants > 0 && !(sim.state.justiceLedger ?? []).some((c) => c.crimeType === 'trafficking' && c.perpetratorIds.includes(sim.state.player.id) && ['unsolved', 'investigating', 'charged'].includes(c.status))) {
     recordCrimeCase(sim, { crimeType: 'trafficking', forensicClues: ['an informant’s statements'], stolenAmount: gross.units }).status = 'investigating';
   }
-  const raidOdds = (crime.heat >= 80 && syn.customsHeat >= 60 ? 0.25 : 0) + syn.informants * 0.04;
-  if (!cooledFor(sim, 'syndicate_raid', 240) || !rng.chance(raidOdds)) return undefined;
+  if (!rng.chance(syndicateRaidRisk(sim))) return undefined;
   markUsed(sim, 'syndicate_raid');
   return systemCard(sim, 'syndicate_raid', {
     title: 'Dawn raids',

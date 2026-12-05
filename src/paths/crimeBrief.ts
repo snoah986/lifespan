@@ -6,6 +6,7 @@
  * Pure: reads state only.
  */
 import { formatDate, type Day } from '../engine/calendar';
+import { syndicateMoves, syndicateRaidRisk } from './syndicate';
 import type { Money } from '../engine/money';
 import { playerAge, type Sim } from '../engine/sim';
 import { HOT_HEAT, streetRecord, type StreetRecord } from '../engine/earlyLife';
@@ -57,7 +58,8 @@ export function crimeBrief(sim: Sim): CrimeBrief {
     heat: Math.round(c.heat),
     heatLabel: c.heat <= 0 ? 'Clean' : status.stage.label,
     heatStage: c.heat <= 0 ? -1 : status.stage.index,
-    raidRisk: status.raidRisk,
+    // A syndicate's own raid odds count too: the brief shows whichever threat is larger.
+    raidRisk: Math.max(status.raidRisk, syndicateRaidRisk(sim)),
     taskforce: status.taskforce,
     ready: ready.length,
     total: moves.length,
@@ -84,6 +86,13 @@ function nextStep(sim: Sim, b: Omit<CrimeBrief, 'nextStep'>, ready: PathActionVi
   if (b.dirty.units > 0n && b.dirty.units > b.clean.units && can('crime_launder')) return 'Too much dirty cash. Wash some before a raid takes it.';
   if (b.dirty.units > 0n && b.dirty.units > b.clean.units && can('crime_buy_front')) return 'Dirty cash is piling up. Buy a front to wash it.';
   if (can('crime_big_score') && (c.prep ? Object.values(c.prep).reduce((n, v) => n + (v ?? 0), 0) : 0) >= 6) return 'Prep is in place. Run the big score.';
+  const syn = s.syndicate;
+  if (syn) {
+    const orders = syndicateMoves(sim);
+    const open = (id: string) => orders.some((m) => m.id === id && !m.reason);
+    if (syn.informants > 0 && open('hunt')) return 'Someone inside your syndicate is talking. Find the informant before the raid.';
+    if (orders.some((m) => !m.reason)) return `${syn.name.replace(/^the /, 'The ')} has orders open this month: see the syndicate below the rooms.`;
+  }
   const first = ready.find((a) => a.group === undefined || a.group === '') ?? ready[0];
   return first ? `${ready.length} move${ready.length === 1 ? '' : 's'} open. Start with: ${first.label}.` : 'Nothing open right now.';
 }

@@ -128,9 +128,19 @@ export function politicsContext(sim: Sim): PoliticsContext {
 /** The offices worth showing in the panel: everything up to one rung above where the player stands. */
 export function officeChoices(sim: Sim): { gate: OfficeGate; office: PoliticalOffice }[] {
   const ctx = politicsContext(sim);
+  const held = currentOffice(sim.state);
   return officeLadder(ctx.country)
     .filter((office) => office.rank <= ctx.heldRank + 1)
+    .filter((office) => !held || (office.id !== held.id && canMoveTo(held, office)))
     .map((office) => ({ office, gate: officeGate(office, ctx) }));
+}
+
+/**
+ * Whether a sitting office holder can go for another office without resigning: any higher rung, or a sideways move
+ * into another appointed post (a cabinet reshuffle). Losing the bid keeps the seat already held.
+ */
+function canMoveTo(held: PoliticalOffice, target: PoliticalOffice): boolean {
+  return target.rank > held.rank || (target.rank === held.rank && target.entry === 'appointment' && held.entry === 'appointment');
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -208,7 +218,8 @@ export function startCampaign(sim: Sim, input: CampaignInput): CampaignState {
   if (office.country !== politicsCountry(s)) throw new Error(`${office.title} is not a seat in this country.`);
   if (office.entry === 'appointment') throw new Error(`${office.title} is an appointment, not an election.`);
   const party = p.office?.party ?? 'Independent';
-  if (p.office) throw new Error('Resign the seat you hold before fighting another.');
+  const held = currentOffice(s);
+  if (held && !canMoveTo(held, office)) throw new Error(`You already sit as ${held.title}. Stand for something higher, or resign first.`);
   const ctx = politicsContext(sim);
   const gate = officeGate(office, ctx);
   if (!gate.open) throw new Error(`Not eligible for ${office.title}: ${gate.blockers.join(', ')}.`);
@@ -382,7 +393,8 @@ export function seekAppointment(sim: Sim, officeId: string): AppointmentOutcome 
   if (office.entry !== 'appointment') throw new Error(`${office.title} is fought at an election.`);
   const p = politicsOf(sim);
   const party = p.office?.party ?? 'Independent';
-  if (p.office) throw new Error('Resign before seeking a different post.');
+  const held = currentOffice(s);
+  if (held && (held.id === office.id || !canMoveTo(held, office))) throw new Error(`You already sit as ${held.title}; that post is not a step up.`);
   const ctx = politicsContext(sim);
   const gate = officeGate(office, ctx);
   if (!gate.open) throw new Error(`Not eligible for ${office.title}: ${gate.blockers.join(', ')}.`);

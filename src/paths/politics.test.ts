@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
@@ -18,6 +18,7 @@ import {
   officeChoices,
   politicsContext,
   politicsOf,
+  seekAppointment,
   stageCoup,
   startCampaign,
   tickPolitics,
@@ -289,5 +290,34 @@ describe('bills with real effects', () => {
     expect(Array.isArray(notes)).toBe(true);
     expect(g.sim.rng.events.getState()).toEqual(events);
     expect(g.sim.rng.world.getState()).toEqual(world);
+  });
+});
+
+describe('climbing from office', () => {
+  it('an MP sees the rungs above and can seek a ministry without resigning; a refusal keeps the seat', () => {
+    const g = adult('climb-from-office');
+    hold(g, 'uk_mp');
+    g.state.player.paths.fame.clout = 80; // the ministry also wants media reach
+    const ids = officeChoices(g.sim).map((choice) => choice.office.id);
+    expect(ids).toContain('uk_minister');
+    expect(ids).not.toContain('uk_mp');
+    expect(ids).not.toContain('uk_councillor');
+    expect(() => startCampaign(g.sim, { officeId: 'uk_councillor' })).toThrow(/already sit as Member of Parliament/);
+    vi.spyOn(g.sim.rng.political, 'chance').mockReturnValueOnce(false);
+    expect(seekAppointment(g.sim, 'uk_minister').ok).toBe(false);
+    expect(currentOffice(g.state)?.id).toBe('uk_mp');
+    vi.spyOn(g.sim.rng.political, 'chance').mockReturnValueOnce(true);
+    expect(seekAppointment(g.sim, 'uk_minister').ok).toBe(true);
+    expect(currentOffice(g.state)?.id).toBe('uk_minister');
+    expect(g.state.politics!.terms!.find((t) => t.officeId === 'uk_mp')?.to).toBe(g.state.day);
+    vi.restoreAllMocks();
+  });
+
+  it('a cabinet minister can be reshuffled sideways, but not down', () => {
+    const g = adult('reshuffle');
+    hold(g, 'uk_home');
+    expect(officeChoices(g.sim).map((choice) => choice.office.id)).toEqual(expect.arrayContaining(['uk_defence', 'uk_treasury']));
+    expect(() => seekAppointment(g.sim, 'uk_minister')).toThrow(/not a step up/);
+    expect(() => seekAppointment(g.sim, 'uk_home')).toThrow(/not a step up/);
   });
 });

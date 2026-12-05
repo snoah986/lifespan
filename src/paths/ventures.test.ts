@@ -10,6 +10,7 @@ import { resolveFraudCard, schemeBlocker, schemeDef, startScheme, sweetenPartner
 import { bribeOfficial, draftBill, politicsOf, whipBill, whipOdds } from './politics';
 import { monthlyPower, resolvePowerChoice } from './powerCards';
 import { paths } from './paths';
+import { crimeBrief } from './crimeBrief';
 import { applyEffects } from '../engine/events';
 import { startJob } from '../systems/career';
 
@@ -78,6 +79,19 @@ describe('bankrolled syndicates', () => {
     expect(g.state.ventures!.bribed.judges).toBe(1);
     expect(resolveSyndicateCard(g.sim, raid!, 'fight_it')).toMatch(/judge/);
     expect(g.state.ventures!.bribed.judges).toBe(0);
+  });
+});
+
+describe('the crime brief sees the syndicate', () => {
+  it('counts syndicate raid odds and points a boss at the informant', () => {
+    const g = adult('syn-brief', { weeks: 4000 });
+    startSyndicate(g.sim, 'takeover');
+    g.state.syndicate!.informants = 2;
+    const brief = crimeBrief(g.sim);
+    expect(brief.raidRisk).toBeGreaterThanOrEqual(0.08);
+    expect(brief.nextStep).toMatch(/informant/);
+    g.state.syndicate!.informants = 0;
+    expect(crimeBrief(g.sim).nextStep).toMatch(/orders open this month/);
   });
 });
 

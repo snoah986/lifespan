@@ -121,7 +121,7 @@ function StatusStrip({ game }: { game: Game }) {
   const clean = formatMoney(status.clean, { date: s.day });
   const dirty = formatMoney(status.dirty, { date: s.day });
   return (
-    <Group title="The numbers" meta={`${status.tier.label} · ${status.headcount} crew`} collapsible className="crime-strip">
+    <Group title="The numbers" meta={`${status.tier.label} · ${status.headcount} crew${status.lieutenants ? ` · ${status.lieutenants} lieutenant${status.lieutenants === 1 ? '' : 's'}` : ''}`} collapsible className="crime-strip">
       <div className="crime-strip-row">
         <div className="crime-strip-cell">
           <span className="meta">Tier and standing</span>
