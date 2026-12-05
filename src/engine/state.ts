@@ -85,6 +85,42 @@ export interface LifestyleState {
   parties: PartyRecord[];
   lastPartyDay?: Day;
   lastAuditDay?: Day;
+  /** 0–100: how closely the tax office and the banks are looking at money you washed (lifestyle.ts). */
+  scrutiny?: number;
+}
+
+/** A big-money position (systems/wealth.ts): a venture, a fund, a club stake, a leveraged buyout. */
+export interface WealthPosition {
+  id: string;
+  kind: 'venture' | 'property_fund' | 'club_stake' | 'lbo' | 'sovereign' | 'media';
+  label: string;
+  /** What it is worth today, and what went in (the player's own money). */
+  value: Money;
+  stake: Money;
+  /** Borrowed against it (leveraged buyouts). */
+  debt?: Money;
+  openedDay: Day;
+  /** Selling before this day takes a haircut (venture money is locked). */
+  lockedUntil?: Day;
+  /** The operator's grip: low numbers mean boardroom trouble. 0–100. */
+  operator: number;
+}
+
+/** Monthly beats, their cool-downs and anything they leave pending. */
+export interface DepthState {
+  /** Beat key → last day it fired. */
+  last: Record<string, Day>;
+  positions: WealthPosition[];
+  /** A party guest waiting on a follow-up card. */
+  pendingGuest?: { npcId: string; kind: 'attended' | 'hosted'; tier: 'mixed' | 'power' | 'underworld' };
+  /** A recording made at a party that may surface. */
+  pendingLeak?: Day;
+  /** Signed with a prenuptial agreement (divorce takes less). */
+  prenup?: boolean;
+  /** Milestone reviews taken (age → choice id) for the Chronicle. */
+  reviews?: Record<number, string>;
+  /** Next position id. */
+  seq: number;
 }
 
 /** Where the player is based; offshore hubs are bolt-holes rather than simulated cities (systems/travel.ts). */
@@ -184,6 +220,8 @@ export interface Job {
 
 export type SchoolType = 'primary' | 'grammar' | 'secondary_modern' | 'comprehensive' | 'private';
 
+export type FixtureStakes = 'league' | 'cup' | 'derby' | 'big_stage';
+
 /** Grassroots → school football → scout trials (src/systems/football.ts). Absent until the player joins a club. */
 export interface FootballLife {
   /** 0 grassroots · 1 top grassroots · 2 non-league · 3 academy · 4 professional. */
@@ -211,7 +249,19 @@ export interface FootballLife {
   /** Fractional attribute progress from training, banked until it reaches a whole point. */
   progress: Partial<Record<'coordination' | 'fitness' | 'stressTolerance' | 'stamina', number>>;
   /** The featured fixture waiting on its matchday card. */
-  matchday?: { opponent: string; comp: 'league' | 'school' | 'cup'; knock: boolean };
+  matchday?: { opponent: string; comp: 'league' | 'school' | 'cup'; knock: boolean; stakes?: FixtureStakes; scenario?: 'level' | 'leading' | 'chasing' };
+  /** 0–100: how much the manager trusts you (decides the role). Absent in older saves (50). */
+  trust?: number;
+  /** 0–100: dressing-room mood around you. Absent in older saves (60). */
+  mood?: number;
+  /** The contract you are on (non-league and up). */
+  contract?: { until: Day; wageMult: number; minutes: boolean };
+  /** A teammate after your shirt. */
+  rival?: { name: string; since: Day };
+  /** Consecutive low-form checks. */
+  slump?: number;
+  /** Last career beat (contract talks, a bid, a slump, a rival, being dropped). */
+  lastBeatDay?: Day;
   /** A trial offer waiting on its card. */
   offer?: { tier: 1 | 2 | 3 | 4; club: string };
   /** No new trial before this day (scouts wait a season after a trial). */
@@ -576,6 +626,8 @@ export interface GameState {
   vice?: ViceState;
   /** Status purchases, hidden cash and private parties. */
   lifestyle?: LifestyleState;
+  /** Late-game stakes, monthly beats and their cool-downs (engine/depth.ts and the systems it calls). */
+  depth?: DepthState;
   /** Current base and relocation history. */
   travel?: TravelState;
   /** Memoirs, docuseries and the groomed heir. */

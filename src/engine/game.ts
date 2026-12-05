@@ -49,6 +49,9 @@ import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
 import { footballBirthday, footballView, joinFootball, leaveFootball, resolveFootballChoice, setDoubleUp, setTrainingFocus, tickFootball, type FootballView, type TrainingFocus } from '../systems/football';
+import { resolveCareerBeat } from '../systems/footballCareer';
+import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
+import { withTags } from './choiceTags';
 import { sealLegacy, transferHeir } from '../systems/memoir';
 import { routineYouthChoice, turningPoint } from './earlyLife';
 import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
@@ -541,7 +544,7 @@ export class Game {
   // One step
 
   private push(...cards: (Card | undefined)[]): void {
-    for (const c of cards) if (c) this.state.queue.push(c);
+    for (const c of cards) if (c) this.state.queue.push(withTags(c));
   }
 
   step(): void {
@@ -595,6 +598,7 @@ export class Game {
       this.push(...tickPaths(sim));
       tickBusinesses(sim);
       monthlyRipples(sim);
+      this.push(...monthlyDepth(sim));
     }
     tickFinance(sim, stepDays / 7);
     // Send a household account statement per quarter, separate from the costs already debited.
@@ -658,6 +662,7 @@ export class Game {
     const p = s.player;
     const age = playerAge(sim);
     ageHealth(p, age, sim.rng.health);
+    this.push(...birthdayDepth(sim));
     const unrestStress = Math.round(s.policyModifiers.unrestBp / 500);
     const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws).crimeExposureBp / 1000);
     if (unrestStress + neighbourhoodStress !== 0) p.stress = clamp(p.stress + unrestStress + neighbourhoodStress, 0, 100);
@@ -875,10 +880,20 @@ export class Game {
         this.push(...cards);
         return text;
       }
+      case 'football_contract':
+      case 'football_transfer':
+      case 'football_slump':
+      case 'football_rival':
+      case 'football_dropped': {
+        const { text, cards } = resolveCareerBeat(sim, card, choiceId);
+        this.push(...cards);
+        return text;
+      }
       case 'job_search':
         if (choiceId.startsWith('job:')) return startJob(sim, choiceId.slice(4));
         return write(sim, '{{@keep_looking_line}}');
       default:
+        if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);
         return card.eventId.startsWith('path_') ? resolvePathChoice(sim, card, choiceId) : '';
     }
   }

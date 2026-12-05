@@ -88,6 +88,7 @@ export function CasesPanel({ game, onBridge, onAutoBridge }: { game: Game; onCha
           <Pill label="Closed" value={closed.length} />
         </Pills>
       </PanelHead>
+      {open.some((c) => c.perpetratorIds.includes(s.player.id)) && <p className="meta">When a case closes in on you, the choices come as a card: your lawyer, a witness, a deal, or silence.</p>}
       {cases.length === 0 && <p className="meta">No case files yet. Crimes, investigations and hearings will be recorded here.</p>}
       {open
         .slice()

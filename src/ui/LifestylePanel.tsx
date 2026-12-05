@@ -29,8 +29,12 @@ import {
   spendBlackmail,
   stashLabel,
   stashTotal,
+  washBlocker,
   washCash,
+  scrutinyOf,
+  WASH_METHODS,
   type PartyConfig,
+  type WashMethod,
 } from '../systems/lifestyle';
 import {
   HUBS,
@@ -46,7 +50,8 @@ import {
   travelState,
 } from '../systems/travel';
 import type { HubId, StashMethod } from '../engine/state';
-import { Action, Group, PanelHead, Pill, Pills } from './kit';
+import { Action, Group, Meter, OutcomeTags, PanelHead, Pill, Pills } from './kit';
+import { HUB_PERKS } from '../systems/bases';
 
 type LifestyleTab = 'status' | 'stash' | 'parties' | 'travel';
 const TABS: { id: LifestyleTab; label: string }[] = [
@@ -137,8 +142,9 @@ function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
     setNote(recoverCash(game.sim, method));
     onChange();
   };
-  const wash = () => {
-    setNote(washCash(game.sim, amount));
+  const scrutiny = scrutinyOf(game.sim);
+  const wash = (method: WashMethod) => {
+    setNote(washCash(game.sim, amount, method));
     onChange();
   };
   return (
@@ -169,11 +175,14 @@ function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
           ))}
         </div>
       </Group>
-      <Group title="Wash it clean" meta="15% fee" collapsible open>
-        <p className="meta">A nightclub, a business or a let property turns cash into income. The fee is real, and the books get a story that has to hold.</p>
-        <button data-nav type="button" className="opening-apply" disabled={amount.units <= 0n} onClick={wash}>
-          Wash {money(amount)}
-        </button>
+      <Group title="Wash it clean" meta={`Scrutiny ${scrutiny}/100`} collapsible open>
+        <p className="meta">Pick a route. The fee is real, and every wash leaves a trail; at 60 scrutiny the tax office comes calling.</p>
+        <Meter label="Scrutiny" value={scrutiny} tone="bad" word={scrutiny >= 60 ? 'Audit likely' : scrutiny >= 30 ? 'Noticed' : 'Quiet'} />
+        {(Object.keys(WASH_METHODS) as WashMethod[]).map((method) => {
+          const def = WASH_METHODS[method];
+          const why = amount.units <= 0n ? 'Pick an amount first.' : washBlocker(game.sim, method);
+          return <Action key={method} label={`${def.label} · ${money(amount)}`} hint={def.hint} reason={why} tags={def.tags} onClick={() => wash(method)} />;
+        })}
       </Group>
       <Group title="Leverage" meta={`${lifestyle?.blackmail ?? 0}/100`} collapsible open>
         <p className="meta">Secrets and favours. Spending 30 makes a police problem smaller and returns a favour in cash.</p>
@@ -294,6 +303,7 @@ function Travel({ game, onChange }: { game: Game; onChange: () => void }) {
               <div className="property-card" key={hub.id}>
                 <strong>{hub.label}</strong>
                 <p className="meta">{hub.hint}</p>
+                <OutcomeTags tags={HUB_PERKS[hub.id]} />
                 <p className="meta">Tax break {Math.max(0, 4000 - hub.taxBp) / 100}% · {hub.extradition} extradition · {hub.minWeeks} weeks minimum</p>
                 <button data-nav type="button" className="opening-apply" disabled={Boolean(blocker)} onClick={() => move(hub.id)}>
                   {hub.id === travel.hub ? 'Current base' : blocker ? 'Locked' : 'Move here'}

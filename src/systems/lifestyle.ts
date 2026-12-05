@@ -7,6 +7,8 @@ import { log } from '../engine/events';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from '../engine/sim';
 import { add, formatMoney, multiply, neg, sub, zero, type Money } from '../engine/money';
 import { paths } from '../paths/paths';
+import { yearOfDay } from '../engine/calendar';
+import { depthState } from '../engine/depthState';
 import type { HubId, LifestyleState, PartyRecord, StashMethod } from '../engine/state';
 
 const awe = (sim: Sim): Money => sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day);
@@ -108,19 +110,62 @@ export function recoverCash(sim: Sim, method: StashMethod): string {
   return `${cash(sim, amount)} comes back into the account.`;
 }
 
-/** Turn dirty money clean through a business or a let property. Fee 15%. */
-export function washCash(sim: Sim, amount: Money): string {
+export type WashMethod = 'front' | 'property' | 'crypto';
+
+/** How dirty money gets clean: each route has a fee, a speed and a trail. Scrutiny builds with volume. */
+export const WASH_METHODS: Record<WashMethod, { label: string; hint: string; fee: number; scrutinyPerWeek: number; tags: string[] }> = {
+  front: { label: 'Through a front business', hint: 'Takings that were never taken. Slow and believable.', fee: 0.1, scrutinyPerWeek: 0.25, tags: ['10% fee', 'Safest trail', '+Scrutiny'] },
+  property: { label: 'Through a let property', hint: 'Rent from tenants who do not quite exist.', fee: 0.12, scrutinyPerWeek: 0.35, tags: ['12% fee', '+Scrutiny'] },
+  crypto: { label: 'Through a crypto mixer', hint: 'Fast, deniable, and occasionally on the news.', fee: 0.2, scrutinyPerWeek: 0.12, tags: ['20% fee', 'Fast', 'Leak risk', '+Police heat'] },
+};
+
+/** Why a washing route is closed, or undefined. */
+export function washBlocker(sim: Sim, method: WashMethod): string | undefined {
+  const s = sim.state;
+  if (method === 'front') {
+    const front = (s.business?.companies ?? []).some((company) => company.status !== 'exited' && company.playerManaged) || (paths(sim).crime.fronts?.length ?? 0) > 0;
+    return front ? undefined : 'Needs a business or a front.';
+  }
+  if (method === 'property') return (s.property?.owned.length ?? 0) > 0 ? undefined : 'Needs a let property.';
+  return yearOfDay(s.day) >= 2013 ? undefined : 'Not invented yet.';
+}
+
+export function scrutinyOf(sim: Sim): number {
+  return Math.round(sim.state.lifestyle?.scrutiny ?? 0);
+}
+
+/**
+ * Turn dirty money clean. Dirty money comes out of the crime stash first; otherwise the cash on hand is pushed
+ * through the books (a clean explanation for money with a messy past). The fee depends on the route; every route
+ * adds scrutiny, and the mixer can leak.
+ */
+export function washCash(sim: Sim, amount: Money, method?: WashMethod): string {
   const s = sim.state;
   if (amount.units <= 0n) return 'Nothing to wash.';
-  if (s.player.money.units < amount.units) return 'You do not have that much cash to wash.';
-  const cover = (s.business?.companies ?? []).some((company) => company.status !== 'exited' && company.playerManaged) || (s.property?.owned.length ?? 0) > 0;
-  if (!cover) return 'You need a business or a let property to wash money through.';
-  const fee = multiply(amount, 0.15);
-  addMoney(sim, neg(fee));
-  s.player.flags.push('washed_cash');
-  if (paths(sim).crime.active) paths(sim).crime.heat = clamp(paths(sim).crime.heat + 3, 0, 100);
-  log(sim, { kind: 'system', title: 'Money washed', text: `${cash(sim, amount)} goes through the books and comes back as income, minus the fee.`, significance: 2, eventId: 'wash_cash' });
-  return `The books absorb it. You lose ${cash(sim, fee)} to the fee and gain a clean explanation.`;
+  const route = method ?? (['front', 'property', 'crypto'] as const).find((m) => !washBlocker(sim, m));
+  if (!route) return 'You need a business or a let property to wash money through.';
+  const blocked = washBlocker(sim, route);
+  if (blocked) return blocked;
+  const crime = paths(sim).crime;
+  const fromStash = (crime.stash?.units ?? 0n) >= amount.units;
+  if (!fromStash && s.player.money.units < amount.units) return 'You do not have that much cash to wash.';
+  const def = WASH_METHODS[route];
+  const fee = multiply(amount, def.fee);
+  if (fromStash) {
+    crime.stash = sub(crime.stash!, amount);
+    addMoney(sim, sub(amount, fee));
+  } else addMoney(sim, neg(fee));
+  if (!s.player.flags.includes('washed_cash')) s.player.flags.push('washed_cash');
+  const state = lifestyleState(sim);
+  const weeks = awe(sim).units <= 0n ? 0 : Number(amount.units) / Number(awe(sim).units);
+  state.scrutiny = clamp((state.scrutiny ?? 0) + Math.min(40, weeks * def.scrutinyPerWeek), 0, 100);
+  let leak = '';
+  if (route === 'crypto' && sim.rng.events.chance(0.25)) {
+    crime.heat = clamp(crime.heat + 12, 0, 100);
+    leak = ' A wallet you used turns up in a court filing; the police take an interest.';
+  } else if (crime.active) crime.heat = clamp(crime.heat + 3, 0, 100);
+  log(sim, { kind: 'system', title: 'Money washed', text: `${cash(sim, amount)} ${def.label.toLowerCase()}, minus ${cash(sim, fee)}.`, significance: 2, eventId: 'wash_cash' });
+  return `The books absorb it. You lose ${cash(sim, fee)} to the fee and gain a clean explanation. Scrutiny ${Math.round(state.scrutiny)}/100.${leak}`;
 }
 
 /** Monthly check: a high-heat life can lose part of a stash to a freeze or a search. */
@@ -129,6 +174,7 @@ export function auditStash(sim: Sim): void {
   if (!state) return;
   if (state.lastAuditDay !== undefined && sim.state.day - state.lastAuditDay < 28) return;
   state.lastAuditDay = sim.state.day;
+  if (state.scrutiny) state.scrutiny = Math.max(0, state.scrutiny - 4);
   const crime = paths(sim).crime;
   const risk = clamp((crime.heat / 220) + (state.items.includes('yacht') ? -0.05 : 0), 0.02, 0.4);
   if (!sim.rng.events.chance(risk)) return;
@@ -234,6 +280,7 @@ export function attendParty(sim: Sim): string {
   const guests = 20 + tier * 20;
   const guestOccupations = tier >= 3 ? ['a cabinet minister', 'a hedge fund partner', 'a stadium singer', 'a shipping family'] : ['a fund manager', 'a club owner', 'a television producer', 'a property developer'];
   const contact = invite(sim, guestOccupations[sim.rng.npc.int(0, guestOccupations.length - 1)]!);
+  if (contact) depthState(sim).pendingGuest = { npcId: contact, kind: 'attended', tier: tier >= 3 ? 'power' : 'mixed' };
   state.clout = clamp(state.clout + 8 + tier * 4, 0, 100);
   state.blackmail = clamp(state.blackmail + 5 + tier * 3, 0, 100);
   s.player.happiness = clamp(s.player.happiness + 4, 0, 100);
@@ -270,8 +317,9 @@ export function hostParty(sim: Sim, config: PartyConfig): string {
   state.lastPartyDay = s.day;
   const guestCount = 20 + config.wildness * 25 + (config.guestTier === 'power' ? 30 : config.guestTier === 'underworld' ? 10 : 0);
   const guestOccupation = config.guestTier === 'power' ? 'a minister' : config.guestTier === 'underworld' ? 'a man with no company' : 'a face from the screen';
-  invite(sim, guestOccupation);
+  const keyGuest = invite(sim, guestOccupation);
   invite(sim, config.guestTier === 'underworld' ? 'a nightclub owner' : 'a private banker');
+  if (keyGuest) depthState(sim).pendingGuest = { npcId: keyGuest, kind: 'hosted', tier: config.guestTier };
   const gain = 10 + config.wildness * 6 + (config.guestTier === 'power' ? 10 : config.guestTier === 'underworld' ? 6 : 2) + (config.vibe === 'charity' ? 4 : 0);
   state.clout = clamp(state.clout + gain, 0, 100);
   state.blackmail = clamp(state.blackmail + (config.security === 'none' ? 4 : 10) + config.wildness * 4 + (config.guestTier === 'power' ? 6 : 0), 0, 100);

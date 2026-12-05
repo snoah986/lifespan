@@ -14,13 +14,14 @@
  * Pure: no DOM or React. Rolls only while the player is in football (`events` for play, `health` for knocks), so a
  * life without football rolls exactly as before. Reads visible attributes only.
  */
+import { careerBeat, moodOf, nudgeClub, roleOf, trustOf, type Role } from './footballCareer';
 import { FAILING_GRADES, streetBar } from '../engine/earlyLife';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply, type Money } from '../engine/money';
 import { yearOfDay } from '../engine/calendar';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
-import type { Card, FootballLife } from '../engine/state';
+import type { Card, CardChoice, FixtureStakes, FootballLife } from '../engine/state';
 import { schooling } from '../engine/schooling';
 import { startJob } from './career';
 import { joinFameLane } from '../paths/fame';
@@ -124,12 +125,12 @@ export function tierPay(sim: Sim, tier: FootballTier, age = playerAge(sim)): { s
   return { share: 0, line: female(sim) && !proWomen ? 'Semi-pro terms · a day job still needed' : 'Professional contract' };
 }
 
-function weeklyAverage(sim: Sim): Money {
+export function weeklyAverage(sim: Sim): Money {
   const s = sim.state;
   return sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day);
 }
 
-function clubName(sim: Sim, tier: FootballTier): string {
+export function clubName(sim: Sim, tier: FootballTier): string {
   const rng = sim.rng.events;
   const place = rng.pick(places(sim));
   const girls = female(sim) && playerAge(sim) < 18;
@@ -151,7 +152,7 @@ function clubName(sim: Sim, tier: FootballTier): string {
  * The next rung a scout can offer. Children go park → top grassroots → academy (from U9); non-league is the 16+
  * route (and where released academy players drop to); the professional trial is for 18–23s.
  */
-function nextRung(sim: Sim, tier: FootballTier, age: number): FootballTier | undefined {
+export function nextRung(sim: Sim, tier: FootballTier, age: number): FootballTier | undefined {
   if (closedLadder(sim)) return tier < 1 ? 1 : undefined;
   if (age < 8) return tier < 1 ? 1 : undefined;
   if (age < 16) return tier === 0 ? 1 : tier < 3 ? 3 : undefined;
@@ -161,7 +162,7 @@ function nextRung(sim: Sim, tier: FootballTier, age: number): FootballTier | und
   return undefined;
 }
 
-function push(f: FootballLife, line: string): void {
+export function push(f: FootballLife, line: string): void {
   f.recent.push(line);
   if (f.recent.length > 6) f.recent.splice(0, f.recent.length - 6);
 }
@@ -282,8 +283,8 @@ export function tickFootball(sim: Sim, days: number): Card[] {
     leaveFootball(sim, 'Retired: the knees voted first.');
     return [];
   }
-  // Professionals are paid and played by the athlete career.
-  if (f.tier === 4 && s.player.job?.careerId === 'athlete') return [];
+  // Professionals are paid by the athlete career; the football life still runs their matchdays and career beats.
+  const paidByCareer = f.tier === 4 && s.player.job?.careerId === 'athlete';
   if (f.doubleUp && !schoolFixturesOpen(sim)) f.doubleUp = false;
 
   const weeks = days / 7;
@@ -326,7 +327,8 @@ export function tickFootball(sim: Sim, days: number): Card[] {
   if (active > 0 && f.outDays === 0) {
     const rng = sim.rng.events;
     const expect = (n: number) => Math.floor(n) + (rng.chance(n - Math.floor(n)) ? 1 : 0);
-    const games = Math.min(30, expect(active * 0.72) + (f.doubleUp ? expect(active * 0.35) : 0));
+    const minutes = roleOf(f) === 'bench' ? 0.4 : roleOf(f) === 'rotation' ? 0.75 : 1;
+    const games = Math.min(30, expect(active * 0.72 * minutes) + (f.doubleUp ? expect(active * 0.35) : 0));
     let best = 0;
     for (let i = 0; i < games; i++) {
       const rating = matchRating(sim, f);
@@ -349,12 +351,17 @@ export function tickFootball(sim: Sim, days: number): Card[] {
   }
   f.buzz = clamp(f.buzz * Math.pow(0.97, weeks), 0, 100);
   // Form drifts back towards a level set by the training focus; injuries knock it down.
-  const formTarget = 50 + t.form * 8 - (outWeeks > 0 ? 10 : 0);
+  const formTarget = 50 + t.form * 8 - (outWeeks > 0 ? 10 : 0) + ((f.mood ?? 60) - 60) / 8;
   f.form = clamp(formTarget + (f.form - formTarget) * Math.exp(-0.08 * weeks), 0, 100);
 
   // Pay.
   const pay = tierPay(sim, f.tier, age);
-  if (pay.share > 0 && active > 0) addMoney(sim, multiply(weeklyAverage(sim), pay.share * active));
+  if (pay.share > 0 && active > 0 && !paidByCareer) addMoney(sim, multiply(weeklyAverage(sim), pay.share * active * (f.contract?.wageMult ?? 1)));
+  // Contracts, bids, slumps, rivals and being dropped: one career beat now and then (footballCareer.ts).
+  if (!cards.length) {
+    const beat = careerBeat(sim, f, days);
+    if (beat) cards.push(beat);
+  }
   return cards;
 }
 
@@ -393,14 +400,29 @@ function matchdayCard(sim: Sim, f: FootballLife): Card {
       ],
     });
   }
+  // Stakes and the state of the game decide which call is on the table.
+  const stakes: FixtureStakes = (f.tier >= 3 || (f.tier === 2 && age >= 17)) && rng.chance(f.tier === 4 ? 0.3 : 0.15) ? 'big_stage' : rng.chance(0.18) ? 'derby' : comp === 'cup' ? 'cup' : 'league';
+  const scenario = rng.pick(['level', 'leading', 'chasing'] as const);
+  f.matchday.stakes = stakes;
+  f.matchday.scenario = scenario;
+  const label = stakes === 'derby' ? `Derby v ${opponent}` : stakes === 'big_stage' ? `Big stage v ${opponent}` : `${what} v ${opponent}`;
+  const moment = scenario === 'leading' ? 'One up with fifteen to go.' : scenario === 'chasing' ? 'One down at half-time.' : 'Level, and the game is opening up.';
+  const crowd = stakes === 'derby' ? 'Their lot have been singing about you all week.' : stakes === 'big_stage' ? 'Cameras, a full stand, your name on the teamsheet.' : f.buzz >= 30 ? 'Someone with a notebook is on the touchline.' : 'Cold morning, half-time oranges, parents shouting.';
+  const third: CardChoice =
+    scenario === 'leading'
+      ? { id: 'sit_deep', label: 'Protect the lead', hint: 'Sit deep, kill the clock. The manager loves it; the scouts yawn.', tags: ['+Manager trust', '-Scout buzz', 'Late-goal risk'] }
+      : scenario === 'level' && stakes !== 'league'
+        ? { id: 'set_piece', label: 'Play for the big moment', hint: 'Wait for the free kick, the corner, the one chance. Hero or villain.', tags: ['++Buzz if it lands', '-Dressing room if not'] }
+        : { id: 'press_high', label: 'Press high', hint: 'Win it back in their half. Chances come; so do cramp and late tackles.', tags: ['+Win chance', '+Fatigue', '+Knock risk'] };
   return systemCard(sim, 'football_matchday', {
-    title: `Matchday: ${what} v ${opponent}`,
-    body: f.buzz >= 30 ? 'Someone with a notebook is on the touchline.' : 'Cold morning, half-time oranges, parents shouting.',
+    title: `Matchday: ${label}`,
+    body: `${crowd} ${moment}`,
     category: 'leisure',
     interrupt: 'people',
     choices: [
-      { id: 'teamplay', label: 'Play for the team', hint: 'Pass, press, track back. Solid game, coach trusts you.', tags: ['+Form', 'Steady'] },
-      { id: 'spotlight', label: 'Go for the stats', hint: 'Shoot on sight. Highlight reel or a howler.', tags: ['+Scout buzz', '+Howler risk'] },
+      { id: 'teamplay', label: 'Play for the team', hint: 'Pass, press, track back. Solid game, coach trusts you.', tags: ['+Form', '+Manager trust'] },
+      { id: 'spotlight', label: 'Go for the stats', hint: 'Shoot on sight. Highlight reel or a howler.', tags: ['+Scout buzz', '+Howler risk', '-Dressing room'] },
+      third,
     ],
   });
 }
@@ -449,7 +471,7 @@ function offerTrial(sim: Sim, f: FootballLife): Card | undefined {
   });
 }
 
-function moveUp(sim: Sim, f: FootballLife, to: FootballTier, club: string): string {
+export function moveUp(sim: Sim, f: FootballLife, to: FootballTier, club: string): string {
   const from = f.tier;
   f.tier = to;
   f.club = club;
@@ -468,7 +490,7 @@ function moveUp(sim: Sim, f: FootballLife, to: FootballTier, club: string): stri
   return `You're in. ${club}. ${pay.line}.`;
 }
 
-function release(sim: Sim, f: FootballLife, why: string): Card {
+export function release(sim: Sim, f: FootballLife, why: string): Card {
   f.releases++;
   const down = Math.max(0, f.tier - 2) as FootballTier;
   f.offer = undefined;
@@ -545,6 +567,8 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
       const cards: Card[] = [];
       let rating: number;
       let text: string;
+      const swing = md.stakes === 'big_stage' ? 1.3 : md.stakes === 'derby' ? 1.15 : 1;
+      let buzzMult = 1;
       if (choiceId === 'sub_off') {
         rating = 5.5;
         f.form = clamp(f.form - 2, 0, 100);
@@ -556,20 +580,61 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
           text = `You stay on and limp through it (${rating.toFixed(1)}). It's worse in the morning.`;
         } else text = rating >= 7.5 ? `You stay on and run it off. ${rating.toFixed(1)}: the touchline noticed.` : `You stay on but it shows. ${rating.toFixed(1)}.`;
       } else if (choiceId === 'spotlight') {
-        rating = matchRating(sim, f, 1.8) + 0.2;
+        rating = matchRating(sim, f, 1.8 * swing) + 0.2;
         text = rating >= 8 ? `Shot on sight and it paid off. ${rating.toFixed(1)}, highlights material.` : rating < 5.5 ? `Every shot went in the car park. ${rating.toFixed(1)}. The coach says nothing, loudly.` : `Some hits, some misses. ${rating.toFixed(1)}.`;
+        nudgeClub(f, { mood: rating >= 8 ? 1 : -3, trust: rating < 5.5 ? -3 : 0 });
+      } else if (choiceId === 'press_high') {
+        rating = matchRating(sim, f, 1.2 * swing) + 0.3;
+        f.fatigue = clamp(f.fatigue + 8, 0, 100);
+        nudgeClub(f, { trust: 2, mood: 1 });
+        if (sim.rng.health.chance(0.12)) {
+          cards.push(...knock(sim, f, true));
+          text = `You press until your hamstring files a complaint (${rating.toFixed(1)}).`;
+        } else text = rating >= 7.5 ? `You hunt in packs and they crack. ${rating.toFixed(1)}.` : `All running, not much end product. ${rating.toFixed(1)}, and legs like lead.`;
+      } else if (choiceId === 'sit_deep') {
+        rating = matchRating(sim, f, 0.5) + 0.1;
+        buzzMult *= 0.5;
+        if (rng.chance(0.2)) {
+          nudgeClub(f, { trust: -3, mood: -3 });
+          f.form = clamp(f.form - 3, 0, 100);
+          text = `Ninety-first minute: they equalise from a ball you should have cleared. ${rating.toFixed(1)}.`;
+        } else {
+          nudgeClub(f, { trust: 4 });
+          text = `Ten men behind the ball and the clock does the rest. ${rating.toFixed(1)}. The manager points at you.`;
+        }
+      } else if (choiceId === 'set_piece') {
+        rating = matchRating(sim, f, 2.2 * swing);
+        if (rating >= 7.5) {
+          f.buzz = clamp(f.buzz + 10, 0, 100);
+          nudgeClub(f, { trust: 3, mood: 4 });
+          text = `The free kick. Top corner. ${rating.toFixed(1)}, and the moment people will describe wrongly for years.`;
+        } else {
+          rating -= 0.5;
+          nudgeClub(f, { mood: -2 });
+          text = `The big moment came and went over the bar. ${rating.toFixed(1)}.`;
+        }
       } else {
         rating = matchRating(sim, f, 0.6) + 0.3;
         f.form = clamp(f.form + 2, 0, 100);
+        nudgeClub(f, { trust: 3, mood: 2 });
         text = rating >= 7.5 ? `Ran the midfield. ${rating.toFixed(1)}, and the coach shook your hand.` : `Tidy, honest, unspectacular. ${rating.toFixed(1)}.`;
+      }
+      // The occasion: a derby swings the dressing room, the big stage swings everything.
+      if (md.stakes === 'derby') {
+        nudgeClub(f, { mood: rating >= 7 ? 4 : -4 });
+        text += rating >= 7 ? ' Derby won, and the group chat is unbearable.' : ' A derby lost. Monday is long.';
+      } else if (md.stakes === 'big_stage') {
+        sim.state.player.stress = clamp(sim.state.player.stress + 4, 0, 100);
+        buzzMult *= 1.5;
+        if (sim.state.player.paths.fame.active) sim.state.player.paths.fame.reputation = clamp((sim.state.player.paths.fame.reputation ?? 50) + (rating >= 7.5 ? 2 : rating < 5.5 ? -2 : 0), 0, 100);
       }
       const goals = scoreGoals(sim, rating);
       f.apps++;
       f.goals += goals;
       if (goals) text += goals === 2 ? ' Two goals.' : ' A goal.';
       f.form = clamp(f.form + (rating - 6.3) * 1.5, 0, 100);
-      f.buzz = clamp(f.buzz + Math.max(0, rating - 6.5) * (md.comp === 'league' ? 6 : 8) * (choiceId === 'spotlight' ? 1.4 : 1), 0, 100);
-      push(f, `${md.comp === 'cup' ? 'Cup' : md.comp === 'school' ? 'School' : 'League'} v ${md.opponent}: ${rating.toFixed(1)}`);
+      f.buzz = clamp(f.buzz + Math.max(0, rating - 6.5) * (md.comp === 'league' ? 6 : 8) * (choiceId === 'spotlight' ? 1.4 : 1) * buzzMult, 0, 100);
+      push(f, `${md.stakes === 'derby' ? 'Derby' : md.stakes === 'big_stage' ? 'Big stage' : md.comp === 'cup' ? 'Cup' : md.comp === 'school' ? 'School' : 'League'} v ${md.opponent}: ${rating.toFixed(1)}`);
       if (rating >= 7.8) {
         f.standouts++;
         if (f.buzz >= 25 || rating >= 9.2) {
@@ -649,6 +714,12 @@ export interface FootballView {
   ladderNote?: string;
   /** Why scouts won't call right now (police heat, a caution, exhaustion), in one line. */
   trialBar?: string;
+  /** Paid football: manager trust, dressing-room mood, role, contract and rival. */
+  trust?: number;
+  mood?: number;
+  role?: Role;
+  contract?: string;
+  rival?: string;
 }
 
 function trialBar(sim: Sim, f: FootballLife | undefined): string | undefined {
@@ -683,5 +754,8 @@ export function footballView(sim: Sim): FootballView {
     outWeeks: Math.ceil(f.outDays / 7),
     ...(ladderNote(sim) ? { ladderNote: ladderNote(sim) } : {}),
     ...(trialBar(sim, f) ? { trialBar: trialBar(sim, f) } : {}),
+    ...(f.tier >= 2 ? { trust: Math.round(trustOf(f)), mood: Math.round(moodOf(f)), role: roleOf(f) } : {}),
+    ...(f.contract ? { contract: `${f.contract.minutes ? 'Minutes promised' : f.contract.wageMult > 1 ? 'Top wage' : 'Standard'} · until ${yearOfDay(f.contract.until)}` } : {}),
+    ...(f.rival ? { rival: f.rival.name } : {}),
   };
 }

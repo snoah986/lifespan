@@ -97,9 +97,51 @@ export function makeWill(sim: Sim, ids: string[], shares?: Record<string, number
   }
   const p = sim.state.player;
   const weights = Object.fromEntries(unique.map((id) => [id, Math.max(0, shares?.[id] ?? 1)]));
+  const before = p.will?.signedDay !== undefined ? p.will : undefined;
+  const reactions = willReactions(sim, before ? shareMap(before.beneficiaries, before.shares) : undefined, shareMap(unique, weights));
   p.will = { ...(p.will ?? { beneficiaries: [] }), beneficiaries: unique, shares: weights, signedDay: sim.state.day };
   log(sim, { kind: 'milestone', title: 'A will signed', text: `A will, witnessed and filed, naming ${unique.length} beneficiar${unique.length === 1 ? 'y' : 'ies'}.`, significance: 3, eventId: 'will_signed' });
-  return 'The will is signed and filed. The solicitor keeps a copy; so should you.';
+  return `The will is signed and filed. The solicitor keeps a copy; so should you.${reactions ? ` ${reactions}` : ''}`;
+}
+
+function shareMap(ids: string[], shares?: Record<string, number>): Record<string, number> {
+  const weights = ids.map((id) => Math.max(0, shares?.[id] ?? 1));
+  const total = weights.reduce((sum, w) => sum + w, 0) || 1;
+  return Object.fromEntries(ids.map((id, i) => [id, weights[i]! / total]));
+}
+
+/**
+ * Wills get talked about. The spouse and living children compare what they are left with an even split (and with the
+ * last will, if there was one): cut out stings and leaves a grudge, a short share cools things, a generous one warms
+ * them. Only a change in treatment moves anyone, so re-signing the same will is quiet. Returns one short line.
+ */
+function willReactions(sim: Sim, previous: Record<string, number> | undefined, next: Record<string, number>): string {
+  const family = Object.values(sim.state.npcs).filter((n) => isAlive(n) && n.id !== sim.state.player.id && (n.relation === 'child' || n.bond === 'spouse'));
+  if (family.length === 0) return '';
+  const fair = 1 / family.length;
+  const hurt: string[] = [];
+  const pleased: string[] = [];
+  for (const npc of family) {
+    const now = next[npc.id] ?? 0;
+    const was = previous ? (previous[npc.id] ?? 0) : fair;
+    if (Math.abs(now - was) < 0.05) continue;
+    if (now === 0) {
+      npc.relationship = Math.max(-100, npc.relationship - 15);
+      npc.grudge = Math.min(20, npc.grudge + 4);
+      hurt.push(npc.firstName);
+    } else if (now < was) {
+      npc.relationship = Math.max(-100, npc.relationship - 6);
+      hurt.push(npc.firstName);
+    } else {
+      npc.relationship = Math.min(100, npc.relationship + 5);
+      pleased.push(npc.firstName);
+    }
+  }
+  const list = (names: string[]) => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+  const parts: string[] = [];
+  if (hurt.length) parts.push(`${list(hurt)} ${hurt.length === 1 ? 'finds' : 'find'} out, and ${hurt.length === 1 ? 'takes' : 'take'} it badly.`);
+  if (pleased.length) parts.push(`${list(pleased)} ${pleased.length === 1 ? 'is' : 'are'} quietly touched.`);
+  return parts.join(' ');
 }
 
 /** Divide the estate on death: named shares first, else living children; charity shares leave the family. */

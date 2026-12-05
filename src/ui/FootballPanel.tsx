@@ -43,6 +43,16 @@ export function FootballGroup({ game, onChange }: { game: Game; onChange: () => 
       <Meter label="Form" value={v.form ?? 0} word={(v.form ?? 0) >= 65 ? 'flying' : (v.form ?? 0) >= 45 ? 'steady' : 'struggling'} />
       <Meter label="Fatigue" value={v.fatigue ?? 0} tone={(v.fatigue ?? 0) > 60 ? 'bad' : 'accent'} word={(v.fatigue ?? 0) > 60 ? 'knock risk up' : 'fresh enough'} />
       <Meter label="Scouts" value={v.buzz ?? 0} tone="accent" word={(v.buzz ?? 0) >= 25 ? 'watching' : 'not yet'} />
+      {v.role && (
+        <>
+          <Meter label="Manager trust" value={v.trust ?? 50} tone={(v.trust ?? 50) >= 40 ? 'good' : 'bad'} word={v.role === 'starter' ? 'starter' : v.role === 'rotation' ? 'rotation' : 'bench'} />
+          <Meter label="Dressing room" value={v.mood ?? 60} tone={(v.mood ?? 60) >= 45 ? 'good' : 'bad'} word={(v.mood ?? 60) >= 65 ? 'with you' : (v.mood ?? 60) >= 45 ? 'neutral' : 'cold'} />
+          <Pills>
+            {v.contract && <Pill label="Contract" value={v.contract} />}
+            {v.rival && <Pill label="Rival" value={v.rival} tone="bad" />}
+          </Pills>
+        </>
+      )}
       <p className="meta">This week’s training</p>
       <div className="segmented" role="group" aria-label="Training focus">
         {FOCUSES.map((focus) => (

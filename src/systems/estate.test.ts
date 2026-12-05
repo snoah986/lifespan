@@ -76,6 +76,20 @@ describe('estate: the will editor', () => {
     expect(record.inherited?.units).toBeGreaterThan(0n);
   });
 
+  it('lets the family react: cut out stings, a bigger share warms, re-signing is quiet', () => {
+    const { game, child, second } = parentOf('estate-reactions');
+    const [r1, r2, g2] = [child.relationship, second.relationship, second.grudge];
+    const note = makeWill(game.sim, [child.id]);
+    expect(note).toMatch(new RegExp(`${second.firstName} finds out`));
+    expect(note).toMatch(new RegExp(`${child.firstName} is quietly touched`));
+    expect(second.relationship).toBe(Math.max(-100, r2 - 15));
+    expect(second.grudge).toBe(Math.min(20, g2 + 4));
+    expect(child.relationship).toBe(Math.min(100, r1 + 5));
+    const again = makeWill(game.sim, [child.id]);
+    expect(again).not.toMatch(/finds out|touched/);
+    expect(second.relationship).toBe(Math.max(-100, r2 - 15));
+  });
+
   it('refuses an empty will and a dead beneficiary', () => {
     const { game, child } = parentOf('estate-refuse');
     expect(makeWill(game.sim, [])).toMatch(/at least one/i);

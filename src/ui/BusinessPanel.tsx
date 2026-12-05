@@ -15,6 +15,8 @@ import { add, formatMoney, multiply, zero, type Money } from '../engine/money';
 import { formatDate } from '../engine/calendar';
 import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, BUYOUT_BOARD, chooseStaffAgreement, chooseSupplierStrategy, closeOption, estimateOptionPremium, foundBusiness, injectCapital, investPrivateVenture, ipo, issueDebt, linkCrimeFront, openOption, optionPayoutAtPrice, publicAssets, quarterlyAction, repayDebt, scaleBusiness, scaleBusinessToFranchise, sellPosition, sweepDividend, tuneOperations, VENTURE_BOARD } from '../world/business';
 import type { BusinessCompany, MarketAsset, OptionContract, PortfolioPosition } from '../engine/state';
+import { BigPlays } from './WealthPanel';
+import { equityOf } from '../systems/wealth';
 import { ButtonRow, Facts, Field, Group, LockNote, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
 
 const SECTORS: BusinessCompany['sector'][] = ['hospitality', 'retail', 'franchise', 'media', 'tech', 'logistics', 'finance', 'property'];
@@ -101,7 +103,8 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
   const owned = book.companies.filter((c) => c.playerManaged && c.status !== 'exited');
   const passive = book.companies.filter((c) => !c.playerManaged && c.equityPct > 0);
   const businessValue = owned.reduce((sum, company) => add(sum, local(multiply(company.valuation, company.equityPct / 100))), zero(currency));
-  const netWorth = add(add(add(s.player.money, stockValue), betValue), businessValue);
+  const bigValue = (s.depth?.positions ?? []).reduce((sum, position) => add(sum, local(equityOf(position))), zero(currency));
+  const netWorth = add(add(add(add(s.player.money, stockValue), betValue), businessValue), bigValue);
   const age = adultReason(game, 18, 'Running a business');
   const blocked = game.blocked ? 'Answer the card in front of you first.' : undefined;
   const lock = age ?? blocked;
@@ -278,6 +281,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
               </details>
             </article>
           </div>
+          <BigPlays game={game} lock={lock} onNote={(text) => { setNote(text); onChange(); }} />
         </section>
       )}
 
@@ -393,6 +397,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
             <div><span>Shares and bets</span><strong>{cashOf(game, stockValue)}</strong></div>
             <div><span>Open bets</span><strong>{cashOf(game, betValue)}</strong></div>
             <div><span>Businesses</span><strong>{cashOf(game, businessValue)}</strong></div>
+            {bigValue.units !== 0n && <div><span>Big plays</span><strong>{cashOf(game, bigValue)}</strong></div>}
             <div className="bag-total"><span>Net worth</span><strong>{cashOf(game, netWorth)}</strong></div>
           </div>
           <Group title="Investments" meta={book.positions.length ? `${book.positions.length} investments` : 'Empty'}>
@@ -426,6 +431,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
               <OptionPosition key={option.id} game={game} option={option} asset={assets.find((asset) => asset.id === option.assetId)} local={local} run={run} blocked={blocked} />
             ))}
           </Group>
+          <BigPlays game={game} lock={lock} onNote={(text) => { setNote(text); onChange(); }} />
           <Group title="Businesses" meta={owned.length ? cashOf(game, businessValue) : 'None'}>
             {owned.length === 0 && <p className="meta">No businesses owned. Deals has three ways in.</p>}
             {owned.map((c) => (

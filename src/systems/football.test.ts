@@ -101,7 +101,9 @@ describe('football: training, doubling up and the season', () => {
     const matchdays = seen.filter((c) => c.eventId === 'football_matchday');
     expect(matchdays.length).toBeGreaterThan(0);
     const ids = matchdays[0]!.choices.map((c) => c.id).sort();
-    expect([['spotlight', 'teamplay'], ['play_through', 'sub_off']]).toContainEqual(ids);
+    // An ordinary matchday: team, stats and one tactical call; a knock: play on or come off.
+    const tactical = ids.length === 3 && ids.includes('teamplay') && ids.includes('spotlight') && ids.some((id) => ['press_high', 'sit_deep', 'set_piece'].includes(id));
+    expect(tactical || ids.join() === 'play_through,sub_off').toBe(true);
     expect(matchdays.every((c) => (c.outcome?.text.length ?? 0) > 10)).toBe(true);
     expect(matchdays.some((c) => /\d\.\d/.test(c.outcome!.text))).toBe(true);
     expect(g.football().apps).toBeGreaterThan(10);

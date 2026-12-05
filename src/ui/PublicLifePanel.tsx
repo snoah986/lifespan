@@ -3,6 +3,8 @@ import { dealsOpen } from '../engine/earlyLife';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney } from '../engine/money';
+import { formatDate } from '../engine/calendar';
+import { ACTION_COOLDOWN_DAYS } from '../paths/paths';
 import { fameProfile } from '../paths/fame';
 import { factionsOf } from '../paths/crimeScale';
 import { openCases } from '../engine/justiceLedger';
@@ -53,6 +55,7 @@ export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChan
     ? 'Your name can bring a bigger crowd to your companies. Clean-image deals may walk if the heat keeps rising.'
     : 'Your name can lift a company’s crowd and sales. Bad press can lower trust in both.');
   if (partner && path.active) dynamicRipples.push(`${partner.firstName} is part of the public story now. Joint deals can grow; a split can become tomorrow’s headline.`);
+  const nextMove = path.lastActionDay !== undefined && s.day - path.lastActionDay < ACTION_COOLDOWN_DAYS ? path.lastActionDay + ACTION_COOLDOWN_DAYS : undefined;
   const rippleLines = [...latestRipples.map((ripple) => `${ripple.title}: ${ripple.text}`), ...dynamicRipples].slice(0, 4);
 
   return (
@@ -68,6 +71,7 @@ export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChan
           </Pills>
         </div>
       </PanelHead>
+      {path.active && <p className="meta move-cap" role="status">1 big move a month · {nextMove === undefined ? 'free now' : `next on ${formatDate(nextMove, s.region)}`}. Press, sponsors and rivals reply as cards.</p>}
       <section className="fame-ripples" aria-live="polite" aria-label="Active Ripples">
         <strong>Active Ripples</strong>
         {rippleLines.length ? <ul>{rippleLines.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</ul> : <p>No big crossovers right now. Fame moves quietly until another part of life catches up.</p>}

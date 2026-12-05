@@ -3217,3 +3217,9 @@ em.down { color: var(--bad); }
 .move-wait { margin: 0.4rem 0 0; font-style: italic; }
 .not-now { margin-top: 0.5rem; opacity: 0.85; }
 .not-in-yet { padding: 0.8rem 0; }
+
+/* Big plays (late-game wealth) */
+.big-play-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 1rem; }
+.big-play .outcome-tags { margin: .15rem 0; }
+.big-play .lock-reason { font-style: italic; }
+.big-positions { margin-top: .6rem; display: grid; gap: .4rem; }
