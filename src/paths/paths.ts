@@ -222,7 +222,8 @@ export const heatOf = (heat: number, perf?: PathPerformance): number => Math.rou
 
 /** Police heat after a crime, after the policing and sentencing bills have had their say. */
 export function crimeHeat(sim: Sim, heat: number, perf?: PathPerformance): number {
-  return Math.round(heatOf(heat, perf) * (1 + (sim.state.policyModifiers.policeHeatBp ?? 0) / 10_000));
+  const macro = sim.state.world?.economy?.heatBp ?? 0;
+  return Math.round(heatOf(heat, perf) * (1 + ((sim.state.policyModifiers.policeHeatBp ?? 0) + macro) / 10_000));
 }
 
 export interface ActionDef {

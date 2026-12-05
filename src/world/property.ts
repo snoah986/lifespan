@@ -11,6 +11,7 @@ import { add, multiply, money, neg, sub, zero, type Money } from '../engine/mone
 import { newId, type Sim } from '../engine/sim';
 import type { Card, OwnedProperty } from '../engine/state';
 import { mortgageWeeklyPayment } from '../systems/finance';
+import { policyRateBp } from './cycles';
 
 export const PROPERTY_KINDS = {
   flat: { label: 'One-bed flat', hint: 'Small, easy to let, slow to grow.', priceWeeks: 60, rentWeeks: 0.55, costsWeeks: 0.12 },
@@ -42,7 +43,7 @@ function monthOrdinal(day: number): number {
 /** Investment-mortgage rate: the bank rate plus a landlord spread, or the fixed deal taken at purchase. */
 export function mortgageRateBp(sim: Sim, property?: OwnedProperty): number {
   if (property?.rateType === 'fixed') return property.fixedRateBp ?? 600;
-  const bank = sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500;
+  const bank = policyRateBp(sim);
   return bank + 100;
 }
 
@@ -106,7 +107,7 @@ export function portfolioView(sim: Sim): PropertyPortfolioView {
     }),
     { rent: zero(currency), mortgage: zero(currency), costs: zero(currency), net: zero(currency), value: zero(currency), equity: zero(currency) },
   );
-  return { rows, totals, bankRateBp: sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500, news: propertyNews(sim), manager: ledger.manager };
+  return { rows, totals, bankRateBp: policyRateBp(sim), news: propertyNews(sim), manager: ledger.manager };
 }
 
 /** Deposit needed to buy one of these (clean money, after a small discount for estate agents). */

@@ -7,12 +7,14 @@ import { yearOfDay } from '../engine/calendar';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { macroState, policyRateBp } from '../world/cycles';
 import { hubTaxReliefBp } from './travel';
+import { partnerWeeklyIncome } from './partner';
 
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   if (inPrison(sim)) return money(awe.currency, 0n);
-  return add(baseIncome(sim, awe), pathExtraIncome(sim));
+  return add(add(baseIncome(sim, awe), pathExtraIncome(sim)), partnerWeeklyIncome(sim));
 }
 
 /** Wages, service pay or benefits (path royalties and pensions come on top). */
@@ -45,7 +47,7 @@ export function weeklyCosts(sim: Sim): Money {
   // Historical rent packs describe a whole occupied dwelling; the player simulation shares a household's rent burden.
   const localRentShare = local === undefined ? undefined : multiply(local, (housingShare / 0.18) * 0.23);
   const rent = multiply(localRentShare ?? multiply(awe, housingShare), Math.max(0.1, 1 + (sim.state.policyModifiers.housingCostBp + profile.rentBp) / 10_000));
-  const mortgage = assets?.housing.tenure === 'mortgaged' ? mortgageWeeklyPayment(assets.housing.mortgageBalance, assets.housing.rateType === 'fixed' ? assets.housing.fixedRateBp ?? 600 : sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500, assets.housing.yearsLeft) : money(awe.currency, 0n);
+  const mortgage = assets?.housing.tenure === 'mortgaged' ? mortgageWeeklyPayment(assets.housing.mortgageBalance, assets.housing.rateType === 'fixed' ? assets.housing.fixedRateBp ?? 600 : policyRateBp(sim), assets.housing.yearsLeft) : money(awe.currency, 0n);
   const housing = assets?.housing.tenure === 'owned' ? money(awe.currency, 0n) : assets?.housing.tenure === 'mortgaged' ? mortgage : rent;
   // Everything else: most of what comes in goes out (a typical saving rate is under 10%), with a subsistence floor.
   const floor = multiply(awe, 0.15);
@@ -69,8 +71,11 @@ export function mortgageWeeklyPayment(balance: Money, rateBp: number, yearsLeft:
 
 export function homePrice(sim: Sim): Money {
   // Prefer local historical prices; retain the earnings-based fallback for saves without city series.
-  return sim.economy.averageHousePrice(sim.state.country, sim.state.day, sim.state.city)
-    ?? multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 4.2 * 52);
+  const base =
+    sim.economy.averageHousePrice(sim.state.country, sim.state.day, sim.state.city) ??
+    multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 4.2 * 52);
+  const cycle = macroState(sim.state).propertyBp;
+  return cycle === 0 ? base : scale(base, BigInt(10_000 + cycle), 10_000n);
 }
 
 export interface HomePurchase {
@@ -88,7 +93,7 @@ export function homePurchase(sim: Sim, rateType: 'fixed' | 'variable' | 'cash' =
   const depositRateBp = rateType === 'cash' ? 10_000 : Math.max(500, 1000 - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
   const deposit = rateType === 'cash' ? price : scale(price, BigInt(depositRateBp), 10_000n);
   const mortgage = sub(price, deposit);
-  const rateBp = rateType === 'fixed' ? 600 : sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500;
+  const rateBp = rateType === 'fixed' ? 600 : policyRateBp(sim);
   const monthly = multiply(mortgageWeeklyPayment(mortgage, rateBp, 25), 52 / 12);
   return { price, deposit, mortgage, monthly };
 }

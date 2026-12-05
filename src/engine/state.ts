@@ -504,7 +504,7 @@ export interface Headline {
 /** One cross-system consequence, for the stage ticker and the Chronicle (engine/ripples.ts). */
 export interface RippleNote {
   day: Day;
-  from: 'justice' | 'business' | 'fame' | 'politics' | 'money' | 'career';
+  from: 'justice' | 'business' | 'fame' | 'politics' | 'money' | 'career' | 'crime';
   to: RippleNote['from'][];
   title: string;
   text: string;
@@ -615,6 +615,8 @@ export interface GameState {
     alliances?: string[];
     /** Sanctions in force against the player's country. */
     sanctions?: { by: string; since: Day }[];
+    /** The living macro cycle (world/cycles.ts). */
+    economy?: MacroState;
   };
   /** Player-owned enterprise and portfolio ledger (optional in legacy saves). */
   business?: BusinessLedger;
@@ -622,6 +624,18 @@ export interface GameState {
   politics?: PoliticsState;
   /** Shared cases involving the player, crew, and named NPCs. */
   justiceLedger?: JusticeCase[];
+  /** The crown: birth, marriage, coronation and the autocratic path (systems/royalty.ts). */
+  royalty?: RoyaltyState;
+  /** Legal career and the case on the desk (systems/law.ts). */
+  law?: LawState;
+  /** Tech founder company (systems/venture.ts). */
+  venture?: VentureState;
+  /** Label or film studio (systems/studio.ts). */
+  studio?: StudioState;
+  /** Military or intelligence service record (systems/service.ts). */
+  service?: ServiceState;
+  /** Living arrangements, money and marriage management (systems/partner.ts). */
+  partner?: PartnerState;
   /** Dating filters and the current shortlist (systems/dating.ts). */
   dating?: {
     filters: { minAge: number; maxAge: number; minWealthWeeks: number; status: 'any' | SocialStatus };
@@ -768,6 +782,155 @@ export interface BillRecord {
   approval: number;
   status: 'draft' | 'passed' | 'failed';
   day: Day;
+}
+
+export interface RoyaltyState {
+  active: boolean;
+  /** Crowns are a British institution; the American throne is self-made. */
+  country: 'UK' | 'US';
+  house: string;
+  rank: 'royal' | 'heir' | 'monarch' | 'consort' | 'claimant';
+  title: string;
+  /** Where the player stands in the line, 1 being next. */
+  successionRank?: number;
+  /** The visible line of succession, rivals included. */
+  line?: { name: string; relation: string; rank: number }[];
+  legitimacy: number;
+  publicApproval: number;
+  powers: 'ceremonial' | 'ruling';
+  regency?: { untilDay: Day; regent: string };
+  autocracy?: { sinceDay: Day; parliamentSuspended: boolean };
+  coronationDay?: Day;
+  scandals: number;
+  republicanPressure: number;
+  loyalistPressure: number;
+  marriedIn: boolean;
+  disinherited: boolean;
+  abdicatedDay?: Day;
+  treasuryWeeks: number;
+}
+
+export type LegalCaseKind = 'criminal' | 'civil' | 'corporate' | 'political' | 'cartel';
+export type LegalTactic = 'trial' | 'settle' | 'plea';
+export type LegalWitness = 'call' | 'discredit' | 'skip';
+export type LegalLeverage = 'legal' | 'aggressive' | 'bribe';
+export interface LegalEvidence { id: string; label: string; strength: number; found: boolean; }
+export interface LegalCase {
+  id: string;
+  title: string;
+  client: string;
+  clientNpcId?: string;
+  kind: LegalCaseKind;
+  charge: string;
+  stake: 'small' | 'major' | 'high';
+  evidence: LegalEvidence[];
+  reviewed: string[];
+  tactic?: LegalTactic;
+  witness?: LegalWitness;
+  leverage?: LegalLeverage;
+  fee: Money;
+  stage: 'review' | 'closed';
+  result?: 'won' | 'lost' | 'settled' | 'plea';
+  outcome?: string;
+  openedDay: Day;
+}
+export interface LawState {
+  active: boolean;
+  rank: number;
+  firm: string;
+  reputation: number;
+  ethics: number;
+  wins: number;
+  losses: number;
+  /** Weekly retainer in weeks of average earnings. */
+  retainerWeeks: number;
+  disbarred: boolean;
+  activeCase?: LegalCase;
+  lastCaseDay?: Day;
+  bribeExposure: number;
+}
+
+export interface VentureState {
+  active: boolean;
+  name: string;
+  product: string;
+  stage: 'idea' | 'mvp' | 'launched' | 'growth' | 'scale';
+  users: number;
+  /** Weekly revenue in weeks of average earnings. */
+  mrrWeeks: number;
+  equityPct: number;
+  valuationWeeks: number;
+  boardControl: number;
+  regulatoryHeat: number;
+  outages: number;
+  raisedWeeks: number;
+  status: 'operating' | 'exited';
+  lastLaunchDay?: Day;
+}
+
+export interface StudioTalent { id: string; name: string; genre: string; fame: number; costWeeks: number; signedDay: Day; }
+export interface StudioProject {
+  id: string;
+  title: string;
+  kind: 'album' | 'film' | 'tour';
+  lead: string;
+  budgetWeeks: number;
+  marketing: number;
+  status: 'greenlit' | 'released';
+  readyDay: Day;
+  result?: { score: number; revenueWeeks: number; note: string };
+}
+export interface StudioState {
+  active: boolean;
+  kind: 'label' | 'studio';
+  name: string;
+  roster: StudioTalent[];
+  projects: StudioProject[];
+  reputation: number;
+  scandal: number;
+  royaltiesWeeks: number;
+}
+
+export type ServiceBranch = 'army' | 'navy' | 'intel';
+export interface ServiceState {
+  active: boolean;
+  branch: ServiceBranch;
+  rank: number;
+  loyalty: number;
+  morale: number;
+  intel: number;
+  cover: number;
+  ops: number;
+  deployments: number;
+  station: string;
+  lastOpDay?: Day;
+}
+
+export interface PartnerState {
+  living: 'separate' | 'together';
+  finances: 'separate' | 'joint';
+  prenup: boolean;
+  strain: number;
+  request?: 'job' | 'career' | 'stay_home' | 'business' | 'image';
+  lastTripDay?: Day;
+  lastCounselDay?: Day;
+  /** Shared home value in weeks of average earnings. */
+  sharedHomeWeeks: number;
+  /** Weekly partner income in weeks of average earnings. */
+  incomeWeeks: number;
+}
+
+export type MacroCycle = 'boom' | 'inflation' | 'recession' | 'crash' | 'wartime' | 'recovery';
+export interface MacroState {
+  cycle: MacroCycle;
+  sinceDay: Day;
+  confidence: number;
+  rateBp: number;
+  wageBp: number;
+  propertyBp: number;
+  marketBp: number;
+  businessBp: number;
+  heatBp: number;
 }
 
 export interface PoliticsState {

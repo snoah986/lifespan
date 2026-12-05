@@ -6,6 +6,7 @@ import type { Game } from '../engine/game';
 import { yearOfDay } from '../engine/calendar';
 import { paperName } from '../engine/anchors';
 import { crackdownActive } from '../engine/worldView';
+import { CYCLE_LABELS, CYCLE_NOTES, macroState, policyRateBp } from '../world/cycles';
 import { Group, PanelHead, Pill, Pills } from './kit';
 import { DivergenceTimeline } from './Analytics';
 
@@ -20,6 +21,7 @@ export function WorldPanel({ game }: { game: Game }) {
   const headlines = [...(s.headlines ?? [])].reverse().slice(0, 30);
   const anchors = s.anchorLog ?? [];
   const mood = unrestWord(s.policyModifiers.unrestBp);
+  const macro = macroState(s);
   return (
     <div className="world-panel">
       <PanelHead kicker="The world" title={s.city === 'london' ? 'London' : 'New York'}>
@@ -27,8 +29,22 @@ export function WorldPanel({ game }: { game: Game }) {
           <Pill label="Street mood" value={mood} tone={mood === 'Angry' ? 'bad' : mood === 'Restless' || mood === 'Uneasy' ? 'warn' : 'neutral'} />
           {crackdownActive(s) && <Pill value="Police crackdown" tone="bad" />}
           <Pill label="History changed" value={anchors.length} tone={anchors.length ? 'accent' : 'neutral'} />
+          <Pill label="Economy" value={CYCLE_LABELS[macro.cycle]} tone={macro.cycle === 'crash' || macro.cycle === 'recession' ? 'bad' : macro.cycle === 'boom' ? 'good' : 'warn'} />
+          <Pill label="Confidence" value={macro.confidence} />
+          <Pill label="Rate" value={`${(policyRateBp(game.sim) / 100).toFixed(1)}%`} />
         </Pills>
       </PanelHead>
+      <Group title="The economy" meta={CYCLE_LABELS[macro.cycle]} collapsible open>
+        <p className="meta">{CYCLE_NOTES[macro.cycle]}</p>
+        <Pills>
+          <Pill label="Wages" value={`${macro.wageBp >= 0 ? '+' : ''}${macro.wageBp}bp`} tone={macro.wageBp >= 0 ? 'good' : 'bad'} />
+          <Pill label="Rates" value={`${macro.rateBp >= 0 ? '+' : ''}${macro.rateBp}bp`} tone={macro.rateBp > 0 ? 'warn' : 'good'} />
+          <Pill label="Property" value={`${macro.propertyBp >= 0 ? '+' : ''}${macro.propertyBp}bp`} tone={macro.propertyBp >= 0 ? 'good' : 'bad'} />
+          <Pill label="Markets" value={`${macro.marketBp >= 0 ? '+' : ''}${macro.marketBp}bp`} tone={macro.marketBp >= 0 ? 'good' : 'bad'} />
+          <Pill label="Business" value={`${macro.businessBp >= 0 ? '+' : ''}${macro.businessBp}bp`} tone={macro.businessBp >= 0 ? 'good' : 'bad'} />
+          <Pill label="Police heat" value={`${macro.heatBp >= 0 ? '+' : ''}${macro.heatBp}bp`} tone={macro.heatBp > 0 ? 'bad' : 'good'} />
+        </Pills>
+      </Group>
       <DivergenceTimeline state={s} />
       <p className="meta">{anchors.length === 0 ? 'History is running as written.' : `History has gone differently ${anchors.length} time${anchors.length === 1 ? '' : 's'} because of you.`}</p>
       {anchors.length > 0 && (

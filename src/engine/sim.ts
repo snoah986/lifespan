@@ -16,6 +16,7 @@ import { givenName, surname as randomSurname } from '../data/names';
 import type { LoadedContent } from '../content/loader';
 import { RepetitionMemory, renderTemplate, type TextContext } from '../writing/render';
 import type { Economy } from '../world/economy';
+import { macroState } from '../world/cycles';
 
 export interface Sim {
   state: GameState;
@@ -157,7 +158,7 @@ export function weeklyWage(sim: Sim): Money {
   const career = careerById(job.careerId);
   const mult = career ? career.wage[job.level] : 1;
   const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + (job.raise ?? 0)))));
-  return scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp), 10_000n);
+  return scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

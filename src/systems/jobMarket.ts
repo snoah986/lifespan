@@ -17,6 +17,7 @@ import { clamp, playerAge, type Sim } from '../engine/sim';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { pathOccupied } from '../paths/paths';
 import { credentialCareerAccess } from '../world/migration';
+import { macroState } from '../world/cycles';
 import { assessJobOffer, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
 import { justiceRulesAt } from '../world/historicalRuntime';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
@@ -132,6 +133,8 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     if (record) odds -= (10_000 - hiringOutcome.hiringChanceBp) / 10_000;
     if (hiringOutcome.reviewRequired && record && !recordSpent) odds -= 0.05;
     odds *= 1 + s.policyModifiers.employmentAccessBp / 10_000;
+    const cycle = macroState(s).cycle;
+    odds *= cycle === 'crash' ? 0.62 : cycle === 'recession' ? 0.8 : cycle === 'boom' ? 1.12 : cycle === 'wartime' ? 1.06 : 1;
     odds = clamp(odds, 0.05, 0.92);
   }
   const pay = weeklySalaryEstimate(sim.content.worldRules, sim.economy, s.country, c.id, tier, yearOfDay(s.day), s.day)

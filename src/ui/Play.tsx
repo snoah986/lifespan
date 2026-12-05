@@ -44,6 +44,9 @@ import { LifeArc, PeopleWeb } from './Analytics';
 import { IdentityLine, ObjectivesBox, PulseStrip, RivalWatch, SceneHeader, StageColumns, Ticker, WaitingOn, nextMilestone, waitingOn } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
+import { RoyaltyPanel } from './RoyaltyPanel';
+import { LawPanel } from './LawPanel';
+import { EmpirePanel } from './EmpirePanel';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
 interface ActiveShift {
@@ -54,8 +57,8 @@ interface ActiveShift {
 }
 
 type Tab = DrawerTab | 'custody' | 'later';
-const TABS: DrawerTab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'lifestyle', 'politics', 'cases', 'world', 'desk', 'settings'];
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
+const TABS: DrawerTab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'lifestyle', 'politics', 'crown', 'law', 'empire', 'cases', 'world', 'desk', 'settings'];
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', empire: 'Empire', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -278,6 +281,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'property' && <PropertyPanel game={game} onChange={refresh} />}
           {activeTab === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
           {activeTab === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+          {activeTab === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
+          {activeTab === 'law' && <LawPanel game={game} onChange={refresh} />}
+          {activeTab === 'empire' && <EmpirePanel game={game} onChange={refresh} />}
           {activeTab === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
           {activeTab === 'school' && <SchoolPanel game={game} onChange={refresh} />}
           {activeTab === 'world' && <WorldPanel game={game} />}

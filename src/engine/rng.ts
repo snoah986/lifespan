@@ -19,6 +19,12 @@ export const RNG_STREAMS = [
   'health', // illness, injury, death
   'minigame', // minigame sessions and auto-resolve
   'political', // elections, reshuffles, coups, wars and the yearly political weather (isolated from events)
+  'royalty', // succession, palace intrigue and the crown's yearly weather
+  'legal', // case rolls, juries, settlements and disbarment
+  'venture', // product launches, funding rounds, outages and boardroom fights
+  'showbiz', // label and studio releases, charts, box office and scandals
+  'service', // deployments, operations, intelligence and leaks
+  'macro', // the economic cycle and background market checks
   'text', // procedural writing variation (cosmetic only)
 ] as const;
 

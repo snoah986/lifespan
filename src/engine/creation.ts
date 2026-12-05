@@ -15,6 +15,7 @@ import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import type { City, Country } from '../world/historyTypes';
 import { emptyPaths } from '../paths/types';
+import { royalBirth } from '../systems/royalty';
 
 export const MIN_BIRTH_YEAR = 1945;
 export const MAX_BIRTH_YEAR = 2010;
@@ -206,6 +207,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     const generation = npc.relation === 'grandparent' ? -2 : npc.relation === 'sibling' ? 0 : -1;
     state.legacy.push({ id: npc.id, name: fullName(npc), relation, generation, birthDay: npc.birthDay, parentId: state.player.id });
   }
+  if (country === 'UK' && rng.creation.chance(0.02)) royalBirth(sim);
   for (const name of Object.keys(rng) as RngStreamName[]) state.rng[name] = rng[name].getState();
   return state;
 }

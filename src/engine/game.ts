@@ -31,6 +31,13 @@ import { holderOn, primeMinisterOn } from '../world/offices';
 import { mediaHooksBetween } from '../world/historicalRuntime';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { tickPolitics } from '../paths/politics';
+import { tickMacro } from '../world/cycles';
+import { royalTick } from '../systems/royalty';
+import { lawTick } from '../systems/law';
+import { partnerMonthly } from '../systems/partner';
+import { ventureMonthly } from '../systems/venture';
+import { studioMonthly } from '../systems/studio';
+import { serviceTick } from '../systems/service';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
 import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor } from './pipelines';
@@ -599,6 +606,10 @@ export class Game {
       this.push(...tickPaths(sim));
       tickBusinesses(sim);
       monthlyRipples(sim);
+      lawTick(sim);
+      partnerMonthly(sim);
+      ventureMonthly(sim);
+      studioMonthly(sim);
       this.push(...monthlyDepth(sim));
     }
     tickFinance(sim, stepDays / 7);
@@ -703,6 +714,9 @@ export class Game {
     this.push(...yearlyPaths(sim));
     this.push(...footballBirthday(sim));
     tickPolitics(sim);
+    tickMacro(sim);
+    royalTick(sim);
+    serviceTick(sim);
     const policyHealth = Math.round(s.policyModifiers.healthBp / 2000);
     const policyStress = Math.round(s.policyModifiers.welfareBp / 2500);
     if (policyHealth !== 0) p.health = clamp(p.health + policyHealth, 0, 100);

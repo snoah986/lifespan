@@ -464,7 +464,8 @@ export function tickBusinesses(sim: Sim): void {
   const weekly = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   const sectorYield: Record<BusinessCompany['sector'], number> = { hospitality: 0.85, retail: 0.75, franchise: 0.9, media: 0.5, tech: 0.55, logistics: 0.8, finance: 0.65, property: 0.7 };
   const year = yearOfDay(sim.state.day);
-  const macro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
+  const baseMacro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
+  const macro = baseMacro * (1 + (sim.state.world?.economy?.businessBp ?? 0) / 10_000);
   for (const c of ledger(sim).companies) {
     const custody = sim.state.player.paths.crime.busy === 'prison' && c.playerManaged && c.status !== 'exited';
     let custodyFactor = 1;
@@ -521,7 +522,7 @@ export function tickBusinesses(sim: Sim): void {
     }
   }
   for (const asset of marketAssets(sim)) {
-    const policyDrift = (sim.state.policyModifiers.marketBp ?? 0) / 100_000;
+    const policyDrift = (sim.state.policyModifiers.marketBp + (sim.state.world?.economy?.marketBp ?? 0)) / 100_000;
     const macroDrift = (asset.sector === 'memecoin' ? (sim.rng.world.next() - 0.53) * asset.volatility : (sim.rng.world.next() - 0.48) * asset.volatility * 0.25 + 0.004) + policyDrift;
     asset.price = multiply(asset.price, Math.max(0.35, 1 + macroDrift));
     recordMarketQuote(sim, asset);

@@ -7,6 +7,7 @@ import { log } from '../engine/events';
 import { multiply, neg } from '../engine/money';
 import { addMoney, ageOf, birthDayForAge, createNpc, playerAge, type Sim } from '../engine/sim';
 import { addCorrespondence } from '../engine/desk';
+import { marryIntoRoyalty } from './royalty';
 import type { Npc, SocialStatus } from '../engine/state';
 
 export interface DatingFilters {
@@ -167,13 +168,15 @@ export function proposeTo(sim: Sim, npcId: string): string {
   const s = sim.state;
   const npc = s.npcs[npcId];
   if (!npc) return 'That person is not here.';
-  if (npc.relationship < 70) return `${npc.firstName} is not ready for that question. Give it time.`;
-  const ring = multiply(sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day), 1.5);
+  if (npc.relationship < 55) return `${npc.firstName} is not ready for that question (${Math.round(npc.relationship)}% of 55%). Give it time.`;
+  if (npc.socialStatus === 'royalty') return marryIntoRoyalty(sim, npcId, false).text;
+  const ring = multiply(sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day), 1.2);
   if (s.player.money.units < ring.units) return 'A ring worth asking with costs money you do not have.';
   if (Object.values(s.npcs).some((other) => other.bond === 'spouse' && other.deathDay === undefined)) return 'You are already married.';
   addMoney(sim, neg(ring));
   npc.bond = 'spouse';
   npc.relationship = Math.min(100, npc.relationship + 10);
+  s.partner ??= { living: 'separate', finances: 'separate', prenup: false, strain: 0, sharedHomeWeeks: 0, incomeWeeks: 0 };
   s.player.happiness = Math.min(100, s.player.happiness + 10);
   log(sim, { kind: 'milestone', title: 'Married', text: `Married ${npc.firstName} ${npc.surname}.`, significance: 5, npcIds: [npc.id], eventId: 'married' });
   addCorrespondence(sim, { kind: 'letter', sender: 'The register office', subject: 'Marriage certificate', body: 'The marriage has been recorded. Keep this certificate somewhere sensible.' });

@@ -12,7 +12,7 @@
 import { playerAge, type Sim } from './sim';
 import type { Card, SchoolLife } from './state';
 
-export type DrawerTab = 'people' | 'log' | 'family' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'property' | 'lifestyle' | 'politics' | 'cases' | 'world' | 'desk' | 'settings';
+export type DrawerTab = 'people' | 'log' | 'family' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'property' | 'lifestyle' | 'politics' | 'crown' | 'law' | 'empire' | 'cases' | 'world' | 'desk' | 'settings';
 
 export interface TabAccess {
   tab: DrawerTab;
@@ -51,6 +51,13 @@ const RULES: Partial<Record<DrawerTab, Rule>> = {
     age: 18,
     what: 'Campaigns, bills and the back rooms.',
     inUse: (sim) => Boolean(sim.state.politics?.campaign ?? sim.state.politics?.office ?? sim.state.politics?.regime),
+  },
+  crown: { age: 16, what: 'Succession, royal duties and the throne.', inUse: (sim) => Boolean(sim.state.royalty?.active) },
+  law: { age: 18, what: 'The legal ladder and the case on your desk.', inUse: (sim) => Boolean(sim.state.law?.active) },
+  empire: {
+    age: 18,
+    what: 'Tech, film & music, and military intelligence.',
+    inUse: (sim) => Boolean(sim.state.venture?.active || sim.state.studio?.active || sim.state.service?.active),
   },
 };
 

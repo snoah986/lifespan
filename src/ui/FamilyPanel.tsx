@@ -20,11 +20,13 @@ import {
   setDatingFilters,
 } from '../systems/dating';
 import { PARENTING_FOCUS, childAge, childrenOf, coachChild, type LifePath } from '../systems/parenting';
+import { PartnerPanel } from './PartnerPanel';
 import { Action, Group, PanelHead, Pill, Pills } from './kit';
 
-type FamilyTab = 'dating' | 'children' | 'will';
+type FamilyTab = 'dating' | 'partner' | 'children' | 'will';
 const SUB_TABS: { id: FamilyTab; label: string }[] = [
   { id: 'dating', label: 'Dating' },
+  { id: 'partner', label: 'Partner' },
   { id: 'children', label: 'Children' },
   { id: 'will', label: 'Will & Estate' },
 ];
@@ -60,6 +62,7 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
         ))}
       </div>
       {shown === 'dating' && <Dating game={game} onChange={onChange} />}
+      {shown === 'partner' && <PartnerPanel game={game} onChange={onChange} />}
       {shown === 'children' && <Children game={game} onChange={onChange} />}
       {shown === 'will' && <Will game={game} onChange={onChange} />}
     </div>
