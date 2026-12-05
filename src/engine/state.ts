@@ -316,6 +316,19 @@ export interface HouseholdAssets {
   indexFund: Money;
   pensionPot: Money;
   lastValuationDay: Day;
+  /** One car in the garage; absent in older saves and until the player buys one. */
+  vehicle?: OwnedVehicle;
+}
+
+export interface OwnedVehicle {
+  id: string;
+  kind: 'runabout' | 'family' | 'sports';
+  label: string;
+  value: Money;
+  loanBalance: Money;
+  weeklyPayment: Money;
+  weeklyUpkeep: Money;
+  bought: Day;
 }
 
 export interface PlayerOffice {

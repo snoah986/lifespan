@@ -8,7 +8,8 @@ import type { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { netWorth } from '../engine/sim';
 import type { Correspondence } from '../engine/state';
-import { buyHome, contribute, homePrice, sellHome } from '../systems/finance';
+import { buyHome, contribute, homePurchase, sellHome } from '../systems/finance';
+import { VEHICLE_KINDS, buyVehicle, ownedVehicle, sellVehicle, vehicleQuote } from '../systems/vehicles';
 import { ButtonRow, Facts, Group, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
 
 const ARCHIVE_PAGE = 25;
@@ -20,13 +21,15 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
   const read = items.filter((i) => i.read);
   const [shown, setShown] = useState(ARCHIVE_PAGE);
   const [shownUnread, setShownUnread] = useState(ARCHIVE_PAGE);
+  const [garageNote, setGarageNote] = useState<string>();
   const assets = s.player.assets!;
-  const price = homePrice(game.sim);
+  const purchase = homePurchase(game.sim);
+  const car = ownedVehicle(game.sim);
   const contribution = multiply(game.sim.economy.averageWeeklyEarnings(s.country, s.day), 4);
   const fame = s.player.paths.fame;
   const minor = adultReason(game, 18, 'Buying a home and investing');
-  const deposit = { currency: price.currency, units: price.units / 10n };
-  const homeWhy = minor ?? fundsReason(game, deposit);
+  const homeWhy = minor ?? fundsReason(game, purchase.deposit);
+  const cashHomeWhy = minor ?? fundsReason(game, purchase.price);
   const saveWhy = minor ?? fundsReason(game, contribution);
   const m = (x: Parameters<typeof cashOf>[1]) => cashOf(game, x);
   return (
@@ -46,7 +49,7 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
             ['Index fund', m(assets.indexFund)],
             ['Pension', m(assets.pensionPot)],
             ['Home', assets.housing.tenure === 'renting' ? 'Renting' : `${assets.housing.tenure} · ${m(assets.housing.homeValue)}`],
-            ...(assets.housing.tenure === 'renting' ? ([['Typical home', m(price)]] as [string, string][]) : ([['Mortgage', m(assets.housing.mortgageBalance)]] as [string, string][])),
+            ...(assets.housing.tenure === 'renting' ? ([['Typical home', m(purchase.price)]] as [string, string][]) : ([['Mortgage', m(assets.housing.mortgageBalance)]] as [string, string][])),
           ]}
         />
         {minor && <p className="meta">{minor}</p>}
@@ -54,10 +57,16 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
           <>
             {assets.housing.tenure === 'renting' ? (
               <>
-                <h4>Buy a home · 10% deposit {m(deposit)}</h4>
+                <h4>Buy a home</h4>
+                <Facts rows={[
+                  ['Price', m(purchase.price)],
+                  ['Deposit (10%)', m(purchase.deposit)],
+                  ['Monthly cost', `${m(purchase.monthly)}/mo`],
+                  ['Affordability', cashHomeWhy ? cashHomeWhy : homeWhy ? homeWhy : 'Cash or deposit ready'],
+                ]} />
                 <ButtonRow>
-                  <button data-nav type="button" disabled={Boolean(homeWhy)} title={homeWhy} onClick={() => { buyHome(game.sim, 'fixed'); onChange(); }}>Fixed-rate mortgage</button>
-                  <button data-nav type="button" disabled={Boolean(homeWhy)} title={homeWhy} onClick={() => { buyHome(game.sim, 'variable'); onChange(); }}>Variable-rate mortgage</button>
+                  <button data-nav type="button" disabled={Boolean(cashHomeWhy)} title={cashHomeWhy} onClick={() => { buyHome(game.sim, 'cash'); onChange(); }}>Buy Cash</button>
+                  <button data-nav type="button" disabled={Boolean(homeWhy)} title={homeWhy} onClick={() => { buyHome(game.sim, 'variable'); onChange(); }}>Mortgage</button>
                 </ButtonRow>
                 {homeWhy && <p className="meta">{homeWhy}</p>}
               </>
@@ -74,6 +83,48 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
             </ButtonRow>
             <p className="note">Home values follow earnings; cash savings and pension keep pace with prices, while the index fund adds a modest long-run real return. Variable mortgages follow the historical bank rate where known.</p>
           </>
+        )}
+      </Group>
+
+      <Group title="Garage" meta={car ? `${car.label} · ${m(multiply({ currency: car.weeklyPayment.currency, units: car.weeklyPayment.units + car.weeklyUpkeep.units }, 52 / 12))}/mo` : 'No car'} collapsible open={!car}>
+        <p className="meta">A car is not an investment. Buy it outright and the running costs are yours; finance it and the loan is a weekly line in the household account.</p>
+        {garageNote && <p className="shift-note">{garageNote}</p>}
+        {car ? (
+          <>
+            <Facts rows={[
+              ['Car', car.label],
+              ['Value', m(car.value)],
+              ['Loan left', m(car.loanBalance)],
+              ['Monthly cost', `${m(multiply({ currency: car.weeklyPayment.currency, units: car.weeklyPayment.units + car.weeklyUpkeep.units }, 52 / 12))}/mo`],
+            ]} />
+            <ButtonRow>
+              <button data-nav type="button" onClick={() => { setGarageNote(sellVehicle(game.sim)); onChange(); }}>Sell car</button>
+            </ButtonRow>
+          </>
+        ) : (
+          <div className="property-buy">
+            {(Object.keys(VEHICLE_KINDS) as (keyof typeof VEHICLE_KINDS)[]).map((kind) => {
+              const cashQuote = vehicleQuote(game.sim, kind, 'cash');
+              const financeQuote = vehicleQuote(game.sim, kind, 'finance');
+              const cashReady = s.player.money.units >= cashQuote.price.units;
+              const depositReady = s.player.money.units >= financeQuote.deposit.units;
+              return (
+                <div className="property-card" key={kind}>
+                  <strong>{cashQuote.label}</strong>
+                  <p className="meta">{VEHICLE_KINDS[kind].hint}</p>
+                  <Facts rows={[
+                    ['Price', m(cashQuote.price)],
+                    ['Monthly cost', `${m(financeQuote.monthlyCost)}/mo`],
+                    ['Affordability', cashReady ? 'Cash ready' : depositReady ? 'Deposit ready' : `Needs ${m(financeQuote.deposit)}`],
+                  ]} />
+                  <div className="property-card-actions">
+                    <button data-nav type="button" className="opening-apply" disabled={!cashReady} onClick={() => { setGarageNote(buyVehicle(game.sim, kind, 'cash')); onChange(); }}>Buy Cash</button>
+                    <button data-nav type="button" className="link" disabled={!depositReady} onClick={() => { setGarageNote(buyVehicle(game.sim, kind, 'finance')); onChange(); }}>Finance</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </Group>
 

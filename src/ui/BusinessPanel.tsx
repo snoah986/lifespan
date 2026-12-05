@@ -18,6 +18,9 @@ import type { BusinessCompany, MarketAsset, OptionContract, PortfolioPosition } 
 import { Action, ButtonRow, Facts, Field, Group, LockNote, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
 
 const SECTORS: BusinessCompany['sector'][] = ['hospitality', 'retail', 'franchise', 'media', 'tech', 'logistics', 'finance', 'property'];
+const SECTOR_LABELS: Record<BusinessCompany['sector'], string> = {
+  hospitality: 'Food and drink', retail: 'Shops', franchise: 'Franchise', media: 'Media', tech: 'Tech', logistics: 'Deliveries', finance: 'Finance', property: 'Property',
+};
 
 /** Mirrors the per-sector revenue multiplier in world/business.ts (display estimates only). */
 const SECTOR_YIELD: Record<BusinessCompany['sector'], number> = { hospitality: 0.85, retail: 0.75, franchise: 0.9, media: 0.5, tech: 0.55, logistics: 0.8, finance: 0.65, property: 0.7 };
@@ -31,6 +34,7 @@ const FRANCHISES = [
 ] as const;
 
 type BusinessTab = 'businesses' | 'deals' | 'stocks' | 'bag';
+type OrderPreset = '100' | '1000' | '10000' | 'max' | 'custom';
 
 function majorAmount(value: string, currency: Money['currency']): Money {
   const amount = Number(value);
@@ -69,7 +73,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
   const [sector, setSector] = useState<BusinessCompany['sector']>('retail');
   const [view, setView] = useState<BusinessTab>('businesses');
   const [note, setNote] = useState<string>();
-  const [orderPercent, setOrderPercent] = useState(10);
+  const [orderPreset, setOrderPreset] = useState<OrderPreset>('max');
   const [customOrder, setCustomOrder] = useState('');
   const [selectedAssetId, setSelectedAssetId] = useState('uk_broad_market');
   const [optionSide, setOptionSide] = useState<'call' | 'put'>('call');
@@ -83,7 +87,10 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
   const currency = s.player.money.currency;
   const awe = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
   const personalCapital = multiply(awe, 52);
-  const marketStake = customOrder ? majorAmount(customOrder, currency) : multiply(s.player.money, orderPercent / 100);
+  const availableCash = s.player.money.units > 0n ? s.player.money : zero(currency);
+  const marketStake = orderPreset === 'custom'
+    ? (customOrder ? majorAmount(customOrder, currency) : zero(currency))
+    : orderPreset === 'max' ? availableCash : majorAmount(orderPreset, currency);
   const assets = publicAssets(game.sim);
   const selectedAsset = assets.find((asset) => asset.id === selectedAssetId) ?? assets[0]!;
   const optionStrike = multiply(selectedAsset.price, strikePercent / 100);
@@ -134,12 +141,12 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
           {!wide && <button data-nav type="button" className="btn-play" aria-pressed={false} onClick={onToggleWide}>Expand workspace</button>}
         </div>
       </div>
-      <PanelHead kicker="Business" title="Markets & Ventures">
+      <PanelHead kicker="Business" title="Money in motion">
         <Pills>
           <Pill label="Cash" value={cashOf(game, s.player.money)} tone="good" />
           <Pill label="Net worth" value={cashOf(game, netWorth)} />
           <Pill label="Businesses" value={owned.length} />
-          <Pill label="Holdings" value={book.positions.length + options.length} />
+          <Pill label="Investments" value={book.positions.length + options.length} />
         </Pills>
       </PanelHead>
       {note && <p className="shift-note business-feedback" role="status" aria-live="polite">{note}</p>}
@@ -175,12 +182,12 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
           )}
           <BossCalls game={game} owned={owned} lock={lock} marketStake={marketStake} run={run} />
           {passive.length > 0 && (
-            <Group title="Stakes you do not run" meta={`${passive.length}`} collapsible>
+            <Group title="Shares you own but do not run" meta={`${passive.length}`} collapsible>
               {passive.map((c) => (
                 <div className="listing" key={c.id}>
                   <span className="listing-name">{c.name}</span>
                   <span className="listing-price">{cashOf(game, local(c.valuation))}</span>
-                  <span className="meta">Founder shares remaining: {c.equityPct.toFixed(1)}%</span>
+                  <span className="meta">Your share: {c.equityPct.toFixed(1)}%</span>
                 </div>
               ))}
             </Group>
@@ -221,7 +228,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
                 >
                   <div className="fields">
                     <Field label="Business name"><input data-nav value={name} onChange={(e) => setName(e.target.value)} placeholder="A local venture" maxLength={48} /></Field>
-                    <Field label="What kind"><select data-nav value={sector} onChange={(e) => setSector(e.target.value as BusinessCompany['sector'])}>{SECTORS.map((x) => <option key={x} value={x}>{x[0]!.toUpperCase() + x.slice(1)}</option>)}</select></Field>
+                    <Field label="What kind"><select data-nav value={sector} onChange={(e) => setSector(e.target.value as BusinessCompany['sector'])}>{SECTORS.map((x) => <option key={x} value={x}>{SECTOR_LABELS[x]}</option>)}</select></Field>
                   </div>
                   <Action primary label="Open it" hint="You own the company. Monthly income rises and falls with demand, prices and costs." reason={blocked ?? fundsReason(game, personalCapital)} submit />
                 </form>
@@ -249,11 +256,14 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
 
             <article className="deal-card">
               <span className="panel-kicker">Deal 3</span>
-              <h3>Buy a Company / Pitch</h3>
+              <h3>Buy a company or back a team</h3>
               <p>Take over a small local company, or back a new team for a share of it.</p>
-              <label className="plan-slider">Offer cut <strong>{buyoutDiscount}%</strong>
-                <input data-nav type="range" min="0" max="10" step="1" value={buyoutDiscount} onChange={(e) => setBuyoutDiscount(Number(e.target.value))} />
-              </label>
+              <details className="sub-details">
+                <summary data-nav>Offer {100 - buyoutDiscount}% of asking</summary>
+                <label className="plan-slider">Offer cut <strong>{buyoutDiscount}%</strong>
+                  <input data-nav type="range" min="0" max="10" step="1" value={buyoutDiscount} onChange={(e) => setBuyoutDiscount(Number(e.target.value))} />
+                </label>
+              </details>
               {BUYOUT_BOARD.map((l) => {
                 const ask = multiply(awe, l.weeks);
                 const offer = multiply(ask, 1 - buyoutDiscount / 100);
@@ -262,15 +272,18 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
                 return (
                   <div className="deal-choice" key={l.id}>
                     <strong>{l.name}</strong>
-                    <span>{l.units} unit{l.units === 1 ? '' : 's'} · {l.staff} staff · {l.sector} · asking {cashOf(game, ask)}</span>
+                    <span>{l.units} site{l.units === 1 ? '' : 's'} · {l.staff} staff · {SECTOR_LABELS[l.sector]} · asking {cashOf(game, ask)}</span>
                     <span className="meta">About {signed(local(profit))} a month · reputation {l.reputation} · you take on its staff and bills, not its debts.</span>
                     <button data-nav type="button" disabled={Boolean(why)} title={why} onClick={() => run(() => { buyoutListing(game.sim, l.id, 1 - buyoutDiscount / 100); setView('businesses'); }, `Company bought for ${cashOf(game, offer)}.`)}>Offer {cashOf(game, offer)}</button>
                   </div>
                 );
               })}
-              <label className="plan-slider">Your share in a pitch <strong>{ventureStake}%</strong>
-                <input data-nav type="range" min="1" max="20" step="1" value={ventureStake} onChange={(e) => setVentureStake(Number(e.target.value))} />
-              </label>
+              <details className="sub-details">
+                <summary data-nav>Your share in a pitch: {ventureStake}%</summary>
+                <label className="plan-slider">Your share <strong>{ventureStake}%</strong>
+                  <input data-nav type="range" min="1" max="20" step="1" value={ventureStake} onChange={(e) => setVentureStake(Number(e.target.value))} />
+                </label>
+              </details>
               {VENTURE_BOARD.map((l) => {
                 const value = multiply(game.sim.economy.averageWeeklyEarnings(l.city === 'new_york' ? 'US' : 'UK', s.day), l.weeks);
                 const cost = local(multiply(value, ventureStake / 100));
@@ -278,7 +291,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
                 return (
                   <div className="deal-choice" key={l.id}>
                     <strong>{l.name}</strong>
-                    <span>{l.sector} · {l.city === 'london' ? 'London' : 'New York'} · whole company worth about {cashOf(game, local(value))}</span>
+                    <span>{SECTOR_LABELS[l.sector]} · {l.city === 'london' ? 'London' : 'New York'} · whole company worth about {cashOf(game, local(value))}</span>
                     <span className="meta">No profit yet: valued on growth, and the shares are hard to sell.</span>
                     <button data-nav type="button" disabled={Boolean(why)} title={why} onClick={() => run(() => investPrivateVenture(game.sim, l.id, ventureStake), `${ventureStake}% share bought.`)}>Buy {ventureStake}% · {cashOf(game, cost)}</button>
                   </div>
@@ -307,15 +320,15 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
             <div className="order-ticket">
               <div>
                 <strong>How much to invest</strong>
-                <p className="meta">Choose the share of your cash to put in. No borrowing, no margin calls.</p>
+                <p className="meta">Pick an amount. No borrowing, no margin calls.</p>
               </div>
-              <div className="order-presets" role="group" aria-label="Amount as a share of cash">
-                {[10, 25, 50, 100].map((percent) => (
-                  <button key={percent} data-nav type="button" aria-pressed={!customOrder && orderPercent === percent} className={!customOrder && orderPercent === percent ? 'active' : ''} onClick={() => { setCustomOrder(''); setOrderPercent(percent); }}>{percent === 100 ? 'Max' : `${percent}%`}</button>
+              <div className="order-presets" role="group" aria-label="Amount to invest">
+                {([['100', `${currency === 'GBP' ? '£' : '$'}100`], ['1000', `${currency === 'GBP' ? '£' : '$'}1,000`], ['10000', `${currency === 'GBP' ? '£' : '$'}10,000`], ['max', 'Max Affordable']] as const).map(([preset, label]) => (
+                  <button key={preset} data-nav type="button" aria-pressed={orderPreset === preset} className={orderPreset === preset ? 'active' : ''} onClick={() => { setCustomOrder(''); setOrderPreset(preset); }}>{label}</button>
                 ))}
               </div>
-              <label className="order-custom">Custom amount
-                <span><input data-nav type="number" min="0" step="0.01" value={customOrder} onChange={(e) => setCustomOrder(e.target.value)} placeholder="Use a preset" /> <em>{currency === 'GBP' ? '£' : '$'}</em></span>
+              <label className="order-custom">Or type an amount
+                <span><input data-nav type="number" min="0" step="0.01" value={customOrder} onChange={(e) => { setCustomOrder(e.target.value); setOrderPreset('custom'); }} placeholder="Use a preset" /> <em>{currency === 'GBP' ? '£' : '$'}</em></span>
               </label>
               <div className="order-risk"><span>Amount</span><strong>{cashOf(game, marketStake)}</strong>{(marketStake.units <= 0n ? 'Choose an amount greater than zero.' : fundsReason(game, marketStake)) && <small>{marketStake.units <= 0n ? 'Choose an amount greater than zero.' : fundsReason(game, marketStake)}</small>}</div>
             </div>
@@ -403,12 +416,12 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
           </div>
           <div className="bag-summary">
             <div><span>Cash</span><strong>{cashOf(game, s.player.money)}</strong></div>
-            <div><span>Stocks and stakes</span><strong>{cashOf(game, stockValue)}</strong></div>
+            <div><span>Shares and bets</span><strong>{cashOf(game, stockValue)}</strong></div>
             <div><span>Open bets</span><strong>{cashOf(game, betValue)}</strong></div>
             <div><span>Businesses</span><strong>{cashOf(game, businessValue)}</strong></div>
             <div className="bag-total"><span>Net worth</span><strong>{cashOf(game, netWorth)}</strong></div>
           </div>
-          <Group title="Holdings" meta={book.positions.length ? `${book.positions.length} positions` : 'Empty'}>
+          <Group title="Investments" meta={book.positions.length ? `${book.positions.length} investments` : 'Empty'}>
             {book.positions.length === 0 && <p className="meta">Nothing held yet. Buy shares or take a stake from the Stocks and Deals tabs.</p>}
             {groupPositions(book.positions, local).map((holding) => {
               const { positions, shares, currentValue, invested } = holding;
@@ -443,7 +456,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
             {owned.length === 0 && <p className="meta">No businesses owned. Deals has three ways in.</p>}
             {owned.map((c) => (
               <div className="listing holding-card" key={c.id}>
-                <span className="listing-name">{c.name} <span className="meta">{c.sector} · {c.equityPct.toFixed(1)}% owned</span></span>
+                <span className="listing-name">{c.name} <span className="meta">{SECTOR_LABELS[c.sector]} · {c.equityPct.toFixed(1)}% yours</span></span>
                 <strong className="listing-price">{cashOf(game, local(multiply(c.valuation, c.equityPct / 100)))}</strong>
                 <div className="holding-metrics">
                   <span>Monthly profit <b>{signed(local(estimateMonthly(game, { sector: c.sector, units: c.units, staff: c.staff, weeklyWage: c.weeklyWage, marginBp: c.marginBp, marketingBp: c.marketingBp, morale: c.staffMorale, debt: c.debt })))}</b></span>
@@ -452,18 +465,18 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
                 </div>
                 <ButtonRow>
                   <button data-nav type="button" onClick={() => setView('businesses')}>Manage</button>
-                  <button data-nav type="button" disabled={Boolean(lock)} onClick={() => run(() => businessExit(game.sim, c.id), `Founder stake in ${c.name} sold.`)}>Cash out</button>
+                  <button data-nav type="button" disabled={Boolean(lock)} onClick={() => run(() => businessExit(game.sim, c.id), `Your share in ${c.name} sold.`)}>Cash out</button>
                 </ButtonRow>
               </div>
             ))}
           </Group>
           {passive.length > 0 && (
-            <Group title="Private stakes" meta={`${passive.length}`} collapsible>
+            <Group title="Private bets" meta={`${passive.length}`} collapsible>
               {passive.map((c) => (
                 <div className="listing" key={c.id}>
                   <span className="listing-name">{c.name}</span>
                   <span className="listing-price">{cashOf(game, local(c.valuation))}</span>
-                  <span className="meta">Founder shares remaining: {c.equityPct.toFixed(1)}%</span>
+                  <span className="meta">Your share: {c.equityPct.toFixed(1)}%</span>
                 </div>
               ))}
             </Group>
@@ -491,9 +504,9 @@ function BossCalls({ game, owned, lock, marketStake, run }: { game: Game; owned:
       list.push({
         id: `${c.id}-debt`,
         title: `${c.name}: the bank is watching the debt`,
-        body: `Borrowing is ${cashOf(game, c.debt)}. Interest runs at 0.5% a month, and a distressed balance sheet scares customers.`,
-        primary: { label: 'Repay what the treasury can afford', action: () => run(() => repayDebt(game.sim, c.id, multiply(c.debt, 0.5)), 'Half the balance repaid from reserves.') },
-        secondary: { label: 'Borrow more to expand', action: () => run(() => issueDebt(game.sim, c.id, marketStake), 'More debt taken on; expansion money is in the treasury.') },
+        body: `The company owes ${cashOf(game, c.debt)}. Interest runs at 0.5% a month, and heavy debt scares customers away.`,
+        primary: { label: 'Repay what the company can afford', action: () => run(() => repayDebt(game.sim, c.id, multiply(c.debt, 0.5)), 'Half the debt repaid from company cash.') },
+        secondary: { label: 'Borrow to expand', action: () => run(() => issueDebt(game.sim, c.id, marketStake), 'More debt taken on; the expansion money is in the company account.') },
       });
     }
     if (c.treasury.units > multiply(c.valuation, 0.1).units) {
@@ -501,15 +514,15 @@ function BossCalls({ game, owned, lock, marketStake, run }: { game: Game; owned:
         id: `${c.id}-cash`,
         title: `${c.name}: cash is piling up`,
         body: 'Take it out and it is yours to spend; leave it in and the company can grow, or absorb a bad year.',
-        primary: { label: 'Take a 10% dividend', action: () => run(() => sweepDividend(game.sim, c.id, multiply(c.treasury, 0.1)), 'Dividend paid out of the treasury.') },
-        secondary: { label: 'Reinvest in growth', action: () => run(() => quarterlyAction(game.sim, c.id, 'marketing'), 'Brand campaign funded from reserves.') },
+        primary: { label: 'Take 10% of the cash', action: () => run(() => sweepDividend(game.sim, c.id, multiply(c.treasury, 0.1)), 'Your 10% is paid out of the company cash.') },
+        secondary: { label: 'Reinvest in growth', action: () => run(() => quarterlyAction(game.sim, c.id, 'marketing'), 'Brand campaign funded from company cash.') },
       });
     }
     return list;
   }).slice(0, 3);
   if (calls.length === 0) return null;
   return (
-    <Group title="Boss calls" meta={`${calls.length} waiting`}>
+    <Group title="Calls to make" meta={`${calls.length} waiting`}>
       <p className="meta">The calls that come with the keys. Each one changes the numbers in a different direction.</p>
       {calls.map((call) => (
         <article className="boss-call" key={call.id}>
@@ -580,7 +593,7 @@ function OptionPosition({ game, option, asset, local, run, blocked }: { game: Ga
       <div className="holding-metrics">
         <span>Target <b>{cashOf(game, local(option.strike))}</b></span>
         <span>Runs out <b>{formatDate(option.expiryDay, game.state.region)}</b></span>
-        <span>Stake · most you can lose <b>{cashOf(game, local(option.premiumPaid))}</b></span>
+        <span>At risk · most you can lose <b>{cashOf(game, local(option.premiumPaid))}</b></span>
         <span className={profit >= 0n ? 'gain-positive' : 'gain-negative'}>{profit >= 0n ? 'Winning' : 'Losing'} <b>{returnPct >= 0 ? '+' : ''}{returnPct.toFixed(1)}% · {cashOf(game, { currency: game.state.player.money.currency, units: profit >= 0n ? profit : -profit })}</b></span>
       </div>
       <ButtonRow><button data-nav type="button" disabled={Boolean(blocked)} onClick={() => run(() => closeOption(game.sim, option.id), `${asset?.ticker ?? option.assetId} bet cashed out.`)}>Cash out bet</button></ButtonRow>
@@ -605,28 +618,47 @@ function CompanyCard({ open, game, c, lock, marketStake, run }: { open: boolean;
   const profitDelta = projectedProfit.units - monthlyProfit.units;
   const ownerStress = (staffDraft > c.staff ? 2 : staffDraft < c.staff ? 3 : 0) + (marginDraft > c.marginBp + 500 ? 1 : 0) + (c.debt.units > 0n ? 1 : 0);
   const planRisk = staffDraft < c.staff || marginDraft > 6000 ? 'High risk' : staffDraft > c.staff || marketingDraft > 1500 ? 'Some risk' : risk.label;
+  const growthProfit = estimateMonthly(game, { sector: c.sector, units: c.units, staff: c.staff + 2, weeklyWage: c.weeklyWage, marginBp: 2800, marketingBp: 1500, morale: c.staffMorale, debt: c.debt });
+  const maxProfit = estimateMonthly(game, { sector: c.sector, units: c.units, staff: Math.max(0, c.staff - 1), weeklyWage: c.weeklyWage, marginBp: 6500, marketingBp: 300, morale: c.staffMorale, debt: c.debt });
   return (
-    <Group title={c.name} meta={`${c.sector} · ${c.public ? `listed${c.ticker ? ` ${c.ticker}` : ''}` : 'private'}`} tone="active" collapsible open={open}>
+    <Group title={c.name} meta={`${SECTOR_LABELS[c.sector]} · ${c.public ? `listed${c.ticker ? ` ${c.ticker}` : ''}` : 'private'}`} tone="active" collapsible open={open}>
       <Pills>
         <Pill label="Status" value={c.status} tone={c.status === 'operating' ? 'good' : c.status === 'distressed' ? 'bad' : 'neutral'} />
         <Pill label="Risk" value={risk.label} tone={risk.tone} />
-        <Pill label="Rep" value={Math.round(c.reputation)} tone={c.reputation >= 60 ? 'good' : c.reputation < 35 ? 'bad' : 'neutral'} />
-        <Pill label="Stake" value={`${c.equityPct.toFixed(1)}%`} tone="accent" />
+        <Pill label="Reputation" value={Math.round(c.reputation)} tone={c.reputation >= 60 ? 'good' : c.reputation < 35 ? 'bad' : 'neutral'} />
+        <Pill label="Your share" value={`${c.equityPct.toFixed(1)}%`} tone="accent" />
       </Pills>
       <Facts
         rows={[
-          ['Valuation', m(c.valuation)],
-          ['Treasury', m(c.treasury)],
+          ['What it is worth', m(c.valuation)],
+          ['Company cash', m(c.treasury)],
           ['Debt', m(c.debt)],
           ['Monthly profit', `${monthlyProfit.units >= 0n ? '' : '−'}${m({ currency: monthlyProfit.currency, units: monthlyProfit.units >= 0n ? monthlyProfit.units : -monthlyProfit.units })}`],
-          ['Units · staff', `${c.units} · ${c.staff}`],
-          ['Margin · morale', `${Math.round(c.marginBp / 100)}% · ${Math.round(c.staffMorale)}`],
-          ...(c.public ? ([['Float · yield', `${c.publicFloatPct.toFixed(1)}% · ${(c.dividendYield * 100).toFixed(1)}%`]] as [string, string][]) : []),
+          ['Sites · staff', `${c.units} · ${c.staff}`],
+          ['Prices · morale', `${Math.round(c.marginBp / 100)}% · ${Math.round(c.staffMorale)}`],
+          ...(c.public ? ([['Shares on sale · dividend', `${c.publicFloatPct.toFixed(1)}% · ${(c.dividendYield * 100).toFixed(1)}%`]] as [string, string][]) : []),
         ]}
       />
       {lock && <p className="meta">{lock}</p>}
-      <h4>The levers</h4>
-      <div className="operating-plan">
+      <h4>Run it</h4>
+      <p className="meta">Three calls, one tap each. Fine-tune the levers below only if you want to.</p>
+      <div className="plan-actions">
+        <button data-nav type="button" className="primary" disabled={off} title={`Higher prices, more ads, two more staff. Estimated ${m(growthProfit)} a month; some risk.`} onClick={() => run(() => tuneOperations(game.sim, c.id, { marginBp: 2800, marketingBp: 1500, staff: c.staff + 2 }), 'Growth push applied: more ads, more staff, thinner margin.')}>
+          <strong>Push Growth</strong>
+          <small>About {m(growthProfit)}/mo · some risk</small>
+        </button>
+        <button data-nav type="button" disabled={off} title={`Raise prices, cut ads and staffing. Estimated ${m(maxProfit)} a month; high risk.`} onClick={() => run(() => tuneOperations(game.sim, c.id, { marginBp: 6500, marketingBp: 300, staff: Math.max(0, c.staff - 1) }), 'Max profit applied: higher prices, leaner staff, no ad spend.')}>
+          <strong>Max Profit</strong>
+          <small>About {m(maxProfit)}/mo · high risk</small>
+        </button>
+        <button data-nav type="button" disabled={off || c.treasury.units <= 0n} title={c.treasury.units <= 0n ? 'The treasury is empty.' : `Move 10% of ${m(c.treasury)} to your own account.`} onClick={() => run(() => sweepDividend(game.sim, c.id, multiply(c.treasury, 0.1)), 'Cash taken out of the company.')}>
+          <strong>Take Cash Out</strong>
+          <small>{c.treasury.units > 0n ? `${m(multiply(c.treasury, 0.1))} to you` : 'Company cash empty'}</small>
+        </button>
+      </div>
+      <details className="sub-details">
+        <summary data-nav>Fine-tune prices, ads and staff</summary>
+        <div className="operating-plan">
         <label className="plan-slider">Prices (margin) <strong>{(marginDraft / 100).toFixed(1)}%</strong>
           <input data-nav type="range" min="500" max="8000" step="100" value={marginDraft} disabled={off} onChange={(e) => setMarginDraft(Number(e.target.value))} />
         </label>
@@ -644,12 +676,12 @@ function CompanyCard({ open, game, c, lock, marketStake, run }: { open: boolean;
           <small>Estimate from the latest trading month. Real results move with demand, the economy and the odd supplier failure.</small>
         </div>
         <button data-nav type="button" className="primary" disabled={off} onClick={() => run(() => tuneOperations(game.sim, c.id, { marginBp: marginDraft, marketingBp: marketingDraft, staff: staffDraft }), 'Operating plan applied; the next trading months will show the result.')}>Apply plan</button>
-      </div>
-      <h4>Cash out or reinvest</h4>
+        </div>
+      </details>
+      <h4>Money out</h4>
       <ButtonRow>
-        <button data-nav type="button" disabled={off} onClick={() => run(() => sweepDividend(game.sim, c.id, multiply(c.treasury, 0.1)), 'Dividend paid out of the treasury.')}>Pay 10% dividend</button>
-        <button data-nav type="button" disabled={off} onClick={() => run(() => quarterlyAction(game.sim, c.id, 'marketing'), 'Brand campaign funded from reserves.')}>Reinvest in growth</button>
         <button data-nav type="button" disabled={off || c.debt.units <= 0n || c.treasury.units < c.debt.units} title={c.treasury.units < c.debt.units ? `Treasury has ${m(c.treasury)}; full repayment needs ${m(c.debt)}.` : `Treasury −${m(c.debt)}; debt −${m(c.debt)}; owner stress −2.`} onClick={() => run(() => repayDebt(game.sim, c.id, c.debt), `Repaid ${m(c.debt)} of company debt.`)}>Repay debt · {m(c.debt)}</button>
+        <button data-nav type="button" disabled={off} onClick={() => run(() => quarterlyAction(game.sim, c.id, 'marketing'), 'Brand campaign funded from reserves.')}>Reinvest in growth</button>
       </ButtonRow>
       <details className="sub-details">
         <summary data-nav>Ownership, staff terms and finance</summary>
@@ -661,14 +693,14 @@ function CompanyCard({ open, game, c, lock, marketStake, run }: { open: boolean;
             </button>
           ) : (
             <button data-nav type="button" disabled={off} title="Floats 20% of founder equity if the reserve, reputation and compliance checks pass." onClick={() => run(() => ipo(game.sim, c.id, 20), 'IPO completed; 20% of available founder equity was floated into the market.')}>
-              Launch IPO · float 20%
+              List shares · 20% on sale
             </button>
           )}
         </ButtonRow>
-        <p className="meta">Equity retained {c.equityPct.toFixed(1)}% · public float {c.publicFloatPct.toFixed(1)}% · the exchange price follows monthly company accounts.</p>
+        <p className="meta">Your share {c.equityPct.toFixed(1)}% · shares on sale {c.publicFloatPct.toFixed(1)}% · the market price follows monthly company accounts.</p>
         <ButtonRow>
           <button data-nav type="button" disabled={off} title={`Costs ${m(multiply(game.sim.economy.averageWeeklyEarnings(game.state.country, game.state.day), 52))} from company reserves.`} onClick={() => run(() => scaleBusiness(game.sim, c.id, 1), 'New unit opened; cash flow and exposure both increase.')}>Open a unit · {m(multiply(game.sim.economy.averageWeeklyEarnings(game.state.country, game.state.day), 52))}</button>
-          <button data-nav type="button" disabled={off} onClick={() => run(() => quarterlyAction(game.sim, c.id, 'research'), 'R&D funded; valuation potential rises while reserves fall.')}>Fund R&amp;D</button>
+          <button data-nav type="button" disabled={off} onClick={() => run(() => quarterlyAction(game.sim, c.id, 'research'), 'Research funded; what the company could be worth rises while cash falls.')}>Fund research</button>
         </ButtonRow>
         <h4>Quarterly decisions</h4>
         <ButtonRow>

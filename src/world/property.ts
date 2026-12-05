@@ -121,14 +121,14 @@ export function propertyPrice(sim: Sim, kind: PropertyKind): Money {
 }
 
 /** What a purchase would look like on the balance sheet before you commit (same math as an owned row). */
-export function estimateProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'variable' = 'variable'): PropertyRow {
+export function estimateProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'variable' = 'variable', mode: 'mortgage' | 'cash' = 'mortgage'): PropertyRow {
   const price = propertyPrice(sim, kind);
   const definition = PROPERTY_KINDS[kind];
   return propertyCashflow(sim, {
     id: 'estimate',
     kind,
     value: price,
-    mortgage: multiply(price, 1 - DEPOSIT_PCT),
+    mortgage: mode === 'cash' ? zero(price.currency) : multiply(price, 1 - DEPOSIT_PCT),
     rateType,
     ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
     rentWeekly: inPurse(sim, multiply(awe(sim), definition.rentWeeks)),
@@ -137,17 +137,17 @@ export function estimateProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed'
   });
 }
 
-export function buyProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'variable' = 'variable'): string {
+export function buyProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'variable' = 'variable', mode: 'mortgage' | 'cash' = 'mortgage'): string {
   const p = sim.state.player;
-  const deposit = depositFor(sim, kind);
-  if (p.money.units < deposit.units) return 'Not enough for the deposit.';
   const price = propertyPrice(sim, kind);
+  const deposit = mode === 'cash' ? price : depositFor(sim, kind);
+  if (p.money.units < deposit.units) return mode === 'cash' ? 'Not enough cash to buy it outright.' : 'Not enough for the deposit.';
   const definition = PROPERTY_KINDS[kind];
   const property: OwnedProperty = {
     id: newId(sim, 'prop'),
     kind,
     value: price,
-    mortgage: sub(price, deposit),
+    mortgage: mode === 'cash' ? zero(price.currency) : sub(price, deposit),
     rateType,
     ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
     rentWeekly: inPurse(sim, multiply(awe(sim), definition.rentWeeks)),
@@ -156,8 +156,10 @@ export function buyProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'v
   };
   propertyLedger(sim).owned.push(property);
   sim.state.player.money = sub(p.money, deposit);
-  log(sim, { kind: 'milestone', title: 'Property bought', text: `A ${definition.label.toLowerCase()} for ${definition.priceWeeks} weeks of earnings, ${Math.round(DEPOSIT_PCT * 100)}% down.`, significance: 3, eventId: 'property_bought' });
-  return `You buy the ${definition.label.toLowerCase()}. The mortgage is ${rateType === 'fixed' ? 'fixed for now' : 'variable'}, the keys are yours and the rent starts next month.`;
+  log(sim, { kind: 'milestone', title: 'Property bought', text: `A ${definition.label.toLowerCase()} for ${definition.priceWeeks} weeks of earnings, ${mode === 'cash' ? 'paid in full' : `${Math.round(DEPOSIT_PCT * 100)}% down`}.`, significance: 3, eventId: 'property_bought' });
+  return mode === 'cash'
+    ? `You buy the ${definition.label.toLowerCase()} outright. The rent starts next month and every penny of it is yours after costs.`
+    : `You buy the ${definition.label.toLowerCase()}. The mortgage is ${rateType === 'fixed' ? 'fixed for now' : 'variable'}, the keys are yours and the rent starts next month.`;
 }
 
 export function sellProperty(sim: Sim, id: string): string {

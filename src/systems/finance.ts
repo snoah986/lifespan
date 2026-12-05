@@ -54,9 +54,10 @@ export function weeklyCosts(sim: Sim): Money {
   // A scooter or car bought in your teens or at university: insurance, tax and repairs every week.
   const vehicle = p.schooling?.vehicle === 'car' ? 0.07 : p.schooling?.vehicle === 'scooter' ? 0.03 : 0;
   const vehicleCost = multiply(awe, vehicle);
+  const carCost = assets?.vehicle ? add(assets.vehicle.weeklyPayment, assets.vehicle.weeklyUpkeep) : money(awe.currency, 0n);
   const taxBp = Math.max(0, sim.state.policyModifiers.incomeTaxBp + hubTaxReliefBp(sim));
   const tax = multiply(income, taxBp / 10_000);
-  return add(add(add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost), vehicleCost), tax);
+  return add(add(add(add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost), vehicleCost), carCost), tax);
 }
 
 /** A level-payment estimate in exact pennies, with a transparent straight-line principal schedule. */
@@ -72,17 +73,35 @@ export function homePrice(sim: Sim): Money {
     ?? multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 4.2 * 52);
 }
 
-export function buyHome(sim: Sim, rateType: 'fixed' | 'variable'): boolean {
-  const p = sim.state.player, a = p.assets;
-  if (!a || a.housing.tenure !== 'renting') return false;
+export interface HomePurchase {
+  price: Money;
+  deposit: Money;
+  mortgage: Money;
+  monthly: Money;
+}
+
+/** The numbers shown before buying: full price, cash needed, loan and monthly payment. */
+export function homePurchase(sim: Sim, rateType: 'fixed' | 'variable' | 'cash' = 'variable'): HomePurchase {
+  const p = sim.state.player;
   const price = homePrice(sim);
   const localAccessBp = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws).housingAccessBp;
-  const depositRateBp = Math.max(500, 1000 - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
-  const deposit = scale(price, BigInt(depositRateBp), 10_000n);
-  if (p.money.units < deposit.units) return false;
-  p.money = sub(p.money, deposit);
-  const balance = sub(price, deposit);
-  a.housing = { tenure: 'mortgaged', homeValue: price, mortgageBalance: balance, rateType, ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}), yearsLeft: 25 };
+  const depositRateBp = rateType === 'cash' ? 10_000 : Math.max(500, 1000 - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
+  const deposit = rateType === 'cash' ? price : scale(price, BigInt(depositRateBp), 10_000n);
+  const mortgage = sub(price, deposit);
+  const rateBp = rateType === 'fixed' ? 600 : sim.economy.rateBp(sim.state.country, 'bank_rate', sim.state.day) ?? 500;
+  const monthly = multiply(mortgageWeeklyPayment(mortgage, rateBp, 25), 52 / 12);
+  return { price, deposit, mortgage, monthly };
+}
+
+export function buyHome(sim: Sim, rateType: 'fixed' | 'variable' | 'cash'): boolean {
+  const p = sim.state.player, a = p.assets;
+  if (!a || a.housing.tenure !== 'renting') return false;
+  const purchase = homePurchase(sim, rateType);
+  if (p.money.units < purchase.deposit.units) return false;
+  p.money = sub(p.money, purchase.deposit);
+  a.housing = rateType === 'cash'
+    ? { tenure: 'owned', homeValue: purchase.price, mortgageBalance: purchase.mortgage, rateType: 'variable', yearsLeft: 0 }
+    : { tenure: 'mortgaged', homeValue: purchase.price, mortgageBalance: purchase.mortgage, rateType, ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}), yearsLeft: 25 };
   return true;
 }
 

@@ -3,7 +3,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { add, multiply } from '../engine/money';
-import { buyHome, contribute, homePrice, mortgageWeeklyPayment, sellHome } from './finance';
+import { buyHome, contribute, homePrice, homePurchase, mortgageWeeklyPayment, sellHome } from './finance';
 
 const content = loadContentDir('content');
 
@@ -29,5 +29,24 @@ describe('household balance sheet', () => {
     const game = Game.start(createLifeState('finance-poor', { year: 1980 }, content), content);
     expect(buyHome(game.sim, 'variable')).toBe(false);
     expect(contribute(game.sim, 'savings', add(game.state.player.money, multiply(homePrice(game.sim), 1)))).toBe(false);
+  });
+
+  it('buys a home outright, with no mortgage and no monthly payment', () => {
+    const game = Game.start(createLifeState('finance-cash-home', { year: 1980 }, content), content);
+    const deal = homePurchase(game.sim, 'cash');
+    game.state.player.money = deal.price;
+    expect(buyHome(game.sim, 'cash')).toBe(true);
+    expect(game.state.player.assets!.housing.tenure).toBe('owned');
+    expect(game.state.player.assets!.housing.mortgageBalance.units).toBe(0n);
+    expect(deal.monthly.units).toBe(0n);
+    expect(game.state.player.money.units).toBe(0n);
+  });
+
+  it('quotes the monthly payment as twelve weekly payments spread across the year', () => {
+    const game = Game.start(createLifeState('finance-monthly', { year: 1980 }, content), content);
+    game.state.player.money = homePrice(game.sim);
+    const deal = homePurchase(game.sim, 'fixed');
+    const weekly = mortgageWeeklyPayment(deal.mortgage, 600, 25);
+    expect(deal.monthly.units).toBe(multiply(weekly, 52 / 12).units);
   });
 });

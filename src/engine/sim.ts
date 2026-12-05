@@ -142,7 +142,9 @@ export function addMoney(sim: Sim, delta: Money): void {
 export function netWorth(player: Player): Money {
   const assets = player.assets;
   if (!assets) return player.money;
-  return add(add(add(player.money, assets.savings), assets.indexFund), add(assets.pensionPot, { currency: player.money.currency, units: assets.housing.homeValue.units - assets.housing.mortgageBalance.units }));
+  const home = { currency: player.money.currency, units: assets.housing.homeValue.units - assets.housing.mortgageBalance.units };
+  const car = assets.vehicle ? { currency: player.money.currency, units: assets.vehicle.value.units - assets.vehicle.loanBalance.units } : { currency: player.money.currency, units: 0n };
+  return add(add(add(add(player.money, assets.savings), assets.indexFund), add(assets.pensionPot, home)), car);
 }
 
 export const gbp = (units: bigint): Money => money('GBP', units);

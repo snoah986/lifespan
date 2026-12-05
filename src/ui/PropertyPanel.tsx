@@ -4,26 +4,28 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
-import { formatMoney } from '../engine/money';
+import { formatMoney, multiply } from '../engine/money';
 import {
   PROPERTY_KINDS,
   buyProperty,
   depositFor,
   estimateProperty,
   portfolioView,
+  propertyPrice,
   sellProperty,
   setPropertyManager,
   type PropertyKind,
 } from '../world/property';
-import { Action, Group, PanelHead, Pill, Pills } from './kit';
+import { Action, ButtonRow, Facts, Group, PanelHead, Pill, Pills } from './kit';
 
 export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => void }) {
   const [note, setNote] = useState<string>();
+  const [affordableOnly, setAffordableOnly] = useState(false);
   const s = game.state;
   const view = portfolioView(game.sim);
   const money = (value: Parameters<typeof formatMoney>[0]) => formatMoney(value, { date: s.day });
-  const buy = (kind: PropertyKind, rateType: 'fixed' | 'variable') => {
-    const text = buyProperty(game.sim, kind, rateType);
+  const buy = (kind: PropertyKind, mode: 'mortgage' | 'cash') => {
+    const text = buyProperty(game.sim, kind, 'variable', mode);
     setNote(text);
     onChange();
   };
@@ -111,31 +113,48 @@ export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => 
         />
       </Group>
 
-      <Group title="Buy" meta="25% deposit" collapsible open>
+      <Group title="Buy" meta="Price · monthly mortgage · net cashflow" collapsible open>
+        <div className="property-filter" role="group" aria-label="Property listings">
+          <button data-nav type="button" aria-pressed={!affordableOnly} className={!affordableOnly ? 'active' : ''} onClick={() => setAffordableOnly(false)}>All listings</button>
+          <button data-nav type="button" aria-pressed={affordableOnly} className={affordableOnly ? 'active' : ''} onClick={() => setAffordableOnly(true)}>I can afford</button>
+        </div>
         <div className="property-buy">
           {(Object.keys(PROPERTY_KINDS) as PropertyKind[]).map((kind) => {
-            const estimate = estimateProperty(game.sim, kind);
+            const price = propertyPrice(game.sim, kind);
+            const mortgage = estimateProperty(game.sim, kind, 'variable', 'mortgage');
+            const cashDeal = estimateProperty(game.sim, kind, 'variable', 'cash');
             const deposit = depositFor(game.sim, kind);
-            const affordable = s.player.money.units >= deposit.units;
+            const cashReady = s.player.money.units >= price.units;
+            const depositReady = s.player.money.units >= deposit.units;
+            if (affordableOnly && !cashReady && !depositReady) return null;
+            const monthlyMortgage = multiply(mortgage.mortgage, 52 / 12);
+            const monthlyNet = multiply(mortgage.net, 52 / 12);
+            const cashNet = multiply(cashDeal.net, 52 / 12);
             return (
               <div className="property-card" key={kind}>
                 <strong>{PROPERTY_KINDS[kind].label}</strong>
                 <p className="meta">{PROPERTY_KINDS[kind].hint}</p>
-                <p className="meta">
-                  Deposit {money(deposit)} · about {money(estimate.net)}/wk net after mortgage and costs
-                </p>
+                <Facts rows={[
+                  ['Price', money(price)],
+                  ['Monthly cost', `${money(monthlyMortgage)}/mo`],
+                  ['Net cashflow', `${money(monthlyNet)}/mo`],
+                  ['If paid in cash', `${money(cashNet)}/mo net · no mortgage`],
+                  ['Affordability', cashReady ? 'Cash ready' : depositReady ? `Deposit ${money(deposit)} ready` : `Needs ${money(deposit)}`],
+                ]} />
                 <div className="property-card-actions">
-                  <button data-nav type="button" className="opening-apply" disabled={!affordable} onClick={() => buy(kind, 'variable')}>
-                    {affordable ? 'Buy (variable)' : 'Not enough for the deposit'}
+                  <button data-nav type="button" className="opening-apply" disabled={!cashReady} onClick={() => buy(kind, 'cash')}>
+                    {cashReady ? 'Buy Cash' : 'Cash short'}
                   </button>
-                  <button data-nav type="button" className="link" disabled={!affordable} onClick={() => buy(kind, 'fixed')}>
-                    Fixed rate
+                  <button data-nav type="button" className="link" disabled={!depositReady} onClick={() => buy(kind, 'mortgage')}>
+                    Mortgage
                   </button>
                 </div>
+                {!depositReady && <p className="meta">Needs a {money(deposit)} deposit.</p>}
               </div>
             );
           })}
         </div>
+        {affordableOnly && <ButtonRow><button data-nav type="button" className="link" onClick={() => setAffordableOnly(false)}>Show all listings</button></ButtonRow>}
       </Group>
     </div>
   );

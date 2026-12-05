@@ -119,7 +119,7 @@ export function ChronicleView({ state, onDone, onContinueAsHeir }: { state: Game
             <h2>Keep the family story going</h2>
             <p>{groomed && heirs.some((heir) => heir.id === groomed) ? 'Your groomed heir is first in line. Choose any adult child to continue.' : 'Choose an adult child to continue with their inheritance, family and the people they know.'}</p>
             {heirs.map((heir) => (
-              <button data-nav key={heir.id} onClick={() => onContinueAsHeir(heir.id)}>
+              <button data-nav className="primary" key={heir.id} onClick={() => onContinueAsHeir(heir.id)}>
                 Continue as {heir.firstName} {heir.surname}{heir.id === groomed ? ' · groomed heir' : ''}
               </button>
             ))}

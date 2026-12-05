@@ -4,7 +4,7 @@ import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { startJob } from '../systems/career';
-import { buyProperty, depositFor, estimateProperty, portfolioView, propertyNews, sellProperty, setPropertyManager, tickProperties } from './property';
+import { buyProperty, depositFor, estimateProperty, portfolioView, propertyNews, propertyPrice, sellProperty, setPropertyManager, tickProperties } from './property';
 
 const content = loadContentDir('content');
 
@@ -106,5 +106,19 @@ describe('property: news, manager and sales', () => {
     const estimate = estimateProperty(g.sim, 'flat');
     expect(estimate.net.units).toBe(estimate.rent.units - estimate.mortgage.units - estimate.costs.units);
     expect(estimate.property.id).toBe('estimate');
+  });
+
+  it('buys outright with no mortgage and shows the cash cashflow', () => {
+    const g = investor('prop-cash');
+    const price = propertyPrice(g.sim, 'flat');
+    const before = g.state.player.money.units;
+    expect(buyProperty(g.sim, 'flat', 'variable', 'cash')).toMatch(/outright/i);
+    expect(g.state.player.money.units).toBe(before - price.units);
+    const row = portfolioView(g.sim).rows[0]!;
+    expect(row.property.mortgage.units).toBe(0n);
+    expect(row.mortgage.units).toBe(0n);
+    expect(row.net.units).toBe(row.rent.units - row.costs.units);
+    const estimate = estimateProperty(g.sim, 'flat', 'variable', 'cash');
+    expect(estimate.mortgage.units).toBe(0n);
   });
 });

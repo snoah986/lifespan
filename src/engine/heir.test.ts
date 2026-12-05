@@ -24,7 +24,15 @@ describe('generation handover', () => {
     child.firstName = 'Casey';
     child.surname = 'Future';
     child.lifePath = 'music';
-    child.inheritance = pounds(400);
+    child.inheritance = pounds(2400);
+    state.player.assets = {
+      housing: { tenure: 'owned', homeValue: pounds(900), mortgageBalance: pounds(0), rateType: 'fixed', yearsLeft: 0 },
+      savings: pounds(120), indexFund: pounds(30), pensionPot: pounds(50), lastValuationDay: state.day,
+    };
+    state.property = {
+      manager: false,
+      owned: [{ id: 'family-flat', kind: 'flat', value: pounds(300), mortgage: pounds(100), rateType: 'variable', rentWeekly: pounds(10), costsWeekly: pounds(2), bought: state.day }],
+    };
     const rivalId = Object.keys(state.npcs)[0]!;
     state.lifestyle = { items: ['watch'], stash: { buried: pounds(5), crypto: pounds(7), offshore: pounds(9) }, blackmail: 0, clout: 10, parties: [] };
     state.justiceLedger = [{ caseId: 'old-case', crimeType: 'fraud', city: 'london', year: 2020,
@@ -33,7 +41,10 @@ describe('generation handover', () => {
     const next = continueAsHeir(state, child.id);
     expect(next.player.id).toBe(child.id);
     expect(next.player.firstName).toBe('Casey');
-    expect(next.player.money).toEqual(pounds(400));
+    expect(next.player.money).toEqual(pounds(1100));
+    expect(next.player.assets?.housing.tenure).toBe('owned');
+    expect(next.player.assets?.savings).toEqual(pounds(120));
+    expect(next.property?.owned).toHaveLength(1);
     expect(next.player.paths.crime.convictions).toBeUndefined();
     expect(next.player.flags).not.toContain('criminal_record');
     expect(next.player.schooling?.youthTrack).toBe('street');
@@ -45,7 +56,8 @@ describe('generation handover', () => {
     expect(next.log.at(-1)?.title).toBe('A new chapter');
     const loaded = deserialiseState(serialiseState(next));
     expect(loaded.player.id).toBe(child.id);
-    expect(loaded.player.money).toEqual(pounds(400));
+    expect(loaded.player.money).toEqual(pounds(1100));
+    expect(loaded.player.assets?.savings).toEqual(pounds(120));
   });
 
   it('rejects a minor, dead person, or non-heir', () => {

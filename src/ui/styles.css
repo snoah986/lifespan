@@ -1326,6 +1326,12 @@ details.group:not([open]) > summary {
   background: var(--bg-sunk);
 }
 
+.plan-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; margin: 0.35rem 0 0.7rem; }
+.plan-actions button { display: grid; gap: 0.12rem; text-align: left; padding: 0.55rem 0.65rem; }
+.plan-actions strong { font-size: 0.82rem; }
+.plan-actions small { color: var(--ink-dim); font-size: 0.68rem; font-weight: 400; }
+@media (max-width: 700px) { .plan-actions { grid-template-columns: 1fr; } }
+
 .plan-slider { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.7rem; align-items: center; color: var(--ink-dim); font-size: 0.78rem; }
 .plan-slider strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .plan-slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
@@ -3071,6 +3077,9 @@ em.down { color: var(--bad); }
 .property-row .good { color: var(--good); }
 .property-row .bad { color: var(--bad); }
 .property-buy { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
+.property-filter { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
+.property-filter button { padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink-dim); }
+.property-filter button.active { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
 .property-card {
   background: var(--bg-raised);
   border: 1px solid var(--line);
