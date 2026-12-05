@@ -182,8 +182,10 @@ describe('path routing: underworld and music', () => {
     expect(PATH_SESSIONS.crime_op_burglary!.skin).toMatch(/syndicate_heist/);
     expect(PATH_SESSIONS.crime_op_fence!.skin).toMatch(/turf_launder/);
     for (const id of ['fame_single', 'fame_album', 'fame_gig']) {
-      const playable = PATH_SESSIONS[id]!.archetypes.filter((a) => a !== 'music_composition');
+      // Gigs open in the Live Arena; the stage is the fallback for every music session.
+      const playable = PATH_SESSIONS[id]!.archetypes.filter((a) => a !== 'music_composition' && a !== 'live_arena');
       expect(playable[0]).toBe('live_performance');
     }
+    expect(PATH_SESSIONS.fame_gig!.archetypes[0]).toBe('live_arena');
   });
 });

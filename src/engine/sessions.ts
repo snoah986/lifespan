@@ -42,6 +42,27 @@ export interface PathSessionDef {
    * (DECISIONS.md #72): those modules pick their skin from keywords, and run 35 s for routine, 105 s for major stakes.
    */
   live?: { skin: string; major: boolean };
+  /** Live Arena booking when the action is played as a live_arena session (its crowd comes from LIVE_ARENA_CROWDS). */
+  arena?: LiveArenaBooking;
+}
+
+/**
+ * Live Arena bookings and the stage/pitch crowd each one plays in front of. Mirrors the module's own alias table
+ * (src/minigames/live_arena/skins.ts) without importing it: the booking name goes in the skin id, and the module
+ * resolves the crowd from its keywords (film_broadcast → film set, pro_match → championship match).
+ */
+export const LIVE_ARENA_CROWDS = {
+  concert_tour: { crowd: 'concert_tour', venue: 'Club to arena' },
+  film_broadcast: { crowd: 'film_set', venue: 'Studio floor, take live' },
+  pro_match: { crowd: 'championship_match', venue: 'The fixture, sold out' },
+  election_debate: { crowd: 'election_debate', venue: 'Town hall, live debate' },
+} as const;
+export type LiveArenaBooking = keyof typeof LIVE_ARENA_CROWDS;
+
+/** Skin, params and context additions for a live_arena session. */
+export function liveArenaFields(booking: LiveArenaBooking, decade: number, major: boolean): { skinId: string; params: Record<string, unknown> } {
+  const { crowd, venue } = LIVE_ARENA_CROWDS[booking];
+  return { skinId: `${booking}_${decade}s`, params: { booking, crowd, venue, stakes: major ? 'major' : 'routine' } };
 }
 
 /** Path actions that can be played as a minigame session. Actions not listed here always resolve directly. */
@@ -68,12 +89,12 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   // Deep fame lanes (src/paths/fame.ts, DECISIONS.md #71).
   fame_single: { archetypes: ['music_composition', 'live_performance', 'order_juggling'], label: 'The single', attributes: ['creativity', 'charisma', 'coordination'], skin: 'fame_studio', seconds: 75, live: { skin: 'music_band_session', major: false } },
   fame_album: { archetypes: ['music_composition', 'live_performance', 'order_juggling'], label: 'The album', attributes: ['creativity', 'resilience', 'coordination'], skin: 'fame_studio', seconds: 120, live: { skin: 'music_band_session', major: true } },
-  fame_domestic_tour: { archetypes: ['live_performance', 'route_optimiser', 'order_juggling'], label: 'The domestic tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120, live: { skin: 'concert_tour', major: false } },
-  fame_world_tour: { archetypes: ['live_performance', 'route_optimiser', 'crisis_control'], label: 'The world tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 150, live: { skin: 'concert_tour', major: true } },
+  fame_domestic_tour: { archetypes: ['live_arena', 'live_performance', 'route_optimiser', 'order_juggling'], label: 'The domestic tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120, live: { skin: 'concert_tour', major: false }, arena: 'concert_tour' },
+  fame_world_tour: { archetypes: ['live_arena', 'live_performance', 'route_optimiser', 'crisis_control'], label: 'The world tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 150, live: { skin: 'concert_tour', major: true }, arena: 'concert_tour' },
   fame_audition: { archetypes: ['negotiation', 'order_juggling'], label: 'The audition', attributes: ['charisma', 'appearance', 'empathy'], skin: 'fame_audition', seconds: 60 },
-  fame_film: { archetypes: ['crisis_control', 'order_juggling'], label: 'The shoot', attributes: ['charisma', 'empathy', 'stamina'], skin: 'fame_film_set', seconds: 120 },
+  fame_film: { archetypes: ['live_arena', 'crisis_control', 'order_juggling'], label: 'The shoot', attributes: ['charisma', 'empathy', 'stamina'], skin: 'fame_film_set', seconds: 120, live: { skin: 'film_set', major: true }, arena: 'film_broadcast' },
   fame_series: { archetypes: ['order_juggling', 'negotiation'], label: 'The series', attributes: ['charisma', 'memory', 'stamina'], skin: 'fame_tv_set', seconds: 90 },
-  fame_big_match: { archetypes: ['live_performance', 'athletic_match', 'training_circuit'], label: 'The big match', attributes: ['fitness', 'coordination', 'stamina'], skin: 'fame_stadium', seconds: 120, live: { skin: 'match_day_final', major: true } },
+  fame_big_match: { archetypes: ['live_arena', 'live_performance', 'athletic_match', 'training_circuit'], label: 'The big match', attributes: ['fitness', 'coordination', 'stamina'], skin: 'fame_stadium', seconds: 120, live: { skin: 'match_day_final', major: true }, arena: 'pro_match' },
   fame_season: { archetypes: ['training_circuit', 'athletic_match'], label: 'Pre-season', attributes: ['fitness', 'stamina', 'resilience'], skin: 'fame_training', seconds: 90 },
   fame_transfer: { archetypes: ['negotiation'], label: 'The transfer', attributes: ['assertiveness', 'charisma', 'networking'], skin: 'fame_boardroom', seconds: 75 },
   fame_upload: { archetypes: ['source_verification', 'order_juggling'], label: 'The post', attributes: ['creativity', 'humour', 'charisma'], skin: 'fame_creator', seconds: 60 },
@@ -81,10 +102,10 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   fame_collab: { archetypes: ['negotiation'], label: 'The brand deal', attributes: ['charisma', 'networking', 'assertiveness'], skin: 'fame_deal', seconds: 75 },
   fame_book: { archetypes: ['source_verification', 'evidence_builder'], label: 'The manuscript', attributes: ['languageAptitude', 'creativity', 'resilience'], skin: 'fame_study', seconds: 120 },
   fame_tv_appearance: { archetypes: ['live_performance', 'negotiation', 'crisis_control'], label: 'The sofa', attributes: ['charisma', 'humour', 'publicSpeaking'], skin: 'fame_tv_set', seconds: 60, live: { skin: 'talk_show', major: false } },
-  fame_present: { archetypes: ['live_performance', 'order_juggling', 'crisis_control'], label: 'The show', attributes: ['publicSpeaking', 'charisma', 'memory'], skin: 'fame_tv_set', seconds: 90, live: { skin: 'broadcast_live', major: false } },
+  fame_present: { archetypes: ['live_arena', 'live_performance', 'order_juggling', 'crisis_control'], label: 'The show', attributes: ['publicSpeaking', 'charisma', 'memory'], skin: 'fame_tv_set', seconds: 90, live: { skin: 'broadcast_live', major: false }, arena: 'film_broadcast' },
   fame_interview: { archetypes: ['interrogation_vetting', 'negotiation', 'crisis_control'], label: 'The interview', attributes: ['charisma', 'publicSpeaking', 'humour'], skin: 'fame_press', seconds: 60, live: { skin: 'press_interview', major: false } },
   fame_feud: { archetypes: ['interrogation_vetting', 'crisis_control', 'negotiation'], label: 'The feud', attributes: ['humour', 'assertiveness', 'charisma'], skin: 'fame_press', seconds: 60, live: { skin: 'press_feud', major: false } },
-  fame_gig: { archetypes: ['live_performance', 'music_composition', 'order_juggling'], label: 'The show', attributes: ['creativity', 'charisma', 'publicSpeaking'], skin: 'fame_stage', seconds: 90, live: { skin: 'concert_stage', major: false } },
+  fame_gig: { archetypes: ['live_arena', 'live_performance', 'music_composition', 'order_juggling'], label: 'The show', attributes: ['creativity', 'charisma', 'publicSpeaking'], skin: 'fame_stage', seconds: 90, live: { skin: 'concert_stage', major: false }, arena: 'concert_tour' },
   fame_tour: { archetypes: ['route_optimiser', 'order_juggling'], label: 'Planning the tour', attributes: ['stamina', 'charisma', 'analytical'], skin: 'fame_tour', seconds: 120 },
   fame_endorse: { archetypes: ['negotiation', 'evidence_builder'], label: 'The deal', attributes: ['charisma', 'assertiveness', 'empathy'], skin: 'fame_deal', seconds: 75 },
   fame_comeback: { archetypes: ['crisis_control', 'live_performance', 'music_composition', 'negotiation', 'order_juggling'], label: 'The comeback', attributes: ['charisma', 'resilience', 'creativity'], skin: 'fame_comeback', seconds: 120, live: { skin: 'comeback_concert', major: true } },
@@ -120,11 +141,12 @@ export function pathSessionInput(sim: Sim, actionId: string, pathId: PathId, arc
   const path = s.player.paths[pathId];
   const year = yearOfDay(s.day);
   const decade = Math.floor(year / 10) * 10;
-  const live = def.live && (archetype === 'live_performance' || archetype === 'interrogation_vetting') ? def.live : undefined;
+  const live = def.live && (archetype === 'live_performance' || archetype === 'interrogation_vetting' || archetype === 'live_arena') ? def.live : undefined;
+  const arena = archetype === 'live_arena' && def.arena ? liveArenaFields(def.arena, decade, live?.major ?? false) : undefined;
   return MinigameInputSchema.parse({
     sessionId,
     archetype,
-    skin: { id: `${live?.skin ?? def.skin}_${decade}s`, jobId: `path_${pathId}`, label: def.label, palette: `${decade}s` },
+    skin: { id: arena?.skinId ?? `${live?.skin ?? def.skin}_${decade}s`, jobId: `path_${pathId}`, label: def.label, palette: `${decade}s` },
     intensity: 'standard',
     difficulty: clamp(0.2 + path.rank * 0.12 + path.heat / 250, 0, 1),
     year,
@@ -132,7 +154,7 @@ export function pathSessionInput(sim: Sim, actionId: string, pathId: PathId, arc
     attributes: Object.fromEntries(def.attributes.map((a) => [a, s.player.attributes[a]])),
     mastery: clamp(path.mastery ?? 0, 0, 20),
     targetDurationSec: live ? stakeSeconds(live.major) : def.seconds,
-    params: { pathAction: actionId, path: pathId, rank: path.rank, stakes: live ? (live.major ? 'major' : 'routine') : 'standard' },
+    params: { pathAction: actionId, path: pathId, rank: path.rank, stakes: live ? (live.major ? 'major' : 'routine') : 'standard', ...arena?.params },
     ...(live ? { context: { city: s.city, year, clout: Math.round(path.clout ?? 0), reputation: Math.round(path.reputation ?? 50), pressHeat: Math.round(path.heat) } } : {}),
   });
 }

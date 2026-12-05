@@ -10,7 +10,7 @@
  *   trading sessions, boardroom meetings, IPO roadshows, buyout negotiations and venture pitches write back into
  *   state.business.
  * - Fame & politics: scandal doorsteps and paparazzi → interrogation_vetting (press_sting); backroom lobbying →
- *   interrogation_vetting (backroom_lobby); election debates → live_performance (election_debate). Routine sessions
+ *   interrogation_vetting (backroom_lobby); election debates → live_arena (election_debate booking). Routine sessions
  *   run 35 s, major stakes 105 s.
  *
  * Every session can be played (the UI hosts the module) or auto-resolved here with the contract's capped score, so
@@ -26,7 +26,7 @@ import { add, formatMoney, money, multiply, type Money } from './money';
 import { clamp, playerAge, type Sim } from './sim';
 import type { VisibleAttributeId } from './attributes';
 import type { BusinessCompany, Card, JusticeCase } from './state';
-import { recordSession, stakeSeconds } from './sessions';
+import { liveArenaFields, recordSession, stakeSeconds } from './sessions';
 import {
   MinigameInputSchema,
   autoResolveScore,
@@ -250,7 +250,7 @@ export function bridgeArchetype(spec: BridgeSpec): MinigameArchetype {
     case 'card':
       return cardSessionDef(spec.eventId, spec.choiceId)?.archetype ?? 'interrogation_vetting';
     case 'debate':
-      return 'live_performance';
+      return 'live_arena';
     case 'lobby':
       return 'interrogation_vetting';
   }
@@ -398,7 +398,8 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
       const camp = s.politics!.campaign!;
       const major = camp.office !== 'Councillor';
       const ctx = { office: camp.office, district: camp.district, constituency: camp.district, planks: camp.planks, policyPlanks: camp.planks, support: Math.round(camp.support), reputation: Math.round(camp.support), city: s.city, year: yearOfDay(s.day) };
-      return baseInput(sim, { sessionId, archetype: 'live_performance', skin: 'election_debate', jobId: 'campaign_debate', label: `${camp.office}: the debate`, attributes: DEBATE_ATTRS, seconds: stakeSeconds(major), difficulty: 0.35 + (major ? 0.15 : 0) + (camp.support < 30 ? 0.1 : 0), params: { ...ctx, stakes: major ? 'major' : 'routine' }, context: ctx });
+      const arena = liveArenaFields('election_debate', 0, major).params;
+      return baseInput(sim, { sessionId, archetype: 'live_arena', skin: 'election_debate', jobId: 'campaign_debate', label: `${camp.office}: the debate`, attributes: DEBATE_ATTRS, seconds: stakeSeconds(major), difficulty: 0.35 + (major ? 0.15 : 0) + (camp.support < 30 ? 0.1 : 0), params: { ...ctx, ...arena }, context: ctx });
     }
     case 'lobby': {
       const b = s.politics!.bills.find((x) => x.id === spec.billId)!;
