@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from './creation';
 import { Game } from './game';
-import { LifeEventDefinitionSchema, lifeEventCandidates, lifeEventEligible, pickLifeEvent, presentLifeEvent, reputationTagLabel, tickDelayedCallbacks } from './lifeEvents';
+import { LifeEventDefinitionSchema, choiceBlocker, lifeEventCandidates, lifeEventEligible, pickLifeEvent, presentLifeEvent, reputationTagLabel, resolveLifeEventChoice, tickDelayedCallbacks } from './lifeEvents';
 import { money, multiply } from './money';
 import { createNpc } from './sim';
+import { addYears, dayFromYmd } from './calendar';
 
 const content = loadContentDir('content');
 
@@ -50,6 +51,37 @@ describe('life events: content and triggers', () => {
     }
   });
 
+  it('loads all 40 new crew and legacy events once each with callbacks in range', () => {
+    const crew = defs.filter((def) => def.id.startsWith('cm_'));
+    const legacy = defs.filter((def) => def.id.startsWith('el_'));
+    expect(crew).toHaveLength(20);
+    expect(legacy).toHaveLength(20);
+    expect(new Set(defs.map((def) => def.id)).size).toBe(defs.length);
+    for (const def of [...crew, ...legacy]) {
+      expect(def.oncePerLife).toBe(true);
+      expect(new Set(def.choices?.map((choice) => choice.id)).size).toBe(def.choices?.length);
+      for (const choice of def.choices ?? []) {
+        if (choice.delayedCallback) {
+          expect(choice.delayedCallback.yearsLater).toBeGreaterThanOrEqual(1);
+          expect(choice.delayedCallback.yearsLater).toBeLessThanOrEqual(5);
+        }
+      }
+    }
+  });
+
+  it('records a new crew event once and schedules its authored four-year callback exactly', () => {
+    const g = adult('cm-tariq-callback', 20);
+    g.state.day = dayFromYmd(2000, 2, 29);
+    const def = byId('cm_tariq_childhood_bail_call');
+    g.state.player.money = money('GBP', 500_000n);
+    presentLifeEvent(g.sim, def);
+    resolveLifeEventChoice(g.sim, def, 'post_tariq_bail_now');
+    const [callback] = g.pendingLifeCallbacks();
+    expect(callback!.dueDay).toBe(dayFromYmd(2004, 2, 29));
+    expect(callback!.dueDay).toBe(addYears(g.state.day, 4));
+    expect(lifeEventCandidates(g.sim, defs).map((candidate) => candidate.def.id)).not.toContain(def.id);
+  });
+
   it('ingests the two choice batches with requirements, tags and 1–5 year callbacks', () => {
     const batch = defs.filter((def) => def.id.startsWith('audit_'));
     expect(batch).toHaveLength(15);
@@ -80,18 +112,56 @@ describe('life events: content and triggers', () => {
   it('filters by age, stage and wealth', () => {
     const g = adult('le-age', 32);
     g.state.player.money = multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 3);
-    const offered = g.lifeEventOffers(20).map((def) => def.id);
+    const offered = lifeEventCandidates(g.sim, defs).map((candidate) => candidate.def.id);
     expect(offered).toContain('le_side_hustle');
     expect(offered).not.toContain('le_health_check'); // 45+
     g.state.player.money = multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 200);
-    expect(g.lifeEventOffers(20).map((def) => def.id)).not.toContain('le_landlord_letter'); // max 40 weeks
+    expect(lifeEventCandidates(g.sim, defs).map((candidate) => candidate.def.id)).not.toContain('le_landlord_letter'); // max 40 weeks
   });
 
   it('takes flags into account for context-specific events', () => {
     const g = adult('le-flag', 40);
-    expect(g.lifeEventOffers(20).map((def) => def.id)).not.toContain('le_court_summons');
+    expect(lifeEventCandidates(g.sim, defs).map((candidate) => candidate.def.id)).not.toContain('le_court_summons');
     g.state.player.flags.push('criminal_record');
-    expect(g.lifeEventOffers(20).map((def) => def.id)).toContain('le_court_summons');
+    expect(lifeEventCandidates(g.sim, defs).map((candidate) => candidate.def.id)).toContain('le_court_summons');
+  });
+
+  it('caps the Life view at three eligible offers even when asked for more', () => {
+    const g = adult('life-event-offer-cap');
+    expect(g.lifeEventOffers(30).length).toBeLessThanOrEqual(3);
+    expect(new Set(g.lifeEventOffers(30).map((event) => event.id)).size).toBe(g.lifeEventOffers(30).length);
+  });
+
+  it('maps contextual stages and uppercase jurisdiction, including childhood and prison', () => {
+    const child = adult('event-stage-child', 4);
+    const childhood = LifeEventDefinitionSchema.parse({ id: 'stage_childhood', category: 'crew_memory', stage: 'childhood', headline: 'H', body: 'B', triggers: {} });
+    expect(lifeEventEligible(child.sim, childhood)).toBe(true);
+
+    const star = adult('event-stage-fame', 40);
+    star.state.player.paths.fame.active = true;
+    star.state.player.paths.fame.clout = 42;
+    const fameEra = LifeEventDefinitionSchema.parse({ id: 'stage_fame_era', category: 'crew_memory', stage: 'fame_boss_era', headline: 'H', body: 'B', triggers: { minAge: 36, minFame: 35, jurisdiction: 'UK' } });
+    expect(lifeEventEligible(star.sim, fameEra)).toBe(true);
+
+    const senior = adult('event-stage-senior', 70);
+    const seniorEra = LifeEventDefinitionSchema.parse({ id: 'stage_senior', category: 'endgame_legacy', stage: 'senior_legacy', headline: 'H', body: 'B', triggers: { minAge: 65, jurisdiction: 'uk' } });
+    expect(lifeEventEligible(senior.sim, seniorEra)).toBe(true);
+
+    senior.state.player.paths.crime.busy = 'prison';
+    const behindBars = LifeEventDefinitionSchema.parse({ id: 'stage_prison', category: 'crew_memory', stage: 'behind_bars', headline: 'H', body: 'B', triggers: { requiresInPrison: true, jurisdiction: 'UK' } });
+    expect(lifeEventEligible(senior.sim, behindBars)).toBe(true);
+  });
+
+  it('filters minimum property count and uppercase US jurisdiction', () => {
+    const g = adult('event-property-count');
+    const definition = LifeEventDefinitionSchema.parse({ id: 'property_count', category: 'property_economy', headline: 'H', body: 'B', triggers: { requiresPropertyCount: 1, jurisdiction: 'US' } });
+    expect(lifeEventEligible(g.sim, definition)).toBe(false);
+    g.state.region = 'us';
+    g.state.property = { owned: [], manager: false };
+    expect(lifeEventEligible(g.sim, definition)).toBe(false);
+    const value = money('GBP', 100_000n);
+    g.state.property.owned.push({ id: 'home', kind: 'flat', value, mortgage: money('GBP', 0n), rateType: 'variable', rentWeekly: money('GBP', 100n), costsWeekly: money('GBP', 10n), bought: g.state.day });
+    expect(lifeEventEligible(g.sim, definition)).toBe(true);
   });
 });
 
@@ -213,6 +283,60 @@ describe('life events: choices, requirements and callback links', () => {
     expect(settled!.body).toContain('A cash decision');
     expect(g.state.player.money.units).toBe(before + 10000n);
     expect(g.pendingLifeCallbacks()).toHaveLength(0);
+  });
+
+  it('enforces cash gates written in dollars and keeps later payouts in the event currency', () => {
+    const g = adult('text-cash-requirement');
+    g.state.region = 'us';
+    g.state.player.money = money('USD', 3_999_999n);
+    g.state.player.peakMoney = money('USD', 0n);
+    const noDollars = money('USD', 0n);
+    g.state.player.assets = {
+      housing: { tenure: 'renting', homeValue: noDollars, mortgageBalance: noDollars, rateType: 'variable', yearsLeft: 0 },
+      savings: noDollars, indexFund: noDollars, pensionPot: noDollars, lastValuationDay: g.state.day,
+    };
+    const definition = LifeEventDefinitionSchema.parse({
+      id: 'text_cash_gate_us', category: 'finance_shocks', headline: 'A US studio offer', body: 'The offer is on the table.',
+      triggers: { cityHub: 'US_METRO', jurisdiction: 'US' },
+      choices: [{
+        id: 'pay', label: 'Take it', requirementsText: 'Requires $40,000 cash', effects: { cashDelta: -40000 },
+        delayedCallback: { yearsLater: 2, callbackHeadline: 'A later payout', callbackBody: 'The deal pays off.', cashDelta: 1200 },
+      }],
+    });
+    const choice = definition.choices![0]!;
+    expect(choiceBlocker(g.sim, choice)).toBe('Requires $40,000 cash');
+    g.state.player.money = money('USD', 5_000_000n);
+    const before = g.state.player.money.units;
+    resolveLifeEventChoice(g.sim, definition, 'pay');
+    expect(g.state.player.money.units).toBe(before - 4_000_000n);
+    const callback = g.pendingLifeCallbacks()[0]!;
+    expect(callback.currency).toBe('USD');
+    g.state.day = callback.dueDay;
+    tickDelayedCallbacks(g.sim);
+    expect(g.state.player.money.units).toBe(before - 4_000_000n + 120_000n);
+
+    const fameGate = LifeEventDefinitionSchema.parse({
+      id: 'text_fame_gate', category: 'career_fame', headline: 'A sponsor asks', body: 'The sponsor wants a known name.', triggers: {},
+      choices: [{ id: 'sign', label: 'Sign', requirementsText: 'Requires 35 Fame', effects: { fameDelta: 1 } }],
+    });
+    g.state.player.paths.fame.active = true;
+    g.state.player.paths.fame.clout = 34;
+    expect(choiceBlocker(g.sim, fameGate.choices![0]!)).toMatch(/Fame/);
+    g.state.player.paths.fame.clout = 35;
+    expect(choiceBlocker(g.sim, fameGate.choices![0]!)).toBeUndefined();
+  });
+
+  it('applies family standing only to the player’s family', () => {
+    const g = adult('family-standing-delta');
+    const sibling = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 25 * 365, relation: 'sibling', bond: 'family', context: 'family', relationship: 30 });
+    const friend = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 25 * 365, bond: 'friend', context: 'other', relationship: 30 });
+    const definition = LifeEventDefinitionSchema.parse({
+      id: 'family_standing_delta', category: 'dating_family', headline: 'A family choice', body: 'A choice changes how your family sees you.', triggers: {},
+      choices: [{ id: 'choose', label: 'Show up', effects: { familyStandingDelta: 12 } }],
+    });
+    resolveLifeEventChoice(g.sim, definition, 'choose');
+    expect(sibling.relationship).toBe(42);
+    expect(friend.relationship).toBe(30);
   });
 
   it('filters new trigger fields: age, cash, partner, prison, jurisdiction and hub', () => {

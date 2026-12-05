@@ -82,7 +82,10 @@
               "old_age",
               "teen_school",
               "young_adult",
-              "prime_hustle"
+              "prime_hustle",
+              "fame_boss_era",
+              "senior_legacy",
+              "behind_bars"
             ]
           },
           "isWildcardShock": {
@@ -128,7 +131,10 @@
                     "old_age",
                     "teen_school",
                     "young_adult",
-                    "prime_hustle"
+                    "prime_hustle",
+                    "fame_boss_era",
+                    "senior_legacy",
+                    "behind_bars"
                   ]
                 }
               },
@@ -142,7 +148,10 @@
                   "old_age",
                   "teen_school",
                   "young_adult",
-                  "prime_hustle"
+                  "prime_hustle",
+                  "fame_boss_era",
+                  "senior_legacy",
+                  "behind_bars"
                 ]
               },
               "age": {
@@ -190,7 +199,10 @@
                 "enum": [
                   "uk",
                   "us",
-                  "any"
+                  "any",
+                  "UK",
+                  "US",
+                  "ANY"
                 ]
               },
               "cityHub": {
@@ -221,10 +233,15 @@
               "requiresInPrison": {
                 "type": "boolean"
               },
+              "requiresPropertyCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "minFame": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 5
+                "maximum": 100
               },
               "minCrimeHeat": {
                 "type": "integer",
@@ -1038,6 +1055,13 @@
                       "type": "number",
                       "minimum": 0
                     },
+                    "cashCurrency": {
+                      "type": "string",
+                      "enum": [
+                        "GBP",
+                        "USD"
+                      ]
+                    },
                     "minMoneyWeeks": {
                       "type": "number",
                       "minimum": 0
@@ -1045,7 +1069,7 @@
                     "minFame": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 5
+                      "maximum": 100
                     },
                     "minCrimeHeat": {
                       "type": "integer",
@@ -1057,6 +1081,11 @@
                     },
                     "requiresInPrison": {
                       "type": "boolean"
+                    },
+                    "requiresPropertyCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "additionalProperties": false
@@ -1080,6 +1109,9 @@
                       "type": "number"
                     },
                     "partnerLoveDelta": {
+                      "type": "number"
+                    },
+                    "familyStandingDelta": {
                       "type": "number"
                     },
                     "crewLoyaltyDelta": {
@@ -1108,6 +1140,9 @@
                   "type": "number"
                 },
                 "partnerLoveDelta": {
+                  "type": "number"
+                },
+                "familyStandingDelta": {
                   "type": "number"
                 },
                 "crewLoyaltyDelta": {

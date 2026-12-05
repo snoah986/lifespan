@@ -92,7 +92,8 @@ export class Game {
       textMemory: RepetitionMemory.fromJSON(state.textMemory),
     };
     this.runner = opts.minigameRunner;
-    this.recentLifeEvents = [...(opts.recentLifeEvents ?? [])];
+    this.recentLifeEvents = [...(opts.recentLifeEvents ?? state.recentLifeEventIds ?? [])];
+    state.recentLifeEventIds = this.recentLifeEvents.slice(-48);
     syncHistoricalLaws(this.sim);
   }
 
@@ -106,20 +107,22 @@ export class Game {
   /** Up to `limit` events this life qualifies for, best-fitting first. */
   lifeEventOffers(limit = 3): LifeEventDefinition[] {
     if (this.state.ended) return [];
+    const offerCount = Math.max(0, Math.min(3, Math.floor(limit)));
     return lifeEventCandidates(this.sim, this.lifeEventDefs(), this.recentLifeEvents)
       .sort((a, b) => b.weight - a.weight || a.def.id.localeCompare(b.def.id))
-      .slice(0, limit)
+      .slice(0, offerCount)
       .map((candidate) => candidate.def);
   }
 
   /** Present one event now (the Life tab). Returns false if it is not on offer. */
   takeLifeEvent(id: string): boolean {
     if (this.state.ended || this.blocked) return false;
-    const def = this.lifeEventOffers(24).find((candidate) => candidate.id === id);
+    const def = this.lifeEventOffers(3).find((candidate) => candidate.id === id);
     if (!def) return false;
     this.state.queue.unshift(presentLifeEvent(this.sim, def));
     this.recentLifeEvents.push(def.id);
     if (this.recentLifeEvents.length > 24) this.recentLifeEvents.splice(0, this.recentLifeEvents.length - 24);
+    this.state.recentLifeEventIds = [...this.recentLifeEvents];
     return true;
   }
 

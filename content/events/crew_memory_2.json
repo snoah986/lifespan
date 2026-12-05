@@ -1,0 +1,724 @@
+{
+  "kind": "life_events",
+  "id": "crew_memory_2",
+  "description": "Choice-led crew, loyalty and betrayal moments across a life.",
+  "events": [
+    {
+      "id": "cm_tariq_childhood_bail_call",
+      "stage": "young_adult",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 18,
+        "maxAge": 25,
+        "cityHub": "LONDON"
+      },
+      "headline": "Day-One Mate Tariq Calls From Brixton Custody",
+      "body": "Your childhood estate mate Tariq gets lifted over a pub brawl and rings you at 3am needing £2,000 bail and a clean address or he gets remanded and loses his job.",
+      "choices": [
+        {
+          "id": "post_tariq_bail_now",
+          "label": "Empty £2,000 savings and stand surety at court",
+          "requirementsText": "Requires £2,000 cash",
+          "effects": {
+            "cashDelta": -2000,
+            "crewLoyaltyDelta": 25,
+            "heatDelta": 3,
+            "reputationTag": "tariq_brother"
+          },
+          "delayedCallback": {
+            "yearsLater": 4,
+            "callbackHeadline": "Tariq Remembers Brixton",
+            "callbackBody": "Tariq blocks a rival crew from taxing your first London venue because you bailed him out.",
+            "cashDelta": 12000
+          }
+        },
+        {
+          "id": "ignore_call_protect_self",
+          "label": "Stay in bed and let him sort his own mess",
+          "effects": {
+            "crewLoyaltyDelta": -25,
+            "stressDelta": 4,
+            "reputationTag": "cold_mate"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_tariq_becomes_lieutenant",
+      "stage": "prime_hustle",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 26,
+        "maxAge": 45,
+        "minCrimeHeat": 15,
+        "cityHub": "LONDON"
+      },
+      "headline": "Tariq Offers to Run Your South London Patch",
+      "body": "Seasoned and fiercely sharp now, Tariq walks into your office offering to manage every door, lockup, and street collector across three boroughs for a clean 20% slice.",
+      "choices": [
+        {
+          "id": "crown_tariq_number_two",
+          "label": "Shake his hand and make Tariq your right-hand lieutenant",
+          "effects": {
+            "cashDelta": 28000,
+            "crewLoyaltyDelta": 18,
+            "heatDelta": 4,
+            "reputationTag": "tight_firm"
+          }
+        },
+        {
+          "id": "keep_him_on_wage",
+          "label": "Refuse equity and keep him on a flat weekly envelope",
+          "effects": {
+            "cashDelta": 12000,
+            "crewLoyaltyDelta": -12,
+            "stressDelta": 5
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_tariq_snaps_on_stand",
+      "stage": "fame_boss_era",
+      "category": "crew_memory",
+      "isWildcardShock": true,
+      "triggers": {
+        "minAge": 36,
+        "maxAge": 64,
+        "minCrimeHeat": 35,
+        "cityHub": "LONDON"
+      },
+      "headline": "Detectives Offer Tariq Immunity to Flip on You",
+      "body": "Lifted in a dawn sweep facing fourteen years inside, Tariq sits in an interrogation room staring at a Queen's Evidence immunity deal carrying your full name.",
+      "choices": [
+        {
+          "id": "fund_his_family_qc",
+          "label": "Send £40k to his family and put him on the best silk",
+          "requirementsText": "Requires £40,000 cash",
+          "effects": {
+            "cashDelta": -40000,
+            "crewLoyaltyDelta": 15,
+            "heatDelta": -8,
+            "reputationTag": "looked_after_own"
+          }
+        },
+        {
+          "id": "prep_for_betrayal",
+          "label": "Assume he cracks, burn every shared ledger, and bolt",
+          "effects": {
+            "crewLoyaltyDelta": -25,
+            "heatDelta": 20,
+            "stressDelta": 18
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_jade_ex_holds_old_receipts",
+      "stage": "prime_hustle",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 26,
+        "maxAge": 50,
+        "minFame": 20,
+        "cityHub": "ANY"
+      },
+      "headline": "Your Sharp Ex Jade Runs Mayfair PR Now",
+      "body": "Years after your messy split, Jade opens a powerhouse PR agency—and quietly calls letting you know a dirty old contract from your early twenties just crossed her desk.",
+      "choices": [
+        {
+          "id": "hire_jade_keep_close",
+          "label": "Put Jade on a £15k retainer and bury the hatchet over wine",
+          "requirementsText": "Requires £15,000 cash",
+          "effects": {
+            "cashDelta": -15000,
+            "fameDelta": 8,
+            "partnerLoveDelta": -6,
+            "reputationTag": "smart_peace"
+          }
+        },
+        {
+          "id": "threaten_jade_back_off",
+          "label": "Tell her stay clear of your name or lose her clients",
+          "effects": {
+            "stressDelta": 8,
+            "fameDelta": -4,
+            "reputationTag": "bitter_ex_war"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_jade_leaks_to_sunday_press",
+      "stage": "fame_boss_era",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 34,
+        "maxAge": 62,
+        "minFame": 35,
+        "cityHub": "LONDON"
+      },
+      "headline": "Jade Offered Forty Grand for Your Old Voice Notes",
+      "body": "A Sunday tabloid offers your ex Jade £40,000 for raw drunken voice notes you sent her in 2016 slagging off current business partners and judges.",
+      "choices": [
+        {
+          "id": "match_offer_apologize",
+          "label": "Match the £40k and own every stupid thing you said years back",
+          "requirementsText": "Requires £40,000 cash",
+          "effects": {
+            "cashDelta": -40000,
+            "fameDelta": 2,
+            "stressDelta": 4
+          }
+        },
+        {
+          "id": "serve_privacy_writ",
+          "label": "Drop £25k on an emergency High Court gagging order",
+          "requirementsText": "Requires £25,000 cash",
+          "effects": {
+            "cashDelta": -25000,
+            "fameDelta": -5,
+            "stressDelta": 10
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_big_daz_cellmate_protection",
+      "stage": "behind_bars",
+      "category": "crew_memory",
+      "triggers": {
+        "requiresInPrison": true,
+        "cityHub": "LONDON"
+      },
+      "headline": "Lifer Big Daz Offers Wing Protection on Night One",
+      "body": "Locked onto a loud Belmarsh landing, six-foot-five lifer Big Daz slides two tea bags under your hatch and says nobody touches you if you cover his daughter's £400 rent.",
+      "choices": [
+        {
+          "id": "pay_daz_daughter_rent",
+          "label": "Wire the £400 monthly and lock in an unbreakable prison ally",
+          "requirementsText": "Requires £400 cash",
+          "effects": {
+            "cashDelta": -400,
+            "crewLoyaltyDelta": 25,
+            "stressDelta": -10,
+            "reputationTag": "daz_protected"
+          }
+        },
+        {
+          "id": "refuse_stand_alone",
+          "label": "Thank him coldly and fight your own corners",
+          "effects": {
+            "healthDelta": -8,
+            "stressDelta": 10,
+            "reputationTag": "lone_wolf_con"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_big_daz_outside_enforcer",
+      "stage": "prime_hustle",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 28,
+        "maxAge": 58,
+        "minCash": 40000,
+        "cityHub": "LONDON"
+      },
+      "headline": "Big Daz Walks Out the Prison Gates Ready for Work",
+      "body": "Fresh out on licence after twelve years inside, your old cellmate Big Daz turns up at your office door in a cheap suit asking if you have a steady spot on your payroll.",
+      "choices": [
+        {
+          "id": "put_daz_on_security",
+          "label": "Put Daz on £4,000 a month running estate security",
+          "requirementsText": "Requires £4,000 cash",
+          "effects": {
+            "cashDelta": -4000,
+            "crewLoyaltyDelta": 20,
+            "heatDelta": 4,
+            "reputationTag": "heavy_backed"
+          }
+        },
+        {
+          "id": "slip_two_grand_pass",
+          "label": "Hand him £2,000 walking-around money and say your firms are clean",
+          "requirementsText": "Requires £2,000 cash",
+          "effects": {
+            "cashDelta": -2000,
+            "crewLoyaltyDelta": -8,
+            "heatDelta": -2
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_big_daz_asks_impossible_hit",
+      "stage": "fame_boss_era",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 36,
+        "maxAge": 64,
+        "minCrimeHeat": 30,
+        "cityHub": "LONDON"
+      },
+      "headline": "Big Daz Bangs Your Gate at Two AM Bleeding",
+      "body": "Your loyal ex-cellmate turns up frantic in a shot-up van after an ambush in Dagenham, begging for £50,000 and an off-grid safe house tonight.",
+      "choices": [
+        {
+          "id": "hide_daz_drop_fifty_k",
+          "label": "Give Daz £50,000 and your secret Kent cottage keys",
+          "requirementsText": "Requires £50,000 cash",
+          "effects": {
+            "cashDelta": -50000,
+            "crewLoyaltyDelta": 25,
+            "heatDelta": 15,
+            "reputationTag": "never_folds"
+          }
+        },
+        {
+          "id": "shut_gate_call_zero",
+          "label": "Leave him outside the gate so police helicopters skip your manor",
+          "effects": {
+            "crewLoyaltyDelta": -35,
+            "heatDelta": -5,
+            "stressDelta": 14,
+            "reputationTag": "ice_heart"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_kieran_rookie_artist_demo",
+      "stage": "prime_hustle",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 26,
+        "maxAge": 48,
+        "minFame": 20,
+        "cityHub": "LONDON"
+      },
+      "headline": "Nineteen-Year-Old Rookie Kieran Hands You a Demo USB",
+      "body": "Waiting outside a Soho studio in rain, skinny kid Kieran drops a rough USB in your coat—and the hook on Track Three is an instant stadium smash.",
+      "choices": [
+        {
+          "id": "sign_kieran_fair_split",
+          "label": "Fund his video for £15,000 and give him a fair 50/50 split",
+          "requirementsText": "Requires £15,000 cash",
+          "effects": {
+            "cashDelta": -15000,
+            "fameDelta": 10,
+            "crewLoyaltyDelta": 20,
+            "reputationTag": "kingmaker"
+          },
+          "delayedCallback": {
+            "yearsLater": 3,
+            "callbackHeadline": "Kieran Goes Triple Platinum",
+            "callbackBody": "Kieran sells out arenas worldwide and wires your cut like clockwork.",
+            "cashDelta": 180000,
+            "fameDelta": 12
+          }
+        },
+        {
+          "id": "steal_hook_freeze_kid",
+          "label": "Pay him £500 buyout for his USB and drop the hook yourself",
+          "effects": {
+            "cashDelta": 45000,
+            "fameDelta": 12,
+            "crewLoyaltyDelta": -20,
+            "reputationTag": "shark_exec"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_kieran_platinum_payback",
+      "stage": "fame_boss_era",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 34,
+        "maxAge": 62,
+        "minFame": 30,
+        "cityHub": "ANY"
+      },
+      "headline": "Kieran Headlines the O2 With Your Name in His Mouth",
+      "body": "Years after that rainy Soho night, Kieran sits atop the charts—and invites twenty thousand fans and live cameras to hear the exact truth about how you treated him.",
+      "choices": [
+        {
+          "id": "walk_out_for_encore",
+          "label": "Step onto the O2 stage together and milk the roar",
+          "effects": {
+            "fameDelta": 16,
+            "cashDelta": 35000,
+            "crewLoyaltyDelta": 10
+          }
+        },
+        {
+          "id": "brace_for_diss_verse",
+          "label": "Watch from home as his brutal diss verse goes viral",
+          "effects": {
+            "fameDelta": -10,
+            "stressDelta": 12
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_ds_miller_bent_coffee_tip",
+      "stage": "prime_hustle",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 26,
+        "maxAge": 52,
+        "minCrimeHeat": 20,
+        "cityHub": "LONDON"
+      },
+      "headline": "Bent Detective DS Miller Meets You in a Dark Car Park",
+      "body": "The detective who once nicked your mates slides into your passenger seat in Stratford offering early raid dates and wiretap warnings for £5,000 cash every first Friday.",
+      "choices": [
+        {
+          "id": "put_miller_on_retainer",
+          "label": "Start paying DS Miller £5,000 a month in clean envelopes",
+          "requirementsText": "Requires £5,000 cash",
+          "effects": {
+            "cashDelta": -5000,
+            "heatDelta": -15,
+            "crewLoyaltyDelta": 8,
+            "reputationTag": "cop_protected"
+          }
+        },
+        {
+          "id": "kick_miller_out_car",
+          "label": "Never trust a bent copper—tell him get out of your motor",
+          "effects": {
+            "heatDelta": 6,
+            "stressDelta": 4,
+            "reputationTag": "anti_copper"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_ds_miller_promoted_wants_more",
+      "stage": "fame_boss_era",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 36,
+        "maxAge": 64,
+        "minCrimeHeat": 35,
+        "cityHub": "LONDON"
+      },
+      "headline": "Inspector Miller Demands Thirty Grand to Lose a File",
+      "body": "DS Miller made Detective Inspector—and now a hot EncroChat export carrying your alias sits on his desk. His silence fee just jumped to £30,000.",
+      "choices": [
+        {
+          "id": "pay_thirty_bury_folder",
+          "label": "Drop £30,000 in a locker and watch the file vanish",
+          "requirementsText": "Requires £30,000 cash",
+          "effects": {
+            "cashDelta": -30000,
+            "heatDelta": -18,
+            "stressDelta": 6
+          }
+        },
+        {
+          "id": "record_him_threaten_iocc",
+          "label": "Play him a snippet of his own voice taking bribes",
+          "effects": {
+            "heatDelta": 5,
+            "stressDelta": 12,
+            "reputationTag": "owns_coppers"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_ds_miller_deathbed_dossier",
+      "stage": "senior_legacy",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 65,
+        "cityHub": "LONDON"
+      },
+      "headline": "Retired Detective Mails You the Unredacted 1990s Informant File",
+      "body": "Dying in a Kent hospice, DS Miller sends a brown wax-sealed envelope by courier naming the exact friend who grassed on your crew thirty years ago.",
+      "choices": [
+        {
+          "id": "burn_envelope_let_go",
+          "label": "Drop it straight in the fireplace and keep your peace",
+          "effects": {
+            "stressDelta": -12,
+            "healthDelta": 4,
+            "reputationTag": "forgave_ghosts"
+          }
+        },
+        {
+          "id": "mail_copies_to_survivors",
+          "label": "Send photocopies to every surviving lad from back then",
+          "effects": {
+            "heatDelta": 8,
+            "fameDelta": 6,
+            "stressDelta": 8,
+            "reputationTag": "settled_scores"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_tariq_saves_your_kid",
+      "stage": "fame_boss_era",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 36,
+        "maxAge": 64,
+        "requiresKids": true,
+        "cityHub": "LONDON"
+      },
+      "headline": "Older Tariq Steps Between Your Teenager and Masked Lads",
+      "body": "Leaving college early, your kid gets cornered by rival crew heavies looking for ransom—until grey-bearded Tariq pulls up alone and sends them scattering.",
+      "choices": [
+        {
+          "id": "gift_tariq_free_flat",
+          "label": "Sign over a clean £180k flat deed to Tariq's family",
+          "requirementsText": "Requires £180,000 cash",
+          "effects": {
+            "cashDelta": -180000,
+            "crewLoyaltyDelta": 30,
+            "stressDelta": -15,
+            "reputationTag": "blood_bond"
+          }
+        },
+        {
+          "id": "double_guard_stay_indebted",
+          "label": "Double your family security and owe Tariq forever",
+          "effects": {
+            "cashDelta": -15000,
+            "crewLoyaltyDelta": 15,
+            "stressDelta": 6
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_jade_becomes_rival_mogul",
+      "stage": "fame_boss_era",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 35,
+        "maxAge": 62,
+        "minCash": 100000,
+        "cityHub": "US_METRO"
+      },
+      "headline": "Ex Jade Outbids You on the Exact Same Manhattan Penthouse",
+      "body": "Walking into a Hudson Yards closing room, you lock eyes with Jade sitting across the table—your ex is bidding $150k over asking just to take the deal off your plate.",
+      "choices": [
+        {
+          "id": "outbid_jade_ego_flex",
+          "label": "Raise the bid $200,000 out of pure stubborn pride",
+          "requirementsText": "Requires $200,000 cash",
+          "effects": {
+            "cashDelta": -200000,
+            "fameDelta": 8,
+            "stressDelta": 10
+          }
+        },
+        {
+          "id": "shake_hands_co_invest",
+          "label": "Laugh across the table and offer to split the building 50/50",
+          "effects": {
+            "cashDelta": 60000,
+            "fameDelta": 5,
+            "partnerLoveDelta": -8
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_kieran_overdose_hospital_call",
+      "stage": "prime_hustle",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 26,
+        "maxAge": 52,
+        "minFame": 25,
+        "cityHub": "ANY"
+      },
+      "headline": "Four AM Call That Kieran Collapsed Backstage on Tour",
+      "body": "Tour paramedics barely restart Kieran's heart after an ugly pill binge in Berlin. His label wants to drop him quietly before morning press hits.",
+      "choices": [
+        {
+          "id": "fly_out_fund_private_rehab",
+          "label": "Pay £25,000 for private Swiss rehab and freeze his tour",
+          "requirementsText": "Requires £25,000 cash",
+          "effects": {
+            "cashDelta": -25000,
+            "crewLoyaltyDelta": 25,
+            "fameDelta": 4,
+            "reputationTag": "saved_kieran"
+          }
+        },
+        {
+          "id": "drop_him_cut_losses",
+          "label": "Let the label shelf his masters and distance your name",
+          "effects": {
+            "crewLoyaltyDelta": -30,
+            "fameDelta": -6,
+            "reputationTag": "cold_label_boss"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_crew_rat_funeral_stare",
+      "stage": "fame_boss_era",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 38,
+        "maxAge": 65,
+        "minCrimeHeat": 25,
+        "cityHub": "LONDON"
+      },
+      "headline": "Rainy Graveside Stare With Tariq, Daz, and Miller",
+      "body": "Burying an old East End face in Chingford rain, you notice Tariq, Big Daz, and Detective Miller standing twenty yards apart—everyone silently gauging who still stays solid.",
+      "choices": [
+        {
+          "id": "stand_front_buy_wake_bar",
+          "label": "Walk straight up, hug Daz and Tariq, and pay the whole pub wake",
+          "effects": {
+            "cashDelta": -4000,
+            "crewLoyaltyDelta": 14,
+            "fameDelta": 4,
+            "reputationTag": "unshaken_head"
+          }
+        },
+        {
+          "id": "pay_respects_slip_early",
+          "label": "Drop one lily on the coffin and vanish to your waiting car",
+          "effects": {
+            "heatDelta": -3,
+            "crewLoyaltyDelta": -6
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_prison_daz_protects_heir",
+      "stage": "behind_bars",
+      "category": "crew_memory",
+      "triggers": {
+        "requiresInPrison": true,
+        "requiresKids": true,
+        "cityHub": "LONDON"
+      },
+      "headline": "Big Daz Runs the Wing Your Kid Just Landed On",
+      "body": "Word reaches your prison wing that your reckless twenty-year-old just got remanded to Daz's old block. Daz gets word to you asking: bubble-wrap him or let him learn?",
+      "choices": [
+        {
+          "id": "tell_daz_shield_kid",
+          "label": "Tell Daz keep every blade off him and take £5,000 gratitude",
+          "requirementsText": "Requires £5,000 cash",
+          "effects": {
+            "cashDelta": -5000,
+            "crewLoyaltyDelta": 15,
+            "stressDelta": -8
+          }
+        },
+        {
+          "id": "tell_daz_just_watch_fair",
+          "label": "Tell Daz let him fight fair once so he wakes up forever",
+          "effects": {
+            "stressDelta": 10,
+            "crewLoyaltyDelta": 8,
+            "reputationTag": "hard_father"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_rookie_kieran_buys_your_label",
+      "stage": "senior_legacy",
+      "category": "crew_memory",
+      "triggers": {
+        "minAge": 65,
+        "minFame": 30,
+        "cityHub": "ANY"
+      },
+      "headline": "Mogul Kieran Offers Half a Million for Your Early Catalogue",
+      "body": "Grey-templed now, your old discovery Kieran lands by helicopter offering £500,000 for your founding masters and promising a bronze plaque in his HQ lobby.",
+      "choices": [
+        {
+          "id": "sell_honour_the_kid",
+          "label": "Sign the catalogue over, cash £500k, and pass the torch",
+          "effects": {
+            "cashDelta": 500000,
+            "fameDelta": 10,
+            "crewLoyaltyDelta": 15,
+            "reputationTag": "passed_torch"
+          }
+        },
+        {
+          "id": "keep_masters_for_heirs",
+          "label": "Turn down half a million so your grandkids keep the royalties",
+          "effects": {
+            "stressDelta": -4,
+            "reputationTag": "family_vault"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "cm_partner_and_tariq_secret",
+      "stage": "prime_hustle",
+      "category": "crew_memory",
+      "isWildcardShock": true,
+      "triggers": {
+        "minAge": 28,
+        "maxAge": 52,
+        "requiresPartner": true,
+        "cityHub": "ANY"
+      },
+      "headline": "Dashcam Catches Your Partner and Tariq Outside a Hotel",
+      "body": "Checking garage dashcam footage, you spot your partner stepping out of Tariq's parked BMW at a Shoreditch hotel—ten minutes before your surprise anniversary party or exit plan.",
+      "choices": [
+        {
+          "id": "storm_in_accuse_both",
+          "label": "Kick the lobby doors in demanding answers right now",
+          "effects": {
+            "partnerLoveDelta": -25,
+            "crewLoyaltyDelta": -20,
+            "stressDelta": 16
+          }
+        },
+        {
+          "id": "wait_watch_calmly",
+          "label": "Breathe slow, wait till tonight, and see what they actually hand you",
+          "effects": {
+            "stressDelta": 6,
+            "partnerLoveDelta": 8,
+            "crewLoyaltyDelta": 8
+          }
+        }
+      ],
+      "oncePerLife": true
+    }
+  ]
+}

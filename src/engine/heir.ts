@@ -72,6 +72,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   next.eventHistory = {};
   next.firedHistory = [];
   next.lifeEvents = { fired: {}, recent: [] };
+  next.recentLifeEventIds = [...(state.recentLifeEventIds ?? state.lifeEvents?.recent ?? [])].slice(-48);
   next.delayedCallbacks = [];
   next.annals = [];
   next.log = [{

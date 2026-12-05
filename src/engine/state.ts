@@ -522,6 +522,8 @@ export interface GameState {
   property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number };
   /** Context-filtered life events (engine/lifeEvents.ts). */
   lifeEvents?: { fired: Record<string, Day>; recent: string[] };
+  /** Recent event ids carried to the next generation to keep family stories varied. */
+  recentLifeEventIds?: string[];
   /** Vices, addiction, paranoia and injuries. */
   vice?: ViceState;
   /** Status purchases, hidden cash and private parties. */
@@ -542,6 +544,7 @@ export interface GameState {
     sourceTitle?: string;
     sourceDay?: Day;
     choiceLabel?: string;
+    currency?: Money['currency'];
     deltas?: { cashDelta?: number; fameDelta?: number; heatDelta?: number; stressDelta?: number; healthDelta?: number };
   }[];
   creativeProject?: { format: string; genre: string; collaborator: string; rollout: string; deal: string; rights: string; marketing: number; audience: string; pr: string };

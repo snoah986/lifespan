@@ -1,0 +1,701 @@
+{
+  "kind": "life_events",
+  "id": "endgame_legacy_2",
+  "description": "Late-life choices, old debts and legacy shocks.",
+  "events": [
+    {
+      "id": "el_netflix_three_part_doc",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 65,
+        "minFame": 35,
+        "cityHub": "ANY"
+      },
+      "headline": "Streaming Giant Offers Four Hundred Grand for Your Docuseries",
+      "body": "A major streaming platform puts £400,000 on the desk for a gritty three-part series dissecting every penthouse deal, fight, and rumour of your life—with zero final cut.",
+      "choices": [
+        {
+          "id": "cash_in_bare_all",
+          "label": "Sign the deal, pour a drink, and name every ghost on camera",
+          "effects": {
+            "cashDelta": 400000,
+            "fameDelta": 25,
+            "heatDelta": 12,
+            "reputationTag": "netflix_legend"
+          }
+        },
+        {
+          "id": "decline_keep_mystique",
+          "label": "Tear the contract up and leave them guessing forever",
+          "effects": {
+            "fameDelta": 4,
+            "stressDelta": -6,
+            "reputationTag": "untold_enigma"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_tell_all_memoir_cold_case",
+      "stage": "fame_boss_era",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 55,
+        "maxAge": 64,
+        "minFame": 25,
+        "cityHub": "LONDON"
+      },
+      "headline": "Ghostwriter Begs to Keep the 1998 Heist Chapter In Print",
+      "body": "With a £150,000 hardback advance waiting, your publisher warns the book falls flat unless you leave in the thinly disguised details of a notorious 1990s warehouse job.",
+      "choices": [
+        {
+          "id": "publish_unredacted_chapter",
+          "label": "Print Chapter Nine hot and cash the £150,000",
+          "effects": {
+            "cashDelta": 150000,
+            "fameDelta": 15,
+            "heatDelta": 14
+          },
+          "delayedCallback": {
+            "yearsLater": 2,
+            "callbackHeadline": "Cold Case Desk Reads Your Book",
+            "callbackBody": "Detectives use two exact street times from Chapter Nine to pull you in for questioning.",
+            "heatDelta": 18
+          }
+        },
+        {
+          "id": "cut_chapter_safe_advance",
+          "label": "Cut the dirty chapter and settle for a £60k polite memoir",
+          "effects": {
+            "cashDelta": 60000,
+            "fameDelta": 5,
+            "heatDelta": -3
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_defamation_writ_from_mp",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "isWildcardShock": true,
+      "triggers": {
+        "minAge": 65,
+        "minFame": 30,
+        "cityHub": "LONDON"
+      },
+      "headline": "Old Belgravia Ally Serves a Three-Hundred-Grand Libel Writ",
+      "body": "One loose remark on a podcast about a former cabinet minister's afterparty habits lands a High Court defamation claim on your doormat before Sunday tea.",
+      "choices": [
+        {
+          "id": "print_apology_pay_costs",
+          "label": "Drop £85,000 on legal costs and print a stiff retraction",
+          "requirementsText": "Requires £85,000 cash",
+          "effects": {
+            "cashDelta": -85000,
+            "fameDelta": -5,
+            "stressDelta": 6
+          }
+        },
+        {
+          "id": "bring_polaroids_to_court",
+          "label": "Show the judge your Belgravia safe photos and win loud",
+          "effects": {
+            "cashDelta": -20000,
+            "fameDelta": 18,
+            "heatDelta": 6,
+            "reputationTag": "truth_bomber"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_heir_chooses_dirty_vs_clean",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 65,
+        "requiresKids": true,
+        "cityHub": "ANY"
+      },
+      "headline": "Groomed Heir Asks Which Crown They Inherit",
+      "body": "Sitting across your mahogany desk at twenty-five, your chosen heir asks whether you are handing them the clean property empire—or the hidden phone book and street throne.",
+      "choices": [
+        {
+          "id": "hand_clean_legit_keys",
+          "label": "Burn the burners in the grate and hand them clean deeds only",
+          "effects": {
+            "heatDelta": -15,
+            "fameDelta": 6,
+            "stressDelta": -10,
+            "reputationTag": "washed_clean"
+          }
+        },
+        {
+          "id": "pass_both_crowns",
+          "label": "Slide the vault key and every street contact across the wood",
+          "effects": {
+            "cashDelta": 50000,
+            "heatDelta": 10,
+            "crewLoyaltyDelta": 15,
+            "reputationTag": "dynasty_boss"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_groom_football_heir_pro",
+      "stage": "fame_boss_era",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 45,
+        "maxAge": 64,
+        "requiresKids": true,
+        "minCash": 80000,
+        "cityHub": "LONDON"
+      },
+      "headline": "Pouring Forty Grand Into Your Kid's Pro Academy Push",
+      "body": "Your teenager sits on the edge of a Championship squad cut. Dropping £40,000 on private sprint coaches, nutritionists, and agents could buy the edge—or crush them.",
+      "choices": [
+        {
+          "id": "bankroll_elite_camp",
+          "label": "Spend £40,000 on top trainers and push them relentlessly",
+          "requirementsText": "Requires £40,000 cash",
+          "effects": {
+            "cashDelta": -40000,
+            "fameDelta": 8,
+            "stressDelta": 8
+          },
+          "delayedCallback": {
+            "yearsLater": 3,
+            "callbackHeadline": "Premier League Debut Shirt",
+            "callbackBody": "Your kid runs out under floodlights with your surname across their back.",
+            "fameDelta": 15,
+            "cashDelta": 60000
+          }
+        },
+        {
+          "id": "let_them_find_own_hunger",
+          "label": "Pay normal club subs and let their own hunger talk",
+          "effects": {
+            "stressDelta": -3,
+            "reputationTag": "grounded_parent"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_buried_garden_tin_confession",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 70,
+        "minCrimeHeat": 20,
+        "cityHub": "LONDON"
+      },
+      "headline": "Ninety Grand Buried Under the Patio Since 1994",
+      "body": "Selling your old terraced house means strangers will soon dig up the back garden—where £90,000 in old polymer-precursor notes sits sealed inside a steel ammunition box.",
+      "choices": [
+        {
+          "id": "dig_night_exchange_quiet",
+          "label": "Dig it up at midnight and swap old notes quietly at the Bank",
+          "effects": {
+            "cashDelta": 90000,
+            "heatDelta": 4,
+            "stressDelta": 6
+          }
+        },
+        {
+          "id": "leave_treasure_for_buyers",
+          "label": "Leave the box under the patio to become a crazy news story",
+          "effects": {
+            "fameDelta": 5,
+            "stressDelta": -4,
+            "reputationTag": "ghost_story"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_king_honours_list_veto",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 65,
+        "minFame": 45,
+        "cityHub": "LONDON"
+      },
+      "headline": "Palace Honours Committee Flags an Old 1980s Caution",
+      "body": "After gifting millions to London youth clubs, your name goes up for a knighthood—until Whitehall vetting phones about an unspent street incident forty years back.",
+      "choices": [
+        {
+          "id": "donate_quiet_pull_name",
+          "label": "Withdraw gracefully and let the youth clubs keep the spotlight",
+          "effects": {
+            "fameDelta": 6,
+            "stressDelta": -5,
+            "reputationTag": "peoples_champ"
+          }
+        },
+        {
+          "id": "lobby_cabinet_mates",
+          "label": "Call two Belgravia pals to lean on the honours panel",
+          "effects": {
+            "cashDelta": -30000,
+            "fameDelta": 14,
+            "heatDelta": 4,
+            "reputationTag": "sir_fixer"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_spoiled_heir_blows_trust",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "isWildcardShock": true,
+      "triggers": {
+        "minAge": 65,
+        "requiresKids": true,
+        "minCash": 150000,
+        "cityHub": "ANY"
+      },
+      "headline": "Spoiled Heir Wrecks a Ferrari and Owes Dubai Eighty Grand",
+      "body": "Your eldest treats your empire like an endless ATM, wrapping a leased Ferrari in Marina and leaving £80,000 in unpaid hotel markers.",
+      "choices": [
+        {
+          "id": "bail_out_last_time",
+          "label": "Clear the £80k tab and strip their trust card down to zero",
+          "requirementsText": "Requires £80,000 cash",
+          "effects": {
+            "cashDelta": -80000,
+            "stressDelta": 12
+          }
+        },
+        {
+          "id": "cut_out_will_give_to_loyal",
+          "label": "Leave them in Dubai cells for a week and rewrite the estate",
+          "effects": {
+            "stressDelta": 8,
+            "crewLoyaltyDelta": 10,
+            "reputationTag": "iron_patriarch"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_old_rival_hospital_truce",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 68,
+        "cityHub": "ANY"
+      },
+      "headline": "Bitterest 1990s Rival Wheels Into the Next Bed",
+      "body": "Recovering in a quiet wing, you look over to see the exact rival who traded shots and lawsuits with you for decades sitting frail with oxygen tubes.",
+      "choices": [
+        {
+          "id": "pour_two_glasses_peace",
+          "label": "Walk over, pour two tiny drams, and laugh at how young you were",
+          "effects": {
+            "stressDelta": -15,
+            "healthDelta": 5,
+            "reputationTag": "at_peace"
+          }
+        },
+        {
+          "id": "pull_curtain_shut",
+          "label": "Draw the curtain tight and die owing him nothing",
+          "effects": {
+            "stressDelta": 4,
+            "reputationTag": "stubborn_till_grave"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_biopic_casting_approval",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 65,
+        "minFame": 40,
+        "cityHub": "US_METRO"
+      },
+      "headline": "Hollywood Offers Six Hundred Grand for Your Life Story",
+      "body": "A major LA studio options your chaotic rise for $600,000—yet the early script paints you as a paranoid villain unless you take half pay for script control.",
+      "choices": [
+        {
+          "id": "take_full_cash_let_film_roll",
+          "label": "Bank the $600,000 and let Hollywood make you a dark legend",
+          "effects": {
+            "cashDelta": 600000,
+            "fameDelta": 22,
+            "reputationTag": "antihero_icon"
+          }
+        },
+        {
+          "id": "take_half_protect_name",
+          "label": "Take $300,000 and demand final script approval for your family",
+          "effects": {
+            "cashDelta": 300000,
+            "fameDelta": 12,
+            "partnerLoveDelta": 10
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_charity_foundation_wash",
+      "stage": "fame_boss_era",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 50,
+        "maxAge": 64,
+        "minCash": 200000,
+        "cityHub": "LONDON"
+      },
+      "headline": "Put Your Name on an East London Youth Gym Forever",
+      "body": "Your old childhood youth club faces demolition into luxury flats. For £150,000, you buy the freehold outright, install boxing rings and studios, and stamp your name over the door.",
+      "choices": [
+        {
+          "id": "buy_freehold_build_legacy",
+          "label": "Write the £150,000 cheque and give estate kids a real shot",
+          "requirementsText": "Requires £150,000 cash",
+          "effects": {
+            "cashDelta": -150000,
+            "fameDelta": 16,
+            "heatDelta": -10,
+            "reputationTag": "estate_patron"
+          }
+        },
+        {
+          "id": "buy_build_luxury_flats",
+          "label": "Outbid them, knock it down, and build eight rentals instead",
+          "requirementsText": "Requires £150,000 cash",
+          "effects": {
+            "cashDelta": 220000,
+            "fameDelta": -12,
+            "reputationTag": "cold_developer"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_reopened_cold_case_dna",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "isWildcardShock": true,
+      "triggers": {
+        "minAge": 65,
+        "minCrimeHeat": 35,
+        "cityHub": "LONDON"
+      },
+      "headline": "Thirty-Year-Old Glove DNA Pops Up on Cold Case Desk",
+      "body": "Modern forensic labs finally pull a clean match from an abandoned getaway car in 1995. Armed officers tap your garden gate just as your grandkids pack up from Sunday lunch.",
+      "choices": [
+        {
+          "id": "fight_trial_top_silk",
+          "label": "Spend £120,000 tearing apart 1990s evidence storage in court",
+          "requirementsText": "Requires £120,000 cash",
+          "effects": {
+            "cashDelta": -120000,
+            "heatDelta": -10,
+            "stressDelta": 16
+          }
+        },
+        {
+          "id": "plead_age_health_home",
+          "label": "Plead frail health for a suspended sentence and stay home",
+          "effects": {
+            "cashDelta": -40000,
+            "fameDelta": -10,
+            "heatDelta": 12
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_will_shock_reveal_secret_kid",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 65,
+        "minCash": 100000,
+        "cityHub": "ANY"
+      },
+      "headline": "Quietly Tucking a Forgotten 1990s Child Into Your Will",
+      "body": "Reviewing your final estate split with your solicitor, you remember the child from a brief 1990s fling who never asked you for a penny.",
+      "choices": [
+        {
+          "id": "leave_hundred_k_trust",
+          "label": "Set aside £100,000 in a sealed trust with a warm letter",
+          "requirementsText": "Requires £100,000 cash",
+          "effects": {
+            "cashDelta": -100000,
+            "stressDelta": -6,
+            "partnerLoveDelta": -10,
+            "reputationTag": "settled_every_debt"
+          }
+        },
+        {
+          "id": "keep_estate_tight_secret",
+          "label": "Leave the secret buried so your current family never explodes",
+          "effects": {
+            "stressDelta": 6,
+            "partnerLoveDelta": 4
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_street_heir_runs_into_trap",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 65,
+        "requiresKids": true,
+        "minCrimeHeat": 20,
+        "cityHub": "LONDON"
+      },
+      "headline": "Your Groomed Heir Walks Into an Undercover Sting",
+      "body": "Trying to prove themselves tough, your chosen heir takes a sloppy shortcut on a shipment and gets pinched by Regional Organised Crime officers.",
+      "choices": [
+        {
+          "id": "spend_hundred_k_rescue",
+          "label": "Throw £100,000 at every top lawyer in London to spring them",
+          "requirementsText": "Requires £100,000 cash",
+          "effects": {
+            "cashDelta": -100000,
+            "heatDelta": 10,
+            "stressDelta": 14
+          }
+        },
+        {
+          "id": "let_them_sit_remand",
+          "label": "Leave them on remand for six months to wake their head up",
+          "effects": {
+            "stressDelta": 10,
+            "reputationTag": "hard_mentor"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_blue_plaque_estate_mural",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 70,
+        "minFame": 35,
+        "cityHub": "LONDON"
+      },
+      "headline": "Borough Unveils a Three-Storey Mural of Your Face",
+      "body": "Where you used to run broke in worn trainers, local artists paint a towering brick mural of your face for the whole high street to see.",
+      "choices": [
+        {
+          "id": "stand_in_crowd_silent",
+          "label": "Buy ice creams for the estate kids and give a short, real speech",
+          "effects": {
+            "cashDelta": -2000,
+            "fameDelta": 12,
+            "stressDelta": -12,
+            "reputationTag": "folk_hero"
+          }
+        },
+        {
+          "id": "skip_crowd_send_camera",
+          "label": "Send your grandkids to cut the ribbon while you watch from home",
+          "effects": {
+            "fameDelta": 6,
+            "healthDelta": 2
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_sell_empire_buy_vineyard",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 65,
+        "minCash": 300000,
+        "cityHub": "MARBELLA"
+      },
+      "headline": "Cash Out Every Brick and Watch Sunsets Over Hills",
+      "body": "Your broker offers one clean lump sum to take every remaining flat, business share, and headache off your plate before summer.",
+      "choices": [
+        {
+          "id": "liquidate_retire_hills",
+          "label": "Sell the lot, buy coastal land, and delete every burner",
+          "effects": {
+            "cashDelta": 450000,
+            "heatDelta": -25,
+            "stressDelta": -25,
+            "healthDelta": 12,
+            "reputationTag": "retired_king"
+          }
+        },
+        {
+          "id": "keep_grip_till_last_breath",
+          "label": "Refuse to retire—die sitting behind the main desk",
+          "effects": {
+            "cashDelta": 80000,
+            "stressDelta": 10,
+            "healthDelta": -6
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_prison_lifer_memoir_smuggle",
+      "stage": "behind_bars",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 55,
+        "requiresInPrison": true,
+        "cityHub": "ANY"
+      },
+      "headline": "Smuggling Handwritten Memoir Pages Out on Visits",
+      "body": "Scribbling your unfiltered story across forty prison exercise books, an underground publisher offers £80,000 if you smuggle the pages out page by page.",
+      "choices": [
+        {
+          "id": "smuggle_pages_drop_book",
+          "label": "Pass the notebooks out and shock the country from D-wing",
+          "effects": {
+            "cashDelta": 80000,
+            "fameDelta": 20,
+            "heatDelta": 10,
+            "reputationTag": "cellblock_author"
+          }
+        },
+        {
+          "id": "save_for_parole_clean",
+          "label": "Hold fire until parole board clears your release date",
+          "effects": {
+            "heatDelta": -6,
+            "stressDelta": -4
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_podcast_final_confession",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 68,
+        "minFame": 30,
+        "cityHub": "ANY"
+      },
+      "headline": "Two Hours Uncut on the Country's Biggest Podcast",
+      "body": "With silver hair and calm eyes, you sit across from a massive podcast host who leans in and asks straight out: 'What really happened back in your prime?'",
+      "choices": [
+        {
+          "id": "drop_chilling_half_truths",
+          "label": "Tell half-truths with a wicked grin that break the internet",
+          "effects": {
+            "fameDelta": 18,
+            "cashDelta": 25000,
+            "heatDelta": 4,
+            "reputationTag": "silver_fox"
+          }
+        },
+        {
+          "id": "deny_everything_wink",
+          "label": "Deny every crime flatly and leave the secret locked forever",
+          "effects": {
+            "fameDelta": 10,
+            "heatDelta": -5,
+            "reputationTag": "omerta_elder"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_heir_buys_back_childhood_flat",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 65,
+        "requiresKids": true,
+        "minCash": 250000,
+        "cityHub": "LONDON"
+      },
+      "headline": "Heir Surprises You With the Brass Key to Your Childhood Flat",
+      "body": "At Christmas dinner, your chosen heir slides a tiny tarnished brass key across the cloth—they tracked down and bought the exact council flat where your life began.",
+      "choices": [
+        {
+          "id": "visit_turn_it_home",
+          "label": "Walk back up those concrete stairs one more time with tears in your eyes",
+          "effects": {
+            "stressDelta": -15,
+            "healthDelta": 6,
+            "partnerLoveDelta": 12,
+            "reputationTag": "full_circle"
+          }
+        },
+        {
+          "id": "gift_it_struggling_family",
+          "label": "Let a broke single parent live there rent-free in your name",
+          "effects": {
+            "fameDelta": 12,
+            "stressDelta": -10,
+            "reputationTag": "estate_legend"
+          }
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "el_final_epitaph_verdict",
+      "stage": "senior_legacy",
+      "category": "endgame_legacy",
+      "triggers": {
+        "minAge": 75,
+        "cityHub": "ANY"
+      },
+      "headline": "Choosing the Final Line Carved Into Your Story",
+      "body": "Looking over decades of court papers, trophies, scars, houses, and loyalty, your family asks how you want the final chronicle to remember your name.",
+      "choices": [
+        {
+          "id": "remember_built_empire",
+          "label": "Came from zero, built an empire, looked after his own",
+          "effects": {
+            "fameDelta": 12,
+            "crewLoyaltyDelta": 10,
+            "reputationTag": "self_made_titan"
+          }
+        },
+        {
+          "id": "remember_played_all_angles",
+          "label": "Outsmarted every badge, every shark, and never folded once",
+          "effects": {
+            "fameDelta": 15,
+            "reputationTag": "unbroken_phantom"
+          }
+        }
+      ],
+      "oncePerLife": true
+    }
+  ]
+}
