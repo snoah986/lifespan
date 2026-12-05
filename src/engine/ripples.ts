@@ -59,7 +59,28 @@ export function monthlyRipples(sim: Sim): void {
   businessRipples(sim);
   fameRipples(sim);
   politicsRipples(sim);
+  enterpriseRipples(sim);
   wealthPressure(sim);
+}
+
+function enterpriseRipples(sim: Sim): void {
+  const s = sim.state;
+  const crime = s.player.paths.crime;
+  const fame = s.player.paths.fame;
+  const syndicate = s.syndicate;
+  if (syndicate?.active && fame.works?.length && fame.brandImage === 'outlaw') {
+    fame.doubleLifeExposure = clamp((fame.doubleLifeExposure ?? 0) + 0.8, 0, 100);
+    fame.heat = clamp(fame.heat + 0.4, 0, 100);
+    crime.heat = clamp(crime.heat + 0.4, 0, 100);
+    once(sim, `syndicate-fame:${yearOfDay(s.day)}`, () => note(sim, 'crime', ['fame', 'politics'], 'The lyrics draw a second look', 'A public feud and the crew’s messages begin to appear in the same set of files. Your name carries further—and brings more heat.', 3));
+  }
+  const fraud = s.fraud;
+  if (fraud?.active && fraud.caseId) {
+    for (const company of liveCompanies(s)) company.auditHeat = clamp(company.auditHeat + 0.6, 0, 100);
+    s.player.stress = clamp(s.player.stress + 0.35, 0, 100);
+    if (fame.active || fame.works?.length) fame.heat = clamp(fame.heat + 0.25, 0, 100);
+    once(sim, `fraud-case:${fraud.caseId}`, () => note(sim, 'crime', ['business', 'politics', 'fame'], 'The case reaches the boardroom', 'Investigators follow the money into company books and donor lists. Partners, staff and sponsors start asking what else may surface.', 4));
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

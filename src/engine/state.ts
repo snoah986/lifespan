@@ -622,6 +622,12 @@ export interface GameState {
   business?: BusinessLedger;
   /** Campaigns and bill drafts. */
   politics?: PoliticsState;
+  /** Bankroll-backed organised crime (optional in legacy saves). */
+  syndicate?: SyndicateState;
+  /** A live partnered white-collar scheme (optional in legacy saves). */
+  fraud?: FraudState;
+  /** Contacts recruited for a future partnered scheme. */
+  fraudContacts?: string[];
   /** Shared cases involving the player, crew, and named NPCs. */
   justiceLedger?: JusticeCase[];
   /** The crown: birth, marriage, coronation and the autocratic path (systems/royalty.ts). */
@@ -943,6 +949,33 @@ export interface PoliticsState {
   standing?: PoliticsStanding;
   forces?: PoliticsForces;
   regime?: RegimeState;
+}
+export interface SyndicateLieutenant { npcId: string; name: string; role: 'operations' | 'finance' | 'enforcer'; loyalty: number; cutPct: number; }
+export interface SyndicateState {
+  active: boolean;
+  bankroll: Money;
+  tier: number;
+  lieutenants: SyndicateLieutenant[];
+  routes: number;
+  turf: number;
+  heat: number;
+  informants: number;
+  fronts: string[];
+  lastMonth?: number;
+}
+export type FraudKind = 'shell_invoices' | 'insider_ring' | 'grant_fraud' | 'rigged_tender' | 'crypto_fund';
+export interface FraudState {
+  schemeId: string;
+  kind: FraudKind;
+  active: boolean;
+  capital: Money;
+  partnerIds: string[];
+  partnerCuts: number[];
+  auditHeat: number;
+  months: number;
+  lastMonth?: number;
+  caseId?: string;
+  seized?: Money;
 }
 export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; }
 

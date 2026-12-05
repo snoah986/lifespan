@@ -22,7 +22,9 @@ import { groomHeir, heirSummary, memoirEligible, releaseWork } from '../src/syst
 import { makeWill } from '../src/systems/estate';
 import { relocate } from '../src/systems/travel';
 import { recordCrimeCase, setCaseStatus } from '../src/engine/justiceLedger';
-import { contestElection, draftBill, startCampaign, whipBill } from '../src/paths/politics';
+import { bankrollCampaign, contestElection, draftBill, startCampaign, whipBill } from '../src/paths/politics';
+import { recruitFraudPartner, startFraud } from '../src/paths/fraud';
+import { hireLieutenant, secureSupplyRoute, startSyndicate } from '../src/paths/syndicate';
 import { jobMarket } from '../src/systems/jobMarket';
 import { createNpc } from '../src/engine/sim';
 
@@ -99,6 +101,19 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       if (company && s.player.paths.crime.active && !flags.includes('observer_front_persona')) {
         try { linkCrimeFront(game.sim, company.id); flags.push('observer_front_persona'); } catch { /* Not every location/cash state can sustain a front. */ }
       }
+      if (!flags.includes('observer_syndicate_persona')) {
+        const weekly = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
+        s.player.money = multiply(weekly, 700);
+        s.player.paths.crime.active = true;
+        s.player.paths.crime.rank = Math.max(2, s.player.paths.crime.rank);
+        s.player.paths.crime.standing = Math.max(65, s.player.paths.crime.standing);
+        try {
+          startSyndicate(game.sim, 80);
+          hireLieutenant(game.sim, 'finance');
+          secureSupplyRoute(game.sim);
+          flags.push('observer_syndicate_persona');
+        } catch { /* The remaining life can still exercise markets and business if its crime tier is too low. */ }
+      }
       if (flags.includes('observer_portfolio_persona')) {
         const fame = s.player.paths.fame;
         const desired = !fame.active ? 'fame_start' : !fame.lane ? 'fame_lane_music' : !(fame.works?.length) ? 'fame_single' : undefined;
@@ -150,11 +165,17 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       if (!politics.office && !politics.campaign && !politics.regime) {
         try {
           startCampaign(game.sim, { officeId, district: s.player.neighbourhood, planks: ['housing', 'business'], funding: 'grassroots', groundGame: 88, media: 65 });
+          flags.push('observer_campaign_persona');
         } catch {
           // The life was not eligible for a seat yet; the ordinary policy carries on.
         }
       }
-      if (politics.campaign) contestElection(game.sim);
+      if (politics.campaign) {
+        const weekly = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
+        s.player.money = multiply(weekly, 100);
+        try { bankrollCampaign(game.sim, 20); flags.push('observer_political_donor'); } catch { /* Keep the election attempt if cash is short. */ }
+        contestElection(game.sim);
+      }
       if (politics.office && !politics.bills.some((bill) => bill.status === 'passed')) {
         const id = draftBill(game.sim, { title: 'Observer local enterprise and housing bill', area: 'housing', direction: 'tenants', lobby: ['unions'], discipline: 100 });
         whipBill(game.sim, id);
@@ -167,6 +188,10 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       setCaseStatus(game.sim, record.caseId, 'investigating');
       setCaseStatus(game.sim, record.caseId, 'charged');
       setCaseStatus(game.sim, record.caseId, 'acquitted');
+      const weekly = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
+      s.player.money = multiply(weekly, 100);
+      const insider = recruitFraudPartner(game.sim);
+      try { startFraud(game.sim, 'shell_invoices', [insider.id]); flags.push('observer_fraud_persona'); } catch { /* The justice case still counts if the scheme is unaffordable. */ }
       flags.push('observer_justice_persona');
       return fallback(game);
     }
@@ -237,6 +262,9 @@ let observerCampaigns = 0;
 let observerPassedBills = 0;
 let observerJusticeCases = 0;
 let observerJobApplicants = 0;
+let observerSyndicates = 0;
+let observerFraudSchemes = 0;
+let observerDonorCampaigns = 0;
 const wealth: number[] = [];
 const cityCounts = new Map<string, number>();
 const eraCoverage = new Map<string, number>();
@@ -295,10 +323,13 @@ for (let i = 0; i < lives; i++) {
   if (s.player.flags.includes('observer_portfolio_persona')) observerPortfolios++;
   if (s.player.flags.includes('observer_front_persona')) observerCrimeFronts++;
   if (s.player.paths.fame.works?.length) observerFameReleases++;
-  if (s.politics?.campaign) observerCampaigns++;
+  if (s.player.flags.includes('observer_campaign_persona')) observerCampaigns++;
   if (s.politics?.bills.some((bill) => bill.status === 'passed')) observerPassedBills++;
   if (s.justiceLedger?.some((record) => record.perpetratorIds.length > 0)) observerJusticeCases++;
   if ((s.eventHistory.job_application?.length ?? 0) > 0) observerJobApplicants++;
+  if (s.player.flags.includes('observer_syndicate_persona')) observerSyndicates++;
+  if (s.player.flags.includes('observer_fraud_persona')) observerFraudSchemes++;
+  if (s.player.flags.includes('observer_political_donor')) observerDonorCampaigns++;
   ages.push(ageOf(s.player, s.player.deathDay ?? s.day));
   const cause = s.player.deathCause ? causeLabel(s.player.deathCause) : 'alive';
   causes.set(cause, (causes.get(cause) ?? 0) + 1);
@@ -385,6 +416,7 @@ console.log(`Crime depth:      crew ${pct(crewed)} · fronts ${pct(fronted)} · 
 console.log(`Fame depth:       lanes ${[...laneCounts].map(([id, n]) => `${id} ${pct(n)}`).join(' · ') || 'none'} · ${(fameWorks / lives).toFixed(2)} works (${(fameHits / lives).toFixed(2)} hits) · ${(fameAwards / lives).toFixed(2)} awards per life`);
 console.log(`World state:      ${(counterfactuals / lives).toFixed(2)} counterfactual headlines · ${(reactiveEvents / lives).toFixed(2)} anchor-reactive events per life`);
 console.log(`Observer personas:${observerBusinesses}/${lives} businesses · ${observerPublicListings}/${lives} public listings · ${observerPortfolios}/${lives} portfolios · ${observerCrimeFronts}/${lives} crime fronts · ${observerFameReleases}/${lives} Fame releases · ${observerCampaigns}/${lives} campaigns · ${observerPassedBills}/${lives} bills passed · ${observerJusticeCases}/${lives} justice cases · ${observerJobApplicants}/${lives} job applicants`);
+console.log(`Power systems:    ${observerSyndicates}/${lives} syndicates · ${observerFraudSchemes}/${lives} partnered fraud schemes · ${observerDonorCampaigns}/${lives} donor-backed campaigns`);
 console.log(`Sessions:         ${(pathSessions / lives).toFixed(2)} path sessions per life, auto-resolved (played shifts: ${shiftSessions})`);
 console.log(`Missing text:     ${(missing / lives).toFixed(2)} unresolved placeholders per life${missing ? '  ← add the missing grammar rules / data paths' : ''}`);
 console.log('Causes of death:');

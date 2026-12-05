@@ -2999,6 +2999,11 @@ em.down { color: var(--bad); }
 .crime-strip-cell { display: grid; gap: 0.1rem; }
 .crime-strip-cell strong { font-size: 0.95rem; }
 .crime-strip-cell strong.bad { color: var(--bad); }
+.crime-enterprise-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 0.7rem; }
+.crime-enterprise-card { display: grid; align-content: start; gap: 0.55rem; padding: 0.7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-sunk); }
+.crime-enterprise-card h3 { margin: 0; font: 600 1rem var(--serif); }
+.crime-enterprise-card .btn-row { flex-wrap: wrap; }
+.crime-enterprise-card .btn-row button { flex: 1 1 8rem; }
 
 .crew-list,
 .faction-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }

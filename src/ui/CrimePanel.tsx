@@ -19,6 +19,7 @@ import {
   SUPPLY_ROUTES,
   coalition,
   corruptionOffers,
+  crimeTier,
   endgameOptions,
   factionsOf,
   opsecProtection,
@@ -28,6 +29,9 @@ import { usePlayable } from './PathsPanel';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
 import { formatDate } from '../engine/calendar';
 import { crimeBrief, sortMoves } from '../paths/crimeBrief';
+import { connectFront, fundInformant, hireLieutenant, secureSupplyRoute, startSyndicate } from '../paths/syndicate';
+import { addFraudPartner, adjustFraudSplit, closeFraud, recruitFraudPartner, startFraud } from '../paths/fraud';
+import type { FraudKind } from '../engine/state';
 
 const HIDDEN_GROUPS = new Set(['Prison', 'Routine & rehabilitation', 'Licence conditions']);
 
@@ -341,6 +345,65 @@ function NotInYet() {
   return <p className="meta not-in-yet">Opens once you are in the life. The first job is on Scores &amp; Ops.</p>;
 }
 
+const FRAUD_MOVES: { id: FraudKind; label: string }[] = [
+  { id: 'shell_invoices', label: 'Shell-company invoices' },
+  { id: 'insider_ring', label: 'Insider trading ring' },
+  { id: 'grant_fraud', label: 'Grant and tax fraud' },
+  { id: 'rigged_tender', label: 'Rigged tender' },
+  { id: 'crypto_fund', label: 'Crypto fund scheme' },
+];
+
+function Enterprise({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [message, setMessage] = useState('');
+  const run = (fn: () => string | unknown) => {
+    try { const result = fn(); setMessage(typeof result === 'string' ? result : 'The move is done.'); onChange(); }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'That move did not go through.'); }
+  };
+  const s = game.state;
+  const syndicate = s.syndicate;
+  const fraud = s.fraud;
+  const money = (value: typeof s.player.money) => formatMoney(value, { date: s.day });
+  const fronts = (s.business?.companies ?? []).filter((company) => company.playerManaged && company.status !== 'exited' && ['hospitality', 'retail', 'franchise'].includes(company.sector) && !syndicate?.fronts.includes(company.id));
+  const livingContact = Object.values(s.npcs).find((npc) => npc.deathDay === undefined && npc.occupation && !fraud?.partnerIds.includes(npc.id));
+  return (
+    <Group title="Enterprise" meta="Big money · bigger heat" collapsible>
+      <div className="crime-enterprise-grid">
+        <section className="crime-enterprise-card">
+          <h3>Cartel &amp; syndicate</h3>
+          {syndicate?.active ? <>
+            <Pills><Pill label="Rank" value={syndicate.tier} /><Pill label="Bankroll" value={money(syndicate.bankroll)} /><Pill label="Heat" value={`${syndicate.heat}/100`} tone={syndicate.heat > 60 ? 'bad' : 'warn'} /><Pill label="Lieutenants" value={syndicate.lieutenants.length} /></Pills>
+            <div className="btn-row">
+              <button type="button" onClick={() => run(() => hireLieutenant(game.sim))}>Hire lieutenant · 12 weeks</button>
+              <button type="button" onClick={() => run(() => secureSupplyRoute(game.sim))}>Open a route</button>
+              <button type="button" onClick={() => run(() => fundInformant(game.sim))}>Pay a source</button>
+            </div>
+            {fronts.length > 0 && <div className="btn-row">{fronts.map((company) => <button key={company.id} type="button" onClick={() => run(() => connectFront(game.sim, company.id))}>Link {company.name}</button>)}</div>}
+            <p className="meta">{syndicate.lieutenants.map((lieutenant) => `${lieutenant.name} · ${lieutenant.role} · ${lieutenant.loyalty}% loyalty`).join(' | ') || 'No lieutenants yet.'}</p>
+          </> : <>
+            <p className="meta">Back a larger crew with clean cash. Routes and fronts bring more income, but also more police and customs attention.</p>
+            <Action label="Start with 80 weeks' pay" hint="Requires an active, organised Crime path and the cash to fund it." reason={!s.player.paths.crime.active || crimeTier(s.player.paths.crime).index < 2 ? 'Build an organised crew first.' : undefined} onClick={() => run(() => { startSyndicate(game.sim, 80); return 'The enterprise is open. Its cash flow and heat now tick each month.'; })} primary />
+          </>}
+        </section>
+        <section className="crime-enterprise-card">
+          <h3>Money schemes</h3>
+          {fraud?.active ? <>
+            <Pills><Pill label="Scheme" value={FRAUD_MOVES.find((move) => move.id === fraud.kind)?.label ?? fraud.kind} /><Pill label="Audit heat" value={`${fraud.auditHeat}/100`} tone={fraud.auditHeat > 55 ? 'bad' : 'warn'} /><Pill label="Months" value={fraud.months} /><Pill label="Case" value={fraud.caseId ? 'Open' : 'No file yet'} tone={fraud.caseId ? 'bad' : 'neutral'} /></Pills>
+            <p className="meta">Partners: {fraud.partnerIds.map((id) => s.npcs[id]?.firstName ?? 'Unknown').join(', ') || 'solo'}. Proceeds enter the dirty stash. An audit can freeze them.</p>
+            {fraud.partnerIds.map((id, index) => <button key={id} type="button" onClick={() => run(() => { adjustFraudSplit(game.sim, index, (fraud.partnerCuts[index] ?? 0) + 5); return `${s.npcs[id]?.firstName ?? 'Your partner'} gets a bigger cut.`; })}>Raise {s.npcs[id]?.firstName ?? 'partner'}'s cut · now {fraud.partnerCuts[index] ?? 0}%</button>)}
+            {livingContact && fraud.partnerIds.length < 4 && <button type="button" onClick={() => run(() => { const person = recruitFraudPartner(game.sim); addFraudPartner(game.sim, person.id); return `${person.name} joins the deal.`; })}>Bring in an insider</button>}
+            <button type="button" onClick={() => run(() => closeFraud(game.sim, Boolean(fraud.caseId)))}>Close scheme{fraud.caseId ? ' and settle the case' : ''}</button>
+          </> : <>
+            <p className="meta">Pick one scheme. Each needs 15 weeks' pay up front. Partners can grow the take—or talk.</p>
+            {livingContact && (s.fraudContacts?.length ?? 0) === 0 && <button type="button" onClick={() => run(() => { const person = recruitFraudPartner(game.sim); return `${person.name} is ready to join a scheme.`; })}>Recruit an insider</button>}
+            <div className="btn-row">{FRAUD_MOVES.map((move) => <button key={move.id} type="button" onClick={() => run(() => { startFraud(game.sim, move.id); return `${move.label} is under way.`; })}>{move.label}</button>)}</div>
+          </>}
+        </section>
+      </div>
+      {message && <p className="shift-note" role="status">{message}</p>}
+    </Group>
+  );
+}
+
 export function CrimePanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
   const [tab, setTab] = useState<CrimeTab>('scores');
   const s = game.state;
@@ -390,6 +453,7 @@ export function CrimePanel({ game, onChange, onPlay }: { game: Game; onChange: (
         {tab === 'supply' && <Supply {...common} actions={byTab('supply')} />}
         {tab === 'heat' && <Heat {...common} actions={byTab('heat')} />}
       </div>
+      <Enterprise game={game} onChange={onChange} />
       {locked && <p className="meta">Answer the card in front of you first.</p>}
     </div>
   );

@@ -11,6 +11,8 @@ import { WAR_TARGETS, BILL_OPTIONS, officePowerTags, type BillArea, type BillDir
 import {
   LOBBY_GROUPS,
   abandonCampaign,
+  bankrollCampaign,
+  bribeOfficial,
   billTags,
   campaignMajor,
   canAttemptCoup,
@@ -18,6 +20,7 @@ import {
   chamberName,
   contestElection,
   coupReadiness,
+  fundCoup,
   currentOffice,
   defenceOrder,
   declareWar,
@@ -105,6 +108,12 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
           <Meter label="Party standing" value={p.standing.party} tone="accent" word={`${Math.round(p.standing.party)}`} />
           <p className="meta">{office.note} You sit for {office.seat === 'cabinet' ? 'a cabinet table' : office.seat}; {chamberName(s)} decides the rest.</p>
           <ButtonRow>
+            <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { const result = bribeOfficial(game.sim, 'official'); apply(result.text); }}>
+              Buy access · 24 weeks' pay
+            </button>
+            <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { const result = bribeOfficial(game.sim, 'judge'); apply(result.text); }}>
+              Pay a judge · 24 weeks' pay
+            </button>
             <button
               data-nav
               type="button"
@@ -134,6 +143,9 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
             <span className="chip">{campaignMajor(campaign) ? 'National debate' : 'Local debate'}</span>
           </div>
           <ButtonRow>
+            <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { try { apply(bankrollCampaign(game.sim, 20)); } catch (error) { apply(error instanceof Error ? error.message : 'The donation was not accepted.'); } }}>
+              Add a donor · 20 weeks' pay
+            </button>
             <button
               data-nav
               type="button"
@@ -333,6 +345,11 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
             </div>
           )}
           <ButtonRow>
+            {!p.regime && (
+              <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { try { apply(fundCoup(game.sim, 40)); } catch (error) { apply(error instanceof Error ? error.message : 'The backers were not paid.'); } }}>
+                Fund backers · 40 weeks' pay
+              </button>
+            )}
             {!p.regime && (
               <button
                 data-nav

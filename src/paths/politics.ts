@@ -22,6 +22,9 @@ import type {
   RegimeState,
 } from '../engine/state';
 import { estateValue } from '../engine/annals';
+import { multiply, money } from '../engine/money';
+import { addCorrespondence, correspondenceKind } from '../engine/desk';
+import { recordCrimeCase } from '../engine/justiceLedger';
 import { imprison } from './paths';
 import { crimeTier } from './crimeScale';
 import {
@@ -115,9 +118,9 @@ export function politicsContext(sim: Sim): PoliticsContext {
     heldRank: highestRankHeld(s),
     standing: p.standing,
     weeks,
-    media: Math.round(s.player.paths.fame.clout ?? 0),
+    media: Math.max(Math.round(s.player.paths.fame.clout ?? 0), Math.round(s.lifestyle?.clout ?? 0), ...((s.business?.companies ?? []).filter((company) => company.status !== 'exited' && company.sector === 'media').map((company) => Math.round(company.clout * 0.7))), 0),
     crimeTier: crimeTier(crime).index,
-    crimeStanding: crime.standing,
+    crimeStanding: Math.min(100, crime.standing + (s.syndicate?.active ? s.syndicate.tier * 5 + s.syndicate.turf * 0.1 : 0)),
   };
 }
 
@@ -229,6 +232,68 @@ export function startCampaign(sim: Sim, input: CampaignInput): CampaignState {
     eventId: 'politics_campaign',
   });
   return campaign;
+}
+
+/** Put clean money behind an active campaign; large firms and media reach already count in office gates. */
+export function bankrollCampaign(sim: Sim, weeks = 20): string {
+  const s = sim.state;
+  const p = politicsOf(sim);
+  if (!p.campaign) throw new Error('Start a campaign before adding donor money.');
+  const amount = Math.max(5, Math.min(500, Math.round(weeks)));
+  const base = sim.economy.averageWeeklyEarnings(s.country, s.day);
+  const cost = sim.economy.convert(multiply(base, amount), s.player.money.currency, s.day);
+  if (s.player.money.units < cost.units) throw new Error('You do not have enough clean money for that donation.');
+  s.player.money = money(s.player.money.currency, s.player.money.units - cost.units);
+  const lift = Math.min(18, Math.sqrt(amount) * 1.5);
+  p.campaign.support = clamp(p.campaign.support + lift, 0, 100);
+  p.campaign.funding = 'corporate';
+  p.standing.scandal = clamp(p.standing.scandal + (s.player.paths.crime.heat >= 50 ? 5 : 1), 0, 100);
+  s.headlines ??= [];
+  s.headlines.push({ day: s.day, kind: 'divergence', title: 'A wealthy backer steps in', text: 'The campaign gets more reach. Opponents start asking who expects a favour later.' });
+  log(sim, { kind: 'milestone', title: 'Campaign backed by a major donor', text: `${amount} weeks of average pay buys more organisers and airtime, with a small rise in questions about influence.`, significance: 3, eventId: 'politics_big_donor' });
+  return `Campaign support rises by about ${Math.round(lift)} points. The donor list is now a story of its own.`;
+}
+
+/** Risky institutional bribery, resolved on the isolated political stream and recorded in the shared case ledger. */
+export function bribeOfficial(sim: Sim, target: 'official' | 'judge' = 'official', weeks = 24): { ok: boolean; text: string } {
+  const s = sim.state;
+  const p = politicsOf(sim);
+  if (!p.office && !p.campaign && !p.regime) return { ok: false, text: 'You need a live campaign or office before trying to buy access.' };
+  const amount = Math.max(12, Math.min(250, Math.round(weeks)));
+  const cost = sim.economy.convert(multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), amount), s.player.money.currency, s.day);
+  if (s.player.money.units < cost.units) return { ok: false, text: 'You do not have enough clean cash for the offer.' };
+  s.player.money = money(s.player.money.currency, s.player.money.units - cost.units);
+  const odds = clamp(0.3 + amount / 700 - s.player.paths.crime.heat / 400, 0.08, 0.72);
+  if (sim.rng.political.chance(odds)) {
+    p.standing.party = clamp(p.standing.party + 5, 0, 100);
+    p.standing.approval = clamp(p.standing.approval - 2, 0, 100);
+    p.standing.scandal = clamp(p.standing.scandal + 6, 0, 100);
+    if (target === 'judge') s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 4, 0, 100);
+    return { ok: true, text: `The ${target} takes the meeting. You gain inside access, but the secret can still come out.` };
+  }
+  const record = recordCrimeCase(sim, { crimeType: `political bribe to ${target}`, perpetratorIds: [s.player.id], stolenAmount: cost.units, forensicClues: ['donor transfer', 'meeting record'], witnessIds: [] });
+  record.status = 'investigating';
+  p.standing.scandal = clamp(p.standing.scandal + 15, 0, 100);
+  s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 12, 0, 100);
+  addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Case desk', subject: 'A political payment is under review', body: 'A case file now tracks the payment and the people involved. The money is gone; the questions are not.' });
+  log(sim, { kind: 'milestone', title: 'The offer is exposed', text: 'The official refuses. Investigators open a case around the payment.', significance: 5, eventId: 'politics_bribe_exposed' });
+  return { ok: false, text: 'The offer is exposed. A case is open, and your standing takes a hit.' };
+}
+
+/** Quiet funding for loyalists and street backers; it buys readiness and a larger paper trail. */
+export function fundCoup(sim: Sim, weeks = 40): string {
+  const s = sim.state;
+  if (!canAttemptCoup(sim)) throw new Error('You need an office or a crew with real reach before raising coup money.');
+  const amount = Math.max(10, Math.min(300, Math.round(weeks)));
+  const cost = sim.economy.convert(multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), amount), s.player.money.currency, s.day);
+  if (s.player.money.units < cost.units) throw new Error('You do not have enough clean money to fund the backers.');
+  s.player.money = money(s.player.money.currency, s.player.money.units - cost.units);
+  const p = politicsOf(sim);
+  p.forces.loyalty = clamp(p.forces.loyalty + Math.min(18, amount / 8), 0, 100);
+  p.standing.scandal = clamp(p.standing.scandal + 5, 0, 100);
+  s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 4, 0, 100);
+  log(sim, { kind: 'milestone', title: 'Backers take the money', text: 'Quiet payments help win over officers and street allies. The trail could bring a raid or counter-coup.', significance: 4, eventId: 'politics_coup_funding' });
+  return `Backers are paid. Army loyalty rises to ${Math.round(p.forces.loyalty)}; scandal and police heat also rise.`;
 }
 
 function closeTerm(p: ResolvedPolitics, day: Day, officeId: string): void {

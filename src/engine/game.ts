@@ -38,6 +38,8 @@ import { partnerMonthly } from '../systems/partner';
 import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
 import { serviceTick } from '../systems/service';
+import { tickFraud } from '../paths/fraud';
+import { tickSyndicate } from '../paths/syndicate';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
 import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor } from './pipelines';
@@ -610,6 +612,8 @@ export class Game {
       partnerMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
+      tickFraud(sim);
+      tickSyndicate(sim);
       this.push(...monthlyDepth(sim));
     }
     tickFinance(sim, stepDays / 7);
