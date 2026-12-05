@@ -1236,7 +1236,7 @@ details.group:not([open]) > summary {
 
 .order-ticket {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(9rem, 0.8fr) minmax(8rem, auto);
+  grid-template-columns: minmax(0, 1fr) auto minmax(8rem, auto);
   align-items: center;
   gap: 0.7rem;
   margin: 0.7rem 0 1rem;
@@ -2883,7 +2883,7 @@ em.down { color: var(--bad); }
 .business-view-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 .business-view-heading h3 { margin: 0 0 .2rem; }
 .business-view-heading p { margin: 0; }
-.deal-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; align-items: start; }
+.deal-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; align-items: start; max-width: 58rem; }
 .deal-card {
   display: grid; gap: .45rem; min-width: 0; padding: .95rem;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
@@ -3076,7 +3076,7 @@ em.down { color: var(--bad); }
 .property-row.total { font-weight: 600; border-top: 1px solid var(--line-strong); border-bottom: 0; }
 .property-row .good { color: var(--good); }
 .property-row .bad { color: var(--bad); }
-.property-buy { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
+.property-buy { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.6rem; }
 .property-filter { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.55rem; }
 .property-filter button { padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink-dim); }
 .property-filter button.active { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }

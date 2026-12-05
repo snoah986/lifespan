@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
-import { formatMoney, multiply } from '../engine/money';
+import { formatMoney, multiply, sub } from '../engine/money';
 import {
   PROPERTY_KINDS,
   buyProperty,
@@ -16,13 +16,14 @@ import {
   setPropertyManager,
   type PropertyKind,
 } from '../world/property';
-import { Action, ButtonRow, Facts, Group, PanelHead, Pill, Pills } from './kit';
+import { Action, Facts, Group, PanelHead, Pill, Pills } from './kit';
 
 export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => void }) {
   const [note, setNote] = useState<string>();
-  const [affordableOnly, setAffordableOnly] = useState(false);
+  const [affordableOnly, setAffordableOnly] = useState(true);
   const s = game.state;
   const view = portfolioView(game.sim);
+  const noAffordableProperties = affordableOnly && (Object.keys(PROPERTY_KINDS) as PropertyKind[]).every((kind) => s.player.money.units < depositFor(game.sim, kind).units && s.player.money.units < propertyPrice(game.sim, kind).units);
   const money = (value: Parameters<typeof formatMoney>[0]) => formatMoney(value, { date: s.day });
   const buy = (kind: PropertyKind, mode: 'mortgage' | 'cash') => {
     const text = buyProperty(game.sim, kind, 'variable', mode);
@@ -101,60 +102,50 @@ export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => 
       </Group>
 
       <Group title="Property manager" meta={view.manager ? 'Running it' : 'You run it'} collapsible open>
-        <p className="meta">
-          {view.manager
-            ? 'The manager takes 8% of the rent and handles voids, repairs and tenants. The table already shows the fee.'
-            : 'Without a manager a property can sit empty for a month, with the mortgage still due. The fee is 8% of the rent.'}
-        </p>
+        <p className="meta">Handles empty months, repairs and tenants for 8% of rent.</p>
         <Action
-          label={view.manager ? 'Take the portfolio back' : 'Hand the portfolio to a manager'}
-          hint={view.manager ? 'More rent, more weekends.' : 'One click: voids and repairs stop being your problem.'}
+          label={view.manager ? 'Turn manager off' : 'Turn manager on'}
+          hint={view.manager ? 'You handle tenants and repairs.' : 'One switch for the whole portfolio.'}
           onClick={manage}
         />
       </Group>
 
-      <Group title="Buy" meta="Price · monthly mortgage · net cashflow" collapsible open>
+      <Group title="Buy a property" meta="Price · monthly cost · rent after costs" collapsible open>
         <div className="property-filter" role="group" aria-label="Property listings">
+          <button data-nav type="button" aria-pressed={affordableOnly} className={affordableOnly ? 'active' : ''} onClick={() => setAffordableOnly(true)}>Affordable now</button>
           <button data-nav type="button" aria-pressed={!affordableOnly} className={!affordableOnly ? 'active' : ''} onClick={() => setAffordableOnly(false)}>All listings</button>
-          <button data-nav type="button" aria-pressed={affordableOnly} className={affordableOnly ? 'active' : ''} onClick={() => setAffordableOnly(true)}>I can afford</button>
         </div>
         <div className="property-buy">
           {(Object.keys(PROPERTY_KINDS) as PropertyKind[]).map((kind) => {
             const price = propertyPrice(game.sim, kind);
             const mortgage = estimateProperty(game.sim, kind, 'variable', 'mortgage');
-            const cashDeal = estimateProperty(game.sim, kind, 'variable', 'cash');
             const deposit = depositFor(game.sim, kind);
             const cashReady = s.player.money.units >= price.units;
             const depositReady = s.player.money.units >= deposit.units;
             if (affordableOnly && !cashReady && !depositReady) return null;
             const monthlyMortgage = multiply(mortgage.mortgage, 52 / 12);
             const monthlyNet = multiply(mortgage.net, 52 / 12);
-            const cashNet = multiply(cashDeal.net, 52 / 12);
+            const moreNeeded = sub(deposit, s.player.money);
+            const canBuyNow = cashReady || depositReady;
             return (
               <div className="property-card" key={kind}>
                 <strong>{PROPERTY_KINDS[kind].label}</strong>
-                <p className="meta">{PROPERTY_KINDS[kind].hint}</p>
                 <Facts rows={[
                   ['Price', money(price)],
                   ['Monthly cost', `${money(monthlyMortgage)}/mo`],
                   ['Net cashflow', `${money(monthlyNet)}/mo`],
-                  ['If paid in cash', `${money(cashNet)}/mo net · no mortgage`],
-                  ['Affordability', cashReady ? 'Cash ready' : depositReady ? `Deposit ${money(deposit)} ready` : `Needs ${money(deposit)}`],
+                  ['Can buy now', canBuyNow ? cashReady ? 'Yes · cash or finance' : 'Yes · deposit ready' : `No · need ${money(moreNeeded)} more`],
                 ]} />
                 <div className="property-card-actions">
-                  <button data-nav type="button" className="opening-apply" disabled={!cashReady} onClick={() => buy(kind, 'cash')}>
-                    {cashReady ? 'Buy Cash' : 'Cash short'}
-                  </button>
-                  <button data-nav type="button" className="link" disabled={!depositReady} onClick={() => buy(kind, 'mortgage')}>
-                    Mortgage
-                  </button>
+                  <button data-nav type="button" className="opening-apply" disabled={!cashReady} title={cashReady ? undefined : `Need ${money(sub(price, s.player.money))} more.`} onClick={() => buy(kind, 'cash')}>Buy Cash</button>
+                  <button data-nav type="button" className="link" disabled={!depositReady} title={depositReady ? undefined : `Need ${money(moreNeeded)} more for the deposit.`} onClick={() => buy(kind, 'mortgage')}>Mortgage</button>
                 </div>
-                {!depositReady && <p className="meta">Needs a {money(deposit)} deposit.</p>}
+                <details className="sub-details"><summary data-nav>Details</summary><p className="meta">{PROPERTY_KINDS[kind].hint} A {money(deposit)} deposit starts the standard variable mortgage.</p></details>
               </div>
             );
           })}
         </div>
-        {affordableOnly && <ButtonRow><button data-nav type="button" className="link" onClick={() => setAffordableOnly(false)}>Show all listings</button></ButtonRow>}
+        {noAffordableProperties && <p className="meta">Nothing fits your budget yet. Save up or show all listings.</p>}
       </Group>
     </div>
   );
