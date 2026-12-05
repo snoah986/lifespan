@@ -17,7 +17,8 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import { categoryLabel, lifeEventTitle, reputationTagLabel } from '../engine/lifeEvents';
-import type { Game, AdvanceMode } from '../engine/game';
+import type { Game, AdvanceMode, AdvanceResult } from '../engine/game';
+import { laterInLife, turningPoint, type DrawerTab, type TabAccess } from '../engine/earlyLife';
 import { formatMoney } from '../engine/money';
 import { ageOf, fullName, isAlive, weeklyWage } from '../engine/sim';
 import type { Npc } from '../engine/state';
@@ -38,7 +39,7 @@ import { saveIdFor, saves } from './platform';
 import { BusinessPanel } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
-import { Action, Group, PanelHead, Pill, Pills, stageWord } from './kit';
+import { Action, Group, OutcomeTags, PanelHead, Pill, Pills, stageWord } from './kit';
 import { LifeArc, PeopleWeb } from './Analytics';
 import { IdentityLine, ObjectivesBox, PulseStrip, RivalWatch, SceneHeader, StageColumns, Ticker, WaitingOn, nextMilestone, waitingOn } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
@@ -52,9 +53,9 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = 'people' | 'log' | 'family' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'property' | 'lifestyle' | 'politics' | 'cases' | 'world' | 'desk' | 'settings' | 'custody';
-const TABS: Tab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'lifestyle', 'politics', 'cases', 'world', 'desk', 'settings'];
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody' };
+type Tab = DrawerTab | 'custody' | 'later';
+const TABS: DrawerTab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'lifestyle', 'politics', 'cases', 'world', 'desk', 'settings'];
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
@@ -71,8 +72,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   const s = game.state;
   const imprisoned = inPrison(game.sim);
-  const shownTabs: Tab[] = imprisoned ? ['custody', 'people', 'log', 'desk'] : TABS;
-  const activeTab: Tab = imprisoned ? (shownTabs.includes(tab) ? tab : 'custody') : tab === 'custody' ? 'people' : tab;
+  // Early life: adult systems wait under "Later in life" until the life reaches them (engine/earlyLife.ts).
+  const later = imprisoned ? [] : laterInLife(game.sim);
+  const shownTabs: Tab[] = imprisoned ? ['custody', 'people', 'log', 'desk'] : [...TABS.filter((t) => !later.some((l) => l.tab === t)), ...(later.length ? (['later'] as Tab[]) : [])];
+  const activeTab: Tab = shownTabs.includes(tab) ? tab : imprisoned ? 'custody' : 'people';
   const card = game.currentCard;
   // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
   // session's follow-up, a trial after an arrest) never pulls the date shown back behind the sidebar's.
@@ -144,8 +147,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     focusFirst('.time [data-nav]');
   };
 
+  const [advanceNote, setAdvanceNote] = useState<string>();
   const advance = (mode: AdvanceMode) => {
-    game.advance(mode);
+    const result = game.advance(mode);
+    setAdvanceNote(advanceSummary(result));
     if (wideBusiness && game.currentCard) setWideBusiness(false);
     refresh();
   };
@@ -164,7 +169,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   useNav(
     {
       back: () => (wideBusiness ? setWideBusiness(false) : onQuit()),
-      bumper: (d) => setTab((current) => { const menu = imprisoned ? ['custody', 'people', 'log', 'desk'] as Tab[] : TABS; const index = menu.indexOf(current); const next = menu[(Math.max(0, index) + d + menu.length) % menu.length]!; setWideBusiness(next === 'business'); return next; }),
+      bumper: (d) => setTab((current) => { const menu = shownTabs; const index = menu.indexOf(current); const next = menu[(Math.max(0, index) + d + menu.length) % menu.length]!; setWideBusiness(next === 'business'); return next; }),
       digit: (n) => {
         const choice = card && !card.outcome ? card.choices[n - 1] : undefined;
         if (choice && !choice.disabled) chooseOrPlay(choice.id);
@@ -211,6 +216,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {formatDate(cardDay, s.region)}
             </p>
             {card.wildcard && <p className="card-wildcard">Wildcard shock · this one does not come twice</p>}
+            {turningPoint(card) && !card.outcome && <p className="card-turning">Turning point · {turningPoint(card)}</p>}
+            {advanceNote && !card.outcome && <p className="card-breeze">{advanceNote}</p>}
             <h2>{card.title}</h2>
             <p className="card-body">{card.body}</p>
             {card.outcome ? (
@@ -230,6 +237,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                       {c.disabled && <span className="choice-tag">Locked</span>}
                       {game.cardSession(c.id) && <span className="choice-tag">Played</span>}
                       {c.hint && <small>{c.hint}</small>}
+                      {!c.disabled && c.tags && c.tags.length > 0 && <OutcomeTags tags={c.tags} />}
                     </span>
                   </button>
                 ))}
@@ -241,7 +249,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             )}
           </article>
         ) : (
-          imprisoned ? <PrisonStage game={game} onAdvance={advance} /> : <TimeDesk game={game} shiftNote={shiftNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onAdvance={advance} onTab={changeTab} />
+          imprisoned ? <PrisonStage game={game} onAdvance={advance} /> : <TimeDesk game={game} shiftNote={shiftNote ?? advanceNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onAdvance={advance} onTab={changeTab} />
         )}
       </main>
       <aside className="panel">
@@ -275,8 +283,35 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'world' && <WorldPanel game={game} />}
           {activeTab === 'desk' && <Desk game={game} onChange={refresh} />}
           {activeTab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
+          {activeTab === 'later' && <LaterInLife items={later} age={game.age} />}
         </div>
       </aside>
+    </div>
+  );
+}
+
+/** One line on what a fast-forward did: routine games played on the way, and why it stopped. */
+function advanceSummary(result: AdvanceResult): string | undefined {
+  const played = result.breezed ? `${result.breezed} routine matchday${result.breezed > 1 ? 's' : ''} played on the way` : '';
+  if (result.turningPoint) return played ? `${played}. Stopped for: ${result.turningPoint}.` : undefined;
+  return played ? `${played}.` : undefined;
+}
+
+/** What waits for later: the adult tabs, when they open and what lives there. */
+function LaterInLife({ items, age }: { items: TabAccess[]; age: number }) {
+  return (
+    <div className="later-in-life">
+      <PanelHead kicker="Later in life" title="Not yet. Soon enough." />
+      <p className="meta">Childhood first. These open as you grow up, or the moment one becomes part of your life.</p>
+      <ul className="later-list">
+        {items.map((t) => (
+          <li key={t.tab}>
+            <strong>{TAB_LABEL[t.tab]}</strong>
+            <span className="later-when">{t.when}{t.opensAt !== undefined ? ` · ${t.opensAt - age === 1 ? 'next year' : `in ${t.opensAt - age} years`}` : ''}</span>
+            <span className="meta">{t.what}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -314,11 +349,11 @@ function TimeDesk({ game, shiftNote, canShift, onShift, onAdvance, onTab }: { ga
         </button>
         <button data-nav onClick={() => onAdvance('month')}>
           A month
-          <small>stops for choices</small>
+          <small>{game.age < 18 ? 'stops at turning points' : 'stops for choices'}</small>
         </button>
         <button data-nav onClick={() => onAdvance('year')}>
           A year
-          <small>stops for choices</small>
+          <small>{game.age < 18 ? 'stops at turning points' : 'stops for choices'}</small>
         </button>
         {canShift && (
           <button data-nav className="btn-play" onClick={onShift}>

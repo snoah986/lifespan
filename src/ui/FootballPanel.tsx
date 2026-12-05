@@ -34,6 +34,7 @@ export function FootballGroup({ game, onChange }: { game: Game; onChange: () => 
     <Group title="Football" meta={`${v.tierLabel} · ${v.bracket}`}>
       {note && <p className="shift-note" role="status">{note}</p>}
       {v.ladderNote && <p className="meta">{v.ladderNote}</p>}
+      {v.trialBar && <p className="meta gate-note">{v.trialBar}</p>}
       <Pills>
         <Pill label="Club" value={v.club} />
         <Pill label="Pay" value={v.pay} />

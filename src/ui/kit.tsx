@@ -2,6 +2,7 @@
  * Small shared building blocks for the side drawer and dashboards: metric pills, grouped cards, action buttons with
  * a hint or a lock reason, labelled fields and eligibility notices. Presentation only — no game rules live here.
  */
+import { tagTone } from '../engine/earlyLife';
 import { useState, type ReactNode } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney, type Money } from '../engine/money';
@@ -64,7 +65,7 @@ export function Group({ title, meta, children, collapsible, open, tone, classNam
  * A full-width action: bold label, a one-line hint (clamped; the full text shows on hover/focus), and when it is
  * unavailable the reason replaces the hint so locked options never look open.
  */
-export function Action({ label, hint, reason, onClick, primary, tag, submit }: { label: ReactNode; hint?: string; reason?: string; onClick?: () => void; primary?: boolean; tag?: ReactNode; submit?: boolean }) {
+export function Action({ label, hint, reason, onClick, primary, tag, submit, tags }: { label: ReactNode; hint?: string; reason?: string; onClick?: () => void; primary?: boolean; tag?: ReactNode; submit?: boolean; tags?: string[] }) {
   const locked = Boolean(reason);
   return (
     <button data-nav type={submit ? 'submit' : 'button'} className={`act${primary ? ' act-primary' : ''}${locked ? ' act-locked' : ''}`} disabled={locked} title={reason ?? hint} onClick={onClick}>
@@ -73,7 +74,19 @@ export function Action({ label, hint, reason, onClick, primary, tag, submit }: {
         {tag && <span className="act-tag">{tag}</span>}
       </span>
       {(reason ?? hint) && <span className="act-hint">{locked && <span className="lock-ico" aria-hidden />}{locked ? reason : hint}</span>}
+      {!locked && tags && tags.length > 0 && <OutcomeTags tags={tags} />}
     </button>
+  );
+}
+
+/** Outcome tags tied to real mechanics: gains in green, costs in red, plain facts in grey. */
+export function OutcomeTags({ tags }: { tags: readonly string[] }) {
+  return (
+    <span className="outcome-tags">
+      {tags.map((t) => (
+        <span key={t} className={`otag otag-${tagTone(t)}`}>{t}</span>
+      ))}
+    </span>
   );
 }
 

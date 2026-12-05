@@ -50,6 +50,7 @@ import { tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
 import { footballBirthday, footballView, joinFootball, leaveFootball, resolveFootballChoice, setDoubleUp, setTrainingFocus, tickFootball, type FootballView, type TrainingFocus } from '../systems/football';
 import { sealLegacy, transferHeir } from '../systems/memoir';
+import { routineYouthChoice, turningPoint } from './earlyLife';
 import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
@@ -65,6 +66,10 @@ export interface AdvanceResult {
   steps: number;
   /** Why time stopped. */
   stoppedBy: 'card' | 'target' | 'death' | 'limit';
+  /** When time stopped on a real turning point (a scout trial, the leaving age…), its label. */
+  turningPoint?: string;
+  /** Routine youth cards played automatically on the way (fast-forward only). */
+  breezed?: number;
 }
 
 /** Hard cap on steps per advance call (protects the UI from a runaway fast-forward). */
@@ -493,22 +498,37 @@ export class Game {
     const requestedTarget = mode === 'month' ? start + 30 : mode === 'year' ? start + 365 : mode === 'next' && inPrison(this.sim) ? start + 30 : Infinity;
     const target = Math.min(requestedTarget, custodyLimit);
     let steps = 0;
+    let breezed = 0;
     while (steps < MAX_STEPS) {
       this.step();
       steps++;
       if (this.state.ended) return { steps, stoppedBy: 'death' };
       if (mode === 'step') return { steps, stoppedBy: this.state.queue.length ? 'card' : 'target' };
       if (mode === 'next') {
-        if (this.state.queue.length) return { steps, stoppedBy: 'card' };
+        if (this.state.queue.length) return this.stopped(steps, 0);
         if (this.state.day >= target) return { steps, stoppedBy: 'target' };
         continue;
       }
-      // Fast-forward: keep only cards that should interrupt.
+      // Fast-forward: keep only cards that should interrupt; a child or teenager breezes past routine ones.
       this.state.queue = this.state.queue.filter((c) => this.interrupts(c));
-      if (this.state.queue.length) return { steps, stoppedBy: 'card' };
-      if (this.state.day >= target) return { steps, stoppedBy: 'target' };
+      while (this.state.queue[0]) {
+        const pick = routineYouthChoice(this.sim, this.state.queue[0]);
+        if (!pick) break;
+        this.choose(pick);
+        this.state.queue.shift();
+        breezed++;
+        this.state.queue = this.state.queue.filter((c) => this.interrupts(c));
+      }
+      if (this.state.queue.length) return this.stopped(steps, breezed);
+      if (this.state.day >= target) return { steps, stoppedBy: 'target', ...(breezed ? { breezed } : {}) };
     }
-    return { steps, stoppedBy: 'limit' };
+    return { steps, stoppedBy: 'limit', ...(breezed ? { breezed } : {}) };
+  }
+
+  private stopped(steps: number, breezed: number): AdvanceResult {
+    const card = this.state.queue[0];
+    const tp = card ? turningPoint(card) : undefined;
+    return { steps, stoppedBy: 'card', ...(tp ? { turningPoint: tp } : {}), ...(breezed ? { breezed } : {}) };
   }
 
   private interrupts(card: Card): boolean {

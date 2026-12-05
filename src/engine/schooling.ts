@@ -16,12 +16,17 @@ import { joinFameLane } from '../paths/fame';
 import type { VisibleAttributeId } from './attributes';
 import { sportsStageAt } from '../world/historicalRuntime';
 import type { SchoolLife } from './state';
+import { FAILING_GRADES, HOT_HEAT, policeHeat, recentCaution, streetBar } from './earlyLife';
 
 export type SchoolStage = 'primary' | 'secondary' | 'college' | 'university' | 'adult';
 
 export interface Option {
   id: string;
   label: string;
+  /** Outcome tags tied to what the option actually does ("+Cash", "+Police heat"). */
+  tags?: string[];
+  /** Set when this option is closed right now (too hot, benched…). */
+  reason?: string;
 }
 
 export interface SchoolActionView {
@@ -34,6 +39,8 @@ export interface SchoolActionView {
   options?: Option[];
   /** The option already chosen (focus, track, major). */
   chosen?: string;
+  /** Outcome tags tied to real mechanics ("+Grades", "-Energy"). */
+  tags?: string[];
 }
 
 /** School actions per term (a term is ~4 months; primary steps are a term long). */
@@ -50,6 +57,13 @@ export const CLIQUES: Record<NonNullable<SchoolLife['clique']>, { label: string;
   brainy: { label: 'Brainy', hint: 'The library crowd. Grades and qualifications; fewer parties.' },
   troublemakers: { label: 'Troublemakers', hint: 'The back row. Nerves, stories and a conduct record.' },
   sporty: { label: 'Sporty', hint: 'Training, teams and early mornings. Scouting notices.' },
+};
+
+const CLIQUE_TAGS: Record<string, string[]> = {
+  popular: ['++Social', '+Rival'],
+  brainy: ['+Grades', '+Social'],
+  troublemakers: ['+Nerve', '-Conduct'],
+  sporty: ['+Fitness', '+Stamina'],
 };
 
 /** Upkeep is charged weekly by the finance system, in weeks of average earnings. */
@@ -162,6 +176,52 @@ export const MAJORS: Record<string, { label: string; attributes: VisibleAttribut
   education: { label: 'Education', attributes: ['empathy', 'publicSpeaking'], minGrades: 45 },
 };
 
+/** Police heat one risky hustle adds (paths.crime.heat; it cools by about four a month while you are not in the trade). */
+export const RISKY_HEAT = 10;
+
+function hustleOption(sim: Sim, id: string): Option {
+  const h = HUSTLES[id]!;
+  const f = sim.state.player.football;
+  const weekend = (id === 'saturday_job' || id === 'cafe_weekend') && f && !f.stopped;
+  const tags = h.risky ? ['++Cash', '+Police heat', 'Caught risk'] : weekend ? ['+Cash', '-Grades', '-Match form'] : ['+Cash', '-Grades'];
+  const reason = h.risky && policeHeat(sim) >= HOT_HEAT ? 'Too hot. Lie low a few months.' : undefined;
+  return { id, label: h.label, tags, ...(reason ? { reason } : {}) };
+}
+
+/** A police caution: on the record, off the team sheet, and the scouts stop calling for a while. */
+function caution(sim: Sim, sc: SchoolLife, what: string): string {
+  sc.cautions = (sc.cautions ?? 0) + 1;
+  sc.lastCautionDay = sim.state.day;
+  bump(sc, 'conduct', -12);
+  if (!sim.state.player.flags.includes('police_caution')) sim.state.player.flags.push('police_caution');
+  log(sim, { kind: 'event', title: 'Police caution', text: `${what}: picked up by the police and cautioned, with a parent in the room.`, significance: 3, eventId: 'police_caution' });
+  return 'A police car, a station waiting room, a parent who will not look at you. A formal caution. It goes on the record, and the coach hears by Monday.';
+}
+
+/** Why the school team won't pick you this term. */
+function teamBlocker(sim: Sim, sc: SchoolLife): string | undefined {
+  if (sc.grades < FAILING_GRADES) return 'Benched: failing grades. Get them back above 25.';
+  const term = termIndex(sim.state.day);
+  if (sc.term.index === term && sc.term.taken.includes('truant')) return 'Dropped: you bunked off this term.';
+  const f = sim.state.player.football;
+  if (f && !f.stopped && f.outDays > 0) return `Injured: out for ${f.outDays} more days.`;
+  if (recentCaution(sim, sc) || policeHeat(sim) >= HOT_HEAT) return streetBar(sim);
+  return undefined;
+}
+
+/** School football on top of a club: the scouts see more of you, and so do the knocks. */
+function schoolFootballLoad(sim: Sim): string {
+  const f = sim.state.player.football;
+  if (!f || f.stopped) return '';
+  f.buzz = clamp(f.buzz + 4, 0, 100);
+  f.fatigue = clamp(f.fatigue + 8, 0, 100);
+  if (f.outDays === 0 && sim.rng.health.chance(0.08 + f.fatigue / 500)) {
+    f.outDays = sim.rng.health.int(7, 21);
+    return ` A knock in the last minute: out for ${f.outDays} days.`;
+  }
+  return '';
+}
+
 const HUSTLES: Record<string, { label: string; share: number; risky: boolean }> = {
   paper_round: { label: 'Paper round', share: 0.05, risky: false },
   saturday_job: { label: 'Saturday job', share: 0.1, risky: false },
@@ -240,6 +300,8 @@ interface ActionDef {
   blocker?: (sim: Sim, sc: SchoolLife) => string | undefined;
   /** Doesn't use the term budget (a decision, not an activity). */
   free?: boolean;
+  /** Outcome tags for the action as a whole (options carry their own). */
+  tags?: (sim: Sim, sc: SchoolLife) => string[];
   run: (sim: Sim, sc: SchoolLife, option?: string) => string;
 }
 
@@ -309,6 +371,7 @@ const ACTIONS: readonly ActionDef[] = [
   // ---- Primary ----
   {
     id: 'study',
+    tags: () => ['+Grades', '+Coursework', '-Social'],
     stages: ['primary', 'secondary', 'college'],
     label: () => 'Study hard',
     hint: 'Homework done, hand up, front row. Grades and a sharper mind.',
@@ -323,6 +386,7 @@ const ACTIONS: readonly ActionDef[] = [
   },
   {
     id: 'sports_day',
+    tags: () => ['+Fitness', '+Social'],
     stages: ['primary'],
     label: () => 'Sports day and playground games',
     hint: 'Running, kicking, falling over. Fitness, and a first taste of a sport.',
@@ -334,6 +398,7 @@ const ACTIONS: readonly ActionDef[] = [
   },
   {
     id: 'club',
+    tags: () => ['+Skills', '+Social'],
     stages: ['primary', 'secondary', 'college'],
     label: () => 'Join a club',
     hint: 'Reading, art, music, drama, debating, chess. Skills, and people like you.',
@@ -346,6 +411,7 @@ const ACTIONS: readonly ActionDef[] = [
   },
   {
     id: 'make_friends',
+    tags: () => ['+Social', 'Friend chance'],
     stages: ['primary', 'secondary', 'college', 'university'],
     label: () => 'Make friends',
     hint: 'Swap things, share things, sit together at lunch. A friend can last a lifetime.',
@@ -363,6 +429,7 @@ const ACTIONS: readonly ActionDef[] = [
   },
   {
     id: 'act_up',
+    tags: () => ['+Nerve', '+Social', '-Conduct'],
     stages: ['primary', 'secondary'],
     label: (sim) => (schoolStage(sim) === 'primary' ? 'Act up' : 'Playground trouble'),
     hint: 'Talk back, start something, see what happens. Courage and popularity of a kind; the school keeps a record.',
@@ -389,6 +456,7 @@ const ACTIONS: readonly ActionDef[] = [
   },
   {
     id: 'exam_prep',
+    tags: (_sim, sc) => (sc.effort === 'cramming' ? ['++Exam marks', '+Stress', '-Health'] : sc.effort === 'coasting' ? ['+Exam marks', '+Stress'] : ['+Exam marks', '+Stress']),
     stages: ['secondary', 'college'],
     label: (sim) => (schoolStage(sim) === 'college' ? (sim.state.region === 'us' ? 'Cram for the SATs' : 'Revise for finals') : `Revise for ${examName(sim)}`),
     hint: 'Past papers and late nights. Better results, at the price of some stress and sleep.',
@@ -412,9 +480,9 @@ const ACTIONS: readonly ActionDef[] = [
     label: () => 'Set your study effort',
     hint: 'Coast, keep steady, or cram. Cramming buys marks with stress and sleep.',
     options: () => [
-      { id: 'coasting', label: 'Coast: do the minimum' },
-      { id: 'steady', label: 'Steady: keep up' },
-      { id: 'cramming', label: 'Cram: all hours' },
+      { id: 'coasting', label: 'Coast: do the minimum', tags: ['-Stress', '-Exam marks'] },
+      { id: 'steady', label: 'Steady: keep up', tags: ['Normal exam marks'] },
+      { id: 'cramming', label: 'Cram: all hours', tags: ['+Exam marks', '+Stress', '-Health'] },
     ],
     chosen: (sc) => sc.effort,
     free: true,
@@ -426,6 +494,7 @@ const ACTIONS: readonly ActionDef[] = [
   },
   {
     id: 'cheat',
+    tags: () => ['+Grades', '-Conduct', 'Caught risk'],
     stages: ['secondary', 'college', 'university'],
     label: () => 'Bend the rules',
     hint: 'Copy the answers, buy the essay, use the phone in the exam. Grades now; a record if you are caught.',
@@ -447,17 +516,21 @@ const ACTIONS: readonly ActionDef[] = [
   },
   {
     id: 'team',
+    tags: (sim) => (sim.state.player.football && !sim.state.player.football.stopped ? ['+Selection odds', '+Scout buzz', '-Energy', '+Knock risk'] : ['+Selection odds', '+Fitness']),
     stages: ['secondary', 'college', 'university'],
     label: (sim) => (schoolStage(sim) === 'university' ? 'Varsity sport' : schoolStage(sim) === 'college' ? 'Sports trials' : 'School team'),
     hint: 'Train, try out, travel to away matches. The best get noticed by people who matter.',
     options: (sim) => opts(SPORTS, sim),
+    blocker: (sim, sc) => teamBlocker(sim, sc),
     run: (sim, sc, option = 'football') => {
       const stage = schoolStage(sim);
-      return sportAction(sim, sc, option, stage === 'secondary' ? 3 : stage === 'college' ? 4 : 5);
+      const text = sportAction(sim, sc, option, stage === 'secondary' ? 3 : stage === 'college' ? 4 : 5);
+      return option === 'football' ? `${text}${schoolFootballLoad(sim)}` : text;
     },
   },
   {
     id: 'truant',
+    tags: () => ['+Happiness', '-Grades', '+Truancy record', '45% caught'],
     stages: ['secondary', 'college'],
     label: (sim) => (sim.state.region === 'us' ? 'Cut class' : 'Bunk off'),
     hint: 'A day in the park instead of double maths. Fun now; the register remembers.',
@@ -475,9 +548,10 @@ const ACTIONS: readonly ActionDef[] = [
     label: () => 'Earn some money',
     hint: 'A paper round, a Saturday job, or selling things you probably should not. Money, less homework.',
     minAge: 13,
-    options: () => Object.entries(HUSTLES).map(([id, h]) => ({ id, label: h.label })),
+    options: (sim) => Object.keys(HUSTLES).map((id) => hustleOption(sim, id)),
     run: (sim, sc, option = 'paper_round') => {
       const h = HUSTLES[option] ?? HUSTLES.paper_round!;
+      if (h.risky && policeHeat(sim) >= HOT_HEAT) return 'Too hot. Lie low for a few months first.';
       const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
       const earned = multiply(awe, h.share * 4);
       addMoney(sim, earned);
@@ -486,14 +560,28 @@ const ACTIONS: readonly ActionDef[] = [
       practise(sim, ['ambition', 'networking'], 0.25);
       if (h.risky) {
         if (!sim.state.player.flags.includes('teen_hustler')) sim.state.player.flags.push('teen_hustler');
+        sc.streetHustles = (sc.streetHustles ?? 0) + 1;
+        const c = sim.state.player.paths.crime;
+        const before = c.heat;
+        c.heat = clamp(c.heat + RISKY_HEAT, 0, 100);
+        // Police take an interest once a name keeps coming up: a caution goes on the record.
+        if (before >= 15 && sim.rng.events.chance(0.2 + before / 100)) return `${caution(sim, sc, h.label)}`;
         if (sim.rng.events.chance(0.3)) return `Good money until a teacher finds the stock. ${trouble(sim, sc, 14)}`;
         return 'Business is brisk. You learn about supply, demand and keeping a straight face.';
+      }
+      const weekend = option === 'saturday_job' || option === 'cafe_weekend';
+      const f = sim.state.player.football;
+      if (weekend && f && !f.stopped) {
+        f.fatigue = clamp(f.fatigue + 10, 0, 100);
+        f.form = clamp(f.form - 5, 0, 100);
+        return `${h.label}: money of your own, and Saturday mornings with legs like lead. The coach notices.`;
       }
       return `${h.label}: early mornings and a little money of your own.`;
     },
   },
   {
     id: 'band',
+    tags: () => ['+Music level', '+Social'],
     stages: ['secondary', 'college'],
     label: () => 'Play in a band',
     hint: 'Rehearsals in a garage, first gigs, a demo passed around. Scouting notices at three levels.',
@@ -517,7 +605,7 @@ const ACTIONS: readonly ActionDef[] = [
     stages: ['secondary', 'college'],
     label: () => 'Pick your crowd',
     hint: 'Popular, brainy, troublemakers or sporty. It shapes your term, and the people who remember you.',
-    options: () => Object.entries(CLIQUES).map(([id, c]) => ({ id, label: c.label })),
+    options: () => Object.entries(CLIQUES).map(([id, c]) => ({ id, label: c.label, tags: CLIQUE_TAGS[id] ?? [] })),
     chosen: (sc) => sc.clique,
     free: true,
     run: (sim, sc, option = 'popular') => {
@@ -857,7 +945,7 @@ export function listSchoolActions(sim: Sim): SchoolActionView[] {
       if (taken.includes(def.id)) reason = 'Already done this term.';
       else if (taken.length >= TERM_ACTIONS) reason = 'No time left this term.';
     }
-    return { id: def.id, stage, label: def.label(sim), hint: def.hint, available: !reason, ...(reason ? { reason } : {}), ...(def.options ? { options: def.options(sim) } : {}), ...(def.chosen?.(sc) ? { chosen: def.chosen(sc) } : {}) };
+    return { id: def.id, stage, label: def.label(sim), hint: def.hint, available: !reason, ...(reason ? { reason } : {}), ...(def.options ? { options: def.options(sim) } : {}), ...(def.chosen?.(sc) ? { chosen: def.chosen(sc) } : {}), ...(def.tags ? { tags: def.tags(sim, sc) } : {}) };
   });
 }
 
@@ -898,6 +986,7 @@ export function takeSchoolAction(sim: Sim, id: string, option?: string): string 
   const def = ACTIONS.find((a) => a.id === id);
   if (!view?.available || !def) return undefined;
   if (view.options && option !== undefined && !view.options.some((o) => o.id === option)) return undefined;
+  if (view.options?.find((o) => o.id === (option ?? view.options?.[0]?.id))?.reason) return undefined;
   const sc = schooling(sim);
   const term = termIndex(sim.state.day);
   if (sc.term.index !== term) {

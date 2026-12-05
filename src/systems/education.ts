@@ -71,8 +71,8 @@ export function onBirthdayEducation(sim: Sim): Card[] {
         ? 'Your results are good enough to stay on into the sixth form. Some of your friends have already been promised jobs. {{@leaving_school_mood}}'
         : 'The results are not much to write home about. Most of your year is leaving for work, and nobody expects otherwise. {{@leaving_school_mood}}'),
       choices: [
-        ...(ed.level >= 1 ? [{ id: 'stay_on', label: 'Stay on for A-levels' }] : []),
-        { id: 'leave', label: 'Leave school and find work' },
+        ...(ed.level >= 1 ? [{ id: 'stay_on', label: 'Stay on for A-levels', tags: ['+Qualifications', 'University route', 'No wage yet'] }] : []),
+        { id: 'leave', label: 'Leave school and find work', tags: ['+Wage now', 'Jobs open', 'School ends'] },
       ],
       category: 'school',
     }));
@@ -94,7 +94,7 @@ export function onBirthdayEducation(sim: Sim): Card[] {
           : 'Decent results. Enough to apply for a university place, if not to count on one, and enough for a better class of job either way.')
         : write(sim, 'The results are a disappointment. Two years, and not much to show for it.'),
       choices: good
-        ? [{ id: 'apply', label: us ? 'Apply to college' : 'Apply to university', hint: 'Choose up to three courses in the School tab; offers follow.' }, { id: 'work', label: 'Start work instead' }]
+        ? [{ id: 'apply', label: us ? 'Apply to college' : 'Apply to university', hint: 'Choose up to three courses in the School tab; offers follow.', tags: ['Degree route', 'Offers follow'] }, { id: 'work', label: 'Start work instead', tags: ['+Wage now', 'Jobs open'] }]
         : [{ id: 'work', label: 'Start looking for work' }],
       category: 'school',
     }));

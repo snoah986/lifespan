@@ -14,6 +14,7 @@
  * Pure: no DOM or React. Rolls only while the player is in football (`events` for play, `health` for knocks), so a
  * life without football rolls exactly as before. Reads visible attributes only.
  */
+import { FAILING_GRADES, streetBar } from '../engine/earlyLife';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply, type Money } from '../engine/money';
@@ -32,6 +33,8 @@ export type FootballTier = FootballLife['tier'];
 export const FOOTBALL_MIN_AGE = 5;
 export const FOOTBALL_MAX_JOIN_AGE = 25;
 const RETIRE_AGE = 36;
+/** Fatigue at or above this counts like a knock at a trial: you go tired or you miss it. */
+export const EXHAUSTED = 80;
 
 type TrainedAttr = keyof FootballLife['progress'];
 
@@ -385,8 +388,8 @@ function matchdayCard(sim: Sim, f: FootballLife): Card {
       category: 'leisure',
       interrupt: 'people',
       choices: [
-        { id: 'play_through', label: 'Play through it', hint: 'Stay on. Big chance to impress, or make it worse.' },
-        { id: 'sub_off', label: 'Ask to come off', hint: 'Lose the moment. Keep the season.' },
+        { id: 'play_through', label: 'Play through it', hint: 'Stay on. Big chance to impress, or make it worse.', tags: ['+Scout buzz', '+Injury risk'] },
+        { id: 'sub_off', label: 'Ask to come off', hint: 'Lose the moment. Keep the season.', tags: ['-Form', 'Season safe'] },
       ],
     });
   }
@@ -396,8 +399,8 @@ function matchdayCard(sim: Sim, f: FootballLife): Card {
     category: 'leisure',
     interrupt: 'people',
     choices: [
-      { id: 'teamplay', label: 'Play for the team', hint: 'Pass, press, track back. Solid game, coach trusts you.' },
-      { id: 'spotlight', label: 'Go for the stats', hint: 'Shoot on sight. Highlight reel or a howler.' },
+      { id: 'teamplay', label: 'Play for the team', hint: 'Pass, press, track back. Solid game, coach trusts you.', tags: ['+Form', 'Steady'] },
+      { id: 'spotlight', label: 'Go for the stats', hint: 'Shoot on sight. Highlight reel or a howler.', tags: ['+Scout buzz', '+Howler risk'] },
     ],
   });
 }
@@ -415,6 +418,8 @@ function offerTrial(sim: Sim, f: FootballLife): Card | undefined {
   const age = playerAge(sim);
   const next = nextRung(sim, f.tier, age);
   if (next === undefined || f.offer || (f.nextTrialDay !== undefined && sim.state.day < f.nextTrialDay)) return undefined;
+  // Scouts ask around: a caution or a name the police know closes the door until it cools.
+  if (streetBar(sim)) return undefined;
   const rng = sim.rng.events;
   // A big buzz can skip a rung: straight from the park to an academy, while the player is young.
   const to = (f.tier === 0 && age >= 8 && age < 14 && f.buzz >= 70 && rng.chance(0.35) ? 3 : next) as 1 | 2 | 3 | 4;
@@ -425,20 +430,21 @@ function offerTrial(sim: Sim, f: FootballLife): Card | undefined {
   // The trial is next week, and next week is a long time in football.
   const lateKnock = f.outDays === 0 && sim.rng.health.chance(0.12);
   if (lateKnock) f.outDays = sim.rng.health.int(7, 14);
-  const hurt = f.outDays > 0;
+  const spent = f.fatigue >= EXHAUSTED;
+  const hurt = f.outDays > 0 || spent;
   return systemCard(sim, 'football_trial', {
     title: `Scout trial: ${tierLabel(sim, to)}`,
-    body: `${f.offer.club} want a look at you. ${pay.line}.${lateKnock ? ' Then you turn an ankle in training on Thursday.' : hurt ? ' You are still carrying a knock.' : ''}`,
+    body: `${f.offer.club} want a look at you. ${pay.line}.${lateKnock ? ' Then you turn an ankle in training on Thursday.' : f.outDays > 0 ? ' You are still carrying a knock.' : spent ? ' You are running on empty: too many games, not enough sleep.' : ''}`,
     category: 'leisure',
     interrupt: 'people',
     choices: hurt
       ? [
-          { id: 'go_hurt', label: 'Go anyway, strapped up', hint: 'Worse odds. Could make the injury worse.' },
-          { id: 'miss', label: 'Miss it', hint: 'They might not call back.' },
+          { id: 'go_hurt', label: f.outDays > 0 ? 'Go anyway, strapped up' : 'Go anyway, tired', hint: 'Worse odds. Could end in an injury.', tags: ['-Trial odds', '+Knock risk'] },
+          { id: 'miss', label: 'Miss it', hint: 'They might not call back.', tags: ['-Scout buzz', '+Rest'] },
         ]
       : [
-          { id: 'go', label: 'Go to the trial', hint: `${Math.round(trialChance(sim, f, to, false) * 100)}% chance, roughly.` },
-          { id: 'stay', label: 'Stay with your mates', hint: 'No pressure. The buzz fades.' },
+          { id: 'go', label: 'Go to the trial', hint: `${Math.round(trialChance(sim, f, to, false) * 100)}% chance, roughly.`, tags: [`${Math.round(trialChance(sim, f, to, false) * 100)}% odds`, 'Step up a level'] },
+          { id: 'stay', label: 'Stay with your mates', hint: 'No pressure. The buzz fades.', tags: ['-Scout buzz', '+Social'] },
         ],
   });
 }
@@ -474,8 +480,8 @@ function release(sim: Sim, f: FootballLife, why: string): Card {
     interrupt: 'people',
     significance: 3,
     choices: [
-      { id: 'rebuild', label: 'Drop down and go again', hint: `${tierLabel(sim, down)}. More games, a point to prove.` },
-      { id: 'quit', label: 'Hang up the boots', hint: 'More time for school, mates and sleep.' },
+      { id: 'rebuild', label: 'Drop down and go again', hint: `${tierLabel(sim, down)}. More games, a point to prove.`, tags: ['-Level', '+Game time'] },
+      { id: 'quit', label: 'Hang up the boots', hint: 'More time for school, mates and sleep.', tags: ['Football ends', '+Free time'] },
     ],
   });
 }
@@ -490,6 +496,7 @@ export function footballBirthday(sim: Sim): Card[] {
   rec.seasons++;
   syncSchoolSport(sim, f);
   const rng = sim.rng.events;
+  if (age < 18 && f.tier !== 2 && f.tier !== 3) sc.truanciesAtBirthday = sc.record.truancies;
   if (f.tier === 3 && age >= 18) {
     const a = sim.state.player.attributes;
     const base = ((a.fitness + a.coordination + a.stamina + a.stressTolerance) / 4 - 1) / 19;
@@ -504,8 +511,8 @@ export function footballBirthday(sim: Sim): Card[] {
           interrupt: 'people',
           significance: 4,
           choices: [
-            { id: 'sign', label: 'Sign it', hint: 'Football is the job now.' },
-            { id: 'study', label: 'Turn it down for study', hint: 'A degree lasts longer than hamstrings.' },
+            { id: 'sign', label: 'Sign it', hint: 'Football is the job now.', tags: ['+Wage', '+Fame', 'Career: athlete'] },
+            { id: 'study', label: 'Turn it down for study', hint: 'A degree lasts longer than hamstrings.', tags: ['Football ends', 'Study path'] },
           ],
         }),
       ];
@@ -513,6 +520,12 @@ export function footballBirthday(sim: Sim): Card[] {
     return [release(sim, f, 'The scholarship ends and there is no contract.')];
   }
   if ((f.tier === 2 || f.tier === 3) && age < 18) {
+    // Academies have an education officer: failing grades or a truancy habit get you released.
+    const truantYear = sc.record.truancies - (sc.truanciesAtBirthday ?? 0);
+    sc.truanciesAtBirthday = sc.record.truancies;
+    if (f.tier === 3 && (sc.grades < FAILING_GRADES || truantYear >= 3) && rng.chance(0.6)) {
+      return [release(sim, f, sc.grades < FAILING_GRADES ? 'The education officer reads your school report.' : 'Too many days off school on the register.')];
+    }
     const risk = 0.08 + (f.form < 45 ? 0.2 : 0) + (f.outDays > 30 ? 0.15 : 0) - f.buzz / 500;
     if (rng.chance(clamp(risk, 0.02, 0.5))) return [release(sim, f, f.outDays > 30 ? 'Too long on the treatment table.' : 'Not growing fast enough, they say.')];
   }
@@ -634,6 +647,16 @@ export interface FootballView {
   stopped?: string;
   /** Why the ladder stops here, when the era closes it. */
   ladderNote?: string;
+  /** Why scouts won't call right now (police heat, a caution, exhaustion), in one line. */
+  trialBar?: string;
+}
+
+function trialBar(sim: Sim, f: FootballLife | undefined): string | undefined {
+  if (!f || f.stopped) return undefined;
+  const street = streetBar(sim);
+  if (street) return `No scout trials: ${street.split(': ')[1] ?? street}`;
+  if (f.fatigue >= EXHAUSTED) return 'Running on empty: a trial now would be on tired legs. Rest a week.';
+  return undefined;
 }
 
 /** Everything the panel shows, in plain words. */
@@ -659,5 +682,6 @@ export function footballView(sim: Sim): FootballView {
     buzz: Math.round(f.buzz),
     outWeeks: Math.ceil(f.outDays / 7),
     ...(ladderNote(sim) ? { ladderNote: ladderNote(sim) } : {}),
+    ...(trialBar(sim, f) ? { trialBar: trialBar(sim, f) } : {}),
   };
 }

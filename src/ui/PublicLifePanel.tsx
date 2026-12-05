@@ -1,4 +1,5 @@
 /** Fame / Public Life: a small set of focused rooms for work, deals, feuds and the people closest to the star. */
+import { dealsOpen } from '../engine/earlyLife';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney } from '../engine/money';
@@ -22,9 +23,12 @@ function brandName(image: 'clean' | 'edgy' | 'outlaw'): string {
 }
 
 export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
-  const [tab, setTab] = useState<TabId>('spotlight');
+  const [chosenTab, setTab] = useState<TabId>('spotlight');
   const s = game.state;
   const path = s.player.paths.fame;
+  // Deals & Empire waits for adulthood unless the star already has deals or a club stake.
+  const tabs = PUBLIC_LIFE_TABS.filter((entry) => entry.id !== 'deals' || dealsOpen(game.sim));
+  const tab: TabId = tabs.some((entry) => entry.id === chosenTab) ? chosenTab : 'spotlight';
   const profile = fameProfile(game.sim);
   const deals = (path.contracts ?? []).filter((deal) => deal.until > s.day);
   const latestRipples = (s.ripples ?? []).filter((ripple) => ripple.to.includes('fame')).slice(-2).reverse();
@@ -69,7 +73,7 @@ export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChan
         {rippleLines.length ? <ul>{rippleLines.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</ul> : <p>No big crossovers right now. Fame moves quietly until another part of life catches up.</p>}
       </section>
       <div className="sub-tabs" role="tablist" aria-label="Public Life sections">
-        {PUBLIC_LIFE_TABS.map((entry) => <button key={entry.id} data-nav role="tab" type="button" aria-selected={tab === entry.id} className={tab === entry.id ? 'sub-tab active' : 'sub-tab'} onClick={() => setTab(entry.id)}>{entry.label}</button>)}
+        {tabs.map((entry) => <button key={entry.id} data-nav role="tab" type="button" aria-selected={tab === entry.id} className={tab === entry.id ? 'sub-tab active' : 'sub-tab'} onClick={() => setTab(entry.id)}>{entry.label}</button>)}
       </div>
       <div className="sub-tab-body" role="tabpanel" aria-label={PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)?.label}>
         <PathsPanel game={game} onChange={onChange} onPlay={onPlay} paths={['fame']} heading={tab === 'spotlight' ? 'Your spotlight' : PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)!.label} actionGroups={PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)!.groups} />

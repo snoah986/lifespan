@@ -2,6 +2,7 @@
  * Love tab: the dating app (filters, shortlist, like/date/propose), hands-on parenting for school-age children, and the
  * will editor. Three sub-tabs keep each on one clean screen; nothing here needs a second window.
  */
+import { willOpen } from '../engine/earlyLife';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney } from '../engine/money';
@@ -31,6 +32,9 @@ const SUB_TABS: { id: FamilyTab; label: string }[] = [
 export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => void }) {
   const [tab, setTab] = useState<FamilyTab>('dating');
   const s = game.state;
+  // A will is for adults: until 18 it waits under "Later in life".
+  const subTabs = SUB_TABS.filter((entry) => entry.id !== 'will' || willOpen(game.sim));
+  const shown: FamilyTab = subTabs.some((entry) => entry.id === tab) ? tab : 'dating';
   const money = (value: Parameters<typeof formatMoney>[0]) => formatMoney(value, { date: s.day });
   return (
     <div className="family-workspace">
@@ -38,26 +42,26 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
         <Pills>
           <Pill label="Children" value={String(childrenOf(game.sim).length)} />
           <Pill label="Estate" value={money(willPreview(game.sim).estate)} tone="accent" />
-          <Pill label="Will" value={willPreview(game.sim).signed ? 'Signed' : 'Not signed'} tone={willPreview(game.sim).signed ? 'good' : 'bad'} />
+          {willOpen(game.sim) && <Pill label="Will" value={willPreview(game.sim).signed ? 'Signed' : 'Not signed'} tone={willPreview(game.sim).signed ? 'good' : 'bad'} />}
         </Pills>
       </PanelHead>
       <div className="family-subtabs" role="tablist" aria-label="Love and family">
-        {SUB_TABS.map((entry) => (
+        {subTabs.map((entry) => (
           <button
             key={entry.id}
             type="button"
             role="tab"
-            aria-selected={tab === entry.id}
-            className={`seg${tab === entry.id ? ' active' : ''}`}
+            aria-selected={shown === entry.id}
+            className={`seg${shown === entry.id ? ' active' : ''}`}
             onClick={() => setTab(entry.id)}
           >
             {entry.label}
           </button>
         ))}
       </div>
-      {tab === 'dating' && <Dating game={game} onChange={onChange} />}
-      {tab === 'children' && <Children game={game} onChange={onChange} />}
-      {tab === 'will' && <Will game={game} onChange={onChange} />}
+      {shown === 'dating' && <Dating game={game} onChange={onChange} />}
+      {shown === 'children' && <Children game={game} onChange={onChange} />}
+      {shown === 'will' && <Will game={game} onChange={onChange} />}
     </div>
   );
 }

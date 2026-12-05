@@ -272,6 +272,12 @@ export interface SchoolLife {
   /** The story of your school years, written at the end (Living Legacy). */
   legacy?: string[];
   record: { detentions: number; suspensions: number; truancies: number; expulsions: number };
+  /** Street record from risky hustles (earlyLife.ts): police cautions, the latest one, and risky jobs done. */
+  cautions?: number;
+  lastCautionDay?: Day;
+  streetHustles?: number;
+  /** Truancies on the register at the last birthday (an academy reads the year's tally). */
+  truanciesAtBirthday?: number;
   qualifications: { id: string; label: string; day: Day; grade?: string }[];
   honours?: string;
   droppedOut?: boolean;
@@ -473,6 +479,8 @@ export interface CardChoice {
   hint?: string;
   /** Locked by a cash/fame/partner/prison requirement; the hint says which. */
   disabled?: boolean;
+  /** Short outcome tags tied to real mechanics ("+Scout buzz", "+Knock risk"). */
+  tags?: string[];
 }
 
 export interface Card {

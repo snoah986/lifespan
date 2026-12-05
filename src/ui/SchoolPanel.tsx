@@ -24,16 +24,18 @@ function word(g: number, words: [string, string, string, string]): string {
 }
 
 function ActionRow({ action, onTake }: { action: SchoolActionView; onTake: (id: string, option?: string) => void }) {
-  const [option, setOption] = useState<string>(action.chosen ?? action.options?.[0]?.id ?? '');
-  const reason = action.available ? undefined : action.reason ?? 'Not available now.';
+  const [option, setOption] = useState<string>(action.chosen ?? action.options?.find((o) => !o.reason)?.id ?? action.options?.[0]?.id ?? '');
+  const picked = action.options?.find((o) => o.id === option);
+  const reason = action.available ? picked?.reason : action.reason ?? 'Not available now.';
   return (
     <div className="school-action">
-      <Action label={action.label} hint={action.hint} reason={reason} tag={action.chosen ? 'Chosen' : undefined} onClick={() => onTake(action.id, action.options ? option : undefined)} />
+      <Action label={action.label} hint={action.hint} reason={reason} tags={picked?.tags ?? action.tags} tag={action.chosen ? 'Chosen' : undefined} onClick={() => onTake(action.id, action.options ? option : undefined)} />
       {action.options && action.available && (
         <select data-nav aria-label={`${action.label}: choose`} value={option} onChange={(e) => setOption(e.target.value)}>
           {action.options.map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
+              {o.reason ? ' (closed)' : ''}
             </option>
           ))}
         </select>

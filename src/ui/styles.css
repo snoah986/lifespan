@@ -3125,3 +3125,95 @@ em.down { color: var(--bad); }
 /* ---- Lifestyle tab: status, stash, parties, travel ---- */
 .lifestyle-workspace { display: grid; gap: 0.6rem; align-content: start; }
 .lifestyle-workspace .desk-list { display: grid; gap: 0.25rem; }
+
+/* ---- Early life: outcome tags, turning points, Later in life ---- */
+.outcome-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+.otag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.otag-good { color: var(--good); border-color: var(--good); background: var(--good-soft); }
+.otag-bad { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+.card .otag-neutral { color: var(--ink-card-dim); border-color: var(--ink-card-dim); }
+.card .otag-good { color: #3f6e3b; }
+.card .otag-bad { color: #9a3f2e; }
+.card-turning {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--ink-card);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.card-breeze {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  color: var(--ink-card-dim);
+  font-style: italic;
+}
+.gate-note { color: var(--warn); }
+.later-list {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.later-list li {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: 0.15rem 0.8rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+  opacity: 0.85;
+}
+.later-list .later-when { color: var(--accent); font-size: 0.82rem; text-align: right; }
+.later-list .meta { grid-column: 1 / -1; }
+
+/* ---- Crime: current state and next step ---- */
+.crime-brief {
+  margin: 0 0 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-left: 0.3rem solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg-raised);
+}
+.crime-brief-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.6rem; }
+.crime-brief-cell { display: flex; flex-direction: column; gap: 0.1rem; }
+.crime-brief-cell strong { font-size: 1.05rem; }
+.crime-brief-cell strong.bad { color: var(--bad); }
+.crime-brief-cell strong.warn { color: var(--warn); }
+.crime-next { margin: 0.65rem 0 0; font-weight: 600; }
+.crime-next span {
+  display: inline-block;
+  margin-right: 0.55rem;
+  padding: 0 0.45rem;
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--ink-card);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 0.12em;
+}
+.street-record { margin-top: 0.6rem; }
+.move-wait { margin: 0.4rem 0 0; font-style: italic; }
+.not-now { margin-top: 0.5rem; opacity: 0.85; }
+.not-in-yet { padding: 0.8rem 0; }
