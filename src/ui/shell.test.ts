@@ -55,11 +55,16 @@ describe('the Midnight Command shell renders', () => {
       activeTab: 'politics',
       labels: LABELS,
       onAdvanceMonth: () => {},
+      onAdvanceNext: () => {},
       onQuickJump: () => {},
     }));
     expect(header).toContain('Cash');
     expect(header).toContain('Net worth');
     expect(header).toContain('Advance Month');
+    expect(header).toContain('Next Event');
+    expect(header).toContain('Enter · A · RT');
+    expect(header.match(/Next Event/g)).toHaveLength(1);
+    expect(header.match(/Advance Month/g)).toHaveLength(1);
     expect(header).toContain('Approval');
     expect(header).toContain('Party');
     expect(header).toContain('Military');

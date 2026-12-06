@@ -3,7 +3,7 @@
  *
  * - Starfield: a subtle, CSS-only void behind the app.
  * - DomainBar: the top switcher (Life / Crime / Business / Politics / Football / Royalty) with live alert badges.
- * - WorkspaceHeader: identity, age, cash/net worth, the glowing Advance Month control and the active domain's telemetry.
+ * - WorkspaceHeader: identity, age, cash/net worth, one two-button time bar and the active domain's telemetry.
  * - QuickJump: Space (or the button) opens a searchable command launcher for every unlocked workspace.
  * - PriorityTransmission: a full-stage takeover for urgent crises, with the standard card reduced to a holo modal.
  *
@@ -98,6 +98,7 @@ export function WorkspaceHeader({
   activeTab,
   labels,
   onAdvanceMonth,
+  onAdvanceNext,
   onQuickJump,
   blocked,
 }: {
@@ -106,6 +107,7 @@ export function WorkspaceHeader({
   activeTab: string;
   labels: Record<string, string>;
   onAdvanceMonth: () => void;
+  onAdvanceNext: () => void;
   onQuickJump: () => void;
   /** A choice card is waiting: time cannot move until it is answered. */
   blocked?: boolean;
@@ -147,13 +149,15 @@ export function WorkspaceHeader({
         <button
           type="button"
           data-nav
+          data-autofocus
           className="advance-month"
           disabled={blocked}
-          onClick={onAdvanceMonth}
-          title={blocked ? 'Answer the card in front of you first' : 'Advance one month'}
+          onClick={onAdvanceNext}
+          title={blocked ? 'Answer the card in front of you first' : 'Skip to the next event'}
         >
-          <span aria-hidden>▶</span> Advance Month
+          <span aria-hidden>▶</span> Next Event <kbd>Enter · A · RT</kbd>
         </button>
+        <button type="button" data-nav className="advance-month" disabled={blocked} onClick={onAdvanceMonth} title="Advance one month">Advance Month</button>
         <button type="button" data-nav className="wh-jump" onClick={onQuickJump} title="Quick-Jump (Space)">⌕</button>
       </div>
     </section>

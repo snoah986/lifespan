@@ -20,6 +20,7 @@ import { categoryLabel, lifeEventTitle, reputationTagLabel } from '../engine/lif
 import type { Game, AdvanceMode, AdvanceResult } from '../engine/game';
 import { laterInLife, turningPoint, type DrawerTab, type TabAccess } from '../engine/earlyLife';
 import { formatMoney } from '../engine/money';
+import { estateValue } from '../engine/annals';
 import { ageOf, fullName, isAlive, weeklyWage } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { careerById } from '../data/careers';
@@ -54,6 +55,8 @@ import { NotableWorkspace } from './notable/workspaces';
 import { NotableEntryScene, NotableOutreachTransmission, NotableScenarioOverlay } from './notable/Overlays';
 import { activeCareerForTab } from '../notable/engine';
 import type { NotableCareerId } from '../notable/types';
+import { resolveAndDismiss } from './cardActions';
+import { WorkspaceCanvas } from './WorkspaceCanvas';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
 interface ActiveShift {
@@ -73,6 +76,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const [wideBusiness, setWideBusiness] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [entryCareer, setEntryCareer] = useState<NotableCareerId>();
+  const [actionToast, setActionToast] = useState<string>();
   const changeTab = (next: Tab) => {
     setWideBusiness(next === 'business');
     setTab(next);
@@ -162,7 +166,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     try {
       setShiftNote(game.autoBridgeSession(spec));
       refresh();
-      focusFirst('.card [data-nav], .time [data-nav]');
+      focusFirst('[data-nav][data-autofocus], .time [data-nav]');
     } catch (error) {
       setShiftNote(`Nothing was applied: ${(error as Error).message}`);
     }
@@ -178,22 +182,29 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       setShift({ module: found.module, ...begun, kind: 'bridge' });
     });
   };
-  const endShift = (note: string) => {
+  const endShift = (note: string, kind: ActiveShift['kind']) => {
+    const resolvedCard = kind === 'bridge' ? game.currentCard : undefined;
+    if (resolvedCard?.outcome) {
+      game.acknowledge();
+      setActionToast(`${resolvedCard.title}: ${note}`);
+    }
     setShift(undefined);
     setShiftNote(note);
     refresh();
-    focusFirst('.time [data-nav]');
+    focusFirst('[data-nav][data-autofocus], .time [data-nav]');
   };
 
   const [advanceNote, setAdvanceNote] = useState<string>();
   const advance = (mode: AdvanceMode) => {
+    setActionToast(undefined);
     const result = game.advance(mode);
     setAdvanceNote(advanceSummary(result));
     if (wideBusiness && game.currentCard) setWideBusiness(false);
     refresh();
   };
   const choose = (id: string) => {
-    game.choose(id);
+    const { title, label, result } = resolveAndDismiss(game, id);
+    setActionToast(`${title} · ${label}: ${result}`);
     refresh();
   };
   const acknowledge = () => {
@@ -203,10 +214,11 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     if (wasDeath) onDeath();
   };
 
-  useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome]);
+  useEffect(() => focusFirst(priorityCard ? '.transmission [data-nav]' : card ? '.card [data-nav]' : '[data-nav][data-autofocus], .time [data-nav]'), [card?.id, card?.outcome, priorityCard?.id]);
   useNav(
     {
       back: () => (wideBusiness ? setWideBusiness(false) : onQuit()),
+      timeAdvance: () => { if (!game.blocked) advance('next'); },
       bumper: (d) => setTab((current) => { const menu = shownTabs; const index = menu.indexOf(current); const next = menu[(Math.max(0, index) + d + menu.length) % menu.length]!; setWideBusiness(next === 'business'); return next; }),
       digit: (n) => {
         const choice = card && !card.outcome ? card.choices[n - 1] : undefined;
@@ -234,9 +246,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             else game.cancelShift();
             note = 'The session could not be counted (the minigame returned an invalid result).';
           }
-          endShift(note);
+          endShift(note, shift.kind);
         }}
-        onAbandon={() => endShift(shift.kind === 'bridge' ? game.abandonBridgeSession() : shift.kind === 'path' ? game.abandonPathSession() : game.abandonShift())}
+        onAbandon={() => endShift(shift.kind === 'bridge' ? game.abandonBridgeSession() : shift.kind === 'path' ? game.abandonPathSession() : game.abandonShift(), shift.kind)}
       />
       </MinigameErrorBoundary>
     );
@@ -247,7 +259,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       <div className="play midnight play-notable">
         <Starfield />
         <DomainBar game={game} activeDomain={activeDomain} labels={TAB_LABEL} onDomain={(id) => changeTab(domainById(id).tab as Tab)} onQuickJump={() => setJumpOpen(true)} />
-        <WorkspaceHeader game={game} domain={activeDomain} activeTab={activeTab} labels={TAB_LABEL} onAdvanceMonth={() => advance('month')} onQuickJump={() => setJumpOpen(true)} blocked={game.blocked} />
+        <WorkspaceHeader game={game} domain={activeDomain} activeTab={activeTab} labels={TAB_LABEL} onAdvanceMonth={() => advance('month')} onAdvanceNext={() => advance('next')} onQuickJump={() => setJumpOpen(true)} blocked={game.blocked} />
         <div className="play-body notable-body">
           <aside className="panel panel-notable">
             <div className="panel-body" role="tabpanel" aria-label={TAB_LABEL[activeTab]}>
@@ -283,14 +295,15 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         activeTab={activeTab}
         labels={TAB_LABEL}
         onAdvanceMonth={() => advance('month')}
+        onAdvanceNext={() => advance('next')}
         onQuickJump={() => setJumpOpen(true)}
         blocked={game.blocked}
       />
-      <div className="play-body">
+      {actionToast && <div className="action-toast" role="status" aria-live="polite"><span>{actionToast}</span><button type="button" aria-label="Dismiss result" onClick={() => setActionToast(undefined)}>×</button></div>}
+      <div className={`play-body${card ? ' has-card' : ''}`}>
       <Sidebar game={game} />
-      <main className={`stage ${card ? 'stage-card' : 'stage-time'}`}>
+      {card && <main className="stage stage-card">
         {imprisoned ? <PrisonBanner game={game} /> : <><SceneHeader game={game} compact={Boolean(card)} /><Ticker game={game} /></>}
-        {card ? (
           <article className={`card card-holo card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''}`}>
             <p className="card-kicker">
               {card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : categoryLabel(card.category)} ·{' '}
@@ -330,11 +343,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               </button>
             )}
           </article>
-        ) : (
-          imprisoned ? <PrisonStage game={game} onAdvance={advance} /> : <TimeDesk game={game} shiftNote={shiftNote ?? advanceNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onAdvance={advance} onTab={changeTab} />
-        )}
-      </main>
-      <aside className="panel">
+      </main>}
+      <WorkspaceCanvas underCard={Boolean(card)}>
         <div className="tabs" role="tablist">
           {shownTabs.map((t) => {
             const badge = t === 'desk' ? game.state.inbox.filter((i) => !i.read).length : t === 'cases' ? (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length : 0;
@@ -348,7 +358,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         </div>
         <div className="panel-body" key={activeTab} role="tabpanel" aria-label={TAB_LABEL[activeTab]}>
           {activeTab === 'custody' && <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />}
-          {activeTab === 'people' && <People game={game} onChange={refresh} />}
+          {activeTab === 'people' && <div className="life-dashboard-grid"><TimeDesk game={game} shiftNote={shiftNote ?? advanceNote} canShift={Boolean(shiftModule && s.player.job)} onShift={startShift} onTab={changeTab} /><People game={game} onChange={refresh} /></div>}
+          {activeTab === 'custody' && <PrisonStage game={game} />}
           {activeTab === 'log' && <LifeLog game={game} onChange={refresh} />}
           {activeTab === 'family' && <FamilyPanel game={game} onChange={refresh} />}
           {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onNotableEntry={setEntryCareer} />}
@@ -356,7 +367,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
           {activeTab === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'business' && (
-            <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onAdvance={advance} onChange={refresh} />
+            <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changeTab('people')} onChange={refresh} />
           )}
           {activeTab === 'property' && <PropertyPanel game={game} onChange={refresh} />}
           {activeTab === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
@@ -371,7 +382,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
           {activeTab === 'later' && <LaterInLife items={later} age={game.age} />}
         </div>
-      </aside>
+      </WorkspaceCanvas>
       </div>
       {priorityCard && (
         <div className="priority-layer" role="presentation">
@@ -419,10 +430,9 @@ function LaterInLife({ items, age }: { items: TabAccess[]; age: number }) {
 }
 
 /** The command desk between cards: who and when, pulse, the next milestone, time controls, and what needs you. */
-function TimeDesk({ game, shiftNote, canShift, onShift, onAdvance, onTab }: { game: Game; shiftNote?: string; canShift: boolean; onShift: () => void; onAdvance: (m: AdvanceMode) => void; onTab: (t: Tab) => void }) {
+function TimeDesk({ game, shiftNote, canShift, onShift, onTab }: { game: Game; shiftNote?: string; canShift: boolean; onShift: () => void; onTab: (t: Tab) => void }) {
   const s = game.state;
   const waiting = waitingOn(game);
-  const urgent = waiting.filter((w) => w.urgency === 'high').length;
   const milestone = nextMilestone(game);
   return (
     <section className="time">
@@ -445,18 +455,6 @@ function TimeDesk({ game, shiftNote, canShift, onShift, onAdvance, onTab }: { ga
       </div>
       <PulseStrip game={game} />
       <div className="time-buttons">
-        <button data-nav data-autofocus className="primary advance" onClick={() => onAdvance('next')}>
-          Continue
-          <small>{urgent ? `${urgent} urgent matter${urgent > 1 ? 's' : ''} waiting` : 'until something happens'}</small>
-        </button>
-        <button data-nav onClick={() => onAdvance('month')}>
-          A month
-          <small>{game.age < 18 ? 'stops at turning points' : 'stops for choices'}</small>
-        </button>
-        <button data-nav onClick={() => onAdvance('year')}>
-          A year
-          <small>{game.age < 18 ? 'stops at turning points' : 'stops for choices'}</small>
-        </button>
         {canShift && (
           <button data-nav className="btn-play" onClick={onShift}>
             Take charge
@@ -503,6 +501,7 @@ function Sidebar({ game }: { game: Game }) {
       <Section title="Money">
         <div className="money-card">
           <p className="money">{formatMoney(p.money, { date: s.day })}</p>
+          <p className="meta">Net worth · {formatMoney(estateValue(s), { date: s.day })}</p>
           {job && career && (
             <p className="meta">
               {career.titles[job.level]} · {formatMoney(weeklyWage(game.sim), { date: s.day })} a week
@@ -520,6 +519,10 @@ function Sidebar({ game }: { game: Game }) {
         <Bar label="Health" value={p.health} tone="good" />
         <Bar label="Happiness" value={p.happiness} tone="good" />
         <Bar label="Stress" value={p.stress} tone="bad" />
+      </Section>
+      <Section title="Vitals">
+        <Bar label="Smarts" value={p.attributes.intelligence} tone="good" />
+        <Bar label="Looks" value={p.attributes.appearance} tone="good" />
       </Section>
       <Section title="Education">
         <p className="meta">{educationText(game)}</p>
@@ -730,7 +733,7 @@ function LifeLog({ game, onChange }: { game: Game; onChange: () => void }) {
           <span className="meta">
             {yearOfDay(l.day)} · age {l.age}
           </span>
-          <strong>{l.title}</strong>
+          <strong>{l.title}{l.significance <= 2 ? <span className="log-badge">Moment</span> : l.significance >= 4 ? <span className="log-badge log-badge-major">Turning point</span> : null}</strong>
           <p>{l.text}</p>
         </li>
       ))}

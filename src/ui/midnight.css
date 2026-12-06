@@ -155,12 +155,27 @@ kbd {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(15rem, 18.5rem) minmax(0, 1fr) minmax(24rem, 32rem);
+  grid-template-columns: minmax(12rem, 15.5rem) minmax(0, 1fr);
   overflow: hidden;
 }
-.play.midnight.play-wide-business .play-body { grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); }
-.play.midnight.play-wide-business .play-body .stage { display: none; }
-.play.midnight.play-wide-business .play-body .panel { grid-column: 2; border-left: none; }
+.play-body .panel { grid-column: 2; min-width: 0; border-left: 1px solid var(--line); }
+.play-body .stage { grid-column: 2; min-width: 0; overflow: auto; }
+.play-body.has-card .panel { display: none; }
+.play-body:not(.has-card) .stage { display: none; }
+.play-body.has-card .stage { grid-row: 1; }
+.life-dashboard-grid { display: grid; grid-template-columns: minmax(17rem, 0.8fr) minmax(0, 1.2fr); align-items: start; gap: 1rem; }
+.play-body:not(.has-card) .panel-body { max-width: none; }
+.tabs { display: flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.tabs button { flex: 0 0 auto; min-width: 6.25rem; padding-inline: 0.8rem; }
+.sidebar { overflow: auto; padding: 1rem; }
+.sidebar > h1 { font-size: 1.05rem; line-height: 1.15; }
+.sidebar .side-section { margin-top: 0.9rem; }
+.sidebar .money-card .money { font-size: 1.2rem; }
+.sidebar .attrs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.5rem; }
+.action-toast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; border-bottom: 1px solid rgba(102, 224, 171, 0.35); background: rgba(18, 76, 64, 0.9); color: #eafff5; }
+.action-toast button { flex: none; border: 0; background: transparent; color: inherit; font-size: 1.2rem; }
+.log-badge { display: inline-flex; margin-left: 0.5rem; padding: 0.12rem 0.42rem; border: 1px solid rgba(156, 179, 255, 0.22); border-radius: 999px; color: var(--ink-faint); font: 500 0.63rem var(--sans); vertical-align: middle; }
+.log-badge-major { color: var(--accent-amber); border-color: rgba(255, 194, 102, 0.35); }
 
 .command-bar {
   flex: none;
@@ -594,7 +609,7 @@ kbd {
 /* ---------- Responsiveness: Legion Go handheld (compact) and docked ---------- */
 @media (max-width: 1366px) {
   .workspace-header { grid-template-columns: minmax(10rem, 1fr) auto minmax(12rem, 1.6fr) auto; gap: 0.7rem; padding-inline: 0.9rem; }
-  .play-body { grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr) minmax(20rem, 25rem); }
+  .play-body { grid-template-columns: minmax(11.5rem, 14rem) minmax(0, 1fr); }
   .wh-money { gap: 0.8rem; }
   .telemetry { min-width: 5.2rem; padding: 0.25rem 0.5rem; }
 }
@@ -608,17 +623,20 @@ kbd {
   .workspace-header { grid-template-columns: 1fr auto; }
   .wh-telemetry { grid-column: 1 / -1; order: 3; }
   .brand-mode { display: none; }
-  .play-body { grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr); }
-  .play-body .panel { grid-column: 1 / -1; height: 60vh; border-left: none; border-top: 1px solid var(--line); }
+  .play-body { grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   body { overflow: auto; }
   #root { height: auto; min-height: 100vh; }
   .play.midnight { height: auto; min-height: 100vh; }
   .play-body { display: flex; flex-direction: column; overflow: visible; }
-  .play-body .sidebar { order: 2; border-right: none; border-top: 1px solid var(--line); }
-  .play-body .stage { order: 1; min-height: 60vh; padding: 1.2rem 1rem 2rem; }
-  .play-body .panel { order: 3; height: auto; min-height: 70vh; }
+  .play-body { display: grid; grid-template-columns: 1fr; overflow: visible; }
+  .play-body .sidebar { grid-row: 1; border-right: none; border-bottom: 1px solid var(--line); }
+  .play-body .stage, .play-body .panel { grid-column: 1; grid-row: 2; min-height: 60vh; height: auto; border-left: none; }
+  .play-body.has-card .stage { display: block; }
+  .play-body.has-card .panel { display: none; }
+  .play-body:not(.has-card) .stage { display: none; }
+  .life-dashboard-grid { grid-template-columns: 1fr; }
   .origin-grid { grid-template-columns: 1fr; }
   .locker-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .domain-pill .domain-name { display: none; }

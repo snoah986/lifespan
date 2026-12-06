@@ -15,7 +15,7 @@ function facilityLine(game: Game): string {
   return `${FACILITY[prison.facilityCategory]} · security tier ${prison.securityTier} · ${game.state.region === 'uk' ? 'UK custody' : 'New York custody'}`;
 }
 
-export function PrisonStage({ game, onAdvance }: { game: Game; onAdvance: (mode: 'month') => void }) {
+export function PrisonStage({ game }: { game: Game }) {
   const prison = game.state.player.paths.crime.prison!;
   const paroleRemaining = Math.max(0, prison.paroleEligibleMonth + (prison.paroleHearings ?? 0) * 6 - prison.monthsServed);
   const progress = Math.min(100, Math.round(prison.monthsServed / Math.max(1, prison.sentenceMonths) * 100));
@@ -39,7 +39,7 @@ export function PrisonStage({ game, onAdvance }: { game: Game; onAdvance: (mode:
         <article><span className="panel-kicker">People outside</span><strong>{visitors.length ? visitors.map((person) => `${person!.firstName} ${person!.surname}`).join(', ') : 'No recent visit'}</strong><p>{prison.visitorCount ?? 0} visit(s) · {prison.lettersSent ?? 0} letter(s) sent · {prison.lettersReceived ?? 0} received</p><p>{visitors.length ? 'The visit is logged in the relationship record.' : 'Letters and visits help keep close relationships alive.'}</p></article>
         <article><span className="panel-kicker">Conduct record</span><strong>{prison.behaviourRecord.goodMonths} good months · {prison.behaviourRecord.infractions} infraction(s)</strong><p>{prison.behaviourRecord.solitaryDays} days in segregation · {prison.contraband} contraband marker(s)</p><p>Release licence: {prison.licenceMonths} months of supervision</p></article>
       </div>
-      <div className="prison-stage-footer"><div><strong>One month at a time</strong><p>Time in custody advances month by month. Yard trouble, searches, visits and board reviews can interrupt.</p></div><button data-nav type="button" className="primary" onClick={() => onAdvance('month')}>Continue one month</button></div>
+      <div className="prison-stage-footer"><div><strong>One month at a time</strong><p>Use the time bar above to advance. Yard trouble, searches, visits and board reviews can interrupt.</p></div></div>
     </section>
   );
 }

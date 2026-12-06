@@ -24,6 +24,15 @@ import {
 import { Action, ButtonRow, Group, LockNote, Meter, PanelHead, Pill, Pills } from './kit';
 
 export function RoyaltyPanel({ game, onChange }: { game: Game; onChange: () => void }) {
+  if (game.age < 18) return (
+    <div className="youth-command-board">
+      <PanelHead kicker="The crown · Heir prep" title="Learn the job first" />
+      <div className="board-grid">
+        <Group title="Royal tutoring"><p>Build your schooling, public confidence and knowledge of the country. Court powers open at 18.</p></Group>
+        <Group title="What opens later"><p>Public duties · court decisions · the line of succession</p></Group>
+      </div>
+    </div>
+  );
   const s = game.state;
   const r = royaltyView(s);
   const p = politicsState(s);

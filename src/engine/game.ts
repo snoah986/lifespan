@@ -328,7 +328,7 @@ export class Game {
 
   /** True while a card with choices is waiting — time can't move until it is answered. */
   get blocked(): boolean {
-    return this.state.queue.some((c) => c.choices.length > 0 && !c.outcome);
+    return this.state.queue.some((c) => (c.choices.length > 0 && !c.outcome) || c.eventId === 'death' || Boolean(c.wildcard) || c.interrupt === 'danger');
   }
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -675,7 +675,7 @@ export class Game {
 
   private interrupts(card: Card): boolean {
     if (card.choices.length > 0) return true;
-    if (card.eventId === 'death') return true;
+    if (card.eventId === 'death' || card.wildcard || card.interrupt === 'danger') return true;
     return card.interrupt !== 'none' && this.state.settings.interrupts[card.interrupt];
   }
 
@@ -683,7 +683,24 @@ export class Game {
   // One step
 
   private push(...cards: (Card | undefined)[]): void {
-    for (const c of cards) if (c) this.state.queue.push(withTags(c));
+    for (const c of cards) {
+      if (!c) continue;
+      const card = withTags(c);
+      const urgent = card.eventId === 'death' || card.wildcard || card.interrupt === 'danger';
+      const meaningful = card.choices.filter((choice) => !choice.disabled);
+      if (!urgent && meaningful.length < 2) {
+        let text = card.body;
+        if (meaningful.length === 1) {
+          const choice = meaningful[0]!;
+          text = card.source === 'system' ? this.resolveSystemChoice(card, choice.id) : resolveContentChoice(this.sim, card, choice.id);
+        }
+        // Event constructors already log their flavor cards. History and system cards may not.
+        const logged = this.state.log.some((entry) => entry.day === card.day && entry.eventId === card.eventId && entry.title === card.title);
+        if (!logged) log(this.sim, { kind: card.source === 'history' ? 'history' : card.source === 'karma' ? 'karma' : card.source === 'content' ? 'event' : 'system', title: card.title, text, eventId: card.eventId, significance: 1, npcIds: Object.values(card.roles), causes: card.causes });
+        continue;
+      }
+      this.state.queue.push(card);
+    }
   }
 
   step(): void {
