@@ -18,7 +18,7 @@ import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import { categoryLabel, lifeEventTitle, reputationTagLabel } from '../engine/lifeEvents';
 import type { Game, AdvanceMode, AdvanceResult } from '../engine/game';
-import { laterInLife, turningPoint, type DrawerTab, type TabAccess } from '../engine/earlyLife';
+import { laterInLife, turningPoint, type TabAccess } from '../engine/earlyLife';
 import { formatMoney } from '../engine/money';
 import { ageOf, fullName, isAlive, weeklyWage } from '../engine/sim';
 import type { Npc } from '../engine/state';
@@ -41,12 +41,15 @@ import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
 import { Action, Group, OutcomeTags, PanelHead, Pill, Pills, stageWord } from './kit';
 import { LifeArc, PeopleWeb } from './Analytics';
-import { IdentityLine, ObjectivesBox, PulseStrip, RivalWatch, SceneHeader, StageColumns, Ticker, WaitingOn, nextMilestone, waitingOn } from './Stage';
+import { IdentityLine, ObjectivesBox, PulseStrip, RivalWatch, StageColumns, Ticker, WaitingOn, nextMilestone, waitingOn } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
 import { RoyaltyPanel } from './RoyaltyPanel';
 import { LawPanel } from './LawPanel';
 import { EmpirePanel } from './EmpirePanel';
+import { FootballGroup } from './FootballPanel';
+import { CommandHeader, CommandLauncher, type WorkspaceTab } from './CommandHeader';
+import { isPriorityTransmission, unlockedContextDomains } from './workspace';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
 interface ActiveShift {
@@ -56,14 +59,15 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = DrawerTab | 'custody' | 'later';
-const TABS: DrawerTab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'lifestyle', 'politics', 'crown', 'law', 'empire', 'cases', 'world', 'desk', 'settings'];
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', empire: 'Empire', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
+type Tab = WorkspaceTab;
+const TABS: Tab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'crime', 'business', 'property', 'lifestyle', 'politics', 'football', 'crown', 'law', 'empire', 'cases', 'world', 'desk', 'settings'];
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', football: 'Football', crown: 'Royalty', law: 'Law', empire: 'Empire', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
   const [tab, setTab] = useState<Tab>('people');
   const [wideBusiness, setWideBusiness] = useState(false);
+  const [launcherOpen, setLauncherOpen] = useState(false);
   const changeTab = (next: Tab) => {
     setWideBusiness(next === 'business');
     setTab(next);
@@ -76,8 +80,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const s = game.state;
   const imprisoned = inPrison(game.sim);
   // Early life: adult systems wait under "Later in life" until the life reaches them (engine/earlyLife.ts).
-  const later = imprisoned ? [] : laterInLife(game.sim);
-  const shownTabs: Tab[] = imprisoned ? ['custody', 'people', 'log', 'desk'] : [...TABS.filter((t) => !later.some((l) => l.tab === t)), ...(later.length ? (['later'] as Tab[]) : [])];
+  const contextual = unlockedContextDomains(s);
+  const later = imprisoned ? [] : laterInLife(game.sim).filter((item) => item.tab !== 'politics' && item.tab !== 'crown');
+  const shownTabs: Tab[] = imprisoned ? ['custody', 'people', 'log', 'desk'] : [
+    ...TABS.filter((t) => !later.some((l) => l.tab === t) && (t !== 'politics' && t !== 'football' && t !== 'crown' || contextual.includes(t as 'politics' | 'football' | 'crown'))),
+    ...(later.length ? (['later'] as Tab[]) : []),
+  ];
   const activeTab: Tab = shownTabs.includes(tab) ? tab : imprisoned ? 'custody' : 'people';
   const card = game.currentCard;
   // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
@@ -171,7 +179,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome]);
   useNav(
     {
-      back: () => (wideBusiness ? setWideBusiness(false) : onQuit()),
+      back: () => launcherOpen ? setLauncherOpen(false) : wideBusiness ? setWideBusiness(false) : onQuit(),
+      menu: () => setLauncherOpen((open) => !open),
       bumper: (d) => setTab((current) => { const menu = shownTabs; const index = menu.indexOf(current); const next = menu[(Math.max(0, index) + d + menu.length) % menu.length]!; setWideBusiness(next === 'business'); return next; }),
       digit: (n) => {
         const choice = card && !card.outcome ? card.choices[n - 1] : undefined;
@@ -208,12 +217,13 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   }
 
   return (
-    <div className={`play${wideBusiness && activeTab === 'business' ? ' play-wide-business' : ''}`}>
+    <div className={`play domain-${activeTab}${wideBusiness && activeTab === 'business' ? ' play-wide-business' : ''}${isPriorityTransmission(card) ? ' play-priority' : ''}`}>
+      <CommandHeader game={game} activeTab={activeTab} tabs={shownTabs.filter((t) => t !== 'later' && t !== 'settings')} onTab={changeTab} onAdvance={advance} onOpenLauncher={() => setLauncherOpen(true)} />
       <Sidebar game={game} />
-      <main className={`stage ${card ? 'stage-card' : 'stage-time'}`}>
-        {imprisoned ? <PrisonBanner game={game} /> : <><SceneHeader game={game} compact={Boolean(card)} /><Ticker game={game} /></>}
+      <main className={`stage ${card ? 'stage-card' : 'stage-time'}${isPriorityTransmission(card) ? ' stage-priority' : ''}`}>
+        {imprisoned ? <PrisonBanner game={game} /> : <Ticker game={game} />}
         {card ? (
-          <article className={`card card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''}`}>
+          <article className={`card card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''} ${card.choices.length > 0 && !card.outcome ? isPriorityTransmission(card) ? 'card-priority' : 'card-modal' : ''}`}>
             <p className="card-kicker">
               {card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : categoryLabel(card.category)} ·{' '}
               {formatDate(cardDay, s.region)}
@@ -273,6 +283,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'log' && <LifeLog game={game} onChange={refresh} />}
           {activeTab === 'family' && <FamilyPanel game={game} onChange={refresh} />}
           {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
+          {activeTab === 'football' && <div className="football-workspace"><PanelHead kicker="Locker room · Matchday" title="Football" /><FootballGroup game={game} onChange={refresh} /></div>}
           {activeTab === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'business' && (
@@ -292,6 +303,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'later' && <LaterInLife items={later} age={game.age} />}
         </div>
       </aside>
+      <CommandLauncher game={game} open={launcherOpen} tabs={shownTabs.filter((t) => t !== 'later' && t !== 'settings')} onClose={() => setLauncherOpen(false)} onTab={(next) => { changeTab(next); setLauncherOpen(false); }} />
     </div>
   );
 }

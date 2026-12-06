@@ -18,13 +18,15 @@ import { emptyPaths } from '../paths/types';
 import { royalBirth } from '../systems/royalty';
 
 export const MIN_BIRTH_YEAR = 1945;
-export const MAX_BIRTH_YEAR = 2010;
+export const MAX_BIRTH_YEAR = 2026;
+export type OriginPreset = 'standard' | 'street' | 'affluent' | 'royal';
 
 export interface CreationOptions {
   year: number;
   city?: City;
   sex?: Sex;
   socialClass?: SocialClass;
+  background?: OriginPreset;
   mode?: 'ironman' | 'free';
 }
 
@@ -113,7 +115,9 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
 
   const birthDay = dayFromYmd(opts.year, 1, 1) + r.int(0, 364);
   state.day = birthDay;
+  const presetClass = opts.background === 'street' ? 'working' : opts.background === 'affluent' || opts.background === 'royal' ? 'upper' : undefined;
   const socialClass =
+    presetClass ??
     opts.socialClass ??
     r.weighted<SocialClass>([
       { item: 'working', weight: 55 },
@@ -207,7 +211,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     const generation = npc.relation === 'grandparent' ? -2 : npc.relation === 'sibling' ? 0 : -1;
     state.legacy.push({ id: npc.id, name: fullName(npc), relation, generation, birthDay: npc.birthDay, parentId: state.player.id });
   }
-  if (country === 'UK' && rng.creation.chance(0.02)) royalBirth(sim);
+  if (country === 'UK' && (opts.background === 'royal' || rng.creation.chance(0.02))) royalBirth(sim);
   for (const name of Object.keys(rng) as RngStreamName[]) state.rng[name] = rng[name].getState();
   return state;
 }
