@@ -1160,10 +1160,9 @@
       "interrupt": "none",
       "immediate": [
         {
-          "type": "life_stat",
-          "target": "player",
-          "stat": "health",
-          "delta": 1
+          "type": "stat",
+          "target": "football.fatigue",
+          "delta": -3
         }
       ],
       "when": {
@@ -1193,10 +1192,9 @@
       "interrupt": "none",
       "immediate": [
         {
-          "type": "life_stat",
-          "target": "player",
-          "stat": "happiness",
-          "delta": 1
+          "type": "stat",
+          "target": "football.mood",
+          "delta": 2
         },
         {
           "type": "life_stat",
@@ -1238,9 +1236,8 @@
           "delta": 2
         },
         {
-          "type": "life_stat",
-          "target": "player",
-          "stat": "happiness",
+          "type": "stat",
+          "target": "syndicate.loyalty",
           "delta": 1
         }
       ],
@@ -1277,9 +1274,8 @@
           "delta": 1
         },
         {
-          "type": "life_stat",
-          "target": "player",
-          "stat": "happiness",
+          "type": "stat",
+          "target": "politics.approval",
           "delta": 1
         }
       ],
@@ -1311,9 +1307,8 @@
       "interrupt": "none",
       "immediate": [
         {
-          "type": "life_stat",
-          "target": "player",
-          "stat": "happiness",
+          "type": "stat",
+          "target": "royalty.approval",
           "delta": 1
         }
       ],
@@ -1344,10 +1339,9 @@
       "interrupt": "none",
       "immediate": [
         {
-          "type": "life_stat",
-          "target": "player",
-          "stat": "happiness",
-          "delta": 1
+          "type": "stat",
+          "target": "business.staffMorale",
+          "delta": 2
         },
         {
           "type": "life_stat",
@@ -2802,10 +2796,9 @@
               "text": "Ninety minutes of being prodded by a cheerful sadist. Your legs feel new.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "health",
-                  "delta": 1
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": -6
                 },
                 {
                   "type": "life_stat",
@@ -2827,16 +2820,14 @@
               "text": "A day on the sofa with the family. You turn up to training lighter in spirit and heavier in the legs.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
-                  "delta": 1
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 3
                 },
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "health",
-                  "delta": -1
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 2
                 }
               ]
             }
@@ -2879,16 +2870,14 @@
               "text": "A car park, a short conversation, a problem solved before it became one. Your people noticed you came.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
-                  "delta": 1
+                  "type": "stat",
+                  "target": "syndicate.loyalty",
+                  "delta": 3
                 },
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "stress",
-                  "delta": 1
+                  "type": "stat",
+                  "target": "syndicate.customsHeat",
+                  "delta": 2
                 },
                 {
                   "type": "life_stat",
@@ -2910,10 +2899,9 @@
               "text": "Handled at one remove. The lieutenant reports back with a careful lack of expression.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
-                  "delta": -1
+                  "type": "stat",
+                  "target": "syndicate.loyalty",
+                  "delta": -2
                 }
               ]
             }
@@ -2956,10 +2944,9 @@
               "text": "Your quote runs high up, sounding more decisive than you felt. Approval nudges up.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
-                  "delta": 1
+                  "type": "stat",
+                  "target": "politics.approval",
+                  "delta": 2
                 }
               ]
             },
@@ -2968,15 +2955,13 @@
               "text": "The quote runs next to a photo of you laughing at something else entirely.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
+                  "type": "stat",
+                  "target": "politics.approval",
                   "delta": -1
                 },
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "stress",
+                  "type": "stat",
+                  "target": "politics.scandal",
                   "delta": 1
                 }
               ]
@@ -2993,9 +2978,8 @@
               "text": "The story runs without you. Nobody minds, which is its own kind of note.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
+                  "type": "stat",
+                  "target": "politics.credibility",
                   "delta": -1
                 }
               ]
@@ -3039,10 +3023,9 @@
               "text": "The trial goes better than the spreadsheet feared. Morale is the best it has been in years.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
-                  "delta": 1
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 6
                 },
                 {
                   "type": "money",
@@ -3065,10 +3048,9 @@
               "text": "You explain the numbers kindly. The thread goes quiet, and then the party poppers stop.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
-                  "delta": -1
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -4
                 }
               ]
             }
@@ -3112,10 +3094,9 @@
               "text": "The photograph is everywhere by teatime. The private office pretends to be cross.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
-                  "delta": 1
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
                 }
               ]
             }
@@ -3131,9 +3112,8 @@
               "text": "A firm handshake and a kind word. The teenager is thrilled; the papers find it formal.",
               "effects": [
                 {
-                  "type": "life_stat",
-                  "target": "player",
-                  "stat": "happiness",
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
                   "delta": 1
                 }
               ]
