@@ -17,14 +17,66 @@ import type { City, Country } from '../world/historyTypes';
 import { emptyPaths } from '../paths/types';
 import { royalBirth } from '../systems/royalty';
 
-export const MIN_BIRTH_YEAR = 1945;
-export const MAX_BIRTH_YEAR = 2010;
+/**
+ * New lives start in the modern world only: the pandemic year (2020) or the present (2026). Pre-2020 eras are no
+ * longer offered — the simulation core still accepts legacy birth years so old saves and historical fixtures load.
+ */
+export const START_YEARS = [2020, 2026] as const;
+export type StartYear = (typeof START_YEARS)[number];
+
+/** Family preset from the Origin Configurator: a normal roll, a tighter start, a comfortable one, or a royal birth. */
+export type OriginPreset = 'standard' | 'street' | 'affluent' | 'royal';
+
+/** The earliest year the simulation core can represent (legacy saves and historical test fixtures). */
+export const LEGACY_EARLIEST_YEAR = 1945;
+export const MIN_BIRTH_YEAR = START_YEARS[0];
+export const MAX_BIRTH_YEAR = START_YEARS[START_YEARS.length - 1]!;
+
+export interface StartOrigin {
+  id: 'pandemic' | 'present';
+  year: StartYear;
+  label: string;
+  tagline: string;
+  blurb: string;
+  /** Short mechanic tags shown under the origin card. */
+  tags: string[];
+}
+
+/** The two origins the New Life configurator offers, in order. */
+export const START_ORIGINS: readonly StartOrigin[] = [
+  {
+    id: 'pandemic',
+    year: 2020,
+    label: '2020',
+    tagline: 'The lockdown generation',
+    blurb: 'Born into masks, remote school and a shuttered high street. You grow up inside the cost-of-living decade.',
+    tags: ['Remote school', 'Gig economy', 'Post-crash housing'],
+  },
+  {
+    id: 'present',
+    year: 2026,
+    label: 'Present',
+    tagline: '2026 · born today',
+    blurb: 'Born into the algorithmic present: AI at work, rates on a knife-edge and a world already mid-crisis.',
+    tags: ['AI economy', 'Live rates', 'Now'],
+  },
+] as const;
+
+export function isStartYear(year: number): year is StartYear {
+  return (START_YEARS as readonly number[]).includes(year);
+}
+
+/** The display name for a start year ("2020" / "Present"). */
+export function startYearLabel(year: number): string {
+  return START_ORIGINS.find((o) => o.year === year)?.label ?? String(year);
+}
 
 export interface CreationOptions {
   year: number;
   city?: City;
   sex?: Sex;
   socialClass?: SocialClass;
+  background?: OriginPreset;
   mode?: 'ironman' | 'free';
 }
 
@@ -102,7 +154,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free', city: City): GameSta
 
 /** Build a complete starting state for one baby. Deterministic in `seed` + options. */
 export function createLifeState(seed: string, opts: CreationOptions, content: LoadedContent, economy?: Economy): GameState {
-  if (opts.year < MIN_BIRTH_YEAR || opts.year > MAX_BIRTH_YEAR) throw new Error(`birth year must be ${MIN_BIRTH_YEAR}–${MAX_BIRTH_YEAR}`);
+  if (opts.year < LEGACY_EARLIEST_YEAR || opts.year > MAX_BIRTH_YEAR) throw new Error(`birth year must be ${LEGACY_EARLIEST_YEAR}–${MAX_BIRTH_YEAR}`);
   const city = opts.city ?? 'london';
   const region = city === 'new_york' ? 'us' : 'uk';
   const country: Country = region === 'us' ? 'US' : 'UK';
@@ -113,7 +165,9 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
 
   const birthDay = dayFromYmd(opts.year, 1, 1) + r.int(0, 364);
   state.day = birthDay;
+  const presetClass = opts.background === 'street' ? 'working' : opts.background === 'affluent' || opts.background === 'royal' ? 'upper' : undefined;
   const socialClass =
+    presetClass ??
     opts.socialClass ??
     r.weighted<SocialClass>([
       { item: 'working', weight: 55 },
@@ -207,7 +261,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     const generation = npc.relation === 'grandparent' ? -2 : npc.relation === 'sibling' ? 0 : -1;
     state.legacy.push({ id: npc.id, name: fullName(npc), relation, generation, birthDay: npc.birthDay, parentId: state.player.id });
   }
-  if (country === 'UK' && rng.creation.chance(0.02)) royalBirth(sim);
+  if (country === 'UK' && (opts.background === 'royal' || rng.creation.chance(0.02))) royalBirth(sim);
   for (const name of Object.keys(rng) as RngStreamName[]) state.rng[name] = rng[name].getState();
   return state;
 }
@@ -222,6 +276,7 @@ export function previewFamily(state: GameState): FamilyMemberPreview[] {
 
 /** Roll `count` babies to choose from. */
 export function rollBabies(seed: string, opts: CreationOptions, content: LoadedContent, count = 4): BabyOption[] {
+  if (!isStartYear(opts.year)) throw new Error(`a new life starts in ${START_YEARS.join(' or ')}`);
   const economy = new Economy(content.economics);
   return Array.from({ length: count }, (_, i) => {
     const babySeed = `${seed}:${i}`;

@@ -57,6 +57,15 @@ const DEFENCE_ORDERS: { id: DefenceOrder; label: string; hint: string }[] = [
 ];
 
 export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game: Game; onChange: () => void; onBridge: (spec: BridgeSpec) => void; onAutoBridge: (spec: BridgeSpec) => void }) {
+  if (game.age < 18) return (
+    <div className="youth-command-board">
+      <PanelHead kicker="Politics · Heir prep" title="Learn before you lead" />
+      <div className="board-grid">
+        <Group title="Youth council"><p>Build a record at school and in your neighbourhood. Office, campaigns and political deals open at 18.</p></Group>
+        <Group title="What opens later"><p>Local office · elections · bills · cabinet work</p></Group>
+      </div>
+    </div>
+  );
   const s = game.state;
   const p = politicsState(s);
   const country = politicsCountry(s);

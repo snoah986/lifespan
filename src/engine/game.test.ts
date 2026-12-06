@@ -99,7 +99,7 @@ describe('character creation', () => {
   });
 
   it('rolls distinct babies with a mother and a London neighbourhood', () => {
-    const babies = rollBabies('roll', { year: 1970 }, content);
+    const babies = rollBabies('roll', { year: 2026 }, content);
     expect(babies).toHaveLength(4);
     expect(new Set(babies.map((b) => b.seed)).size).toBe(4);
     for (const b of babies) {
@@ -113,6 +113,8 @@ describe('character creation', () => {
     expect(s.player.sex).toBe('female');
     expect(s.player.socialClass).toBe('upper');
     expect(() => createLifeState('x', { year: 1930 }, content)).toThrow();
+    // New lives are modern only; the roller refuses the historical starts the core can still simulate.
+    expect(() => rollBabies('x', { year: 1970 }, content)).toThrow(/2020 or 2026/);
   });
 });
 

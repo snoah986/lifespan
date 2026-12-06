@@ -27,6 +27,10 @@ const UK_GIVEN: Record<string, Record<Sex, string[]>> = {
     male: ['Jack', 'Thomas', 'Joshua', 'Oliver', 'Harry', 'James', 'William', 'Samuel', 'Daniel', 'Charlie', 'Benjamin', 'Joseph', 'Callum', 'George', 'Jake', 'Alfie', 'Mohammed'],
     female: ['Chloe', 'Emily', 'Megan', 'Jessica', 'Sophie', 'Charlotte', 'Hannah', 'Lauren', 'Rebecca', 'Lucy', 'Amy', 'Georgia', 'Katie', 'Bethany', 'Ellie', 'Olivia', 'Amelia'],
   },
+  '2020': {
+    male: ['Noah', 'Oliver', 'George', 'Arthur', 'Leo', 'Harry', 'Oscar', 'Charlie', 'Jack', 'Henry', 'Freddie', 'Archie', 'Theo', 'Luca', 'Muhammad', 'Ethan'],
+    female: ['Olivia', 'Amelia', 'Isla', 'Ava', 'Ivy', 'Freya', 'Lily', 'Florence', 'Mia', 'Willow', 'Rosie', 'Sophia', 'Grace', 'Evelyn', 'Poppy', 'Aria'],
+  },
 };
 
 const US_GIVEN: Record<string, Record<Sex, string[]>> = {
@@ -49,6 +53,10 @@ const US_GIVEN: Record<string, Record<Sex, string[]>> = {
   '2000': {
     male: ['Jacob', 'Michael', 'Joshua', 'Matthew', 'Ethan', 'Andrew', 'Daniel', 'Anthony', 'Christopher', 'Joseph', 'William', 'Alexander', 'Ryan', 'David'],
     female: ['Emily', 'Hannah', 'Madison', 'Ashley', 'Sarah', 'Alexis', 'Samantha', 'Jessica', 'Elizabeth', 'Taylor', 'Lauren', 'Alyssa', 'Kayla', 'Abigail'],
+  },
+  '2020': {
+    male: ['Liam', 'Noah', 'Oliver', 'Elijah', 'Mateo', 'Lucas', 'Levi', 'Asher', 'James', 'Leo', 'Ezra', 'Milo', 'Kai', 'Julian', 'Aiden', 'Daniel'],
+    female: ['Olivia', 'Emma', 'Amelia', 'Sophia', 'Isabella', 'Ava', 'Mia', 'Evelyn', 'Luna', 'Harper', 'Camila', 'Sofia', 'Aria', 'Nora', 'Layla', 'Zoe'],
   },
 };
 
@@ -79,7 +87,8 @@ function bucket(year: number): string {
   if (year < 1955) return '1940';
   if (year < 1975) return '1960';
   if (year < 1993) return '1980';
-  return '2000';
+  if (year < 2012) return '2000';
+  return '2020';
 }
 
 export function givenName(region: 'uk' | 'us', sex: Sex, birthYear: number, rng: RandomStream): string {

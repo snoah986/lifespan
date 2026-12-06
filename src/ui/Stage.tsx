@@ -17,6 +17,7 @@ import type { StreetViewHandle } from '../contracts/render';
 import { streetPropsFor, weatherFor } from './streetView';
 import { Gauge, Sparkline } from './charts';
 import { Pill, Pills, stageWord } from './kit';
+import { dailyPulse } from '../systems/modernPulse';
 
 export type StageTab = 'people' | 'log' | 'school' | 'career' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings';
 
@@ -168,7 +169,10 @@ interface Dispatch {
 
 export function Ticker({ game }: { game: Game }) {
   const s = game.state;
+  // The day's #DAILY_PULSE line: deterministic per save+day and isolated from every gameplay stream.
+  const pulse = dailyPulse(game.sim);
   const items: Dispatch[] = [
+    { day: s.day, tag: 'daily pulse', text: pulse.text, tone: (pulse.tone === 'neutral' ? 'accent' : pulse.tone) as Dispatch['tone'] },
     ...(s.ripples ?? []).slice(-8).map((r) => ({ day: r.day, tag: r.from, text: r.title, tone: (r.from === 'justice' ? 'bad' : r.from === 'politics' ? 'info' : 'accent') as Dispatch['tone'] })),
     ...(s.headlines ?? []).slice(-6).map((h) => ({ day: h.day, tag: h.kind === 'divergence' ? 'history bends' : 'what might have been', text: h.title, tone: 'info' as const })),
     ...s.log

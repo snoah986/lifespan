@@ -71,7 +71,7 @@ function hypeWord(asset: MarketAsset): { label: string; tone: 'good' | 'warn' | 
   return asset.volatility >= 0.4 ? { label: 'Wild', tone: 'bad' } : asset.volatility >= 0.15 ? { label: 'Hot', tone: 'warn' } : { label: 'Steady', tone: 'good' };
 }
 
-export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdvance, onChange }: { game: Game; wide: boolean; onToggleWide: () => void; onExitWorkspace: () => void; onAdvance: (mode: 'month' | 'year') => void; onChange: () => void }) {
+export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onChange }: { game: Game; wide: boolean; onToggleWide: () => void; onExitWorkspace: () => void; onChange: () => void }) {
   const [name, setName] = useState('');
   const [sector, setSector] = useState<BusinessCompany['sector']>('retail');
   const [view, setView] = useState<BusinessTab>('businesses');
@@ -136,8 +136,6 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onAdv
           <span className="meta">Available cash {cashOf(game, s.player.money)}</span>
         </div>
         <div className="business-toolbar-actions">
-          {wide && <button data-nav type="button" disabled={Boolean(blocked)} onClick={() => onAdvance('month')}>Advance a month</button>}
-          {wide && <button data-nav type="button" disabled={Boolean(blocked)} onClick={() => onAdvance('year')}>Advance a year</button>}
           {wide && <button data-nav type="button" onClick={onExitWorkspace}>Return to life view</button>}
           {!wide && <button data-nav type="button" className="btn-play" aria-pressed={false} onClick={onToggleWide}>Expand workspace</button>}
         </div>

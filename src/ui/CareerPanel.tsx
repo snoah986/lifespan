@@ -27,6 +27,9 @@ import { CareerDoors } from './CareerDoors';
 import { JobMarket } from './Openings';
 import { PathsPanel } from './PathsPanel';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
+import { NOTABLE_CAREER_LIST } from '../notable/careers';
+import { notableSummary } from '../notable/engine';
+import type { NotableCareerId } from '../notable/types';
 
 const GRADE_LABEL: Record<string, string> = { fail: 'Disaster', poor: 'Poor', fair: 'Fair', good: 'Good', excellent: 'Excellent' };
 
@@ -213,6 +216,30 @@ function Receipts({ game }: { game: Game }) {
   );
 }
 
+function NotableBoard({ game, onPursue }: { game: Game; onPursue?: (id: NotableCareerId) => void }) {
+  return (
+    <Group title="Notable careers" meta="Nine tracks, nine entry scenes" collapsible open>
+      <p className="meta">Stat-linked entry: scouts, selection boards, chambers, VCs and the table come to you. Ordinary 9-to-5 work stays in the Job Market.</p>
+      <div className="notable-pursue-grid">
+        {NOTABLE_CAREER_LIST.map((def) => {
+          const summary = notableSummary(game.sim, def.id);
+          const blocked = game.notableEntryBlocked(def.id);
+          return (
+            <Action
+              key={def.id}
+              label={def.label}
+              hint={`${def.entry.kicker} · ${def.blurb}`}
+              reason={blocked}
+              tag={summary.active ? `Rung ${Math.min(5, summary.track!.tier + 1)}` : `Age ${def.minAge}+`}
+              onClick={() => onPursue?.(def.id)}
+            />
+          );
+        })}
+      </div>
+    </Group>
+  );
+}
+
 function Market({ game, onChange }: { game: Game; onChange: () => void }) {
   const [note, setNote] = useState<string>();
   const hasJob = Boolean(game.state.player.job);
@@ -293,7 +320,7 @@ function Forces({ game, onChange, onPlay }: { game: Game; onChange: () => void; 
   );
 }
 
-export function CareerPanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
+export function CareerPanel({ game, onChange, onPlay, onNotableEntry }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void; onNotableEntry?: (id: NotableCareerId) => void }) {
   const [tab, setTab] = useState<CareerTab>('overview');
   return (
     <div className="career-workspace">
@@ -318,6 +345,7 @@ export function CareerPanel({ game, onChange, onPlay }: { game: Game; onChange: 
       <div className="sub-tab-body" role="tabpanel" aria-label={CAREER_TABS.find((entry) => entry.id === tab)?.label}>
         {tab === 'overview' && (
           <>
+            <NotableBoard game={game} onPursue={onNotableEntry} />
             <JobHero game={game} />
             <Spotlight game={game} />
             <PowerPlays game={game} onChange={onChange} />

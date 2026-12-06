@@ -1,0 +1,865 @@
+kind: events
+id: modern_everyday
+description: "#EVERYDAY_HUSTLE_FAMILY — rent hikes, viral side hustles, workplace turf, partner money clashes, family emergencies and burnout for grounded civilian lives."
+events:
+  - id: eh_rent_renewal
+    category: housing
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 3
+    cooldownYears: 1
+    title: "The renewal offer"
+    body: "The landlord’s renewal offer is 11% higher, with a note about ‘market conditions’. The flat has not changed and neither has the street."
+    choices:
+      - id: sign_it
+        label: "Sign it"
+        outcomes:
+          - text: "You sign and the direct debit changes. Moving would have cost more, probably."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: negotiate
+        label: "Negotiate"
+        outcomes:
+          - text: "You cite two empty flats on the same road. The increase drops to 4% and the landlord is cool with you afterwards."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+      - id: look_elsewhere
+        label: "Look elsewhere"
+        outcomes:
+          - text: "Six viewings, two bidding wars and one flat that smells of damp. You stay where you are."
+            effects:
+              - {type: life_stat, stat: stress, delta: 6}
+
+  - id: eh_viral_hustle
+    category: money
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 75}
+    weight: 2
+    title: "The video takes off"
+    body: "A clip you posted of your side hustle has 400,000 views. The comments want commissions, the DMs want a link, and the platform wants a bank account."
+    choices:
+      - id: go_all_in
+        label: "Go all in"
+        outcomes:
+          - text: "You set up a shop, buy stock and answer DMs until midnight. The first month pays for itself and the second pays for a holiday."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.5}}
+              - {type: life_stat, stat: stress, delta: 6}
+              - {type: attribute, attribute: ambition, delta: 1}
+      - id: keep_it_a_hobby
+        label: "Keep it a hobby"
+        outcomes:
+          - text: "You post when you feel like it. The attention fades, and so does the pressure."
+            effects:
+              - {type: life_stat, stat: stress, delta: -2}
+              - {type: life_stat, stat: happiness, delta: 2}
+
+  - id: eh_workplace_turf
+    category: work
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 70}
+    weight: 2
+    when: {path: "player.employed", op: "==", value: true}
+    title: "Someone else’s project"
+    body: "A colleague has started presenting your work in meetings you are not invited to. The slides have your data and their name in the footer."
+    choices:
+      - id: confront_them
+        label: "Confront them"
+        outcomes:
+          - text: "They apologise in the corridor and do it again in the next meeting. At least it is on record."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: go_to_the_manager
+        label: "Go to the manager"
+        outcomes:
+          - text: "The manager moves you onto the project officially. The colleague is now a problem with a name."
+            effects:
+              - {type: attribute, attribute: networking, delta: 1}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: let_it_go
+        label: "Let it go"
+        outcomes:
+          - text: "You decide the work speaks for itself. It does not, and the promotion goes to them."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -3}
+
+  - id: eh_partner_money
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 85}
+    weight: 2
+    title: "The shared account"
+    body: "A delivery, a subscription and a round of drinks have all come out of the joint account. Your partner thinks the split should be 50/50. You earn 60% of the household income."
+    choices:
+      - id: proportional
+        label: "Argue for proportional"
+        outcomes:
+          - text: "The spreadsheet is uncomfortable and fair. The new split is 60/40 and the argument ends."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: keep_it_simple
+        label: "Keep it 50/50"
+        outcomes:
+          - text: "It is simpler and it quietly builds resentment on both sides."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: cover_more
+        label: "Cover more without discussing it"
+        outcomes:
+          - text: "You pay the difference and say nothing. The goodwill is real; the ledger is invisible."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: life_stat, stat: happiness, delta: 2}
+
+  - id: eh_family_emergency
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 85}
+    weight: 2
+    cooldownYears: 2
+    interrupt: danger
+    title: "A call at 2am"
+    body: "A relative is in A&E. The consultant wants to speak to family. The last train has gone and the taxi quote is absurd."
+    choices:
+      - id: go_now
+        label: "Go now"
+        outcomes:
+          - text: "You sit in a plastic chair until dawn. Nothing is resolved and your being there matters more than you expected."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.15}}
+              - {type: life_stat, stat: health, delta: -2}
+              - {type: life_stat, stat: stress, delta: 8}
+      - id: wait_until_morning
+        label: "Wait until morning"
+        outcomes:
+          - text: "You ring at 6am. They are stable. The guilt does not know that."
+            effects:
+              - {type: life_stat, stat: stress, delta: 10}
+
+  - id: eh_burnout_wakeup
+    category: health
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 75}
+    weight: 2
+    title: "The morning you cannot get up"
+    body: "The alarm goes and your body simply does not respond. Not tired exactly — more like the connection has been cut."
+    choices:
+      - id: take_the_day
+        label: "Take the day"
+        outcomes:
+          - text: "You sleep until two in the afternoon and wake up feeling human for the first time in weeks."
+            effects:
+              - {type: life_stat, stat: health, delta: 4}
+              - {type: life_stat, stat: stress, delta: -8}
+      - id: push_through
+        label: "Push through"
+        outcomes:
+          - text: "You log on. The work is slow and full of mistakes, and nobody notices because everybody is doing the same."
+            effects:
+              - {type: life_stat, stat: health, delta: -3}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: eh_childcare_maths
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 55}
+    weight: 1
+    title: "The nursery invoice"
+    body: "The nursery fee has gone up again. When you divide the monthly cost by the hours it buys, the number is worse than your own hourly rate."
+    choices:
+      - id: reduce_hours
+        label: "Reduce your hours"
+        outcomes:
+          - text: "Three days a week, tighter money and more time with your child. The maths is still bad and the mornings are better."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: life_stat, stat: happiness, delta: 5}
+      - id: absorb_it
+        label: "Absorb it"
+        outcomes:
+          - text: "You keep working and pay the invoice. It is the only option that keeps the career intact."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.45}}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: eh_gig_app
+    category: work
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 70}
+    weight: 2
+    title: "The app changes the rate"
+    body: "A notification explains the new earnings structure. It is three paragraphs long, uses the word ‘opportunity’ twice and cuts the per-job rate by 9%."
+    choices:
+      - id: work_more_hours
+        label: "Work more hours"
+        outcomes:
+          - text: "The same money for longer days. The app sends a message congratulating you on your ‘consistency’."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.2}}
+              - {type: life_stat, stat: health, delta: -3}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: organise_other_drivers
+        label: "Talk to other drivers"
+        outcomes:
+          - text: "You start a group chat with thirty drivers. It does not change the rate, but nobody feels quite so alone in it."
+            effects:
+              - {type: attribute, attribute: networking, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 2}
+
+  - id: eh_neighbour_noise
+    category: neighbourhood
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 2
+    title: "The bass line at 1am"
+    body: "The flat above has discovered a sound system. The bass comes through the wall in a way that is almost architectural."
+    choices:
+      - id: knock
+        label: "Knock on the door"
+        outcomes:
+          - text: "They are apologetic, turn it down and invite you in. You decline politely and sleep better."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: stress, delta: -2}
+      - id: complain_formally
+        label: "Complain formally"
+        outcomes:
+          - text: "The council logs it. The noise continues with a slight, knowing edge."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: endure
+        label: "Endure it"
+        outcomes:
+          - text: "You buy earplugs and a white-noise app. The flat is yours and increasingly not yours."
+            effects:
+              - {type: life_stat, stat: health, delta: -2}
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: eh_caring_duties
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    title: "The care rota"
+    body: "A parent needs help now: shopping, appointments, the admin that keeps a life running. The family group chat has produced a rota with your name on most of it."
+    choices:
+      - id: take_the_load
+        label: "Take the load"
+        outcomes:
+          - text: "You become the reliable one. It is love and it is also a second job nobody pays for."
+            effects:
+              - {type: life_stat, stat: stress, delta: 7}
+              - {type: life_stat, stat: health, delta: -2}
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: insist_on_sharing
+        label: "Insist on sharing"
+        outcomes:
+          - text: "The rota is rebalanced after one difficult call. Two siblings are cool with you for a month."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: eh_boiler_break
+    category: housing
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 2
+    title: "No hot water"
+    body: "The boiler makes a sound like a small aircraft and then stops entirely. The earliest engineer is Thursday. It is Monday."
+    choices:
+      - id: pay_for_emergency
+        label: "Pay the emergency call-out"
+        outcomes:
+          - text: "The engineer comes, charges double and fixes it in twenty minutes. The shower is worth it."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.35}}
+              - {type: life_stat, stat: stress, delta: -2}
+      - id: wait
+        label: "Wait until Thursday"
+        outcomes:
+          - text: "Three days of kettle washes and cold showers. You emerge cleaner in spirit and worse in temper."
+            effects:
+              - {type: life_stat, stat: health, delta: -1}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: eh_wedding_invite
+    category: friendship
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 60}
+    weight: 1
+    title: "A wedding in another country"
+    body: "A close friend is getting married abroad. The flights, the hotel and the gift add up to more than a month’s disposable income."
+    choices:
+      - id: go_anyway
+        label: "Go anyway"
+        outcomes:
+          - text: "You put it on a card and dance badly at the reception. The photos are still on your fridge years later."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.8}}
+              - {type: life_stat, stat: happiness, delta: 6}
+      - id: decline
+        label: "Decline"
+        outcomes:
+          - text: "You explain honestly. They say they understand. Something small changes between you."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -3}
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.2}}
+
+  - id: eh_friend_drift
+    category: friendship
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 80}
+    weight: 1
+    title: "Eight months of ‘we should’"
+    body: "You and a close friend have been saying ‘we should’ since spring. The chat is now mostly shared links and no plans."
+    choices:
+      - id: book_something
+        label: "Book something, any date"
+        outcomes:
+          - text: "A Tuesday dinner. It is slightly awkward for ten minutes and then it is not."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 4}
+      - id: let_it_lie
+        label: "Let it lie"
+        outcomes:
+          - text: "The next ‘we should’ arrives in March. Neither of you mentions the gap."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -2}
+
+  - id: eh_scam_call
+    category: money
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 1
+    title: "The bank that is not the bank"
+    body: "An automated call says there is suspicious activity and asks you to confirm your details. The voice is calm and the number looks local."
+    choices:
+      - id: hang_up_and_ring_back
+        label: "Hang up and ring the real number"
+        outcomes:
+          - text: "The real bank confirms no activity. You change your passwords anyway and feel briefly excellent."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: give_the_details
+        label: "Give the details"
+        outcomes:
+          - text: "The call ends politely. Four hundred pounds leaves the account before you have put the kettle on."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.25}}
+              - {type: life_stat, stat: stress, delta: 8}
+
+  - id: eh_insurance_renewal
+    category: money
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 85}
+    weight: 1
+    title: "The renewal you did not ask for"
+    body: "The car insurance has auto-renewed at a price 40% above last year. The letter arrived after the renewal date, on purpose."
+    choices:
+      - id: cancel_and_switch
+        label: "Cancel and switch"
+        outcomes:
+          - text: "Twenty minutes on hold and a new policy at last year’s price. You feel like you have beaten someone."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.2}}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: accept_it
+        label: "Accept it"
+        outcomes:
+          - text: "It renews. You add it to the list of things that happen to you rather than for you."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.25}}
+
+  - id: eh_pet_vet
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 1
+    title: "The vet’s estimate"
+    body: "The dog has eaten something it should not have. The vet is kind, the estimate is four figures and the insurance excess is not small."
+    choices:
+      - id: pay_it
+        label: "Pay it"
+        outcomes:
+          - text: "The dog comes home wobbly and alive. You would do it again and probably will."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.5}}
+              - {type: life_stat, stat: happiness, delta: 4}
+      - id: take_the_cheaper_route
+        label: "Take the cheaper route"
+        outcomes:
+          - text: "The vet gives a conservative plan and a number to call if it gets worse. It does not get worse."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.15}}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: eh_moving_back
+    category: housing
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 45}
+    weight: 1
+    title: "The rent is too much"
+    body: "The numbers no longer work. Moving back in with family would clear the debt in eight months and cost something less measurable."
+    choices:
+      - id: move_back
+        label: "Move back"
+        outcomes:
+          - text: "Your old bedroom, a new set of house rules and a debt that starts to shrink. It is not failure; it is arithmetic."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.6}}
+              - {type: life_stat, stat: stress, delta: 6}
+      - id: take_a_second_job
+        label: "Take a second job"
+        outcomes:
+          - text: "Evenings and weekends disappear. The rent gets paid and the rest of your life gets thinner."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.35}}
+              - {type: life_stat, stat: health, delta: -3}
+              - {type: life_stat, stat: stress, delta: 6}
+
+  - id: eh_office_return
+    category: work
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 65}
+    weight: 2
+    when: {path: "player.employed", op: "==", value: true}
+    title: "Three days in the office"
+    body: "The policy is now three days a week on site. The commute is ninety minutes each way and the office has fewer desks than people."
+    choices:
+      - id: comply
+        label: "Comply"
+        outcomes:
+          - text: "You book the same desk each week and rebuild the routine. The commute eats the reading time you liked."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.15}}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: negotiate_flexibility
+        label: "Negotiate flexibility"
+        outcomes:
+          - text: "Two days, agreed informally and subject to review. You get a small win and a permanent asterisk."
+            effects:
+              - {type: attribute, attribute: networking, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: eh_food_inflation
+    category: money
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 2
+    title: "The weekly shop"
+    body: "The same basket costs £18 more than it did last year. The receipt is a short, itemised essay on inflation."
+    choices:
+      - id: switch_to_own_brand
+        label: "Switch to own-brand"
+        outcomes:
+          - text: "Most of it is indistinguishable. Two things are not, and you mourn them privately."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.1}}
+      - id: absorb_it
+        label: "Absorb it"
+        outcomes:
+          - text: "You keep buying the same things and adjust somewhere else, later, without deciding to."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.15}}
+
+  - id: eh_school_gate
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 55}
+    weight: 1
+    title: "The school gate clique"
+    body: "The playground has a social order as rigid as any office. A parent you have never spoken to invites your child to a party with a dress code."
+    choices:
+      - id: go
+        label: "Go and make conversation"
+        outcomes:
+          - text: "Ninety minutes of small talk and one genuinely funny parent. Your child has a better year for it."
+            effects:
+              - {type: attribute, attribute: charisma, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: skip_it
+        label: "Skip it"
+        outcomes:
+          - text: "Your child notices. You tell yourself it was about the dress code."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -2}
+
+  - id: eh_side_project_weekend
+    category: money
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 70}
+    weight: 1
+    title: "A weekend of favours"
+    body: "Three people need three small things: a lift, a bit of DIY, a look at a CV. Each takes an hour; together they take the weekend."
+    choices:
+      - id: do_all_three
+        label: "Do all three"
+        outcomes:
+          - text: "You are useful and exhausted. Two of them say thank you properly."
+            effects:
+              - {type: life_stat, stat: health, delta: -2}
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: pick_one
+        label: "Pick one"
+        outcomes:
+          - text: "You fix the thing that actually matters and protect Sunday afternoon."
+            effects:
+              - {type: life_stat, stat: stress, delta: -1}
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: eh_phone_bill
+    category: money
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 1
+    title: "Out of contract"
+    body: "The phone contract ended eight months ago and the bill doubled quietly. The provider offers an upgrade you do not need."
+    choices:
+      - id: go_sim_only
+        label: "Move to SIM-only"
+        outcomes:
+          - text: "Same phone, half the bill, an afternoon of hassle. The maths is unarguable."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.12}}
+      - id: take_the_upgrade
+        label: "Take the upgrade"
+        outcomes:
+          - text: "A new handset and a new two-year term. The camera is genuinely better."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.1}}
+              - {type: life_stat, stat: happiness, delta: 2}
+
+  - id: eh_commute_cost
+    category: work
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 70}
+    weight: 1
+    when: {path: "player.employed", op: "==", value: true}
+    title: "The season ticket"
+    body: "The annual season ticket has risen again. The monthly direct debit is now a line item you mention when people ask how you are."
+    choices:
+      - id: buy_annual
+        label: "Buy the annual"
+        outcomes:
+          - text: "A big upfront payment and eleven months of slightly cheaper travel. You feel organised and slightly poorer."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.6}}
+              - {type: attribute, attribute: analytical, delta: 1}
+      - id: cycle_instead
+        label: "Cycle instead"
+        outcomes:
+          - text: "Forty minutes each way in all weathers. The savings are real; so is the appetite."
+            effects:
+              - {type: attribute, attribute: fitness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: eh_birthday_plan
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 85}
+    weight: 1
+    title: "A birthday nobody planned"
+    body: "A family birthday is in four days. The group chat assumed someone else was organising it. That someone else assumed the same."
+    choices:
+      - id: organise_it
+        label: "Organise it"
+        outcomes:
+          - text: "A table for nine, a cake with the wrong name on it and a genuinely good evening."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: life_stat, stat: happiness, delta: 5}
+      - id: suggest_a_call
+        label: "Suggest a group call"
+        outcomes:
+          - text: "Everyone says yes and two people join. It is better than nothing and everyone knows it."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: eh_diy_disaster
+    category: housing
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 85}
+    weight: 1
+    title: "The shelf is not level"
+    body: "You have drilled four holes, two of which are in the right place. The shelf is level in a way that depends on a folded beer mat."
+    choices:
+      - id: call_a_professional
+        label: "Call a professional"
+        outcomes:
+          - text: "He fixes it in fifteen minutes and does not laugh, at least not to your face."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.1}}
+              - {type: life_stat, stat: stress, delta: -2}
+      - id: live_with_it
+        label: "Live with it"
+        outcomes:
+          - text: "The shelf holds. The beer mat becomes permanent. Guests are told it is intentional."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: eh_second_interview
+    category: work
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 65}
+    weight: 1
+    when: {path: "player.employed", op: "==", value: true}
+    title: "A recruiter, out of nowhere"
+    body: "A recruiter has a role that pays 15% more and is two grades up. The interview is on Thursday and your current employer does not know."
+    choices:
+      - id: interview
+        label: "Interview"
+        outcomes:
+          - text: "You take a half-day and come back with an offer and a decision to make."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: decline
+        label: "Decline"
+        outcomes:
+          - text: "You stay where you are. The recruiter calls once more, then stops."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: eh_bank_app_mortgage
+    category: housing
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 60}
+    weight: 1
+    title: "The mortgage in principle"
+    body: "The bank will lend you a number that would have bought a house five years ago. The broker says it is ‘competitive’."
+    choices:
+      - id: borrow_the_max
+        label: "Borrow the maximum"
+        outcomes:
+          - text: "The offer is accepted, the payments are enormous and the flat is yours. You spend the first night listening to the boiler."
+            effects:
+              - {type: life_stat, stat: stress, delta: 8}
+              - {type: attribute, attribute: courage, delta: 1}
+      - id: borrow_less
+        label: "Borrow less and wait"
+        outcomes:
+          - text: "You take a smaller place in a worse area. The payments are survivable and the wait is over."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+              - {type: attribute, attribute: wisdom, delta: 1}
+
+  - id: eh_elderly_neighbour
+    category: neighbourhood
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 1
+    title: "The neighbour’s bins"
+    body: "The elderly neighbour has not put her bins out for two weeks. The curtains are still moving, but not much."
+    choices:
+      - id: check_on_her
+        label: "Check on her"
+        outcomes:
+          - text: "She is fine, slightly embarrassed and delighted to see you. You take the bins out and stay for tea."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 4}
+              - {type: attribute, attribute: empathy, delta: 1}
+      - id: leave_it
+        label: "Leave it"
+        outcomes:
+          - text: "You mention it to someone else and forget. The bins stay where they are."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -1}
+
+  - id: eh_side_hustle_tax
+    category: money
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 75}
+    weight: 1
+    title: "The side income"
+    body: "The side work has added up to more than the trading allowance. There is a form, a deadline and a penalty for not knowing about either."
+    choices:
+      - id: register_and_pay
+        label: "Register and pay"
+        outcomes:
+          - text: "The form takes an evening and the tax takes a chunk. It is boring and clean."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: ignore_it
+        label: "Ignore it"
+        outcomes:
+          - text: "Nothing happens this year. The letter, when it comes, will include interest."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: eh_friend_loan
+    category: friendship
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 1
+    title: "A friend needs £900"
+    body: "A friend asks for a loan: rent, a deposit, a gap. They are embarrassed and specific, which makes it harder to say no."
+    choices:
+      - id: lend_it
+        label: "Lend it"
+        outcomes:
+          - text: "You transfer it with a joke. The joke is doing a lot of work."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: lend_less
+        label: "Lend what you can afford to lose"
+        outcomes:
+          - text: "You give £300 and say it is a gift. The friendship survives intact."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.15}}
+              - {type: attribute, attribute: wisdom, delta: 1}
+      - id: say_no
+        label: "Say no"
+        outcomes:
+          - text: "You explain, kindly. They say they understand and mean it, mostly."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: eh_quiet_quitting
+    category: work
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 65}
+    weight: 2
+    when: {path: "player.employed", op: "==", value: true}
+    title: "Doing the minimum"
+    body: "You have stopped volunteering, stopped staying late and stopped caring about the slide deck. The work still gets done. The performance review notices the change."
+    choices:
+      - id: reengage
+        label: "Re-engage"
+        outcomes:
+          - text: "You pick one thing to care about and do it well. The review improves and the resentment eases slightly."
+            effects:
+              - {type: attribute, attribute: ambition, delta: 1}
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: hold_the_line
+        label: "Hold the line"
+        outcomes:
+          - text: "You keep the boundary. The bonus is smaller and the evenings are yours."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.15}}
+              - {type: life_stat, stat: happiness, delta: 4}
+
+  - id: eh_holiday_let
+    category: leisure
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 85}
+    weight: 1
+    title: "Four nights, off-season"
+    body: "A cheap week appears: flights and a flat, off-season, on a coast that will be either bracing or closed."
+    choices:
+      - id: book_it
+        label: "Book it"
+        outcomes:
+          - text: "It rains for two days and is wonderful anyway. You read a whole book."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: happiness, delta: 7}
+              - {type: life_stat, stat: stress, delta: -8}
+      - id: save_the_money
+        label: "Save the money"
+        outcomes:
+          - text: "You put it towards the boiler fund and feel responsible for a fortnight."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -1}
+
+  - id: eh_family_chat_politics
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 85}
+    weight: 1
+    title: "Sunday lunch turns political"
+    body: "Someone says something at the table that everyone else decides not to let pass. The roast is getting cold and the argument is not."
+    choices:
+      - id: engage
+        label: "Engage"
+        outcomes:
+          - text: "You keep it civil for eleven minutes, then do not. Two people leave early."
+            effects:
+              - {type: life_stat, stat: stress, delta: 5}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+      - id: change_the_subject
+        label: "Change the subject"
+        outcomes:
+          - text: "You ask about the garden. The table exhales and the afternoon is saved."
+            effects:
+              - {type: attribute, attribute: socialAwareness, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 2}
+
+  - id: eh_memory_keepsake
+    category: family
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 23, max: 85}
+    weight: 1
+    title: "A box in the loft"
+    body: "A box of old things comes down with the decorations: school reports, a ticket stub, a card in handwriting you had almost forgotten."
+    choices:
+      - id: keep_it
+        label: "Keep it"
+        outcomes:
+          - text: "It goes back in the loft, but the afternoon stays with you."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 4}
+              - {type: memory_card, title: "A box in the loft", text: "An afternoon among old things, and a card in handwriting you had almost forgotten."}
+
+  - id: eh_train_fare
+    category: money
+    tags: ["#EVERYDAY_HUSTLE_FAMILY"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 1
+    title: "The fare to see family"
+    body: "A return ticket to see family costs more than the weekend will. The algorithm knows you have to travel and prices accordingly."
+    choices:
+      - id: pay_it
+        label: "Pay it"
+        outcomes:
+          - text: "You go. The weekend is short and worth more than the ticket."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: life_stat, stat: happiness, delta: 4}
+      - id: skip_this_time
+        label: "Skip this time"
+        outcomes:
+          - text: "You promise next month. Next month has its own fare."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -2}

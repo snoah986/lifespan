@@ -244,6 +244,27 @@ function playerField(sim: Sim, parts: string[]): unknown {
       return Object.values(sim.state.npcs).some((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n));
     case 'childrenCount':
       return Object.values(sim.state.npcs).filter((n) => n.relation === 'child').length;
+    case 'football': {
+      // Grassroots and club football: content can ask how far the playing career has gone.
+      const f = p.football;
+      if (!f) return undefined;
+      switch (sub) {
+        case 'tier': return f.tier;
+        case 'club': return f.club;
+        case 'form': return f.form;
+        case 'fatigue': return f.fatigue;
+        case 'apps': return f.apps;
+        case 'goals': return f.goals;
+        case 'buzz': return f.buzz;
+        case 'outDays': return f.outDays;
+        default: return undefined;
+      }
+    }
+    case 'office': {
+      const o = p.office;
+      if (!o) return undefined;
+      return sub === 'office' ? o.office : sub === 'party' ? o.party : sub === 'from' ? o.from : undefined;
+    }
     case 'paths':
       return pathField(p.paths, sub, parts[2]);
     default:
@@ -277,6 +298,16 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
       return parts[1] === 'name' ? (s.city === 'london' ? 'London' : 'New York') : undefined;
     case 'country':
       return parts[1] === 'name' ? 'Britain' : undefined;
+    case 'politics': {
+      // Office, campaign and standing: the gates modern statecraft events need.
+      const pol = s.politics;
+      if (!pol) return undefined;
+      const [area, field] = parts.slice(1);
+      if (area === 'office') return field === 'officeId' ? pol.office?.officeId : field === 'party' ? pol.office?.party : field === 'from' ? pol.office?.from : undefined;
+      if (area === 'campaign') return field === 'support' ? pol.campaign?.support : field === 'office' ? pol.campaign?.office : field === 'party' ? pol.campaign?.party : undefined;
+      if (area === 'standing') return field ? (pol.standing as unknown as Record<string, unknown> | undefined)?.[field] : pol.standing;
+      return undefined;
+    }
     case 'year':
       return yearOfDay(s.day);
     case 'age':

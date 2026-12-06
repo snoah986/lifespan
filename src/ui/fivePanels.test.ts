@@ -13,6 +13,7 @@ import { LawPanel } from './LawPanel';
 import { EmpirePanel } from './EmpirePanel';
 import { PartnerPanel } from './PartnerPanel';
 import { WorldPanel } from './WorldPanel';
+import { PoliticsPanel } from './PoliticsPanel';
 
 const content = loadContentDir('content');
 
@@ -25,6 +26,19 @@ function adult(seed: string): Game {
 }
 
 describe('the new panels render', () => {
+  it('keeps adult royal and political powers behind the age gate', () => {
+    const youth = Game.start(createLifeState('ui-youth-powers', { year: 2020 }, content), content);
+    youth.state.player.birthDay = youth.state.day - 15 * 365;
+    royalBirth(youth.sim);
+    const crown = renderToStaticMarkup(createElement(RoyaltyPanel, { game: youth, onChange: () => {} }));
+    const politics = renderToStaticMarkup(createElement(PoliticsPanel, { game: youth, onChange: () => {}, onBridge: () => {}, onAutoBridge: () => {} }));
+    expect(crown).toContain('Heir prep');
+    expect(crown).not.toContain('Palace intrigue');
+    expect(politics).toContain('Learn before you lead');
+    expect(politics).not.toContain('Bribe');
+    expect(politics).not.toContain('Declare war');
+  });
+
   it('shows the claim-a-throne gate without a crown, and the full court with one', () => {
     const plain = adult('ui-crown-none');
     expect(renderToStaticMarkup(createElement(RoyaltyPanel, { game: plain, onChange: () => {} }))).toContain('No throne, yet');

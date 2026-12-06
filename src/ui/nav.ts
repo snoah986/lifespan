@@ -14,6 +14,8 @@ export interface NavHandlers {
   digit?: (n: number) => void;
   /** Bumpers LB/RB, or [ and ] (switch tabs). */
   bumper?: (dir: -1 | 1) => void;
+  /** Right trigger: skip to the next event from anywhere in the workspace. */
+  timeAdvance?: () => void;
 }
 
 function navigables(): HTMLElement[] {
@@ -45,7 +47,7 @@ export function focusFirst(selector = '[data-nav][data-autofocus], [data-nav]', 
   });
 }
 
-const BUTTON = { A: 0, B: 1, LB: 4, RB: 5, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
+const BUTTON = { A: 0, B: 1, LB: 4, RB: 5, RT: 7, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
 const REPEAT_MS = 180;
 
 export function useNav(handlers: NavHandlers, enabled = true): void {
@@ -68,6 +70,7 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
         e.preventDefault();
         moveFocus(-1);
       } else if (e.key === 'Escape') ref.current.back?.();
+      else if (e.key === 'Enter' && !['BUTTON', 'A'].includes(target.tagName)) ref.current.timeAdvance?.();
       else if (e.key === '[') ref.current.bumper?.(-1);
       else if (e.key === ']') ref.current.bumper?.(1);
       else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.altKey) ref.current.digit?.(Number(e.key));
@@ -94,6 +97,7 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
         if (!wantNext && !wantPrev) lastMove = 0;
         if (!street && down(BUTTON.A)) (document.activeElement as HTMLElement | null)?.click();
         if (!street && down(BUTTON.B)) ref.current.back?.();
+        if (!street && down(BUTTON.RT)) ref.current.timeAdvance?.();
         if (down(BUTTON.START)) ref.current.menu?.();
         if (down(BUTTON.LB)) ref.current.bumper?.(-1);
         if (down(BUTTON.RB)) ref.current.bumper?.(1);
