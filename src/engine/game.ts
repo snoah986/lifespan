@@ -58,6 +58,31 @@ import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
 import { footballBirthday, footballView, joinFootball, leaveFootball, resolveFootballChoice, setDoubleUp, setTrainingFocus, tickFootball, type FootballView, type TrainingFocus } from '../systems/football';
+import {
+  answerOutreach,
+  boardAction,
+  boardState,
+  careerDefinition,
+  checkOutreach,
+  completeEntry,
+  entryProjection,
+  entryBlocked,
+  edgeViews,
+  hireCoach,
+  lockEdge,
+  notableState,
+  rest as resteNotable,
+  resolveScenario,
+  scenarioRun,
+  notableSummary,
+  scenarioBlocked,
+  startScenario,
+  youthPrep,
+  trackOf,
+  train as trainNotable,
+  trainingViews,
+} from '../notable/engine';
+import type { NotableCareerId, NotableState } from '../notable/types';
 import { resolveCareerBeat } from '../systems/footballCareer';
 import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
 import { withTags } from './choiceTags';
@@ -194,6 +219,111 @@ export class Game {
   /** The card the player should see now, if any. */
   get currentCard(): Card | undefined {
     return this.state.queue[0];
+  }
+
+  // -------------------------------------------------------------------------------------------------------------------
+  // Notable careers (notable/engine.ts): stat-linked entry, outreach, load training, edges, board moves and scenarios.
+
+  get notable(): NotableState {
+    return notableState(this.sim);
+  }
+
+  notableTrack(id: NotableCareerId) {
+    return trackOf(this.sim, id);
+  }
+
+  notableDefinition(id: NotableCareerId) {
+    return careerDefinition(id);
+  }
+
+  notableEntryBlocked(id: NotableCareerId): string | undefined {
+    if (this.state.ended) return 'This life is over.';
+    return entryBlocked(this.sim, id);
+  }
+
+  /** Stat-only projection for an entry choice (no RNG draw). */
+  notableEntryProjection(id: NotableCareerId, choiceId: string) {
+    return entryProjection(this.sim, id, choiceId);
+  }
+
+  /** Run an entry scene choice. Rejections start a cooldown instead of the track. */
+  enterNotableCareer(id: NotableCareerId, choiceId: string) {
+    if (this.state.ended || this.blocked) return { ok: false, accepted: false, tier: 0, score: 0, text: 'Answer the current card first.' };
+    return completeEntry(this.sim, id, choiceId);
+  }
+
+  checkNotableOutreach() {
+    if (this.state.ended) return undefined;
+    return checkOutreach(this.sim);
+  }
+
+  answerNotableOutreach(accept: boolean) {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the current card first.' };
+    return answerOutreach(this.sim, accept);
+  }
+
+  notableTraining(id: NotableCareerId) {
+    return trainingViews(this.sim, id);
+  }
+
+  notableTrain(id: NotableCareerId, moduleId: string) {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the current card first.' };
+    return trainNotable(this.sim, id, moduleId);
+  }
+
+  notableYouthPrep(id: NotableCareerId) {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the current card first.' };
+    return youthPrep(this.sim, id);
+  }
+
+  notableRest(id: NotableCareerId) {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the current card first.' };
+    return resteNotable(this.sim, id);
+  }
+
+  notableHireCoach(id: NotableCareerId) {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the current card first.' };
+    return hireCoach(this.sim, id);
+  }
+
+  notableEdges(id: NotableCareerId) {
+    return edgeViews(this.sim, id);
+  }
+
+  notableLockEdge(id: NotableCareerId, edgeId: string) {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the current card first.' };
+    return lockEdge(this.sim, id, edgeId);
+  }
+
+  notableBoards(id: NotableCareerId) {
+    return boardState(this.sim, id);
+  }
+
+  notableBoardAction(id: NotableCareerId, actionId: string) {
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return { ok: false, text: 'That move cannot be made now.' };
+    return boardAction(this.sim, id, actionId);
+  }
+
+  notableScenarioBlocked(id: NotableCareerId, scenarioId: string): string | undefined {
+    if (this.state.ended) return 'This life is over.';
+    return scenarioBlocked(this.sim, id, scenarioId);
+  }
+
+  notableStartScenario(id: NotableCareerId, scenarioId: string) {
+    if (this.state.ended || this.blocked) return { ok: false, text: 'Answer the current card first.' };
+    return startScenario(this.sim, id, scenarioId);
+  }
+
+  notableResolveScenario(id: NotableCareerId, choiceId: string) {
+    return resolveScenario(this.sim, id, choiceId);
+  }
+
+  notableScenarioRun(id: NotableCareerId) {
+    return scenarioRun(this.sim, id);
+  }
+
+  notableSummary(id: NotableCareerId) {
+    return notableSummary(this.sim, id);
   }
 
   /** True while a card with choices is waiting — time can't move until it is answered. */

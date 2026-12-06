@@ -50,6 +50,10 @@ import { EmpirePanel } from './EmpirePanel';
 import { FootballWorkspace } from './FootballWorkspace';
 import { DomainBar, PriorityTransmission, QuickJump, Starfield, WorkspaceHeader, useQuickJumpHotkey } from './shell/Shell';
 import { domainById, domainForTab, isPriorityTransmission, visibleDomains } from './shell/domains';
+import { NotableWorkspace } from './notable/workspaces';
+import { NotableEntryScene, NotableOutreachTransmission, NotableScenarioOverlay } from './notable/Overlays';
+import { activeCareerForTab } from '../notable/engine';
+import type { NotableCareerId } from '../notable/types';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
 interface ActiveShift {
@@ -59,22 +63,29 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = DrawerTab | 'custody' | 'later' | 'football';
-const TABS: Tab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'football', 'crime', 'business', 'property', 'lifestyle', 'politics', 'crown', 'law', 'empire', 'cases', 'world', 'desk', 'settings'];
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', football: 'Football', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', empire: 'Empire', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
+type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'founder' | 'finance';
+const TABS: Tab[] = ['people', 'log', 'family', 'school', 'career', 'fame', 'football', 'service', 'crime', 'business', 'founder', 'finance', 'property', 'lifestyle', 'politics', 'crown', 'law', 'empire', 'cases', 'world', 'desk', 'settings'];
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', founder: 'Founder', finance: 'Finance', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', empire: 'Empire', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
   const [, setTick] = useState(0);
   const [tab, setTab] = useState<Tab>('people');
   const [wideBusiness, setWideBusiness] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
+  const [entryCareer, setEntryCareer] = useState<NotableCareerId>();
   const changeTab = (next: Tab) => {
     setWideBusiness(next === 'business');
     setTab(next);
   };
   const refresh = useCallback(() => {
+    game.checkNotableOutreach();
     setTick((t) => t + 1);
     void saves.write(saveIdFor(game.state.seed), game.save());
+  }, [game]);
+
+  // One weekly check when the desk first opens, so a life already above the threshold hears from a scout.
+  useEffect(() => {
+    if (game.checkNotableOutreach()) setTick((t) => t + 1);
   }, [game]);
 
   const s = game.state;
@@ -82,16 +93,26 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   // Early life: adult systems wait under "Later in life" until the life reaches them (engine/earlyLife.ts).
   const later = imprisoned ? [] : laterInLife(game.sim);
   // Football only enters the bar once the life has a club (Contextual Domains).
-  const footballVisible = Boolean(s.player.football);
+  const footballVisible = Boolean(s.player.football || s.notable?.tracks?.footballer?.active);
   const shownTabs: Tab[] = imprisoned
     ? ['custody', 'people', 'log', 'desk']
-    : [...TABS.filter((t) => t !== 'football' || footballVisible).filter((t) => !later.some((l) => l.tab === t)), ...(later.length ? (['later'] as Tab[]) : [])];
+    : [
+        ...TABS.filter((t) => t !== 'football' || footballVisible)
+          .filter((t) => t !== 'service' || Boolean(s.notable?.tracks?.service?.active))
+          .filter((t) => t !== 'founder' || Boolean(s.notable?.tracks?.founder?.active))
+          .filter((t) => t !== 'finance' || Boolean(s.notable?.tracks?.finance?.active))
+          .filter((t) => !later.some((l) => l.tab === t)),
+        ...(later.length ? (['later'] as Tab[]) : []),
+      ];
   const activeTab: Tab = shownTabs.includes(tab) ? tab : imprisoned ? 'custody' : 'people';
-  const activeDomain = domainForTab(activeTab);
+  const activeDomain = domainForTab(activeTab, s);
   // The launcher lists only workspaces whose domain is unlocked in this life.
   const unlocked = new Set(visibleDomains(s).map((d) => d.id));
-  const launcherTabs = shownTabs.filter((t) => unlocked.has(domainForTab(t)));
+  const launcherTabs = shownTabs.filter((t) => unlocked.has(domainForTab(t, s)));
   const card = game.currentCard;
+  const activeNotable = activeCareerForTab(game.sim, activeTab);
+  // Keep the normal layout while an entry scene is open, so its result (rank, tier, rejection) is actually seen.
+  const notableMode = Boolean(activeNotable) && !card && !entryCareer;
   const priorityCard = isPriorityTransmission(card) ? card : undefined;
   useQuickJumpHotkey(() => setJumpOpen(true), !jumpOpen);
   // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
@@ -221,6 +242,31 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     );
   }
 
+  if (notableMode && activeNotable) {
+    return (
+      <div className="play midnight play-notable">
+        <Starfield />
+        <DomainBar game={game} activeDomain={activeDomain} labels={TAB_LABEL} onDomain={(id) => changeTab(domainById(id).tab as Tab)} onQuickJump={() => setJumpOpen(true)} />
+        <WorkspaceHeader game={game} domain={activeDomain} activeTab={activeTab} labels={TAB_LABEL} onAdvanceMonth={() => advance('month')} onQuickJump={() => setJumpOpen(true)} blocked={game.blocked} />
+        <div className="play-body notable-body">
+          <aside className="panel panel-notable">
+            <div className="panel-body" role="tabpanel" aria-label={TAB_LABEL[activeTab]}>
+              <NotableWorkspace game={game} id={activeNotable} onChange={refresh} />
+            </div>
+          </aside>
+        </div>
+        {game.state.notable?.outreach && !card && (
+          <NotableOutreachTransmission game={game} onChange={refresh} onClose={refresh} />
+        )}
+        {game.state.notable?.scenarios?.[activeNotable] && (
+          <NotableScenarioOverlay game={game} id={activeNotable} onChange={refresh} onClose={refresh} />
+        )}
+        {entryCareer && <NotableEntryScene game={game} id={entryCareer} onChange={refresh} onClose={() => setEntryCareer(undefined)} />}
+        <QuickJump open={jumpOpen} tabs={launcherTabs} labels={TAB_LABEL} onClose={() => setJumpOpen(false)} onGo={(next) => changeTab(next as Tab)} />
+      </div>
+    );
+  }
+
   return (
     <div className={`play midnight${wideBusiness && activeTab === 'business' ? ' play-wide-business' : ''}`}>
       <Starfield />
@@ -305,7 +351,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'people' && <People game={game} onChange={refresh} />}
           {activeTab === 'log' && <LifeLog game={game} onChange={refresh} />}
           {activeTab === 'family' && <FamilyPanel game={game} onChange={refresh} />}
-          {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
+          {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onNotableEntry={setEntryCareer} />}
           {activeTab === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
           {activeTab === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
@@ -337,6 +383,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           />
         </div>
       )}
+      {game.state.notable?.outreach && !card && (
+        <NotableOutreachTransmission game={game} onChange={refresh} onClose={refresh} />
+      )}
+      {entryCareer && !card && <NotableEntryScene game={game} id={entryCareer} onChange={refresh} onClose={() => setEntryCareer(undefined)} />}
       <QuickJump open={jumpOpen} tabs={launcherTabs} labels={TAB_LABEL} onClose={() => setJumpOpen(false)} onGo={(next) => changeTab(next as Tab)} />
     </div>
   );

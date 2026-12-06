@@ -26,6 +26,7 @@ export const RNG_STREAMS = [
   'service', // deployments, operations, intelligence and leaks
   'macro', // the economic cycle and background market checks
   'pulse', // passive daily life texture (modern event packs) — never shares a roll with event selection
+  'notable', // notable-career scouting, injury/burnout and scenario rolls — isolated from every other stream
   'text', // procedural writing variation (cosmetic only)
 ] as const;
 

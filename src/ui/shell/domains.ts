@@ -8,8 +8,8 @@
 import type { Card, GameState } from '../../engine/state';
 import { formatMoney, type Money } from '../../engine/money';
 
-export type DomainId = 'life' | 'crime' | 'business' | 'politics' | 'football' | 'royalty';
-export type AccentId = 'cyan' | 'crimson' | 'gold' | 'astral' | 'emerald';
+export type DomainId = 'life' | 'crime' | 'business' | 'politics' | 'football' | 'royalty' | 'service' | 'law' | 'founder' | 'studio' | 'finance';
+export type AccentId = 'cyan' | 'crimson' | 'gold' | 'astral' | 'emerald' | 'steel' | 'ivory' | 'electric' | 'rose' | 'violet' | 'amber';
 
 export type TelemetryTone = 'neutral' | 'good' | 'bad' | 'warn';
 
@@ -135,7 +135,7 @@ export const DOMAINS: readonly DomainDef[] = [
     tab: 'politics',
     glyph: '⚖',
     blurb: 'Campaigns, bills, cabinet and the defence of the realm.',
-    visible: (s) => Boolean(s.politics?.campaign || s.politics?.office || s.politics?.regime || s.politics?.standing || (s.politics?.terms?.length ?? 0) > 0),
+    visible: (s) => Boolean(s.politics?.campaign || s.politics?.office || s.politics?.regime || s.politics?.standing || (s.politics?.terms?.length ?? 0) > 0 || s.notable?.tracks?.politician?.active),
     telemetry: (s) => {
       const standing = s.politics?.standing;
       const forces = s.politics?.forces;
@@ -158,10 +158,18 @@ export const DOMAINS: readonly DomainDef[] = [
     tab: 'football',
     glyph: '◎',
     blurb: 'Training, form, the dressing room and matchday.',
-    visible: (s) => Boolean(s.player.football),
+    visible: (s) => Boolean(s.player.football || s.notable?.tracks?.footballer?.active),
     telemetry: (s) => {
       const f = s.player.football;
-      if (!f) return [];
+      if (!f) {
+        const t = s.notable?.tracks?.footballer;
+        if (!t) return [];
+        return [
+          { label: 'Form', value: pct(t.metrics.form ?? 0), tone: (t.metrics.form ?? 0) >= 60 ? 'good' : 'warn', note: 'Scout report' },
+          { label: 'Fitness', value: pct(100 - t.load), tone: t.load >= 75 ? 'bad' : 'good' },
+          { label: 'Club', value: pct(t.metrics.club ?? 0), tone: 'neutral', note: 'Standing at the club' },
+        ];
+      }
       return [
         { label: 'Form', value: pct(f.form), tone: f.form >= 60 ? 'good' : f.form < 35 ? 'bad' : 'warn' },
         { label: 'Fitness', value: pct(100 - f.fatigue), tone: 100 - f.fatigue < 45 || f.outDays > 0 ? 'bad' : 'good', note: f.outDays > 0 ? `Out ${f.outDays} days` : 'Fresh enough' },
@@ -191,6 +199,108 @@ export const DOMAINS: readonly DomainDef[] = [
     alerts: (s) => (s.royalty?.scandals ?? 0) + ((s.royalty?.republicanPressure ?? 0) >= 60 ? 1 : 0),
     keywords: ['royal', 'crown', 'throne', 'succession', 'king', 'queen', 'palace', 'royalty'],
   },
+  {
+    id: 'service',
+    label: 'Service',
+    accent: 'steel',
+    tab: 'service',
+    glyph: '⌁',
+    blurb: 'Rank, readiness, the ops board and the brass.',
+    visible: (s) => Boolean(s.notable?.tracks?.service?.active),
+    telemetry: (s) => {
+      const t = s.notable?.tracks?.service;
+      if (!t) return [];
+      return [
+        { label: 'Rank', value: ['Cadet', 'Lieutenant', 'Captain', 'Major', 'Colonel'][Math.min(4, t.tier)]!, note: 'Commission and branch ladder' },
+        { label: 'Readiness', value: pct(t.metrics.readiness ?? 0), tone: (t.metrics.readiness ?? 0) < 45 ? 'bad' : 'good' },
+        { label: 'Brass', value: pct(t.metrics.brass ?? 0), tone: (t.metrics.brass ?? 0) < 35 ? 'bad' : 'neutral' },
+        { label: 'Op load', value: pct(t.load), tone: t.load >= 75 ? 'bad' : t.load >= 50 ? 'warn' : 'good' },
+      ];
+    },
+    alerts: (s) => ((s.notable?.tracks?.service?.load ?? 0) >= 75 ? 1 : 0),
+    keywords: ['service', 'military', 'army', 'navy', 'intelligence', 'rank', 'deployment', 'ops'],
+  },
+  {
+    id: 'law',
+    label: 'Law',
+    accent: 'ivory',
+    tab: 'law',
+    glyph: '§',
+    blurb: 'The docket, the evidence and the climb to the bench.',
+    visible: (s) => Boolean(s.notable?.tracks?.lawyer?.active),
+    telemetry: (s) => {
+      const t = s.notable?.tracks?.lawyer;
+      if (!t) return [];
+      return [
+        { label: 'Win rate', value: pct(t.metrics.winRate ?? 0), tone: (t.metrics.winRate ?? 0) >= 60 ? 'good' : (t.metrics.winRate ?? 0) < 45 ? 'bad' : 'warn' },
+        { label: 'Prestige', value: pct(t.metrics.prestige ?? 0), tone: 'neutral' },
+        { label: 'Fatigue', value: pct(t.metrics.fatigue ?? 0), tone: (t.metrics.fatigue ?? 0) >= 65 ? 'bad' : 'good' },
+      ];
+    },
+    alerts: (s) => ((s.notable?.tracks?.lawyer?.metrics.fatigue ?? 0) >= 65 ? 1 : 0),
+    keywords: ['law', 'lawyer', 'chambers', 'docket', 'case', 'court', 'judge', 'kc'],
+  },
+  {
+    id: 'founder',
+    label: 'Founder',
+    accent: 'electric',
+    tab: 'founder',
+    glyph: '◇',
+    blurb: 'Cap table, burn, runway and the next round.',
+    visible: (s) => Boolean(s.notable?.tracks?.founder?.active),
+    telemetry: (s) => {
+      const t = s.notable?.tracks?.founder;
+      if (!t) return [];
+      return [
+        { label: 'Valuation', value: `£${Math.round(t.metrics.valuation ?? 0)}M`, tone: 'neutral' },
+        { label: 'Runway', value: `${Math.round(t.metrics.runway ?? 0)} mo`, tone: (t.metrics.runway ?? 0) <= 4 ? 'bad' : (t.metrics.runway ?? 0) <= 8 ? 'warn' : 'good' },
+        { label: 'Equity', value: pct(t.metrics.equity ?? 0), tone: 'neutral' },
+      ];
+    },
+    alerts: (s) => ((s.notable?.tracks?.founder?.metrics.runway ?? 99) <= 4 ? 1 : 0),
+    keywords: ['founder', 'startup', 'venture', 'cap table', 'runway', 'funding', 'pitch', 'equity'],
+  },
+  {
+    id: 'studio',
+    label: 'Studio',
+    accent: 'rose',
+    tab: 'fame',
+    glyph: '♪',
+    blurb: 'Charts, masters, releases and the rollout.',
+    visible: (s) => Boolean(s.notable?.tracks?.studio?.active),
+    telemetry: (s) => {
+      const t = s.notable?.tracks?.studio;
+      if (!t) return [];
+      return [
+        { label: 'Chart', value: t.metrics.chart ? `#${Math.round(t.metrics.chart)}` : '—', tone: (t.metrics.chart ?? 99) <= 10 ? 'good' : 'neutral' },
+        { label: 'Streams', value: `${Math.round(t.metrics.streams ?? 0)}M`, tone: 'neutral' },
+        { label: 'Masters', value: pct(t.metrics.masters ?? 0), tone: (t.metrics.masters ?? 0) >= 50 ? 'good' : 'warn' },
+      ];
+    },
+    alerts: () => 0,
+    keywords: ['studio', 'music', 'film', 'label', 'album', 'tour', 'charts', 'release'],
+  },
+  {
+    id: 'finance',
+    label: 'Finance',
+    accent: 'amber',
+    tab: 'finance',
+    glyph: '⌗',
+    blurb: 'The desk, the deal and the compliance file.',
+    visible: (s) => Boolean(s.notable?.tracks?.finance?.active),
+    telemetry: (s) => {
+      const t = s.notable?.tracks?.finance;
+      if (!t) return [];
+      return [
+        { label: 'P&L', value: `£${Math.round(t.metrics.pnl ?? 0)}k`, tone: (t.metrics.pnl ?? 0) >= 0 ? 'good' : 'bad' },
+        { label: 'Board', value: pct(t.metrics.board ?? 0), tone: 'neutral' },
+        { label: 'Compliance', value: pct(t.metrics.compliance ?? 0), tone: (t.metrics.compliance ?? 0) >= 50 ? 'bad' : 'good' },
+        { label: 'Stress', value: pct(t.metrics.stress ?? 0), tone: (t.metrics.stress ?? 0) >= 70 ? 'bad' : 'warn' },
+      ];
+    },
+    alerts: (s) => ((s.notable?.tracks?.finance?.metrics.compliance ?? 0) >= 50 ? 1 : 0),
+    keywords: ['finance', 'bank', 'trading', 'deal', 'm&a', 'compliance', 'board', 'quant'],
+  },
 ] as const;
 
 export function domainById(id: DomainId): DomainDef {
@@ -205,7 +315,7 @@ export function visibleDomains(state: GameState): DomainDef[] {
 }
 
 /** Which domain a drawer tab belongs to (used to keep the bar highlighted while browsing). */
-export function domainForTab(tab: string): DomainId {
+export function domainForTab(tab: string, state?: GameState): DomainId {
   switch (tab) {
     case 'crime':
     case 'cases':
@@ -219,6 +329,16 @@ export function domainForTab(tab: string): DomainId {
       return 'politics';
     case 'football':
       return 'football';
+    case 'service':
+      return state?.notable?.tracks?.service?.active ? 'service' : 'life';
+    case 'law':
+      return state?.notable?.tracks?.lawyer?.active ? 'law' : 'life';
+    case 'founder':
+      return state?.notable?.tracks?.founder?.active ? 'founder' : 'life';
+    case 'fame':
+      return state?.notable?.tracks?.studio?.active ? 'studio' : 'life';
+    case 'finance':
+      return state?.notable?.tracks?.finance?.active ? 'finance' : 'life';
     case 'crown':
       return 'royalty';
     default:

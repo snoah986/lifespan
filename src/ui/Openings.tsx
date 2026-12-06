@@ -69,8 +69,11 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
   if (game.age < 15 || game.state.player.retired) return null;
   const market = game.jobMarket();
   const s = game.state;
-  const open = market.vacancies.filter((v) => v.eligible);
-  const shown = showAll ? market.vacancies : open.length ? open : market.vacancies.slice(0, 4);
+  // Notable careers have their own stat-linked entry scenes; they never appear as generic apply buttons.
+  const notableJobs = new Set(['athlete', 'lawyer', 'analyst', 'programmer', 'producer']);
+  const vacancies = market.vacancies.filter((v) => !notableJobs.has(v.career.id));
+  const open = vacancies.filter((v) => v.eligible);
+  const shown = showAll ? vacancies : open.length ? open : vacancies.slice(0, 4);
   const gate = market.closedReason ?? (game.blocked ? 'Answer the card first' : market.waitDays > 0 ? `Next application in ${market.waitDays} day${market.waitDays === 1 ? '' : 's'}` : undefined);
   const apply = (careerId: string, level: 0 | 1 | 2) => {
     const text = game.applyForJob(careerId, level);

@@ -11,6 +11,7 @@ import type { RngState, RngStreamName } from './rng';
 import type { Intensity } from '../minigames/types';
 import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
+import type { NotableState } from '../notable/types';
 import type { City, Country } from '../world/historyTypes';
 import { migratePaths, type PathsState } from '../paths/types';
 
@@ -634,6 +635,8 @@ export interface GameState {
   royalty?: RoyaltyState;
   /** Legal career and the case on the desk (systems/law.ts). */
   law?: LawState;
+  /** The nine notable careers: entry, load, edges and board state (notable/engine.ts). */
+  notable?: NotableState;
   /** Tech founder company (systems/venture.ts). */
   venture?: VentureState;
   /** Label or film studio (systems/studio.ts). */
