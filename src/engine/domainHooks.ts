@@ -139,7 +139,8 @@ export function domainField(s: GameState, domain: string, field: string | undefi
       }
     }
     case 'football': {
-      const f = s.player.football;
+      // A career that has stopped (quit, released, retired) is no longer active.
+      const f = s.player.football?.stopped ? undefined : s.player.football;
       if (field === 'active') return Boolean(f);
       if (!f) return undefined;
       switch (field) {
@@ -270,7 +271,7 @@ export function applyStat(s: GameState, target: StatTarget, delta: number): bool
     }
     case 'football': {
       const f = s.player.football;
-      if (!f) return false;
+      if (!f || f.stopped) return false;
       if (field === 'outDays') { f.outDays = clamp(f.outDays + delta, 0, 365); return true; }
       if (field === 'trust') { f.trust = pct((f.trust ?? 50) + delta); return true; }
       if (field === 'mood') { f.mood = pct((f.mood ?? 60) + delta); return true; }
