@@ -1,0 +1,6005 @@
+{
+  "kind": "events",
+  "id": "tech_hustle_2020s",
+  "description": "2020s ventures, startups, media, side hustles and ordinary careers: viral launches, outages and breaches, predatory term sheets, buyouts, down rounds, hype pivots, promotion showdowns, workplace sabotage, return-to-office, layoffs, AI replacement, poaching, creators and royalties.",
+  "events": [
+    {
+      "id": "tech_viral_launch",
+      "category": "career_fame",
+      "title": "The Graph Goes Vertical",
+      "body": "Somebody with a great many followers mentioned the product over breakfast, and by lunch the sign-up chart looks like a cliff turned on its side. The servers are {{wheezing|groaning|on fire in the figurative sense, for now}}. Your team is staring at you, because this is the bit they cannot decide for them.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.tech",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.1,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "scale",
+          "label": "Throw money at capacity",
+          "hint": "Keep every new user, at a ruinous hosting bill.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You authorise the kind of cloud bill that would make an accountant sit down. The site holds. The users stay, and some of them even pay.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 12
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You buy the capacity, and the capacity arrives an hour after the wave has passed. The bill does not care about timing.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 12
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "waitlist",
+          "label": "Close the doors and run a waitlist",
+          "hint": "Scarcity as strategy. Some will not wait.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A waitlist page goes up with a tasteful animation. Half the world decides it must be exclusive; the other half forgets you by Thursday.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The waitlist reads as a company that could not cope. A columnist uses you as an example of something.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "all_nighter",
+          "label": "Everyone stays until it is fixed",
+          "hint": "Cheap and heroic, and the team will remember who asked.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Pizza boxes, a whiteboard of arrows, dawn over the {{uk:Westway|us:BQE}}. It holds. The team is proud and very tired, and somebody quietly updates their CV.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_outage",
+      "category": "finance_shocks",
+      "title": "Status: Degraded",
+      "body": "At 3.12 in the morning the dashboard turns a colour no one chose. Customers cannot log in, and some of them run businesses on top of yours. The cause, it emerges, is a configuration change nobody remembers approving. Your hosting provider, Nimbus Stack, says everything on its side is green.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.tech",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 4,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "own_it",
+          "label": "Publish an honest post-mortem",
+          "hint": "Short-term embarrassment, long-term trust.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You write it yourself: what broke, why, and what changes. It is shared by engineers as a model of the form. Sales has a bad week and a good quarter.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The candour is admired by engineers and quoted, less kindly, by a competitor's sales team.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blame_vendor",
+          "label": "Point at the hosting provider",
+          "hint": "Easier story. Only works if no one checks.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The press release blames 'an upstream provider'. Nimbus Stack publishes its own logs. They are very clear.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The story sticks, mostly because nobody had the time to check it. You feel slightly worse than you expected to.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "credits",
+          "label": "Quietly credit every account",
+          "hint": "Costs real money; says sorry without saying it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A month's service credit lands in every account with a two-line apology. Churn is lower than feared; margin is lower than hoped.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_data_breach",
+      "category": "finance_shocks",
+      "title": "Somebody Has the Database",
+      "body": "An email arrives from an address made of random letters. It contains a sample of your customer records, names and all, and a price. The security contractor you call says the breach is real, the ransom is negotiable, and the law is not: the {{uk:Information Commissioner's Office|us:state attorney general}} expects to hear from you within days.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "path": "player.business.owner",
+        "op": "==",
+        "value": true
+      },
+      "weight": 0.9,
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "roles": [],
+      "choices": [
+        {
+          "id": "disclose",
+          "label": "Disclose at once and tell customers",
+          "hint": "Painful headlines now, no cover-up later.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You tell everyone the same day, in plain words. The headlines are bad for a week. The regulator notes your speed in its file, which is the only compliment regulators pay.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Disclosure triggers a class action from a firm that advertises on buses. It will cost you, but it will not finish you.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -10
+                },
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 10
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pay_quietly",
+          "label": "Pay the ransom and say nothing",
+          "hint": "It might stay buried. If it surfaces, it is far worse.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You pay in a currency you had to learn about that afternoon. The data never appears. You never quite stop checking.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 15
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_hid_breach"
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "You pay, and the data is posted anyway, along with a screenshot of your payment. The regulator is now interested in two things instead of one.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 15
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -20
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": 25
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 20
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_hid_breach"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delay",
+          "label": "Investigate first, disclose later",
+          "hint": "Lawyers like it. Regulators do not.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You take six weeks to establish the facts. A journalist takes five. The phrase 'knew for weeks' is now attached to your name.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -14
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": 15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The investigation shows less was taken than feared, and the late disclosure lands softly. You got away with it, and you know it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": 5
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_vc_term_sheet",
+      "category": "money",
+      "title": "The Term Sheet",
+      "body": "{{role.vc.firstName}} {{role.vc.surname}} of Brightwater Partners has the easy smile of someone who has never had to make payroll. The offer is generous on the front page. On page four there is a 3x liquidation preference, on page six a board seat, and on page nine a clause your lawyer reads twice and then reads aloud.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.tech",
+            "op": "==",
+            "value": true
+          },
+          {
+            "notFlag": "tech_vc_board_pending"
+          },
+          {
+            "notFlag": "tech_vc_pref_pending"
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "vc",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sign",
+          "label": "Sign it as written",
+          "hint": "Serious money now. Control and the exit are no longer only yours.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sign with a borrowed pen. The money lands within the week, and the company can suddenly afford the people it needs. {{role.vc.firstName}} sends a bottle of something old.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 60
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "took_our_money_on_our_terms",
+                  "domain": "financial",
+                  "valence": 2,
+                  "severity": 5
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_vc_board_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "tech_vc_board_seat",
+                  "afterWeeks": {
+                    "min": 26,
+                    "max": 60
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "negotiate",
+          "label": "Strike the preference and the seat",
+          "hint": "Risky. They may walk; they may respect you.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You send back a marked-up copy with a great deal of red. {{role.vc.firstName}} rings, laughing, and agrees to a 1x preference and an observer seat. You have a smaller cheque and a company you still run.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 35
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": 5
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "negotiated_hard_and_fairly",
+                  "domain": "financial",
+                  "valence": 1,
+                  "severity": 4
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "The reply is two lines long. Brightwater has 'decided to prioritise other opportunities in the space'. The space, as far as you know, contains only you.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "wasted_our_partners_time",
+                  "domain": "financial",
+                  "valence": -1,
+                  "severity": 4
+                },
+                {
+                  "type": "ledger",
+                  "role": "vc",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "label": "Walk away and bootstrap",
+          "hint": "Keep everything. Grow slowly, if at all.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You thank {{role.vc.firstName}} and decline. The company stays small and yours, and some nights you wonder what the other version would have looked like.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "turned_us_down",
+                  "domain": "financial",
+                  "valence": -1,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_vc_board_seat",
+      "category": "work",
+      "title": "Board Composition",
+      "body": "The quarterly board meeting has a new item on the agenda, typed in a font you do not use. {{role.vc.firstName}} proposes a second Brightwater seat 'for governance', a new chief operating officer of Brightwater's choosing, and a vesting reset for the founders. The vote is arithmetic, and the arithmetic is not yours.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "flag": "tech_vc_board_pending"
+          }
+        ]
+      },
+      "weight": 0.6,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "vc",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "concede",
+          "label": "Accept it and keep the peace",
+          "hint": "Stability, money, and a little less say every year.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You vote for your own supervision. The new COO is efficient and calls you 'the visionary' in meetings, which is how you know your role has changed.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": 8
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_vc_board_pending"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_vc_pref_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "tech_vc_liquidation_pref",
+                  "afterWeeks": {
+                    "min": 52,
+                    "max": 130
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rally_staff",
+          "label": "Rally the team and the angels against it",
+          "hint": "A fight in public. You may win the room and lose the backer.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The early staff and two angels stand with you. The motion fails. {{role.vc.firstName}} smiles in the lift and stops returning calls.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": -25
+                },
+                {
+                  "type": "ledger",
+                  "role": "vc",
+                  "grudge": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "humiliated_at_the_board",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 7
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_vc_board_pending"
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You count the votes wrong. The motion passes, and now the board knows you can count wrong.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -8
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "ledger",
+                  "role": "vc",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "tried_a_coup_and_failed",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 6
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_vc_board_pending"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_vc_pref_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "tech_vc_liquidation_pref",
+                  "afterWeeks": {
+                    "min": 52,
+                    "max": 130
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buy_back",
+          "label": "Buy the seat back with your own money",
+          "hint": "Expensive, personal, and decisive.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You buy back part of Brightwater's stake with savings you had earmarked for a flat. The board shrinks by one. You sleep better and live smaller.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 40
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": -5
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "bought_out_at_a_fair_price",
+                  "domain": "financial",
+                  "valence": 1,
+                  "severity": 5
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_vc_board_pending"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_vc_liquidation_pref",
+      "category": "finance_shocks",
+      "title": "Page Four, Remembered",
+      "body": "A buyer has appeared: Hallcrest Systems wants the company, at a price that sounds enormous until your lawyer runs it through the waterfall. Brightwater's 3x preference comes out first. What is left, divided among the founders and the staff with options, is the price of a modest car each. {{role.vc.firstName}} calls it 'a solid outcome for everyone'.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "flag": "tech_vc_pref_pending"
+          }
+        ]
+      },
+      "weight": 0.6,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "vc",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_it",
+          "label": "Take the deal",
+          "hint": "Something is better than nothing. The staff will do the maths.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The deal closes. Brightwater triples its money. Your share pays off the overdraft and not much else, and the early hires look at their option letters as if they were lottery tickets on the wrong night.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 20
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "sold_on_our_terms",
+                  "domain": "financial",
+                  "valence": 2,
+                  "severity": 6
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_vc_pref_pending"
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The waterfall",
+                  "text": "The company sold. The money went where the paperwork said it would."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "block",
+          "label": "Use your remaining votes to block it",
+          "hint": "No sale. Brightwater will not forget.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You block it. Hallcrest moves on to a competitor. {{role.vc.firstName}} begins, very politely, to look for a new chief executive.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": -30
+                },
+                {
+                  "type": "ledger",
+                  "role": "vc",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "blocked_our_exit",
+                  "domain": "financial",
+                  "valence": -3,
+                  "severity": 8
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_vc_pref_pending"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "renegotiate",
+          "label": "Make the buyer pay the staff directly",
+          "hint": "Uses up goodwill with everyone in the room.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You persuade Hallcrest to put a retention pool aside for the team, paid outside the waterfall. It costs you your own share of the upside. The staff will remember this for decades.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 15
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 6
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "empathy",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": -8
+                },
+                {
+                  "type": "memory",
+                  "role": "vc",
+                  "interaction": "rearranged_the_waterfall",
+                  "domain": "financial",
+                  "valence": -1,
+                  "severity": 5
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_vc_pref_pending"
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Hallcrest refuses and walks. You have protected the staff from a bad deal by giving them no deal at all.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "relationship",
+                  "role": "vc",
+                  "delta": -12
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_vc_pref_pending"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_buyout_offer",
+      "category": "money",
+      "title": "An Approach from Hallcrest",
+      "body": "A lunch at a restaurant with no prices on the menu. Hallcrest Systems' head of corporate development would like to buy your best product line outright, and would like your best people to come with it. The number is large. The handshake is firm. The eye contact is a fraction too long.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.reputation",
+            "op": ">=",
+            "value": 50
+          }
+        ]
+      },
+      "weight": 0.8,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "sell",
+          "label": "Sell the product line",
+          "hint": "A windfall now. What remains of the company is smaller.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The lawyers take eleven weeks. The money lands; the product, and the people who built it, leave in a single afternoon with a cake.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 80
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "counter",
+          "label": "Name a higher number",
+          "hint": "Greed has a decent track record here. Not a perfect one.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You double it. They agree to most of it, which means they would have paid more. You will think about that at odd moments for years.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 110
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Hallcrest's man folds his napkin. Three months later Hallcrest launches a near-identical product, given away free.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_hallcrest_rival"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse and say so publicly",
+          "hint": "Independence as a brand. Hallcrest has deep pockets.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You post that you are 'not for sale'. Recruits love it. Hallcrest's lawyers begin studying your patents with real interest.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": 6
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_hallcrest_rival"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_cofounder_split",
+      "category": "work",
+      "title": "Irreconcilable Differences",
+      "body": "{{role.cofounder.firstName}}, who built the first version with you on a kitchen table, has stopped coming to stand-ups. When you finally talk, it is about everything at once: the direction, the money, a remark you made at a party in the second year. {{role.cofounder.firstName}} wants out, and still owns a third of the company.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "path": "player.business.owner",
+        "op": "==",
+        "value": true
+      },
+      "weight": 0.9,
+      "oncePerLife": true,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "cofounder",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_out",
+          "label": "Buy out their stake",
+          "hint": "Clean, expensive, and final.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You pay more than you can comfortably afford and get a signature and a short handshake. The cap table is tidy. The kitchen table is a memory.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 35
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -4
+                },
+                {
+                  "type": "relationship",
+                  "role": "cofounder",
+                  "delta": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "cofounder",
+                  "interaction": "bought_out_fairly",
+                  "domain": "professional",
+                  "valence": 1,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "vest_away",
+          "label": "Let them walk and keep what has vested",
+          "hint": "Cheap. They will feel robbed, whatever the paperwork says.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The paperwork is on your side. {{role.cofounder.firstName}} leaves with vested shares and a story about you that will improve with every telling.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -8
+                },
+                {
+                  "type": "relationship",
+                  "role": "cofounder",
+                  "delta": -30
+                },
+                {
+                  "type": "ledger",
+                  "role": "cofounder",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "cofounder",
+                  "interaction": "pushed_out_of_own_company",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mediate",
+          "label": "Try a mediator and a new role",
+          "hint": "The slow road. Might save the friendship, might not.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A mediator in a beige office finds a role where {{role.cofounder.firstName}} builds and you sell. It works, mostly, and the two of you go for a drink for the first time in a year.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "cofounder",
+                  "delta": 20
+                },
+                {
+                  "type": "ledger",
+                  "role": "cofounder",
+                  "favour": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "cofounder",
+                  "interaction": "fought_to_keep_me",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Three sessions and a large invoice later, {{role.cofounder.firstName}} leaves anyway, and now the staff have heard all of it.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -10
+                },
+                {
+                  "type": "relationship",
+                  "role": "cofounder",
+                  "delta": -10
+                },
+                {
+                  "type": "memory",
+                  "role": "cofounder",
+                  "interaction": "dragged_it_out",
+                  "domain": "professional",
+                  "valence": -1,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_down_round",
+      "category": "finance_shocks",
+      "title": "The Flat Round That Isn't Flat",
+      "body": "The money is running out on a date you can circle on the calendar. The only investors still taking meetings will put in cash at half last year's valuation, and they want the employee option pool re-priced in their favour. The phrase they use is 'right-sizing expectations'.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "player.business.distressed",
+                "op": "==",
+                "value": true
+              },
+              {
+                "path": "player.business.reputation",
+                "op": "<",
+                "value": 55
+              },
+              {
+                "path": "player.business.tech",
+                "op": "==",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "weight": 0.8,
+      "cooldownYears": 6,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Take the down round",
+          "hint": "Survival at a discount. Everyone's equity shrinks.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You take it. The company lives. The all-hands where you explain what the options are now worth is the longest forty minutes of your career.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 25
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "label": "Cut a third of the staff instead",
+          "hint": "No dilution. The people who stay will watch you differently.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You do it by video call, because that is how it is done now. The runway stretches. So does the silence in the office.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -18
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "personal",
+          "label": "Fund the gap from your own savings",
+          "hint": "Keep faith with the team; bet your own security.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You move your savings into the company account and tell no one. The team never learns how close it was. It works, this time.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 30
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You fund the gap, and the gap widens. Six months on you are back in the same room with less to put on the table.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 30
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 18
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_hype_pivot",
+      "category": "career_fame",
+      "title": "Add the Word to the Deck",
+      "body": "Every investor email this month mentions the same new technology, the one that is going to change everything, again. {{role.adviser.firstName}}, an adviser who owns a small slice of your company and a large opinion, says the round will close in a week if the pitch deck says the word on every slide. Your product does not, strictly speaking, do the thing.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.tech",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 0.9,
+      "cooldownYears": 5,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "adviser",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pivot",
+          "label": "Pivot the whole company to the hype",
+          "hint": "Money and attention, while it lasts.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "New logo, new landing page, a demo that works if nobody presses the wrong button. The round closes. The hype holds, for now.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 30
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 12
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "adviser",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "You pivot just in time for the bubble to deflate. You are now a company that does the unfashionable thing, badly.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "relationship",
+                  "role": "adviser",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rebrand",
+          "label": "Change the deck, not the product",
+          "hint": "Cheaper. If anyone looks closely, it reads as spin.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The word goes on the slides and nowhere near the code. A few investors bite. One asks a very precise question in a very quiet voice.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 12
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hold",
+          "label": "Stay the course",
+          "hint": "Integrity is unfashionable this quarter.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You keep building the dull, useful thing. The round takes four months instead of one. Two years later, you are the one still standing.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "adviser",
+                  "delta": -10
+                },
+                {
+                  "type": "memory",
+                  "role": "adviser",
+                  "interaction": "ignored_my_advice",
+                  "domain": "professional",
+                  "valence": -1,
+                  "severity": 3
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "resilience",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_staff_poached",
+      "category": "work",
+      "title": "The Team Lead Has an Offer",
+      "body": "{{role.lead.firstName}} runs the team that keeps everything upright, and has just been offered half again as much by a rival with a ping-pong table and a far larger budget. {{role.lead.firstName:he:cap}} has come to you first, which you understand is both a courtesy and a negotiation.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.staff",
+            "op": ">=",
+            "value": 5
+          }
+        ]
+      },
+      "weight": 0.9,
+      "cooldownYears": 4,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "lead",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "match",
+          "label": "Match the offer",
+          "hint": "Keep them, at a price the others will hear about.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You match it. {{role.lead.firstName}} stays, grateful. Within a month, three other people have also discovered competing offers.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "lead",
+                  "delta": 15
+                },
+                {
+                  "type": "ledger",
+                  "role": "lead",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "lead",
+                  "interaction": "matched_my_offer",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "equity",
+          "label": "Offer equity and a title instead",
+          "hint": "Cheap today, expensive if it works.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A director title and a slice of the company. {{role.lead.firstName}} takes it, and starts acting like an owner, which is to say, arguing with you.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "lead",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "lead",
+                  "interaction": "made_me_a_partner",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_go",
+          "label": "Wish them well",
+          "hint": "Saves money. The next outage will be yours alone.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A leaving card and a decent reference. The handover document is four pages long and missing the important page.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -4
+                },
+                {
+                  "type": "relationship",
+                  "role": "lead",
+                  "delta": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "lead",
+                  "interaction": "let_me_go_gracefully",
+                  "domain": "professional",
+                  "valence": 1,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_tax_inquiry",
+      "category": "finance_shocks",
+      "title": "A Letter About the R&D Claim",
+      "body": "{{uk:HMRC|us:The IRS}} would like to discuss your research and development tax credits, specifically which parts of the company's work counted as research and which, in the reviewer's dry phrase, 'appear to be ordinary software'. The letter runs to three pages and uses the word 'compliance' nine times.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.auditHeat",
+            "op": ">=",
+            "value": 25
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 5,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "cooperate",
+          "label": "Open the books completely",
+          "hint": "Slow and dull. Usually the cheapest road.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "Months of spreadsheets. A partial repayment, no penalty, and a reviewer who signs off with something that is almost warmth.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 10
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Full cooperation turns up an older claim nobody had looked at. The bill doubles, but the file closes.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 20
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "Hire specialists and contest it",
+          "hint": "Expensive advisers. A win clears your name.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The specialists bill by the six-minute increment and are worth every one. The claim stands.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 12
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You contest it and lose, and the tribunal's ruling is public. Now everyone knows how you file.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 25
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.auditHeat",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_staff_organise",
+      "category": "work",
+      "title": "The Petition in the Shared Drive",
+      "body": "Someone has created a document called 'Things We Would Like' and every member of staff has added to it. It begins with the reasonable (proper on-call pay, a pay band that is written down) and ends with a request to be recognised as a union. {{role.organiser.firstName}}, who wrote the first line, is waiting outside your office.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.staff",
+            "op": ">=",
+            "value": 8
+          },
+          {
+            "path": "player.business.staffMorale",
+            "op": "<",
+            "value": 60
+          }
+        ]
+      },
+      "weight": 0.9,
+      "oncePerLife": true,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "organiser",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "recognise",
+          "label": "Recognise them and negotiate",
+          "hint": "Costs money and some control. Buys a great deal of trust.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sit down with {{role.organiser.firstName}} and a pay band appears, then on-call pay. It costs you. Nobody leaves for a year, which in this industry is a kind of miracle.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 10
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 18
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "organiser",
+                  "delta": 20
+                },
+                {
+                  "type": "memory",
+                  "role": "organiser",
+                  "interaction": "recognised_the_union",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "concede_some",
+          "label": "Give the pay rises, refuse the union",
+          "hint": "Splits the difference. Splits the staff too.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The money lands and the petition goes quiet. It does not go away; it just moves to a group chat you are not in.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "organiser",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "resist",
+          "label": "Bring in consultants to 'educate' the staff",
+          "hint": "Keeps control. The story will leak.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The consultants run three mandatory sessions with slides about 'family'. The story is in a trade newsletter by the third.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 4
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -15
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -10
+                },
+                {
+                  "type": "relationship",
+                  "role": "organiser",
+                  "delta": -30
+                },
+                {
+                  "type": "ledger",
+                  "role": "organiser",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "organiser",
+                  "interaction": "union_busted",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_media_exclusive",
+      "category": "career_fame",
+      "title": "The Story Is Probably True",
+      "body": "Your newsroom has a story about a well-connected developer, built on documents from a source who will not go on the record. It would be the biggest thing you have published. The lawyer reading it says it is 'defensible', the way a doctor says an operation is 'routine'. {{role.editor.firstName}}, your editor, wants it out tonight.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.business.media",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 4,
+      "interrupt": "danger",
+      "roles": [
+        {
+          "id": "editor",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "publish",
+          "label": "Publish tonight",
+          "hint": "Huge attention. Real legal exposure.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "It runs at midnight and is everywhere by breakfast. The developer's lawyers send a letter that is mostly adjectives, and then go quiet.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 12
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 12
+                },
+                {
+                  "type": "relationship",
+                  "role": "editor",
+                  "delta": 10
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "It runs, and one key document turns out to be a draft. The correction is short. The libel settlement is not.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 30
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 15
+                },
+                {
+                  "type": "relationship",
+                  "role": "editor",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hold",
+          "label": "Hold it for a second source",
+          "hint": "Safer. Someone else may get there first.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A second source surfaces after three weeks, and the story is better for the wait. {{role.editor.firstName}} admits it, eventually.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 8
+                },
+                {
+                  "type": "relationship",
+                  "role": "editor",
+                  "delta": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A rival outlet runs a thinner version first. {{role.editor.firstName}} leaves a printout of it on your chair.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "editor",
+                  "delta": -15
+                },
+                {
+                  "type": "memory",
+                  "role": "editor",
+                  "interaction": "spiked_my_story",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "kill",
+          "label": "Kill it",
+          "hint": "No risk, and a newsroom that knows what you are afraid of.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You kill it. The developer's office sends a hamper at Christmas, which is worse than anything they could have said.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -10
+                },
+                {
+                  "type": "relationship",
+                  "role": "editor",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "editor",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "editor",
+                  "interaction": "killed_the_story",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_hallcrest_clone",
+      "category": "finance_shocks",
+      "title": "Hallcrest Ships Your Product",
+      "body": "Hallcrest Systems has launched something that does what yours does, bundled free with what millions already pay them for. The keynote did not mention you. The screenshots did not need to.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "flag": "tech_hallcrest_rival"
+          }
+        ]
+      },
+      "weight": 1.2,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "compete",
+          "label": "Cut prices and out-ship them",
+          "hint": "A war of attrition against a company with infinite money.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You halve your prices and ship weekly. The loyal customers stay. The margin does not.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 10
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "complain",
+          "label": "File a competition complaint",
+          "hint": "Slow, public, and occasionally effective.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The {{uk:Competition and Markets Authority|us:Federal Trade Commission}} opens a file. It will take years. Your complaint is quoted in the press as 'the little company that said no'.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 4
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_hallcrest_rival"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "niche",
+          "label": "Retreat to the customers they cannot serve",
+          "hint": "Smaller, safer, quieter.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You find the corner of the market Hallcrest finds too fiddly. It is small. It is yours.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.clout",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -4
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_hallcrest_rival"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_promotion_showdown",
+      "category": "work",
+      "title": "One Job, Two Names",
+      "body": "There is one senior role and two people who think it is theirs: you, and {{role.rival.firstName}}, who sits four desks away and has started bringing pastries to the meetings {{role.boss.firstName}} attends. The decision is in a fortnight. Both of you have been asked to 'present a vision'.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "weight": 1.0,
+      "cooldownYears": 5,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "rival",
+          "select": "colleague",
+          "createIfMissing": true
+        },
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pitch",
+          "label": "Out-work them on the presentation",
+          "hint": "Clean, exhausting, and the best you can do.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You build the presentation of your life, and {{role.boss.firstName}} says so. The role is yours, with a bonus that is mostly symbolic and entirely welcome.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 4
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 12
+                },
+                {
+                  "type": "relationship",
+                  "role": "rival",
+                  "delta": -10
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "ambition",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "beat_me_to_the_job",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_rival_sore"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "tech_rival_payback",
+                  "afterWeeks": {
+                    "min": 20,
+                    "max": 60
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "The presentation is excellent. {{role.rival.firstName}}'s is shorter and had a joke in it. You do not get the role.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "beat_you_to_the_job",
+                  "domain": "professional",
+                  "valence": 1,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "undermine",
+          "label": "Let slip what you know about their last project",
+          "hint": "It might work. It will not be forgotten.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You mention, as if in passing, the deadline {{role.rival.firstName}} missed last spring. It lands. So does the role. {{role.rival.firstName}} knows exactly who mentioned it.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 4
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "rival",
+                  "delta": -30
+                },
+                {
+                  "type": "ledger",
+                  "role": "rival",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "knifed_me_for_the_promotion",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 8
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_rival_sore"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "tech_rival_payback",
+                  "afterWeeks": {
+                    "min": 12,
+                    "max": 40
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.boss.firstName}} listens, frowns, and gives the role to {{role.rival.firstName}} with a remark about 'team players' aimed vaguely at you.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -12
+                },
+                {
+                  "type": "relationship",
+                  "role": "rival",
+                  "delta": -20
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -10
+                },
+                {
+                  "type": "ledger",
+                  "role": "rival",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "tried_to_knife_me",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "step_aside",
+          "label": "Back them for it",
+          "hint": "Lose the job, gain an ally.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You tell {{role.boss.firstName}} that {{role.rival.firstName}} would be good at it, and mean most of it. {{role.rival.firstName}} gets the role and, weeks later, quietly gets you a pay rise.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "rival",
+                  "delta": 25
+                },
+                {
+                  "type": "ledger",
+                  "role": "rival",
+                  "favour": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -2
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "backed_me_for_promotion",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_rival_payback",
+      "category": "work",
+      "title": "The Missing Attachment",
+      "body": "The client presentation is in an hour and your slides are not in the shared folder. The version history says they were moved, then deleted, by an account that was logged in from {{role.rival.firstName}}'s machine. {{role.rival.firstName}} is already in the meeting room, setting out the biscuits.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.employed",
+            "op": "==",
+            "value": true
+          },
+          {
+            "flag": "tech_rival_sore"
+          }
+        ]
+      },
+      "weight": 0.5,
+      "oncePerLife": true,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "rival",
+          "select": "colleague",
+          "createIfMissing": true
+        },
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "rebuild",
+          "label": "Rebuild it from memory and say nothing",
+          "hint": "Composure under fire. The grudge stays where it is.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You present from three index cards and conviction. The client signs. {{role.rival.firstName}} looks briefly ill.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 8
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_rival_sore"
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You stumble through it. The client is polite in the way that means no.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_rival_sore"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "label": "Send the version history to HR",
+          "hint": "Facts on paper. HR moves at HR's speed.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "HR opens a file. Weeks later {{role.rival.firstName}} is moved to a different floor, which in corporate language is a sentence.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "rival",
+                  "delta": -20
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 4
+                },
+                {
+                  "type": "ledger",
+                  "role": "rival",
+                  "grudge": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "reported_me_to_hr",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 7
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_rival_sore"
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "HR concludes the evidence is 'inconclusive'. You are now the colleague who reports colleagues.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "rival",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "ledger",
+                  "role": "rival",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "reported_me_to_hr",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 6
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_rival_sore"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "confront",
+          "label": "Confront them in front of everyone",
+          "hint": "Satisfying for about ten minutes.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Voices are raised over the biscuits. The client meeting is rescheduled. {{role.boss.firstName}} wants to see you both, separately and then together.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "rival",
+                  "delta": -25
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "ledger",
+                  "role": "rival",
+                  "grudge": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "rival",
+                  "interaction": "humiliated_me_in_public",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 7
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_rival_sore"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_workplace_sabotage",
+      "category": "work",
+      "title": "Your Work, Their Name",
+      "body": "The project you spent three months on is presented at the all-hands. {{role.colleague.firstName}} presents it. Your name appears once, on the final slide, in a list of 'people who helped', between the facilities manager and the coffee machine.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "weight": 1.0,
+      "cooldownYears": 5,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "public",
+          "label": "Correct the record in the Q&A",
+          "hint": "Honest and brave. Some rooms punish both.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You ask, pleasantly, whether {{role.colleague.firstName}} could explain the data model. {{role.colleague.firstName}} cannot. Everyone notices.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": -20
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "exposed_me_at_all_hands",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The question comes out sounding bitter. The room's sympathy goes the wrong way.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "sniped_at_me_in_public",
+                  "domain": "professional",
+                  "valence": -1,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "private",
+          "label": "Raise it with your manager privately",
+          "hint": "Slow and proper. May change nothing.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Your manager listens and makes a note. At your review, the project is in your column after all.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": -5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Your manager says it was 'a team effort' in a voice that ends the conversation.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_go",
+          "label": "Let it go and update your CV",
+          "hint": "Peace now. You will not be here long.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say nothing and quietly start taking calls from recruiters. It feels, unexpectedly, like relief.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -4
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "adaptability",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_rto_mandate",
+      "category": "work",
+      "title": "Five Days a Week, Effective Monday",
+      "body": "The memo is titled 'Collaboration and Culture' and its content is a turnstile. Everyone returns to the office five days a week. Badge swipes will be 'monitored for engagement'. The office has three hundred desks for five hundred staff, and the coffee machine has been broken since the spring.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.employed",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.job",
+            "op": "in",
+            "value": [
+              "office_clerk",
+              "analyst",
+              "programmer",
+              "engineer",
+              "lawyer",
+              "journalist",
+              "producer",
+              "estate_agent"
+            ]
+          }
+        ]
+      },
+      "weight": 1.1,
+      "oncePerLife": true,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "comply",
+          "label": "Comply, and commute",
+          "hint": "Visible to the boss. Hard on everything else.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You badge in every day. {{role.boss.firstName}} notices, and notices the people who do not. The trains notice nothing.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "coffee_badge",
+          "label": "Badge in, then work from home",
+          "hint": "A modern art form. Badge data is data.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You swipe in at nine, have a coffee, and are home by ten-thirty. So is half the floor.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A report on 'swipe-and-go behaviour' circulates with your name on page two. {{role.boss.firstName}} would like a word.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "gamed_the_badge_policy",
+                  "domain": "professional",
+                  "valence": -1,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "push_back",
+          "label": "Organise an open letter",
+          "hint": "Your colleagues will love you. Management will remember you.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Two hundred signatures. The policy softens to three days. Your name is first on the letter, and also on a list.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -12
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "organised_against_rto",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The letter is acknowledged and ignored. The policy stands, and so does your reputation as a troublemaker.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -4
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "organised_against_rto",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_layoff_list",
+      "category": "work",
+      "title": "The Spreadsheet You Were Not Meant to See",
+      "body": "{{role.boss.firstName}} shared the wrong screen in a meeting, and for four seconds you saw a spreadsheet titled 'Restructure v7'. Your name was not on it. {{role.friend.firstName}}'s was, and {{role.friend.firstName}} has just put down a deposit on a flat.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "weight": 0.9,
+      "cooldownYears": 6,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        },
+        {
+          "id": "friend",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "warn",
+          "label": "Warn {{role.friend.firstName}}",
+          "hint": "Loyalty to a friend; a breach of confidence at work.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "{{role.friend.firstName}} starts interviewing that week and has an offer before the announcement. {{role.friend.firstName}} will not forget it.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 20
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "warned_me_about_layoffs",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 7
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.friend.firstName}} tells someone, who tells someone, and the leak is traced back to the screen share and then to you.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 15
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -25
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "warned_me_about_layoffs",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 7
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "leaked_the_restructure",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "silent",
+          "label": "Say nothing",
+          "hint": "Safe for you. You will see the deposit in your head.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The announcement comes a month later. {{role.friend.firstName}} cries in the stairwell. You hand over a tissue and keep your secret.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bargain",
+          "label": "Ask {{role.boss.firstName}} to take you instead",
+          "hint": "A grand gesture. They might accept.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "{{role.boss.firstName}} looks at you for a long moment, then moves {{role.friend.firstName}} to another team instead. Nobody is laid off, this round. You have spent something you cannot see.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -5
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 15
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "risked_their_job_for_mine",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.boss.firstName}} hears the offer, keeps {{role.friend.firstName}} on the list, and files you under 'flight risk'. The next promotion round passes you by without comment.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "tried_to_save_my_job",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_ai_replacement",
+      "category": "work",
+      "title": "The Copperhead Pilot",
+      "body": "{{role.boss.firstName}} has a slide deck about Copperhead Assist, an AI tool that will 'augment' your team. The final slide, which {{role.boss.firstName}} skips quickly, shows the team at half its current size. You have been asked to lead the pilot.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.employed",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.job",
+            "op": "in",
+            "value": [
+              "office_clerk",
+              "analyst",
+              "programmer",
+              "journalist",
+              "producer",
+              "lawyer",
+              "teacher"
+            ]
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        },
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "lead",
+          "label": "Lead the pilot",
+          "hint": "Your stock rises. Your colleagues' falls.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You make the pilot work, more or less. {{role.boss.firstName}} calls it transformational. Three colleagues are 'transitioned'. You are not, this year.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 15
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": -20
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -4
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "automated_my_job_away",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 7
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "adaptability",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sandbag",
+          "label": "Run it honestly and report the failures",
+          "hint": "Honest work. The boss wanted a success story.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Your report lists the errors, the invented citations, the client it nearly insulted. The rollout is paused. {{role.boss.firstName}} is not grateful.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -10
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": 15
+                },
+                {
+                  "type": "ledger",
+                  "role": "colleague",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "saved_our_jobs",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The report is filed and the rollout goes ahead anyway, minus you.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "colleague",
+                  "interaction": "tried_to_stop_it",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Decline and start job-hunting",
+          "hint": "No blood on your hands, no seat at the table.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Someone else leads it. You take recruiters' calls in a meeting room you have booked for 'deep work'.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "networking",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_poaching_offer",
+      "category": "work",
+      "title": "A Recruiter Who Knows Your Salary",
+      "body": "{{role.recruiter.firstName}} from a search firm with a one-word name knows your salary to the nearest thousand, your manager's name, and the fact that you have not had a pay rise in two years. A rival wants you. The offer is real, and the company behind it is the one everyone in your line of work quietly envies.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 22,
+        "max": 64
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.employed",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.jobLevel",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 5,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "recruiter",
+          "select": "new_person",
+          "createIfMissing": true
+        },
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "leverage",
+          "label": "Take it to your boss for a counter",
+          "hint": "Money now. Your boss will know you looked.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "{{role.boss.firstName}} matches it with visible irritation. A retention bonus arrives. So does a slight chill in your one-to-ones.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -8
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "used_an_offer_against_me",
+                  "domain": "professional",
+                  "valence": -1,
+                  "severity": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.boss.firstName}} says, 'Congratulations, then.' You did not intend to resign today.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -20
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "loyal",
+          "label": "Turn it down and tell your boss",
+          "hint": "Goodwill now, which may or may not be cashable.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "{{role.boss.firstName}} is touched, in a managerial way, and remembers it at bonus time.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 12
+                },
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "stayed_loyal",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "consult",
+          "label": "Offer to consult for them on the side",
+          "hint": "Extra income, a conflict of interest, and a secret.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Evenings and weekends, invoiced through a company you set up for the purpose. The money is good. The secret is heavy.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "relationship",
+                  "role": "recruiter",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Your employer's contract has a clause about this, which their lawyer reads to you in a small room.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -25
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 16
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "moonlighted_for_a_rival",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_productivity_tracker",
+      "category": "work",
+      "title": "Tallyware Is Installed",
+      "body": "A new icon appears on your work laptop overnight: Tallyware, which counts keystrokes, takes a screenshot every ten minutes, and gives each employee a daily 'focus score'. Yours, it turns out, is 61. {{role.colleague.firstName}} has already bought a gadget that moves the mouse by itself.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "weight": 0.9,
+      "oncePerLife": true,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "colleague",
+          "select": "colleague",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "perform",
+          "label": "Play to the score",
+          "hint": "Your numbers will be fine. Your work might not.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You learn what Tallyware likes, and do that. Your score is 94. You cannot remember the last time you thought about anything.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "adaptability",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "jiggler",
+          "label": "Buy the mouse-jiggler too",
+          "hint": "Everyone is doing it. Nobody is supposed to be.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The gadget hums on your desk at home. Your score goes up while you are at the supermarket.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A software update detects 'synthetic input'. Six people, you among them, receive a written warning.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "object",
+          "label": "Raise it with {{uk:HR and your union rep|us:HR and an employment lawyer}}",
+          "hint": "Principled. You will be noticed.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You put your objection in writing. The screenshots are quietly switched off for the whole office. Nobody thanks you, which is how you know it worked.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "colleague",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The objection is filed and nothing changes, except that your score is now looked at more often.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_whistleblower",
+      "category": "work",
+      "title": "The Numbers That Do Not Add Up",
+      "body": "You are asked to 'tidy up' a quarterly report for investors. Tidying, it turns out, means moving next year's revenue into this year. {{role.boss.firstName}} calls it 'timing'. The {{uk:Financial Conduct Authority|us:Securities and Exchange Commission}} has a different word for it, and a whistleblowing line.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 21,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.employed",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.job",
+            "op": "in",
+            "value": [
+              "analyst",
+              "office_clerk",
+              "lawyer",
+              "engineer",
+              "programmer"
+            ]
+          }
+        ]
+      },
+      "weight": 0.7,
+      "oncePerLife": true,
+      "interrupt": "danger",
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "comply",
+          "label": "Do as asked",
+          "hint": "Your job is safe today. Your name is on the file.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You tidy the report. It goes out. Nothing happens, and keeps happening, and you start sleeping badly.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "cooked_the_books_together",
+                  "domain": "financial",
+                  "valence": 1,
+                  "severity": 6
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_complicit_accounts"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse, in writing",
+          "hint": "Integrity on paper. Your career here is now complicated.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Your email is polite and specific. The report is quietly corrected by someone else. You are left off the next three meetings.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -15
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "refused_to_fudge_the_numbers",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "label": "Call the regulator's line",
+          "hint": "The right thing, at a personal cost that is hard to predict.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "An investigator with a soft voice takes notes for an hour. Eighteen months later there is a fine, a resignation, and a line in a newspaper about 'a junior employee'. It was you. Nobody at work says so, and everybody knows.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -40
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "courage",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 18
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "ledger",
+                  "role": "boss",
+                  "grudge": 6
+                },
+                {
+                  "type": "memory",
+                  "role": "boss",
+                  "interaction": "reported_me_to_the_regulator",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 9
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The line",
+                  "text": "You rang a number most people only read about, and told the truth."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_crunch_sprint",
+      "category": "work",
+      "title": "Launch Week",
+      "body": "The launch date was set by someone who is not on your team, in a meeting you were not in. The work needs six weeks; you have nine days. {{role.boss.firstName}} has ordered dinner to the office for the foreseeable future and called it 'a celebration'.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 66
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      },
+      "weight": 1.0,
+      "cooldownYears": 4,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "boss",
+          "select": "boss",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "grind",
+          "label": "Grind it out",
+          "hint": "You will deliver. Your body will invoice you later.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Nine days of noodles and adrenaline. It ships. {{role.boss.firstName}} gives a speech thanking 'the whole team' and pays a bonus that does not quite cover the takeaways.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "stressTolerance",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "scope",
+          "label": "Cut the scope and say so",
+          "hint": "Professional. Some people hear it as negative.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You ship half of it, well. {{role.boss.firstName}} is annoyed for a day and relieved for a month.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.boss.firstName}} hears 'cannot' and stops hearing anything else.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -12
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sick",
+          "label": "Call in sick on day five",
+          "hint": "Self-preservation. Your colleagues will pick up the slack.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sleep for fourteen hours. The launch slips a week anyway, and it is not quite clear whose fault that was.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -8
+                },
+                {
+                  "type": "relationship",
+                  "role": "boss",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_side_hustle_launch",
+      "category": "money",
+      "title": "The Thing You Do at Weekends",
+      "body": "For two years you have been making something on the side: {{candles that sell out at the market|a newsletter four thousand people actually open|hand-printed tote bags with dry slogans|a podcast with a small, fierce audience}}. A friend who understands spreadsheets says it could be a business. Your bank balance says it would need to be.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.business.owner",
+            "op": "==",
+            "value": false
+          },
+          {
+            "notFlag": "tech_creator"
+          }
+        ]
+      },
+      "weight": 0.9,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "launch",
+          "label": "Make it a real business",
+          "hint": "Your own company. Your own savings on the line.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You register a name, open an account, and order more stock than feels sane. It is a business now, which mostly means more forms.",
+              "effects": [
+                {
+                  "type": "business_start",
+                  "name": "{{player.surname}} & Co.",
+                  "sector": "media",
+                  "capitalWeeks": 4
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "ambition",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_creator"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hobby",
+          "label": "Keep it a hobby",
+          "hint": "Safer, and it stays fun.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You keep it small and keep it yours. The extra money pays for nice things, and the weekends stay weekends.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sell",
+          "label": "Sell the idea to someone bigger",
+          "hint": "Quick money; you will watch them do it worse.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A small chain buys the name and the recipe. You cash the cheque and wince at every shelf you see it on.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_viral_post",
+      "category": "career_fame",
+      "title": "Four Million Views",
+      "body": "You posted something at eleven at night and went to bed. You wake to a phone that will not stop vibrating. Four million strangers have seen your {{forty-second rant about the bus|video of your grandmother's recipe|joke about your landlord|slightly unhinged review of a sandwich}}. Some of them are already writing to you about 'partnership opportunities'.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "notFlag": "tech_creator"
+      },
+      "weight": 0.9,
+      "oncePerLife": true,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "lean_in",
+          "label": "Lean in and post every day",
+          "hint": "A shot at a following. The internet is not kind for long.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You post daily for three months. The audience sticks, roughly. You are now, by any definition, a creator, and you hate the word.",
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "tech_creator"
+                },
+                {
+                  "type": "stat",
+                  "target": "lifestyle.clout",
+                  "delta": 8
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 5
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "publicSpeaking",
+                  "delta": 1
+                },
+                {
+                  "type": "follow_up",
+                  "event": "tech_influencer_deal",
+                  "afterWeeks": {
+                    "min": 8,
+                    "max": 30
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The second video flops. The third gets a pile-on for something you said badly. You learn quickly what the comments section is for.",
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "tech_creator"
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -8
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "monetise",
+          "label": "Cash in quickly with merchandise",
+          "hint": "Money while the attention lasts.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A print-on-demand shop, a slogan from the video, a week of orders. It pays for a holiday and then stops, like a firework.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 5
+                  }
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "tech_creator"
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delete",
+          "label": "Delete it and lie low",
+          "hint": "Privacy back. Moment gone.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You delete it. Screenshots live on. In a fortnight the internet has someone else.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_influencer_deal",
+      "category": "money",
+      "title": "The Brand Would Love to Work With You",
+      "body": "An email from a 'partnerships manager' at Vigour Daily, who sell gummy vitamins in pastel tins and have recently been described by a consumer magazine as 'optimistic'. They are offering a sum for a three-video campaign that would take you six months to earn otherwise. The brief includes the words 'authentic' and 'no need to mention the study'.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "tech_creator"
+              },
+              {
+                "path": "player.business.media",
+                "op": "==",
+                "value": true
+              },
+              {
+                "path": "player.paths.fame.active",
+                "op": "==",
+                "value": true
+              }
+            ]
+          },
+          {
+            "notFlag": "tech_brand_deal_seen"
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "take",
+          "label": "Take the deal",
+          "hint": "Easy money. Your audience can read.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You film the gummy vitamins in good light. The money is real. So are the comments, and the {{uk:Advertising Standards Authority|us:FTC}} letter about the missing disclosure.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 10
+                  }
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "lifestyle.clout",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "You film it, disclose it properly, and nobody much minds. The money pays the rent until spring.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 10
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "negotiate",
+          "label": "Insist on your own words and a disclosure",
+          "hint": "Less money, maybe none. Credibility intact.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "They agree, slightly baffled. The videos are honest, and oddly, they perform better.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 3
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The partnerships manager 'circles back' and never circles back.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Decline and say why, publicly",
+          "hint": "Principle as content. The brand's lawyers read posts too.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You post the email with the bits about the study highlighted. Your audience loves you for it. Vigour Daily's lawyers send a letter that achieves nothing.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "lifestyle.clout",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "immediate": [
+        {
+          "type": "set_flag",
+          "flag": "tech_brand_deal_seen"
+        }
+      ]
+    },
+    {
+      "id": "tech_algorithm_change",
+      "category": "finance_shocks",
+      "title": "The Feed Has Changed",
+      "body": "Scrollhouse, the platform where most of your audience lives, has announced 'an exciting update to discovery'. Overnight your views fall by two-thirds. The forums are full of theories. The platform's statement says it is prioritising 'meaningful content', which apparently is no longer yours.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "any": [
+          {
+            "flag": "tech_creator"
+          },
+          {
+            "path": "player.business.media",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.paths.fame.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 6,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "chase",
+          "label": "Chase the new algorithm",
+          "hint": "Adapt or vanish. You may not like what you become.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You learn the new rules: longer videos, louder faces, a cliffhanger every forty seconds. The numbers recover. Some of your oldest followers leave.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "adaptability",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You chase it for a month and the rules change again.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "own_list",
+          "label": "Move your audience to a mailing list",
+          "hint": "Slower growth. Nobody can switch it off.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A fraction follow you to the newsletter. It is a small fraction, and it is yours.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": -2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "networking",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quit",
+          "label": "Step back from it entirely",
+          "hint": "Peace of mind. Income gone.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You log out for a month, then for good. You notice the sky again, and your bank balance.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "clear_flag",
+                  "flag": "tech_creator"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_sample_dispute",
+      "category": "money",
+      "title": "Eight Bars, Uncleared",
+      "body": "A track you made {{in your bedroom|on a borrowed laptop|between shifts}} has been picked up by a playlist with millions of listeners. The royalties are starting to mean something. Then a letter from a publisher: the eight-bar loop at the heart of it comes from a 1970s record you found in a charity shop, and its owner, {{role.claimant.firstName}} {{role.claimant.surname}}, would like a word.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "any": [
+          {
+            "any": [
+              {
+                "flag": "tech_creator"
+              },
+              {
+                "path": "player.business.media",
+                "op": "==",
+                "value": true
+              },
+              {
+                "path": "player.paths.fame.active",
+                "op": "==",
+                "value": true
+              }
+            ]
+          },
+          {
+            "path": "player.attributes.creativity",
+            "op": ">=",
+            "value": 13
+          }
+        ]
+      },
+      "weight": 0.8,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "claimant",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "settle",
+          "label": "Settle and share the royalties",
+          "hint": "Fair, and you lose most of the money.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sign over most of the publishing. {{role.claimant.firstName}} turns out to be a retired session player who sends you a handwritten note.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "claimant",
+                  "delta": 20
+                },
+                {
+                  "type": "memory",
+                  "role": "claimant",
+                  "interaction": "paid_me_for_my_sample",
+                  "domain": "financial",
+                  "valence": 2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "Argue it was transformed beyond recognition",
+          "hint": "Lawyers, and a judge who may or may not like music.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A musicologist with a spectacular cardigan testifies on your behalf. You win. The legal bill eats most of the royalties anyway.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 4
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "claimant",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "claimant",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "claimant",
+                  "interaction": "beat_me_in_court",
+                  "domain": "financial",
+                  "valence": -2,
+                  "severity": 6
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "courage",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The judge hums the loop from the bench. You lose, with costs.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 10
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 14
+                },
+                {
+                  "type": "relationship",
+                  "role": "claimant",
+                  "delta": -10
+                },
+                {
+                  "type": "memory",
+                  "role": "claimant",
+                  "interaction": "stole_my_loop",
+                  "domain": "financial",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pull",
+          "label": "Pull the track",
+          "hint": "No dispute, no income.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You take it down. It lives on in somebody's bootleg upload, earning nobody anything.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "relationship",
+                  "role": "claimant",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_design_copied",
+      "category": "money",
+      "title": "Mode Rapide Has Your Design",
+      "body": "The print you designed and sold in small batches, the one with the {{pigeons in hard hats|tube map turned into a cat|bodega cat in a crown}}, is now on a T-shirt in the window of Mode Rapide, the fast-fashion chain, at a price that does not cover the cost of your ink. They have changed one colour. Their legal department is in another country.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "any": [
+          {
+            "any": [
+              {
+                "flag": "tech_creator"
+              },
+              {
+                "path": "player.business.media",
+                "op": "==",
+                "value": true
+              },
+              {
+                "path": "player.paths.fame.active",
+                "op": "==",
+                "value": true
+              }
+            ]
+          },
+          {
+            "path": "player.attributes.creativity",
+            "op": ">=",
+            "value": 13
+          }
+        ]
+      },
+      "weight": 0.8,
+      "oncePerLife": true,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "call_out",
+          "label": "Post a side-by-side comparison",
+          "hint": "The internet loves an underdog. It is also bored by Thursday.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The comparison goes everywhere. Mode Rapide pulls the shirt 'pending review' and your own shop sells out twice.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 4
+                  }
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "business.reputation",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "It gets a few thousand shares and a reply from the brand promising to 'look into it'. They do not.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lawyer",
+          "label": "Send a lawyer's letter",
+          "hint": "Proper, and pricey for a small business.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A firm takes it on a part-contingency basis. Eighteen months later there is a settlement and a confidentiality clause.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The lawyer's letter vanishes into a legal department the size of your borough.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shrug",
+          "label": "Shrug and design the next one",
+          "hint": "Your time is worth more than their attention.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You let it go and draw something better. It is, if anything, a compliment with terrible manners.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_gig_deactivation",
+      "category": "finance_shocks",
+      "title": "Account Deactivated",
+      "body": "You do evening shifts for Hurrier, the delivery app, to make the numbers add up. Tonight the app shows a grey screen: 'Your account has been deactivated following a review of your activity.' There is no phone number. There is a form with a 500-character limit, and a chatbot that says it understands your frustration.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 50
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 0.6,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "appeal",
+          "label": "Appeal through the form, carefully",
+          "hint": "Slow and polite. Sometimes it works.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Eleven days later, an email: 'Following further review, your account has been reactivated.' No explanation. Two weeks of income gone.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The appeal is rejected by the same system that made the first decision.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "organise",
+          "label": "Join the couriers' union campaign",
+          "hint": "Strength in numbers. Takes time you do not have.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A courier union with a borrowed office and a good lawyer takes up a dozen cases at once, yours among them. You are reinstated and, oddly, proud.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The campaign is loud and slow. You find other work before it wins anything.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "networking",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "switch",
+          "label": "Sign up for a rival app the same night",
+          "hint": "Fast. Same problem, new logo.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "By midnight you are on a rival app with a different colour scheme and the same terms and conditions.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "adaptability",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech_resale_bots",
+      "category": "money",
+      "title": "Bots, Trainers, and a Spare Room Full of Boxes",
+      "body": "{{role.mate.firstName}} has a sideline reselling limited-edition trainers and concert tickets, bought in seconds by software and sold on at three times the price. {{role.mate.firstName}} needs a partner with some cash and a spare room. The spreadsheet is very persuasive. The legal position is, at best, nuanced.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 45
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 0.6,
+      "oncePerLife": true,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "mate",
+          "select": "friend",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "in",
+          "label": "Go in on it",
+          "hint": "Quick profit, with a stockroom of risk.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "For a season it is easy money. Your spare room smells of new rubber and your bank account looks unfamiliar.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "mate",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "mate",
+                  "interaction": "went_into_business_with_me",
+                  "domain": "financial",
+                  "valence": 2,
+                  "severity": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The brand cancels every bot order in one sweep and you are left with a room of boxes nobody wants at that price.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "mate",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "memory",
+                  "role": "mate",
+                  "interaction": "lost_money_together",
+                  "domain": "financial",
+                  "valence": -1,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "small",
+          "label": "Lend a little, stay out of it",
+          "hint": "Friendship with a small stake.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You lend a modest sum and decline the boxes. {{role.mate.firstName}} pays you back, eventually, in cash and in trainers.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "mate",
+                  "delta": 6
+                },
+                {
+                  "type": "ledger",
+                  "role": "mate",
+                  "favour": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "label": "Say no",
+          "hint": "Your spare room stays a spare room.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say no. {{role.mate.firstName}} shrugs and finds someone with a garage.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mate",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
