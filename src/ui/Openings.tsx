@@ -68,10 +68,10 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
   const [showAll, setShowAll] = useState(false);
   if (game.age < 15 || game.state.player.retired) return null;
   const market = game.jobMarket();
-  const s = game.state;
   // Notable careers have their own stat-linked entry scenes; they never appear as generic apply buttons.
   const notableJobs = new Set(['athlete', 'lawyer', 'analyst', 'programmer', 'producer']);
   const vacancies = market.vacancies.filter((v) => !notableJobs.has(v.career.id));
+  const s = game.state;
   const open = vacancies.filter((v) => v.eligible);
   const shown = showAll ? vacancies : open.length ? open : vacancies.slice(0, 4);
   const gate = market.closedReason ?? (game.blocked ? 'Answer the card first' : market.waitDays > 0 ? `Next application in ${market.waitDays} day${market.waitDays === 1 ? '' : 's'}` : undefined);
@@ -102,9 +102,9 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
           />
         ))}
       </ul>
-      {market.vacancies.length > shown.length || showAll ? (
+      {vacancies.length > shown.length || showAll ? (
         <button data-nav type="button" className="link" onClick={() => setShowAll((x) => !x)}>
-          {showAll ? 'Only the posts within reach' : `Every vacancy (${market.vacancies.length})`}
+          {showAll ? 'Only the posts within reach' : `Every vacancy (${vacancies.length})`}
         </button>
       ) : null}
     </Group>

@@ -8,6 +8,7 @@ import { multiply } from '../engine/money';
 import { royalBirth } from '../systems/royalty';
 import { startLawCareer } from '../systems/law';
 import { startVenture } from '../systems/venture';
+import { startService } from '../systems/service';
 import { RoyaltyPanel } from './RoyaltyPanel';
 import { LawPanel } from './LawPanel';
 import { EmpirePanel } from './EmpirePanel';
@@ -67,6 +68,9 @@ describe('the new panels render', () => {
     expect(html).toContain('Film &amp; Music');
     startVenture(game.sim, 'Test Labs', 'a product', true);
     expect(renderToStaticMarkup(createElement(EmpirePanel, { game, onChange: () => {} }))).toContain('Founder equity');
+    const serviceGame = adult('ui-empire-service');
+    startService(serviceGame.sim, 'army');
+    expect(renderToStaticMarkup(createElement(EmpirePanel, { game: serviceGame, onChange: () => {} }))).toContain('Operations');
   });
 
   it('gates the partner hub until there is a partner', () => {

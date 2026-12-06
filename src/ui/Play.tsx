@@ -280,7 +280,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   }
 
   return (
-    <div className={`play midnight${wideBusiness && activeTab === 'business' ? ' play-wide-business' : ''}`}>
+    <div className={`play midnight${wideBusiness && activeTab === 'business' ? ' play-wide-business' : ''}${isPriorityTransmission(card) ? ' play-priority' : ''}`}>
       <Starfield />
       <DomainBar
         game={game}
@@ -304,7 +304,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       <Sidebar game={game} />
       {card && <main className="stage stage-card">
         {imprisoned ? <PrisonBanner game={game} /> : <><SceneHeader game={game} compact={Boolean(card)} /><Ticker game={game} /></>}
-          <article className={`card card-holo card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''}`}>
+          <article className={card card-holo card- card-cat-  }>
             <p className="card-kicker">
               {card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : categoryLabel(card.category)} ·{' '}
               {formatDate(cardDay, s.region)}
@@ -362,7 +362,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           {activeTab === 'custody' && <PrisonStage game={game} />}
           {activeTab === 'log' && <LifeLog game={game} onChange={refresh} />}
           {activeTab === 'family' && <FamilyPanel game={game} onChange={refresh} />}
-          {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onNotableEntry={setEntryCareer} />}
+          {activeTab === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onJump={changeTab} onNotableEntry={setEntryCareer} />}
           {activeTab === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
           {activeTab === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
           {activeTab === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}

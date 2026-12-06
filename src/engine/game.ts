@@ -47,6 +47,7 @@ import { MinigameResultSchema, capAutoResolve, gradeForScore, type MinigameArche
 import { tickBusinesses } from '../world/business';
 import { recordAnnal } from './annals';
 import { monthlyRipples } from './ripples';
+import { tickNotableCareer } from '../systems/notableCareers';
 import { applyForJob, jobMarket, type JobMarketView } from '../systems/jobMarket';
 import { acceptOffer, applicationsView, applyToCourse, closeApplications, declineOffers, tickApplications, type ApplicationsView } from './university';
 import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInput, bridgeUnavailable, cardSessionDef, resolveCardWithSession, type BridgeSpec } from './bridges';
@@ -762,6 +763,7 @@ export class Game {
       this.push(...monthlyDepth(sim));
       this.push(...monthlyPower(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
+      this.push(tickNotableCareer(sim));
     }
     tickFinance(sim, stepDays / 7);
     // Send a household account statement per quarter, separate from the costs already debited.

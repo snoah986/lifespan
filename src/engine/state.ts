@@ -124,6 +124,27 @@ export interface DepthState {
   seq: number;
 }
 
+export type NotableCareerId = 'football' | 'military' | 'politics' | 'law' | 'tech' | 'music_film' | 'royalty' | 'syndicate' | 'finance';
+export type CareerTacticalEdge = 'precision' | 'command' | 'public' | 'casework' | 'prototype' | 'rollout' | 'duty' | 'quiet' | 'numbers';
+
+/** Shared progression controls for notable-career entry, training load and the next tactical scenario. */
+export interface NotableCareerProgress {
+  load: number;
+  readiness: number;
+  lastTrainingDay?: Day;
+  lastAttemptDay?: Day;
+  rejectedUntil?: Day;
+  setbacks: number;
+  entryTier?: 1 | 2 | 3;
+  tacticalEdge?: CareerTacticalEdge;
+  edgeSetDay?: Day;
+}
+
+export interface CareerDevelopmentState {
+  careers: Partial<Record<NotableCareerId, NotableCareerProgress>>;
+  outreachSeen: NotableCareerId[];
+}
+
 /** Where the player is based; offshore hubs are bolt-holes rather than simulated cities (systems/travel.ts). */
 export type HubId = 'london' | 'new_york' | 'dubai' | 'marbella' | 'safe_haven';
 
@@ -664,6 +685,8 @@ export interface GameState {
   lifestyle?: LifestyleState;
   /** Late-game stakes, monthly beats and their cool-downs (engine/depth.ts and the systems it calls). */
   depth?: DepthState;
+  /** Notable-career training, entry attempts and recruiter contacts (absent in older saves). */
+  careerDevelopment?: CareerDevelopmentState;
   /** Current base and relocation history. */
   travel?: TravelState;
   /** Memoirs, docuseries and the groomed heir. */

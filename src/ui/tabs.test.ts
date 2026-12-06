@@ -12,9 +12,9 @@ describe('career and crime sub-tab navigation', () => {
     expect(groups).toContain('Deals and empire');
   });
 
-  it('offers the four career sub-tabs in order, with every label filled', () => {
-    expect(CAREER_TABS.map((t) => t.id)).toEqual(['overview', 'market', 'forces', 'receipts']);
-    expect(CAREER_TABS.map((t) => t.label)).toEqual(['Overview', 'Job Market', 'Armed Forces & Intelligence', 'Receipts & Reputation']);
+  it('offers the five career sub-tabs in order, with every label filled', () => {
+    expect(CAREER_TABS.map((t) => t.id)).toEqual(['overview', 'notable', 'market', 'forces', 'receipts']);
+    expect(CAREER_TABS.map((t) => t.label)).toEqual(['Overview', 'Notable careers', 'Job Market', 'Armed Forces & Intelligence', 'Receipts & Reputation']);
     for (const tab of CAREER_TABS) expect(tab.hint.length).toBeGreaterThan(10);
     expect(careerTabLabel('receipts')).toBe('Receipts & Reputation');
   });

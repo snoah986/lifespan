@@ -14,6 +14,8 @@ import type { Game } from '../../engine/game';
 import type { Card } from '../../engine/state';
 import { formatMoney, toMajor } from '../../engine/money';
 import { estateValue } from '../../engine/annals';
+import { careerById } from '../../data/careers';
+import { weeklyWage } from '../../engine/sim';
 import { stageWord } from '../kit';
 import {
   domainAlerts,
@@ -117,7 +119,33 @@ export function WorkspaceHeader({
   const estate = toMajor(estateValue(s));
   const currency = s.player.money.currency === 'USD' ? '$' : '£';
   const netWorth = estate >= 1e6 ? `${currency}${(estate / 1e6).toFixed(2)}m` : estate >= 1e4 ? `${currency}${Math.round(estate / 1e3)}k` : `${currency}${Math.round(estate).toLocaleString('en-GB')}`;
-  const telemetry = def.telemetry(s);
+  const fame = s.player.paths.fame;
+  const liveDeals = (fame.contracts ?? []).filter((deal) => deal.until >= s.day).length + (fame.merchUntil && fame.merchUntil >= s.day ? 1 : 0);
+  const telemetry = activeTab === 'fame' ? [
+    { label: 'Audience', value: `${Math.round(fame.fanbase ?? 0)}%` },
+    { label: 'Love / heat', value: `${Math.round(fame.love ?? 50)} / ${Math.round(fame.heat)}%` },
+    { label: 'Brand / deals', value: `${(fame.brandImage ?? 'clean').replace('_', ' ')} · ${liveDeals}` },
+  ] : activeTab === 'law' ? [
+    { label: 'Cases won', value: `${s.law?.wins ?? 0} / ${(s.law?.wins ?? 0) + (s.law?.losses ?? 0)}` },
+    { label: 'Chambers', value: s.law?.firm ?? 'No chambers' },
+    { label: 'Standing', value: `${Math.round(s.law?.reputation ?? 0)}%` },
+  ] : activeTab === 'empire' ? s.service?.active ? [
+    { label: 'Branch / rank', value: `${s.service.branch} · ${s.service.rank}` },
+    { label: 'Unit readiness', value: `${Math.round(s.service.morale)}%` },
+    { label: 'Operational load', value: `${Math.round(s.service.intel)}%` },
+  ] : s.venture?.status === 'operating' ? [
+    { label: 'Company stage', value: s.venture.stage.toUpperCase() },
+    { label: 'Runway', value: `${Math.max(0, Math.round(s.venture.raisedWeeks + s.venture.valuationWeeks - s.venture.mrrWeeks))} weeks` },
+    { label: 'Founder stake', value: `${Math.round(s.venture.equityPct)}%` },
+  ] : [
+    { label: 'Studio', value: s.studio?.active ? s.studio.name : 'No studio' },
+    { label: 'Royalties', value: `${Math.round(s.studio?.royaltiesWeeks ?? 0)}w / week` },
+    { label: 'Reputation', value: `${Math.round(s.studio?.reputation ?? 0)}%` },
+  ] : activeTab === 'career' ? [
+    { label: 'Current role', value: s.player.job ? careerById(s.player.job.careerId)?.titles[s.player.job.level] ?? s.player.job.careerId : 'Between jobs' },
+    { label: 'Weekly pay', value: formatMoney(weeklyWage(game.sim), { date: s.day }) },
+    { label: 'Stress', value: `${Math.round(s.player.stress)}%` },
+  ] : def.telemetry(s);
   return (
     <section className={`workspace-header tone-${def.accent}`} aria-label="Workspace header">
       <div className="wh-identity">

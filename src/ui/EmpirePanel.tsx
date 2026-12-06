@@ -23,7 +23,7 @@ import { Action, ButtonRow, Field, Group, LockNote, Meter, PanelHead, Pill, Pill
 type EmpireTab = 'venture' | 'studio' | 'service';
 
 export function EmpirePanel({ game, onChange }: { game: Game; onChange: () => void }) {
-  const [tab, setTab] = useState<EmpireTab>('venture');
+  const [tab, setTab] = useState<EmpireTab>(() => game.state.service?.active ? 'service' : game.state.studio?.active ? 'studio' : 'venture');
   const tabs: { id: EmpireTab; label: string }[] = [
     { id: 'venture', label: 'Tech' },
     { id: 'studio', label: 'Film & Music' },

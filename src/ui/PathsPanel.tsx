@@ -205,7 +205,10 @@ export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other liv
   };
   const record = game.state.log.filter((entry) => entry.eventId?.startsWith('path_')).slice(-12).reverse();
   const shown = paths ?? PATH_IDS;
-  const groupAllowed = (a: PathActionView) => !actionGroups || actionGroups.includes(a.group ?? '');
+  // Notable careers now use their stat-linked entry scenes. Keep the underlying
+  // path actions available to simulation callers, but don't offer a bypass in UI.
+  const entryActions = new Set(['crime_join', 'fame_start', 'military_enlist', 'military_commission', 'intel_apply']);
+  const groupAllowed = (a: PathActionView) => !entryActions.has(a.id) && (!actionGroups || actionGroups.includes(a.group ?? ''));
   return (
     <div className="paths-panel">
       <h3 className="drawer-sub">{heading}</h3>

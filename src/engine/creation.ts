@@ -137,6 +137,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free', city: City): GameSta
     world: {},
     business: { companies: [], positions: [] },
     politics: { bills: [] },
+    careerDevelopment: { careers: {}, outreachSeen: [] },
     justiceLedger: [],
     legacy: [],
     scheduled: [],

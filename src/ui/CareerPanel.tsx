@@ -24,6 +24,7 @@ import {
 } from '../systems/careerOverview';
 import { CAREER_TABS, CAREER_PATH_TABS, type CareerTab } from './tabs';
 import { CareerDoors } from './CareerDoors';
+import { NotableCareerStudio } from './NotableCareerStudio';
 import { JobMarket } from './Openings';
 import { PathsPanel } from './PathsPanel';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
@@ -320,7 +321,7 @@ function Forces({ game, onChange, onPlay }: { game: Game; onChange: () => void; 
   );
 }
 
-export function CareerPanel({ game, onChange, onPlay, onNotableEntry }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void; onNotableEntry?: (id: NotableCareerId) => void }) {
+export function CareerPanel({ game, onChange, onPlay, onJump, onNotableEntry }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void; onJump: (tab: import('../engine/earlyLife').DrawerTab | 'football' | 'custody' | 'later') => void; onNotableEntry?: (id: NotableCareerId) => void }) {
   const [tab, setTab] = useState<CareerTab>('overview');
   return (
     <div className="career-workspace">
@@ -351,6 +352,7 @@ export function CareerPanel({ game, onChange, onPlay, onNotableEntry }: { game: 
             <PowerPlays game={game} onChange={onChange} />
           </>
         )}
+        {tab === 'notable' && <NotableCareerStudio game={game} onChange={onChange} onJump={onJump} />}
         {tab === 'market' && <Market game={game} onChange={onChange} />}
         {tab === 'forces' && <Forces game={game} onChange={onChange} onPlay={onPlay} />}
         {tab === 'receipts' && <Receipts game={game} />}

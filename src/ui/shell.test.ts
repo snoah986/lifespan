@@ -70,6 +70,17 @@ describe('the Midnight Command shell renders', () => {
     expect(header).toContain('Military');
   });
 
+  it('shows the active career, Public Life, legal and command telemetry', () => {
+    const game = adult('shell-careers');
+    const renderHeader = (activeTab: string, domain: 'life' | 'business' = 'life') => renderToStaticMarkup(createElement(WorkspaceHeader, {
+      game, domain, activeTab, labels: LABELS, onAdvanceMonth: () => {}, onQuickJump: () => {},
+    }));
+    expect(renderHeader('fame')).toContain('Love / heat');
+    expect(renderHeader('law', 'business')).toContain('Cases won');
+    expect(renderHeader('empire', 'business')).toContain('Studio');
+    expect(renderHeader('career')).toContain('Weekly pay');
+  });
+
   it('opens a searchable Quick-Jump only when asked', () => {
     const closed = renderToStaticMarkup(createElement(QuickJump, { open: false, tabs: ['people', 'crime'], labels: LABELS, onClose: () => {}, onGo: () => {} }));
     expect(closed).toBe('');
