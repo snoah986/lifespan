@@ -1,0 +1,6230 @@
+{
+  "kind": "events",
+  "id": "royalty_2020s",
+  "description": "The crown in the 2020s: memoirs, protests, prime ministers, decrees, treasuries and a cousin with a consortium. All events need an active royal life (player.royalty.active) and work on the invented house in src/systems/royalty.ts; no real royals appear.",
+  "events": [
+    {
+      "id": "roy_memoir_announced",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 0.9,
+      "oncePerLife": true,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "relative",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "A Book Is Coming",
+      "body": "A publisher’s catalogue lists a forthcoming memoir by your {{cousin|aunt’s daughter|second cousin}} {{role.relative.firstName}} {{role.relative.surname}}. The working title is ‘Behind the Green Baize Door’, and the blurb promises ‘the truth the palace never wanted told’. The press office has already had forty calls. Several of them use your name.",
+      "choices": [
+        {
+          "id": "settle",
+          "label": "Make an offer for silence",
+          "hint": "Your own money, and they know you blinked.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "A lawyer you have never met hands over an envelope in a hotel lobby. {{role.relative.firstName}} withdraws the book ‘for personal reasons’. The publisher keeps the advance and a grudge.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 26
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": -1
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -10
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "favour": -2,
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_paid_to_stay_quiet",
+                  "domain": "family",
+                  "valence": -1,
+                  "severity": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.relative.firstName}} takes the money and publishes anyway, with a new chapter about the offer.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 26
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "grudge": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_offered_hush_money",
+                  "domain": "family",
+                  "valence": -2,
+                  "severity": 7
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_published",
+                  "afterWeeks": {
+                    "min": 20,
+                    "max": 40
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "injunction",
+          "label": "Seek an injunction",
+          "hint": "May stop it. Will certainly be reported.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The court grants a narrow injunction on two chapters. The rest goes ahead, now with a sticker on the cover that says ‘The book they tried to ban’.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -25
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_taken_to_court",
+                  "domain": "family",
+                  "valence": -3,
+                  "severity": 7
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_published",
+                  "afterWeeks": {
+                    "min": 16,
+                    "max": 36
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "The judge declines. Freedom of expression, a dry paragraph on the public interest, and costs against you.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 10
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_taken_to_court",
+                  "domain": "family",
+                  "valence": -3,
+                  "severity": 7
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_published",
+                  "afterWeeks": {
+                    "min": 12,
+                    "max": 30
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "call",
+          "label": "Ring {{role.relative.firstName}} yourself",
+          "hint": "Personal and unpredictable; no lawyers.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A long call. Old rooms, old slights, a christening nobody else remembers. {{role.relative.firstName}} agrees to cut the chapter about you. The rest of the family is on its own.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": 20
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "favour": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_heard_out",
+                  "domain": "family",
+                  "valence": 2,
+                  "severity": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 5
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_published",
+                  "afterWeeks": {
+                    "min": 20,
+                    "max": 40
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.relative.firstName}} records the call. A transcript appears in the serialisation.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -3
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -15
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "called_to_plead",
+                  "domain": "family",
+                  "valence": -1,
+                  "severity": 5
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_published",
+                  "afterWeeks": {
+                    "min": 16,
+                    "max": 36
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": "Never complain, never explain",
+          "hint": "Costs nothing now; the book arrives as written.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The palace says it does not comment on works of fiction. Everyone notes the word ‘fiction’.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -5
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_ignored",
+                  "domain": "family",
+                  "valence": -1,
+                  "severity": 4
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_pending"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_published",
+                  "afterWeeks": {
+                    "min": 16,
+                    "max": 36
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_memoir_published",
+      "category": "celebrity",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 16,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "flag": "roy_memoir_pending"
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "relative",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Serialised",
+      "body": "The memoir is out. The Sunday serialisation runs over three weekends, and the second one is about you: a birthday you forgot, a remark at a funeral, a version of your childhood that is unkind and, in two places, accurate. {{role.relative.firstName}} is booked on every breakfast sofa {{uk:in London|us:in New York}}.",
+      "immediate": [
+        {
+          "type": "clear_flag",
+          "flag": "roy_memoir_pending"
+        }
+      ],
+      "choices": [
+        {
+          "id": "silence",
+          "label": "Say nothing at all",
+          "hint": "Dignity holds; the story runs without you.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You open a hospice wing on the Tuesday and say nothing. The pictures do some of the work. Not all of it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_aftermath"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_reckoning",
+                  "afterWeeks": {
+                    "min": 60,
+                    "max": 160
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rebut",
+          "label": "Issue a point-by-point rebuttal",
+          "hint": "Corrects the record; feeds the story another week.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The rebuttal is accurate and nine paragraphs long. It is quoted in full, mostly for comic effect.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "grudge": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_publicly_contradicted",
+                  "domain": "family",
+                  "valence": -2,
+                  "severity": 6
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_aftermath"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_reckoning",
+                  "afterWeeks": {
+                    "min": 60,
+                    "max": 160
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A footnote proves one of the book’s central stories impossible: you were on a tour in another hemisphere. The second print run quietly loses a chapter.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -25
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_caught_out",
+                  "domain": "family",
+                  "valence": -3,
+                  "severity": 7
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_aftermath"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_reckoning",
+                  "afterWeeks": {
+                    "min": 60,
+                    "max": 160
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "interview",
+          "label": "Give your own sit-down interview",
+          "hint": "Big swing on approval, either way.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You are good. Warm, unhurried, funny about yourself. The viewing figures are enormous and the {{uk:republic campaign|us:anti-monarchy crowd}} has a quiet week.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 9
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -4
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_aftermath"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_reckoning",
+                  "afterWeeks": {
+                    "min": 60,
+                    "max": 160
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "One answer runs eleven seconds too long. It becomes the only part anyone remembers.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_aftermath"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_reckoning",
+                  "afterWeeks": {
+                    "min": 60,
+                    "max": 160
+                  }
+                }
+              ]
+            }
+          ],
+          "when": {
+            "path": "player.age",
+            "op": ">=",
+            "value": 18
+          }
+        },
+        {
+          "id": "laugh",
+          "label": "Send {{role.relative.firstName}} flowers",
+          "hint": "Disarming if it lands; patronising if it doesn’t.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "White lilies and a card: ‘Congratulations on the book.’ {{role.relative.firstName}} does not know what to do with this, and neither do the papers.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "received_flowers_after_the_book",
+                  "domain": "family",
+                  "valence": 1,
+                  "severity": 5
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_aftermath"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_reckoning",
+                  "afterWeeks": {
+                    "min": 60,
+                    "max": 160
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A columnist calls it the most passive-aggressive bouquet in modern history. {{role.relative.firstName}} posts a photograph of it in a bin.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -10
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "grudge": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "received_flowers_after_the_book",
+                  "domain": "family",
+                  "valence": -1,
+                  "severity": 5
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_memoir_aftermath"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_memoir_reckoning",
+                  "afterWeeks": {
+                    "min": 60,
+                    "max": 160
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_memoir_reckoning",
+      "category": "legacy",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "flag": "roy_memoir_aftermath"
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "relative",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "The Author Calls",
+      "body": "The royalties ran out some time ago. {{role.relative.firstName}} writes to you by hand, which {{role.relative:he}} has not done since boarding school. The letter is short: {{role.relative:he}} is unwell, the second book was never bought, and {{role.relative:he}} would like to come to Christmas.",
+      "immediate": [
+        {
+          "type": "clear_flag",
+          "flag": "roy_memoir_aftermath"
+        }
+      ],
+      "choices": [
+        {
+          "id": "welcome",
+          "label": "Set a place at the table",
+          "hint": "Family mended; some courtiers will be furious.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Christmas is stiff for an hour and then, somewhere around the cheese, isn’t. Nobody mentions the book. Nobody needs to.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": 30
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "favour": 4,
+                  "grudge": -4
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_forgiven",
+                  "domain": "family",
+                  "valence": 3,
+                  "severity": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 8
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The Author at Christmas",
+                  "text": "{{role.relative.firstName}} came back, and the table was long enough."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "private",
+          "label": "Pay the doctors, privately",
+          "hint": "Kindness at a distance; costs money.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The bills are settled through a trust that does not carry your name. {{role.relative.firstName}} works out who it was within a week.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 12
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": 15
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "had_bills_paid_quietly",
+                  "domain": "family",
+                  "valence": 2,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Do not reply",
+          "hint": "Protects the house; closes the door for good.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The letter goes into a box with the others. {{role.relative.firstName}} does not write again.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "relative",
+                  "delta": -15
+                },
+                {
+                  "type": "ledger",
+                  "role": "relative",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "relative",
+                  "interaction": "was_shut_out",
+                  "domain": "family",
+                  "valence": -3,
+                  "severity": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_procession_protest",
+      "category": "politics",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 16,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.republicanPressure",
+            "op": ">=",
+            "value": 20
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 4,
+      "interrupt": "history",
+      "roles": [],
+      "title": "Not My {{uk:Head of State|us:Sovereign}}",
+      "body": "The procession route is lined twelve deep, and halfway along it a block of yellow placards has been waiting since dawn. ‘Elect the next one’, says one. The broadcasters keep cutting away from it, which is how everyone at home learns it is there.",
+      "choices": [
+        {
+          "id": "acknowledge",
+          "label": "Turn and acknowledge them",
+          "hint": "Respect for dissent; loyalists grumble.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A small nod, unhurried, straight at the placards. A woman lowers hers, surprised. The clip goes round the world as the most gracious thing anyone has done all year.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -3
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The nod is read as a smirk. The campaign prints it on a mug.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "clear",
+          "label": "Let {{uk:the Met|us:the police}} clear the route",
+          "hint": "Order kept; the arrests become the story.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Eleven arrests before you pass, three of them for holding blank sheets of paper. A committee wants to know who gave the order.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "eyes_front",
+          "label": "Eyes front",
+          "hint": "No story either way, unless they make one.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You look at the crowd that came to cheer. The crowd that came to boo is on page seven.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Somebody throws an egg. It misses by a yard. You do not flinch, and that is the picture.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delegation",
+          "label": "Invite their organisers in for tea",
+          "hint": "Bold; the house may not forgive the precedent.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Four republicans, one teapot, forty minutes. They leave still republicans, but polite ones, and their spokesman tells the cameras you listened.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "They refuse, publicly, and frame the refusal. The invitation becomes evidence the institution is rattled.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_jubilee_boos",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.monarch",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": false
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "history",
+      "roles": [],
+      "title": "The Jubilee Concert",
+      "body": "The anniversary concert is outside the palace and the crowd is enormous. When your face appears on the big screen there is a cheer, and underneath the cheer, from somewhere to the left of the stage, a long, organised boo.",
+      "choices": [
+        {
+          "id": "speech",
+          "label": "Rewrite the closing words on the spot",
+          "hint": "A risk with the whole nation watching.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You put the cards down and talk about the people who disagree with you, and why the country is better for having them. The boo stops. Somebody near the front starts clapping, and it spreads.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Without the cards you lose the thread, and a long pause is filled by the boo.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "script",
+          "label": "Stick to the script",
+          "hint": "Safe; forgettable; the boo makes the edit.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The speech is fine. The boo is in every news bulletin. The speech is not.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cut_feed",
+          "label": "Have the broadcaster lower the crowd mics",
+          "hint": "Tidy on television; ugly if anyone finds out.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The boo vanishes from the broadcast. It does not vanish from the forty thousand phones in the crowd.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Nobody notices. The broadcast is warm, the papers are warm, and one sound engineer knows.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_affair_rumour",
+      "category": "romance",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 80
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 6,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "other",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Seen Leaving",
+      "body": "A grainy photograph: you, a side door, a little after one in the morning, and {{role.other.firstName}} {{role.other.surname}} a step behind you. The paper does not say anything happened. It does not have to. It simply runs the photograph very large and the word ‘friend’ in inverted commas.",
+      "choices": [
+        {
+          "id": "deny",
+          "label": "Deny it flatly",
+          "hint": "Strong if true; fatal if it’s later proved otherwise.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "A clean denial, a statement from {{role.other.firstName}}, and the story dies of exposure within a week.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "other",
+                  "delta": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "other",
+                  "interaction": "was_publicly_denied",
+                  "domain": "romantic",
+                  "valence": 0,
+                  "severity": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A second photograph surfaces. The denial becomes the story.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 10
+                },
+                {
+                  "type": "relationship",
+                  "role": "other",
+                  "delta": -10
+                },
+                {
+                  "type": "memory",
+                  "role": "other",
+                  "interaction": "was_publicly_denied",
+                  "domain": "romantic",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "silence",
+          "label": "Say nothing",
+          "hint": "Lets it smoulder; keeps your options open.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Silence reads as a shrug. The rumour lingers like smoke in curtains, mostly harmless, never quite gone.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "other",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sue",
+          "label": "Sue the paper",
+          "hint": "Expensive and slow; wins are rare and loud.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Eighteen months later the paper settles, apologises in a box on page two and pays your costs. Everyone remembers the photograph, not the box.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Discovery is a nightmare. Your diaries are read out in court in a voice that does not suit them.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 20
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "end_it",
+          "label": "End the friendship quietly",
+          "hint": "Kills the story and the friendship.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You stop answering. {{role.other.firstName}} understands, which is somehow worse.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "other",
+                  "delta": -25
+                },
+                {
+                  "type": "ledger",
+                  "role": "other",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "other",
+                  "interaction": "was_dropped_for_appearances",
+                  "domain": "romantic",
+                  "valence": -2,
+                  "severity": 7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_wedding_bill",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.hasPartner",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.married",
+            "op": "==",
+            "value": false
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "partner",
+          "select": "partner",
+          "createIfMissing": false
+        }
+      ],
+      "title": "Who Pays for the Wedding",
+      "body": "The engagement was the easy part. A committee of the {{uk:Commons|us:House}} has now asked, very politely, how much of the wedding the public will be paying for: the security, the flowers, the hired carriages, the ‘modest’ reception for eight hundred. {{role.partner.firstName}} has seen the guest list and would like to know who half these people are.",
+      "choices": [
+        {
+          "id": "private",
+          "label": "Pay for it all privately",
+          "hint": "Approval and peace, at a ruinous personal cost.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You announce that the family will pay for everything except the police. The papers call it the people’s wedding. Your accountant calls it something else.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 40
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -3
+                },
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": 8
+                },
+                {
+                  "type": "memory",
+                  "role": "partner",
+                  "interaction": "had_a_wedding_paid_for",
+                  "domain": "romantic",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "public",
+          "label": "Use {{uk:the Sovereign Grant|us:the household allowance}}",
+          "hint": "Grand day, grand row.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "It is a beautiful day and an expensive one. A think tank costs the flowers per taxpayer and the number is on the front pages by the honeymoon.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "partner",
+                  "interaction": "had_a_grand_wedding",
+                  "domain": "romantic",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "small",
+          "label": "Scale it down",
+          "hint": "Popular and sensible; {{role.partner.firstName}} may mind.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A small chapel, ninety guests, sandwiches you could identify. The country approves. {{role.partner.firstName}} smiles in every photograph and means it in most of them.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": -4
+                },
+                {
+                  "type": "memory",
+                  "role": "partner",
+                  "interaction": "had_a_small_wedding",
+                  "domain": "romantic",
+                  "valence": 0,
+                  "severity": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.partner:his:cap}} family takes it as a slight. A cousin of theirs tells a magazine the palace is ‘ashamed of them’.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": -12
+                },
+                {
+                  "type": "ledger",
+                  "role": "partner",
+                  "grudge": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "partner",
+                  "interaction": "felt_ashamed_of",
+                  "domain": "romantic",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_pm_audience",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.monarch",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": false
+          }
+        ]
+      },
+      "weight": 1.1,
+      "cooldownYears": 3,
+      "interrupt": "history",
+      "roles": [],
+      "title": "The Weekly Audience",
+      "body": "Tuesday evening. {{uk:The Prime Minister|us:The President}} sits opposite you and explains, with a great many charts, a bill you think is cruel. Constitutionally your part is to be consulted, to encourage and to warn. Your private secretary has reminded you twice that it is not to decide.",
+      "choices": [
+        {
+          "id": "warn",
+          "label": "Warn, privately and firmly",
+          "hint": "The constitutional thing; it may even work.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You ask three questions, each worse than the last. The bill comes back from committee with its sharpest edge filed off. Nobody outside the room will ever know.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "{{uk:The Prime Minister|us:The President}} thanks you for your thoughts and changes nothing. Of course.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "assent",
+          "label": "Listen, and give assent when it comes",
+          "hint": "Above politics; you live with the result.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sign it in the usual ink with the usual pen. The monarchy is perfectly neutral, which is to say it agreed.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leak",
+          "label": "Let your displeasure be known",
+          "hint": "Public approval, perhaps; a constitutional row, certainly.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "‘Sources close to the palace’ appear in two papers by Thursday. The government is furious; half the country is delighted; the constitutional historians have a busy month.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The leak is traced to your office. {{uk:Downing Street|us:The White House}} briefs back, hard, and the word ‘meddling’ sticks.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delay",
+          "label": "Sit on royal assent",
+          "hint": "A constitutional crisis you may not win.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Three days without a signature. Then a polite note, then a less polite one, then a lead story about the first refusal in three centuries. You sign. The point is made, and so is a great deal of trouble.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_heir_letters",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.monarch",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": false
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "none",
+      "roles": [],
+      "title": "Letters to Ministers",
+      "body": "For years you have written to ministers about things you care about: hedgerows, hospital food, the architecture of a new estate. A newspaper has won a freedom of information case, and the letters are to be published, every underlined word of them.",
+      "choices": [
+        {
+          "id": "own_it",
+          "label": "Stand by every word",
+          "hint": "Conviction plays well; neutrality takes a knock.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You say you wrote as a citizen who cared. Most of the country, reading about hedgerows, agrees that this is hardly a coup.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "One letter about a planning appeal reads very differently in print. The developer was a friend.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "apologise",
+          "label": "Promise to stop writing",
+          "hint": "Restores the line; you lose a voice you valued.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A short statement: you will in future make your views known through the proper channels. There are no proper channels. That is rather the point.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "Appeal to stop publication",
+          "hint": "Costly; looks like hiding something.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You lose in the higher court too. Now the letters are published with a timeline of how hard you fought to keep them secret.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_pm_defiance",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 3,
+      "interrupt": "danger",
+      "roles": [],
+      "title": "The Chamber Without a Key",
+      "body": "The former {{uk:Prime Minister|us:President}} has gathered a hundred dismissed members of {{uk:Parliament|us:Congress}} in a conference hall {{uk:in Westminster|us:downtown}} and declared it the legitimate {{uk:House|us:Congress}}. They have a quorum, a mace made of cardboard and, increasingly, cameras from every foreign network.",
+      "choices": [
+        {
+          "id": "arrest",
+          "label": "Have the leaders arrested",
+          "hint": "Ends it tonight; makes martyrs of them.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The hall is cleared before midnight. By morning the photographs of grey-haired legislators in plastic cuffs are on every front page outside the country.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 12
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "negotiate",
+          "label": "Offer them a consultative council",
+          "hint": "Splits the opposition; your own side will call it weakness.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Half of them take the seats. The other half call them collaborators. The opposition is now arguing with itself, which is what you wanted.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Nobody accepts. The offer is read aloud in the hall to laughter.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "restore",
+          "label": "Announce elections within the year",
+          "hint": "Gives back power you took; may save the crown.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The announcement is short. The relief in the streets is not. Your generals ask for a private meeting, which you grant, and which goes on for a long time.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 12
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": "Ignore the theatre",
+          "hint": "Costs nothing today.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The hall keeps sitting. Every week it passes a resolution, and every week more people watch.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_cousin_deals",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "cousin",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "The Cousin’s Consortium",
+      "body": "Your cousin {{role.cousin.firstName}} {{role.cousin.surname}} has been spending a lot of time in first-class lounges. The {{uk:FT|us:Journal}} has a story: a consortium called Halberd Meridian, a port concession in a country with no free press, and your family crest on the letterhead of the pitch deck.",
+      "choices": [
+        {
+          "id": "strip",
+          "label": "Strip {{role.cousin.firstName}} of patronages",
+          "hint": "Clean break; a family enemy for life.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The patronages go in a two-line statement. {{role.cousin.firstName}} learns of it from a journalist and never quite forgives the method.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "cousin",
+                  "delta": -30
+                },
+                {
+                  "type": "ledger",
+                  "role": "cousin",
+                  "grudge": 6
+                },
+                {
+                  "type": "memory",
+                  "role": "cousin",
+                  "interaction": "was_stripped_of_titles",
+                  "domain": "family",
+                  "valence": -3,
+                  "severity": 8
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_cousin_cut"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_cousin_fallout",
+                  "afterWeeks": {
+                    "min": 30,
+                    "max": 90
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "Defend {{role.cousin.firstName}} in public",
+          "hint": "Loyalty to family; the story becomes yours.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say {{role.cousin.firstName}} is a private businessman entitled to make a living. The next week’s story is about a second consortium.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "cousin",
+                  "delta": 15
+                },
+                {
+                  "type": "ledger",
+                  "role": "cousin",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "cousin",
+                  "interaction": "was_defended_in_public",
+                  "domain": "family",
+                  "valence": 2,
+                  "severity": 6
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_cousin_defended"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_cousin_fallout",
+                  "afterWeeks": {
+                    "min": 30,
+                    "max": 90
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "label": "Accept a ‘consultancy fee’",
+          "hint": "Real money. A real scandal if anyone looks.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A fee for ‘advice on cultural diplomacy’ lands in an account in a crown dependency. Nobody looks, this year.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 30
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "cousin",
+                  "delta": 10
+                },
+                {
+                  "type": "ledger",
+                  "role": "cousin",
+                  "favour": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "cousin",
+                  "interaction": "shared_the_spoils",
+                  "domain": "financial",
+                  "valence": 1,
+                  "severity": 7
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_cousin_paid"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_cousin_fallout",
+                  "afterWeeks": {
+                    "min": 30,
+                    "max": 90
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A whistleblower at the bank sends the paperwork to {{uk:the SFO|us:federal prosecutors}}.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 30
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 15
+                },
+                {
+                  "type": "memory",
+                  "role": "cousin",
+                  "interaction": "shared_the_spoils",
+                  "domain": "financial",
+                  "valence": 1,
+                  "severity": 7
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_cousin_paid"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_cousin_fallout",
+                  "afterWeeks": {
+                    "min": 20,
+                    "max": 60
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refer",
+          "label": "Refer it to {{uk:the Serious Fraud Office|us:the authorities}}",
+          "hint": "Unimpeachable; you’ve turned in your own blood.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You hand the palace’s file to investigators. The family is appalled. The country is surprised and, on balance, impressed.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -4
+                },
+                {
+                  "type": "relationship",
+                  "role": "cousin",
+                  "delta": -50
+                },
+                {
+                  "type": "ledger",
+                  "role": "cousin",
+                  "grudge": 8
+                },
+                {
+                  "type": "memory",
+                  "role": "cousin",
+                  "interaction": "was_reported_by_family",
+                  "domain": "criminal",
+                  "valence": -3,
+                  "severity": 9
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_cousin_cut"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_cousin_fallout",
+                  "afterWeeks": {
+                    "min": 30,
+                    "max": 90
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_cousin_fallout",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "flag": "roy_cousin_cut"
+              },
+              {
+                "flag": "roy_cousin_defended"
+              },
+              {
+                "flag": "roy_cousin_paid"
+              }
+            ]
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "cousin",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Halberd Meridian, Part Two",
+      "body": "The consortium has collapsed, as consortiums with that sort of name do. {{role.cousin.firstName}} is giving interviews from a borrowed villa, and the subject of every interview is what the family knew.",
+      "immediate": [
+        {
+          "type": "clear_flag",
+          "flag": "roy_cousin_cut"
+        },
+        {
+          "type": "clear_flag",
+          "flag": "roy_cousin_defended"
+        },
+        {
+          "type": "clear_flag",
+          "flag": "roy_cousin_paid"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cooperate",
+          "label": "Hand over every document",
+          "hint": "Transparency; it may implicate you.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The documents show the palace said no, early and in writing. The story turns on {{role.cousin.firstName}} alone.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "cousin",
+                  "delta": -15
+                },
+                {
+                  "type": "ledger",
+                  "role": "cousin",
+                  "grudge": 3
+                }
+              ],
+              "when": {
+                "notFlag": "roy_cousin_paid"
+              }
+            },
+            {
+              "weight": 3,
+              "text": "The documents include an invoice for cultural diplomacy. It is a short invoice, and a long news cycle.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 12
+                }
+              ],
+              "when": {
+                "flag": "roy_cousin_paid"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pay_off",
+          "label": "Pay {{role.cousin.firstName}}’s debts to end it",
+          "hint": "Silence, bought at a price.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The debts are cleared and the interviews stop. The villa’s owner wants it back anyway.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 25
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "cousin",
+                  "delta": 15
+                },
+                {
+                  "type": "ledger",
+                  "role": "cousin",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "cousin",
+                  "interaction": "had_debts_cleared",
+                  "domain": "financial",
+                  "valence": 2,
+                  "severity": 7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "disown",
+          "label": "Disown {{role.cousin.firstName}} publicly",
+          "hint": "Ends the association; the family splits.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A statement says the family has had no contact with {{role.cousin.firstName}} and will have none. Two aunts stop speaking to you as well.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -3
+                },
+                {
+                  "type": "relationship",
+                  "role": "cousin",
+                  "delta": -40
+                },
+                {
+                  "type": "ledger",
+                  "role": "cousin",
+                  "grudge": 6
+                },
+                {
+                  "type": "memory",
+                  "role": "cousin",
+                  "interaction": "was_disowned",
+                  "domain": "family",
+                  "valence": -3,
+                  "severity": 9
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_decree_bread",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 4,
+      "interrupt": "history",
+      "roles": [],
+      "title": "The Price of Bread",
+      "body": "The cost of a loaf has doubled since spring. Your finance minister, who was a hedge-fund manager until you needed one, brings you two folders: a decree fixing the price of staples, and a memo explaining why that would empty the shelves by autumn.",
+      "choices": [
+        {
+          "id": "fix",
+          "label": "Sign the price decree",
+          "hint": "Popular now; shortages later.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Prices fall overnight. By September there are queues outside every supermarket and a market in everything else.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": -2
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_decree_shortage",
+                  "afterWeeks": {
+                    "min": 20,
+                    "max": 40
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "subsidise",
+          "label": "Subsidise it from the crown’s treasury",
+          "hint": "Popular and expensive.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The bakeries are paid the difference. The loaf is cheap, the treasury is not, and your minister writes a new memo.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "market",
+          "label": "Let the market find its level",
+          "hint": "Sound economics; angry streets.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Prices find their level, which is high. The marches start on a Saturday.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_decree_shortage",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 10,
+      "interrupt": "history",
+      "roles": [],
+      "title": "Empty Shelves",
+      "body": "The price decree worked exactly as the memo said it would. There is cheap bread on paper and none in the shops. A queue outside a bakery {{uk:in Lewisham|us:in the Bronx}} turned into a scuffle this morning, and somebody filmed it.",
+      "choices": [
+        {
+          "id": "repeal",
+          "label": "Repeal the decree",
+          "hint": "Admits the mistake; ends the queues.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The decree is lifted with a dry sentence about ‘market conditions’. The bread comes back, at the old high price.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ration",
+          "label": "Introduce rationing",
+          "hint": "Fair, grey, and very memorable.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Ration books, printed in a week. The old people remember the last ones. The young ones post photographs of theirs.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blame",
+          "label": "Blame the bakers for hoarding",
+          "hint": "A villain for the evening news; a lie that will be checked.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Three bakery chains are raided on camera. They had nothing to hoard. Their staff are now very good republicans.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_decree_press",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 5,
+      "interrupt": "none",
+      "roles": [],
+      "title": "The Cartoon",
+      "body": "A satirical weekly has put you on the cover with a crown three sizes too big, sliding down over your eyes. It has sold out twice. Your interior minister has drafted a decree closing it, and has helpfully left a pen beside it.",
+      "choices": [
+        {
+          "id": "close",
+          "label": "Sign the closure",
+          "hint": "One fewer critic; every other one gets louder.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The offices are sealed by noon. By evening the cover is projected six storeys high onto the side of a building opposite the palace.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "laugh",
+          "label": "Frame the cover and hang it in a corridor",
+          "hint": "Disarms the joke; your hardliners hate it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A photographer is allowed to see it hanging there. The weekly’s editor admits, through gritted teeth, that it was well played.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lean",
+          "label": "Have the advertisers leaned on",
+          "hint": "Quiet strangulation. Usually works. Usually leaks.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The adverts dry up over a quarter. The weekly goes monthly, then online, then quiet.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A marketing director keeps the email. It is printed, in full, on the next cover.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_decree_curfew",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.republicanPressure",
+            "op": ">=",
+            "value": 30
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 3,
+      "interrupt": "danger",
+      "roles": [],
+      "title": "After Dark",
+      "body": "Three nights of demonstrations, the third with fires. The commissioner wants a curfew from nine, the army wants it from seven, and your private secretary wants to know whether you have considered going out and talking to them.",
+      "choices": [
+        {
+          "id": "curfew",
+          "label": "A curfew from seven",
+          "hint": "The streets go quiet; the anger does not.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The streets are empty by half past seven. So are the restaurants, the theatres and, by the end of the month, the treasury’s tax receipts.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "label": "Go out and talk to them",
+          "hint": "A huge gamble on your own presence. Security will hate it.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Twenty minutes in a square with a megaphone that keeps cutting out. You are shouted at, then listened to, then shouted at again. Nobody throws anything. The pictures are extraordinary.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 12
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A bottle lands a foot away and your protection officers bundle you into a car. The footage is not the footage anyone wanted.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 5
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 18
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "concede",
+          "label": "Concede one of their demands",
+          "hint": "Defuses tonight; teaches them that it works.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The most hated minister resigns by breakfast. The crowds thin. Some of them say, quite loudly, that they will be back for the next one.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_streaming_deal",
+      "category": "celebrity",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "money",
+      "roles": [],
+      "title": "Lantern+ Calls",
+      "body": "Lantern+, the streaming service with the tasteful logo and the less tasteful true-crime catalogue, would like to make a six-part documentary about your life. The offer is seven figures and access to everything. Your private secretary has read the contract and gone very pale at clause nineteen: ‘final cut’.",
+      "choices": [
+        {
+          "id": "sign_full",
+          "label": "Sign, with full access",
+          "hint": "A fortune and a gamble on how they edit you.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sign. A crew of four moves in with very quiet shoes.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 60
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": 2
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_doc_full"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_streaming_premiere",
+                  "afterWeeks": {
+                    "min": 30,
+                    "max": 60
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sign_control",
+          "label": "Sign only with editorial approval",
+          "hint": "Less money; safer film; looks managed.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Lantern+ halves the fee and agrees. Their director calls it ‘a collaboration’ in the voice people use for root canals.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 25
+                  }
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_doc_controlled"
+                },
+                {
+                  "type": "follow_up",
+                  "event": "roy_streaming_premiere",
+                  "afterWeeks": {
+                    "min": 30,
+                    "max": 60
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Decline",
+          "hint": "No money, no risk, a little old-fashioned.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You decline. Lantern+ makes an unauthorised documentary instead, narrated by an actor who sounds like a disappointed headmaster.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "You decline, and nobody hears about it. Some things stay inside the walls.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_streaming_premiere",
+      "category": "celebrity",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 95
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "flag": "roy_doc_full"
+              },
+              {
+                "flag": "roy_doc_controlled"
+              }
+            ]
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "title": "Premiere Night",
+      "body": "The documentary drops at midnight. By breakfast the internet has watched all six episodes and chosen a scene: you, in episode three, being kind to a stranger, or rude to a waiter, depending on whose clip you saw.",
+      "immediate": [
+        {
+          "type": "clear_flag",
+          "flag": "roy_doc_full"
+        },
+        {
+          "type": "clear_flag",
+          "flag": "roy_doc_controlled"
+        }
+      ],
+      "choices": [
+        {
+          "id": "watch",
+          "label": "Watch it with the family",
+          "hint": "Whatever it is, you face it together.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "It is better than you feared. The episode about your childhood makes your {{mother|father}}’s old dresser cry. The country approves.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -3
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ],
+              "when": {
+                "flag": "roy_doc_controlled"
+              }
+            },
+            {
+              "weight": 2,
+              "text": "It is beautifully made and about a third of the way through it becomes clear that the director did not like you. The country agrees with the director.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -9
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 5
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ],
+              "when": {
+                "flag": "roy_doc_full"
+              }
+            },
+            {
+              "weight": 2,
+              "text": "It is honest, which is to say mixed. Your approval goes up among people under thirty and down among people who write letters to newspapers.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -4
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "promote",
+          "label": "Do the press tour",
+          "hint": "Amplifies whatever it is.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Three interviews, a chat show and a podcast hosted by a man who calls you ‘mate’. The figures are staggering.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -4
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "On the podcast you say something about money you would like back. You do not get it back.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "away",
+          "label": "Be abroad on a charity visit",
+          "hint": "Distance from the fallout; looks evasive.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You are photographed planting a tree in another time zone. The documentary plays without you and is discussed as though you were already dead.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_treasury_review",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": false
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 5,
+      "interrupt": "money",
+      "roles": [],
+      "title": "The Grant Review",
+      "body": "The five-yearly review of {{uk:the Sovereign Grant|us:the household allowance}} is due, and the {{uk:Public Accounts Committee|us:oversight committee}} has asked for the household’s books going back a decade. Somebody has already found the line item for a helicopter.",
+      "choices": [
+        {
+          "id": "open",
+          "label": "Open every book",
+          "hint": "Transparency now; the helicopter will be news.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The books go over in forty-one boxes. The helicopter is mocked for a week; the rest is so dull nobody reports it. The grant is renewed at the same level.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The committee finds three things the palace did not know about, which is worse than finding them.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "label": "Volunteer a cut",
+          "hint": "Popular; leaner household, unhappy staff.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You offer a ten per cent cut before anyone asks. The papers call it a masterstroke. Forty staff are told their posts are under review.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lobby",
+          "label": "Lobby for an increase",
+          "hint": "More money for the household; a fight in public.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The Treasury agrees to an uplift for ‘essential maintenance’. The roofs leak less. The republicans have a new leaflet.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The request is turned down, and leaked, in that order.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tax",
+          "label": "Offer to pay tax on your private income",
+          "hint": "Personally costly; hard for anyone to argue with.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You announce it in a single sentence. The country, which pays tax, is impressed that you will too.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 12
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_treasury_strain",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.treasuryWeeks",
+            "op": "<=",
+            "value": 4
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 3,
+      "interrupt": "money",
+      "roles": [],
+      "title": "The Housekeeping",
+      "body": "The Keeper of the Privy Purse comes to see you with a single page. The household’s reserves are down to a few weeks of running costs. There is a list of options underneath, in order of embarrassment.",
+      "choices": [
+        {
+          "id": "art",
+          "label": "Sell a painting from the collection",
+          "hint": "Cash in hand; a little of the inheritance gone.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A minor eighteenth-century landscape goes to a private buyer through an auction house. The reserves recover. A gap on a corridor wall is noticed by exactly one historian, loudly.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The sale is leaked before it closes. ‘Crown sells nation’s heritage’ is a headline that writes itself.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "open_doors",
+          "label": "Open more of the palace to paying visitors",
+          "hint": "Steady income; less privacy.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Coachloads by the summer. The gift shop sells a tea towel with your face on it, slightly too pink.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "own_pocket",
+          "label": "Top it up from your own money",
+          "hint": "Your money, not the household’s.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You write a cheque. The Keeper does not say thank you, because that would imply it was optional.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 20
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "staff",
+          "label": "Cut the household staff",
+          "hint": "Saves money; loyalty and goodwill take a hit.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Thirty letters go out. One of the recipients has worked here since before you were born.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_aide_bullying",
+      "category": "work",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 8,
+      "oncePerLife": true,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "aide",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "Complaints in the Household",
+      "body": "Three junior staff have filed formal complaints against {{role.aide.firstName}} {{role.aide.surname}}, your private secretary for nine years: shouting, sudden dismissals, a young press officer reduced to tears in a corridor. {{role.aide.firstName}} is also the only person in the building who knows where everything is.",
+      "choices": [
+        {
+          "id": "inquiry",
+          "label": "Order an independent inquiry",
+          "hint": "Fair and public; it may reach your own door.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A barrister spends four months interviewing everyone. The report is careful, damning about {{role.aide.firstName}} and faintly critical of you for not noticing. {{role.aide.firstName}} resigns.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "aide",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "aide",
+                  "grudge": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "aide",
+                  "interaction": "was_investigated",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 7
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The inquiry finds that the culture was set from the top. The phrase ‘from the top’ is in thirty headlines.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                },
+                {
+                  "type": "relationship",
+                  "role": "aide",
+                  "delta": -10
+                },
+                {
+                  "type": "memory",
+                  "role": "aide",
+                  "interaction": "was_investigated",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 7
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "move",
+          "label": "Move {{role.aide.firstName}} quietly to another role",
+          "hint": "Keeps the expertise; the complainants feel unheard.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "{{role.aide.firstName}} becomes something with ‘Special Adviser’ in the title and an office in a different wing. The complaints are closed.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "aide",
+                  "delta": 10
+                },
+                {
+                  "type": "ledger",
+                  "role": "aide",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "aide",
+                  "interaction": "was_protected",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "One complainant goes to a newspaper with an email chain titled ‘Managing the problem’.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "relationship",
+                  "role": "aide",
+                  "delta": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "aide",
+                  "interaction": "was_protected",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "Back {{role.aide.firstName}} publicly",
+          "hint": "Loyalty rewarded; you own whatever comes out next.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say {{role.aide.firstName}} is demanding, as excellence is. Two more complaints arrive within the month.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "aide",
+                  "delta": 20
+                },
+                {
+                  "type": "ledger",
+                  "role": "aide",
+                  "favour": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "aide",
+                  "interaction": "was_defended_by_the_principal",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "settle",
+          "label": "Settle with the complainants privately",
+          "hint": "Ends it with money and an agreement.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Three agreements, three cheques, three signatures. The phrase ‘non-disclosure’ has a way of being disclosed, but not this year.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 15
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": -1
+                },
+                {
+                  "type": "relationship",
+                  "role": "aide",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_heir_refuses",
+      "category": "family",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 38,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.childrenCount",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "child",
+          "select": "child",
+          "createIfMissing": false,
+          "when": {
+            "path": "role.child.age",
+            "op": ">=",
+            "value": 16
+          }
+        }
+      ],
+      "title": "Not Me",
+      "body": "{{role.child.firstName}} asks to see you alone, which {{role.child:he}} has never done before. {{role.child:he:cap}} has thought about it for years: {{role.child:he}} does not want to be next. Not the title, not the uniforms, not the life. {{role.child:he:cap}} would like to be a vet.",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Let {{role.child.firstName}} step back",
+          "hint": "A happier child; questions about the succession.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You draft the statement together, at the kitchen table, in pencil. The country is surprised and then, mostly, kind.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": 25
+                },
+                {
+                  "type": "ledger",
+                  "role": "child",
+                  "favour": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "child",
+                  "interaction": "was_released_from_duty",
+                  "domain": "family",
+                  "valence": 3,
+                  "severity": 9
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -4
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The Kitchen Table",
+                  "text": "{{role.child.firstName}} chose a life, and you held the pencil."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "insist",
+          "label": "Insist on duty",
+          "hint": "The line holds; the relationship may not.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You talk about obligation for an hour. {{role.child.firstName}} stays, and stops telling you things.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": -25
+                },
+                {
+                  "type": "ledger",
+                  "role": "child",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "child",
+                  "interaction": "was_held_to_duty",
+                  "domain": "family",
+                  "valence": -2,
+                  "severity": 9
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 3
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.child.firstName}} hears you out and leaves anyway, by giving an interview.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": -35
+                },
+                {
+                  "type": "ledger",
+                  "role": "child",
+                  "grudge": 6
+                },
+                {
+                  "type": "memory",
+                  "role": "child",
+                  "interaction": "was_held_to_duty",
+                  "domain": "family",
+                  "valence": -3,
+                  "severity": 9
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "half_in",
+          "label": "Offer a half-in arrangement",
+          "hint": "A compromise that has failed before.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Some duties, some privacy, a review in five years. It works, roughly, as long as nobody looks at it too closely.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "child",
+                  "interaction": "was_offered_a_compromise",
+                  "domain": "family",
+                  "valence": 1,
+                  "severity": 7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The press calls it ‘having it both ways’, and holds {{role.child.firstName}} to the photographs.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "child",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "memory",
+                  "role": "child",
+                  "interaction": "was_offered_a_compromise",
+                  "domain": "family",
+                  "valence": -1,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_reluctant_heir",
+      "category": "family",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 16,
+        "max": 40
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.monarch",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.royalty.successionRank",
+            "op": "<=",
+            "value": 4
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "none",
+      "roles": [],
+      "title": "The Line",
+      "body": "You are {{player.royalty.successionRank:ordinal}} in line to the throne, and at a charity dinner a stranger asks you, kindly, whether you ever wanted it. You say yes, automatically. In the car home you realise you have never actually been asked before.",
+      "choices": [
+        {
+          "id": "step_back",
+          "label": "Ask to step back from royal duties",
+          "hint": "A private life; the family and the papers will not take it quietly.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The meeting with the senior household lasts four hours and produces a statement of eleven words. You keep the title and lose the diary.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A tabloid gets the story a day early and calls it a flounce. It sticks for a decade.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "commit",
+          "label": "Commit, and mean it this time",
+          "hint": "Duty with conviction; a smaller private life.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You ask for more engagements, not fewer. The diary fills. Something in you settles.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 5
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "resilience",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cause",
+          "label": "Pick one cause and make it yours",
+          "hint": "A purpose inside the role; a little off-script.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Mental health, rough sleeping, rivers: you choose one and spend a year learning it properly. The campaigners stop rolling their eyes.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "publicSpeaking",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_garden_party_gaffe",
+      "category": "celebrity",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 16,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 6,
+      "interrupt": "none",
+      "roles": [],
+      "title": "A Word at the Garden Party",
+      "body": "Eight thousand guests, cucumber sandwiches, a band playing something from a musical. You ask a nurse, a little too heartily, where she is ‘really’ from. She says {{uk:Croydon|us:Queens}}. Someone at her elbow was recording, and the clip has a million views before the band has packed up.",
+      "choices": [
+        {
+          "id": "apologise",
+          "label": "Apologise to her, in person",
+          "hint": "Humble and right; it confirms the clip was bad.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You ring her yourself. She accepts with more grace than the conversation deserved. The papers report the apology and the original line in the same breath.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "empathy",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "She declines the call, and says so on breakfast television.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "statement",
+          "label": "A palace statement about ‘misinterpretation’",
+          "hint": "Saves face; reads as a non-apology.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The statement is dry and lawyerly and goes down like a cold bath.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "joke",
+          "label": "Make a joke of it at your next engagement",
+          "hint": "Charming if it works; disastrous if it doesn’t.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A self-deprecating line about your own ignorance, delivered perfectly. The room laughs; the clip of the laugh outruns the clip of the gaffe.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 3
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The joke is about the wrong thing. There are now two clips.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 8
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_climate_speech",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 5,
+      "interrupt": "none",
+      "roles": [],
+      "title": "The Summit Speech",
+      "body": "You have been asked to open the climate summit. The draft from {{uk:the Foreign Office|us:the State Department}} is a careful arrangement of nothing. You have your own notes, which mention the government by name.",
+      "choices": [
+        {
+          "id": "bold",
+          "label": "Give your own speech",
+          "hint": "Moves people; strains your constitutional neutrality.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You talk about the river near the house you grew up in, and what has gone from it. Delegates who came to sleep sit forward. A minister tells the papers it was ‘unhelpful’, which helps.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -2
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "One sentence sounds like an attack on a named industry. The industry has excellent lawyers and a very good press office.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ]
+            }
+          ],
+          "when": {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": false
+          }
+        },
+        {
+          "id": "decree",
+          "label": "Announce a decree from the podium",
+          "hint": "You rule; you can simply do it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You announce a ban on new coal by decree, effective at midnight. The hall applauds. The coal regions, at home, do not.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 3
+                }
+              ]
+            }
+          ],
+          "when": {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": true
+          }
+        },
+        {
+          "id": "draft",
+          "label": "Read the draft as written",
+          "hint": "Above politics; nobody remembers it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "It is three minutes of balanced language. The delegates applaud politely. Your private secretary breathes out.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "skip",
+          "label": "Send a recorded message instead",
+          "hint": "Avoids the risk; looks like avoiding the issue.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The recording is played to a half-empty hall during lunch. Someone notes that you flew to a polo match the same weekend.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_hostile_state_visit",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 4,
+      "interrupt": "history",
+      "roles": [],
+      "title": "The State Banquet",
+      "body": "The government has invited the president of a country that jails journalists for a state visit: carriages, a banquet, the full ceremony. Constitutionally, you host whoever you are told to host. Your seating plan puts the man’s chief of police beside your mother.",
+      "choices": [
+        {
+          "id": "host",
+          "label": "Host warmly, as advised",
+          "hint": "Duty done; your own reputation takes a dent.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You toast ‘the long friendship of our peoples’. The pictures of you clinking glasses are used in campaigns for years.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cool",
+          "label": "Host correctly, and coolly",
+          "hint": "Signals without saying; diplomats will notice.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The bare minimum: no walkabout, a short toast, an early night. The ambassador complains privately. The government pretends not to have heard.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rights",
+          "label": "Mention press freedom in your toast",
+          "hint": "A principled line; a diplomatic incident.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "One sentence, very carefully phrased, about the value of a free press. The president’s smile does not move. The trade deal does. The government is incandescent.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -3
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 6
+                }
+              ],
+              "when": {
+                "path": "player.royalty.ruling",
+                "op": "==",
+                "value": false
+              }
+            },
+            {
+              "weight": 1,
+              "text": "One sentence about a free press, from a monarch who closed a weekly last year. The foreign press finds this very funny.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                }
+              ],
+              "when": {
+                "path": "player.royalty.ruling",
+                "op": "==",
+                "value": true
+              }
+            },
+            {
+              "weight": 1,
+              "text": "The guest walks out before the pudding. You are a hero to some and a liability to the Treasury.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ill",
+          "label": "Develop a diplomatic cold",
+          "hint": "Avoids the pictures; fools nobody.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A sniffle is announced and a cousin stands in. The papers count the hours between the sniffle and your next public appearance at a racecourse.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                }
+              ]
+            }
+          ],
+          "when": {
+            "path": "player.royalty.monarch",
+            "op": "==",
+            "value": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "roy_security_scare",
+      "category": "health",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 16,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 8,
+      "interrupt": "danger",
+      "roles": [],
+      "title": "An Intruder",
+      "body": "Ten past three in the morning. Your protection officer is at the bedroom door, very calm, which is how you know it is bad. Someone has got over the wall and as far as the east corridor before being stopped. He is in custody. He had your schedule printed out.",
+      "choices": [
+        {
+          "id": "tighten",
+          "label": "Tighten everything",
+          "hint": "Safer; costly; walkabouts end.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "New fences, new cameras, a review by {{uk:the Met|us:the Secret Service}}, and an end to unannounced public engagements. You are safe and a little further from everyone.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.treasuryWeeks",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carry_on",
+          "label": "Carry on as normal, publicly",
+          "hint": "Courage on show; risk unchanged.",
+          "outcomes": [
+            {
+              "weight": 4,
+              "text": "You do the hospital visit at eleven as planned. Nobody in the crowd knows; everyone on your staff does.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "courage",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A second man is stopped at the hospital entrance with a knife in his bag. You hear about it in the car afterwards. The walkabouts end anyway.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 20
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blame",
+          "label": "Demand heads roll among the police",
+          "hint": "Satisfying; your protection team will remember.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Two officers are moved and a commander retires early. The men who stand outside your door are noticeably more formal.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_loyalist_petition",
+      "category": "politics",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.monarch",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.ruling",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.royalty.loyalistPressure",
+            "op": ">=",
+            "value": 55
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 6,
+      "interrupt": "history",
+      "roles": [],
+      "title": "The Loyal Address",
+      "body": "A group of peers, a retired general and a newspaper proprietor have put their names to a ‘loyal address’ urging you to ‘restore the Crown’s proper authority’ in these chaotic times. It has two hundred thousand signatures. It is, to anyone who reads it twice, an invitation to suspend {{uk:Parliament|us:Congress}}.",
+      "choices": [
+        {
+          "id": "reject",
+          "label": "Reject it, publicly",
+          "hint": "Constitutional hero; your loudest friends turn cold.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Two sentences on the steps: the Crown serves {{uk:Parliament|us:the constitution}}, not the other way round. The proprietor’s paper turns on you within the week.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "silence",
+          "label": "Receive it and say nothing",
+          "hint": "Keeps your options open, and everyone guessing.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The address is accepted ‘with thanks’. The silence is read in two opposite directions at once, which suits nobody but you.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meet",
+          "label": "Meet the signatories privately",
+          "hint": "Learns who your real allies are; terrible if it leaks.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A long lunch in a club with no women in the portraits. You learn a great deal about who would stand where.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A waiter recognises you. The photograph of the lunch is captioned ‘The Plot’.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.republicanPressure",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_regency_whispers",
+      "category": "legacy",
+      "stages": [
+        "old_age"
+      ],
+      "age": {
+        "min": 70,
+        "max": 110
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.monarch",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "oncePerLife": true,
+      "interrupt": "none",
+      "roles": [],
+      "title": "Counsellors of State",
+      "body": "You have missed three engagements this year and fallen asleep, briefly, during an investiture. A senior courtier asks, with infinite tact, whether you might consider letting the heir carry more of the load: the speeches, the travel, perhaps the audiences.",
+      "choices": [
+        {
+          "id": "share",
+          "label": "Share the load",
+          "hint": "Graceful; the spotlight moves on.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The heir takes the tours and you keep the audiences. The country finds the arrangement touching. You find the afternoons very long.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse; you will do it all",
+          "hint": "Pride and continuity; health may pay.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You do every engagement on the list and two that are not. Your doctor writes a letter you do not read.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You faint at a remembrance service. It is only a minute, and every camera catches it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "abdication_talk",
+          "label": "Begin talking quietly about stepping down",
+          "hint": "A clean handover, years from now. Or sooner.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The conversations begin, on paper, in a locked drawer. Knowing the door is there makes the room easier to stand in.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -6
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "roy_considering_abdication"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_charity_patron",
+      "category": "money",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 100
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 10,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "ceo",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "title": "The Patron’s Name",
+      "body": "A children’s charity you have been patron of for twelve years has been referred to the {{uk:Charity Commission|us:state attorney general}}. Its chief executive, {{role.ceo.firstName}} {{role.ceo.surname}}, appears to have spent a good deal of donated money on a house in the country and a horse named Endeavour.",
+      "choices": [
+        {
+          "id": "resign",
+          "label": "Resign the patronage at once",
+          "hint": "Clean hands; the charity may not survive.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Your name comes off the letterhead by lunchtime. The charity folds within the year, and the children it helped go on a waiting list somewhere else.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "ceo",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "ceo",
+                  "grudge": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "ceo",
+                  "interaction": "was_dropped_by_the_patron",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rescue",
+          "label": "Stay, and fund a rescue",
+          "hint": "Saves the charity; costs you, and ties you to it.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You put in money of your own and install an interim board. The charity survives. The horse is sold.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 15
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "ceo",
+                  "delta": -10
+                },
+                {
+                  "type": "memory",
+                  "role": "ceo",
+                  "interaction": "was_removed_by_the_patron",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The audit finds you signed off two of the worst expenses yourself, without reading them.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 15
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "memory",
+                  "role": "ceo",
+                  "interaction": "was_removed_by_the_patron",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "defend",
+          "label": "Stand by {{role.ceo.firstName}} until the facts are in",
+          "hint": "Loyal; dangerous if the facts are bad.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The facts are in. They are bad. Your statement of support is reprinted next to them.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": -7
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.scandals",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "ceo",
+                  "delta": 15
+                },
+                {
+                  "type": "ledger",
+                  "role": "ceo",
+                  "favour": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "ceo",
+                  "interaction": "was_stood_by",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The commission finds sloppiness, not theft. {{role.ceo.firstName}} survives and never forgets who stood by {{role.ceo:him}}.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "ceo",
+                  "delta": 25
+                },
+                {
+                  "type": "ledger",
+                  "role": "ceo",
+                  "favour": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "ceo",
+                  "interaction": "was_stood_by",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roy_succession_poll",
+      "category": "celebrity",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 16,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.royalty.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.royalty.monarch",
+            "op": "==",
+            "value": false
+          },
+          {
+            "path": "player.royalty.successionRank",
+            "op": "<=",
+            "value": 3
+          },
+          {
+            "path": "player.royalty.rank",
+            "op": "!=",
+            "value": "consort"
+          }
+        ]
+      },
+      "weight": 1.0,
+      "cooldownYears": 6,
+      "interrupt": "none",
+      "roles": [],
+      "title": "Who Should Be Next",
+      "body": "A Sunday paper has commissioned a poll: which member of the family would the public prefer as the next monarch? You come {{second|third|a distant fourth}}, behind a cousin who has done nothing except be photographed with dogs.",
+      "choices": [
+        {
+          "id": "campaign",
+          "label": "Raise your profile",
+          "hint": "Approval up; looks like campaigning for a throne.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You double the engagements and start saying yes to cameras. The next poll has you second. The family has noticed.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "royalty.loyalistPressure",
+                  "delta": -2
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dogs",
+          "label": "Get a dog",
+          "hint": "Light, harmless, slightly beneath you.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A rescue lurcher named Admiral. The pictures are adorable and you are genuinely fond of him.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rise_above",
+          "label": "Ignore it entirely",
+          "hint": "The line is the line; polls are weather.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Nobody changes the order of succession because of a poll. You remind yourself of that most mornings.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
