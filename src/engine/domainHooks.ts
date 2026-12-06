@@ -152,6 +152,7 @@ export function domainField(s: GameState, domain: string, field: string | undefi
         case 'trust': return f.trust ?? 50;
         case 'mood': return f.mood ?? 60;
         case 'injured': return f.outDays > 0;
+        case 'outDays': return f.outDays;
         case 'apps': return f.apps;
         case 'goals': return f.goals;
         case 'pro': return f.tier >= 4;

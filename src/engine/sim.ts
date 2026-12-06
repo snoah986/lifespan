@@ -244,22 +244,9 @@ function playerField(sim: Sim, parts: string[]): unknown {
       return Object.values(sim.state.npcs).some((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n));
     case 'childrenCount':
       return Object.values(sim.state.npcs).filter((n) => n.relation === 'child').length;
-    case 'football': {
-      // Grassroots and club football: content can ask how far the playing career has gone.
-      const f = p.football;
-      if (!f) return undefined;
-      switch (sub) {
-        case 'tier': return f.tier;
-        case 'club': return f.club;
-        case 'form': return f.form;
-        case 'fatigue': return f.fatigue;
-        case 'apps': return f.apps;
-        case 'goals': return f.goals;
-        case 'buzz': return f.buzz;
-        case 'outDays': return f.outDays;
-        default: return undefined;
-      }
-    }
+    case 'football':
+      // Club football: tier, form, fitness, buzz… (engine/domainHooks.ts). A stopped career reads as inactive.
+      return domainField(sim.state, 'football', sub);
     case 'office': {
       const o = p.office;
       if (!o) return undefined;
