@@ -1,0 +1,5196 @@
+{
+  "kind": "events",
+  "id": "football_2020s",
+  "description": "Football careers in the 2020s: academy teenagers, non-league grafters and professionals. Deadline day, agents, dressing rooms, the press, injuries, sponsors and the shirt off your back. Every event gates on player.football.active.",
+  "events": [
+    {
+      "id": "fb_academy_under_review",
+      "category": "career_fame",
+      "title": "Under Review",
+      "body": "The retained list goes up on a Friday, as it always does, pinned beside the physio room like a parish notice. Your name is not in the column marked Retained, nor in the one marked Released. It sits alone under a heading someone has typed in bold: Under Review. The academy manager says you have until the spring to make it a short conversation.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 14,
+        "max": 17
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [],
+      "choices": [
+        {
+          "id": "extra_sessions",
+          "label": "Double the extra sessions",
+          "hint": "Better odds of staying on. Your legs, and your schoolwork, pay.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You are first in and last out for three months. The coaches notice. So does your form, and so do your teachers, who have started writing 'tired' in the margins.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You train like a convert and pull a groin in February doing a drill nobody asked you to do. Under Review becomes Out, for six weeks at least.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 40
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_honest",
+          "label": "Ask what they actually think",
+          "hint": "A straight answer. It may not be a kind one.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The academy manager is honest in the way of men who have done this four hundred times. Your first touch is fine. Your decisions are slow. It stings for a week, and then it becomes something to work on.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 5
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You get a speech about attitude that seems to be about somebody else entirely. You come away none the wiser and slightly more frightened.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "plan_b",
+          "label": "Quietly build a plan B",
+          "hint": "Revise for your exams too. Steadier nerves; the coaches may read it as doubt.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You split the week between the training ground and the kitchen table. Your mocks come back better than anyone expected, and the coaches start to look at you as if you have one foot out of the door.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -6
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "intelligence",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_academy_mate_released",
+      "category": "career_fame",
+      "title": "Released",
+      "body": "{{role.teammate.firstName}} comes out of the office holding a folder with the club crest on it and a list of trial dates at clubs two divisions down. You have been in the same {{uk:car-share|us:carpool}} since you were nine. {{role.teammate.firstName}} says it's fine. It is plainly not fine.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 14,
+        "max": 17
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "teammate",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay_with",
+          "label": "Skip the gym and sit with them",
+          "hint": "A friend kept. The coaches like you in the gym.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sit on the wall outside the training ground for two hours, mostly not talking. Years later, {{role.teammate.firstName}} will still mention it.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": 20
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "stayed_after_release",
+                  "domain": "social",
+                  "valence": 3,
+                  "severity": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "send_contacts",
+          "label": "Pass on a scout's number",
+          "hint": "Costs you nothing but a favour you might want later.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You hand over the number of a scout who once took an interest in you. {{role.teammate.firstName}} gets a trial at a club in the {{uk:National League|us:second division}} and, eventually, a contract.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": 15
+                },
+                {
+                  "type": "ledger",
+                  "role": "teammate",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "passed_on_a_contact",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The scout never calls back. {{role.teammate.firstName}} thanks you anyway, a little too politely.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "passed_on_a_contact",
+                  "domain": "professional",
+                  "valence": 1,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_distance",
+          "label": "Keep your distance",
+          "hint": "Released players are bad luck, the older lads say. Your focus stays where it is.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You are busy for a few weeks, and then it is too late to be anything else. {{role.teammate.firstName}}'s number drifts down your phone until it disappears.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": -15
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "went_quiet_after_release",
+                  "domain": "social",
+                  "valence": -2,
+                  "severity": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_academy_first_team_training",
+      "category": "career_fame",
+      "title": "Called Up to Train",
+      "body": "A text at seven in the morning: first-team training, ten o'clock, bring your own boots. You are there to make up the numbers in a small-sided game, and everyone knows it, and you know that everyone knows it.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 15,
+        "max": 17
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "path": "player.football.form",
+            "op": ">=",
+            "value": 50
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "go_in_hard",
+          "label": "Go in hard",
+          "hint": "Make an impression. The senior pros may not enjoy it.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You win the ball off a full international with a tackle that is entirely fair and entirely unwelcome. The manager laughs. The international does not.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 12
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You go in hard, mistime it, and spend the rest of the session being nutmegged by people who are being paid to enjoy it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_simple",
+          "label": "Keep it simple",
+          "hint": "Pass, move, don't lose it. Safe, and possibly forgettable.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Two touches, every time. Nobody notices you, which, one of the coaches tells you afterwards, is the point.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 3
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You keep it so simple that nobody can quite recall you being there. You are not asked back that month.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_senior",
+          "label": "Ask a senior pro for advice",
+          "hint": "A mentor, maybe. A dressing-room joke, maybe.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A full-back with three hundred league games behind them tells you to eat properly and stay off your phone. Then, unexpectedly, gives you a lift home.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The club captain looks at you for a long second and asks whose kid you are. The others find it very funny.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 2
+    },
+    {
+      "id": "fb_academy_boot_offer",
+      "category": "career_fame",
+      "title": "A Pair of Boots",
+      "body": "A rep from Strivon, who make boots in colours not found in nature, wants to send you free pairs and, in return, the occasional photo. There is also a 'content agreement', six pages long, which your {{uk:mum|us:mom}} has read twice and understood once.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 14,
+        "max": 17
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "sign_it",
+          "label": "Sign the content agreement",
+          "hint": "Free kit and attention. Obligations you are too young to read properly.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The boots arrive in a box the size of a coffin. So do the requests: a video here, a tagged post there. Your feed fills up with strangers.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Clause eleven turns out to mean you cannot wear any other brand until you are nineteen. The academy kit man is not delighted.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "boots_only",
+          "label": "Take the boots, skip the contract",
+          "hint": "Less exposure, fewer strings.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The rep shrugs and sends one pair, then none. They fit beautifully.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Wait until you're older",
+          "hint": "Nothing gained now. Nothing signed away.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say no thank you. The coaches, who have seen sixteen-year-olds with sponsors before, seem quietly pleased.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_academy_exams_clash",
+      "category": "career_fame",
+      "title": "Exams Week",
+      "body": "Your {{uk:GCSEs|us:finals}} land in the same fortnight as a youth cup semi-final and two scout-heavy friendlies. The education officer at the academy, who takes her job more seriously than anyone else in the building, would like a word.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 15,
+        "max": 16
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "revise",
+          "label": "Revise; miss the friendlies",
+          "hint": "Your grades improve. A scout may see someone else.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sit at the kitchen table with a highlighter while someone from the year below scores twice in front of three scouts. Your results, in August, are better than your brother's were.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "intelligence",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -3
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "play_all",
+          "label": "Play everything",
+          "hint": "Eyes on you. The exams take what's left.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You play all three games and sit your exams half asleep. The semi-final goes well. Maths does not.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You play all three, score in none, and sleep through the alarm before physics.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "split",
+          "label": "The semi-final only",
+          "hint": "A compromise. Compromises are rarely loved.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You play the semi, revise the rest. Nobody is thrilled; nobody is disappointed. The education officer calls it 'mature', which feels like an insult.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_academy_growth_pain",
+      "category": "health",
+      "title": "Knees",
+      "body": "You have grown four inches since Christmas and your knees have not been consulted. There is a hot, specific ache below each kneecap after every session. The physio says it is common in boys and girls your age, and that it passes, and that how you train in the meantime matters.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 16
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "manage",
+          "label": "Follow the load plan",
+          "hint": "Fewer sessions for a while. It heals properly.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Six weeks of reduced training, ice and boredom. The ache fades. A teammate who ignored theirs still limps at nineteen.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 14
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "play_through",
+          "label": "Play through it",
+          "hint": "Keep your place. It may get worse.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You keep playing. It hurts, then it hurts less, then one morning it does not.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -3
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You keep playing, and in October you cannot get down the stairs. The physio is very polite about it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 45
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_academy_agent_gift",
+      "category": "career_fame",
+      "title": "The Man With the Trainers",
+      "body": "Someone has been talking to your family. A pair of limited-edition trainers arrives at the house, then a phone call about 'representation', then an invitation to dinner. At your age it is against the rules for an agent to sign you. Everyone involved knows the rules, which is why nobody mentions them.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 16
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "send_back",
+          "label": "Send the trainers back",
+          "hint": "Clean. The man will remember the slight.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The box goes back with a note your {{uk:mum|us:mom}} wrote very carefully. The calls stop. A year later the same man is representing your closest rival.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_quiet",
+          "label": "Keep them and say nothing",
+          "hint": "Nice trainers. A debt you did not agree to.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The trainers are very good. The man calls again on your sixteenth birthday as if you had an understanding. In a sense, you do.",
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "fb_owes_early_agent"
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A coach sees the trainers, recognises the box, and has a conversation with the academy manager that you are not part of.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tell_club",
+          "label": "Tell the academy",
+          "hint": "The rules are on your side. Some families will call it grassing.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The academy's welfare officer writes it all down and thanks you. Word gets round the parents' {{uk:WhatsApp|us:group chat}}, as word does.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_nl_shift_clash",
+      "category": "career_fame",
+      "title": "Tuesday Nights",
+      "body": "Your day-job rota has you on lates on Tuesdays and Thursdays from next month, which is to say on training nights. The {{uk:gaffer|us:coach}}, who also runs a {{uk:plastering firm|us:plumbing business}}, says he understands. He says it in the voice of a man who will pick someone else.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 34
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": "==",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "swap_shifts",
+          "label": "Beg your way off the late shift",
+          "hint": "Football first. Your boss will remember it.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You swap, plead and bargain your way back to days. Training is fine. Work notices you are always asking.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You swap the shifts and lose the overtime that was paying the rent. Saturday's cash goes on it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 6
+                },
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "take_shifts",
+          "label": "Take the shifts",
+          "hint": "The money is real. Your place in the side may not be.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You work the lates and turn up on Saturdays half-trained. The {{uk:gaffer|us:coach}} starts you on the bench, then not at all.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": -5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "train_alone",
+          "label": "Train alone in the mornings",
+          "hint": "Keeps you sharp. Wears you out.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Six a.m. in the park with a bag of balls and a dog walker's sympathy. You keep your fitness, and your place, just.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 12
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 3
+    },
+    {
+      "id": "fb_nl_envelope",
+      "category": "money",
+      "title": "The Envelope",
+      "body": "Saturday's wages come in a brown envelope from the chairman's jacket, as they have since the club was founded. This season the treasurer has started asking whether everybody is 'all square with {{uk:HMRC|us:the IRS}}'. He asks it looking at the floor.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 35
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": "==",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "declare",
+          "label": "Declare every penny",
+          "hint": "Honest and dull. Less in your pocket.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You fill in a self-assessment form for the first time in your life. It takes a weekend and a fair amount of language.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.5
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cash_is_cash",
+          "label": "Cash is cash",
+          "hint": "More money now. A small risk that is never quite zero.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "Nobody ever asks. The envelopes keep coming.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A letter arrives about 'undeclared income from sporting activity'. Somebody at another club has been audited and named names.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "correspondence",
+                  "kind": "letter",
+                  "sender": "HM Revenue & Customs",
+                  "subject": "Undeclared income",
+                  "body": "We have received information that you may have received payments that were not declared. Please contact us within 30 days."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 5
+    },
+    {
+      "id": "fb_nl_cup_draw",
+      "category": "career_fame",
+      "title": "The Draw",
+      "body": "The cup draw is on the radio at Monday lunchtime and the whole club listens to it in the bar. Your number comes out next to a top-flight side. By teatime there is a camera crew outside the tea hut and the chairman is wearing a tie.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 35
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": "==",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "all_in",
+          "label": "Treat it like a final",
+          "hint": "The biggest game of your life. Your legs, and your nerves, will feel it.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You lose four-one, but you score the one, a scuffed thing at the near post that is replayed on national television eleven times. Scouts who have never heard of you now have.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 20
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 12
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 3
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The Cup",
+                  "text": "Four-one down and a scuffed goal at the near post. The whole town saw it."
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "You lose six-nil and spend most of the evening watching the ball go past you. The pint afterwards, with the opposing full-back, is the best part.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 12
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A draw. A replay. A night when an entire town forgets what it does for a living.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 25
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 15
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The Replay",
+                  "text": "A draw against the top flight, and a town that forgot itself for a night."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "enjoy_it",
+          "label": "Enjoy the day",
+          "hint": "Less pressure, fewer headlines.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You swap shirts at half-time with someone you have on a poster at home. You lose comfortably, and you do not mind at all.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_nl_sunday_ringer",
+      "category": "money",
+      "title": "A Sunday Morning",
+      "body": "A man from a Sunday league side wants you as a ringer for their cup final. Cash, under a false name, on a council pitch with dog walkers on the touchline. It breaks your registration rules, and possibly your ankle.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 34
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": "==",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "play",
+          "label": "Play for the cash",
+          "hint": "Easy money. If your club finds out, it is not easy any more.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You win it on your own, pocket the cash and go home before the trophy photo.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.6
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Someone posts a video. Your own club's secretary watches it on Monday morning.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.6
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -15
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Decline",
+          "hint": "Nothing earned. Nothing risked.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You stay in bed. The man calls you something unrepeatable and never calls again.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 4
+    },
+    {
+      "id": "fb_nl_scout",
+      "category": "career_fame",
+      "title": "A Scout in the Stand",
+      "body": "There is a man in the stand with a notepad and a club coat zipped to the chin, and everyone on the pitch has seen him. Word in the dressing room is that he is from a league club looking for {{uk:a striker|us:a forward}}, or a full-back, or nobody in particular.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 26
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": "==",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "show_off",
+          "label": "Play to the stand",
+          "hint": "Flicks and long shots. Could be brilliant; could cost the team.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You try everything, and for once everything comes off. The man's pen moves.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 15
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -4
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "You try everything. The team loses, the {{uk:gaffer|us:coach}} hooks you at half-time, and the man has gone by the second half.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "team_game",
+          "label": "Play the team's game",
+          "hint": "Reliable. Easy to overlook.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You do your job. A scout who knows what he is looking for writes 'does his job' and underlines it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You do your job and the man leaves at seventy minutes to watch the other side's left-back.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 2
+    },
+    {
+      "id": "fb_deadline_call",
+      "category": "career_fame",
+      "title": "Deadline Day",
+      "body": "Nine in the morning on the last day of the window, and {{role.agent.firstName}} is already on the phone. {{uk:Castlegate United|us:Harlem River SC}} have made an offer. Your own club would take it. There is a medical slot at four and a helicopter, apparently, though {{role.agent.firstName}} may be exaggerating about the helicopter.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 33
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "agent",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "label": "Go for the medical",
+          "hint": "A new club and a pay rise. You leave a dressing room behind.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You pack a bag in eight minutes. A car is outside before you have finished. {{role.agent.firstName}} sounds happier than you have ever heard {{role.agent:him}}.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "follow_up",
+                  "event": "fb_deadline_medical",
+                  "afterWeeks": {
+                    "min": 0,
+                    "max": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "label": "Stay and fight for your place",
+          "hint": "Loyalty, and a manager who now knows you nearly left.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You tell {{role.agent.firstName}} no. There is a long pause on the line, the sound of a commission evaporating.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": -12
+                },
+                {
+                  "type": "ledger",
+                  "role": "agent",
+                  "grudge": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leverage",
+          "label": "Use it to get a new contract",
+          "hint": "Shrewd. Everyone will know what you did.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "By lunchtime your own club has found money for a new deal. By teatime the dressing room has found out how.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 4
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                },
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Your club calls the bluff. The other side withdraw at five. You are where you started, minus some goodwill.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 3
+    },
+    {
+      "id": "fb_deadline_medical",
+      "category": "career_fame",
+      "title": "The Medical",
+      "body": "A private clinic off a motorway junction. A doctor who doesn't look up, a scan, a treadmill and a stack of forms. At half six somebody notices something about your old ankle and calls somebody else. The window shuts at eleven.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 33
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "agent",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait",
+          "label": "Sit tight and wait",
+          "hint": "It is out of your hands. Mostly.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "The forms go through at 10:52. You hold up a scarf in a dark car park and smile for a photographer who has been waiting since lunch.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -15
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                },
+                {
+                  "type": "follow_up",
+                  "event": "fb_deadline_aftermath",
+                  "afterWeeks": {
+                    "min": 6,
+                    "max": 12
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The fax machine (there is, unbelievably, a fax machine) jams. The paperwork arrives at 11:03. You drive home to the club you were leaving.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                },
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pull_out",
+          "label": "Pull out",
+          "hint": "You are not sure about any of this. The agent will be.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You put your coat on and drive home. {{role.agent.firstName}} rings six times. On Monday your own manager shakes your hand and doesn't mention it.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": -18
+                },
+                {
+                  "type": "ledger",
+                  "role": "agent",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "agent",
+                  "interaction": "walked_out_of_a_deal",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fb_deadline_aftermath",
+      "category": "career_fame",
+      "title": "New Dressing Room",
+      "body": "Two months in and the new place is still a building where you don't know which door the canteen is behind. The captain, {{role.captain.firstName}}, has been polite in a way that isn't the same as friendly. The fans haven't made up their minds.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 34
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "captain",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "buy_round",
+          "label": "Organise a team night out",
+          "hint": "Friends quickly. A headline, possibly.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A private room, a karaoke machine, and {{role.captain.firstName}} singing a power ballad with real commitment. You are in.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 15
+                },
+                {
+                  "type": "relationship",
+                  "role": "captain",
+                  "delta": 15
+                },
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.5
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Someone photographs the night out, and the front page wants to know why the new signing was dancing after a home defeat.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 8
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_head_down",
+          "label": "Let your football talk",
+          "hint": "Slow, but it holds.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You train well, say little, and score in the derby. That does it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 5
+                },
+                {
+                  "type": "relationship",
+                  "role": "captain",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fb_agent_fee",
+      "category": "money",
+      "title": "Ten Per Cent",
+      "body": "{{role.agent.firstName}} has negotiated your new deal, and also, it turns out, a fee from the club for doing so, and a 'consultancy' from an intermediary in another country whom you have never met. The paperwork is very tidy. That is not reassuring.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 35
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "agent",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "pay_up",
+          "label": "Sign and don't ask",
+          "hint": "Peace and a working relationship. Money you'll never see.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You sign. {{role.agent.firstName}} sends a bottle of something expensive. The consultancy is never explained.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": 10
+                },
+                {
+                  "type": "ledger",
+                  "role": "agent",
+                  "favour": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You sign, and eighteen months later the intermediary turns up in a newspaper investigation with your name in paragraph nine.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "query",
+          "label": "Ask your own lawyer to look",
+          "hint": "Costs a fee, and the agent's patience.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Your lawyer finds the fee is legal and the consultancy is not necessary. It goes. {{role.agent.firstName}} takes it very personally.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.5
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": -15
+                },
+                {
+                  "type": "ledger",
+                  "role": "agent",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "agent",
+                  "interaction": "questioned_the_fees",
+                  "domain": "financial",
+                  "valence": -2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sack",
+          "label": "Find a new agent",
+          "hint": "A clean start. The old one has a long memory and a large phone book.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You switch to an agency with glass walls and mission statements. {{role.agent.firstName}} tells several journalists that you were difficult to work with.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": -30
+                },
+                {
+                  "type": "ledger",
+                  "role": "agent",
+                  "grudge": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "agent",
+                  "interaction": "sacked_by_client",
+                  "domain": "professional",
+                  "valence": -3,
+                  "severity": 7
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 5
+    },
+    {
+      "id": "fb_dressing_room_rift",
+      "category": "career_fame",
+      "title": "Two Tables",
+      "body": "The canteen has two tables now. On one, the senior pros who think the manager's methods are rubbish. On the other, the younger lads who think the senior pros are finished. {{role.teammate.firstName}} keeps a seat free for you on the first. Nobody has asked you which table you are on, which means everyone already has.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 35
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "teammate",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "seniors",
+          "label": "Sit with the senior pros",
+          "hint": "Their protection. The manager will notice.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sit down. {{role.teammate.firstName}} nods. The manager, passing with a tray, does not.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -8
+                },
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": 12
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "took_their_side",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "youngsters",
+          "label": "Sit with the youngsters",
+          "hint": "The manager's side. The old guard have long memories.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sit with the kids, who are thrilled. {{role.teammate.firstName}} stops passing to you in training.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -8
+                },
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": -12
+                },
+                {
+                  "type": "ledger",
+                  "role": "teammate",
+                  "grudge": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "broker",
+          "label": "Try to bring them together",
+          "hint": "Captain material, or the man both sides blame.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You organise a five-a-side with mixed teams and a forfeit nobody wants. It works, more or less. The manager asks to see you about the armband.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 8
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Both tables think you are spying for the other one.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 3
+    },
+    {
+      "id": "fb_tabloid_leak",
+      "category": "celebrity",
+      "title": "Sources Close to the Player",
+      "body": "{{uk:The Morning Bugle|us:The Daily Ledger}} has a story about you: a row with the manager, a hotel bar, a quote in inverted commas you don't remember saying. The byline is {{role.journalist.fullName}}. Somebody inside the club has been talking.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "journalist",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "deny",
+          "label": "Issue a flat denial",
+          "hint": "Puts it to bed, if it's all false. If any of it was true, it doesn't.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Your denial runs on page eleven. The story ran on page one. Within a week, nobody remembers either.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": -4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.journalist.firstName}} publishes the voice note. You had forgotten the voice note.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": -4,
+                  "heat": 15
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "memory",
+                  "role": "journalist",
+                  "interaction": "caught_you_lying",
+                  "domain": "professional",
+                  "valence": -1,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "find_mole",
+          "label": "Find out who leaked it",
+          "hint": "Satisfying. A dressing room that hunts for moles stops trusting itself.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "It was a kit man with gambling debts. He is gone by Friday, and the mood stays sour for a month.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say_nothing",
+          "label": "Say nothing",
+          "hint": "Dignified. The silence will be read as a yes.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say nothing. The phone-ins say everything. In three weeks it is somebody else's turn.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 3
+    },
+    {
+      "id": "fb_painkillers",
+      "category": "health",
+      "title": "Before the Final",
+      "body": "The cup final is tomorrow and your foot has a crack in it that the scan shows as a faint grey line. The club doctor lays out the options without any hurry: an injection that will numb it for ninety minutes, or the bench. She says plainly that numbing an injury means you cannot feel it getting worse.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.form",
+            "op": ">=",
+            "value": 40
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "danger",
+      "roles": [],
+      "choices": [
+        {
+          "id": "injection",
+          "label": "Take the injection and play",
+          "hint": "The final of your life. Your foot will send the bill later.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You play the whole game and feel nothing until the dressing room, when you feel everything. You win. You are out for two months, and you do not regret it, mostly.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 50
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 12
+                },
+                {
+                  "type": "memory_card",
+                  "title": "The Final",
+                  "text": "Ninety minutes on a numbed foot, and a medal at the end of it."
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The fracture opens up in the second half. You come off on a stretcher in front of eighty thousand people. The surgeon says you will play again, eventually.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 50
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 50
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 50
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -15
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -12
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": -10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bench",
+          "label": "Sit it out",
+          "hint": "The right call medically. Someone else plays your final.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You watch from the bench in a tracksuit. Someone else scores your goal. Six weeks later you are fit, and they are still the one who scored in the final.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 30
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "second_opinion",
+          "label": "Ask for a second opinion",
+          "hint": "A specialist, tonight. More information, less time.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A specialist in a cashmere jumper looks at the scan for nine seconds and tells you not to play. You don't, and you are fit in a month.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 25
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 4
+    },
+    {
+      "id": "fb_boot_clash",
+      "category": "money",
+      "title": "Boots",
+      "body": "Your club's kit deal is with Vantorra. Your personal boot deal is with Strivon, whose logo is a lightning bolt doing something aggressive to a triangle. On matchdays the club's commercial director has begun handing you boots with tape over them, and {{role.sponsor.firstName}} from Strivon has begun ringing your agent.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 35
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "sponsor",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "honour_personal",
+          "label": "Honour your boot deal",
+          "hint": "The money is yours. The club's commercial director is not a forgiving man.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You wear the lightning bolts. Strivon put you on a billboard. The club fine you a fortnight's wages for a clause you didn't read.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "sponsor",
+                  "delta": 15
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tape",
+          "label": "Tape over the logos",
+          "hint": "A truce that pleases nobody.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You play in black boots with white tape. Both brands are faintly insulted. The fans think it's a superstition and start copying it.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "sponsor",
+                  "delta": -8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buy_out",
+          "label": "Buy yourself out of the deal",
+          "hint": "Costs you. Ends it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You pay to leave Strivon. {{role.sponsor.firstName}} sends a courteous email that reads, between the lines, like a curse.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "sponsor",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "sponsor",
+                  "grudge": 2
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_callup",
+      "category": "career_fame",
+      "title": "The Squad List",
+      "body": "The national squad is announced at two o'clock on a Thursday, and you are watching it on your phone in a supermarket car park like everybody else. Your name is the twenty-third of twenty-three. The phone does not stop for an hour.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 33
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.form",
+            "op": ">=",
+            "value": 60
+          },
+          {
+            "path": "player.football.buzz",
+            "op": ">=",
+            "value": 45
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [],
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Report for duty",
+          "hint": "A cap, perhaps. Your club will lose you for ten days and worry about your hamstrings.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You turn up at the training base with a suitcase and the expression of someone who has wandered into the wrong wedding.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 15
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 15
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 4
+                },
+                {
+                  "type": "follow_up",
+                  "event": "fb_international_debut",
+                  "afterWeeks": {
+                    "min": 1,
+                    "max": 3
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "withdraw",
+          "label": "Withdraw with a 'knock'",
+          "hint": "Rest and your club manager's gratitude. You may not be asked twice.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You pull out with an injury that is mostly tiredness. Your club manager is very grateful. The national manager has a long memory and a short list.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": -15
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -10
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": -3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_international_debut",
+      "category": "career_fame",
+      "title": "Seventy-Eighth Minute",
+      "body": "Two-nil up against a side you could not find on a map. In the seventy-eighth minute the fourth official holds up a board with your number on it. Your {{uk:mum|us:mom}} is somewhere in the stand, holding a flag the wrong way up.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 34
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "simple",
+          "label": "Keep it simple",
+          "hint": "A cap is a cap.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Twelve minutes, eleven passes, one throw-in won. You have a cap. Nobody can take it away.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 12
+                },
+                {
+                  "type": "memory_card",
+                  "title": "First Cap",
+                  "text": "Twelve minutes and eleven passes, and a cap nobody can take away."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "go_for_it",
+          "label": "Go for goal",
+          "hint": "A goal on debut is forever. So is a howler.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The first touch is bad, the second worse, and the third goes in off your shin. The anthem on the walk off is the best sound you have ever heard.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 20
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 20
+                },
+                {
+                  "type": "memory_card",
+                  "title": "Debut Goal",
+                  "text": "Off the shin, in the eighty-fourth minute. Nobody remembers it was off the shin."
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You shoot from forty yards and hit a man in row Q. The pundits have a lot of fun with it.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -4
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fb_abuse_after_miss",
+      "category": "celebrity",
+      "title": "After the Penalty",
+      "body": "You missed. Low, to the keeper's left, which is where you always put it, which is why the keeper went that way. By midnight your phone has filled with messages from strangers about your family, your face and your future, some of them in emojis. A few are much worse than that.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [],
+      "choices": [
+        {
+          "id": "report",
+          "label": "Report it to the club and police",
+          "hint": "Slow, often fruitless. On the record.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The club's player-care officer screenshots everything and sends it to the police. Months later a man in another city is cautioned. It doesn't help as much as it should.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 6
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "log_off",
+          "label": "Delete the apps",
+          "hint": "Quiet. The silence will feel like losing.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You hand your phone to a friend and don't take it back for a month. You sleep, eventually.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reply",
+          "label": "Write back",
+          "hint": "Cathartic. Not a good idea.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You reply to one of them. The reply gets more attention than the miss did.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You write something calm and true about missing. It is shared everywhere, and for a day the internet is decent.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 4
+    },
+    {
+      "id": "fb_gambling_sponsor",
+      "category": "money",
+      "title": "On the Shirt",
+      "body": "The club's new shirt sponsor is BetHarbour, whose adverts feature men in a pub cheering a phone. They want a player for a campaign, and they've picked you. The fee is large. A charity you once visited, which works with people who've lost homes to gambling, has your number.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "money",
+      "roles": [],
+      "choices": [
+        {
+          "id": "front_it",
+          "label": "Front the campaign",
+          "hint": "A large fee. Your name next to their odds.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You hold a phone and cheer for a camera. The money arrives promptly. So do the letters from people who recognise you from the bus stop.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": -3,
+                  "heat": 8
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Decline politely",
+          "hint": "The club's commercial team will be disappointed.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You decline. The club's commercial director wonders aloud whether you understand who pays your wages.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "charity",
+          "label": "Decline, and say why",
+          "hint": "Admired by some. Awkward with the club.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say in an interview that you don't want kids wearing your name next to odds. The charity uses the quote for years. The club does not use you for anything commercial again.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_teammate_debt",
+      "category": "money",
+      "title": "A Word in the Car Park",
+      "body": "{{role.teammate.firstName}} waits by your car after training, which has never happened before. There is a betting debt, a large one, to some men who are not a bookmaker. {{role.teammate.firstName}} needs money by Friday. Footballers are forbidden to bet on football. {{role.teammate.firstName}} has been betting on football.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "teammate",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "lend",
+          "label": "Lend the money",
+          "hint": "A friend saved, maybe. You may never see the money again.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You transfer it from your phone in the car park. {{role.teammate.firstName}} cries, which neither of you mentions afterwards.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 4
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": 25
+                },
+                {
+                  "type": "ledger",
+                  "role": "teammate",
+                  "favour": 5
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "bailed_out_betting_debt",
+                  "domain": "financial",
+                  "valence": 3,
+                  "severity": 8
+                },
+                {
+                  "type": "follow_up",
+                  "event": "fb_teammate_debt_return",
+                  "afterWeeks": {
+                    "min": 40,
+                    "max": 120
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get_help",
+          "label": "Get them to the {{uk:PFA|us:players' union}} helpline",
+          "hint": "The proper route. Their career may not survive it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sit with {{role.teammate.firstName}} while the call is made. There is a ban, and treatment, and a long road. Later, much later, a thank-you.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "got_them_help",
+                  "domain": "social",
+                  "valence": 2,
+                  "severity": 7
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse, and keep it quiet",
+          "hint": "Not your problem. Unless it becomes everyone's.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say no. {{role.teammate.firstName}} nods and drives off. The following month the papers have the story.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "teammate",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "refused_help",
+                  "domain": "financial",
+                  "valence": -2,
+                  "severity": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_teammate_debt_return",
+      "category": "money",
+      "title": "Paid Back",
+      "body": "{{role.teammate.firstName}} turns up at your door with an envelope and a bottle of something good. It has been a long year: no bets, a counsellor, a move to a smaller club. The envelope has most of what you lent.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 40
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "path": "player.football.active",
+        "op": "==",
+        "value": true
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "teammate",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "take_it",
+          "label": "Take it",
+          "hint": "Square, and done.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You take it and open the bottle. You talk until two.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 3
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": 10
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "repaid_debt",
+                  "domain": "financial",
+                  "valence": 2,
+                  "severity": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Tell them to keep it",
+          "hint": "Generous. It may weigh on them.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You push the envelope back across the table. {{role.teammate.firstName}} looks at it for a long time. Then puts it away, and says you'll never have to buy a drink in the same room as them again.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "teammate",
+                  "delta": 20
+                },
+                {
+                  "type": "ledger",
+                  "role": "teammate",
+                  "favour": 4
+                },
+                {
+                  "type": "memory",
+                  "role": "teammate",
+                  "interaction": "forgave_debt",
+                  "domain": "financial",
+                  "valence": 3,
+                  "severity": 7
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fb_contract_year",
+      "category": "money",
+      "title": "Final Year",
+      "body": "Your contract runs out in June. The club have offered terms, on the same money, and say it is the best they can do. {{role.agent.firstName}} says it isn't. The fans have noticed you haven't signed, and a few have strong views.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 21,
+        "max": 34
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "money",
+      "roles": [
+        {
+          "id": "agent",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "sign",
+          "label": "Sign the same terms",
+          "hint": "Security and loyalty. Probably less than you're worth.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sign. The club put out a video with dramatic music. You are, quietly, slightly underpaid for three years.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 6
+                },
+                {
+                  "type": "relationship",
+                  "role": "agent",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hold_out",
+          "label": "Run the contract down",
+          "hint": "A free transfer and a big signing-on fee. Six months of abuse first.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You play out the season with your future unclear. The boos start in February. In July you sign elsewhere for twice the money.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -15
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -10
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You play out the season, pick up a knee injury in April, and the offers dry up. You re-sign in August on worse terms.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 40
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 12
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meet_halfway",
+          "label": "Ask for a meeting with the chairman",
+          "hint": "A face-to-face. Could break the impasse, or the relationship.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The chairman meets you in a hotel suite and splits the difference within an hour. Everyone shakes hands like it was always going to happen.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The chairman lectures you about loyalty for forty minutes. Nothing moves.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 3
+    },
+    {
+      "id": "fb_manager_sacked",
+      "category": "career_fame",
+      "title": "The Manager Has Left the Club",
+      "body": "The club statement goes out at 7:40 in the morning: by mutual consent, thanks for {{role.manager:his}} efforts, wish {{role.manager:him}} well. {{role.manager.firstName}} picked you when nobody else would. By ten there is an interim in a club tracksuit two sizes too big.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "manager",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "call_him",
+          "label": "Ring the old manager",
+          "hint": "Loyalty remembered. The new regime might hear about it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "{{role.manager:he:cap}} picks up on the second ring and talks for an hour about nothing in particular, and says {{role.manager:he}}'ll remember it. Managers come back, {{role.manager:he}} says. They always come back.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "manager",
+                  "delta": 20
+                },
+                {
+                  "type": "ledger",
+                  "role": "manager",
+                  "favour": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "manager",
+                  "interaction": "called_after_sacking",
+                  "domain": "professional",
+                  "valence": 3,
+                  "severity": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "impress",
+          "label": "Impress the new manager",
+          "hint": "A clean slate. Your teammates may call it disloyal.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You are first at training and loudest in the warm-up. The interim manager notices. So does everyone else.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 12
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "drift",
+          "label": "Keep your head down",
+          "hint": "No risk. No gain.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You do the same as always. The new manager neither rates you nor dislikes you. You are a name on a whiteboard.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 3
+    },
+    {
+      "id": "fb_var_controversy",
+      "category": "celebrity",
+      "title": "On Review",
+      "body": "The goal stands for three minutes while somebody in a windowless room off the {{uk:M4|us:Turnpike}} draws lines on a still frame. Then the referee walks to the monitor, makes a rectangle in the air with his fingers, and it's gone. Your armpit, apparently, was offside. A microphone is waiting for you in the tunnel.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "blast",
+          "label": "Tell them what you think",
+          "hint": "The fans will love it. The disciplinary panel won't.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say several things about the technology, the officials and their eyesight. The clip has three million views by morning, and you have a fine.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 3,
+                  "heat": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "diplomatic",
+          "label": "Shrug it off",
+          "hint": "Bland. Safe.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say the lines are the lines. The pundits find this mature and you very boring.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "joke",
+          "label": "Make a joke about your armpit",
+          "hint": "Could land. Could be the headline for a year.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You say you'll be having a word with your armpit. It is the only good line anyone says all week.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The joke is made into a song by the away end, permanently.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "heat": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 2
+    },
+    {
+      "id": "fb_charity_match",
+      "category": "leisure",
+      "title": "A Charity Match",
+      "body": "An invitation to play in the charity match at a big stadium: retired legends, two comedians, a boy band and a former cabinet minister who insists on taking the penalties. It's for a children's hospital, it's on television, and it's in the middle of your rest week.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 40
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "play",
+          "label": "Play",
+          "hint": "Good cause, good publicity. Tired legs.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You set up the cabinet minister for a tap-in, which is replayed endlessly. The hospital raises a fortune.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 8
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A comedian slides into you in the ninth minute with the enthusiasm of a man who has never played. You limp off to sympathetic applause.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "donate",
+          "label": "Donate instead",
+          "hint": "Generous and restful. No cameras.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You send a cheque and spend the week on the sofa.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": -10
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Decline",
+          "hint": "Rest. Nobody notices; nobody's offended.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You decline. You rest. The minister misses his penalty.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 4
+    },
+    {
+      "id": "fb_loan_move",
+      "category": "career_fame",
+      "title": "A Season Away",
+      "body": "The manager calls you into his office, which is a portakabin with a sofa, and says the words every young player dreads and some secretly want: 'We think a loan would do you good.' {{uk:Hollins Park Rangers|us:Lakeview Union}}, two divisions down, want you for the season.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 23
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.trust",
+            "op": "<",
+            "value": 60
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [],
+      "choices": [
+        {
+          "id": "go",
+          "label": "Go on loan",
+          "hint": "Games and a new city. Out of sight, out of mind at your own club.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "A town with one cinema and a ground that floods. You play forty games, score more than you ever had, and come back a player.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You play twelve games, get injured in the thirteenth, and spend the winter rehabbing in a building with no heating.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 50
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "label": "Stay and fight",
+          "hint": "The badge on your shirt stays the same. Training-ground football only.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You stay, train well, and play eleven minutes in a League Cup tie. It is a long season.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_hamstring_scan",
+      "category": "health",
+      "title": "Grade Two",
+      "body": "Something went at the back of your thigh with a sound that only you heard. Now you are in a tube, listening to a machine knock, while the club doctor and a physio look at a screen and say nothing in particular. Grade two, they say. Four to six weeks. Unless.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "danger",
+      "roles": [],
+      "choices": [
+        {
+          "id": "full_rehab",
+          "label": "Do the full rehab",
+          "hint": "Out longer, back properly.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Six weeks of eccentric exercises and an anti-gravity treadmill. When you come back, it holds.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 42
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": -20
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rush",
+          "label": "Push to be back for the derby",
+          "hint": "Back sooner. The muscle may have opinions.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Back in three weeks. It holds. You play the derby on adrenaline and fear.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 21
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "It goes again in the twentieth minute of the derby. Same leg, worse. Three months.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 50
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 40
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "specialist",
+          "label": "See a specialist abroad",
+          "hint": "Expensive, and the club doctors won't like it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A clinic in a city where the coffee is better. Platelet injections, a new rehab plan, and a bill. You're back in a month.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 2
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 30
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 2
+    },
+    {
+      "id": "fb_rival_elbow",
+      "category": "career_fame",
+      "title": "An Elbow",
+      "body": "Corner kick, sixtieth minute. {{role.opponent.firstName}}, the centre-half who has been holding your shirt all afternoon, jumps with an elbow, and the referee is looking the other way. You can taste blood.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "opponent",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "retaliate",
+          "label": "Give it back",
+          "hint": "Satisfying. The cameras, and the referee, may not miss it twice.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You give it back, and this time the referee is watching. Straight red. A three-match ban and a bad fortnight.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 14
+                },
+                {
+                  "type": "memory",
+                  "role": "opponent",
+                  "interaction": "traded_elbows",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 4
+                },
+                {
+                  "type": "ledger",
+                  "role": "opponent",
+                  "grudge": 2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You catch {{role.opponent:him}} late on the next challenge, fairly enough. {{role.opponent:he:cap}} doesn't hold your shirt again.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 6
+                },
+                {
+                  "type": "memory",
+                  "role": "opponent",
+                  "interaction": "traded_elbows",
+                  "domain": "professional",
+                  "valence": -1,
+                  "severity": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "score",
+          "label": "Answer with a goal",
+          "hint": "The best revenge. If it comes.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You score from the next corner, and you make sure to celebrate in front of {{role.opponent:him}}.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": 8
+                },
+                {
+                  "type": "stat",
+                  "target": "football.form",
+                  "delta": 5
+                },
+                {
+                  "type": "ledger",
+                  "role": "opponent",
+                  "grudge": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You don't score. {{role.opponent:he:cap}} spends the rest of the game grinning at you.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tell_ref",
+          "label": "Point it out to the referee",
+          "hint": "Calm, and probably pointless.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The referee says he didn't see it, which is true. The video panel sees it on Monday and gives {{role.opponent:him}} a ban.",
+              "effects": [
+                {
+                  "type": "memory",
+                  "role": "opponent",
+                  "interaction": "got_them_banned",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 2
+    },
+    {
+      "id": "fb_kids_shirt",
+      "category": "leisure",
+      "title": "The Shirt",
+      "body": "A group of kids is waiting at the barrier after the game, one of them holding a sign in felt-tip that says your name and SHIRT PLEASE and a drawing of you that is mostly teeth. Your shirt is soaked and the club charges you for every one you give away.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 38
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [],
+      "choices": [
+        {
+          "id": "give",
+          "label": "Give the kid your shirt",
+          "hint": "Costs you a little. Means a great deal to someone.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You pull it over your head and hand it over. The kid holds it like it is made of glass. Somebody films it and it does the rounds by morning.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.2
+                  }
+                },
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 8
+                },
+                {
+                  "type": "memory_card",
+                  "title": "SHIRT PLEASE",
+                  "text": "A felt-tip sign, a drawing that was mostly teeth, and a kid holding a soaked shirt like it was glass."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "selfie",
+          "label": "Sign the sign and take a selfie",
+          "hint": "A smaller gesture, still a nice one.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You sign the sign and squeeze into a photo with eight kids. You are now, apparently, the best player in a primary school in {{neighbourhood.name}}.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "walk_past",
+          "label": "Head straight to the bus",
+          "hint": "You're tired. They won't forget it either.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You put your head down and get on the bus. You see the sign through the window as it pulls away.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cooldownYears": 3
+    },
+    {
+      "id": "fb_journalist_lunch",
+      "category": "celebrity",
+      "title": "Off the Record",
+      "body": "{{role.journalist.fullName}}, who covers the club for a paper and is better informed than most of the coaching staff, asks you to lunch. 'Off the record,' {{role.journalist:he}} says, which in this trade is a hope, not a promise.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "journalist",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "open_up",
+          "label": "Tell them how it really is",
+          "hint": "A friend in the press. A source of risk.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You talk about the manager, the training, and your own doubts. None of it appears in print. You have made an ally, for now.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "journalist",
+                  "delta": 20
+                },
+                {
+                  "type": "ledger",
+                  "role": "journalist",
+                  "favour": 2
+                },
+                {
+                  "type": "memory",
+                  "role": "journalist",
+                  "interaction": "gave_inside_story",
+                  "domain": "professional",
+                  "valence": 2,
+                  "severity": 5
+                },
+                {
+                  "type": "follow_up",
+                  "event": "fb_journalist_favour",
+                  "afterWeeks": {
+                    "min": 26,
+                    "max": 80
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Two weeks later a story appears that is very carefully not attributed to you. Everybody at the club knows.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "journalist",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -8
+                },
+                {
+                  "type": "follow_up",
+                  "event": "fb_journalist_favour",
+                  "afterWeeks": {
+                    "min": 26,
+                    "max": 80
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "polite",
+          "label": "Keep it pleasant",
+          "hint": "A nice lunch. No friend, no enemy.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You talk about pre-season and the food in the canteen. {{role.journalist.firstName}} pays and seems a little disappointed.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "journalist",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Decline the lunch",
+          "hint": "Safe. They'll write about you anyway.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You plead a physio appointment. {{role.journalist.firstName}}'s next match report calls you 'peripheral'.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "journalist",
+                  "delta": -6
+                },
+                {
+                  "type": "stat",
+                  "target": "football.buzz",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    },
+    {
+      "id": "fb_journalist_favour",
+      "category": "celebrity",
+      "title": "A Favour Called In",
+      "body": "{{role.journalist.firstName}} rings late on a Sunday. There's a story about to break about a teammate, a nightclub and a phone, and {{role.journalist:he}} needs one thing confirmed. Just yes or no. {{role.journalist:he:cap}} reminds you, gently, of lunch.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 19,
+        "max": 37
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.tier",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "people",
+      "roles": [
+        {
+          "id": "journalist",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "confirm",
+          "label": "Confirm it",
+          "hint": "Your contact's gratitude. A dressing room's suspicion, if it gets out.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You say yes. The story runs, and nobody ever knows how it was stood up.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "journalist",
+                  "delta": 15
+                },
+                {
+                  "type": "ledger",
+                  "role": "journalist",
+                  "favour": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 6
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You say yes, and someone works it out. The dressing room goes quiet whenever you walk in.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "journalist",
+                  "delta": 10
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -18
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse, and warn the teammate",
+          "hint": "Loyal to the dressing room. Bad for the friendship.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You hang up and ring your teammate, who gets a lawyer in first. {{role.journalist.firstName}} doesn't ring again.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "journalist",
+                  "delta": -20
+                },
+                {
+                  "type": "ledger",
+                  "role": "journalist",
+                  "grudge": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "journalist",
+                  "interaction": "burned_as_a_source",
+                  "domain": "professional",
+                  "valence": -2,
+                  "severity": 5
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "no_comment",
+          "label": "No comment",
+          "hint": "The middle way. Not quite neutral.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You say you have no comment, which journalists know is a type of comment. The story runs anyway.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "journalist",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fb_last_years",
+      "category": "career_fame",
+      "title": "Thirty-Two",
+      "body": "You still win most of your races, but you notice them now. Recovery takes three days, not two. The club's sports scientists have started using phrases like 'load management' near you. {{role.agent.firstName}} wants to talk about the future.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 31,
+        "max": 36
+      },
+      "years": {
+        "from": 2020
+      },
+      "when": {
+        "all": [
+          {
+            "path": "player.football.active",
+            "op": "==",
+            "value": true
+          },
+          {
+            "path": "player.football.pro",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "weight": 1.0,
+      "interrupt": "none",
+      "roles": [
+        {
+          "id": "agent",
+          "select": "new_person",
+          "createIfMissing": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "one_more",
+          "label": "Push for one more big contract",
+          "hint": "The last payday. Your body has to agree.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "{{role.agent.firstName}} finds you two years somewhere sunny, with a league that is easier and pays well. You go.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 8
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 5
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You get the contract. Your Achilles does not cooperate.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 6
+                  }
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 50
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 50
+                },
+                {
+                  "type": "stat",
+                  "target": "football.outDays",
+                  "delta": 20
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "badges",
+          "label": "Start your coaching badges",
+          "hint": "A future. Your manager might see you as staff, not squad.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Tuesday nights in a classroom watching videos of zonal marking. You enjoy it more than you'd admit.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "publicSpeaking",
+                  "delta": 1
+                },
+                {
+                  "type": "stat",
+                  "target": "football.trust",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "media",
+          "label": "Start doing punditry",
+          "hint": "A second career. Your teammates will hear what you say.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You are good on camera. Being honest about teammates is harder than it looks.",
+              "effects": [
+                {
+                  "type": "path",
+                  "path": "fame",
+                  "reputation": 4
+                },
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": -6
+                },
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "oncePerLife": true
+    }
+  ]
+}

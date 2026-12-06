@@ -1,0 +1,3131 @@
+{
+  "kind": "events",
+  "id": "daily_pulse_2020s",
+  "description": "Modern daily-pulse micro-events (2020 onward, London and New York): choice-less flavour beats for the activity log and small, cheap micro-dilemmas. All category daily, fired only by engine/dailyPulse.ts.",
+  "events": [
+    {
+      "id": "daily_signal_failure",
+      "category": "daily",
+      "title": "Signal failure",
+      "body": "{{A signal failure|A points failure|A defective train}} somewhere up the line. The platform fills, the board blinks \"Delayed\", and nobody says anything because everybody has said it before.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.3,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        }
+      ],
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_tube_strike",
+      "category": "daily",
+      "title": "Strike day",
+      "body": "The Tube is out again. You walk part of the way with half of {{neighbourhood.name}}, all of you pretending this is good for you. It is, slightly.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.4,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "health",
+          "delta": 1
+        }
+      ],
+      "cities": [
+        "london"
+      ]
+    },
+    {
+      "id": "daily_subway_reroute",
+      "category": "daily",
+      "title": "Running on the local",
+      "body": "Your train is running on the local track due to {{an earlier incident|track work|a sick passenger}}. A man opposite eats an entire rotisserie chicken with grave concentration. You arrive twenty minutes late and oddly moved.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        }
+      ],
+      "cities": [
+        "new_york"
+      ]
+    },
+    {
+      "id": "daily_bus_in_rain",
+      "category": "daily",
+      "title": "The bus that did not stop",
+      "body": "The bus sails past the stop, full to the doors, and leaves you in a fine grey rain that is not quite heavy enough to justify the umbrella you did not bring.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 1
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": -1
+        }
+      ]
+    },
+    {
+      "id": "daily_ebike_commute",
+      "category": "daily",
+      "title": "Two wheels",
+      "body": "You take a rental {{e-bike|bike}} across town instead of the {{uk:Tube|us:subway}}. The traffic is a contact sport, but you arrive awake for once.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "health",
+          "delta": 1
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        },
+        {
+          "type": "money",
+          "direction": "out",
+          "amount": {
+            "weeksOfIncome": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "daily_energy_bill_shock",
+      "category": "daily",
+      "title": "The energy bill",
+      "body": "The energy bill arrives and you read the total twice, as if it might change on a second viewing. It does not. The heating goes down a degree and a jumper comes out.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.8,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "money",
+          "direction": "out",
+          "amount": {
+            "weeksOfIncome": 0.6
+          }
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 3
+        }
+      ]
+    },
+    {
+      "id": "daily_surprise_refund",
+      "category": "daily",
+      "title": "A refund, apparently",
+      "body": "An email from {{uk:HMRC|us:the IRS}}, of all people, saying you overpaid and a refund is on its way. You check the sender address three times before allowing yourself to believe it.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 0.7,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "money",
+          "direction": "in",
+          "amount": {
+            "weeksOfIncome": 0.4
+          }
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 2
+        }
+      ]
+    },
+    {
+      "id": "daily_subscription_purge",
+      "category": "daily",
+      "title": "Subscription purge",
+      "body": "You finally go through the direct debits. Two streaming services, a cloud backup you have never opened and a meditation app you have paid to ignore since 2021. All gone. You feel like a minor tax authority.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "money",
+          "direction": "in",
+          "amount": {
+            "weeksOfIncome": 0.2
+          }
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_phone_bill_creep",
+      "category": "daily",
+      "title": "Inflation-linked",
+      "body": "Your phone bill has gone up again by \"CPI plus three point nine per cent\", a phrase nobody has ever said out loud.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "money",
+          "direction": "out",
+          "amount": {
+            "weeksOfIncome": 0.1
+          }
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_index_fund_wobble",
+      "category": "daily",
+      "title": "A red number",
+      "body": "The pension app sends a notification you did not ask for: markets are down. The little line on the chart has a cliff in it. You close the app, which is the most financially literate thing you do all week.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 22,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_index_fund_rally",
+      "category": "daily",
+      "title": "A green number",
+      "body": "The pension app is in a good mood. Something somewhere rallied for reasons a man on the radio explains with great confidence and no evidence.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 22,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_parcel_mixup",
+      "category": "daily",
+      "title": "Not your parcel",
+      "body": "A parcel arrives with your number and someone else's name: forty rolls of {{uk:kitchen roll|us:paper towels}} for a {{Mr|Ms}} {{Okafor|Delaney|Brennan|Shah}} three streets away. You carry it round. They are delighted, and you are unaccountably proud.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.6,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_parcel_vanished",
+      "category": "daily",
+      "title": "Delivered, allegedly",
+      "body": "The tracking says \"handed to resident\". The photo shows a door that is not yours. The chatbot apologises warmly for the inconvenience and offers nothing.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.6,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        },
+        {
+          "type": "money",
+          "direction": "out",
+          "amount": {
+            "weeksOfIncome": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "daily_landlord_message",
+      "category": "daily",
+      "title": "A message from the landlord",
+      "body": "\"Hi! Just a heads up, I'll be reviewing the rent at renewal 🙂\". The smiley face does a great deal of work.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 3
+        }
+      ],
+      "when": {
+        "path": "player.home.tenure",
+        "op": "==",
+        "value": "renting"
+      }
+    },
+    {
+      "id": "daily_mortgage_letter",
+      "category": "daily",
+      "title": "Rate review",
+      "body": "A letter from the bank about your mortgage, written in the tone of a doctor approaching difficult news gently. Payments will be going up. They thank you for banking with them.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 3
+        },
+        {
+          "type": "money",
+          "direction": "out",
+          "amount": {
+            "weeksOfIncome": 0.3
+          }
+        }
+      ],
+      "when": {
+        "path": "player.home.mortgaged",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_neighbour_renovation",
+      "category": "daily",
+      "title": "The neighbours are renovating",
+      "body": "Next door has started on {{a loft conversion|a new kitchen|a basement nobody asked for}}. The drill starts at eight sharp, as if punching a clock. You learn the foreman's name without ever meeting him.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.8,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": -1
+        }
+      ]
+    },
+    {
+      "id": "daily_food_delivery_wrong",
+      "category": "daily",
+      "title": "Wrong order",
+      "body": "The delivery rider hands over a bag containing someone else's dinner: a vegan katsu and a lot of extra chilli oil. Too late to send back. You eat it. It is better than what you ordered.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "money",
+          "direction": "out",
+          "amount": {
+            "weeksOfIncome": 0.1
+          }
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_late_takeaway",
+      "category": "daily",
+      "title": "Eleven-forty pm",
+      "body": "You order a takeaway at an hour that would worry your doctor. It arrives in nineteen minutes, which is faster than anything else in your life.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "money",
+          "direction": "out",
+          "amount": {
+            "weeksOfIncome": 0.1
+          }
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "health",
+          "delta": -1
+        }
+      ]
+    },
+    {
+      "id": "daily_screen_cracked",
+      "category": "daily",
+      "title": "Face down",
+      "body": "The phone slips from your pocket and lands face down on the {{uk:pavement|us:sidewalk}} with a sound you feel in your teeth. A spider web now runs across the top corner. Everything still works. It just looks like you have been through something.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "money",
+          "direction": "out",
+          "amount": {
+            "weeksOfIncome": 0.3
+          }
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        }
+      ]
+    },
+    {
+      "id": "daily_slept_well",
+      "category": "daily",
+      "title": "Eight hours",
+      "body": "You sleep eight uninterrupted hours for the first time in weeks and wake up suspicious, as if something must have gone wrong.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "health",
+          "delta": 1
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": -2
+        }
+      ]
+    },
+    {
+      "id": "daily_bad_night",
+      "category": "daily",
+      "title": "3:47 am",
+      "body": "Awake at 3:47 for no reason, reviewing a conversation from {{2014|school|last Tuesday}}. By the time you have rewritten your side of it, the birds are up.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "health",
+          "delta": -1
+        }
+      ]
+    },
+    {
+      "id": "daily_gym_breakthrough",
+      "category": "daily",
+      "title": "A new number",
+      "body": "At the gym you lift a weight you could not have managed in spring. Nobody notices. You notice for the rest of the day.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 0.7,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "health",
+          "delta": 2
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        },
+        {
+          "type": "attribute",
+          "target": "player",
+          "attribute": "fitness",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_tweaked_back",
+      "category": "daily",
+      "title": "Something went in your back",
+      "body": "You bend to pick up a sock and something in your lower back files a formal complaint. You spend two days moving like a man carrying a very full tray.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 25,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.8,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "health",
+          "delta": -2
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_step_count",
+      "category": "daily",
+      "title": "Twelve thousand steps",
+      "body": "Your watch congratulates you on twelve thousand steps. Most of them were looking for your keys. It counts.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.4,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "health",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_post_mildly_viral",
+      "category": "daily",
+      "title": "Mildly viral",
+      "body": "A throwaway post about {{a pigeon riding the escalator|your landlord's idea of a repair|a hand-written sign in a shop window}} gets a few thousand likes. Strangers quote it back to you. For about a day you are a minor public figure, and then it passes.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 2
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_group_chat_flood",
+      "category": "daily",
+      "title": "147 unread",
+      "body": "The group chat has produced 147 messages while you were in a meeting: a holiday plan, a fallout, a reconciliation and a photo of someone's new dog. You send a thumbs-up to all of it.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_partner_text",
+      "category": "daily",
+      "title": "A text at lunch",
+      "body": "{{role.partner.firstName}} sends a photo of something that reminded {{role.partner:him}} of you: {{a dog in a raincoat|a terrible pun on a shop sign|a cake shaped like a wellington boot}}. It is a small thing and it improves the afternoon.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.2,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 2
+        },
+        {
+          "type": "relationship",
+          "role": "partner",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.hasPartner",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "partner",
+          "select": "partner"
+        }
+      ]
+    },
+    {
+      "id": "daily_friend_voice_note",
+      "category": "daily",
+      "title": "A seven-minute voice note",
+      "body": "{{role.friend.firstName}} sends a seven-minute voice note that opens \"okay so this will be quick\". It covers {{role.friend:his}} job, a date and a theory about the Romans. You listen to all of it on the bus, smiling like an idiot.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.2,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 2
+        },
+        {
+          "type": "relationship",
+          "role": "friend",
+          "delta": 1
+        }
+      ],
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend"
+        }
+      ]
+    },
+    {
+      "id": "daily_mother_text",
+      "category": "daily",
+      "title": "{{uk:Mum|us:Mom}} has discovered emoji",
+      "body": "{{role.mother.firstName}} sends a message signed \"Love {{uk:Mum|us:Mom}}\" with an emoji you are fairly sure she does not understand. You decide not to explain it.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        },
+        {
+          "type": "relationship",
+          "role": "mother",
+          "delta": 1
+        }
+      ],
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother"
+        }
+      ]
+    },
+    {
+      "id": "daily_street_check",
+      "category": "daily",
+      "title": "Stopped",
+      "body": "Two officers stop you on the way home, late, under a street light. Where are you going, where have you been, what is in the bag. Ten minutes, a slip of paper, nothing found. You walk the rest of the way with your hands visible, which is a strange thing to have learned.",
+      "stages": [
+        "adolescence",
+        "adulthood"
+      ],
+      "age": {
+        "min": 15,
+        "max": 45
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 0.6,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 3
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": -1
+        }
+      ]
+    },
+    {
+      "id": "daily_teen_phone_confiscated",
+      "category": "daily",
+      "title": "Confiscated",
+      "body": "Your phone goes off in {{maths|chemistry|form time}} and is taken to the office, where it will spend the afternoon in a drawer with forty others. The group chat goes on without you, which is the cruellest part.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 17
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 1
+        }
+      ]
+    },
+    {
+      "id": "daily_teen_bus_banter",
+      "category": "daily",
+      "title": "Top deck",
+      "body": "The top deck of the bus after school: shouting, a shared bag of crisps, someone playing music from a phone speaker at a volume that should be illegal. A good day, more or less.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 17
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 2
+        }
+      ]
+    },
+    {
+      "id": "daily_teen_group_drama",
+      "category": "daily",
+      "title": "Left on read",
+      "body": "Somebody screenshots something from the group chat and sends it to somebody else. By lunchtime there are two group chats. You are in both and trust neither.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 17
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.4,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        }
+      ]
+    },
+    {
+      "id": "daily_physio_text",
+      "category": "daily",
+      "title": "Message from the physio",
+      "body": "The club physio texts: \"Ice, compression, and stop sending me videos of your hamstring.\" You do as you are told, more or less.",
+      "stages": [
+        "adolescence",
+        "adulthood"
+      ],
+      "age": {
+        "min": 13,
+        "max": 45
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.5,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "stat",
+          "target": "football.fatigue",
+          "delta": -3
+        }
+      ],
+      "when": {
+        "path": "player.football.active",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_kit_man",
+      "category": "daily",
+      "title": "Group chat: first team",
+      "body": "The squad chat is a running argument about who left a protein shake in the minibus. The gaffer posts the training schedule into the middle of it, and twenty grown men pretend not to have seen it.",
+      "stages": [
+        "adolescence",
+        "adulthood"
+      ],
+      "age": {
+        "min": 13,
+        "max": 45
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.3,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "stat",
+          "target": "football.mood",
+          "delta": 2
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.football.active",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_burner_buzz",
+      "category": "daily",
+      "title": "The other phone",
+      "body": "The burner buzzes in a drawer at two in the morning: a number, a time and a word that means nothing to anyone else. You read it, delete it and lie awake listening for cars.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.5,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 2
+        },
+        {
+          "type": "stat",
+          "target": "syndicate.loyalty",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.syndicate.active",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_press_office_ping",
+      "category": "daily",
+      "title": "Lines to take",
+      "body": "A ping from the press office at 6:10: \"Lines to take on today's story — call before 7.\" Today's story is about you. Fortunately it is mostly about your tie.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.5,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 1
+        },
+        {
+          "type": "stat",
+          "target": "politics.approval",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.politics.inOffice",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_courtier_note",
+      "category": "daily",
+      "title": "A note from the private office",
+      "body": "A note on thick paper from the private office, folded once: tomorrow's engagement has moved to 10.40, the mayor is to be thanked by name, and the hat is \"on balance, not advised\".",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.5,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "stat",
+          "target": "royalty.approval",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.royalty.active",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_staff_huddle",
+      "category": "daily",
+      "title": "Huddle",
+      "body": "Your company's Huddle channel is mostly birthday gifs and a thread titled \"who keeps microwaving fish\". Someone posts that a client wrote in to say thank you. Eleven people react with a party popper.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.4,
+      "cooldownYears": 0.3,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "stat",
+          "target": "business.staffMorale",
+          "delta": 2
+        },
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "happiness",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.business.owner",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_share_price_alert",
+      "category": "daily",
+      "title": "Ticker",
+      "body": "An alert: your company's shares are {{up four per cent on a rumour nobody can source|down three per cent on a rumour nobody can source}}. The finance director says it is noise. Everybody watches the noise all afternoon.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.3,
+      "cooldownYears": 0.4,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 1
+        }
+      ],
+      "when": {
+        "path": "player.business.public",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_scheme_market_alert",
+      "category": "daily",
+      "title": "A quiet market alert",
+      "body": "A regulator's bulletin mentions \"unusual trading patterns\" in a sector you are uncomfortably close to. It names no names. You read it four times anyway.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.4,
+      "cooldownYears": 0.4,
+      "interrupt": "none",
+      "immediate": [
+        {
+          "type": "life_stat",
+          "target": "player",
+          "stat": "stress",
+          "delta": 3
+        }
+      ],
+      "when": {
+        "path": "player.fraud.active",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_d_seat",
+      "category": "daily",
+      "title": "The last seat",
+      "body": "One free seat on a packed {{uk:Tube|us:subway car}}. You get to it first. Then a woman steps on with a {{baby on her chest|walking stick|cast on her arm}} and looks, carefully, at nothing.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.8,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "give",
+          "label": "Offer the seat",
+          "hint": "Stand for twenty minutes; feel decent.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "She thanks you with real relief. You stand, swaying, holding a pole someone has recently sneezed on, feeling fine about it.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "label": "Stay put and read",
+          "hint": "Comfort now, a small itch later.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Someone else gets up for her. You keep reading the same paragraph until your stop.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_strike",
+      "category": "daily",
+      "title": "Strike tomorrow",
+      "body": "The {{uk:Tube|us:subway}} is {{uk:on strike|us:shut down for track work}} tomorrow. Work wants you in.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.8,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "cab",
+          "label": "Book a cab",
+          "hint": "Costs money; you arrive fresh.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The driver takes the long way and talks about crypto the whole time. You arrive on time and poorer.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.4
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "walk",
+          "label": "Walk it",
+          "hint": "Free; tiring.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "An hour on foot through the city with everyone else. Your legs object; your head clears.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "It rains for the entire walk. You arrive looking like a rescued dog.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "home",
+          "label": "Work from home",
+          "hint": "Easy; your boss may notice.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "A productive day in a dressing gown. Nobody says anything.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A pointed message from your manager about \"visibility\". You are visible now.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.employed",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_d_overpayment",
+      "category": "daily",
+      "title": "Too generous",
+      "body": "A payment lands in your account that is clearly not yours: a supplier's refund, sent to the wrong person.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 0.7,
+      "cooldownYears": 2,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "report",
+          "label": "Report it",
+          "hint": "The honest thing; costs an afternoon on hold.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Forty minutes of hold music later, a polite person reverses it and thanks you as if you had rescued a child.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "label": "Say nothing",
+          "hint": "Free money, unless they notice.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Nobody ever asks. You spend it, and think about it slightly more than you would like.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "in",
+                  "amount": {
+                    "weeksOfIncome": 0.4
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "They notice within a week, take it back, and add a stern letter and an admin fee.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.1
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_pile_on",
+      "category": "daily",
+      "title": "The pile-on",
+      "body": "A post of yours has been picked up by the wrong crowd. The replies have turned. Strangers are explaining you to each other.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 0.8,
+      "cooldownYears": 1.5,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "apologise",
+          "label": "Post an apology",
+          "hint": "Ends it faster; costs a little pride.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The apology is accepted, then ignored, then forgotten. Which is the best outcome there is.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delete",
+          "label": "Delete and log off",
+          "hint": "Quiet; it may follow you.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "You delete the app and take a walk. By evening it has moved on to someone else.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Someone screenshotted it. It resurfaces a week later, smaller but meaner.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "Argue back",
+          "hint": "Risky; occasionally satisfying.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You land one good line and it gets more likes than the attack. Briefly, you win the internet.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "Three hours later you are arguing with an account called \"Patriot_Eagle_88\" about something you never said.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_friend_loan",
+      "category": "daily",
+      "title": "A small favour",
+      "body": "{{role.friend.firstName}} messages: \"this is embarrassing but could you lend me a bit until payday? rent went out early.\" It is not a lot. It is not nothing.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1.5,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "lend",
+          "label": "Send it",
+          "hint": "Costs you a week or so; they will remember.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "\"You're a lifesaver.\" {{role.friend:he:cap}} pays it back three weeks later with a bottle of wine as interest.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.5
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 3
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "lent_money",
+                  "domain": "financial",
+                  "valence": 2,
+                  "severity": 3
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "{{role.friend:he:cap}} thanks you profusely. The money is never quite mentioned again.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.5
+                  }
+                },
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": 1
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "lent_money",
+                  "domain": "financial",
+                  "valence": 2,
+                  "severity": 3
+                },
+                {
+                  "type": "ledger",
+                  "role": "friend",
+                  "favour": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Say you are skint too",
+          "hint": "Keeps your money; cools things a little.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "\"No worries, totally get it.\" The next few messages are a fraction shorter.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "friend",
+                  "delta": -2
+                },
+                {
+                  "type": "memory",
+                  "role": "friend",
+                  "interaction": "refused_loan",
+                  "domain": "financial",
+                  "valence": -1,
+                  "severity": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "friend",
+          "select": "friend"
+        }
+      ]
+    },
+    {
+      "id": "daily_d_partner_late",
+      "category": "daily",
+      "title": "\"Where are you?\"",
+      "body": "Leaving drinks are going well, and then a text from {{role.partner.firstName}}: \"Are you still coming for dinner? It's getting cold.\" You had said eight. It is twenty to nine.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 70
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "go",
+          "label": "Leave now",
+          "hint": "Miss the good part of the night; keep the peace.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You get home at nine-fifteen. Dinner has been reheated and so, briefly, has the conversation. It ends well.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "label": "One more",
+          "hint": "A good night out; a cool reception.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "One more becomes three. You get home to a plate under foil and a back turned to you in bed.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "partner",
+                  "delta": -3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 1
+                },
+                {
+                  "type": "memory",
+                  "role": "partner",
+                  "interaction": "let_dinner_go_cold",
+                  "domain": "romantic",
+                  "valence": -1,
+                  "severity": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.hasPartner",
+        "op": "==",
+        "value": true
+      },
+      "roles": [
+        {
+          "id": "partner",
+          "select": "partner"
+        }
+      ]
+    },
+    {
+      "id": "daily_d_gym",
+      "category": "daily",
+      "title": "New year, new membership",
+      "body": "A gym has opened at the end of your road, all exposed brick and motivational slogans. There is a joining offer.",
+      "stages": [
+        "adulthood"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 2,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "join",
+          "label": "Join",
+          "hint": "A monthly cost; a fitter you, if you go.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You go three times a week for a month and then twice a week forever. That counts.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.4
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": 2
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "fitness",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You go twice. The direct debit goes on for considerably longer.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.6
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "label": "Run in the park instead",
+          "hint": "Free; your knees will have opinions.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "Mornings in the park, with the dogs and the frost. Better than you expected.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "On the third run something pings in your calf. A week of limping.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "skip",
+          "label": "Not this year",
+          "hint": "Nothing gained, nothing spent.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You walk past it every day and feel quietly judged by a slogan.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_landlord_visit",
+      "category": "daily",
+      "title": "Inspection",
+      "body": "The letting agent wants to \"pop round for a routine inspection\" on Thursday. You have plans on Thursday. You also have a sink full of plates.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 75
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1.5,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "allow",
+          "label": "Let them in",
+          "hint": "An evening tidying; stays on good terms.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You clean the flat to a standard you have never lived in. The agent stays four minutes and admires the light.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reschedule",
+          "label": "Ask to rearrange",
+          "hint": "Your evening back; the agent notes it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "They agree, pleasantly. The renewal email later mentions \"access issues\", less pleasantly.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "They agree, and then forget about it entirely.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.home.tenure",
+        "op": "==",
+        "value": "renting"
+      }
+    },
+    {
+      "id": "daily_d_renovation",
+      "category": "daily",
+      "title": "Eight o'clock drilling",
+      "body": "The renovation next door has entered its percussion phase. It is Saturday. It is eight in the morning.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "knock",
+          "label": "Knock and ask",
+          "hint": "Might help; might sour things.",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "The foreman is apologetic and moves the loud work to weekdays. You become, unexpectedly, friends.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "\"We're within our hours, mate.\" You are, technically, told.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "out",
+          "label": "Go out for the day",
+          "hint": "Costs a little; saves your temper.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A long breakfast, a gallery, a walk by the river. You come home to silence and a skip.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.2
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "earplugs",
+          "label": "Earplugs and endurance",
+          "hint": "Free; wearing.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You survive the day the way people survived sieges.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_doomscroll",
+      "category": "daily",
+      "title": "1.12 am",
+      "body": "It is twelve minutes past one. You have been scrolling for an hour without taking in a single thing.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.6,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "stop",
+          "label": "Phone face down",
+          "hint": "Sleep, eventually.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "It takes a while, but you sleep. The morning is kinder for it.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "label": "Five more minutes",
+          "hint": "You know how this goes.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "It is ten past three. You now know a great deal about a stranger's kitchen extension.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "label": "Order something to eat",
+          "hint": "Comfort at a price.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Chips at half one, eaten in bed in the blue light. Perfect, in its way.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.1
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "health",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_cracked_phone",
+      "category": "daily",
+      "title": "The crack is spreading",
+      "body": "The crack across your phone screen has grown a new branch overnight. It now bisects every message you read.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1.5,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "repair",
+          "label": "Get it repaired",
+          "hint": "A few days' pay; good as new.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A man in a kiosk replaces the screen in forty minutes while watching cricket on another phone. Flawless.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.4
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "upgrade",
+          "label": "Buy a new one",
+          "hint": "Costs more; a small thrill.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "New phone. The camera has four lenses. You use one of them.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "live",
+          "label": "Live with it",
+          "hint": "Free; mildly tragic.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You learn to read around the crack. It becomes part of your personality.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_weekend_away",
+      "category": "daily",
+      "title": "A cottage, apparently",
+      "body": "The group chat has decided on a weekend away: a cottage, six people, \"only a few hundred each\". There is a poll.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 60
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "in",
+          "label": "Vote yes",
+          "hint": "Costs a week or so; good memories.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "Two days of board games, rain and one tremendous argument about Monopoly. Worth every penny.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.8
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Somebody's car breaks down on the way. It is still, somehow, a good weekend.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 1
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "out",
+          "label": "Bow out",
+          "hint": "Saves money; you will see the photos.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You save the money and spend Sunday looking at photos of a fire you were not sitting next to.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_teen_party",
+      "category": "daily",
+      "title": "Saturday",
+      "body": "There is a party on Saturday at the house of someone whose parents are definitely away. Your {{uk:mock exams|us:midterms}} start Monday.",
+      "stages": [
+        "adolescence"
+      ],
+      "age": {
+        "min": 13,
+        "max": 17
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "go",
+          "label": "Go",
+          "hint": "A night to remember; a Sunday to regret.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A brilliant night: somebody fell into a hedge and it was not you. Sunday is a write-off.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "revise",
+          "label": "Stay in and revise",
+          "hint": "Steady; you will hear all about it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You revise. On Monday everyone is talking about the hedge. You feel well prepared and very slightly left out.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": -1
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -1
+                },
+                {
+                  "type": "attribute",
+                  "target": "player",
+                  "attribute": "memory",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_delivery_rider",
+      "category": "daily",
+      "title": "Wet through",
+      "body": "The delivery rider at your door is soaked through, the bag dripping. The app asks if you would like to add a tip.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1,
+      "cooldownYears": 0.6,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "tip",
+          "label": "Tip generously",
+          "hint": "A little money; a little grace.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "\"Cheers, boss.\" {{He|She}} goes back out into the rain looking fractionally less defeated.",
+              "effects": [
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.1
+                  }
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "no_tip",
+          "label": "Skip the tip",
+          "hint": "Free; you will think about it.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You eat in front of the television. The rain keeps going.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily_d_physio_extra",
+      "category": "daily",
+      "title": "Extra session?",
+      "body": "The physio offers an extra session on your day off: \"Your hip flexors are telling me things.\"",
+      "stages": [
+        "adolescence",
+        "adulthood"
+      ],
+      "age": {
+        "min": 13,
+        "max": 45
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.5,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "go",
+          "label": "Go in",
+          "hint": "Less wear; a day lost.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Ninety minutes of being prodded by a cheerful sadist. Your legs feel new.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": -6
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "happiness",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "label": "Take the day off",
+          "hint": "Fresh mind; tired legs.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A day on the sofa with the family. You turn up to training lighter in spirit and heavier in the legs.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "football.mood",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "football.fatigue",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.football.active",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_d_burner_meet",
+      "category": "daily",
+      "title": "Tonight, not tomorrow",
+      "body": "The burner: a lieutenant wants a meet tonight rather than tomorrow. \"Can't say on here.\"",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.5,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "meet",
+          "label": "Go yourself",
+          "hint": "Shows you care; puts you in the room.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A car park, a short conversation, a problem solved before it became one. Your people noticed you came.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "syndicate.loyalty",
+                  "delta": 3
+                },
+                {
+                  "type": "stat",
+                  "target": "syndicate.customsHeat",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "target": "player",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "send",
+          "label": "Send someone",
+          "hint": "Keeps you clean; they notice.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Handled at one remove. The lieutenant reports back with a careful lack of expression.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "syndicate.loyalty",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.syndicate.active",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_d_press_quote",
+      "category": "daily",
+      "title": "A quote by eleven",
+      "body": "A reporter wants a quote by eleven on a local story — a {{library closure|bus route cut|burst water main}} in a ward you represent, or near enough.",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.5,
+      "cooldownYears": 0.5,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "comment",
+          "label": "Give a quote",
+          "hint": "Visibility; a small hostage to fortune.",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "Your quote runs high up, sounding more decisive than you felt. Approval nudges up.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "politics.approval",
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "The quote runs next to a photo of you laughing at something else entirely.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "politics.approval",
+                  "delta": -1
+                },
+                {
+                  "type": "stat",
+                  "target": "politics.scandal",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "No comment",
+          "hint": "Safe; invisible.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The story runs without you. Nobody minds, which is its own kind of note.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "politics.credibility",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.politics.inOffice",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_d_four_day_week",
+      "category": "daily",
+      "title": "A request in Huddle",
+      "body": "A thread in the company's Huddle channel, politely worded and signed by most of the staff: could the company trial a four-day week over the summer?",
+      "stages": [
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 18,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.4,
+      "cooldownYears": 1,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "trial",
+          "label": "Agree to a trial",
+          "hint": "Happier staff; some cost.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The trial goes better than the spreadsheet feared. Morale is the best it has been in years.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": 6
+                },
+                {
+                  "type": "money",
+                  "direction": "out",
+                  "amount": {
+                    "weeksOfIncome": 0.5
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Not this year",
+          "hint": "Keeps costs down; staff notice.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "You explain the numbers kindly. The thread goes quiet, and then the party poppers stop.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "business.staffMorale",
+                  "delta": -4
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.business.owner",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "id": "daily_d_royal_selfie",
+      "category": "daily",
+      "title": "A selfie?",
+      "body": "On a walkabout a teenager holds up a phone and asks for a selfie. The protection officer looks at you. The private secretary looks at the protection officer.",
+      "stages": [
+        "adolescence",
+        "adulthood",
+        "old_age"
+      ],
+      "age": {
+        "min": 13,
+        "max": 90
+      },
+      "years": {
+        "from": 2020
+      },
+      "weight": 1.5,
+      "cooldownYears": 0.8,
+      "interrupt": "none",
+      "choices": [
+        {
+          "id": "yes",
+          "label": "Lean in and smile",
+          "hint": "Warmth; a slight breach of form.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "The photograph is everywhere by teatime. The private office pretends to be cross.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.approval",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "handshake",
+          "label": "Offer a handshake instead",
+          "hint": "Correct; a little stiff.",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "A firm handshake and a kind word. The teenager is thrilled; the papers find it formal.",
+              "effects": [
+                {
+                  "type": "stat",
+                  "target": "royalty.legitimacy",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "when": {
+        "path": "player.royalty.active",
+        "op": "==",
+        "value": true
+      }
+    }
+  ]
+}
