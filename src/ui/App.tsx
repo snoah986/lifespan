@@ -3,7 +3,7 @@
  * The simulation runs here in the renderer; React only reads state and calls Game methods.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { rollBabies, type BabyOption, type OriginPreset } from '../engine/creation';
+import { START_ORIGINS, rollBabies, type BabyOption, type OriginPreset, type StartOrigin } from '../engine/creation';
 import { Game } from '../engine/game';
 import { formatDate } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
@@ -16,7 +16,6 @@ import { isElectron, quitGame, saveIdFor, saves, toggleFullscreen, type SaveInfo
 import { Play } from './Play';
 import { ChronicleView } from './ChronicleView';
 import { continueAsHeir } from '../engine/heir';
-import { START_YEARS } from './workspace';
 
 type Screen = { name: 'title' } | { name: 'create' } | { name: 'play'; game: Game } | { name: 'chronicle'; game: Game };
 
@@ -83,7 +82,7 @@ function Title({ onNew, onContinue }: { onNew: () => void; onContinue: (id: stri
   return (
     <main className="title-screen">
       <h1 className="logo">LIFESPAN</h1>
-      <p className="tagline">London and New York. One life at a time.</p>
+      <p className="tagline">London and New York, 2020 onwards. One life at a time.</p>
       <nav className="title-menu">
         <button data-nav data-autofocus className="primary" onClick={onNew}>
           New life
@@ -129,7 +128,8 @@ export function Create({
   roll: (seed: string, year: number, sex: Sex | undefined, cls: SocialClass | undefined, city: City, background: OriginPreset) => BabyOption[];
   onPick: (b: BabyOption) => void;
 }) {
-  const [year, setYear] = useState<number>(2026);
+  const [origin, setOrigin] = useState<StartOrigin>(START_ORIGINS[1]!);
+  const year = origin.year;
   const [sex, setSex] = useState<Sex>();
   const [cls, setCls] = useState<SocialClass>();
   const [city, setCity] = useState<City>('london');
@@ -149,7 +149,7 @@ export function Create({
     const next = rollNo + 1;
     const preset = PRESETS[next % PRESETS.length]!;
     setBackground(preset);
-    setYear(START_YEARS[next % START_YEARS.length]!);
+    setOrigin(START_ORIGINS[next % START_ORIGINS.length]!);
     setCity(preset === 'royal' ? 'london' : CITIES[next % CITIES.length]!);
     setSex(SEXES[next % SEXES.length]);
     setCls(CLASSES[next % CLASSES.length]);
@@ -164,15 +164,35 @@ export function Create({
           <div>
             <p className="eyebrow">Origin Configurator</p>
             <h1>A new life</h1>
-            <p className="meta">Choose a starting point, then pick one of four lives shaped by it.</p>
+            <p className="meta">Choose an origin, then the family to be born into. Two starts only: the modern world, now.</p>
           </div>
           <button data-nav onClick={onBack}>Back to title</button>
         </header>
+        <section className="origin-config" aria-label="Origin">
+          <div className="origin-grid" role="radiogroup" aria-label="Origin year">
+            {START_ORIGINS.map((o) => (
+              <button
+                key={o.id}
+                data-nav
+                data-autofocus={o.id === origin.id ? true : undefined}
+                role="radio"
+                aria-checked={o.id === origin.id}
+                className={`origin-card${o.id === origin.id ? ' origin-selected' : ''}`}
+                onClick={() => setOrigin(o)}
+              >
+                <span className="origin-year">{o.label}</span>
+                <strong>{o.tagline}</strong>
+                <span className="origin-blurb">{o.blurb}</span>
+                <span className="origin-tags">
+                  {o.tags.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
         <div className="create-controls">
-          <section className="origin-years" aria-label="Starting year">
-            <span className="control-label">Start</span>
-            {START_YEARS.map((option) => <button data-nav data-autofocus key={option} aria-pressed={year === option} className={year === option ? 'selected' : ''} onClick={() => setYear(option)}>{option === 2026 ? 'Present · 2026' : option}</button>)}
-          </section>
           <section className="origin-city" aria-label="Starting city">
             <span className="control-label">City</span>
             {CITIES.map((option) => <button data-nav key={option} aria-pressed={city === option} disabled={background === 'royal' && option !== 'london'} className={city === option ? 'selected' : ''} onClick={() => setCity(option)}>{cityLabel(option)}</button>)}
@@ -213,7 +233,7 @@ export function Create({
           {babies.map((b) => (
             <button data-nav key={b.seed} className="baby" onClick={() => onPick(b)}>
               <h2>{b.name}</h2>
-              <p className="meta">Born {formatDate(b.birthDay, b.state.region)}</p>
+              <p className="meta">Born {formatDate(b.birthDay, b.state.region)} · {origin.label} origin</p>
               <div className="baby-tags">
                 <span>{cityLabel(b.state.city)}</span>
                 <span>{b.neighbourhood}</span>

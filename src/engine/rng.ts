@@ -25,6 +25,7 @@ export const RNG_STREAMS = [
   'showbiz', // label and studio releases, charts, box office and scandals
   'service', // deployments, operations, intelligence and leaks
   'macro', // the economic cycle and background market checks
+  'pulse', // passive daily life texture (modern event packs) — never shares a roll with event selection
   'text', // procedural writing variation (cosmetic only)
 ] as const;
 

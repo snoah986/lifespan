@@ -61,6 +61,15 @@
               "legal_prison"
             ]
           },
+          "tags": {
+            "default": [],
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^#[A-Z][A-Z0-9_]*$"
+            }
+          },
           "title": {
             "type": "string",
             "minLength": 1

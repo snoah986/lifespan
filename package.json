@@ -2,7 +2,7 @@
   "name": "lifespan",
   "version": "0.0.1",
   "private": true,
-  "description": "LIFESPAN — a multi-generational life simulation (London & New York, 1945 onwards).",
+  "description": "LIFESPAN — a multi-generational life simulation (London & New York, 2020 onwards).",
   "type": "module",
   "engines": {
     "node": ">=22"

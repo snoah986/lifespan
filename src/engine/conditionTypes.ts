@@ -23,6 +23,7 @@ export const DATA_ROOTS = [
   'city',
   'country',
   'world', // world/economy state
+  'politics', // campaigns, offices, standing and bills (state.politics)
   'date', // in-game date pieces
   'year',
   'age',

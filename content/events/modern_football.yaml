@@ -1,0 +1,681 @@
+kind: events
+id: modern_football
+description: "#FOOTBALL_FAME — deadline-day drama, agents, dressing rooms, tabloids, injections, sponsors and the international call-up."
+events:
+  - id: ff_deadline_bid
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 40}
+    weight: 2
+    cooldownYears: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "Deadline day, 9:40pm"
+    body: "A bid has landed with twenty minutes of the window left. The club has accepted it. Nobody has asked you yet."
+    choices:
+      - id: take_the_move
+        label: "Take the move"
+        outcomes:
+          - text: "The paperwork is faxed, scanned and photographed. You are a player of the new club by 10:58pm."
+            effects:
+              - {type: path, path: fame, standing: 8, heat: 4}
+              - {type: life_stat, stat: stress, delta: 8}
+      - id: turn_it_down
+        label: "Turn it down"
+        outcomes:
+          - text: "You stay. The club is delighted and the agent is not; he mentions it every time you speak for a year."
+            effects:
+              - {type: path, path: fame, standing: -3}
+              - {type: attribute, attribute: loyaltyThreshold, delta: 1}
+
+  - id: ff_agent_commission
+    category: money
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 17, max: 40}
+    weight: 2
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The agent’s percentage"
+    body: "Your agent wants 12% of the new endorsement, not the 8% in the agreement. He says the extra is for ‘the work nobody sees’."
+    choices:
+      - id: pay_it
+        label: "Pay it"
+        outcomes:
+          - text: "The deal goes through and the relationship survives. You are never entirely sure what the extra bought."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: hold_him_to_terms
+        label: "Hold him to the terms"
+        outcomes:
+          - text: "He backs down, then represents you less enthusiastically for six months."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: path, path: fame, standing: -2}
+
+  - id: ff_dressing_room_rift
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 17, max: 40}
+    weight: 2
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The dressing room splits"
+    body: "Two senior players have stopped speaking. The squad has quietly picked sides and the training ground has two cliques and one kettle."
+    choices:
+      - id: mediate
+        label: "Bring them together"
+        outcomes:
+          - text: "You get them in a room with a coach and no phones. It takes an hour and the season turns on it."
+            effects:
+              - {type: attribute, attribute: empathy, delta: 1}
+              - {type: path, path: fame, standing: 5}
+      - id: pick_a_side
+        label: "Pick a side"
+        outcomes:
+          - text: "You back the captain. The other camp remembers, and so does the manager."
+            effects:
+              - {type: path, path: fame, standing: 3, heat: 5}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: ff_tabloid_leak
+    category: celebrity
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 45}
+    weight: 2
+    interrupt: danger
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The tabloid has a photograph"
+    body: "A photograph from a private party is on a Sunday front page. The caption is inaccurate in a way that is worse than the truth."
+    choices:
+      - id: legal_letter
+        label: "Send a legal letter"
+        outcomes:
+          - text: "The paper prints a correction on page nine. The photograph stays online forever."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: path, path: fame, heat: 6}
+      - id: own_the_story
+        label: "Own it in an interview"
+        outcomes:
+          - text: "You tell the story yourself, badly and honestly. The public warms to you and the club does not."
+            effects:
+              - {type: path, path: fame, standing: 6, heat: 8}
+              - {type: attribute, attribute: charisma, delta: 1}
+
+  - id: ff_injection_offer
+    category: health
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 38}
+    weight: 1
+    interrupt: danger
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "A needle before kick-off"
+    body: "The physio can inject the ankle and you can play. It will not make it worse tonight. It may make it worse in three years."
+    choices:
+      - id: take_the_injection
+        label: "Play"
+        outcomes:
+          - text: "You play ninety minutes on an ankle that feels like somebody else’s. The crowd never knows."
+            effects:
+              - {type: life_stat, stat: health, delta: -6}
+              - {type: path, path: fame, standing: 6}
+      - id: sit_it_out
+        label: "Sit it out"
+        outcomes:
+          - text: "The manager says he understands. The press says you are not committed."
+            effects:
+              - {type: path, path: fame, standing: -4}
+              - {type: life_stat, stat: health, delta: 2}
+
+  - id: ff_sponsor_clash
+    category: money
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 45}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "A boot deal and a club deal"
+    body: "Your personal boot sponsor and the club’s kit sponsor are competitors. Both contracts have exclusivity clauses and both lawyers are smiling."
+    choices:
+      - id: keep_both
+        label: "Keep both and lawyer up"
+        outcomes:
+          - text: "The clauses are narrowed to ‘matchday visibility’. Everyone is unhappy and paid."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: drop_the_personal
+        label: "Drop the personal deal"
+        outcomes:
+          - text: "You keep the club happy and lose the money. The squad notices which way you chose."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: path, path: fame, standing: 4}
+
+  - id: ff_international_call
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 36}
+    weight: 1
+    oncePerLife: true
+    when: {path: "player.football.tier", op: ">=", value: 3}
+    title: "The call-up"
+    body: "The national coach has named you in the squad. The flight is on Sunday and the club has already started talking about ‘load management’."
+    choices:
+      - id: go
+        label: "Go"
+        outcomes:
+          - text: "You train with the best players in the country and get eleven minutes off the bench. You keep the shirt."
+            effects:
+              - {type: path, path: fame, standing: 10}
+              - {type: attribute, attribute: coordination, delta: 1}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: withdraw
+        label: "Withdraw with a knock"
+        outcomes:
+          - text: "The club is grateful. The coach is not, and the next squad does not include you."
+            effects:
+              - {type: path, path: fame, standing: -5}
+
+  - id: ff_fan_backlash
+    category: celebrity
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 45}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The away end turns"
+    body: "A poor run has made you the face of it. The away end has a song about you and it is not affectionate."
+    choices:
+      - id: front_it_up
+        label: "Front up after the match"
+        outcomes:
+          - text: "You take the questions, refuse to blame anyone and walk out. The clip ages well."
+            effects:
+              - {type: attribute, attribute: resilience, delta: 1}
+              - {type: path, path: fame, standing: 4}
+      - id: hide
+        label: "Skip the interviews"
+        outcomes:
+          - text: "The club sends the captain out instead. The silence is read as arrogance."
+            effects:
+              - {type: path, path: fame, standing: -5, heat: 4}
+
+  - id: ff_youth_prodigy
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "A sixteen-year-old arrives"
+    body: "The club has signed a sixteen-year-old who is faster than everyone and knows it. He has taken your locker and half your minutes."
+    choices:
+      - id: mentor_him
+        label: "Mentor him"
+        outcomes:
+          - text: "You teach him the things nobody taught you. He credits you in every interview for a decade."
+            effects:
+              - {type: attribute, attribute: empathy, delta: 1}
+              - {type: path, path: fame, standing: 3}
+      - id: freeze_him_out
+        label: "Freeze him out"
+        outcomes:
+          - text: "He eats alone and trains angry. The manager notices, and so does the dressing room."
+            effects:
+              - {type: path, path: fame, standing: -3}
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: ff_bonus_row
+    category: money
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 42}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The bonus is late"
+    body: "The win bonus for the cup run has not appeared. The club says it is an administrative delay; the squad thinks it is a message."
+    choices:
+      - id: raise_it_with_the_captain
+        label: "Raise it with the captain"
+        outcomes:
+          - text: "The captain takes it to the chief executive. The money arrives with the next payroll and a note about ‘timing’."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.3}}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+      - id: let_it_go
+        label: "Let it go"
+        outcomes:
+          - text: "You say nothing. Two players notice and decide what kind of person you are."
+            effects:
+              - {type: path, path: fame, standing: -2}
+
+  - id: ff_training_bust_up
+    category: health
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 40}
+    weight: 2
+    when: {path: "player.football.tier", op: ">=", value: 1}
+    title: "A fifty-fifty in training"
+    body: "A tackle goes in late and your knee bends the wrong way for half a second. The physio is across the pitch before you hit the ground."
+    choices:
+      - id: play_through
+        label: "Run it off"
+        outcomes:
+          - text: "It settles. You finish the session and ice it for an hour in silence."
+            effects:
+              - {type: life_stat, stat: health, delta: -2}
+              - {type: path, path: fame, standing: 2}
+      - id: come_off
+        label: "Come off and get it scanned"
+        outcomes:
+          - text: "The scan is clear but the physio orders a week off. The manager calls it ‘sensible’ in a tone that means something else."
+            effects:
+              - {type: path, path: fame, standing: -1}
+              - {type: life_stat, stat: health, delta: 2}
+
+  - id: ff_contract_talks
+    category: money
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 2
+    cooldownYears: 2
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "Eighteen months left"
+    body: "The sporting director wants to talk about a new contract. He opens with how much the club loves you and closes with a number that has not moved."
+    choices:
+      - id: push_for_more
+        label: "Push for more"
+        outcomes:
+          - text: "You get a better number and a longer term. The relationship is now a negotiation with a fixture list."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.6}}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: sign_quickly
+        label: "Sign quickly"
+        outcomes:
+          - text: "The deal is done in a day. The security is real and the ceiling is lower."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.3}}
+              - {type: life_stat, stat: happiness, delta: 3}
+
+  - id: ff_pundit_criticism
+    category: celebrity
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 45}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The pundit has a theory"
+    body: "A former player turned pundit says you ‘do not fancy it on a cold night’. The clip is everywhere by Monday."
+    choices:
+      - id: respond_on_the_pitch
+        label: "Answer on the pitch"
+        outcomes:
+          - text: "Two goals and a tackle that gets a yellow card. The pundit says he ‘always believed’."
+            effects:
+              - {type: path, path: fame, standing: 7}
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: reply_online
+        label: "Reply online"
+        outcomes:
+          - text: "The reply is funny and finishes you with a section of the support."
+            effects:
+              - {type: path, path: fame, heat: 6}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: ff_captaincy
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 40}
+    weight: 1
+    oncePerLife: true
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The armband"
+    body: "The captain is out for the season. The manager offers you the armband and the press conference that comes with it."
+    choices:
+      - id: take_it
+        label: "Take it"
+        outcomes:
+          - text: "You lead the team out on Saturday and say the right things afterwards. It suits you."
+            effects:
+              - {type: path, path: fame, standing: 9}
+              - {type: attribute, attribute: publicSpeaking, delta: 1}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: decline
+        label: "Decline"
+        outcomes:
+          - text: "You say you are not ready. The manager respects it; the press calls it a leadership vacuum."
+            effects:
+              - {type: path, path: fame, standing: -2}
+
+  - id: ff_gambling_ad
+    category: money
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 19, max: 40}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "A betting company calls"
+    body: "A gambling firm offers a six-figure sum for your face on a campaign. The club has a similar deal and the health warnings are in 9-point type."
+    choices:
+      - id: take_the_money
+        label: "Take the money"
+        outcomes:
+          - text: "The advert runs for a month and the money lasts longer. A youth coach mentions it to you once, quietly."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.8}}
+              - {type: path, path: fame, heat: 5}
+      - id: refuse
+        label: "Refuse"
+        outcomes:
+          - text: "You turn it down and say why in one sentence. It becomes a small, useful story."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+              - {type: path, path: fame, standing: 3}
+
+  - id: ff_travel_fatigue
+    category: health
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 2
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "Six cities in nine days"
+    body: "The fixture list has you in six cities in nine days. The physio says the numbers on your GPS vest are ‘concerning’."
+    choices:
+      - id: rest
+        label: "Rest one game"
+        outcomes:
+          - text: "You miss the cup tie and the legs come back. The manager rotates you back in without comment."
+            effects:
+              - {type: life_stat, stat: health, delta: 3}
+              - {type: path, path: fame, standing: -2}
+      - id: play_every_minute
+        label: "Play every minute"
+        outcomes:
+          - text: "You play them all and the body sends an invoice three weeks later."
+            effects:
+              - {type: path, path: fame, standing: 5}
+              - {type: life_stat, stat: health, delta: -4}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: ff_social_media_post
+    category: celebrity
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 45}
+    weight: 2
+    when: {path: "player.football.tier", op: ">=", value: 1}
+    title: "A post from 2014"
+    body: "An old post has resurfaced. You were fifteen and it was a joke then, in a way it is not now."
+    choices:
+      - id: delete_and_apologise
+        label: "Delete it and apologise"
+        outcomes:
+          - text: "The apology is plain and does not make excuses. Most people accept it; a few never will."
+            effects:
+              - {type: path, path: fame, heat: 4}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: ignore_it
+        label: "Ignore it"
+        outcomes:
+          - text: "The screenshots circulate for a week and the club issues a statement you did not write."
+            effects:
+              - {type: path, path: fame, heat: 9, standing: -3}
+
+  - id: ff_sports_scientist
+    category: health
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The new sports scientist"
+    body: "The club has hired a sports scientist who wants to change your programme: fewer heavy lifts, more sprint exposure, a sleep diary."
+    choices:
+      - id: follow_the_plan
+        label: "Follow the plan"
+        outcomes:
+          - text: "Six weeks later you are quicker over five yards and the hamstrings feel like they belong to you."
+            effects:
+              - {type: attribute, attribute: stamina, delta: 1}
+              - {type: life_stat, stat: health, delta: 2}
+      - id: stick_to_your_routine
+        label: "Stick to your routine"
+        outcomes:
+          - text: "You know your body. The scientist writes ‘non-compliant’ in a file that follows you."
+            effects:
+              - {type: attribute, attribute: fitness, delta: 1}
+              - {type: life_stat, stat: health, delta: -1}
+
+  - id: ff_derby_week
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 40}
+    weight: 2
+    when: {path: "player.football.tier", op: ">=", value: 1}
+    title: "Derby week"
+    body: "The city has split in two. Someone has painted something unrepeatable on the training ground wall and the manager has cancelled days off."
+    choices:
+      - id: embrace_it
+        label: "Embrace it"
+        outcomes:
+          - text: "You front the build-up and mean every word. On Saturday the ground is louder than it has been all season."
+            effects:
+              - {type: path, path: fame, standing: 6}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: keep_it_quiet
+        label: "Keep it quiet"
+        outcomes:
+          - text: "You say nothing all week. The performance is tidy and the atmosphere passes you by."
+            effects:
+              - {type: attribute, attribute: emotionalStability, delta: 1}
+
+  - id: ff_academy_release
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adolescence, adulthood]
+    age: {min: 15, max: 22}
+    weight: 1
+    oncePerLife: true
+    interrupt: danger
+    when: {path: "player.football.tier", op: ">=", value: 1}
+    title: "The conversation at the academy"
+    body: "The academy manager wants a word. He has a folder with your name on it and the word ‘pathway’ appears four times in the first two minutes."
+    choices:
+      - id: ask_for_specifics
+        label: "Ask for specifics"
+        outcomes:
+          - text: "He gives you three things to fix by Christmas. You write them down and tape them inside a cupboard door."
+            effects:
+              - {type: attribute, attribute: resilience, delta: 1}
+              - {type: path, path: fame, standing: 3}
+      - id: hear_it_as_a_no
+        label: "Hear it as a no"
+        outcomes:
+          - text: "You stop listening after the second ‘pathway’. The next month of training is a formality."
+            effects:
+              - {type: life_stat, stat: stress, delta: 6}
+              - {type: path, path: fame, standing: -6}
+
+  - id: ff_kit_launch
+    category: money
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The kit launch"
+    body: "The club wants you front and centre for the new third kit, which is a colour nobody asked for. The shoot is at 7am and the brief says ‘playful’."
+    choices:
+      - id: do_the_shoot
+        label: "Do the shoot"
+        outcomes:
+          - text: "You are playful for four hours. The kit sells out in a week and the club remembers who turned up."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.2}}
+              - {type: path, path: fame, standing: 3}
+      - id: send_a_substitute
+        label: "Send a teammate"
+        outcomes:
+          - text: "The photos are fine and the club notices the absence in the small print."
+            effects:
+              - {type: path, path: fame, standing: -2}
+
+  - id: ff_agent_switch
+    category: money
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "A bigger agency calls"
+    body: "A large agency wants to represent you. They have a deck, three clients on the cover and a promise about commercial income."
+    choices:
+      - id: switch
+        label: "Switch"
+        outcomes:
+          - text: "The new agency delivers two endorsements in a month and a schedule you cannot fully control."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.5}}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: stay_loyal
+        label: "Stay with your agent"
+        outcomes:
+          - text: "Your agent is visibly moved. He works harder for you than he has in years."
+            effects:
+              - {type: attribute, attribute: loyaltyThreshold, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 3}
+
+  - id: ff_match_fixing
+    category: crime
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 1
+    interrupt: danger
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "A proposal about a yellow card"
+    body: "A man in a hotel bar offers a sum for a booking in the 70th minute. He says it happens more than people think. He says it like a fact, not a pitch."
+    choices:
+      - id: take_it
+        label: "Take it"
+        outcomes:
+          - text: "The booking comes in the 68th. The money is in a bag under a bed and the betting patterns are already on a screen somewhere."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.6}}
+              - {type: path, path: crime, heat: 15}
+              - {type: life_stat, stat: stress, delta: 10}
+      - id: report_it
+        label: "Report it"
+        outcomes:
+          - text: "The integrity unit takes a statement and the man is gone by morning. The story never becomes public."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 2}
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: ff_retirement_clock
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 30, max: 40}
+    weight: 1
+    oncePerLife: true
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The legs answer slower"
+    body: "The ball arrives and the brain knows exactly what to do. The legs arrive slightly later, for the first time."
+    choices:
+      - id: change_your_game
+        label: "Change your game"
+        outcomes:
+          - text: "You drop deeper, pass earlier and become useful in a way you were not before."
+            effects:
+              - {type: attribute, attribute: wisdom, delta: 1}
+              - {type: path, path: fame, standing: 5}
+      - id: fight_the_clock
+        label: "Fight the clock"
+        outcomes:
+          - text: "You train harder. Something in the hamstring disagrees within a month."
+            effects:
+              - {type: life_stat, stat: health, delta: -4}
+              - {type: life_stat, stat: stress, delta: 6}
+
+  - id: ff_fan_letter
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 45}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 1}
+    title: "A letter from a young supporter"
+    body: "A hand-written letter arrives at the training ground. The sender is nine and has drawn you with the wrong shirt number and a very large head."
+    choices:
+      - id: write_back
+        label: "Write back"
+        outcomes:
+          - text: "You send a shirt and a note. The family frames both, and the story reaches the local paper two years later."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 4}
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.05}}
+      - id: pass_it_to_the_club
+        label: "Pass it to the club"
+        outcomes:
+          - text: "The club sends a signed photo. It is fine. It is not the same."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: ff_tunnel_camera
+    category: celebrity
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 45}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The tunnel camera"
+    body: "The broadcast captures you refusing to shake hands. It is the only clip anyone will show for a week."
+    choices:
+      - id: explain_it
+        label: "Explain what was said"
+        outcomes:
+          - text: "The explanation is specific and unflattering to the other party. It splits opinion exactly down the middle."
+            effects:
+              - {type: path, path: fame, heat: 5, standing: 3}
+      - id: say_nothing
+        label: "Say nothing"
+        outcomes:
+          - text: "Silence lets both versions live. The clip follows you into the next transfer window."
+            effects:
+              - {type: path, path: fame, heat: 7, standing: -3}
+
+  - id: ff_stadium_naming
+    category: money
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 45}
+    weight: 1
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The naming-rights vote"
+    body: "The club is selling the stadium’s name to a crypto exchange. The supporters’ trust wants a say and has the numbers to embarrass the board."
+    choices:
+      - id: back_the_trust
+        label: "Back the trust"
+        outcomes:
+          - text: "The vote is delayed and the deal is renegotiated. The board remembers exactly where you stood."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: path, path: fame, standing: 4}
+      - id: stay_out
+        label: "Stay out of it"
+        outcomes:
+          - text: "The deal goes through. The stadium has a new name and nobody uses it."
+            effects:
+              - {type: path, path: fame, standing: -1}

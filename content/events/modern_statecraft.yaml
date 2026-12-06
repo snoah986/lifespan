@@ -1,0 +1,615 @@
+kind: events
+id: modern_statecraft
+description: "#MODERN_STATECRAFT — group-chat leaks, strikes, bailouts, backbench rebellions, sanctions, defence kickbacks and the loyalty tests of a modern government."
+events:
+  - id: ms_group_chat_leak
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 2
+    cooldownYears: 1
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "The group chat has screenshots"
+    body: "A private parliamentary group chat has been screenshotted. Your message is the one being quoted: three words, no context, entirely deniable and already everywhere."
+    choices:
+      - id: apologise_fast
+        label: "Apologise before lunch"
+        outcomes:
+          - text: "The statement is short, human and just self-deprecating enough. The story moves on by Thursday."
+            effects:
+              - {type: life_stat, stat: stress, delta: 6}
+              - {type: attribute, attribute: publicSpeaking, delta: 1}
+      - id: double_down
+        label: "Double down"
+        outcomes:
+          - text: "You say the leak is the story. Half the party agrees in public and nobody does in private."
+            effects:
+              - {type: life_stat, stat: stress, delta: 10}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+
+  - id: ms_strike_ballot
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 85}
+    weight: 2
+    title: "The ballot returns"
+    body: "A union has voted for industrial action on an 84% turnout. The first strike date is a Monday, which is not an accident."
+    choices:
+      - id: negotiate
+        label: "Call both sides in"
+        outcomes:
+          - text: "Eleven hours in a room with bad coffee produces a deal nobody loves and everybody signs."
+            effects:
+              - {type: attribute, attribute: empathy, delta: 1}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: hold_firm
+        label: "Hold firm"
+        outcomes:
+          - text: "The strike goes ahead. The public blames the union for a fortnight and the government afterwards."
+            effects:
+              - {type: life_stat, stat: stress, delta: 8}
+              - {type: attribute, attribute: resilience, delta: 1}
+
+  - id: ms_emergency_bailout
+    category: finance_shocks
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    oncePerLife: true
+    title: "A bank needs a decision by midnight"
+    body: "A mid-sized bank is hours from failing. The regulator wants a guarantee. The Treasury wants a fig leaf. The markets want a sentence they can read."
+    choices:
+      - id: guarantee_deposits
+        label: "Guarantee the deposits"
+        outcomes:
+          - text: "The run stops by morning. The bill is enormous and the alternative was worse."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.6}}
+              - {type: life_stat, stat: stress, delta: 12}
+              - {type: attribute, attribute: courage, delta: 1}
+      - id: let_it_fail
+        label: "Let it fail in an orderly way"
+        outcomes:
+          - text: "The bank is wound up over a weekend. Depositors are paid to the insured limit and the word ‘orderly’ does a lot of work."
+            effects:
+              - {type: life_stat, stat: stress, delta: 8}
+              - {type: attribute, attribute: analytical, delta: 1}
+
+  - id: ms_backbench_rebellion
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 2
+    cooldownYears: 2
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "Forty names on a letter"
+    body: "A backbench letter is circulating. It does not call for your resignation. It calls for a ‘reset’, which is the same sentence with better manners."
+    choices:
+      - id: meet_them
+        label: "Meet the ringleaders"
+        outcomes:
+          - text: "You give them twenty minutes each and two of them a job. The letter loses eleven names."
+            effects:
+              - {type: attribute, attribute: manipulation, delta: 1}
+              - {type: life_stat, stat: stress, delta: 6}
+      - id: dare_them
+        label: "Dare them to move"
+        outcomes:
+          - text: "They do not move. The letter is published anyway and the whips spend a week counting."
+            effects:
+              - {type: life_stat, stat: stress, delta: 9}
+              - {type: attribute, attribute: courage, delta: 1}
+
+  - id: ms_sanctions_package
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    title: "The sanctions list"
+    body: "A new sanctions package is ready. It targets twelve individuals, three banks and a shipping company registered in a jurisdiction that will object loudly."
+    choices:
+      - id: go_further
+        label: "Go further"
+        outcomes:
+          - text: "Two more names go on the list. An ambassador is summoned and a trade deal quietly dies."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: water_it_down
+        label: "Water it down"
+        outcomes:
+          - text: "The package passes with the shipping company removed. The announcement uses the word ‘targeted’ four times."
+            effects:
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: ms_defence_kickback
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 28, max: 85}
+    weight: 1
+    interrupt: danger
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "A defence contractor’s dinner"
+    body: "The contractor wants a private room, a short menu and a conversation about the next procurement round. He mentions a consultancy role for ‘after public life’."
+    choices:
+      - id: take_the_dinner
+        label: "Take the dinner"
+        outcomes:
+          - text: "Nothing is written down. The consultancy is described as ‘advisory’ and the contract is described as ‘value for money’."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.6}}
+              - {type: path, path: crime, heat: 12}
+      - id: decline_and_log
+        label: "Decline and log it"
+        outcomes:
+          - text: "You register the approach with the permanent secretary, who is quietly impressed and says nothing."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: ms_loyalty_test
+    category: military
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 80}
+    weight: 1
+    when: {path: "player.paths.military.active", op: "==", value: true}
+    title: "An order that feels wrong"
+    body: "The order is lawful on its face and ugly in its consequences. The officer corps is watching to see what you do with it."
+    choices:
+      - id: obey
+        label: "Obey"
+        outcomes:
+          - text: "It is carried out exactly as written. The chain of command is intact and something in the unit is not."
+            effects:
+              - {type: path, path: military, standing: 7, heat: 5}
+              - {type: life_stat, stat: stress, delta: 9}
+      - id: seek_clarification
+        label: "Seek written clarification"
+        outcomes:
+          - text: "The clarification arrives, softer. The order is carried out differently and nobody thanks you for it."
+            effects:
+              - {type: path, path: military, standing: -3}
+              - {type: attribute, attribute: integrity, delta: 1}
+
+  - id: ms_pmq_ambush
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 28, max: 85}
+    weight: 2
+    cooldownYears: 1
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "The question you did not prepare for"
+    body: "The opposition has found a constituent whose case is small, specific and impossible to answer with a statistic. The chamber goes quiet for the reply."
+    choices:
+      - id: answer_the_case
+        label: "Answer the case, not the politics"
+        outcomes:
+          - text: "You promise to look into it personally. The clip is shared approvingly by people who do not vote for you."
+            effects:
+              - {type: attribute, attribute: empathy, delta: 1}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: pivot_to_the_number
+        label: "Pivot to the number"
+        outcomes:
+          - text: "The number is large and the answer is cold. It plays badly on the evening bulletin."
+            effects:
+              - {type: life_stat, stat: stress, delta: 6}
+
+  - id: ms_reshuffle_rumour
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 28, max: 85}
+    weight: 1
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "A reshuffle, by rumour"
+    body: "The lobby has you moving to a department you did not ask for. Nobody has told you anything, which is itself information."
+    choices:
+      - id: lobby_for_the_job
+        label: "Lobby for the job you want"
+        outcomes:
+          - text: "You make three calls and one of them lands. The move is announced and reads as a promotion."
+            effects:
+              - {type: attribute, attribute: networking, delta: 1}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: stay_quiet
+        label: "Stay quiet"
+        outcomes:
+          - text: "You are moved sideways. The new title is longer and the office is smaller."
+            effects:
+              - {type: life_stat, stat: stress, delta: 6}
+
+  - id: ms_leak_inquiry
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "The leak inquiry"
+    body: "A sensitive paper appeared in a newspaper three days before publication. The inquiry will interview everyone with access, including you."
+    choices:
+      - id: cooperate
+        label: "Cooperate fully"
+        outcomes:
+          - text: "You hand over your phone and diary. The inquiry finds a junior official and the story ends there."
+            effects:
+              - {type: life_stat, stat: stress, delta: 5}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: lawyer_up
+        label: "Bring a lawyer"
+        outcomes:
+          - text: "The interview is shorter and colder. The report notes that you were ‘accompanied’."
+            effects:
+              - {type: life_stat, stat: stress, delta: 7}
+
+  - id: ms_by_election
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "A seat falls vacant"
+    body: "A by-election has been triggered in a seat that should be safe and is not. The candidate list is short and the local party is furious."
+    choices:
+      - id: campaign_in_person
+        label: "Campaign in person"
+        outcomes:
+          - text: "Eleven days of doorsteps. You hold the seat by 312 votes and lose your voice entirely."
+            effects:
+              - {type: attribute, attribute: stamina, delta: 1}
+              - {type: life_stat, stat: health, delta: -3}
+              - {type: life_stat, stat: stress, delta: 6}
+      - id: send_the_machine
+        label: "Send the party machine"
+        outcomes:
+          - text: "The leaflets are excellent and the candidate is wooden. You lose by 900 and the blame lands upward."
+            effects:
+              - {type: life_stat, stat: stress, delta: 8}
+
+  - id: ms_foreign_donation
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "A donation with a foreign address"
+    body: "The party treasurer flags a six-figure donation routed through a company incorporated overseas. The paperwork is technically compliant and ethically foggy."
+    choices:
+      - id: return_it
+        label: "Return it"
+        outcomes:
+          - text: "The money goes back and the donor’s lawyers write a stiff letter. The story dies in a day."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: keep_it
+        label: "Keep it and log it"
+        outcomes:
+          - text: "The donation is declared in the register, three weeks late, in a footnote."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.5}}
+              - {type: path, path: crime, heat: 6}
+
+  - id: ms_procurement_scandal
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    title: "A contract with no competition"
+    body: "A £400m contract was awarded to a company with three employees and a director who donated to the party. The auditors have noticed."
+    choices:
+      - id: publish_everything
+        label: "Publish everything"
+        outcomes:
+          - text: "The papers go online at 4pm on a Friday. It is ugly and it is over by the following Wednesday."
+            effects:
+              - {type: life_stat, stat: stress, delta: 8}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: refer_to_legal
+        label: "Refer it to legal"
+        outcomes:
+          - text: "Legal takes eight months. By then the story is a paragraph in a select committee report."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: ms_emergency_budget
+    category: finance_shocks
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    title: "The fiscal hole"
+    body: "The forecast has moved £22bn against you in six weeks. The budget is in nine days and the options are all unpopular in different electorates."
+    choices:
+      - id: cut_spending
+        label: "Cut spending"
+        outcomes:
+          - text: "The numbers add up and the headline is ‘austerity returns’. The bond market is relieved."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: stress, delta: 8}
+      - id: raise_taxes
+        label: "Raise taxes"
+        outcomes:
+          - text: "The revenue is credible and so is the backlash. The budget passes by four votes."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: life_stat, stat: stress, delta: 9}
+
+  - id: ms_war_vote
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 28, max: 85}
+    weight: 1
+    oncePerLife: true
+    interrupt: danger
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "The vote on military action"
+    body: "The intelligence is partial and the vote is tomorrow. The Attorney General’s advice is ‘probably lawful’, which is the most reassuring phrase available."
+    choices:
+      - id: vote_yes
+        label: "Vote for action"
+        outcomes:
+          - text: "The motion passes. The operation is brief and the inquiry is not."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: life_stat, stat: stress, delta: 12}
+      - id: vote_no
+        label: "Vote against"
+        outcomes:
+          - text: "You vote against your own government and resign the whip. The party is split and the country is not at war."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 2}
+              - {type: life_stat, stat: stress, delta: 9}
+
+  - id: ms_spy_scandal
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    interrupt: danger
+    title: "A name in a security file"
+    body: "A foreign intelligence service has recruited someone with access to the cabinet office. The file names four people, and one of them is a friend."
+    choices:
+      - id: hand_it_over
+        label: "Hand the file to security"
+        outcomes:
+          - text: "The friend is suspended within a day. The investigation clears them in eight months and their career does not recover."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+              - {type: life_stat, stat: stress, delta: 10}
+      - id: warn_them
+        label: "Warn them quietly"
+        outcomes:
+          - text: "They protest their innocence and burn two phones. You have now done something you cannot undo."
+            effects:
+              - {type: path, path: crime, heat: 10}
+              - {type: life_stat, stat: stress, delta: 8}
+
+  - id: ms_civil_service_leak
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    title: "A permanent secretary resigns"
+    body: "The most senior civil servant in the department has walked out, citing ‘concerns’. Their resignation letter is four paragraphs and the fourth is devastating."
+    choices:
+      - id: respond_in_kind
+        label: "Respond in public"
+        outcomes:
+          - text: "The reply is measured and reads as a threat. The civil service closes ranks immediately."
+            effects:
+              - {type: life_stat, stat: stress, delta: 7}
+      - id: appoint_a_review
+        label: "Appoint a review"
+        outcomes:
+          - text: "The review reports in nine months, by which time everyone has moved jobs."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: ms_union_deal
+    category: work
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 85}
+    weight: 1
+    title: "A deal on the table"
+    body: "The union will call off next week’s action for a 4.2% offer and a review of shift patterns. The Treasury has authorised 3.6%."
+    choices:
+      - id: find_the_difference
+        label: "Find the difference"
+        outcomes:
+          - text: "You move money from a capital project and call it ‘efficiency’. The deal holds and the hospital roof does not get fixed."
+            effects:
+              - {type: attribute, attribute: manipulation, delta: 1}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: stick_to_the_mandate
+        label: "Stick to the mandate"
+        outcomes:
+          - text: "The strike goes ahead for six days. The eventual deal is 4.1% and everyone remembers the six days."
+            effects:
+              - {type: life_stat, stat: stress, delta: 9}
+
+  - id: ms_police_funding
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    title: "The force is short"
+    body: "The chief constable says the force is 300 officers below establishment and violent crime is up in two boroughs. The precept decision is yours."
+    choices:
+      - id: raise_the_precept
+        label: "Raise the precept"
+        outcomes:
+          - text: "The money is found on the council tax bill. The force is pleased and the focus groups are not."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: life_stat, stat: stress, delta: 6}
+      - id: hold_it
+        label: "Hold the precept"
+        outcomes:
+          - text: "The budget is balanced. Two months later the boroughs with the highest crime get the fewest officers."
+            effects:
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: ms_housing_bill
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "The planning bill"
+    body: "The bill would force councils to release green-belt land for 300,000 homes. Your own constituency association has already written to object."
+    choices:
+      - id: whip_it_through
+        label: "Whip it through"
+        outcomes:
+          - text: "The bill passes with a majority of 34. Your association passes a motion of no confidence by a larger one."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: life_stat, stat: stress, delta: 8}
+      - id: amend_it
+        label: "Amend it"
+        outcomes:
+          - text: "The targets become ‘aspirational’. The bill passes, the homes do not get built, and everyone claims a win."
+            effects:
+              - {type: attribute, attribute: manipulation, delta: 1}
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: ms_ai_regulation
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 2
+    title: "The AI bill"
+    body: "The bill would license frontier models above a compute threshold. The companies say it will push research abroad; the safety groups say the threshold is already too high."
+    choices:
+      - id: license_hard
+        label: "License hard"
+        outcomes:
+          - text: "The regime is strict and the industry lobby is furious. Two startups announce they are moving to Dublin."
+            effects:
+              - {type: attribute, attribute: courage, delta: 1}
+              - {type: life_stat, stat: stress, delta: 6}
+      - id: light_touch
+        label: "Light touch"
+        outcomes:
+          - text: "The bill creates a register and a review. Everyone signs it and nobody is constrained."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: ms_energy_cap
+    category: finance_shocks
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 85}
+    weight: 1
+    title: "The price cap"
+    body: "Wholesale gas has doubled again. The regulator can raise the cap, and the government can absorb the difference for six months."
+    choices:
+      - id: absorb_it
+        label: "Absorb it"
+        outcomes:
+          - text: "The support package is popular and expensive. The bond market notices within a week."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: let_it_flow
+        label: "Let it flow through"
+        outcomes:
+          - text: "Bills rise by 54%. The letters to MPs are not angry so much as frightened."
+            effects:
+              - {type: life_stat, stat: stress, delta: 8}
+
+  - id: ms_border_crisis
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    title: "Small boats, big numbers"
+    body: "Arrivals are up 40% year on year. The reception centre is over capacity and the hotel bill is now a line item in the local news."
+    choices:
+      - id: build_capacity
+        label: "Build proper capacity"
+        outcomes:
+          - text: "A processing centre opens in eleven months. In the meantime the hotels stay full and the story stays live."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: attribute, attribute: empathy, delta: 1}
+      - id: get_tough
+        label: "Announce a crackdown"
+        outcomes:
+          - text: "The announcement polls well. The legal challenges arrive within a fortnight."
+            effects:
+              - {type: life_stat, stat: stress, delta: 7}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+
+  - id: ms_protocol_row
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 85}
+    weight: 1
+    title: "The protocol row"
+    body: "A border arrangement agreed three years ago is not working. Renegotiating it would break a treaty; upholding it would break a promise."
+    choices:
+      - id: renegotiate
+        label: "Renegotiate"
+        outcomes:
+          - text: "A new framework is agreed after eight months of bad-tempered summits. Both sides claim victory and neither believes it."
+            effects:
+              - {type: attribute, attribute: networking, delta: 1}
+              - {type: life_stat, stat: stress, delta: 7}
+      - id: implement_fully
+        label: "Implement it fully"
+        outcomes:
+          - text: "The checks come in. The disruption is real, predictable and blamed on you."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+              - {type: life_stat, stat: stress, delta: 9}
+
+  - id: ms_no_confidence
+    category: politics
+    tags: ["#MODERN_STATECRAFT"]
+    stages: [adulthood, old_age]
+    age: {min: 28, max: 85}
+    weight: 1
+    oncePerLife: true
+    interrupt: danger
+    when: {path: "politics.office.from", op: ">=", value: 0}
+    title: "The letters have gone in"
+    body: "Enough letters have been submitted to trigger a confidence vote. The ballot is secret and the whips’ count is three short."
+    choices:
+      - id: fight_for_every_vote
+        label: "Fight for every vote"
+        outcomes:
+          - text: "Forty-eight hours of meetings, promises and one resignation. You win by fourteen and the party is a different party afterwards."
+            effects:
+              - {type: attribute, attribute: manipulation, delta: 1}
+              - {type: life_stat, stat: stress, delta: 14}
+      - id: offer_a_timetable
+        label: "Offer a timetable to go"
+        outcomes:
+          - text: "You promise to stand down within a year. The vote is called off and the countdown starts immediately."
+            effects:
+              - {type: attribute, attribute: wisdom, delta: 1}
+              - {type: life_stat, stat: stress, delta: 8}

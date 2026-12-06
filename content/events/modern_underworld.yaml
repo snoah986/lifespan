@@ -1,0 +1,636 @@
+kind: events
+id: modern_underworld
+description: "#UNDERWORLD_SYNDICATE — encrypted phones, turf, customs, informants and the audits that follow a modern organisation."
+events:
+  - id: us_phone_leak
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 2
+    cooldownYears: 1
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "The phone that should not ring"
+    body: "An encrypted handset buzzes with a number that is not in the contacts. The message is four words and your own name spelled correctly."
+    choices:
+      - id: answer
+        label: "Answer it"
+        outcomes:
+          - text: "A voice offers a shipment, a route and a price. It is either an opportunity or a recording."
+            effects:
+              - {type: path, path: crime, standing: 6, heat: 8}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: bin_the_handset
+        label: "Bin the handset"
+        outcomes:
+          - text: "You drop it in the river and buy another. The silence afterwards is not entirely reassuring."
+            effects:
+              - {type: path, path: crime, heat: -6}
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+
+  - id: us_turf_ambush
+    category: crime_street
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 2
+    cooldownYears: 2
+    interrupt: danger
+    when: {path: "player.paths.crime.heat", op: ">=", value: 25}
+    title: "Two cars, wrong corner"
+    body: "They box you in on a quiet street, headlights up. Nobody gets out at first. That is the part that worries you."
+    choices:
+      - id: talk
+        label: "Wind down the window and talk"
+        outcomes:
+          - text: "It is a rival crew with a grievance and a proposal. You leave with both still open."
+            effects:
+              - {type: path, path: crime, standing: 4, heat: 10}
+              - {type: life_stat, stat: stress, delta: 10}
+      - id: reverse_out
+        label: "Reverse out fast"
+        outcomes:
+          - text: "You clip a wing mirror and take the long way home. Nobody follows. Your hands shake at the lights."
+            effects:
+              - {type: path, path: crime, heat: 12}
+              - {type: life_stat, stat: stress, delta: 8}
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.15}}
+
+  - id: us_crooked_customs
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 2
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "The man at the port"
+    body: "A customs officer wants a retainer, paid monthly, in cash, for a container that will not be opened. He has done this before; the confidence is professional."
+    choices:
+      - id: pay_the_retainer
+        label: "Pay the retainer"
+        outcomes:
+          - text: "The container clears in ninety minutes. The officer sends a receipt by memory only."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.5}}
+              - {type: path, path: crime, standing: 8, heat: -12}
+      - id: refuse
+        label: "Refuse and reroute"
+        outcomes:
+          - text: "The container sits for eleven days and the goods are worth less when they arrive. The officer remembers your face."
+            effects:
+              - {type: path, path: crime, heat: 8}
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+
+  - id: us_wiretap
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 1
+    oncePerLife: true
+    interrupt: danger
+    when: {path: "player.paths.crime.heat", op: ">=", value: 40}
+    title: "The line has a third listener"
+    body: "A contact who sweeps phones for a living finds a device that is not yours in a place it should not be. He does not touch it."
+    choices:
+      - id: sweep_everything
+        label: "Sweep everything and go quiet"
+        outcomes:
+          - text: "Three weeks of silence. The trade moves on without you and the investigation loses its thread."
+            effects:
+              - {type: path, path: crime, heat: -25, standing: -6}
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.4}}
+      - id: feed_it_nonsense
+        label: "Leave it and feed it nonsense"
+        outcomes:
+          - text: "You stage a conversation about a shipment that does not exist. Somewhere a detective writes it all down."
+            effects:
+              - {type: path, path: crime, heat: 6, standing: 5}
+              - {type: attribute, attribute: manipulation, delta: 1}
+
+  - id: us_front_audit
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 21, max: 80}
+    weight: 2
+    cooldownYears: 2
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "An audit at the front"
+    body: "The accountant at the car wash wants to see the last two years of supplier invoices. He is very polite and has already printed a checklist."
+    choices:
+      - id: produce_paperwork
+        label: "Produce the paperwork"
+        outcomes:
+          - text: "The file is thick and dull and survives inspection. The accountant charges for four hours."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.25}}
+              - {type: path, path: crime, heat: -8}
+      - id: buy_him
+        label: "Make it worth his while"
+        outcomes:
+          - text: "He finds nothing, because he stops looking. The invoice for his silence is not itemised."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.35}}
+              - {type: path, path: crime, heat: 5}
+
+  - id: us_lieutenant_grab
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 21, max: 80}
+    weight: 2
+    cooldownYears: 2
+    when: {path: "player.paths.crime.standing", op: ">=", value: 30}
+    title: "A lieutenant gets ideas"
+    body: "One of your people has started taking meetings without you. Nothing disloyal yet — just a man building a room of his own."
+    choices:
+      - id: promote_him
+        label: "Promote him into the light"
+        outcomes:
+          - text: "You give him a title, a cut and a desk where you can see him. He is delighted and slightly trapped."
+            effects:
+              - {type: path, path: crime, standing: 4}
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+      - id: cut_him_out
+        label: "Cut him out"
+        outcomes:
+          - text: "He takes two contacts and a grudge. The organisation is smaller and more yours."
+            effects:
+              - {type: path, path: crime, standing: -3, heat: 6}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: us_safehouse_move
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.heat", op: ">=", value: 30}
+    title: "Time to move the room"
+    body: "The flat has done its job. A neighbour has started taking an interest in the comings and goings, and the bins are not the only thing being watched."
+    choices:
+      - id: move_tonight
+        label: "Move tonight"
+        outcomes:
+          - text: "Two vans, four people, no questions. The new place smells of paint and has a better back door."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.6}}
+              - {type: path, path: crime, heat: -18}
+      - id: sit_tight
+        label: "Sit tight"
+        outcomes:
+          - text: "Nothing happens for a week. The neighbour keeps looking."
+            effects:
+              - {type: path, path: crime, heat: 9}
+              - {type: life_stat, stat: stress, delta: 6}
+
+  - id: us_snitch_pressure
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 2
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "Someone has been talking"
+    body: "A detail only three people knew appears in a police summary. Two of them are you and your solicitor."
+    choices:
+      - id: find_the_leak
+        label: "Find the leak"
+        outcomes:
+          - text: "It takes nine days and costs a favour. The answer is someone you liked."
+            effects:
+              - {type: path, path: crime, heat: 10, standing: 6}
+              - {type: life_stat, stat: stress, delta: 8}
+      - id: burn_the_network
+        label: "Burn the network and start again"
+        outcomes:
+          - text: "Phones, routes, faces — all replaced. Expensive, clean, lonely."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.8}}
+              - {type: path, path: crime, heat: -22, standing: -8}
+
+  - id: us_judge_offer
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    oncePerLife: true
+    when: {path: "player.paths.crime.heat", op: ">=", value: 45}
+    title: "A number for the judge"
+    body: "A fixer says the judge in your matter is approachable. He says it the way a dentist says ‘this won’t hurt’."
+    choices:
+      - id: buy_the_judge
+        label: "Buy the judge"
+        outcomes:
+          - text: "The case is listed, heard and thrown out on a technicality nobody can quite explain. The money is gone and the debt is not."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 2}}
+              - {type: path, path: crime, heat: -30}
+              - {type: attribute, attribute: manipulation, delta: 1}
+      - id: decline
+        label: "Decline"
+        outcomes:
+          - text: "The fixer shrugs and takes the number elsewhere. You sleep badly and keep your name out of it."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: us_courier_kid
+    category: crime_street
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "The new courier"
+    body: "A seventeen-year-old on a bicycle wants work. He is fast, polite and far too young to understand what he is carrying."
+    choices:
+      - id: use_him
+        label: "Use him"
+        outcomes:
+          - text: "He moves product for a month without complaint. You pay him properly and tell yourself that matters."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.25}}
+              - {type: path, path: crime, heat: 6}
+      - id: send_him_home
+        label: "Send him home"
+        outcomes:
+          - text: "He argues, then goes. A rival picks him up by the weekend."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+              - {type: path, path: crime, standing: -2}
+
+  - id: us_laundry_front
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 21, max: 80}
+    weight: 2
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "A front with promise"
+    body: "A failing laundrette is for sale at a price that reflects the neighbourhood. It has a basement, a back entrance and a very good story."
+    choices:
+      - id: buy_it
+        label: "Buy it"
+        outcomes:
+          - text: "The machines turn over, the books look plausible and the basement stays dry."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 1.2}}
+              - {type: path, path: crime, standing: 8}
+      - id: walk_away
+        label: "Walk away"
+        outcomes:
+          - text: "Too obvious, too close, too much of a paper trail. You keep the cash and the option."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+
+  - id: us_encrypted_invite
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "An invite to a room"
+    body: "A link arrives to an encrypted group with no name and eleven members. The first message is a list of dates."
+    choices:
+      - id: join
+        label: "Join"
+        outcomes:
+          - text: "Inside is a market of small, specific services. You are now findable."
+            effects:
+              - {type: path, path: crime, standing: 5, heat: 4}
+      - id: lurk
+        label: "Lurk without posting"
+        outcomes:
+          - text: "You watch for a fortnight. The room dissolves itself on the fifteenth day."
+            effects:
+              - {type: attribute, attribute: socialAwareness, delta: 1}
+
+  - id: us_stash_split
+    category: money
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 2
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "How much goes in the ground"
+    body: "The month’s cash is on the table. Some of it should go somewhere nobody can legislate against, and that means a shovel or a seed phrase."
+    choices:
+      - id: bury_it
+        label: "Take it back to cash-in-hand"
+        outcomes:
+          - text: "Two hours in a quiet field with a bag and a torch. No apps, no records, no interest."
+            effects:
+              - {type: path, path: crime, heat: -6}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: wash_it
+        label: "Run it through the business"
+        outcomes:
+          - text: "The books absorb it. The paper trail is longer than the walk to the field."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.4}}
+              - {type: path, path: crime, heat: 10}
+
+  - id: us_rival_truce
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 21, max: 80}
+    weight: 1
+    cooldownYears: 2
+    when: {path: "player.paths.crime.heat", op: ">=", value: 20}
+    title: "A sit-down"
+    body: "The other side wants a neutral table, two witnesses and no phones. The invitation is courteous, which is how you know they are armed."
+    choices:
+      - id: take_the_table
+        label: "Take the table"
+        outcomes:
+          - text: "Terms are agreed in forty minutes: a line, a cut, a promise nobody expects to keep."
+            effects:
+              - {type: path, path: crime, heat: -14, standing: 5}
+      - id: send_a_proxy
+        label: "Send a proxy"
+        outcomes:
+          - text: "They read it as weakness and say so, politely, through the proxy."
+            effects:
+              - {type: path, path: crime, standing: -5, heat: 4}
+
+  - id: us_dirty_money_squeeze
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 21, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.heat", op: ">=", value: 35}
+    title: "The bank asks questions"
+    body: "A compliance team has flagged six deposits in a pattern so neat it looks designed. They want a source of funds, in writing."
+    choices:
+      - id: provide_a_story
+        label: "Provide a story"
+        outcomes:
+          - text: "The story holds. The account stays open and is now watched by a human instead of a machine."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: path, path: crime, heat: 5}
+      - id: close_accounts
+        label: "Close the accounts"
+        outcomes:
+          - text: "You move to three smaller institutions and carry more in cash than is comfortable."
+            effects:
+              - {type: path, path: crime, heat: -12}
+              - {type: life_stat, stat: stress, delta: 6}
+
+  - id: us_turf_offer
+    category: crime_street
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "A corner changes hands"
+    body: "The crew that ran the corner has folded. For a price, the corner is yours, along with the two people who still stand on it."
+    choices:
+      - id: take_the_corner
+        label: "Take the corner"
+        outcomes:
+          - text: "It earns. It also makes you visible, which is the price nobody quotes."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.7}}
+              - {type: path, path: crime, standing: 8, heat: 8}
+      - id: leave_it
+        label: "Leave it"
+        outcomes:
+          - text: "Someone less careful takes it by Thursday and is arrested by Sunday."
+            effects:
+              - {type: attribute, attribute: wisdom, delta: 1}
+
+  - id: us_lawyer_morning
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.heat", op: ">=", value: 30}
+    title: "The duty solicitor"
+    body: "Your solicitor arrives at 8am with a coffee and no small talk. That is how you know the morning is serious."
+    choices:
+      - id: listen_carefully
+        label: "Listen carefully"
+        outcomes:
+          - text: "You say nothing, sign nothing and remember every date. It is the best hour of the week."
+            effects:
+              - {type: path, path: crime, heat: -8}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: keep_it_short
+        label: "Keep it short"
+        outcomes:
+          - text: "You leave before the explanation reaches the important part."
+            effects:
+              - {type: path, path: crime, heat: 6}
+
+  - id: us_shipping_manifest
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 21, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "The manifest does not add up"
+    body: "Six pallets of ‘kitchen hardware’ weigh more than they should. The driver is new and the paperwork was done in a hurry."
+    choices:
+      - id: inspect
+        label: "Open one"
+        outcomes:
+          - text: "You find what you expected. The question is who loaded it and what they wanted you to do with it."
+            effects:
+              - {type: path, path: crime, heat: 12, standing: 6}
+              - {type: life_stat, stat: stress, delta: 6}
+      - id: send_it_back
+        label: "Send the whole load back"
+        outcomes:
+          - text: "The supplier is furious and the driver is relieved. You lose a week and a margin."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.25}}
+              - {type: path, path: crime, heat: -8, standing: -3}
+
+  - id: us_police_visit
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 2
+    cooldownYears: 2
+    interrupt: danger
+    when: {path: "player.paths.crime.heat", op: ">=", value: 45}
+    title: "Two officers at the door"
+    body: "They are not here to arrest you. They are here to ask whether you have seen anyone matching a description. The description is almost yours."
+    choices:
+      - id: invite_them_in
+        label: "Invite them in"
+        outcomes:
+          - text: "They look at the kitchen, the shoes, the calendar. Then they thank you and leave a card."
+            effects:
+              - {type: path, path: crime, heat: 8}
+              - {type: life_stat, stat: stress, delta: 8}
+      - id: speak_in_the_doorway
+        label: "Speak in the doorway"
+        outcomes:
+          - text: "Three minutes and no names. They leave and you watch the car from the window."
+            effects:
+              - {type: path, path: crime, heat: 2}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: us_burn_ledger
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.heat", op: ">=", value: 50}
+    title: "The ledger is the proof"
+    body: "There is a book with initials, figures and a list of dates. It has never left the flat. It is now the most dangerous object you own."
+    choices:
+      - id: destroy_it
+        label: "Destroy it"
+        outcomes:
+          - text: "It burns badly, then well. You lose the history you were using to keep people honest."
+            effects:
+              - {type: path, path: crime, heat: -18, standing: -5}
+      - id: move_it
+        label: "Move it somewhere clever"
+        outcomes:
+          - text: "A storage unit, a false bottom, a name not on any document. It survives, and so does the risk."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: path, path: crime, heat: 6}
+
+  - id: us_muscle_offer
+    category: crime_street
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "Two men and a debt"
+    body: "A store owner is three months behind on protection he never agreed to. The two men sent to collect are waiting for your instruction."
+    choices:
+      - id: collect_hard
+        label: "Collect it"
+        outcomes:
+          - text: "The money comes, along with a phone call to someone who knows someone."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.3}}
+              - {type: path, path: crime, heat: 10}
+              - {type: attribute, attribute: integrity, delta: -1}
+      - id: write_it_off
+        label: "Write it off"
+        outcomes:
+          - text: "The shop keeps its windows. Your men think you have gone soft. The street is not sure."
+            effects:
+              - {type: path, path: crime, standing: -4}
+              - {type: attribute, attribute: integrity, delta: 1}
+
+  - id: us_new_route
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 2
+    when: {path: "player.paths.crime.active", op: "==", value: true}
+    title: "A new route opens"
+    body: "A driver has found a crossing that yields to cash and does not ask for papers. The price is high and the route is only good while the man on it stays bored."
+    choices:
+      - id: invest
+        label: "Take the route"
+        outcomes:
+          - text: "Three clean runs, then a fourth that costs more time than it saves."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.5}}
+              - {type: path, path: crime, standing: 6, heat: 6}
+      - id: watch_the_route
+        label: "Watch it for a month first"
+        outcomes:
+          - text: "It closes after two weeks. Someone else’s money is in it and someone else is arrested."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+
+  - id: us_crew_split
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 1
+    when: {path: "player.paths.crime.standing", op: ">=", value: 35}
+    title: "The cut is not fair"
+    body: "Two of the crew believe they carried the month and want a bigger share. They are right, which makes the conversation worse."
+    choices:
+      - id: pay_them
+        label: "Pay them"
+        outcomes:
+          - text: "The money leaves and the loyalty stays. For now."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.35}}
+              - {type: path, path: crime, standing: 6}
+      - id: hold_the_line
+        label: "Hold the line"
+        outcomes:
+          - text: "One stays. One leaves with a phone full of contacts."
+            effects:
+              - {type: path, path: crime, standing: -6, heat: 5}
+
+  - id: us_forensic_letter
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 21, max: 80}
+    weight: 1
+    oncePerLife: true
+    interrupt: danger
+    when: {path: "player.paths.crime.heat", op: ">=", value: 60}
+    title: "A letter with a lab reference"
+    body: "Forensics has matched something small: a partial print, a fibre, a phone mast. The letter does not accuse you. It does not need to."
+    choices:
+      - id: call_the_lawyer
+        label: "Call the lawyer before anyone else"
+        outcomes:
+          - text: "The lawyer takes the letter, makes two calls and tells you to change nothing about your routine."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.6}}
+              - {type: path, path: crime, heat: -12}
+      - id: disappear_for_a_while
+        label: "Disappear for a while"
+        outcomes:
+          - text: "Three weeks in a borrowed flat with no name on the bell. The file goes on without you."
+            effects:
+              - {type: path, path: crime, heat: -20, standing: -8}
+              - {type: life_stat, stat: stress, delta: 10}
+
+  - id: us_goodbye_trade
+    category: crime
+    tags: ["#UNDERWORLD_SYNDICATE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    oncePerLife: true
+    when: {path: "player.paths.crime.standing", op: ">=", value: 50}
+    title: "An exit is offered"
+    body: "A solicitor with clean hands and a quiet office can structure a retirement: sell the fronts, keep the cash, sign nothing that matters."
+    choices:
+      - id: take_the_exit
+        label: "Take the exit"
+        outcomes:
+          - text: "The fronts sell at a discount and the trade loses your number. You sleep through the first full night in years."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 1.5}}
+              - {type: path, path: crime, leave: true, heat: -40}
+              - {type: life_stat, stat: stress, delta: -15}
+      - id: stay_in
+        label: "Stay in"
+        outcomes:
+          - text: "You tell the solicitor you are not finished. He writes that down, which is his job."
+            effects:
+              - {type: path, path: crime, standing: 8}
+              - {type: life_stat, stat: stress, delta: 4}

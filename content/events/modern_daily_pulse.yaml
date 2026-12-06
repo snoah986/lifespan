@@ -1,0 +1,844 @@
+kind: events
+id: modern_daily_pulse
+description: "#DAILY_PULSE — 2020s routine texture: commutes, deliveries, group chats, small windfalls, minor bills and the street outside."
+events:
+  - id: dp_signal_failure
+    category: work
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    cooldownYears: 0.4
+    title: "Signal failure"
+    body: "The departure board flips to DELAYED with no explanation. A hundred people sigh in the same key. Your first meeting is in forty minutes."
+    choices:
+      - id: wait_it_out
+        label: "Wait it out"
+        outcomes:
+          - text: "You stand under the board for half an hour, then get a seat. Late, but not scandalously."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: walk_to_next_stop
+        label: "Walk to the next stop"
+        outcomes:
+          - text: "Eight minutes of brisk pavement and you beat the train anyway. Your shoes disagree."
+            effects:
+              - {type: attribute, attribute: fitness, delta: 1}
+              - {type: life_stat, stat: stress, delta: -2}
+
+  - id: dp_parcel_early
+    category: money
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "A day early"
+    body: "The tracking said Thursday. It is Tuesday, and the box is already behind the bin, slightly damp but intact."
+    choices:
+      - id: open_now
+        label: "Open it now"
+        outcomes:
+          - text: "Exactly what you ordered, which is rare enough to be a small event in itself."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 3}
+
+  - id: dp_group_chat_214
+    category: friendship
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "214 unread"
+    body: "The group chat has been going since 6am. There is a plan, a disagreement about the plan, and a photo of someone’s new kitchen."
+    choices:
+      - id: thumbs_up
+        label: "Send a thumbs-up"
+        outcomes:
+          - text: "You have participated. Nobody knows what you agreed to, including you."
+            effects:
+              - {type: life_stat, stat: stress, delta: -1}
+      - id: read_it_all
+        label: "Read the whole thing"
+        outcomes:
+          - text: "Forty minutes later you understand the plan and two grudges you were not aware of."
+            effects:
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: dp_coffee_price
+    category: money
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "£4.20"
+    body: "The flat white has gone up again. The board lists the new price in a font that suggests it is doing you a favour."
+    choices:
+      - id: pay_anyway
+        label: "Pay it anyway"
+        outcomes:
+          - text: "You drink it in four minutes and think about the price for an hour."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.02}}
+              - {type: life_stat, stat: happiness, delta: 1}
+      - id: make_it_at_home
+        label: "Make it at home"
+        outcomes:
+          - text: "The home machine produces something brown and acceptable. You save the money and lose the ritual."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.02}}
+
+  - id: dp_gym_empty
+    category: health
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 2
+    title: "The 6am window"
+    body: "The gym is nearly empty. The good rack is free, the music is tolerable and nobody is filming anything."
+    choices:
+      - id: train_hard
+        label: "Use the whole hour"
+        outcomes:
+          - text: "You leave shaky and clear-headed. The rest of the day has a floor under it."
+            effects:
+              - {type: attribute, attribute: fitness, delta: 1}
+              - {type: life_stat, stat: health, delta: 1}
+              - {type: life_stat, stat: stress, delta: -3}
+      - id: sauna
+        label: "Ten minutes in the sauna instead"
+        outcomes:
+          - text: "A modest, warm, entirely defensible decision."
+            effects:
+              - {type: life_stat, stat: stress, delta: -2}
+
+  - id: dp_rent_nudge
+    category: housing
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "Just a nudge!"
+    body: "The letting agent’s reminder arrives with an exclamation mark and a PDF. The rent has gone up by more than your last pay rise."
+    choices:
+      - id: pay_quietly
+        label: "Pay it and move on"
+        outcomes:
+          - text: "The transfer clears. You subtract the new figure from everything for the rest of the week."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.35}}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: query_it
+        label: "Query the increase"
+        outcomes:
+          - text: "You cite the clause. They cite a different clause. The increase stands, but they knock off the admin fee."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.25}}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+
+  - id: dp_memory_notification
+    category: family
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 90}
+    weight: 1
+    title: "Three years ago today"
+    body: "A memory notification serves up a photo from a better-lit year. Everyone in it looks like they slept."
+    choices:
+      - id: send_it_on
+        label: "Send it to the group"
+        outcomes:
+          - text: "The replies come in fast: jokes, then one sincere message, then silence."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: save_it
+        label: "Save it privately"
+        outcomes:
+          - text: "You put it in a folder nobody else will ever open."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: dp_busker
+    category: leisure
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 1
+    title: "Outside the station"
+    body: "Someone is playing a very earnest acoustic cover of a song you loved at seventeen. They are not quite getting it, and it is working anyway."
+    choices:
+      - id: drop_a_coin
+        label: "Drop a pound in the case"
+        outcomes:
+          - text: "They nod mid-chord. You feel briefly, unaccountably good."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.01}}
+              - {type: life_stat, stat: happiness, delta: 2}
+      - id: listen_and_go
+        label: "Listen for a minute"
+        outcomes:
+          - text: "You stand at the edge of the crowd until the chorus, then go."
+            effects:
+              - {type: life_stat, stat: stress, delta: -1}
+
+  - id: dp_calendar_gap
+    category: work
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "Meeting cancelled"
+    body: "The 3pm is off. Forty-five minutes reappear in the day without warning, like finding a tenner in a coat."
+    choices:
+      - id: use_the_time
+        label: "Do the thing you keep deferring"
+        outcomes:
+          - text: "The thing takes twenty minutes. You spend the other twenty-five feeling smug."
+            effects:
+              - {type: life_stat, stat: stress, delta: -3}
+      - id: do_nothing
+        label: "Do absolutely nothing"
+        outcomes:
+          - text: "You look out of the window. It is a perfectly good use of forty-five minutes."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 2}
+
+  - id: dp_phone_dies
+    category: neighbourhood
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 1
+    title: "14% and falling"
+    body: "The phone dies on the way to somewhere you needed it. The address, the tickets and the person you were meeting all live inside it."
+    choices:
+      - id: ask_a_stranger
+        label: "Ask a stranger for directions"
+        outcomes:
+          - text: "They walk you part of the way. It turns out people are mostly fine."
+            effects:
+              - {type: attribute, attribute: charisma, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: wing_it
+        label: "Wing it"
+        outcomes:
+          - text: "You arrive late, wrong entrance, right building. Close enough."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: dp_neighbour_parcel
+    category: neighbourhood
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Left with number 12"
+    body: "Your neighbour took in a delivery. The note through the door says “NO WORRIES!!!” and includes their doorbell code."
+    choices:
+      - id: collect_with_thanks
+        label: "Collect it with a thank-you"
+        outcomes:
+          - text: "You chat for four minutes about bins and parking. The relationship banks a little goodwill."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 2}
+
+  - id: dp_market_flash
+    category: finance_shocks
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "Red across the board"
+    body: "The finance feed flashes red. Rates, oil, semiconductors. Nobody on the feed agrees on why, which is how you know it is serious."
+    choices:
+      - id: check_portfolio
+        label: "Check your positions"
+        outcomes:
+          - text: "You look, wish you had not, and close the app with the dignity of someone who did not look."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: ignore_it
+        label: "Ignore it"
+        outcomes:
+          - text: "You decide this is a long-term game and go back to your lunch."
+            effects:
+              - {type: life_stat, stat: stress, delta: -1}
+
+  - id: dp_street_check
+    category: neighbourhood
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 1
+    title: "A patrol car slows"
+    body: "The car matches your pace for half a street, then pulls away. Nothing happens. Your body did not get the memo."
+    choices:
+      - id: keep_walking
+        label: "Keep walking"
+        outcomes:
+          - text: "You do not look back until the corner. Then you do."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: go_home
+        label: "Change your route"
+        outcomes:
+          - text: "The long way round, past the lit shops. It costs twenty minutes and buys some calm."
+            effects:
+              - {type: life_stat, stat: stress, delta: 1}
+
+  - id: dp_lunch_deal
+    category: leisure
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Two for one"
+    body: "The place on the corner has a chalkboard: TWO FOR ONE, today only. The queue suggests the whole street knows."
+    choices:
+      - id: eat_both
+        label: "Eat both"
+        outcomes:
+          - text: "A decision made standing up, at speed, without regret until 4pm."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.05}}
+              - {type: life_stat, stat: happiness, delta: 2}
+              - {type: life_stat, stat: health, delta: -1}
+      - id: share_one
+        label: "Split one with someone"
+        outcomes:
+          - text: "You offer the spare to a colleague. It costs you half a lunch and buys a small debt."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.03}}
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: dp_reply_all
+    category: work
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Reply all"
+    body: "Someone replies all to a company-wide email with “please remove me from this list”. Ninety people watch it happen in real time."
+    choices:
+      - id: say_nothing
+        label: "Say nothing"
+        outcomes:
+          - text: "You read the follow-ups and contribute nothing. This is the correct play."
+            effects:
+              - {type: life_stat, stat: stress, delta: 1}
+      - id: send_a_joke
+        label: "Send a joke to the group chat"
+        outcomes:
+          - text: "It lands. For eleven minutes you are the funniest person in the building."
+            effects:
+              - {type: attribute, attribute: humour, delta: 1}
+
+  - id: dp_sleep_through
+    category: health
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "Seven hours"
+    body: "No alarm snoozing, no 3am scroll. You wake up before the alarm and the day feels like it has an extra gear."
+    choices:
+      - id: use_the_energy
+        label: "Use it"
+        outcomes:
+          - text: "You clear the backlog, walk at lunch and still have something left at six."
+            effects:
+              - {type: life_stat, stat: health, delta: 2}
+              - {type: life_stat, stat: stress, delta: -4}
+
+  - id: dp_card_declined
+    category: money
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Declined"
+    body: "The card declines on a £3.80 coffee. The barista is kind about it in a way that makes it worse."
+    choices:
+      - id: switch_cards
+        label: "Switch cards, say nothing"
+        outcomes:
+          - text: "The second card works. You tip a pound to restore the balance of the universe."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.01}}
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: check_the_app
+        label: "Check the banking app there and then"
+        outcomes:
+          - text: "A subscription you forgot about has been renewing since March. You cancel it on the spot."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.08}}
+              - {type: attribute, attribute: analytical, delta: 1}
+
+  - id: dp_friend_text
+    category: friendship
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "You free this week?"
+    body: "A friend you have not seen since before the last big thing texts out of nowhere. No preamble, just the question."
+    choices:
+      - id: say_yes
+        label: "Say yes and name a day"
+        outcomes:
+          - text: "You put it in the calendar. Both of you know the difference between a plan and a maybe."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: say_soon
+        label: "Say “soon”"
+        outcomes:
+          - text: "They send a thumbs-up. The conversation returns to its long sleep."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -1}
+
+  - id: dp_doomscroll
+    category: health
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 2
+    title: "Ten minutes of news"
+    body: "You open the news for the weather and leave ten minutes later with a vague sense of dread and no actual facts."
+    choices:
+      - id: close_the_tab
+        label: "Close the tab"
+        outcomes:
+          - text: "You put the phone face down and make tea with deliberate ceremony."
+            effects:
+              - {type: life_stat, stat: stress, delta: -2}
+      - id: keep_reading
+        label: "Keep reading"
+        outcomes:
+          - text: "The next headline is worse. The one after that is worse still. You stop at the sports."
+            effects:
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: dp_old_tenner
+    category: money
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "A tenner for old times"
+    body: "A regular slides you a note for something you did months ago and had completely forgotten. “Should have given you this at the time.”"
+    choices:
+      - id: take_it
+        label: "Take it"
+        outcomes:
+          - text: "You pocket it and feel, briefly, that the ledger of the world is in credit."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.1}}
+              - {type: life_stat, stat: happiness, delta: 2}
+
+  - id: dp_badge_photo
+    category: work
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "The badge photo"
+    body: "Security reissues your pass with a photograph taken mid-blink. This is now your face at every door in the building."
+    choices:
+      - id: ask_for_another
+        label: "Ask for another"
+        outcomes:
+          - text: "They take a second photo, which is worse. You keep the first."
+            effects:
+              - {type: life_stat, stat: stress, delta: 1}
+      - id: own_it
+        label: "Own it"
+        outcomes:
+          - text: "You decide the blink is character. A colleague agrees, kindly."
+            effects:
+              - {type: attribute, attribute: charisma, delta: 1}
+
+  - id: dp_quiet_carriage
+    category: leisure
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "The quiet carriage"
+    body: "Nobody’s phone rings. Nobody takes a call. A baby sleeps. For twenty minutes the country behaves."
+    choices:
+      - id: read
+        label: "Read three chapters"
+        outcomes:
+          - text: "You get further in the book than in the last month combined."
+            effects:
+              - {type: life_stat, stat: stress, delta: -3}
+
+  - id: dp_porch_theft
+    category: crime
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Notification, then nothing"
+    body: "The doorbell camera clips a courier, a box, and then a stranger who is not a courier. By the time you check, the step is empty."
+    choices:
+      - id: report_it
+        label: "Report it"
+        outcomes:
+          - text: "The form takes eleven minutes. The reference number is the only thing you get back."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: let_it_go
+        label: "Let it go"
+        outcomes:
+          - text: "It was £24 of things you can live without. You decide not to give it more of the day."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.05}}
+              - {type: life_stat, stat: stress, delta: 1}
+
+  - id: dp_ai_draft
+    category: work
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "Drafted for you"
+    body: "The assistant writes the email perfectly: tone, length, the small apology in the right place. You read it and feel oddly displaced."
+    choices:
+      - id: send_it
+        label: "Send it"
+        outcomes:
+          - text: "It works. Nobody can tell. You are not sure what that means."
+            effects:
+              - {type: life_stat, stat: stress, delta: -2}
+              - {type: attribute, attribute: creativity, delta: -1}
+      - id: rewrite_it
+        label: "Rewrite it in your own words"
+        outcomes:
+          - text: "It takes twenty minutes longer and reads like you. Which, on balance, you prefer."
+            effects:
+              - {type: attribute, attribute: creativity, delta: 1}
+              - {type: life_stat, stat: stress, delta: 1}
+
+  - id: dp_park_run
+    category: health
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 2
+    title: "Three laps"
+    body: "The park is quiet, the path is dry and your legs feel better than they have any right to. You leave the phone in your pocket."
+    choices:
+      - id: three_laps
+        label: "Three laps"
+        outcomes:
+          - text: "You finish sweating and clear. The rest of the day sits at a different angle."
+            effects:
+              - {type: attribute, attribute: stamina, delta: 1}
+              - {type: life_stat, stat: health, delta: 1}
+              - {type: life_stat, stat: stress, delta: -3}
+
+  - id: dp_energy_bill
+    category: money
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "The bill, with graphs"
+    body: "The energy statement includes a chart of your usage. The line goes up in the exact weeks you were home most."
+    choices:
+      - id: pay_it
+        label: "Pay it"
+        outcomes:
+          - text: "You set a reminder to look at tariffs. You will not look at tariffs."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+      - id: switch_tariff
+        label: "Spend the evening switching tariff"
+        outcomes:
+          - text: "Two comparison sites, one phone call and a new direct debit that is meaningfully smaller."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.1}}
+              - {type: life_stat, stat: stress, delta: 2}
+              - {type: attribute, attribute: analytical, delta: 1}
+
+  - id: dp_bus_theory
+    category: neighbourhood
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 1
+    title: "A theory of everything"
+    body: "The man beside you on the bus has a complete account of how the world works and has decided you are the audience."
+    choices:
+      - id: nod_along
+        label: "Nod at the right times"
+        outcomes:
+          - text: "He reaches his conclusion as you reach your stop. You thank him sincerely."
+            effects:
+              - {type: attribute, attribute: empathy, delta: 1}
+      - id: put_headphones_in
+        label: "Put your headphones in"
+        outcomes:
+          - text: "He keeps talking for one more stop, then stops. You feel both relieved and slightly rude."
+            effects:
+              - {type: life_stat, stat: stress, delta: -1}
+
+  - id: dp_tiny_win
+    category: work
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "Fixed it yourself"
+    body: "The thing that has been wrong for a month is suddenly right. No tutorial, no helpline. You did it."
+    choices:
+      - id: tell_someone
+        label: "Tell someone"
+        outcomes:
+          - text: "They are appropriately impressed. You ride the feeling until lunch."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 3}
+              - {type: attribute, attribute: resilience, delta: 1}
+
+  - id: dp_crowded_train
+    category: work
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "The 08:12 is cancelled"
+    body: "The next train is a contact sport. A man’s rucksack is in your ribs and a stranger’s podcast is in your ear."
+    choices:
+      - id: endure
+        label: "Endure it"
+        outcomes:
+          - text: "You arrive at work already tired, which is a kind of theft."
+            effects:
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: get_off_early
+        label: "Get off a stop early and walk"
+        outcomes:
+          - text: "Fifteen minutes of air and pavement. You arrive calmer than the train would have allowed."
+            effects:
+              - {type: attribute, attribute: fitness, delta: 1}
+              - {type: life_stat, stat: stress, delta: -1}
+
+  - id: dp_letting_inspection
+    category: housing
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Inspection, Thursday"
+    body: "The agent wants access on Thursday between 9 and 5. The flat is not ready for a stranger with a clipboard."
+    choices:
+      - id: clean_all_evening
+        label: "Clean all evening"
+        outcomes:
+          - text: "The flat looks like nobody lives here. The inspection takes four minutes."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+              - {type: life_stat, stat: health, delta: 1}
+      - id: tidy_the_obvious
+        label: "Tidy the obvious bits"
+        outcomes:
+          - text: "Good enough. The agent notes ‘well kept’ and leaves."
+            effects:
+              - {type: life_stat, stat: stress, delta: 1}
+
+  - id: dp_stranger_compliment
+    category: neighbourhood
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 1
+    title: "Nice coat"
+    body: "Someone at the crossing says they like your coat and keeps walking. That is the whole interaction."
+    choices:
+      - id: say_thanks
+        label: "Say thanks"
+        outcomes:
+          - text: "You are in a better mood for an hour and cannot fully explain why."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 3}
+
+  - id: dp_lost_wallet
+    category: money
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Wallet on the pavement"
+    body: "A wallet lies face-down by the kerb. Cards, a travel pass, and enough cash to be interesting."
+    choices:
+      - id: hand_it_in
+        label: "Hand it to the shop"
+        outcomes:
+          - text: "The owner collects it an hour later and leaves a five-pound note behind the counter for you."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.05}}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: keep_the_cash
+        label: "Take the cash, leave the wallet"
+        outcomes:
+          - text: "You are £40 up and uneasy for the rest of the week."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.15}}
+              - {type: life_stat, stat: stress, delta: 3}
+              - {type: attribute, attribute: integrity, delta: -1}
+
+  - id: dp_heatwave
+    category: health
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 1
+    title: "The flat becomes an oven"
+    body: "Thirty-four degrees outside, thirty-nine in the bedroom. The fan moves the hot air around with real commitment."
+    choices:
+      - id: buy_a_unit
+        label: "Buy a portable unit"
+        outcomes:
+          - text: "It is loud and it costs too much and it makes the bedroom survivable."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: health, delta: 2}
+      - id: tough_it_out
+        label: "Tough it out"
+        outcomes:
+          - text: "Two bad nights, a headache, and a new respect for stone buildings."
+            effects:
+              - {type: life_stat, stat: health, delta: -2}
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: dp_streaming_rerun
+    category: leisure
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Something familiar"
+    body: "You open three streaming services, find nothing, and return to a show you have already seen twice."
+    choices:
+      - id: rewatch
+        label: "Rewatch it"
+        outcomes:
+          - text: "It is exactly as good, which is the point of it."
+            effects:
+              - {type: life_stat, stat: stress, delta: -3}
+
+  - id: dp_side_hustle_ping
+    category: money
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "A request, out of the blue"
+    body: "Someone found your old listing and wants a small job done this week. The rate is not insulting."
+    choices:
+      - id: take_the_job
+        label: "Take it"
+        outcomes:
+          - text: "Two evenings of work, one bank transfer, and a reminder that you can do this."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.3}}
+              - {type: life_stat, stat: stress, delta: 2}
+      - id: pass
+        label: "Pass it to a friend"
+        outcomes:
+          - text: "They take it and thank you. The favour goes in the ledger."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 1}
+
+  - id: dp_first_frost
+    category: neighbourhood
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "First frost"
+    body: "The pavements turn silver overnight. Everyone walks like they are negotiating with physics."
+    choices:
+      - id: walk_slowly
+        label: "Walk slowly and enjoy it"
+        outcomes:
+          - text: "The cold is clean and the city is briefly quiet. You arrive at work with actual colour in your face."
+            effects:
+              - {type: life_stat, stat: health, delta: 1}
+              - {type: life_stat, stat: happiness, delta: 2}
+      - id: order_a_cab
+        label: "Order a cab"
+        outcomes:
+          - text: "Eight pounds to avoid a broken wrist. Reasonable."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.04}}
+
+  - id: dp_missed_call
+    category: family
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 1
+    title: "Missed call, 8:42pm"
+    body: "A parent rang and did not leave a message. That usually means nothing. It does not feel like nothing."
+    choices:
+      - id: ring_back
+        label: "Ring back"
+        outcomes:
+          - text: "They wanted to know if you were eating properly. You talk for twenty minutes about nothing much."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 3}
+              - {type: life_stat, stat: stress, delta: -3}
+      - id: text_instead
+        label: "Text instead"
+        outcomes:
+          - text: "A reply comes back in four seconds: ‘no worries love’. You still feel slightly behind."
+            effects:
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: dp_side_street_closure
+    category: neighbourhood
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 16, max: 90}
+    weight: 1
+    title: "Road closed"
+    body: "Scaffolding has swallowed the whole side street. The diversion sends everyone past the same corner at the same time."
+    choices:
+      - id: take_the_diversion
+        label: "Take the diversion"
+        outcomes:
+          - text: "Six minutes longer, one interesting shop you had never noticed."
+            effects:
+              - {type: life_stat, stat: stress, delta: 1}
+      - id: cut_through_the_estate
+        label: "Cut through the estate"
+        outcomes:
+          - text: "Faster, darker, and you keep your keys in your fist without thinking about it."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: dp_payday_round
+    category: money
+    tags: ["#DAILY_PULSE"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 90}
+    weight: 2
+    title: "Payday round"
+    body: "The money lands at midnight and is mostly spoken for by lunchtime. Rent, card, phone, the standing order you keep meaning to cancel."
+    choices:
+      - id: budget_it
+        label: "Do a proper budget"
+        outcomes:
+          - text: "Twenty minutes with a spreadsheet. The number is smaller than you hoped but at least it exists."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: stress, delta: -2}
+      - id: treat_yourself
+        label: "Treat yourself first"
+        outcomes:
+          - text: "One good dinner and a small thing you wanted. The rest of the month is a problem for the rest of the month."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.15}}
+              - {type: life_stat, stat: happiness, delta: 4}

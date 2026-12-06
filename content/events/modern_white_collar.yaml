@@ -1,0 +1,642 @@
+kind: events
+id: modern_white_collar
+description: "#WHITE_COLLAR_FINANCE — whistleblowers, offshore freezes, crypto fallout, hostile bids, SFO/SEC subpoenas and the plea deal offered across the table."
+events:
+  - id: wc_whistleblower_email
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 75}
+    weight: 2
+    cooldownYears: 2
+    when: {path: "player.employed", op: "==", value: true}
+    title: "An email from a quiet desk"
+    body: "A junior analyst has copied a spreadsheet to a personal drive and wants to talk off-site. They say the numbers in the board pack do not reconcile."
+    choices:
+      - id: hear_them_out
+        label: "Hear them out"
+        outcomes:
+          - text: "They have dates, versions and a screenshare. It is either the truth or a very committed grudge."
+            effects:
+              - {type: life_stat, stat: stress, delta: 6}
+              - {type: attribute, attribute: analytical, delta: 1}
+      - id: shut_it_down
+        label: "Tell them to delete it"
+        outcomes:
+          - text: "They delete the file and stop copying you on anything. The silence has a shape."
+            effects:
+              - {type: life_stat, stat: stress, delta: 3}
+              - {type: attribute, attribute: integrity, delta: -1}
+
+  - id: wc_offshore_freeze
+    category: finance_shocks
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    oncePerLife: true
+    title: "The offshore account is frozen"
+    body: "A compliance notice arrives from an island jurisdiction: temporary hold, pending review, no estimated date. The balance is not small."
+    choices:
+      - id: hire_local_counsel
+        label: "Hire local counsel"
+        outcomes:
+          - text: "The hold lifts after six weeks and a fee that would have bought a car."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.9}}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: wait_it_out
+        label: "Wait it out"
+        outcomes:
+          - text: "The freeze becomes a review, the review becomes a year. The money sits there, technically yours."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: life_stat, stat: stress, delta: 8}
+
+  - id: wc_crypto_fallout
+    category: finance_shocks
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 75}
+    weight: 2
+    title: "The exchange pauses withdrawals"
+    body: "A message on the exchange’s status page says withdrawals are ‘temporarily paused for maintenance’. The token is down 41% and the founder has stopped posting."
+    choices:
+      - id: try_to_withdraw
+        label: "Try to withdraw everything"
+        outcomes:
+          - text: "The queue is 180,000 deep. Your request is 164,209th."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.5}}
+              - {type: life_stat, stat: stress, delta: 8}
+      - id: accept_it
+        label: "Accept the loss and close the tab"
+        outcomes:
+          - text: "You write it off as tuition. The fee was steep and the lesson is specific."
+            effects:
+              - {type: attribute, attribute: wisdom, delta: 1}
+              - {type: life_stat, stat: stress, delta: 2}
+
+  - id: wc_hostile_bid
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 2
+    cooldownYears: 3
+    title: "A hostile bid, at a premium"
+    body: "A competitor has gone public with an offer for the company: a premium on Friday’s price, a promise of ‘synergies’, and a timetable measured in days."
+    choices:
+      - id: fight_it
+        label: "Fight it"
+        outcomes:
+          - text: "You spend three weeks on defence advisers and win ugly. The share price never quite recovers its poise."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.6}}
+              - {type: life_stat, stat: stress, delta: 8}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+      - id: take_the_premium
+        label: "Take the premium"
+        outcomes:
+          - text: "The deal closes and the payout lands. Half the team is gone by the following quarter."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 2.5}}
+              - {type: life_stat, stat: happiness, delta: -2}
+
+  - id: wc_sfo_subpoena
+    category: crime
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    oncePerLife: true
+    interrupt: danger
+    title: "A brown envelope from the SFO"
+    body: "The Serious Fraud Office wants documents, devices and an interview under caution. The letter is two pages and the last paragraph is the one that matters."
+    choices:
+      - id: cooperate_fully
+        label: "Cooperate fully"
+        outcomes:
+          - text: "You hand over everything and answer every question. It is expensive, slow and probably the only defensible route."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 1.2}}
+              - {type: life_stat, stat: stress, delta: 12}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: lawyer_up
+        label: "Say nothing without counsel"
+        outcomes:
+          - text: "Your lawyer writes three letters and buys you four months. The file keeps growing behind you."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.8}}
+              - {type: life_stat, stat: stress, delta: 8}
+
+  - id: wc_sec_subpoena
+    category: crime
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    oncePerLife: true
+    interrupt: danger
+    title: "The SEC calls"
+    body: "A staff attorney in New York wants to discuss ‘certain disclosures’ made to investors in the last fiscal year. The call is scheduled, not requested."
+    choices:
+      - id: prepare_a_statement
+        label: "Prepare a statement"
+        outcomes:
+          - text: "Six hours with counsel produce four pages of careful, unhelpful truth."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.7}}
+              - {type: attribute, attribute: publicSpeaking, delta: 1}
+      - id: delay
+        label: "Ask for an extension"
+        outcomes:
+          - text: "The extension is granted, which is worse news than a refusal. The staff attorney is building a timeline."
+            effects:
+              - {type: life_stat, stat: stress, delta: 9}
+
+  - id: wc_plea_temptation
+    category: crime
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    oncePerLife: true
+    interrupt: danger
+    title: "The co-conspirator wants to talk"
+    body: "Counsel for the other side has approached yours: their client will plead, cooperate and name names. The names are not yet public."
+    choices:
+      - id: get_there_first
+        label: "Get there first"
+        outcomes:
+          - text: "You cooperate, take the reduced charge and hand over the paper trail. The others learn it from the news."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.9}}
+              - {type: path, path: crime, heat: -15}
+              - {type: life_stat, stat: stress, delta: 10}
+      - id: hold_the_line
+        label: "Hold the line"
+        outcomes:
+          - text: "You say nothing and wait. The waiting is the punishment, and it is effective."
+            effects:
+              - {type: life_stat, stat: stress, delta: 14}
+              - {type: attribute, attribute: resilience, delta: 1}
+
+  - id: wc_auditor_question
+    category: work
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 75}
+    weight: 2
+    when: {path: "player.employed", op: "==", value: true}
+    title: "The auditor’s sample"
+    body: "The auditor has picked twelve transactions, and three of them are the ones you would have picked. She asks for supporting documents by Friday."
+    choices:
+      - id: produce_them
+        label: "Produce what exists"
+        outcomes:
+          - text: "Two are immaculate. The third requires a memo written after the fact, which everyone understands and nobody says."
+            effects:
+              - {type: life_stat, stat: stress, delta: 5}
+              - {type: attribute, attribute: integrity, delta: -1}
+      - id: stall
+        label: "Stall"
+        outcomes:
+          - text: "Friday becomes Tuesday, then next month. The audit report includes the phrase ‘limited evidence’."
+            effects:
+              - {type: life_stat, stat: stress, delta: 7}
+
+  - id: wc_insider_tip
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 75}
+    weight: 1
+    title: "A name you should not know"
+    body: "At a wedding, a director mentions a takeover before it is announced. He is three drinks in and clearly wants to be interesting."
+    choices:
+      - id: buy_shares
+        label: "Buy shares quietly"
+        outcomes:
+          - text: "The announcement lands nine days later and the position doubles. The trade is small enough to be invisible, probably."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.8}}
+              - {type: path, path: crime, heat: 6}
+      - id: do_nothing
+        label: "Do nothing"
+        outcomes:
+          - text: "You watch the announcement from the outside and feel an odd, clean satisfaction."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+
+  - id: wc_fintech_collapse
+    category: finance_shocks
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 20, max: 80}
+    weight: 2
+    title: "The app stops working"
+    body: "A fintech with eight million customers has suspended payments. Your salary landed there this morning. The support chat is a bot with a queue."
+    choices:
+      - id: chase_it
+        label: "Chase it all day"
+        outcomes:
+          - text: "By evening you have a case number and a promise of seven to ten working days."
+            effects:
+              - {type: life_stat, stat: stress, delta: 9}
+      - id: borrow_from_family
+        label: "Borrow from family for the week"
+        outcomes:
+          - text: "They transfer it without a lecture, which somehow makes it worse."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: wc_down_round
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 70}
+    weight: 1
+    oncePerLife: true
+    title: "The down round"
+    body: "The lead investor will fund another six months, but at a valuation 60% below the last round. The term sheet includes a full ratchet."
+    choices:
+        # Keep the founders' choices concrete: take the money or cut to survive.
+      - id: sign_it
+        label: "Sign it"
+        outcomes:
+          - text: "The money lands, the dilution is brutal and the company lives. Your slice is now a sliver."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 1}}
+              - {type: life_stat, stat: stress, delta: 8}
+      - id: cut_to_survive
+        label: "Cut to survive"
+        outcomes:
+          - text: "You let a third of the team go on a Tuesday. The company is smaller and yours again."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: life_stat, stat: stress, delta: 6}
+              - {type: attribute, attribute: resilience, delta: 1}
+
+  - id: wc_short_seller
+    category: finance_shocks
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    title: "A short seller’s report"
+    body: "Forty pages, ninety footnotes and a title with your company’s name in it. The first paragraph calls the business model ‘accounting with extra steps’."
+    choices:
+      - id: rebut_every_point
+        label: "Rebut every point"
+        outcomes:
+          - text: "The rebuttal is thorough and slightly defensive. The share price recovers half of the drop."
+            effects:
+              - {type: life_stat, stat: stress, delta: 8}
+              - {type: attribute, attribute: publicSpeaking, delta: 1}
+      - id: ignore_it
+        label: "Refuse to dignify it"
+        outcomes:
+          - text: "Silence is read as guilt. Two institutional holders sell by Friday."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.7}}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: wc_expense_audit
+    category: work
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 75}
+    weight: 2
+    when: {path: "player.employed", op: "==", value: true}
+    title: "The expenses sweep"
+    body: "Finance is going through twelve months of receipts. There are dinners on there that were not entirely business, and one hotel that definitely was not."
+    choices:
+      - id: own_it
+        label: "Own the worst of it"
+        outcomes:
+          - text: "You repay the hotel and take the note on your file. It is embarrassing and finite."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.25}}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: bury_it
+        label: "Reclassify and hope"
+        outcomes:
+          - text: "The receipts pass. You keep the story straight in your head for months."
+            effects:
+              - {type: life_stat, stat: stress, delta: 6}
+              - {type: attribute, attribute: integrity, delta: -1}
+
+  - id: wc_bank_relationship
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    title: "The relationship manager calls"
+    body: "Your bank wants to ‘review the facility’ after a year of drawings. The manager is friendly in the way people are before they reduce a limit."
+    choices:
+      - id: provide_forecasts
+        label: "Provide forecasts"
+        outcomes:
+          - text: "The forecasts are optimistic and well formatted. The facility holds at a slightly worse rate."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+      - id: move_banks
+        label: "Move the account"
+        outcomes:
+          - text: "Three weeks of paperwork and a new bank that asks fewer questions, for now."
+            effects:
+              - {type: life_stat, stat: stress, delta: 5}
+              - {type: attribute, attribute: networking, delta: 1}
+
+  - id: wc_ai_layoffs
+    category: work
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 75}
+    weight: 2
+    when: {path: "player.employed", op: "==", value: true}
+    title: "The efficiency programme"
+    body: "A consultancy has produced a deck about ‘AI-enabled headcount optimisation’. Your team appears on slide eleven, under a heading with a smiling robot."
+    choices:
+      - id: become_the_expert
+        label: "Become the person who runs it"
+        outcomes:
+          - text: "You learn the tool faster than the consultants and end up designing your own department’s future."
+            effects:
+              - {type: attribute, attribute: adaptability, delta: 1}
+              - {type: life_stat, stat: stress, delta: 6}
+      - id: organise_the_team
+        label: "Organise the team"
+        outcomes:
+          - text: "You collect signatures and questions. Management calls it ‘constructive engagement’ and delays the decision."
+            effects:
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 4}
+
+  - id: wc_greenwash
+    category: work
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 24, max: 75}
+    weight: 1
+    title: "The sustainability report"
+    body: "Marketing wants to call the fund ‘net zero aligned’. The underlying holdings include two of the largest emitters in Europe."
+    choices:
+      - id: push_back
+        label: "Push back in writing"
+        outcomes:
+          - text: "Your email is forwarded upward twice and the wording softens to ‘transition-focused’."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+              - {type: life_stat, stat: stress, delta: 3}
+      - id: sign_it_off
+        label: "Sign it off"
+        outcomes:
+          - text: "The report wins an award. You decline to attend the ceremony."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.2}}
+              - {type: attribute, attribute: integrity, delta: -1}
+
+  - id: wc_tax_scheme
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    title: "A perfectly legal structure"
+    body: "An adviser offers a scheme with three companies, one trust and a very confident opinion letter. The saving is real; the reasoning is aggressive."
+    choices:
+      - id: take_the_scheme
+        label: "Take the scheme"
+        outcomes:
+          - text: "The saving lands. The opinion letter goes in a drawer you will think about every January."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.5}}
+              - {type: path, path: crime, heat: 4}
+      - id: pay_the_tax
+        label: "Pay the tax"
+        outcomes:
+          - text: "The bill is painful and final. You sleep like someone with nothing in the drawer."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
+              - {type: life_stat, stat: stress, delta: -2}
+
+  - id: wc_board_leak
+    category: work
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    title: "Minutes in the wrong inbox"
+    body: "Board minutes have been circulated to a distribution list that includes a journalist’s address. Nobody has noticed yet except you."
+    choices:
+      - id: flag_it
+        label: "Flag it immediately"
+        outcomes:
+          - text: "IT recalls the email within nine minutes. You are thanked and quietly noted as someone who reads distribution lists."
+            effects:
+              - {type: attribute, attribute: socialAwareness, delta: 1}
+      - id: say_nothing
+        label: "Say nothing"
+        outcomes:
+          - text: "The story appears ten days later with two direct quotes from the minutes."
+            effects:
+              - {type: life_stat, stat: stress, delta: 7}
+
+  - id: wc_startup_burn
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 70}
+    weight: 2
+    title: "Eighteen months of runway"
+    body: "The spreadsheet says eighteen months. The spreadsheet assumes three hires, no churn and a renewal that has not been signed."
+    choices:
+      - id: cut_burn
+        label: "Cut burn now"
+        outcomes:
+          - text: "You freeze hiring and renegotiate two contracts. Runway becomes twenty-six months, and the office gets quieter."
+            effects:
+              - {type: attribute, attribute: analytical, delta: 1}
+              - {type: life_stat, stat: stress, delta: 4}
+      - id: grow_into_it
+        label: "Grow into it"
+        outcomes:
+          - text: "You hire the three and bet on the renewal. The bet is not crazy. It is just a bet."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.5}}
+              - {type: life_stat, stat: stress, delta: 7}
+
+  - id: wc_sec_whistle
+    category: crime
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 24, max: 75}
+    weight: 1
+    title: "The regulator’s hotline"
+    body: "Someone inside the firm has already called the regulator. You are asked, informally, whether you knew about the revenue recognition change."
+    choices:
+      - id: tell_the_truth
+        label: "Tell the truth"
+        outcomes:
+          - text: "You describe the meeting, the slide and who signed it. The investigation turns a corner that is not in your favour."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 2}
+              - {type: life_stat, stat: stress, delta: 10}
+      - id: protect_the_firm
+        label: "Protect the firm"
+        outcomes:
+          - text: "You give a careful, technically accurate answer. It holds for now."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.4}}
+              - {type: life_stat, stat: stress, delta: 6}
+
+  - id: wc_currency_bet
+    category: finance_shocks
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    title: "The sterling position"
+    body: "A rate decision is due at noon. Your book is positioned for a cut, and the morning papers have started using the word ‘emergency’."
+    choices:
+      - id: hold_the_position
+        label: "Hold"
+        outcomes:
+          - text: "The decision goes your way by eleven basis points. You are briefly the smartest person in the room."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.6}}
+              - {type: life_stat, stat: stress, delta: 6}
+      - id: close_it_out
+        label: "Close it out"
+        outcomes:
+          - text: "You take a small profit and watch the move from the sidelines with your heart rate intact."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.15}}
+              - {type: life_stat, stat: stress, delta: -3}
+
+  - id: wc_golden_parachute
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 30, max: 80}
+    weight: 1
+    oncePerLife: true
+    title: "The exit package"
+    body: "The board would like you to leave quietly. The package is generous, conditional on a non-disclosure agreement that covers more than the terms of departure."
+    choices:
+      - id: sign_and_go
+        label: "Sign and go"
+        outcomes:
+          - text: "The money arrives in two tranches. The NDA covers the money, the reason and the argument in the lift."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 2}}
+              - {type: life_stat, stat: happiness, delta: -3}
+      - id: negotiate
+        label: "Negotiate the scope"
+        outcomes:
+          - text: "You get the money and a narrower NDA. The board respects it and resents it."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 2.5}}
+              - {type: attribute, attribute: assertiveness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 5}
+
+  - id: wc_phantom_revenue
+    category: crime
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    when: {path: "player.employed", op: "==", value: true}
+    title: "A round-trip invoice"
+    body: "A supplier invoice has been paid, and the same amount has come back as a ‘consulting credit’ from a company with no website."
+    choices:
+      - id: ask_questions
+        label: "Ask who authorised it"
+        outcomes:
+          - text: "The answer is a name senior enough that the question becomes political."
+            effects:
+              - {type: attribute, attribute: socialAwareness, delta: 1}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: file_it
+        label: "File it and say nothing"
+        outcomes:
+          - text: "The invoice joins the others. The pattern is only visible if someone looks."
+            effects:
+              - {type: path, path: crime, heat: 8}
+              - {type: life_stat, stat: stress, delta: 3}
+
+  - id: wc_pension_hole
+    category: money
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 28, max: 80}
+    weight: 1
+    title: "The pension deficit"
+    body: "The scheme actuary puts the deficit at a number with nine figures. The company can fund it, restructure it, or sell the division that carries it."
+    choices:
+      - id: fund_it
+        label: "Fund it properly"
+        outcomes:
+          - text: "Contributions rise and the share price dips. The scheme members get a letter that says ‘secured’."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.8}}
+              - {type: attribute, attribute: integrity, delta: 1}
+      - id: sell_the_division
+        label: "Sell the division"
+        outcomes:
+          - text: "The deficit goes with the sale. So do four hundred jobs and a piece of the company’s history."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.5}}
+              - {type: life_stat, stat: happiness, delta: -4}
+
+  - id: wc_bribe_offer
+    category: crime
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 25, max: 80}
+    weight: 1
+    interrupt: danger
+    title: "A consultant with an envelope"
+    body: "A procurement consultant suggests a ‘success fee’, payable in cash, for ensuring a certain tender outcome. He has done this in three countries."
+    choices:
+      - id: take_it
+        label: "Take it"
+        outcomes:
+          - text: "The tender lands. The cash is counted in a hotel room and the consultant’s number is saved under a false name."
+            effects:
+              - {type: money, direction: in, amount: {weeksOfIncome: 0.9}}
+              - {type: path, path: crime, standing: 5, heat: 12}
+      - id: report_him
+        label: "Report him"
+        outcomes:
+          - text: "Compliance is delighted and slow. The tender goes to someone else, cleanly."
+            effects:
+              - {type: attribute, attribute: integrity, delta: 1}
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.1}}
+
+  - id: wc_market_open
+    category: finance_shocks
+    tags: ["#WHITE_COLLAR_FINANCE"]
+    stages: [adulthood, old_age]
+    age: {min: 22, max: 80}
+    weight: 2
+    title: "The open"
+    body: "The market opens gap-down on a headline from overseas. Your stops are close and the liquidity is not where the screen says it is."
+    choices:
+      - id: sell_into_it
+        label: "Sell into it"
+        outcomes:
+          - text: "You get out at a bad price that looks good by lunchtime."
+            effects:
+              - {type: money, direction: out, amount: {weeksOfIncome: 0.2}}
+              - {type: life_stat, stat: stress, delta: 5}
+      - id: hold
+        label: "Hold"
+        outcomes:
+          - text: "The dip buys itself back by three. You do not enjoy the middle of the day."
+            effects:
+              - {type: life_stat, stat: stress, delta: 8}

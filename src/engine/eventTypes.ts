@@ -260,6 +260,8 @@ export const EventDefSchema = z
   .strictObject({
     id: IdSchema,
     category: z.enum(EVENT_CATEGORIES),
+    /** Content-pack tags, e.g. #DAILY_PULSE or #UNDERWORLD_SYNDICATE. Organisational, never gameplay. */
+    tags: z.array(z.string().regex(/^#[A-Z][A-Z0-9_]*$/, 'tags look like #DAILY_PULSE')).max(6).default([]),
     title: TextTemplateSchema,
     body: TextTemplateSchema,
     stages: z.array(z.enum(LIFE_STAGES)).min(1),

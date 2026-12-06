@@ -68,10 +68,6 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
         e.preventDefault();
         moveFocus(-1);
       } else if (e.key === 'Escape') ref.current.back?.();
-      else if (e.key === ' ' && !['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) && !target.isContentEditable) {
-        e.preventDefault();
-        ref.current.menu?.();
-      }
       else if (e.key === '[') ref.current.bumper?.(-1);
       else if (e.key === ']') ref.current.bumper?.(1);
       else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.altKey) ref.current.digit?.(Number(e.key));
