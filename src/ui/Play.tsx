@@ -304,7 +304,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       <Sidebar game={game} />
       {card && <main className="stage stage-card">
         {imprisoned ? <PrisonBanner game={game} /> : <><SceneHeader game={game} compact={Boolean(card)} /><Ticker game={game} /></>}
-          <article className={card card-holo card- card-cat-  }>
+          <article className={`card card-holo card-${card.source} card-cat-${card.category} ${card.choices.length > 0 && !card.outcome ? 'card-decision' : ''} ${isPriorityTransmission(card) ? 'card-priority' : card.choices.length > 0 && !card.outcome ? 'card-modal' : ''}`}>
             <p className="card-kicker">
               {card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : categoryLabel(card.category)} ·{' '}
               {formatDate(cardDay, s.region)}

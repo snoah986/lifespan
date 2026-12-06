@@ -73,7 +73,7 @@ describe('the Midnight Command shell renders', () => {
   it('shows the active career, Public Life, legal and command telemetry', () => {
     const game = adult('shell-careers');
     const renderHeader = (activeTab: string, domain: 'life' | 'business' = 'life') => renderToStaticMarkup(createElement(WorkspaceHeader, {
-      game, domain, activeTab, labels: LABELS, onAdvanceMonth: () => {}, onQuickJump: () => {},
+      game, domain, activeTab, labels: LABELS, onAdvanceMonth: () => {}, onAdvanceNext: () => {}, onQuickJump: () => {},
     }));
     expect(renderHeader('fame')).toContain('Love / heat');
     expect(renderHeader('law', 'business')).toContain('Cases won');
