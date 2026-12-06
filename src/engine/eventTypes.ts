@@ -300,7 +300,7 @@ export const EventDefSchema = z
     });
     const checkEffects = (effects: Effect[], base: (string | number)[]) => {
       effects.forEach((e, i) => {
-        const ref = 'role' in e ? e.role : 'target' in e && e.target !== PLAYER ? e.target : undefined;
+        const ref = 'role' in e ? e.role : 'target' in e && e.type !== 'stat' && e.target !== PLAYER ? e.target : undefined;
         const refs = e.type === 'follow_up' && e.roles ? Object.values(e.roles) : ref !== undefined ? [ref] : [];
         for (const r of refs) {
           if (roleIds.has(r)) continue;
