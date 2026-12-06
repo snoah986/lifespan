@@ -8,6 +8,7 @@
  *   - offers up to 5 CHOICES (none = an information card with "Continue")
  *   - each choice has weighted OUTCOMES, each with text and EFFECTS on the simulation
  */
+import { STAT_TARGETS } from './domainHooks';
 import { z } from 'zod';
 import { ATTRIBUTE_IDS, LIFE_STATS } from './attributes';
 import { ConditionSchema, FlagNameSchema } from './conditionTypes';
@@ -56,6 +57,8 @@ export const EVENT_CATEGORIES = [
   'dating_family',
   'wildcard_shock',
   'legal_prison',
+  // Micro-events fired only by the daily pulse (engine/dailyPulse.ts), never by the main scheduler.
+  'daily',
 ] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
@@ -228,6 +231,11 @@ export const EffectSchema = z.discriminatedUnion('type', [
     flag: FlagNameSchema.optional(),
   }),
   z.strictObject({ type: z.literal('sign_will'), beneficiaries: z.array(RoleIdSchema).max(8) }),
+  /**
+   * Nudge one number inside a deeper system (engine/domainHooks.ts): syndicate turf, scheme heat, approval,
+   * football form, royal approval, company reputation… No-op when the player is not in that system.
+   */
+  z.strictObject({ type: z.literal('stat'), target: z.enum(STAT_TARGETS), delta: z.int().min(-50).max(50) }),
 ]);
 export type Effect = z.infer<typeof EffectSchema>;
 

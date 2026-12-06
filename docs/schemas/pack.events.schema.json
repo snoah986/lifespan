@@ -58,7 +58,8 @@
               "property_economy",
               "dating_family",
               "wildcard_shock",
-              "legal_prison"
+              "legal_prison",
+              "daily"
             ]
           },
           "title": {
@@ -997,6 +998,68 @@
                                 "beneficiaries"
                               ],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "stat"
+                                },
+                                "target": {
+                                  "type": "string",
+                                  "enum": [
+                                    "syndicate.turf",
+                                    "syndicate.customsHeat",
+                                    "syndicate.informants",
+                                    "syndicate.loyalty",
+                                    "syndicate.pipeline",
+                                    "syndicate.war",
+                                    "fraud.heat",
+                                    "fraud.loyalty",
+                                    "politics.approval",
+                                    "politics.party",
+                                    "politics.scandal",
+                                    "politics.credibility",
+                                    "politics.rivals",
+                                    "forces.readiness",
+                                    "forces.morale",
+                                    "forces.loyalty",
+                                    "football.form",
+                                    "football.fatigue",
+                                    "football.buzz",
+                                    "football.trust",
+                                    "football.mood",
+                                    "football.outDays",
+                                    "royalty.approval",
+                                    "royalty.legitimacy",
+                                    "royalty.scandals",
+                                    "royalty.republicanPressure",
+                                    "royalty.loyalistPressure",
+                                    "royalty.treasuryWeeks",
+                                    "business.reputation",
+                                    "business.auditHeat",
+                                    "business.staffMorale",
+                                    "business.clout",
+                                    "bribed.judges",
+                                    "bribed.officials",
+                                    "lifestyle.scrutiny",
+                                    "lifestyle.blackmail",
+                                    "lifestyle.clout"
+                                  ]
+                                },
+                                "delta": {
+                                  "type": "integer",
+                                  "minimum": -50,
+                                  "maximum": 50
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "target",
+                                "delta"
+                              ],
+                              "additionalProperties": false
                             }
                           ]
                         }
@@ -1768,6 +1831,68 @@
                   "required": [
                     "type",
                     "beneficiaries"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "stat"
+                    },
+                    "target": {
+                      "type": "string",
+                      "enum": [
+                        "syndicate.turf",
+                        "syndicate.customsHeat",
+                        "syndicate.informants",
+                        "syndicate.loyalty",
+                        "syndicate.pipeline",
+                        "syndicate.war",
+                        "fraud.heat",
+                        "fraud.loyalty",
+                        "politics.approval",
+                        "politics.party",
+                        "politics.scandal",
+                        "politics.credibility",
+                        "politics.rivals",
+                        "forces.readiness",
+                        "forces.morale",
+                        "forces.loyalty",
+                        "football.form",
+                        "football.fatigue",
+                        "football.buzz",
+                        "football.trust",
+                        "football.mood",
+                        "football.outDays",
+                        "royalty.approval",
+                        "royalty.legitimacy",
+                        "royalty.scandals",
+                        "royalty.republicanPressure",
+                        "royalty.loyalistPressure",
+                        "royalty.treasuryWeeks",
+                        "business.reputation",
+                        "business.auditHeat",
+                        "business.staffMorale",
+                        "business.clout",
+                        "bribed.judges",
+                        "bribed.officials",
+                        "lifestyle.scrutiny",
+                        "lifestyle.blackmail",
+                        "lifestyle.clout"
+                      ]
+                    },
+                    "delta": {
+                      "type": "integer",
+                      "minimum": -50,
+                      "maximum": 50
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "target",
+                    "delta"
                   ],
                   "additionalProperties": false
                 }

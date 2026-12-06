@@ -12,6 +12,7 @@ import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
 import { careerById } from '../data/careers';
 import { pathField } from '../paths/types';
 import { worldField } from './worldView';
+import { domainField } from './domainHooks';
 import { givenName, surname as randomSurname } from '../data/names';
 import type { LoadedContent } from '../content/loader';
 import { RepetitionMemory, renderTemplate, type TextContext } from '../writing/render';
@@ -246,7 +247,8 @@ function playerField(sim: Sim, parts: string[]): unknown {
     case 'paths':
       return pathField(p.paths, sub, parts[2]);
     default:
-      return undefined;
+      // player.syndicate.*, player.fraud.*, player.politics.*, player.football.* … (engine/domainHooks.ts)
+      return field ? domainField(sim.state, field, sub) : undefined;
   }
 }
 

@@ -51,6 +51,7 @@ import { applyForJob, jobMarket, type JobMarketView } from '../systems/jobMarket
 import { acceptOffer, applicationsView, applyToCourse, closeApplications, declineOffers, tickApplications, type ApplicationsView } from './university';
 import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInput, bridgeUnavailable, cardSessionDef, resolveCardWithSession, type BridgeSpec } from './bridges';
 import { inPrison } from '../paths/paths';
+import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { settleEstate as settleEstateOf } from '../systems/estate';
 import { tickVices } from '../systems/vices';
@@ -613,6 +614,7 @@ export class Game {
       studioMonthly(sim);
       this.push(...monthlyDepth(sim));
       this.push(...monthlyPower(sim));
+      if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
     }
     tickFinance(sim, stepDays / 7);
     // Send a household account statement per quarter, separate from the costs already debited.

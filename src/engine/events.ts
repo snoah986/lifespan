@@ -1,6 +1,8 @@
 /**
  * Event engine: eligibility, NPC role casting, card creation, choice resolution and effects.
  */
+import { applyStat } from './domainHooks';
+import { createRngSet } from './rng';
 import { yearOfDay, yearsBetween, dayFromIso, isoFromDay, type Day } from './calendar';
 import type { Effect, EventDef, LifeStage, Role } from './eventTypes';
 import type { Law } from '../world/historyTypes';
@@ -193,10 +195,10 @@ export function isEligible(sim: Sim, ev: EventDef): boolean {
   return check(sim, ev.when);
 }
 
-/** Pick and cast one eligible content event (excluding karma/nemesis, which the reappearance engine owns). */
+/** Pick and cast one eligible content event (excluding karma/nemesis, owned by the reappearance engine, and daily, owned by the pulse). */
 export function pickContentEvent(sim: Sim): { ev: EventDef; roles: Record<string, string> } | undefined {
   const pool = [...sim.content.events.values()].filter(
-    (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && isEligible(sim, ev),
+    (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && ev.category !== 'daily' && isEligible(sim, ev),
   );
   for (let attempt = 0; attempt < 4 && pool.length > 0; attempt++) {
     const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight * anchorWeightBoost(sim.state, e.when) })));
@@ -260,8 +262,10 @@ export function systemCard(
 }
 
 /** Resolve the player's choice on a content card. Returns the outcome text. */
-export function resolveContentChoice(sim: Sim, card: Card, choiceId: string): string {
-  const ev = sim.content.events.get(card.eventId);
+export function resolveContentChoice(liveSim: Sim, card: Card, choiceId: string): string {
+  const ev = liveSim.content.events.get(card.eventId);
+  // Daily-pulse dilemmas resolve on their own stream too (engine/dailyPulse.ts), so they never move a core roll.
+  const sim = ev?.category === 'daily' ? { ...liveSim, rng: createRngSet(`${liveSim.state.seed}:pulse:choice:${card.id}`) } : liveSim;
   const choice = ev?.choices.find((c) => c.id === choiceId);
   if (!ev || !choice) throw new Error(`unknown choice ${choiceId} for ${card.eventId}`);
   const outcomes = choice.outcomes.filter((o) => check(sim, o.when, card.roles));
@@ -594,6 +598,9 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         break;
       case 'path':
         applyPathEffect(sim, fx);
+        break;
+      case 'stat':
+        applyStat(s, fx.target, fx.delta);
         break;
       case 'sign_will': {
         const beneficiaries = fx.beneficiaries.map((role) => roles[role]).filter((id): id is string => Boolean(id));
