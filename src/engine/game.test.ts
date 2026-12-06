@@ -317,7 +317,9 @@ describe('relationships and the Desk', () => {
   });
 
   it('gives grandchildren their parent\'s surname and their own birth dates', () => {
-    const lives = ['gc-1', 'gc-2', 'gc-3', 'gc-4', 'gc-5', 'gc-6'].map((seed) => playLife(seed, 1950));
+    // Descendants are rare at the modern birth rates (well under one per life), so the sample is wide enough to
+    // always contain a grandchild: a rebalance that shifts the seeded draws must not quietly empty this test.
+    const lives = Array.from({ length: 14 }, (_, i) => playLife(`gc-${i + 1}`, 1950));
     const grandchildren = lives.flatMap((g) => g.state.legacy.filter((m) => m.relation === 'grandchild').map((m) => ({ m, g })));
     expect(grandchildren.length).toBeGreaterThan(0);
     for (const { m, g } of grandchildren) {
@@ -329,7 +331,7 @@ describe('relationships and the Desk', () => {
       for (const m of g.state.legacy.filter((x) => x.relation === 'grandchild')) byParent.set(m.parentId!, [...(byParent.get(m.parentId!) ?? []), m.birthDay]);
       for (const days of byParent.values()) expect(new Set(days).size).toBe(days.length);
     }
-  }, 15_000);
+  }, 60_000);
 
   it('says nothing about upper-tier tracks a life never touched', () => {
     expect(describePaths(emptyPaths(), 'uk')).toBeUndefined();
