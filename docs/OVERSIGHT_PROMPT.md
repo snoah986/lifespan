@@ -44,8 +44,37 @@ According to Freebuff's audit of that commit, it has:
   notable careers, royalty, law, politics, venture, travel, vehicles, NPC memory, ripples, world state, Chronicle and
   heirs.
 - 9 notable careers with workspaces, 22 tabs, a Desk, a street view, and the Chronicle plus heir flow.
-- Typecheck passes. 138 test files and 1,210 tests, of which 16 fail. All 16 are timeouts, because there is no global
-  test timeout.
+- Typecheck passes.
+
+Re-checked on Linux at `d729c59` on 12 Dec 2026:
+
+- **Tests: all 1,210 pass in 46 s**, with default timeouts. The 16 timeouts Freebuff saw (in a 298 s run) happen only
+  on the slower Windows machine. A comment in the test files says Windows runners are about 3× slower. Nothing is
+  actually broken.
+- **Content validates:** 67 files, 714 events, 124 timeline events, 40 laws, 9 economic series.
+- **The Desk is minimal.** `engine/desk.ts` has 15 lines and one rule: email from 1995. Most mail comes from
+  quarterly statements and content effects.
+- **`feat/factory-conveyor` is already merged in:** the canonical `src/minigames/factory_conveyor/` holds Freebuff's
+  module plus its work-loop handoff. The remote branch is obsolete.
+- **The engine already runs 1945–2010 births.** The observer simulates them without trouble. Only the Create screen
+  restricts players to two start origins (2020, 2026) in `START_ORIGINS`.
+
+Observer baseline (200 lives, births 1945–2010, half London, half New York):
+
+| Measure | Value | Read |
+| --- | --- | --- |
+| Speed | 548 ms per life | Fine, but 18× slower than the early engine. Watch it |
+| Lifespan | mean 73.7, median 77 | Slightly low for these birth cohorts |
+| Graduates / ever married / ever employed | 23.5% / 44.0% / 98.5% | Plausible |
+| Causes of death | cancer 29.5%, heart 28.0%, stroke 18.0%, pneumonia 9.0%, dementia 6.5%, road 3.0% | Stroke and road deaths high |
+| Expelled from school | 21.0% | Far too high |
+| Convicted / crime path / fame path | 18.5% / 35.5% / 61.5% | High for "ordinary" lives. Check the observer policy before rebalancing |
+| Descendants per life / wills | 0.28 / 3.5% | Very low for a multi-generational game |
+| Firsts or summa at university | 0.0% | Never happens |
+| Net worth at death (2023 £) | median £124,587, 90th percentile £4.3M | Top end looks rich |
+| Karma events / nemeses | 4.02 / 0.13 per life | Fine |
+| Content coverage | 553 of 714 events fired | 161 never fire: mostly football, finance, royalty, politics and syndicate chains |
+| Missing text | 0 | Good |
 
 Other branches:
 
@@ -53,17 +82,20 @@ Other branches:
 - `claude/pensive-ptolemy-tp1kae` is a **stale fork**. It branched from `dbfc8d0`, 152 commits behind `d729c59`. Its
   3 commits (a conveyor, a Pixi street view, a mail Desk) duplicate work already on the canonical branch. **Do not
   merge it.** Mine it only for ideas the canonical versions lack, ported by hand as new commits:
-  - era rules for letter vs email (official mail and cards stay paper, personal email from 1998, work email from 1996
+  - **the mail system, which is the main thing worth porting**, since the canonical Desk is one rule. That means
+  `src/systems/mail.ts` (11 senders), `content/grammar/mail.yaml`, the per-era desk looks, and
+  era rules for letter vs email (official mail and cards stay paper, personal email from 1998, work email from 1996
     for office jobs, bank email from 2012);
   - London education authorities by era (LCC, Middlesex and others before 1965, ILEA 1965–1990, then boroughs) and
     UCCA/UCAS;
   - street era detail (bomb sites into the 1950s, uPVC, dishes, wheelie bins, skyline by year, smog fog).
-- `feat/factory-conveyor` holds Freebuff's conveyor. It was forked from the old `main`. Check whether `d729c59`
-  already contains it before doing anything with it.
+- `feat/factory-conveyor` holds Freebuff's conveyor, which `d729c59` already contains. Ask the owner to delete the
+  branch. Freebuff's audit also names a `freebuff/street-view` branch. It isn't on the remote, so it lives only on the
+  owner's machine, along with 18 local branches and 2 stashes. Ask the owner whether any of those hold unpushed work.
 
-**Conflict you must resolve with the owner first.** AGENTS.md and DESIGN.md say birth years 1945–2010. The audit says
-only two start years exist (2020, 2026), so none of the 1945–2025 history can fire. Find out which is true in the
-code. Then ask the owner which design is intended before Phase 3.
+**Conflict you must resolve with the owner first.** AGENTS.md and DESIGN.md say birth years 1945–2010. The engine
+supports that range, but the Create screen offers only 2020 and 2026 as start origins. Ask the owner whether the
+two-origin screen was deliberate before Phase 3.
 
 ## Non-negotiables (from AGENTS.md, enforce in every review)
 
@@ -110,20 +142,20 @@ owner asks.
 
 ### Phase 0 — Make the ground safe (1–2 days, Claude Code)
 
-- Set a global `testTimeout` and `hookTimeout` in `vitest.config.ts`. Move whole-life and observer tests into a slow
-  suite (for example `npm run test:slow`) that CI also runs.
-- Get `npm test` green with no skipped or deleted tests. Fix the timeouts, don't hide them.
-- Take a 500-life observer baseline and commit it under `docs/observations/`. Cover death rate and causes, lifespan,
-  events per life by stage, money curve and years in debt, marriage rate, graduates, employment, shifts played and
-  nemeses.
-- Check the canonical branch for the bugs found on the stale fork:
-  - same-sex marriage before Dec 2005 (civil partnership) or Mar 2014 (marriage);
-  - partner age gaps like 24 and 65;
-  - stroke and road deaths too high;
-  - 99% ever-married and 2% graduates;
-  - debt spirals for low earners with children.
+The suite already passes; it is only too slow on the owner's Windows machine. So this phase is small:
 
-**Done when:** `npm test` is green end to end in under 5 minutes, the slow suite passes, and a baseline report is
+- Set a global `testTimeout` and `hookTimeout` in `vitest.config.ts`, sized for Windows. Move the whole-life and
+  observer tests into a slow suite (for example `npm run test:slow`) that CI also runs.
+- Confirm the suite is green on the owner's Windows machine, not just on Linux CI.
+- Commit the observer baseline above under `docs/observations/`, re-run at 500 lives. Add the stats the observer
+  lacks: years in debt and events per life by stage.
+- Check the canonical branch for the bugs found on the stale fork: same-sex marriage before Dec 2005 (civil
+  partnership) or Mar 2014 (marriage), partner age gaps like 24 and 65, and debt spirals for low earners with
+  children. Its marriage and graduate rates are already fixed.
+- List balance issues for the owner, in this order: 21% expelled, 0.28 descendants per life and 3.5% wills (which
+  matter for a generations game), 0% firsts, high stroke and road deaths, and 161 events that never fire.
+
+**Done when:** `npm test` is green on Windows in under 5 minutes, the slow suite passes, and a 500-life baseline is
 committed.
 
 ### Phase 1 — Make the first hour a game (1–2 weeks)
@@ -134,8 +166,9 @@ committed.
   bus stop, clinic, job centre, pub). Each opens the panel or card that already exists. Gamepad-navigable. Files:
   `render/streetView/*`, `ui/streetView.ts`, `ui/Stage.tsx`.
 - **No dead-end panels (Claude Code):** give Service, Founder and Finance a real body outside the notable flow.
-- **Housing (Claude Code):** unlock `buy_home` for adults, and add a Property entry point with rent, buy, sell and
-  mortgage. Files: `engine/schooling.ts`, `systems/finance.ts`, `ui/Play.tsx`.
+- **Housing (Claude Code):** a Property tab (`ui/PropertyPanel.tsx`) and buy/sell code (`systems/finance.ts`) already
+  exist. What's missing is the adult route in: `buy_home` in `engine/schooling.ts` is locked to the university
+  stage. Give adults rent, buy, sell and remortgage from the Property tab.
 
 **Done when:** a new player can start a life, learn the game, tap into the street, rent a flat and get a mortgage,
 without reading any docs.
@@ -168,6 +201,8 @@ without reading any docs.
 - **Sound (Freebuff):** `src/audio/` with music, card cues and a mute toggle. Freesound clips credited in
   `assets/CREDITS.md`.
 - **Saves (Claude Code):** list, delete, rename, export. Propose SQLite to the owner if querying becomes necessary.
+- **Desk (Claude Code):** port the mail system from the stale fork onto `engine/desk.ts`'s inbox. Era-correct
+  letters and emails for jobs, school results, cards, condolences, banks and pensions.
 - **Help:** an in-game glossary for every visible meter and stat. Never hidden ones.
 - **Docs:** bring `docs/DESIGN.md` §17, `README.md` and stale comments (for example in `ui/nav.ts`) up to date.
 
@@ -196,7 +231,8 @@ without reading any docs.
 
 ## Decisions to bring to the owner (don't decide these yourself)
 
-1. Start years: the 1945–2010 birth range in AGENTS.md, or the start origins the code actually has?
+1. Start years: open the Create screen to the 1945–2010 range in AGENTS.md (the engine already supports it), or keep
+   the two modern origins?
 2. What to salvage from `claude/pensive-ptolemy-tp1kae` and what to discard, and the fate of `feat/factory-conveyor`.
 3. One career model, or notable and ordinary careers kept separate?
 4. Whether a `send_mail` event effect may be added to the events contract, so content packs can send letters.
@@ -215,4 +251,5 @@ End every working session with:
 5. **Decisions needed** from the owner, each phrased as a question with a recommendation.
 6. **Next task** and who it goes to.
 
-Start with Phase 0. Green the suite, take the baseline, and resolve the start-year question before anything else.
+Start with Phase 0. Fix the Windows timeouts, commit the baseline, and resolve the start-year question before
+anything else.
