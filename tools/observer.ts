@@ -27,6 +27,8 @@ import { startScheme } from '../src/paths/fraud';
 import { startSyndicate, syndicateMove } from '../src/paths/syndicate';
 import { jobMarket } from '../src/systems/jobMarket';
 import { createNpc } from '../src/engine/sim';
+import { purchasePlan, rentHome, takeMortgage } from '../src/systems/housing';
+import { sub } from '../src/engine/money';
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -54,6 +56,16 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
       const stage = youthStage(game.sim);
       if (stage === 'pick') chooseYouthTrack(game.sim, (['academics', 'academy', 'street', 'trades'] as const)[personaIndex % 4]!);
       else if (stage === 'moment1' || stage === 'moment2') takeYouthMoment(game.sim, 'balance');
+    }
+    // Housing persona: sign a tenancy at 19–30, then buy when a lender would have them, so the home lifecycle runs
+    // inside real lives and not only in its own tests.
+    if (personaIndex % 4 === 3 && s.player.assets) {
+      const house = s.player.assets.housing;
+      if (age >= 19 && age <= 30 && house.tenure === 'renting' && !house.tenancy) rentHome(game.sim);
+      if (age >= 26 && house.tenure === 'renting') {
+        const plan = purchasePlan(game.sim, { termYears: 25 });
+        if (plan.canBuy) takeMortgage(game.sim, { termYears: 25, rateType: 'variable', depositCash: sub(plan.price, plan.maxLoan) });
+      }
     }
     // Football persona: a quarter of lives join a club between U6 and U11, pick a focus, and half of those also play
     // for school; matchday, trial and release cards are then answered by the choice policy like any other card.
@@ -267,6 +279,11 @@ let observerDonorCampaigns = 0;
 const wealth: number[] = [];
 const cityCounts = new Map<string, number>();
 const eraCoverage = new Map<string, number>();
+/** Laws that actually took effect in a run, and offices a life actually held: both are era-gated content. */
+const lawsSeen = new Map<string, number>();
+const officesSeen = new Map<string, number>();
+/** What happened to the home each life ended in: the housing lifecycle is a system, so it is reported like one. */
+const homes = { owned: 0, mortgaged: 0, renting: 0, tenanted: 0, repossessed: 0, evicted: 0, moves: 0 };
 /** Event ids from the lives already run: each new life de-prioritises them, so consecutive lives read differently. */
 const recentLifeEvents: string[] = [];
 const lifeEventIds = new Set<string>();
@@ -333,6 +350,20 @@ for (let i = 0; i < lives; i++) {
   const cause = s.player.deathCause ? causeLabel(s.player.deathCause) : 'alive';
   causes.set(cause, (causes.get(cause) ?? 0) + 1);
   for (const [id, days] of Object.entries(s.eventHistory)) eventCounts.set(id, (eventCounts.get(id) ?? 0) + days.length);
+  const house = s.player.assets?.housing;
+  if (house) {
+    if (house.tenure === 'owned') homes.owned++;
+    else if (house.tenure === 'mortgaged') homes.mortgaged++;
+    else homes.renting++;
+    if (house.tenancy) homes.tenanted++;
+    homes.repossessed += house.history?.repossessions ?? 0;
+    homes.evicted += house.history?.evictions ?? 0;
+    homes.moves += house.history?.moves ?? 0;
+  }
+  for (const law of s.activeLaws) lawsSeen.set(law, (lawsSeen.get(law) ?? 0) + 1);
+  for (const term of s.politics?.terms ?? []) officesSeen.set(term.officeId, (officesSeen.get(term.officeId) ?? 0) + 1);
+  const topOffice = s.politics?.office?.officeId ?? s.player.office?.office;
+  if (topOffice) officesSeen.set(topOffice, (officesSeen.get(topOffice) ?? 0) + 1);
   karma += s.stats.karmaEvents;
   nemeses += s.stats.nemesesCreated;
   missing += s.stats.missingText;
@@ -405,6 +436,7 @@ console.log(`Karma events:     ${(karma / lives).toFixed(2)} per life   nemeses:
 console.log(`Legacy records:   ${(descendantRecords / lives).toFixed(2)} descendants per life   wills: ${pct(willsSigned)}`);
 console.log(`Life events:      ${(lifeEventTotal / lives).toFixed(2)} per life, ${lifeEventIds.size} distinct across the run`);
 console.log(`Property:         ${propertyOwners}/${lives} own property · ${propertiesOwned} houses in total`);
+console.log(`Homes:            ${homes.owned} owned outright · ${homes.mortgaged} mortgaged at death · ${homes.renting} renting (${homes.tenanted} with a tenancy) · ${homes.repossessed} repossessions · ${homes.evicted} evictions · ${homes.moves} moves`);
 console.log(`Depth:            paranoia ${(paranoiaSum / lives).toFixed(1)} at death · ${hostedParties} hosted parties · ${memoirs} memoirs · ${relocations} moves · youth tracks ${youthTracks.size}/4 · heir packets ${heirPackets}`);
 console.log(`Upper-tier paths: ${PATHS.map((id) => `${id} ${pct(pathStats[id].joined)} (mean peak ${pathStats[id].joined ? (pathStats[id].peakSum / pathStats[id].joined).toFixed(1) : '–'}, top ${pathStats[id].top})`).join(' · ')}`);
 console.log(`Path outcomes:    convicted ${pct(convicted)} · released from prison ${pct(imprisoned)} · scandals ${(scandals / lives).toFixed(2)}/life · deployed ${pct(deployed)} · wounded ${pct(wounded)} · burned ${burned} · divergence anchors ${(anchors / lives).toFixed(2)}/life`);
@@ -424,3 +456,9 @@ const unused = [...content.events.keys()].filter((id) => !eventCounts.has(id));
 console.log(`Content coverage: ${content.events.size - unused.length}/${content.events.size} events fired at least once`);
 console.log(`Intelligence home questions: ${eventCounts.get('intel_home_questions') ?? 0} cards`);
 if (unused.length) console.log(`  never fired: ${unused.join(', ')}`);
+// The era-closed cards are the ones most likely to be authored and never seen: report them as a group.
+const eraClosed = [...content.events.values()].filter((e) => e.years && ((e.years.to ?? 9999) - (e.years.from ?? 0)) < 25);
+const eraSilent = eraClosed.filter((e) => !eventCounts.has(e.id)).map((e) => e.id);
+console.log(`Era-closed events: ${eraClosed.length - eraSilent.length}/${eraClosed.length} fired at least once${eraSilent.length ? ` · never: ${eraSilent.join(', ')}` : ''}`);
+console.log(`Laws enacted:     ${lawsSeen.size} distinct · ${[...lawsSeen].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${id} ${n}`).join(' · ') || 'none'}`);
+console.log(`Offices held:     ${officesSeen.size} distinct · ${[...officesSeen].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${id} ${n}`).join(' · ') || 'none'}`);
