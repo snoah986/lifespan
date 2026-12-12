@@ -1,7 +1,7 @@
 {
   "kind": "events",
   "id": "early_years_1",
-  "description": "33 early-childhood events (ages 0-5) for London and New York, 1945-2026: birth and infancy, first words, the clinic, sweetshops and rationing, moving house, the first fridge, smog, polio, the war coming home, and the small tyrannies of being small.",
+  "description": "44 early-childhood events (ages 0-5) for London and New York, 1945-2026: birth and infancy, first words, the clinic, sweetshops and rationing, moving house, the first fridge, smog, polio, the war coming home, and the small tyrannies of being small.",
   "events": [
     {
       "id": "first_bath_in_the_front_room",
@@ -1487,6 +1487,388 @@
               "text": "It clatters off into the air and does not come back. The ledge looks emptier than it did before the pigeon arrived.",
               "effects": [
                 { "type": "life_stat", "stat": "happiness", "delta": -2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_steps_across_the_rug",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 0, "max": 2 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Four Steps and a Sofa",
+      "body": "You let go of the arm of the sofa and take four steps across the rug before your legs decide to sit you down. {{role.parent.firstName}} has both hands out and has gone completely silent.",
+      "choices": [
+        {
+          "id": "get_up_again",
+          "label": "Get up and do it again",
+          "outcomes": [
+            {
+              "text": "Six steps, then the sofa again. By the end of the week the rug is a road and the room is smaller than it was.",
+              "effects": [
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sit_and_be_applauded",
+          "label": "Sit down and enjoy the fuss",
+          "outcomes": [
+            {
+              "text": "The fuss is considerable and includes a telephone call to a grandmother. You sit in the middle of it like a small emperor.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 8 },
+                { "type": "life_stat", "stat": "happiness", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teething_and_the_whisky",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 0, "max": 2 },
+      "years": { "from": 1945, "to": 1982 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Something for the Gums",
+      "body": "The gums are swollen and the whole house has been awake since two. {{role.parent.firstName}} has a bottle of something amber and a finger and is being advised by a neighbour through the back door.",
+      "choices": [
+        {
+          "id": "take_the_finger",
+          "label": "Chew the finger and howl",
+          "outcomes": [
+            {
+              "text": "It is a bad night for everyone and a normal one for the decade. By Thursday the tooth is through and the household sleeps.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -1 },
+                { "type": "relationship", "role": "parent", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "take_the_whisky",
+          "label": "Take the amber stuff on the gum",
+          "outcomes": [
+            {
+              "text": "It burns for a second and then the night goes quiet. Nobody thinks anything of it, in this year, in this house.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": -2 },
+                { "type": "attribute", "attribute": "healthConstitution", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clothes_from_the_older_cousin",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Bag From the Cousin",
+      "body": "A bag arrives with four jumpers, two pairs of trousers and a coat in it, all one size too big and all in good condition. {{role.parent.firstName}} is delighted; you would like to know why the cousin did not want them.",
+      "choices": [
+        {
+          "id": "wear_them_happily",
+          "label": "Put the coat on straight away",
+          "outcomes": [
+            {
+              "text": "The coat is warm and has a pocket deep enough for a stone and a bus ticket. You wear it for two winters and it becomes, unmistakably, yours.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 5 },
+                { "type": "relationship", "role": "parent", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_the_bag",
+          "label": "Say you do not want second-hand clothes",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} puts the bag in the cupboard without a word. You wear them anyway by February and never mention that either.",
+              "effects": [
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": -4 },
+                { "type": "life_stat", "stat": "happiness", "delta": -2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "go_kart_from_the_shed",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1945, "to": 2000 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "father", "select": "father", "when": { "path": "role.father.alive", "op": "==", "value": true } }
+      ],
+      "title": "Pram Wheels and a Plank",
+      "body": "{{role.father.firstName}} has spent three Sundays in the shed with a plank, four pram wheels and a length of rope, and refuses to say what it is. This afternoon he wheels it out and puts you on it at the top of the path.",
+      "choices": [
+        {
+          "id": "ride_it_down",
+          "label": "Hold the rope and go",
+          "outcomes": [
+            {
+              "text": "It goes faster than anything has ever gone, wobbles at the gate, and stops in the hedge. {{role.father.firstName}} is laughing so hard he has to sit down.",
+              "effects": [
+                { "type": "relationship", "role": "father", "delta": 12 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 9 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "help_with_the_next_one",
+          "label": "Ask to help build the next one",
+          "outcomes": [
+            {
+              "text": "You hold the tin of nails and hand him things in the right order. It is the first time you have been useful rather than looked after, and you remember the feeling.",
+              "effects": [
+                { "type": "relationship", "role": "father", "delta": 10 },
+                { "type": "attribute", "attribute": "analytical", "delta": 1 },
+                { "type": "attribute", "attribute": "coordination", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_visit_to_the_baths",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "years": { "from": 1945, "to": 1975 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Shallow End in Winter",
+      "body": "The public baths are warmer than the house and echoing enough to make your ears ring, and the shallow end is a foot of green water with a tiled step. {{role.parent.firstName}} is holding a towel on the rail and watching you very closely.",
+      "choices": [
+        {
+          "id": "put_your_face_in",
+          "label": "Put your whole face under",
+          "outcomes": [
+            {
+              "text": "It is cold and shocking and you come up laughing. By the fourth visit you can swim three yards, which is enough to be taken to the deep end next year.",
+              "effects": [
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "life_stat", "stat": "health", "delta": 2 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_on_the_step",
+          "label": "Stay on the step and get cold",
+          "outcomes": [
+            {
+              "text": "Forty minutes of standing shivering in a foot of water while other children scream past. The towel at the end is the best part and you are not asked to come again for a year.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 5 },
+                { "type": "attribute", "attribute": "healthConstitution", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coal_cellar_and_the_cat",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1945, "to": 1975 },
+      "cities": ["london"],
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Down the Coal Hole",
+      "body": "The coal cellar is reached by a hatch in the yard and there are steps down into the dark and a smell of damp brick. Something in there has eyes and has been in there since before you were born.",
+      "choices": [
+        {
+          "id": "go_down_and_look",
+          "label": "Go down and look",
+          "outcomes": [
+            {
+              "text": "The cat is black, enormous and entirely uninterested. You are allowed to sit on the third step in the dark for ten minutes, which is the best ten minutes of the month.",
+              "effects": [
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shut_the_hatch",
+          "label": "Shut the hatch and tell an adult",
+          "outcomes": [
+            {
+              "text": "The coal man is sent down with a torch and comes up with the cat under one arm. He is not impressed and the story is retold at Christmas for years.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 3 },
+                { "type": "relationship", "role": "parent", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "counter_stool_at_the_diner",
+      "category": "leisure",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cities": ["new_york"],
+      "years": { "from": 1945, "to": 1995 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Stool That Spins",
+      "body": "The counter has chrome along the edge and stools that turn all the way round. {{role.parent.firstName}} orders a milkshake in a tall glass and the man behind the counter puts a paper hat on you.",
+      "choices": [
+        {
+          "id": "spin_until_dizzy",
+          "label": "Spin the stool until the room goes",
+          "outcomes": [
+            {
+              "text": "You get about twelve revolutions in before an adult hand stops the stool. The milkshake is the thickest thing you have ever drunk and it takes an hour.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 8 },
+                { "type": "relationship", "role": "parent", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch_the_short_order_cook",
+          "label": "Watch the cook work",
+          "outcomes": [
+            {
+              "text": "Six plates on the go at once, eggs, bacon, and a rhythm to it. You decide, at four, that this is what a grown-up does all day.",
+              "effects": [
+                { "type": "attribute", "attribute": "analytical", "delta": 1 },
+                { "type": "attribute", "attribute": "ambition", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bump_on_the_head_in_the_playground",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Bump the Size of an Egg",
+      "body": "You went over the low wall at speed and your head found the concrete. There is a lump coming up over one eye and a great deal of blood from a small cut, and every adult in the playground is now involved.",
+      "immediate": [
+        { "type": "life_stat", "stat": "health", "delta": -3 }
+      ],
+      "choices": [
+        {
+          "id": "let_them_look_after_it",
+          "label": "Sit still and be looked after",
+          "outcomes": [
+            {
+              "text": "A cold compress, a plaster and a light shined in your eyes twice. {{role.parent.firstName}} checks on you every hour that night, which you only learn years later.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 8 },
+                { "type": "life_stat", "stat": "health", "delta": -1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "insist_you_are_fine",
+          "label": "Insist you are fine and go back to playing",
+          "outcomes": [
+            {
+              "text": "You are fine, and you are sick behind the wall an hour later. {{role.parent.firstName}} is told by another mother before you get home.",
+              "effects": [
+                { "type": "attribute", "attribute": "resilience", "delta": 1 },
+                { "type": "life_stat", "stat": "health", "delta": -4 },
+                { "type": "relationship", "role": "parent", "delta": -4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_neighbour_who_minds_you",
+      "category": "neighbourhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1945, "to": 1990 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "neighbour", "select": "neighbour", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Two Hours at Number Twelve",
+      "body": "Two afternoons a week you are at {{role.neighbour.firstName}}'s house, where the wireless is always on and there are biscuits in a tin that is not for guests. {{role.parent.firstName}} collects you at half past five.",
+      "choices": [
+        {
+          "id": "settle_in",
+          "label": "Settle in and learn their routines",
+          "outcomes": [
+            {
+              "text": "You learn which chair is whose, which biscuit is the good one, and how to be quiet when the news comes on. There is a whole second household in your head by five.",
+              "effects": [
+                { "type": "relationship", "role": "neighbour", "delta": 12 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_by_the_window",
+          "label": "Wait by the window for collection",
+          "outcomes": [
+            {
+              "text": "You spend two hours a week watching the street for a familiar coat. {{role.neighbour.firstName}} is kind about it, and a little hurt, and you do not notice either.",
+              "effects": [
+                { "type": "relationship", "role": "neighbour", "delta": -4 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 },
+                { "type": "relationship", "role": "parent", "delta": 3 }
               ]
             }
           ]
