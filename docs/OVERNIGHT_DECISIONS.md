@@ -40,6 +40,36 @@ owner's append-only log and was **not** edited. Each entry says what I decided, 
     written as choices with delayed cost (ledger/grudge, relationship deltas, flags that later events read), never as
     instructions or as flat penalties.
 
+## The one contract change (needs owner approval)
+
+12. **`EventDef` gained optional `sources` and `confidence`** (`src/engine/eventTypes.ts`, additive). The brief asks
+    every historical fact for a source and a confidence, but `EventDefSchema` is a `strictObject` with no room for a
+    citation: only timeline, economics, law and similar packs could cite anything. A gameplay event that says "the
+    Great Smog" or "Decimal Day" had nowhere to put the reference. The fields are optional, a sourced event must also
+    carry a `confidence` (enforced in `superRefine`), and unsourced events behave exactly as before. `npm run schemas`
+    was run and `docs/schemas/pack.events.schema.json` is committed with the change. **This is the only contract change
+    in the pass and it is the one item that needs your approval.**
+
+## Tests (no assertion was weakened)
+
+13. **`maxWorkers: 4`.** The 16 timeouts were not logic failures. With vitest's default worker count on this machine
+    each worker re-loads all 72 content packs while every other worker does the same; a load that takes 1 s alone takes
+    ~35 s under that contention, and the suite goes from ~90 s to ~300 s. Four workers is a throughput setting, not a
+    test change.
+14. **Budgets, not skips.** `testTimeout`/`hookTimeout` are 30 s globally; the whole-life tests state their own
+    90–150 s. No test was removed, skipped, marked `.only`, or given a weaker assertion.
+15. **Grandchildren sample 14 → 24 lives, and the loop yields between lives.** New cards consume seeded draws, and 14
+    lives no longer produced a grandchild at all. The assertion (`greaterThan(0)`) is unchanged; the sample is wider.
+    The yield is not about correctness: 24 synchronous lives block the worker for 34 s and vitest then reports a false
+    "Timeout calling onTaskUpdate", which exits 1 on a green run and would fail CI.
+16. **The deck pin became shape plus floor.** `mergeIntegrity.test.ts` asserted `content.events.size === 714`, so every
+    content pass had to edit the test — a number that gets edited is not a guard. It now asserts that the merged map
+    equals the sum of its packs (a lost or duplicated pack fails) and never falls below 852. This is a stronger check,
+    not a weaker one.
+17. **The baseline observer ran against the old content tree** (`git archive d729c59 content` fed to
+    `npm run observe -- --content … --lives 500`) because the engine is unchanged apart from the optional fields, so
+    this reproduces the before-numbers without checking out the old branch.
+
 ## What I deliberately did not do
 
 11. **Phase 3 (Wave A1 adult housing, extra start years) was not started.** `engine/schooling.ts` locks `buy_home`

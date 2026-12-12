@@ -1,0 +1,36 @@
+LIFESPAN observer — 200 lives, born 1945–2010, seed "observer"
+Cities:           100 London / 100 New York
+Life-era coverage:postwar 1945–1959 50/200 · 1960s–1980s 139/200 · 1990s 169/200 · 2000s–2010s 199/200 · 2020s+ 171/200
+Speed:            1953.7 ms per life (390.7 s total)
+Lifespan:         mean 72.7, median 75, min 0, max 94
+Ever employed:    98.5%   graduates: 25.5%   ever married: 41.5%
+Net worth at death (2023 £): median £126,553, 10th pct £0, 90th pct £3,822,405
+Karma events:     3.73 per life   nemeses: 0.14 per life
+Legacy records:   0.20 descendants per life   wills: 3.0%
+Life events:      7.65 per life, 37 distinct across the run
+Property:         39/200 own property · 39 houses in total
+Depth:            paranoia 24.0 at death · 29 hosted parties · 34 memoirs · 36 moves · youth tracks 4/4 · heir packets 4
+Upper-tier paths: crime 33.5% (mean peak 3.1, top 41) · fame 58.5% (mean peak 2.1, top 49) · military 13.5% (mean peak 1.9, top 5) · intelligence 12.0% (mean peak 1.0, top 0)
+Path outcomes:    convicted 22.5% · released from prison 15.5% · scandals 1.05/life · deployed 11.5% · wounded 3.0% · burned 0 · divergence anchors 0.32/life
+Football:         50/200 joined a club · 1153 games each · trials 4.3 (missed 7) · non-league 38 · academy 9 · pro 8 · released 4
+School life:      87.0% have a school record · 1.20 qualifications each · academy/varsity sport 9.5% · expelled 22.0% · firsts/summa 1.0%
+Pipeline jobs:    athlete 8.5% · mechanic 5.0% · electrician 5.0% · producer 2.5% · coach 1.5% · programmer 1.0% · journalist 0.5%
+Crime depth:      crew 3.5% · fronts 21.0% · officials paid 1.5% · informers 33.5% · ops shoplift 1.04 fence 0.74 deal 0.69 burglary 0.66 car_theft 0.40 fraud 0.35
+Fame depth:       lanes music 44.0% · sports 4.5% · author 0.5% · creator 1.5% · 4.09 works (0.23 hits) · 0.06 awards per life
+World state:      0.07 counterfactual headlines · 0.15 anchor-reactive events per life
+Observer personas:42/200 businesses · 39/200 public listings · 39/200 portfolios · 39/200 crime fronts · 86/200 Fame releases · 39/200 campaigns · 39/200 bills passed · 90/200 justice cases · 195/200 job applicants
+Power systems:    39/200 syndicates · 40/200 partnered fraud schemes · 39/200 donor-backed campaigns
+Sessions:         42.55 path sessions per life, auto-resolved (played shifts: 0)
+Missing text:     0.00 unresolved placeholders per life
+Causes of death:
+  heart disease                  31.0%
+  cancer                         28.5%
+  stroke                         15.0%
+  pneumonia                      8.0%
+  dementia                       5.5%
+  complications after an illness 5.0%
+  fall at home                   4.5%
+  road accident                  2.5%
+Content coverage: 683/852 events fired at least once
+Intelligence home questions: 20 cards
+  never fired: blackout_night_new_york, call_up_papers_on_the_mat, tenants_union_campaign_1977, nyc_mayoral_result_2025, nyc_grid_resilience_1965, nyc_fiscal_rescue_1975, nyc_blackout_neighbourhood_1977, coronation_trestle_tables, summer_the_taps_ran_dry, fb_academy_under_review, fb_academy_first_team_training, fb_academy_boot_offer, fb_academy_exams_clash, fb_academy_growth_pain, fb_academy_agent_gift, fb_nl_shift_clash, fb_nl_sunday_ringer, fb_nl_scout, fb_deadline_call, fb_deadline_medical, fb_deadline_aftermath, fb_agent_fee, fb_dressing_room_rift, fb_tabloid_leak, fb_painkillers, fb_callup, fb_international_debut, fb_abuse_after_miss, fb_gambling_sponsor, fb_teammate_debt, fb_manager_sacked, fb_var_controversy, fb_charity_match, fb_loan_move, fb_journalist_lunch, fb_last_years, fin_whistle_again, fin_crypto_crunch, fin_crypto_influencer, fin_crypto_dev_exit, fin_plea_flip, fin_partner_cut, fin_auditors_resign, fin_junior_analyst, fin_analyst_returns, fin_regulator_lunch, fin_filing_error, fin_lover_journalist, fin_family_director, fin_judge_retires, fin_judge_nervous, fin_payroll_ghosts, fin_broker_flag, fin_quiet_year, fin_tax_inquiry, nemesis_poisoned_reference, life_fixed_rate_ending, life_variable_rate_squeeze, life_catchment_move, life_work_trip_aftermath, life_ultimatum_distance, life_ultimatum_verdict, life_counselling, life_second_child, life_therapy_waitlist, us_turf_ambush, us_judge_offer, us_burn_ledger, us_forensic_letter, lon_veteran_private_armour, crime_informant, crime_detective_offer, military_comrade, roy_memoir_announced, roy_memoir_published, roy_memoir_reckoning, roy_procession_protest, roy_jubilee_boos, roy_affair_rumour, roy_wedding_bill, roy_pm_audience, roy_pm_defiance, roy_cousin_deals, roy_cousin_fallout, roy_decree_bread, roy_decree_shortage, roy_decree_press, roy_decree_curfew, roy_streaming_deal, roy_streaming_premiere, roy_treasury_strain, roy_heir_refuses, roy_reluctant_heir, roy_climate_speech, roy_security_scare, roy_loyalist_petition, roy_regency_whispers, pol_strike_nurses, pol_energy_bailout, pol_backbench_rebellion, pol_rebels_at_gates, pol_whip_deal, pol_filibuster, pol_sanctions_standoff, pol_sanctions_squeeze, pol_vip_lane, pol_vip_reckoning, pol_lobby_dinner, pol_by_election, pol_hearing, pol_bought_cold_feet, pol_conscience_vote, pol_doorstep, pol_debate_gaffe, pol_time_to_go, pol_bad_polling, pol_scandal_summons, pol_frigate_overrun, pol_forces_housing, pol_strike_decision, pol_loyalty_dinner, pol_loyalty_order, pol_loyalty_reckoning, pol_regime_guard_pay, pol_regime_square, pol_regime_journalist, pol_regime_succession, pol_second_job, syn_port_seizure, syn_border_driver_held, syn_front_tax_audit, syn_mule_accounts_frozen, syn_launderer_skimming, syn_takeover_whispers, syn_takeover_move, syn_takeover_aftermath, syn_lieutenant_wants_out, syn_war_truce_offer, syn_war_ultimatum, syn_war_funeral, syn_war_police_squeeze, syn_rival_defector, syn_county_lines_proposal, syn_county_lines_reckoning, syn_gps_tracker, syn_drone_over_yard, syn_customs_officer_greedy, syn_customs_officer_arrested, syn_judge_retires, syn_judge_conscience, syn_case_collapses, syn_journalist_sniffing, syn_journalist_publishes, syn_port_shift_change, syn_supply_contact_cut, syn_charity_gala_invite, syn_lieutenant_arrested_doorstep, syn_war_hostage_corner, tech_viral_launch, tech_outage, tech_vc_term_sheet, tech_vc_board_seat, tech_vc_liquidation_pref, tech_hype_pivot, tech_staff_poached, tech_tax_inquiry, tech_staff_organise, tech_hallcrest_clone, tech_whistleblower
