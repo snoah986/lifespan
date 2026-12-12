@@ -1,0 +1,943 @@
+{
+  "kind": "events",
+  "id": "early_years_2",
+  "description": "22 events that straddle nursery and primary school (ages 3-8): the uniform shop, dinner money, the first best friend, the first death, the first lie, family money trouble, and the summer the taps ran dry, for London and New York across 1945-2026.",
+  "events": [
+    {
+      "id": "uniform_shop_on_the_high_street",
+      "category": "school",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 4, "max": 7 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Two Sizes Too Big",
+      "body": "The school outfitters keeps the jumpers in stacks tied with string, and the assistant measures your shoulders with a practised arm. {{role.parent.firstName}} buys one size up so it will last, which means the cuffs come down over your hands until Easter.",
+      "choices": [
+        {
+          "id": "wear_it_anyway",
+          "label": "Wear it proudly at the kitchen mirror",
+          "outcomes": [
+            {
+              "text": "You are a schoolchild now, formally, in wool two sizes too large. The photograph your parent takes is out of focus and everybody loves it.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 6 },
+                { "type": "relationship", "role": "parent", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_right_size",
+          "label": "Say it is too big in front of the assistant",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} explains about growing, in public, and buys it anyway. The assistant says nothing and writes the receipt.",
+              "effects": [
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dinner_money_in_a_purse",
+      "category": "school",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 5, "max": 8 },
+      "years": { "from": 1945, "to": 1990 },
+      "cities": ["london"],
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Monday's Coins",
+      "body": "The dinner money goes in a little snap purse in the coat pocket on Monday and has to last the week. On Wednesday you find a hole in the lining and two coins gone, and the dinner lady is already asking your name.",
+      "choices": [
+        {
+          "id": "tell_the_teacher",
+          "label": "Tell the teacher at morning register",
+          "outcomes": [
+            {
+              "text": "She writes a note home and lends you the money out of a tin in her desk. {{role.parent.firstName}} pays it back on Friday without a word about the hole.",
+              "effects": [
+                { "type": "attribute", "attribute": "integrity", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 3 },
+                { "type": "life_stat", "stat": "stress", "delta": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "skip_the_meal",
+          "label": "Say you are not hungry all week",
+          "outcomes": [
+            {
+              "text": "Three days of sitting in the hall with no tray and a glass of water, watching. Nobody notices, which is the part you remember.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -3 },
+                { "type": "life_stat", "stat": "happiness", "delta": -5 },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "best_friend_holds_your_hand",
+      "category": "friendship",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 4, "max": 7 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "friend", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "The Walk to the Gate",
+      "body": "{{role.friend.firstName}} waits at the corner every morning, even though it is out of the way, and takes your hand for the last stretch to the school gate. This has been going on for eleven weeks and neither of you has ever mentioned it.",
+      "choices": [
+        {
+          "id": "save_them_a_seat",
+          "label": "Save {{role.friend:him}} the seat beside you",
+          "outcomes": [
+            {
+              "text": "You hold a chair with your coat every morning until it is a rule nobody else would dare break.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 12 },
+                { "type": "memory", "role": "friend", "interaction": "saved_a_seat", "domain": "social", "valence": 3, "severity": 3 },
+                { "type": "memory_card", "title": "The Corner at Quarter Past Eight", "text": "A hand taken without comment, every morning for a whole year." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pretend_not_to_see",
+          "label": "Walk in with the loud group instead",
+          "outcomes": [
+            {
+              "text": "It is better for your standing with the boys at the back and worse for everything else. {{role.friend.firstName}} walks behind you and does not say anything at all.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": -12 },
+                { "type": "ledger", "role": "friend", "grudge": 1 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "left_out_of_the_game_at_break",
+      "category": "friendship",
+      "stages": ["childhood"],
+      "age": { "min": 5, "max": 8 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "classmate", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "Not On Our Team",
+      "body": "The teams are being picked against the wall and you are standing in the last three, which is where the argument happens. {{role.classmate.firstName}} says, loudly enough for the wall to hear, that you are not playing.",
+      "choices": [
+        {
+          "id": "walk_away_and_play_solo",
+          "label": "Take a ball to the far end",
+          "outcomes": [
+            {
+              "text": "You play a private game against the brick wall for a fortnight and get very good at it. Two other children drift over, and by the third week it is your game.",
+              "effects": [
+                { "type": "attribute", "attribute": "resilience", "delta": 1 },
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "argue_to_be_included",
+          "label": "Argue until they let you in",
+          "outcomes": [
+            {
+              "text": "You get in, on the left wing, where nobody passes. It is worse than not playing and you stay there for the whole of break.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "relationship", "role": "classmate", "delta": -6 },
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "father_away_on_nights",
+      "category": "family",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 3, "max": 8 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "father", "select": "father", "when": { "path": "role.father.alive", "op": "==", "value": true } }
+      ],
+      "title": "Boots by the Door at Noon",
+      "body": "{{role.father.firstName}} works nights, so the house has to be quiet at ten in the morning and the whole family eats at odd hours. His boots stand by the door all day like a warning.",
+      "choices": [
+        {
+          "id": "keep_quiet_and_wait",
+          "label": "Learn the quiet hours",
+          "outcomes": [
+            {
+              "text": "You become expert at silent play and at reading an adult's face for whether today is a good day to ask for anything.",
+              "effects": [
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wake_him_on_purpose",
+          "label": "Wake him up to show him something",
+          "outcomes": [
+            {
+              "text": "He is patient for about nine seconds and then not patient at all. Nobody apologises, and the thing you wanted to show him is never mentioned again.",
+              "effects": [
+                { "type": "relationship", "role": "father", "delta": -8 },
+                { "type": "life_stat", "stat": "happiness", "delta": -4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_funeral_black_coat",
+      "category": "family",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 4, "max": 8 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "grandparent", "select": "grandparent", "when": { "path": "role.grandparent.alive", "op": "==", "value": true } },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Good Black Coat",
+      "body": "{{role.grandparent.firstName}} has died and the family is in the front room in dark clothes you have never seen. You are told to be good, and nobody tells you what actually happens at the church.",
+      "choices": [
+        {
+          "id": "ask_the_question_out_loud",
+          "label": "Ask where they have gone",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} gives you an answer that is not quite true and holds your hand very hard during it. You understand the holding better than the words.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 8 },
+                { "type": "life_stat", "stat": "happiness", "delta": -4 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stand_at_the_back",
+          "label": "Stay at the back and watch",
+          "outcomes": [
+            {
+              "text": "You count the hats and the hymns and the wet gravel. It is your first lesson in how adults behave when they cannot fix something.",
+              "effects": [
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hamster_under_the_apple_tree",
+      "category": "family",
+      "stages": ["childhood"],
+      "age": { "min": 5, "max": 8 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Stiff in the Sawdust",
+      "body": "The hamster is cold and stiff and definitely not asleep. {{role.parent.firstName}} finds you holding it and has to decide, in that moment, what kind of household this is going to be about death.",
+      "choices": [
+        {
+          "id": "bury_it_properly",
+          "label": "Bury it under the apple tree with a stone",
+          "outcomes": [
+            {
+              "text": "A shoebox, a prayer you half remember, and a flat stone with the name in marker pen. You visit it for two years and then one day you do not.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": -3 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 },
+                { "type": "memory_card", "title": "A Stone Under the Apple Tree", "text": "A shoebox, a marker-pen name, and the first thing you ever buried." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_the_parent_deal_with_it",
+          "label": "Hand it over and go and play",
+          "outcomes": [
+            {
+              "text": "It is gone by teatime and nobody mentions it. You feel a small, specific relief that you will think about again at thirty.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 2 },
+                { "type": "attribute", "attribute": "emotionalStability", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_broken_vase_and_the_lie",
+      "category": "family",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 4, "max": 8 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Pieces on the Lino",
+      "body": "The vase is in three pieces on the kitchen floor, and it was the one from {{role.parent.firstName}}'s own mother's house. Nobody saw it happen. The question is already being asked in the next room.",
+      "choices": [
+        {
+          "id": "own_it",
+          "label": "Say it was you",
+          "outcomes": [
+            {
+              "text": "The telling-off is short and hot and then it is over. {{role.parent.firstName}} sweeps it up without saying anything else, and something between you is clean.",
+              "effects": [
+                { "type": "attribute", "attribute": "integrity", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 6 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blame_the_cat",
+          "label": "Blame the cat",
+          "outcomes": [
+            {
+              "text": "The cat is put out and the pieces go in the bin. You get away with it completely, and it sits in you for years like a swallowed coin.",
+              "effects": [
+                { "type": "attribute", "attribute": "integrity", "delta": -2 },
+                { "type": "attribute", "attribute": "manipulation", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pocket_money_on_a_saturday",
+      "category": "money",
+      "stages": ["childhood"],
+      "age": { "min": 5, "max": 8 },
+      "years": { "from": 1945, "to": 1995 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Shilling a Week",
+      "body": "The new arrangement is pocket money on Saturday morning, in exchange for the washing-up on weeknights and your bed made without being asked. {{role.parent.firstName}} sets out the terms like a small treaty.",
+      "choices": [
+        {
+          "id": "do_the_jobs",
+          "label": "Do the jobs and keep the money",
+          "outcomes": [
+            {
+              "text": "By the fourth Saturday you have a shilling and a system: a bit saved in a tin, a bit spent on the way home from the shop.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "fixed": { "amount": 12, "unit": "old_pence", "year": 1962 } } },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "skip_the_jobs",
+          "label": "Take the money and skip the jobs",
+          "outcomes": [
+            {
+              "text": "The treaty is suspended after eleven days, and every future negotiation with {{role.parent.firstName}} starts from a lower position.",
+              "effects": [
+                { "type": "attribute", "attribute": "trustworthiness", "delta": -2 },
+                { "type": "relationship", "role": "parent", "delta": -7 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playground_scrap_behind_the_bike_sheds",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 8 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "classmate", "select": "classmate", "createIfMissing": true },
+        { "id": "teacher", "select": "teacher", "createIfMissing": true }
+      ],
+      "title": "Behind the Bike Sheds",
+      "body": "It starts as a shove over a football and becomes a proper scuffle with a split lip and two torn collars. {{role.classmate.firstName}} is bigger and {{role.teacher.firstName}} is already walking over with the face of a person who has seen this before.",
+      "choices": [
+        {
+          "id": "take_the_blame",
+          "label": "Say you started it",
+          "outcomes": [
+            {
+              "text": "You lose a week of break time and gain a strange status in the yard. {{role.classmate.firstName}} does not touch you again.",
+              "effects": [
+                { "type": "attribute", "attribute": "integrity", "delta": 1 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "relationship", "role": "classmate", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tell_the_whole_story",
+          "label": "Tell the teacher exactly what happened",
+          "outcomes": [
+            {
+              "text": "It is fair and it is right and it makes you, for the rest of the term, the child who tells. {{role.classmate.firstName}} and two others decide this together.",
+              "effects": [
+                { "type": "relationship", "role": "classmate", "delta": -10 },
+                { "type": "relationship", "role": "teacher", "delta": 6 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notice_of_redundancy_in_the_hall",
+      "category": "money",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 4, "max": 8 },
+      "years": { "from": 1945, "to": 2010 },
+      "cooldownYears": 8,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Letter by the Telephone",
+      "body": "There is a letter on the hall table with the firm's name on it, and {{role.parent.firstName}} reads it twice and then stands in the kitchen with the tap running for no reason. Tea that night is very quiet.",
+      "choices": [
+        {
+          "id": "not_ask_anything",
+          "label": "Say nothing and watch",
+          "outcomes": [
+            {
+              "text": "You learn to read the week from the state of the biscuit tin. It makes you careful, and it makes you quiet in a way that lasts.",
+              "effects": [
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "offer_your_piggy_bank",
+          "label": "Fetch your savings and put them on the table",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} looks at the coins for a long moment and then has to leave the room. The money is given back the next day, and nothing is ever said about it again.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 12 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 },
+                { "type": "memory_card", "title": "Coins on the Table", "text": "Everything you had, offered to someone who could not take it." }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "christmas_eve_by_the_fire",
+      "category": "leisure",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 4, "max": 8 },
+      "cooldownYears": 9,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
+        { "id": "sibling", "select": "sibling", "createIfMissing": true }
+      ],
+      "title": "One Present Before Bed",
+      "body": "One present is allowed on Christmas Eve, chosen by {{role.parent.firstName}}, who is enjoying this far too much. {{role.sibling.firstName}} is already shaking every parcel under the tree with the labels turned over.",
+      "choices": [
+        {
+          "id": "shake_every_parcel",
+          "label": "Shake them all with {{role.sibling.firstName}}",
+          "outcomes": [
+            {
+              "text": "You narrow it down to three and get all three wrong, and the guessing is better than the presents.",
+              "effects": [
+                { "type": "relationship", "role": "sibling", "delta": 10 },
+                { "type": "life_stat", "stat": "happiness", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_and_let_it_be_a_surprise",
+          "label": "Refuse to shake anything",
+          "outcomes": [
+            {
+              "text": "The waiting is unbearable and delicious. In the morning the surprise is a bicycle bell and a book, and you feel enormously virtuous about the whole business.",
+              "effects": [
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catalogue_bicycle_on_tick",
+      "category": "money",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 8 },
+      "years": { "from": 1945, "to": 1988 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Fifty-Two Weeks",
+      "body": "The bicycle in the catalogue is blue with a white saddle, and it can be had for a deposit and a shilling a week for a year. {{role.parent.firstName}} does the arithmetic on the back of an envelope and looks at you.",
+      "choices": [
+        {
+          "id": "agree_to_the_weeks",
+          "label": "Promise to pay some of the weeks yourself",
+          "outcomes": [
+            {
+              "text": "You do odd jobs for three neighbours and hand over coppers every Friday. By the time the last payment goes in you are almost as proud of the arithmetic as the bicycle.",
+              "effects": [
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "attribute", "attribute": "integrity", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 7 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_for_a_secondhand_one",
+          "label": "Take the second-hand one from the neighbour",
+          "outcomes": [
+            {
+              "text": "It is red, it is heavy, and the bell does not work. You ride it for four years and it never once lets you down.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 5 },
+                { "type": "attribute", "attribute": "coordination", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sister_cuts_her_own_fringe",
+      "category": "family",
+      "stages": ["childhood"],
+      "age": { "min": 5, "max": 8 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "sibling", "select": "sibling", "when": { "path": "role.sibling.alive", "op": "==", "value": true } },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Kitchen Scissors",
+      "body": "{{role.sibling.firstName}} has taken the kitchen scissors to {{role.sibling:his}} own fringe and got it badly wrong. You are the only witness and the evidence is all over the lino.",
+      "choices": [
+        {
+          "id": "cover_for_them",
+          "label": "Sweep it up and swear you saw nothing",
+          "outcomes": [
+            {
+              "text": "The haircut is blamed on a school friend and {{role.sibling.firstName}} owes you for a decade. The fringe takes four months to forgive.",
+              "effects": [
+                { "type": "relationship", "role": "sibling", "delta": 12 },
+                { "type": "ledger", "role": "sibling", "favour": 2 },
+                { "type": "attribute", "attribute": "loyaltyThreshold", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tell_on_them",
+          "label": "Tell {{role.parent.firstName}} immediately",
+          "outcomes": [
+            {
+              "text": "The telling-off is loud and the revenge is patient. Nothing of yours is safe for a month.",
+              "effects": [
+                { "type": "relationship", "role": "sibling", "delta": -10 },
+                { "type": "relationship", "role": "parent", "delta": 4 },
+                { "type": "attribute", "attribute": "trustworthiness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teacher_says_you_have_something",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 8 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Kept Back After the Bell",
+      "body": "{{role.teacher.firstName}} keeps you behind, which usually means trouble, and instead says you have a knack for it and should be given harder work. Then {{role.teacher.firstName}} says the same thing to {{role.parent.firstName}} at the gate.",
+      "choices": [
+        {
+          "id": "take_the_harder_work",
+          "label": "Take the harder work and run with it",
+          "outcomes": [
+            {
+              "text": "You are given a book two years above your age and you read it in a fortnight. The other children notice, and it turns out you do not mind.",
+              "effects": [
+                { "type": "attribute", "attribute": "intelligence", "delta": 1 },
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 },
+                { "type": "relationship", "role": "teacher", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pretend_not_to_be_clever",
+          "label": "Pretend you cannot do it",
+          "outcomes": [
+            {
+              "text": "Being ordinary is safer at the back of the room and it costs you something every year for the next ten.",
+              "effects": [
+                { "type": "attribute", "attribute": "intelligence", "delta": -1 },
+                { "type": "relationship", "role": "teacher", "delta": -4 },
+                { "type": "life_stat", "stat": "happiness", "delta": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "report_card_says_lazy",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 8 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Could Do Better",
+      "body": "The report card comes home in an envelope and says, in careful handwriting, that you are intelligent but idle. {{role.parent.firstName}} reads it at the kitchen table and then reads it again, more slowly.",
+      "choices": [
+        {
+          "id": "prove_it_wrong",
+          "label": "Work twice as hard next term",
+          "outcomes": [
+            {
+              "text": "You get the marks and the approval and a habit of proving things to people which will make you successful and tired.",
+              "effects": [
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "attribute", "attribute": "analytical", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 },
+                { "type": "relationship", "role": "parent", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stop_caring_about_it",
+          "label": "Decide the whole business is stupid",
+          "outcomes": [
+            {
+              "text": "You construct a self that does not need the report card, and it holds for about fifteen years.",
+              "effects": [
+                { "type": "attribute", "attribute": "ambition", "delta": -1 },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 },
+                { "type": "relationship", "role": "teacher", "delta": -6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mother_goes_into_hospital",
+      "category": "health",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 4, "max": 8 },
+      "cooldownYears": 9,
+      "roles": [
+        { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Visiting Hours Are Four to Five",
+      "body": "{{role.mother.firstName}} has gone into hospital for an operation and will be in for a week. The house runs on a schedule nobody has agreed to, and visiting is four to five with a strict nurse on the door.",
+      "immediate": [
+        { "type": "life_stat", "stat": "stress", "delta": 5 }
+      ],
+      "choices": [
+        {
+          "id": "go_every_day",
+          "label": "Go every single day",
+          "outcomes": [
+            {
+              "text": "You sit on the plastic chair for the whole hour and tell her about school in exhaustive detail. She comes home tired and steadier, and something between you is stronger for it.",
+              "effects": [
+                { "type": "relationship", "role": "mother", "delta": 12 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_to_visit",
+          "label": "Refuse to go into the ward",
+          "outcomes": [
+            {
+              "text": "The smell of the corridor is too much. {{role.parent.firstName}} takes you home and explains nothing, and {{role.mother.firstName}} notices the absence.",
+              "effects": [
+                { "type": "relationship", "role": "mother", "delta": -8 },
+                { "type": "life_stat", "stat": "happiness", "delta": -4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summer_the_taps_ran_dry",
+      "category": "history",
+      "stages": ["childhood"],
+      "age": { "min": 5, "max": 8 },
+      "years": { "from": 1976, "to": 1976 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
+      ],
+      "title": "Standpipes at the End of the Road",
+      "body": "The grass is yellow and the reservoirs are low. A standpipe has appeared at the end of the road with a queue of buckets, and a man from the council has been round to say what nobody may do with a hose.",
+      "sources": [
+        { "title": "The 1976 drought and standpipes", "publisher": "Met Office" },
+        { "title": "Drought Act 1976", "publisher": "UK Parliament" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "carry_buckets_gladly",
+          "label": "Carry buckets for the whole street",
+          "outcomes": [
+            {
+              "text": "Two buckets at a time, four doors along, all summer. Your arms ache, the neighbours know your name, and it is the best holiday you have had.",
+              "effects": [
+                { "type": "attribute", "attribute": "stamina", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 7 },
+                { "type": "relationship", "role": "neighbour", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "play_in_the_queue",
+          "label": "Play in the queue and let the adults queue",
+          "outcomes": [
+            {
+              "text": "The queue becomes a social club with gossip and lemonade. You learn more about the street that summer than in the whole of the rest of your childhood.",
+              "effects": [
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feud_between_two_doors",
+      "category": "neighbourhood",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 8 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "neighbour", "select": "neighbour", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Wall Between Two Gardens",
+      "body": "Something has happened about a tree, or a fence, or a bin, and {{role.parent.firstName}} and {{role.neighbour.firstName}} have stopped speaking. You are still expected to play with their child, which is now a diplomatic posting.",
+      "choices": [
+        {
+          "id": "stay_friends_with_both",
+          "label": "Keep playing with both families",
+          "outcomes": [
+            {
+              "text": "You become the only reliable channel between two houses for four years. It teaches you an enormous amount about people and makes you permanently tired of other people's arguments.",
+              "effects": [
+                { "type": "attribute", "attribute": "networking", "delta": 1 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "take_your_parents_side",
+          "label": "Take your parent's side",
+          "outcomes": [
+            {
+              "text": "Loyalty is easy and the other garden goes quiet. You lose a friend over a fence you did not build.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 6 },
+                { "type": "relationship", "role": "neighbour", "delta": -12 },
+                { "type": "attribute", "attribute": "loyaltyThreshold", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "school_photograph_in_the_hall",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 5, "max": 8 },
+      "years": { "from": 1945, "to": 2026 },
+      "cities": ["new_york"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Picture Day",
+      "body": "Everyone has been told to wear something nice and half of the class has not. The photographer arranges you on a folding stool with a blue backdrop and says a word you do not understand instead of smiling.",
+      "choices": [
+        {
+          "id": "give_the_real_face",
+          "label": "Give the face you actually have",
+          "outcomes": [
+            {
+              "text": "The photograph shows a child who does not want to be there, and {{role.parent.firstName}} keeps it in a purse for thirty years.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 4 },
+                { "type": "memory_card", "title": "Picture Day", "text": "A folding stool, a blue backdrop, and a face that would not perform." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "do_the_posed_smile",
+          "label": "Do the smile they want",
+          "outcomes": [
+            {
+              "text": "The photograph is perfect and does not look like you at all. Everyone says how good it is, which is the first time you notice that likeable and true are different things.",
+              "effects": [
+                { "type": "attribute", "attribute": "charisma", "delta": 1 },
+                { "type": "attribute", "attribute": "integrity", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bus_to_school_on_your_own",
+      "category": "childhood",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 8 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The First Solo Journey",
+      "body": "Today you are to come home on the bus by yourself, and {{role.parent.firstName}} has written the number on the back of your hand in biro in case you forget it. The bus door opens with a hiss.",
+      "choices": [
+        {
+          "id": "sit_upstairs_at_the_front",
+          "label": "Sit at the front upstairs",
+          "outcomes": [
+            {
+              "text": "The whole route laid out below you like a map you have been given. You get off at the right stop and walk in like a returning explorer.",
+              "effects": [
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 7 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_the_conductor_to_watch",
+          "label": "Tell the conductor it is your first time",
+          "outcomes": [
+            {
+              "text": "The conductor keeps an eye on you and calls your stop out loud. It is a kindness you remember exactly and cannot repay.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 4 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gas_meter_and_the_shilling",
+      "category": "money",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 4, "max": 8 },
+      "years": { "from": 1945, "to": 1975 },
+      "cities": ["london"],
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Meter in the Cupboard",
+      "body": "The gas meter lives in the cupboard under the stairs and eats shillings. When it runs out, the cooker goes out, and {{role.parent.firstName}} has been to the neighbours twice this month already.",
+      "choices": [
+        {
+          "id": "guard_the_shilling",
+          "label": "Keep the last shilling in your pocket all day",
+          "outcomes": [
+            {
+              "text": "You hold it like a button all day at school, terrified of losing it, and hand it over at teatime. You are thanked, briefly, and it matters more than it should.",
+              "effects": [
+                { "type": "attribute", "attribute": "trustworthiness", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 },
+                { "type": "relationship", "role": "parent", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "spend_it_on_sweets",
+          "label": "Spend it on the way home",
+          "outcomes": [
+            {
+              "text": "The sweets are gone in four minutes. The cooker is off all evening and the cold comes in through the kitchen door, and nobody asks you where the shilling went.",
+              "effects": [
+                { "type": "attribute", "attribute": "impulseControl", "delta": -1 },
+                { "type": "life_stat", "stat": "health", "delta": -2 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

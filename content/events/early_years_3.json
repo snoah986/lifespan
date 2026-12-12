@@ -1,0 +1,989 @@
+{
+  "kind": "events",
+  "id": "early_years_3",
+  "description": "23 childhood events for ages 6-12 in London and New York, 1945-2026: school dinners, streaming and school plays, a seaside day out, head lice, a first tab at the corner shop, fireworks night, the after-school computer club, and the year your sister won something you wanted.",
+  "events": [
+    {
+      "id": "semolina_with_a_dollop_of_jam",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 11 },
+      "years": { "from": 1945, "to": 1990 },
+      "cities": ["london"],
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "classmate", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "Pudding in a Metal Bowl",
+      "body": "The dinner lady puts a bowl of semolina in front of you with a red dollop of jam on top and stands there with her arms folded. {{role.classmate.firstName}} has already got rid of theirs by giving it to the boy who eats anything.",
+      "choices": [
+        {
+          "id": "eat_it_under_protest",
+          "label": "Eat it with your eyes shut",
+          "outcomes": [
+            {
+              "text": "It goes down in eleven spoonfuls and you are allowed out to play. You are mildly proud and slightly sick for an hour.",
+              "effects": [
+                { "type": "attribute", "attribute": "stressTolerance", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 2 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stage_a_quiet_strike",
+          "label": "Refuse and sit there until the bell",
+          "outcomes": [
+            {
+              "text": "The bowl goes cold in front of you while the hall empties. Nobody wins, and the dinner lady remembers your name for two years.",
+              "effects": [
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+                { "type": "relationship", "role": "classmate", "delta": 3 },
+                { "type": "life_stat", "stat": "stress", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canal_on_the_hottest_day",
+      "category": "neighbourhood",
+      "stages": ["childhood"],
+      "age": { "min": 8, "max": 12 },
+      "years": { "from": 1945, "to": 1980 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "The Green Water",
+      "body": "On the hottest day of the year the canal looks like the only good idea in the borough. {{role.friend.firstName}} is already taking off his shoes, and there is a sign on the towpath that somebody has painted over.",
+      "choices": [
+        {
+          "id": "go_in_up_to_the_knees",
+          "label": "Go in only up to your knees",
+          "outcomes": [
+            {
+              "text": "Cold, muddy and glorious for ten minutes. Then a man on a bicycle shouts and you are out and dressed before he reaches the bridge.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 6 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "swim_out_to_the_middle",
+          "label": "Swim out to the middle",
+          "outcomes": [
+            {
+              "text": "The water is deeper and colder than the surface suggested. {{role.friend.firstName}} pulls you back by the wrist and neither of you tells anyone, ever.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -3 },
+                { "type": "life_stat", "stat": "stress", "delta": 8 },
+                { "type": "relationship", "role": "friend", "delta": 12 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bunk_beds_and_the_light_switch",
+      "category": "family",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 10 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "sibling", "select": "sibling", "when": { "path": "role.sibling.alive", "op": "==", "value": true } }
+      ],
+      "title": "Top Bunk, Bottom Bunk",
+      "body": "The room is small enough that the beds have to be stacked, and {{role.sibling.firstName}} has the top bunk because {{role.sibling:he}} is older. Every night there is a negotiation about the light and the window.",
+      "choices": [
+        {
+          "id": "talk_until_you_both_sleep",
+          "label": "Talk in the dark until you both drop off",
+          "outcomes": [
+            {
+              "text": "You invent a country, a football team and a system of laws for it, and it runs for three years. Nobody outside the room ever hears about it.",
+              "effects": [
+                { "type": "relationship", "role": "sibling", "delta": 12 },
+                { "type": "attribute", "attribute": "creativity", "delta": 1 },
+                { "type": "memory_card", "title": "A Country Upstairs", "text": "A whole invented country, argued over in whispers after lights out." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "demand_a_fair_rotation",
+          "label": "Demand the top bunk by rotation",
+          "outcomes": [
+            {
+              "text": "A chalked rota goes up on the back of the door. It is enforced with enormous seriousness for eleven days and then abandoned by everyone.",
+              "effects": [
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+                { "type": "relationship", "role": "sibling", "delta": -3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunday_roast_and_the_relatives",
+      "category": "family",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 12 },
+      "years": { "from": 1945, "to": 1995 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "grandparent", "select": "grandparent", "when": { "path": "role.grandparent.alive", "op": "==", "value": true } },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Best Teapot",
+      "body": "The best teapot comes out, which means {{role.grandparent.firstName}} is coming, which means the good behaviour is required from noon. The meat is on since ten and the whole house smells of it.",
+      "choices": [
+        {
+          "id": "sit_and_listen_to_the_stories",
+          "label": "Sit by {{role.grandparent.firstName}} afterwards",
+          "outcomes": [
+            {
+              "text": "The stories are about the war, or a street that no longer exists, or a job that no longer exists either. You do not know yet that you are being given the family's only copy.",
+              "effects": [
+                { "type": "relationship", "role": "grandparent", "delta": 10 },
+                { "type": "attribute", "attribute": "memory", "delta": 1 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "escape_to_the_garden",
+          "label": "Escape to the garden at the first chance",
+          "outcomes": [
+            {
+              "text": "You spend the afternoon with a ball and the back wall while the grown-ups talk inside. It is the last quiet Sunday you will get for years.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 5 },
+                { "type": "relationship", "role": "parent", "delta": -3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tab_at_the_corner_shop",
+      "category": "money",
+      "stages": ["childhood"],
+      "age": { "min": 8, "max": 12 },
+      "years": { "from": 1945, "to": 1985 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
+      ],
+      "title": "Put It On the Slate",
+      "body": "The corner shop keeps a book under the counter with the family name on a page. {{role.neighbour.firstName}} will let you have a bottle of pop and write it down, and your mother has not been asked about it.",
+      "choices": [
+        {
+          "id": "sign_your_own_name",
+          "label": "Take it and sign your own name",
+          "outcomes": [
+            {
+              "text": "The page is settled at the end of the month with a look that lasts about four seconds and is remembered for years. You do not do it again.",
+              "effects": [
+                { "type": "attribute", "attribute": "integrity", "delta": -1 },
+                { "type": "relationship", "role": "neighbour", "delta": -6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_until_payday",
+          "label": "Wait for Saturday and pay properly",
+          "outcomes": [
+            {
+              "text": "You want the pop badly, and Saturday is two days away, and {{role.neighbour.firstName}} notices you deciding.",
+              "effects": [
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "relationship", "role": "neighbour", "delta": 8 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cricket_in_the_back_lane",
+      "category": "leisure",
+      "stages": ["childhood"],
+      "age": { "min": 7, "max": 12 },
+      "years": { "from": 1945, "to": 2005 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true },
+        { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
+      ],
+      "title": "One Day, One Innings",
+      "body": "A bin for stumps, a fence for a boundary, and a tennis ball that is losing its fur. {{role.friend.firstName}} bowls fast and short and the ball has already gone into {{role.neighbour.firstName}}'s garden twice.",
+      "choices": [
+        {
+          "id": "keep_hitting_it_back",
+          "label": "Bat until you are out",
+          "outcomes": [
+            {
+              "text": "You bat for two and a half hours and score ninety-four, and the game is never mentioned again but you never quite forget it either.",
+              "effects": [
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "attribute", "attribute": "stamina", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 7 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_the_others_bat",
+          "label": "Give up the bat after two balls",
+          "outcomes": [
+            {
+              "text": "Somebody else has a day they will remember, and you field on the boundary in the long grass, which is its own sort of pleasure.",
+              "effects": [
+                { "type": "attribute", "attribute": "empathy", "delta": 1 },
+                { "type": "relationship", "role": "friend", "delta": 6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_estate_gang_asks",
+      "category": "friendship",
+      "stages": ["childhood"],
+      "age": { "min": 9, "max": 12 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true },
+        { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
+      ],
+      "title": "A Test to Get In",
+      "body": "The older boys on the estate have a gang with a name and a rule that you have to do something to get in. This afternoon's something involves {{role.neighbour.firstName}}'s garden shed and a window.",
+      "choices": [
+        {
+          "id": "do_the_thing",
+          "label": "Go through with it",
+          "outcomes": [
+            {
+              "text": "The window gives with a noise you were not expecting and the whole afternoon turns into running. You are in the gang for a fortnight and it does not feel the way you thought.",
+              "effects": [
+                { "type": "attribute", "attribute": "criminalTendency", "delta": 1 },
+                { "type": "relationship", "role": "friend", "delta": 6 },
+                { "type": "relationship", "role": "neighbour", "delta": -12 },
+                { "type": "set_flag", "flag": "broke_a_window_as_a_child" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "walk_away",
+          "label": "Say no in front of everyone",
+          "outcomes": [
+            {
+              "text": "There is a moment where the whole afternoon could go either way, and then one of them shrugs. You are not in the gang, and you keep your afternoons.",
+              "effects": [
+                { "type": "attribute", "attribute": "integrity", "delta": 1 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "head_lice_letter_at_home",
+      "category": "health",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 10 },
+      "cooldownYears": 8,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
+        { "id": "classmate", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "A Note in the Book Bag",
+      "body": "A duplicated letter comes home in the book bag about head lice in class three, and a fine-toothed comb is on the kitchen table before you have your coat off. {{role.parent.firstName}} is not angry, which is somehow worse.",
+      "choices": [
+        {
+          "id": "take_the_combing",
+          "label": "Sit still and be combed",
+          "outcomes": [
+            {
+              "text": "Forty minutes over the sink with the smell of conditioner and a sheet of newspaper on the floor. Nothing is found, and you are both relieved and embarrassed.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 5 },
+                { "type": "attribute", "attribute": "stressTolerance", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blame_the_classmate",
+          "label": "Announce loudly whose fault it is",
+          "outcomes": [
+            {
+              "text": "{{role.classmate.firstName}} hears about it by playtime and the word follows them round for a term. You are not the one who suffers and you are not proud.",
+              "effects": [
+                { "type": "relationship", "role": "classmate", "delta": -14 },
+                { "type": "ledger", "role": "classmate", "grudge": 2 },
+                { "type": "attribute", "attribute": "empathy", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day_trip_to_the_seaside",
+      "category": "leisure",
+      "stages": ["childhood"],
+      "age": { "min": 7, "max": 12 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Coach at Seven in the Morning",
+      "body": "The coach leaves at seven and the whole family is on it with sandwiches in foil and a flask of tea. The sea, when it arrives, is colder and greyer than the picture on the coach timetable.",
+      "choices": [
+        {
+          "id": "straight_into_the_water",
+          "label": "Straight in before anyone else",
+          "outcomes": [
+            {
+              "text": "It is so cold it stops your breath, and you scream, and {{role.parent.firstName}} photographs the exact moment from the shingle.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 9 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "memory_card", "title": "The Grey Sea", "text": "A flask, foil sandwiches and water cold enough to stop your breath." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_on_the_stones",
+          "label": "Stay on the beach with your shoes on",
+          "outcomes": [
+            {
+              "text": "You eat your sandwiches sitting on a folded coat and watch everyone else be brave. It is a good day and you know it at the time.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 5 },
+                { "type": "relationship", "role": "parent", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "school_trip_coach_and_the_museum",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 7, "max": 12 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true },
+        { "id": "classmate", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "Two to a Seat",
+      "body": "A coach with no air, a permission slip signed in biro, and {{role.teacher.firstName}} counting heads at the door for the first of nine times. {{role.classmate.firstName}} has brought enough sweets to start a small economy.",
+      "choices": [
+        {
+          "id": "stay_with_the_class",
+          "label": "Stick with the group and the worksheet",
+          "outcomes": [
+            {
+              "text": "You fill in every box on the worksheet and see about a tenth of the museum. {{role.teacher.firstName}} uses yours as the example, and you are quietly delighted.",
+              "effects": [
+                { "type": "attribute", "attribute": "analytical", "delta": 1 },
+                { "type": "relationship", "role": "teacher", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wander_off_with_the_classmate",
+          "label": "Slip away with {{role.classmate.firstName}}",
+          "outcomes": [
+            {
+              "text": "You find a room about an old ship with nobody in it and stay for twenty minutes. The head count at the door is a bad four minutes for {{role.teacher.firstName}}.",
+              "effects": [
+                { "type": "relationship", "role": "classmate", "delta": 10 },
+                { "type": "relationship", "role": "teacher", "delta": -8 },
+                { "type": "attribute", "attribute": "creativity", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glasses_lost_before_the_test",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 7, "max": 11 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Where Did You Last Have Them",
+      "body": "The test is at nine and the glasses are not in the bag, the coat, the desk or the cloakroom. {{role.parent.firstName}} is already turning the sofa cushions over with the expression of somebody who has done this before.",
+      "choices": [
+        {
+          "id": "sit_at_the_front_instead",
+          "label": "Do the test from the front row",
+          "outcomes": [
+            {
+              "text": "You can read the board from the front and get a decent mark, and the glasses turn up in a shoe by the weekend.",
+              "effects": [
+                { "type": "attribute", "attribute": "analytical", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "claim_you_cannot_do_it",
+          "label": "Say you cannot see and sit it out",
+          "outcomes": [
+            {
+              "text": "You get out of it neatly and are made to sit the whole thing again on Friday, which is the same test with different numbers.",
+              "effects": [
+                { "type": "attribute", "attribute": "manipulation", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": -3 },
+                { "type": "life_stat", "stat": "stress", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pigeons_with_the_grandfather",
+      "category": "family",
+      "stages": ["childhood"],
+      "age": { "min": 8, "max": 12 },
+      "years": { "from": 1945, "to": 1985 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "grandparent", "select": "grandparent", "when": { "path": "role.grandparent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Basket on the Allotment Roof",
+      "body": "There are pigeons in a shed at the allotment with a blue pencil for the eggs and a clock for the race, and {{role.grandparent.firstName}} talks about them the way other people talk about the weather.",
+      "choices": [
+        {
+          "id": "learn_the_birds",
+          "label": "Learn every bird by name",
+          "outcomes": [
+            {
+              "text": "Nine pigeons, nine names, and one of them is yours. You are allowed to take the basket up to the roof, which is the highest thing you have ever done.",
+              "effects": [
+                { "type": "relationship", "role": "grandparent", "delta": 12 },
+                { "type": "attribute", "attribute": "memory", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch_the_clock",
+          "label": "Wait for the race to finish",
+          "outcomes": [
+            {
+              "text": "Three hours on an upturned bucket. When the bird comes in you learn what a man's whole face looks like when something he did worked.",
+              "effects": [
+                { "type": "relationship", "role": "grandparent", "delta": 8 },
+                { "type": "attribute", "attribute": "stressTolerance", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walkie_talkies_across_the_street",
+      "category": "leisure",
+      "stages": ["childhood"],
+      "age": { "min": 7, "max": 12 },
+      "years": { "from": 1976, "to": 1996 },
+      "cooldownYears": 8,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "Channel Four Is Ours",
+      "body": "Two walkie-talkies with a range of about forty yards, if the batteries hold and you stand in the right window. {{role.friend.firstName}} is at number nineteen with the other one.",
+      "choices": [
+        {
+          "id": "run_a_surveillance_operation",
+          "label": "Use them for a proper operation",
+          "outcomes": [
+            {
+              "text": "You track the ice cream van, two neighbours and a suspected affair for an entire Saturday. It is the most exciting day of the month and nothing comes of it.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 10 },
+                { "type": "attribute", "attribute": "creativity", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "save_the_batteries",
+          "label": "Turn them off to save the batteries",
+          "outcomes": [
+            {
+              "text": "They still work a month later, which nobody's ever did. You are the child who has working walkie-talkies and you are treated accordingly.",
+              "effects": [
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brakes_failed_on_the_hill",
+      "category": "health",
+      "stages": ["childhood"],
+      "age": { "min": 8, "max": 12 },
+      "cooldownYears": 7,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "No Brakes at the Top",
+      "body": "The hill behind {{neighbourhood.name}} is steep and half the older children walk their bikes down it. Your brakes work exactly as far as the top of the hill and then they do not.",
+      "choices": [
+        {
+          "id": "use_your_feet",
+          "label": "Brake with both shoes",
+          "outcomes": [
+            {
+              "text": "The rubber of your soles burns away and you stop two feet from the main road with a scraped ankle. {{role.friend.firstName}} arrives white and furious and impressed.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -2 },
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "relationship", "role": "friend", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "jump_off_into_the_hedge",
+          "label": "Throw yourself into the hedge",
+          "outcomes": [
+            {
+              "text": "A great deal of privet, one bent pedal, and a cut above the eye. The bike is fine, which is what you check first.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -3 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "streamed_into_the_second_set",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 8, "max": 11 },
+      "years": { "from": 1945, "to": 2005 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true },
+        { "id": "classmate", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "Second Set, Second Room",
+      "body": "The lists go up on the noticeboard by the hall, and the names are in order. You are in the second set, one line below {{role.classmate.firstName}}, and the room you go to is on the other side of the corridor.",
+      "choices": [
+        {
+          "id": "work_back_up",
+          "label": "Decide to get into the first set",
+          "outcomes": [
+            {
+              "text": "A year of hard arithmetic and a conversation with {{role.teacher.firstName}} after class. You move up in September and are pleased in a way you cannot tell anyone about.",
+              "effects": [
+                { "type": "attribute", "attribute": "mathAptitude", "delta": 1 },
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "relationship", "role": "teacher", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decide_sets_mean_nothing",
+          "label": "Decide the list is stupid",
+          "outcomes": [
+            {
+              "text": "You spend the year being funny at the back of the second set, which is a real skill and also a decision about how much you will ever ask of yourself.",
+              "effects": [
+                { "type": "attribute", "attribute": "humour", "delta": 1 },
+                { "type": "attribute", "attribute": "ambition", "delta": -1 },
+                { "type": "relationship", "role": "teacher", "delta": -5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market_stall_on_a_saturday",
+      "category": "money",
+      "stages": ["childhood"],
+      "age": { "min": 8, "max": 12 },
+      "years": { "from": 1945, "to": 1992 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Setting Up at Five",
+      "body": "The stall has to be up by six, which means leaving the house in the dark with the barrow. {{role.parent.firstName}} gives you the change bag and the job of shouting, and the pay is a pound and a hot sandwich.",
+      "choices": [
+        {
+          "id": "shout_the_loudest",
+          "label": "Shout the prices properly",
+          "outcomes": [
+            {
+              "text": "By nine you have lost your voice and you have sold four boxes of tomatoes. {{role.parent.firstName}} tells the customer behind you that you are a natural.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "fixed": { "amount": 1, "unit": "old_pence", "year": 1960 } } },
+                { "type": "attribute", "attribute": "charisma", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "count_the_money_carefully",
+          "label": "Look after the change bag instead",
+          "outcomes": [
+            {
+              "text": "The bag balances exactly at six o'clock. You discover you like a column of figures that adds up, which will turn out to be the most useful thing about you.",
+              "effects": [
+                { "type": "attribute", "attribute": "mathAptitude", "delta": 1 },
+                { "type": "attribute", "attribute": "trustworthiness", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sister_wins_the_thing_you_wanted",
+      "category": "family",
+      "stages": ["childhood"],
+      "age": { "min": 8, "max": 12 },
+      "cooldownYears": 7,
+      "roles": [
+        { "id": "sibling", "select": "sibling", "when": { "path": "role.sibling.alive", "op": "==", "value": true } },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Her Name on the Cup",
+      "body": "{{role.sibling.firstName}} has won something at school and the cup is on the sideboard with the name engraved on a little plate. {{role.parent.firstName}} keeps finding reasons for visitors to go into that room.",
+      "choices": [
+        {
+          "id": "say_well_done_properly",
+          "label": "Say well done and mean it",
+          "outcomes": [
+            {
+              "text": "It costs you something to say it and you say it anyway. {{role.sibling.firstName}} looks at you for a second as though checking whether it is real, and then grins.",
+              "effects": [
+                { "type": "relationship", "role": "sibling", "delta": 12 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "go_quiet_and_cold",
+          "label": "Say nothing at all",
+          "outcomes": [
+            {
+              "text": "The silence is noticed by everyone, especially {{role.sibling.firstName}}. It becomes the shape of the two of you for a long time.",
+              "effects": [
+                { "type": "relationship", "role": "sibling", "delta": -12 },
+                { "type": "relationship", "role": "parent", "delta": -4 },
+                { "type": "life_stat", "stat": "happiness", "delta": -5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behind_the_bins_after_school",
+      "category": "friendship",
+      "stages": ["childhood"],
+      "age": { "min": 9, "max": 12 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "classmate", "select": "classmate", "createIfMissing": true },
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "The Bit Behind the Bins",
+      "body": "It has gone past name-calling. {{role.classmate.firstName}} has been waiting behind the bins for a week now, and today {{role.friend.firstName}} is not with you.",
+      "choices": [
+        {
+          "id": "stand_and_face_it",
+          "label": "Stand still and make them do it to your face",
+          "outcomes": [
+            {
+              "text": "There is a shove, a scuffle, and a teacher's voice from the gate. Both of you get a letter home. It stops after that, mostly because it is no longer fun.",
+              "effects": [
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "life_stat", "stat": "health", "delta": -2 },
+                { "type": "relationship", "role": "classmate", "delta": -8 },
+                { "type": "set_flag", "flag": "faced_down_a_bully" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "take_the_long_way_home",
+          "label": "Take the long way home for a term",
+          "outcomes": [
+            {
+              "text": "Twenty extra minutes a day through the estate and past the shops. You get very good at knowing which corners to avoid, which is a skill and also a habit.",
+              "effects": [
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "attribute", "attribute": "fitness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after_school_computer_club",
+      "category": "school",
+      "stages": ["childhood"],
+      "age": { "min": 8, "max": 12 },
+      "years": { "from": 1982, "to": 2002 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true },
+        { "id": "classmate", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "One Machine, Twelve Children",
+      "body": "The computer is in the stock cupboard on a trolley, and there is a club on Tuesdays for twelve children with one machine between them. {{role.teacher.firstName}} has written a programme on the board in a language nobody understands yet.",
+      "sources": [
+        { "title": "The BBC Micro in British schools, 1981-1994", "publisher": "BBC History" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "get_your_ten_minutes",
+          "label": "Wait your turn for ten minutes on it",
+          "outcomes": [
+            {
+              "text": "You type in forty lines from a magazine and it draws a triangle. It is the most astonishing thing that has ever happened in a school.",
+              "effects": [
+                { "type": "attribute", "attribute": "analytical", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 7 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "read_the_manual_instead",
+          "label": "Read the manual while the others queue",
+          "outcomes": [
+            {
+              "text": "By half term you understand the machine better than {{role.teacher.firstName}}. You become the child other children ask, which is a new and slightly uncomfortable kind of popularity.",
+              "effects": [
+                { "type": "attribute", "attribute": "intelligence", "delta": 1 },
+                { "type": "relationship", "role": "classmate", "delta": 5 },
+                { "type": "relationship", "role": "teacher", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fireworks_in_the_back_garden",
+      "category": "leisure",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 12 },
+      "years": { "from": 1945, "to": 2005 },
+      "cities": ["london"],
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Box in a Bucket of Sand",
+      "body": "The box has been in the shed for a fortnight and tonight it comes out. {{role.parent.firstName}} has a bucket of sand, a torch and the expression of a man doing something he is not entirely licensed for.",
+      "choices": [
+        {
+          "id": "hold_the_sparklers",
+          "label": "Hold two sparklers at once",
+          "outcomes": [
+            {
+              "text": "Two circles of white fire in the dark, and your name written in the air slowly enough to read. Your gloves are ruined.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 8 },
+                { "type": "relationship", "role": "parent", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch_from_the_back_step",
+          "label": "Watch from the back step",
+          "outcomes": [
+            {
+              "text": "The rockets go up over the wall and come down God knows where. You watch the whole thing from a safe distance and enjoy it more than anyone.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 5 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scald_from_the_kettle",
+      "category": "health",
+      "stages": ["childhood"],
+      "age": { "min": 6, "max": 11 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Kettle on the Lino",
+      "body": "The kettle is off but the water in it is not, and the pan handle is nearer the edge of the stove than anyone thought. The next twenty minutes involve a running tap, a tea towel and {{role.parent.firstName}} saying sorry more than once.",
+      "immediate": [
+        { "type": "life_stat", "stat": "health", "delta": -4 }
+      ],
+      "choices": [
+        {
+          "id": "let_them_treat_it",
+          "label": "Let them hold it under the cold tap",
+          "outcomes": [
+            {
+              "text": "A red mark on the forearm that fades inside a fortnight. {{role.parent.firstName}} checks it every night for a week and is gentler with you afterwards than usual.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 8 },
+                { "type": "life_stat", "stat": "health", "delta": -2 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hide_it_and_say_nothing",
+          "label": "Hide your arm and say nothing",
+          "outcomes": [
+            {
+              "text": "You keep your sleeve down for nine days. The burn heals badly and there is a small scar you will still be able to find at fifty.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -5 },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 },
+                { "type": "attribute", "attribute": "trustworthiness", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner_shop_knows_your_order",
+      "category": "neighbourhood",
+      "stages": ["childhood"],
+      "age": { "min": 7, "max": 12 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
+      ],
+      "title": "The Usual",
+      "body": "{{role.neighbour.firstName}} has your order ready before you reach the counter: a bag of broken biscuits and a bottle of orange, on account of your family. This is either a kindness or a file being kept.",
+      "choices": [
+        {
+          "id": "ask_how_they_know",
+          "label": "Ask how they knew",
+          "outcomes": [
+            {
+              "text": "Because you have come in every Thursday for two years, says {{role.neighbour.firstName}}, and because your mother used to come in on Thursdays too. You had not thought of the shop as a place with a memory.",
+              "effects": [
+                { "type": "relationship", "role": "neighbour", "delta": 8 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "change_the_order",
+          "label": "Order something different to be difficult",
+          "outcomes": [
+            {
+              "text": "{{role.neighbour.firstName}} takes it in good humour and does not write it down. The next Thursday the broken biscuits are on the counter again, and you take them.",
+              "effects": [
+                { "type": "attribute", "attribute": "humour", "delta": 1 },
+                { "type": "relationship", "role": "neighbour", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_phone_in_the_playground",
+      "category": "childhood",
+      "stages": ["childhood"],
+      "age": { "min": 9, "max": 12 },
+      "years": { "from": 2000, "to": 2026 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "classmate", "select": "classmate", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "One Phone Between Thirty",
+      "body": "{{role.classmate.firstName}} has brought a phone to school, which is against the rules, and by lunchtime eleven children have held it. The screen is scratched and the battery is at nine per cent.",
+      "choices": [
+        {
+          "id": "play_the_game_together",
+          "label": "Pass it round and play properly",
+          "outcomes": [
+            {
+              "text": "A circle of heads around a scratched screen for the whole of lunch, and a falling-out over whose turn it is that lasts until Thursday.",
+              "effects": [
+                { "type": "relationship", "role": "classmate", "delta": 8 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tell_the_teacher",
+          "label": "Mention it to a teacher",
+          "outcomes": [
+            {
+              "text": "The phone is confiscated until Friday and everyone knows who said. {{role.classmate.firstName}} does not speak to you for a month and the word 'grass' follows you into the next year.",
+              "effects": [
+                { "type": "relationship", "role": "classmate", "delta": -16 },
+                { "type": "ledger", "role": "classmate", "grudge": 3 },
+                { "type": "attribute", "attribute": "integrity", "delta": 1 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
