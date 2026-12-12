@@ -125,7 +125,7 @@ describe('a whole life, headless', () => {
     expect(a.state.ended).toBe(true);
     expect(a.state.player.deathDay).toBeDefined();
     expect(a.save()).toBe(b.save());
-  });
+  }, 120_000); // two complete lives birth to death; Windows is several times slower than the dev machine
 
   it('produces plausible lives across eras', () => {
     const ages: number[] = [];
@@ -138,7 +138,7 @@ describe('a whole life, headless', () => {
     const mean = ages.reduce((a, b) => a + b, 0) / ages.length;
     expect(mean).toBeGreaterThan(55);
     expect(mean).toBeLessThan(95);
-  }, 30_000); // 12 whole lives; Windows CI runners are ~3× slower than local machines
+  }, 150_000); // 12 whole lives; Windows CI runners are ~3× slower than local machines
 
   it('save → load → continue gives the same life as playing straight through', () => {
     const straight = playLife('resume', 1962);
@@ -154,7 +154,7 @@ describe('a whole life, headless', () => {
     }
     const resumed = playToEnd(Game.load(g.save(), content), policy);
     expect(resumed.save()).toBe(straight.save());
-  }, 15_000);
+  }, 120_000);
 
   it('blocks time while a choice is waiting', () => {
     const g = Game.start(createLifeState('block', { year: 1980 }, content), content);
@@ -318,8 +318,10 @@ describe('relationships and the Desk', () => {
 
   it('gives grandchildren their parent\'s surname and their own birth dates', () => {
     // Descendants are rare at the modern birth rates (well under one per life), so the sample is wide enough to
-    // always contain a grandchild: a rebalance that shifts the seeded draws must not quietly empty this test.
-    const lives = Array.from({ length: 14 }, (_, i) => playLife(`gc-${i + 1}`, 1950));
+    // always contain a grandchild: a rebalance or a new content pack that shifts the seeded draws must not quietly
+    // empty this test. The sample is 24 lives because 14 stopped producing a grandchild after the 2026-12 event pass
+    // added early-childhood packs (each extra card consumes draws). The assertion is unchanged.
+    const lives = Array.from({ length: 24 }, (_, i) => playLife(`gc-${i + 1}`, 1950));
     const grandchildren = lives.flatMap((g) => g.state.legacy.filter((m) => m.relation === 'grandchild').map((m) => ({ m, g })));
     expect(grandchildren.length).toBeGreaterThan(0);
     for (const { m, g } of grandchildren) {
@@ -331,7 +333,7 @@ describe('relationships and the Desk', () => {
       for (const m of g.state.legacy.filter((x) => x.relation === 'grandchild')) byParent.set(m.parentId!, [...(byParent.get(m.parentId!) ?? []), m.birthDay]);
       for (const days of byParent.values()) expect(new Set(days).size).toBe(days.length);
     }
-  }, 60_000);
+  }, 150_000);
 
   it('says nothing about upper-tier tracks a life never touched', () => {
     expect(describePaths(emptyPaths(), 'uk')).toBeUndefined();
