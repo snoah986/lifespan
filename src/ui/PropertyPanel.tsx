@@ -16,7 +16,20 @@ import {
   setPropertyManager,
   type PropertyKind,
 } from '../world/property';
-import { Action, Facts, Group, PanelHead, Pill, Pills } from './kit';
+import { LONDON_NEIGHBOURHOODS } from '../data/london';
+import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
+import {
+  moveHome,
+  purchasePlan,
+  remortgage,
+  rentHome,
+  sellHomeNow,
+  takeMortgage,
+  housingView,
+  incomeMultipleForYear,
+} from '../systems/housing';
+import { yearOfDay } from '../engine/calendar';
+import { Action, ButtonRow, Facts, Group, PanelHead, Pill, Pills } from './kit';
 
 export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => void }) {
   const [note, setNote] = useState<string>();
@@ -38,6 +51,14 @@ export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => 
     setNote(setPropertyManager(game.sim, !view.manager));
     onChange();
   };
+  const home = housingView(game.sim);
+  const plan = purchasePlan(game.sim, { termYears: 25 });
+  const multiple = incomeMultipleForYear(yearOfDay(s.day));
+  const streets = (s.city === 'new_york' ? NEW_YORK_NEIGHBOURHOODS : LONDON_NEIGHBOURHOODS)[s.player.socialClass].filter((n) => n !== s.player.neighbourhood);
+  const act = (result: { ok: boolean; message: string }) => {
+    setNote(result.message);
+    onChange();
+  };
   return (
     <div className="property-workspace">
       <PanelHead kicker="Property" title="The portfolio">
@@ -55,6 +76,49 @@ export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => 
         <p className={`meta${view.news.rateBp > 0 ? ' bad' : ''}`}>Market: {view.news.label}</p>
       </PanelHead>
       {note && <p className="shift-note">{note}</p>}
+
+      <Group title="Your home" meta={home.tenure === 'renting' ? 'Renting' : home.tenure === 'mortgaged' ? 'Mortgaged' : 'Owned outright'} collapsible open>
+        <Facts rows={[
+          ['Tenure', home.tenure === 'renting' ? `${home.tenantKind ?? 'private'} let` : home.tenure === 'mortgaged' ? 'Mortgaged' : 'Owned outright'],
+          ...(home.tenure === 'renting'
+            ? ([['Rent', `${money(home.rentWeekly ?? plan.price)}/wk`]] as [string, string][])
+            : ([['Value', money(home.homeValue)], ['Equity', money(home.equity)], ['Mortgage left', money(home.mortgageBalance)], ...(home.rateBp !== undefined ? ([['Rate', `${(home.rateBp / 100).toFixed(2)}% · ${home.monthsLeft} months left`]] as [string, string][]) : [])] as [string, string][])),
+          ...(home.arrearsMonths > 0 ? ([['Arrears', `${home.arrearsMonths} months · ${money(home.arrearsOwed)}`]] as [string, string][]) : []),
+          ...(home.arrearsWeeks > 0 ? ([['Arrears', `${home.arrearsWeeks} weeks · ${money(home.arrearsOwed)}`]] as [string, string][]) : []),
+          ['Repossessions · evictions', `${home.history.repossessions} · ${home.history.evictions}`],
+        ]} />
+        <p className="meta">
+          A home costs what {money(plan.price)} buys on this city’s market today. The lender wants {money(plan.deposit)} down and will lend up to {multiple}× a year’s income.
+        </p>
+        <ButtonRow>
+          {home.tenure === 'renting' && (
+            <button data-nav type="button" onClick={() => act(rentHome(game.sim))}>Sign a tenancy</button>
+          )}
+          {home.tenure === 'renting' && (
+            <button data-nav type="button" disabled={!plan.canBuy} title={plan.reasons[0]} onClick={() => act(takeMortgage(game.sim, { termYears: 25, rateType: 'variable' }))}>Buy · mortgage</button>
+          )}
+          {home.tenure === 'mortgaged' && (
+            <>
+              <button data-nav type="button" onClick={() => act(remortgage(game.sim, 'fixed'))}>Remortgage · fixed</button>
+              <button data-nav type="button" onClick={() => act(remortgage(game.sim, 'variable'))}>Remortgage · variable</button>
+            </>
+          )}
+          {home.tenure !== 'renting' && (
+            <button data-nav type="button" onClick={() => act(sellHomeNow(game.sim))}>Sell</button>
+          )}
+        </ButtonRow>
+        {home.tenure === 'renting' && (
+          <details className="sub-details"><summary data-nav>Move</summary>
+            <p className="meta">A move is a new tenancy: the rent follows the street, and the deposit moves with it.</p>
+            <div className="property-card-actions">
+              {streets.slice(0, 4).map((street) => (
+                <button data-nav type="button" className="link" key={street} onClick={() => act(moveHome(game.sim, street))}>{street}</button>
+              ))}
+            </div>
+          </details>
+        )}
+        {!plan.canBuy && home.tenure === 'renting' && <p className="meta">{plan.reasons[0]}</p>}
+      </Group>
 
       <Group title="Rent − mortgage and costs = net cashflow" meta={`${view.rows.length} owned`} collapsible open>
         {view.rows.length === 0 ? (
