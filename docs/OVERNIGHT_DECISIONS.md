@@ -70,9 +70,47 @@ owner's append-only log and was **not** edited. Each entry says what I decided, 
     `npm run observe -- --content … --lives 500`) because the engine is unchanged apart from the optional fields, so
     this reproduces the before-numbers without checking out the old branch.
 
+## Owner's answers (2026-12-12, after the first report)
+
+18. **The contract change is approved.** On the owner's instruction, gameplay events keep the optional `sources` and
+    `confidence` fields and the `superRefine` rule that a sourced event must state a confidence (`844eb66`). No further
+    approval is needed for the new packs that use them.
+19. **No read-aloud of the new cards tonight.** The owner said nobody has time. The tone review stands as open work.
+
+## Phase 3 — the two system items, and the choices inside them
+
+20. **Housing lives in `src/systems/housing.ts`, and the weekly account owns the money.** Rent and the mortgage were
+    already a line in `weeklyCosts`; a second charge in the housing tick would double-count. So the housing tick decides
+    what the shortfall *means*: the purse pays what it can, the rest becomes arrears, and arrears lead to repossession
+    or eviction.
+21. **The loan record is new, and optional.** `housing.loan` holds the rate, the full term in months, months paid and
+    arrears; `housing.tenancy` holds the rent, the deposit and weeks behind; `housing.history` counts repossessions,
+    evictions and moves. All three are optional and filled by the existing migration on load, so old saves open.
+22. **Era rules that are content, not code:** income multiples of 3× before 1980, 3.5× to 1999 and 4.5× after; a
+    mortgage that must end by 75; a 10% deposit (already in `homePurchase`); three months of mortgage arrears before
+    repossession at 85% of value; eight weeks of rent before eviction. These are the shape of the market, not a price,
+    and they are the only numbers in the module that do not come from a series.
+23. **A big deposit buys a smaller loan.** `purchasePlan` takes `depositCash`, so a household can put more down than the
+    lender's minimum and stay inside the income multiple. Without it, a London clerk could never buy in 2020 — which is
+    true of the real city and useless as the only option in a game.
+24. **A council tenancy is covered by housing benefit.** Otherwise a rehoused household would be evicted again within
+    two months. The benefit covers rent above what income leaves after the other costs; private tenancies get no such
+    cover, and that is the path where eviction happens.
+25. **Moving is a tenancy move.** A tenant can move street directly (the rent follows the street, the deposit tops up);
+    an owner has to sell first, because a move for an owner is a sale and a purchase. The requirement that moving
+    changes the street, the commute and the housing cost line is met by the rental path, which is the one with a
+    tenancy record to update.
+26. **Six start years, not eight.** 1950, 1970, 1990, 2005, 2020 and 2026. The roller refuses years between them, so
+    the chance of an ambiguous "which era does this life remember" is gone; the core still accepts any year in range for
+    old saves and fixtures.
+27. **Everything era-specific for a start year is already year-driven**, and the tests prove it rather than duplicating
+    it: money format (`formatMoney` switches on Decimal Day), exams (`examName`: O-levels to 1988), the university
+    scheme (`schemeName`: UCCA to 1993), the street palette (`eraFromYear`) and the economy series. No new tables were
+    added for the new origins.
+
 ## What I deliberately did not do
 
-11. **Phase 3 (Wave A1 adult housing, extra start years) was not started.** `engine/schooling.ts` locks `buy_home`
+11. **Phase 3 was not started in the first pass.** `engine/schooling.ts` locks `buy_home`
     to university, and opening adult rent/buy/mortgage/repossession is a system change (new actions, economic series
     pricing, arrears state, Property tab wiring) with its own tests for a 1970 and a 2020 start. Doing it after a
     large content pass with no reviewer would risk the green branch the brief asks me to keep. Recorded as follow-up
