@@ -316,12 +316,18 @@ describe('relationships and the Desk', () => {
     expect(game.state.inbox.some((item) => item.subject === 'The estate')).toBe(true);
   });
 
-  it('gives grandchildren their parent\'s surname and their own birth dates', () => {
+  it('gives grandchildren their parent\'s surname and their own birth dates', async () => {
     // Descendants are rare at the modern birth rates (well under one per life), so the sample is wide enough to
     // always contain a grandchild: a rebalance or a new content pack that shifts the seeded draws must not quietly
     // empty this test. The sample is 24 lives because 14 stopped producing a grandchild after the 2026-12 event pass
     // added early-childhood packs (each extra card consumes draws). The assertion is unchanged.
-    const lives = Array.from({ length: 24 }, (_, i) => playLife(`gc-${i + 1}`, 1950));
+    const lives: Game[] = [];
+    for (let i = 0; i < 24; i++) {
+      lives.push(playLife(`gc-${i + 1}`, 1950));
+      // Hand the worker back to the pool between lives. Twenty-four synchronous lives block for over half a minute
+      // and vitest then reports a false "Timeout calling onTaskUpdate" on an otherwise green run.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     const grandchildren = lives.flatMap((g) => g.state.legacy.filter((m) => m.relation === 'grandchild').map((m) => ({ m, g })));
     expect(grandchildren.length).toBeGreaterThan(0);
     for (const { m, g } of grandchildren) {
