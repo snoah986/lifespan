@@ -692,7 +692,7 @@
         { "id": "sibling", "select": "sibling", "when": { "path": "role.sibling.alive", "op": "==", "value": true } },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Her Name on the Cup",
+      "title": "The Name on the Cup",
       "body": "{{role.sibling.firstName}} has won something at school and the cup is on the sideboard with the name engraved on a little plate. {{role.parent.firstName}} keeps finding reasons for visitors to go into that room.",
       "choices": [
         {

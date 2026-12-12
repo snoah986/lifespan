@@ -850,7 +850,7 @@
           "label": "Be polite and see what happens",
           "outcomes": [
             {
-              "text": "Six months of careful politeness, then a Sunday where the conversation is unexpectedly good. It will never be your father, and it becomes something else that is worth having.",
+              "text": "Six months of careful politeness, then a Sunday where the conversation is unexpectedly good. He will never be family in the old sense, and he becomes something else that is worth having.",
               "effects": [
                 { "type": "relationship", "role": "partner", "delta": 8 },
                 { "type": "relationship", "role": "mother", "delta": 8 },
