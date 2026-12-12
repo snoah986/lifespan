@@ -79,6 +79,8 @@ export interface Job {
   mastery: number;
   intensity: Intensity;
   monthsPoor: number;
+  /** Who the player works for (letterheads). */
+  employer?: string;
   /** A shift the player played themselves this month; the next monthly work session uses it instead of auto-resolve. */
   bankedShift?: MinigameResult;
 }
@@ -90,6 +92,30 @@ export interface Education {
   stage: 'none' | 'primary' | 'secondary' | 'sixth_form' | 'university' | 'finished';
   school?: SchoolType;
   elevenPlus?: 'passed' | 'failed';
+  /** University offered (and, once stage is 'university', attended). */
+  university?: string;
+}
+
+export type MailKind = 'official' | 'work' | 'personal' | 'card' | 'bank';
+
+/** A letter or email on the Desk (DESIGN.md §7.3). */
+export interface Mail {
+  id: string;
+  day: Day;
+  medium: 'letter' | 'email';
+  kind: MailKind;
+  /** Sender as displayed ("Personnel Department, Dunmore & Pryce Ltd", "Winifred Green"). */
+  from: string;
+  /** Email address, for emails from people. */
+  fromAddress?: string;
+  fromNpcId?: string;
+  subject: string;
+  /** Paragraphs separated by a blank line. */
+  body: string;
+  signOff?: string;
+  /** Machine tag so the engine knows what it has already sent (e.g. "overdraft", "birthday_30"). */
+  tag?: string;
+  read: boolean;
 }
 
 export interface MemoryCard {
@@ -182,6 +208,8 @@ export interface GameState {
   scheduled: ScheduledEvent[];
   queue: Card[];
   log: LogEntry[];
+  /** Correspondence on the Desk, oldest first. */
+  mail: Mail[];
   rng: Record<RngStreamName, RngState>;
   textMemory: Record<string, number[]>;
   nextId: number;
@@ -206,5 +234,6 @@ export function deserialiseState(json: string): GameState {
   if (state.version !== SAVE_VERSION) throw new Error(`unsupported save version ${state.version}`);
   // Fields added after the first Milestone 1 builds (additive, so no version bump).
   state.stats.playedSessions ??= 0;
+  state.mail ??= [];
   return state;
 }

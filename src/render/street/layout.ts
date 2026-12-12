@@ -144,6 +144,9 @@ function conditionForWealth(w: Wealth): number {
 /** A per-house year in [from, to]: when that household adopts something (aerial, dish, uPVC…). */
 const adoptYear = (rng: RandomStream, from: number, to: number): number => from + rng.int(0, to - from);
 
+/** House numbers run odd along this side of the street. */
+export const houseNumber = (index: number): number => 11 + index * 2;
+
 export function buildStreet(params: StreetParams): StreetScene {
   const { year, season, socialClass } = params;
   const palette = eraPalette(year);

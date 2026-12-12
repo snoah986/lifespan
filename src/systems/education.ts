@@ -8,6 +8,7 @@ import { yearOfDay } from '../engine/calendar';
 import { systemCard, log } from '../engine/events';
 import { clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
+import { mailElevenPlus, mailUniversityOffer, universityFor } from './mail';
 
 export function schoolLeavingAge(year: number): number {
   return year >= 1973 ? 16 : 15;
@@ -47,6 +48,7 @@ export function onBirthdayEducation(sim: Sim): Card[] {
       const pass = academicScore(sim) + (sim.rng.events.next() - 0.5) * 4 >= 12;
       ed.elevenPlus = pass ? 'passed' : 'failed';
       ed.school = pass ? 'grammar' : 'secondary_modern';
+      mailElevenPlus(sim, pass);
       cards.push(systemCard(sim, 'eleven_plus', {
         title: pass ? 'The Eleven-Plus: Passed' : 'The Eleven-Plus: Failed',
         body: pass
@@ -86,6 +88,10 @@ export function onBirthdayEducation(sim: Sim): Card[] {
     // University places expanded hugely over the period (~5% of school leavers in the 1960s, ~40% by the 2000s).
     const uniBar = year < 1965 ? 12.5 : year < 1990 ? 11.5 : year < 2000 ? 10.5 : 9.5;
     const uniChance = good && academicScore(sim) >= uniBar;
+    if (uniChance) {
+      ed.university = universityFor(sim);
+      mailUniversityOffer(sim, ed.university);
+    }
     cards.push(systemCard(sim, 'a_levels', {
       title: 'A-Level Results',
       body: good

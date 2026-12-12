@@ -17,6 +17,7 @@ import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/
 import { onBirthdayEducation, resolveEducationChoice } from '../systems/education';
 import { canLookForWork, jobSearchCard, monthlyWork, retire, retirementAge, startJob, workInput, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
+import { mailBirthday, mailCondolence, mailRetirement } from '../systems/mail';
 import { tickFinance } from '../systems/finance';
 import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
@@ -128,6 +129,17 @@ export class Game {
     const text = card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId);
     card.outcome = { choiceId, text };
     return text;
+  }
+
+  /** Letters and emails not yet opened on the Desk. */
+  get unreadMail(): number {
+    return this.state.mail.reduce((n, m) => n + (m.read ? 0 : 1), 0);
+  }
+
+  /** Open a letter or email (UI bookkeeping only: no RNG, no consequences). */
+  markRead(mailId: string): void {
+    const m = this.state.mail.find((x) => x.id === mailId);
+    if (m) m.read = true;
   }
 
   setIntensity(intensity: Intensity): void {
@@ -295,6 +307,7 @@ export class Game {
       const npc = s.npcs[id]!;
       if ((npc.relation && BEREAVEMENT_RELATIONS.has(npc.relation)) || npc.bond === 'spouse' || npc.bond === 'partner') {
         this.push(this.bereavement(npc));
+        mailCondolence(sim, npc);
       } else if (npc.relation === 'grandparent' || npc.bond === 'friend' || npc.relationship >= 40) {
         log(sim, { kind: 'system', title: `${npc.firstName} ${npc.surname} died`, text: `${npc.firstName} died ${npc.deathCause}, aged ${ageOf(npc, s.day)}.`, significance: 3, npcIds: [id] });
         p.happiness = clamp(p.happiness - 5, 0, 100);
@@ -302,9 +315,13 @@ export class Game {
     }
 
     this.push(...onBirthdayEducation(sim));
+    mailBirthday(sim);
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
-    else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
+    else if (!p.job && !p.retired && age >= retirementAge(sim)) {
+      p.retired = true;
+      mailRetirement(sim);
+    }
   }
 
   private bereavement(npc: Npc): Card {

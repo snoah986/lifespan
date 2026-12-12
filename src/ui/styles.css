@@ -832,3 +832,349 @@ button.link {
   margin: 0;
   font-weight: 600;
 }
+
+/* ---------- The Desk ---------- */
+.desk-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 1.2rem;
+}
+
+.badge {
+  background: var(--accent);
+  color: #1a1610;
+  border-radius: 1rem;
+  padding: 0 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+
+.desk {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 2.5rem 1rem;
+  gap: 0.8rem;
+  color: var(--ink);
+}
+
+/* The surface the Desk sits on, by era. */
+.desk-table {
+  background: repeating-linear-gradient(92deg, #6b4a2e 0 3px, #74512f 3px 11px, #6a482b 11px 14px, #7a5532 14px 26px);
+}
+.desk-bureau {
+  background: repeating-linear-gradient(90deg, #4a3322 0 6px, #523826 6px 18px, #47301f 18px 22px);
+}
+.desk-pc95 {
+  background: #2f6f6f;
+}
+.desk-xp {
+  background: linear-gradient(180deg, #3d78c9 0%, #5d9be0 55%, #6fa85a 56%, #4e8a3c 100%);
+}
+.desk-modern {
+  background: linear-gradient(160deg, #2b2f36, #1c1f24);
+}
+
+.desk-head {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: rgba(20, 22, 26, 0.72);
+  padding: 0.8rem 1.2rem;
+  border-radius: 0.4rem;
+}
+
+.desk-head h1 {
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+.desk-head > div:first-child {
+  flex: 1;
+}
+
+.desk-passbook {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+}
+
+.desk-passbook strong {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.desk-tabs {
+  background: rgba(20, 22, 26, 0.72);
+  border-radius: 0.4rem;
+  max-width: 24rem;
+}
+
+.desk-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.desk-columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 26rem 1fr;
+  gap: 1.5rem;
+}
+
+.desk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem;
+  overflow: auto;
+  background: rgba(20, 22, 26, 0.6);
+  border-radius: 0.4rem;
+}
+
+.desk-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.1rem 0.8rem;
+  margin-bottom: 0.4rem;
+  background: #efe7d4;
+  color: var(--ink-card);
+  border: 1px solid #c9bc9e;
+  border-radius: 0.2rem;
+  box-shadow: 0 0.15rem 0.3rem rgba(0, 0, 0, 0.3);
+}
+
+.desk-item.kind-official {
+  background: #c9a876;
+}
+.desk-item.kind-bank {
+  background: #e4e1d8;
+}
+.desk-item.kind-card {
+  background: #f6f1f4;
+}
+
+.desk-item.selected {
+  outline: 0.15rem solid var(--accent);
+}
+
+.desk-item.unread .desk-from::before {
+  content: '● ';
+  color: #b3402e;
+}
+
+.desk-from {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-subject {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  color: var(--ink-card-dim);
+}
+
+.desk-date {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: 0.8rem;
+  color: var(--ink-card-dim);
+}
+
+.desk-reader {
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0.5rem 0 2rem;
+}
+
+.desk-hint {
+  text-align: center;
+  color: rgba(232, 228, 220, 0.75);
+}
+
+/* A letter on paper */
+.letter {
+  background: #fbf8f0;
+  color: #1d1b18;
+  width: min(44rem, 100%);
+  padding: 3rem 3.5rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.45);
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.letter.typed {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.98rem;
+  background: #f7f1e1;
+}
+
+.letterhead {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  border-bottom: 2px solid #1d1b18;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.letter address {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.letter-date {
+  text-align: right;
+}
+
+.letter-sign {
+  margin-top: 1.5rem;
+}
+
+/* A greeting card */
+.greeting-card {
+  width: min(36rem, 100%);
+  background: #fffdf9;
+  color: #2a2420;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.45);
+  border-radius: 0.2rem;
+  overflow: hidden;
+}
+
+.card-front {
+  margin: 0;
+  padding: 2rem;
+  background: #8c3a4a;
+  color: #fbeef0;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.card-inside {
+  padding: 2rem 2.5rem;
+  font-family: 'Segoe Print', 'Bradley Hand', 'Comic Neue', cursive;
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+
+/* Email clients */
+.desk-mailclient {
+  background: #f2f2f0;
+  color: #1d1b18;
+  border-radius: 0.3rem;
+  overflow: hidden;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.45);
+}
+
+.mc-titlebar {
+  padding: 0.35rem 0.8rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #fff;
+  background: #2a3f6a;
+}
+
+.desk-mailclient .desk-columns {
+  gap: 0;
+}
+
+.desk-mailclient .desk-list {
+  background: #fff;
+  border-radius: 0;
+  border-right: 1px solid #c9c9c4;
+}
+
+.desk-mailclient .desk-item {
+  background: #fff;
+  border: none;
+  border-bottom: 1px solid #e2e2de;
+  box-shadow: none;
+  border-radius: 0;
+  margin: 0;
+}
+
+.desk-mailclient .desk-item.unread .desk-from::before {
+  color: #2a5aa8;
+}
+
+.desk-mailclient .desk-reader {
+  background: #fff;
+  padding: 0;
+}
+
+.email {
+  width: 100%;
+  padding: 1.5rem 2rem;
+  font-family: var(--sans);
+}
+
+.email-head {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0 0 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #d8d8d4;
+}
+
+.email-head dt {
+  color: #6b665d;
+}
+
+.email-head dd {
+  margin: 0;
+}
+
+/* Late-90s: grey bevels, navy title bar, system font. */
+.desk-pc95 .desk-mailclient {
+  background: #c3c3c3;
+  border: 2px solid;
+  border-color: #fff #555 #555 #fff;
+  border-radius: 0;
+  font-family: 'MS Sans Serif', Tahoma, sans-serif;
+}
+.desk-pc95 .mc-titlebar {
+  background: linear-gradient(90deg, #0a246a, #3a6ea5);
+}
+.desk-pc95 .desk-mailclient .desk-list,
+.desk-pc95 .desk-mailclient .desk-reader {
+  margin: 0.3rem;
+  border: 2px solid;
+  border-color: #555 #fff #fff #555;
+}
+
+/* 2000s: rounded blue title bar. */
+.desk-xp .desk-mailclient {
+  border: 3px solid #0a4ed8;
+  border-radius: 0.6rem 0.6rem 0 0;
+}
+.desk-xp .mc-titlebar {
+  background: linear-gradient(180deg, #3b8bf0, #0a4ed8 60%, #0840b8);
+  font-family: Tahoma, sans-serif;
+}
+
+/* 2010s on: flat and quiet. */
+.desk-modern .mc-titlebar {
+  background: #e9e9e7;
+  color: #3a3a38;
+  font-weight: 500;
+}

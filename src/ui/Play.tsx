@@ -14,6 +14,7 @@ import { INTENSITIES, type Intensity, type MinigameInput } from '../minigames/ty
 import { playableFor } from '../minigames/registry';
 import { MinigameHost } from './MinigameHost';
 import { StreetPanel } from './StreetPanel';
+import { Desk } from './Desk';
 import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
 
@@ -24,6 +25,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const [, setTick] = useState(0);
   const [tab, setTab] = useState<Tab>('people');
   const [shift, setShift] = useState<MinigameInput>();
+  const [desk, setDesk] = useState(false);
   const refresh = useCallback(() => {
     setTick((t) => t + 1);
     void saves.write(saveIdFor(game.state.seed), game.save());
@@ -53,7 +55,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     if (shiftStatus?.ok) setShift(shiftStatus.input);
   };
 
-  useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome, shift]);
+  useEffect(() => focusFirst('.card [data-nav], .time [data-nav]'), [card?.id, card?.outcome, shift, desk]);
   useNav({
     back: onQuit,
     bumper: (d) => setTab((t) => TABS[(TABS.indexOf(t) + d + TABS.length) % TABS.length]!),
@@ -61,6 +63,18 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       if (card && !card.outcome && card.choices[n - 1]) choose(card.choices[n - 1]!.id);
     },
   });
+
+  if (desk) {
+    return (
+      <Desk
+        game={game}
+        onClose={() => {
+          setDesk(false);
+          refresh();
+        }}
+      />
+    );
+  }
 
   if (shift && playable) {
     return (
@@ -78,7 +92,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   return (
     <div className="play">
-      <Sidebar game={game} />
+      <Sidebar game={game} onDesk={() => setDesk(true)} />
       <main className="stage">
         <StreetPanel game={game} />
         <div className="stage-body">
@@ -172,7 +186,7 @@ function Bar({ label, value, tone }: { label: string; value: number; tone?: 'goo
   );
 }
 
-function Sidebar({ game }: { game: Game }) {
+function Sidebar({ game, onDesk }: { game: Game; onDesk: () => void }) {
   const s = game.state;
   const p = s.player;
   const job = p.job;
@@ -193,6 +207,10 @@ function Sidebar({ game }: { game: Game }) {
         )}
         {!job && <p className="meta">{p.retired ? 'Retired' : p.education.stage === 'finished' ? 'Not working' : educationText(game)}</p>}
       </Section>
+      <button data-nav className="desk-button" onClick={onDesk}>
+        <span>The Desk</span>
+        {game.unreadMail > 0 ? <span className="badge">{game.unreadMail} new</span> : <span className="meta">Letters{game.state.mail.some((m) => m.medium === 'email') ? ' and email' : ''}</span>}
+      </button>
       <Section title="Wellbeing">
         <Bar label="Health" value={p.health} tone="good" />
         <Bar label="Happiness" value={p.happiness} tone="good" />

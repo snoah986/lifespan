@@ -21,6 +21,7 @@ import {
 } from './sim';
 import type { Card, LogEntry, Npc } from './state';
 import { ATTRIBUTES } from './attributes';
+import { mailNewBaby, mailWedding } from '../systems/mail';
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -351,7 +352,10 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           npc.context = npc.context === 'other' ? 'romance' : npc.context;
         }
         npc.bond = fx.bond;
-        if (fx.bond === 'spouse') log(sim, { kind: 'milestone', title: 'Married', text: `Married ${npc.firstName} ${npc.surname}.`, significance: 5, npcIds: [npc.id] });
+        if (fx.bond === 'spouse') {
+          log(sim, { kind: 'milestone', title: 'Married', text: `Married ${npc.firstName} ${npc.surname}.`, significance: 5, npcIds: [npc.id] });
+          mailWedding(sim, npc);
+        }
         break;
       }
       case 'have_child': {
@@ -367,6 +371,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           relationship: 60,
         });
         log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
+        mailNewBaby(sim, child);
         break;
       }
       case 'set_flag':

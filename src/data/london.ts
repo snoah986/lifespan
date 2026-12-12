@@ -33,3 +33,57 @@ export function parentOccupation(cls: SocialClass, sex: 'female' | 'male', year:
   }
   return rng.pick(OCCUPATIONS[cls][sex]);
 }
+
+/**
+ * Local authority for each neighbourhood, for letters (education, council). London's boroughs date from 1 April 1965;
+ * before that, inner London was the London County Council and the outer districts belonged to the home counties.
+ */
+interface Authority {
+  /** London borough from 1965. */
+  borough: string;
+  /** Inner London (the LCC, then the Inner London Education Authority 1965–1990) or outer. */
+  inner: boolean;
+  /** Pre-1965 education authority for outer districts. */
+  county?: string;
+}
+
+const AUTHORITIES: Record<string, Authority> = {
+  Bermondsey: { borough: 'Southwark', inner: true },
+  'Bethnal Green': { borough: 'Tower Hamlets', inner: true },
+  Deptford: { borough: 'Lewisham', inner: true },
+  Walworth: { borough: 'Southwark', inner: true },
+  Hackney: { borough: 'Hackney', inner: true },
+  Stepney: { borough: 'Tower Hamlets', inner: true },
+  Peckham: { borough: 'Southwark', inner: true },
+  Battersea: { borough: 'Wandsworth', inner: true },
+  Brixton: { borough: 'Lambeth', inner: true },
+  Poplar: { borough: 'Tower Hamlets', inner: true },
+  Camberwell: { borough: 'Southwark', inner: true },
+  Tottenham: { borough: 'Haringey', inner: false, county: 'Middlesex County Council' },
+  Lewisham: { borough: 'Lewisham', inner: true },
+  Walthamstow: { borough: 'Waltham Forest', inner: false, county: 'Essex County Council' },
+  Ealing: { borough: 'Ealing', inner: false, county: 'Middlesex County Council' },
+  Croydon: { borough: 'Croydon', inner: false, county: 'County Borough of Croydon' },
+  'Wood Green': { borough: 'Haringey', inner: false, county: 'Middlesex County Council' },
+  Streatham: { borough: 'Lambeth', inner: true },
+  Finchley: { borough: 'Barnet', inner: false, county: 'Middlesex County Council' },
+  Catford: { borough: 'Lewisham', inner: true },
+  Eltham: { borough: 'Greenwich', inner: true },
+  Wembley: { borough: 'Brent', inner: false, county: 'Middlesex County Council' },
+  Hampstead: { borough: 'Camden', inner: true },
+  Chelsea: { borough: 'Kensington and Chelsea', inner: true },
+  Kensington: { borough: 'Kensington and Chelsea', inner: true },
+  Dulwich: { borough: 'Southwark', inner: true },
+  Richmond: { borough: 'Richmond upon Thames', inner: false, county: 'Surrey County Council' },
+  Highgate: { borough: 'Camden', inner: true },
+  Blackheath: { borough: 'Greenwich', inner: true },
+  Barnes: { borough: 'Richmond upon Thames', inner: false, county: 'Surrey County Council' },
+};
+
+/** The education authority for a neighbourhood in a given year. */
+export function educationAuthority(neighbourhood: string, year: number): string {
+  const a = AUTHORITIES[neighbourhood] ?? { borough: neighbourhood, inner: true };
+  if (year < 1965) return a.inner ? 'London County Council, Education Department' : `${a.county ?? 'Middlesex County Council'}, Education Committee`;
+  if (a.inner && year < 1990) return 'Inner London Education Authority';
+  return `London Borough of ${a.borough}, Education Department`;
+}

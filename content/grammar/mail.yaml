@@ -1,0 +1,110 @@
+# Letters and emails on the Desk (src/systems/mail.ts). The engine writes the salutation and the facts (names,
+# employers, dates, money); these rules supply the voice. Every rule named in src/systems/mail.ts must exist here.
+# Add variants freely. House voice: dry, specific, humane — official letters should sound like official letters.
+kind: grammar
+id: mail
+description: Wording for correspondence — appointments, P45s, results, cards, condolences, the bank.
+rules:
+  # --- Work -------------------------------------------------------------------------------------------------------
+  appointment_terms:
+    - "You should report to the gatehouse at eight o'clock sharp, where you will be met and shown your station."
+    - "Please bring your National Insurance number and a packed lunch for the first day; the canteen opens the following week."
+    - "Hours are as discussed at interview. Overalls will be provided and must be returned on leaving."
+    - { text: "Please bring your P45 from any previous employer and your National Insurance card.", years: { to: 1975 } }
+    - { text: "Please bring your P45 from any previous employer, and proof of your right to work in the United Kingdom.", years: { from: 1997 } }
+  appointment_close:
+    - "We look forward to welcoming you."
+    - "I hope this marks the beginning of a long and happy association."
+    - "Should you have any questions before then, please do not hesitate to contact this office."
+  personnel_signatory:
+    - "R. J. Atherton"
+    - "M. Pellow"
+    - "D. Hanratty"
+    - "S. K. Bhatt"
+    - "E. Woodcock"
+  promotion_letter_line:
+    - "It has been noticed. Not always out loud, but noticed."
+    - "Your work over the last few years has not gone unremarked, even if it has gone mostly unthanked."
+    - "I don't need to tell you that there were other names in the frame. Yours was the right one."
+  promotion_letter_close:
+    - "Congratulations. Please don't let it go to your head before Monday."
+    - "Well done — and do come and see me if anything needs sorting out."
+    - "Congratulations. The office is yours from Monday; the problems were already yours."
+
+  dismissal_letter_line:
+    - "Any wages and holiday pay owing to you will be paid in full with your final week's money."
+    - "This decision follows the discussions about your performance that you will recall."
+    - "We thank you for your service and wish you well in the future."
+
+  pension_letter_line:
+    - "Your pension will be paid weekly at your local post office, starting from the week after your birthday. Please keep this letter with your order book."
+    - { text: "Your pension will be paid into your bank account every four weeks. You do not need to do anything.", years: { from: 1996 } }
+    - "Your entitlement has been calculated from your National Insurance record. A statement of the calculation is available on request."
+
+  # --- School -----------------------------------------------------------------------------------------------------
+  eleven_plus_letter_pass:
+    - "Details of uniform, which must be purchased from the approved outfitter, will follow."
+    - "You will be notified of the school concerned in due course. A list of required uniform is enclosed."
+  eleven_plus_letter_fail:
+    - "This allocation is final, and the Authority regrets that it is unable to enter into correspondence on individual cases."
+    - "Transfer at thirteen remains possible in exceptional cases on the recommendation of the head teacher."
+
+  university_offer_line:
+    - "A reading list and details of accommodation will be sent to you over the summer."
+    - "Please confirm your acceptance by return of post. We look forward to seeing you in October."
+    - "Your local education authority will write separately about your maintenance grant."
+
+  # --- Cards ------------------------------------------------------------------------------------------------------
+  birthday_card_mother:
+    - "To my darling {{player.firstName}}. I don't know where the years have gone, but I know exactly where you were for every one of them."
+    - { text: "Happy birthday, love. Your dad would have been so proud. I hope you're eating properly.", when: { path: role.father.alive, op: "==", value: false } }
+    - "Happy birthday, love. Your dad sends his love, or would if I reminded him. I hope you're eating properly."
+    - "Many happy returns, {{player.firstName}}. Ring me when you get this. Not after ten."
+    - "I remember the day you were born as if it were last week. You were very cross about it."
+  birthday_card_partner:
+    - "Another year of putting up with me. I'd say thank you, but you knew what you were getting."
+    - "Happy birthday. You don't look a day over whatever you were when we met."
+    - "To {{player.firstName}}, with love, on the occasion of being older than me."
+  birthday_card_child:
+    - "Happy birthday! We're all coming round on Sunday, so don't make a fuss. We know you will anyway."
+    - "Happy birthday to the best {{uk:mum|us:mom}} or dad a person could reasonably expect. Love you."
+    - "Many happy returns. The grandchildren made the card. Please act surprised."
+  birthday_card_friend:
+    - "Happy birthday, you old reprobate. A drink is owed and I intend to collect."
+    - "Thinking of you on your birthday. It's been too long — let's not leave it so long next time."
+  mother_sign_off:
+    - "All my love,\n{{uk:Mum|us:Mom}} x"
+    - "Lots of love,\n{{uk:Mum|us:Mom}} xx"
+    - "Love,\n{{uk:Mum|us:Mom}}"
+  card_sign_off:
+    - "With love,"
+    - "Best wishes,"
+    - "All the best,"
+    - "Love,"
+
+  wedding_card_line:
+    - "To you both, on your wedding day. {{role.spouse.firstName}} is lovely. Don't muck it up."
+    - "Wishing you every happiness. Marriage is mostly patience and a good kettle; I'm told you have both."
+    - "Congratulations to the two of you. I cried in the church and I'm not ashamed of it."
+  new_baby_card_line:
+    - "Welcome to the world, little {{role.baby.firstName}}. I can't wait to spoil {{role.baby:him}} rotten."
+    - "Congratulations! Get some sleep while you can. You won't, but I'm obliged to say it."
+    - "A grandchild! I've already bought far too much. Kiss {{role.baby.firstName}} from me."
+
+  condolence_line:
+    - "I was so sorry to hear about {{role.deceased.firstName}}. I keep thinking of the last time I saw {{role.deceased:him}}, laughing at something nobody else found funny."
+    - "There is nothing useful to say, so I won't try. I'm thinking of you, and of {{role.deceased.firstName}}."
+    - "{{role.deceased.firstName}} was one of the good ones. The street won't be the same."
+  condolence_close:
+    - "If there's anything at all you need, you know where I am."
+    - "I'll come round next week, if you'd like the company. If not, I'll understand."
+    - "Look after yourself. Properly, I mean."
+
+  # --- The bank -----------------------------------------------------------------------------------------------------
+  overdraft_line:
+    - "No arrangement exists for an overdraft on this account, and charges will be applied in accordance with our tariff."
+    - "We should be grateful if you would arrange for funds to be paid in at your earliest convenience."
+    - "We would ask you to call at the branch to discuss the position."
+  overdraft_close:
+    - "If you have already attended to this matter, please disregard this letter."
+    - "We value your custom and look forward to the account being restored to credit."

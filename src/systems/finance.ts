@@ -4,6 +4,7 @@
  */
 import { add, compare, multiply, sub, type Money } from '../engine/money';
 import { addMoney, gbp, isAlive, playerAge, weeklyWage, type Sim } from '../engine/sim';
+import { mailOverdraftIfDue } from './mail';
 
 export function weeklyIncome(sim: Sim): Money {
   const p = sim.state.player;
@@ -34,5 +35,8 @@ export function tickFinance(sim: Sim, weeks: number): void {
   const net = sub(weeklyIncome(sim), weeklyCosts(sim));
   addMoney(sim, multiply(net, weeks));
   const p = sim.state.player;
-  if (p.money.units < 0n) p.stress = Math.min(100, p.stress + Math.round(weeks / 4));
+  if (p.money.units < 0n) {
+    p.stress = Math.min(100, p.stress + Math.round(weeks / 4));
+    mailOverdraftIfDue(sim);
+  }
 }

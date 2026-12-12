@@ -17,6 +17,7 @@ import {
   type MinigameResult,
 } from '../minigames/types';
 import { AUTO_RESOLVERS } from '../minigames/autoResolvers';
+import { employerFor, mailDismissal, mailJobOffer, mailPromotion, mailRetirement } from './mail';
 
 /** Auto-resolved sessions cap at 0.7, so a steady, average worker (~0.5) can still be promoted — just slowly. */
 const PROMOTION_THRESHOLD = 0.45;
@@ -78,7 +79,9 @@ export function startJob(sim: Sim, careerId: string): string {
   const s = sim.state;
   const c = careerById(careerId);
   if (!c) return '';
-  s.player.job = { careerId, level: 0, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0 };
+  const employer = employerFor(sim, careerId);
+  s.player.job = { careerId, level: 0, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0, employer };
+  mailJobOffer(sim, careerId, employer);
   // A boss and a couple of colleagues — future karma.
   const rng = sim.rng.npc;
   createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(35, 58)), context: 'work', isBoss: true });
@@ -166,6 +169,7 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
     job.level = (job.level + 1) as 0 | 1 | 2;
     job.levelSince = s.day;
     p.happiness = clamp(p.happiness + 8, 0, 100);
+    mailPromotion(sim, c.titles[job.level], wageText(sim, c, job.level));
     cards.push(systemCard(sim, 'promotion', {
       title: 'Promotion',
       body: write(sim, `{{@promotion_line}} You are now ${c.titles[job.level].toLowerCase()}, on ${wageText(sim, c, job.level)}.`),
@@ -175,6 +179,7 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
     }));
   }
   if (job.monthsPoor >= 6 && sim.rng.events.chance(0.3)) {
+    mailDismissal(sim);
     p.job = undefined;
     p.happiness = clamp(p.happiness - 12, 0, 100);
     p.stress = clamp(p.stress + 15, 0, 100);
@@ -196,6 +201,7 @@ export function retire(sim: Sim): Card {
   const years = p.job ? yearsBetween(p.job.startDay, sim.state.day) : 0;
   p.job = undefined;
   p.retired = true;
+  mailRetirement(sim);
   return systemCard(sim, 'retirement', {
     title: 'Retirement',
     body: c
