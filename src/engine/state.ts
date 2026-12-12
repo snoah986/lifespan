@@ -428,8 +428,53 @@ export interface Player extends Person {
   assets?: HouseholdAssets;
 }
 
+/** A mortgage as the lender keeps it: rate, full term and how much of it has been paid. */
+export interface HomeLoan {
+  rateBp: number;
+  termMonths: number;
+  monthsPaid: number;
+  /** Whole months behind on the payment; three of them and the lender moves. */
+  arrearsMonths: number;
+  arrearsOwed: Money;
+  startedDay: Day;
+  /** A fix runs out on this day and the rate reverts to the variable rate. */
+  fixedUntilDay?: Day;
+}
+
+/** A tenancy: what the rent is, what the landlord holds, and how far behind the household is. */
+export interface Tenancy {
+  kind: 'private' | 'council';
+  rentWeekly: Money;
+  depositHeld: Money;
+  arrearsWeeks: number;
+  arrearsOwed: Money;
+  startedDay: Day;
+  neighbourhood: string;
+}
+
+/** What the housing market has done to this household, kept for the Chronicle and the street. */
+export interface HousingHistory {
+  repossessions: number;
+  evictions: number;
+  moves: number;
+}
+
 export interface HouseholdAssets {
-  housing: { tenure: 'renting' | 'mortgaged' | 'owned'; homeValue: Money; mortgageBalance: Money; rateType: 'fixed' | 'variable'; fixedRateBp?: number; yearsLeft: number };
+  housing: {
+    tenure: 'renting' | 'mortgaged' | 'owned';
+    homeValue: Money;
+    mortgageBalance: Money;
+    rateType: 'fixed' | 'variable';
+    fixedRateBp?: number;
+    yearsLeft: number;
+    /** Absent while the home is owned outright or rented. */
+    loan?: HomeLoan;
+    /** The tenancy, when renting; absent for owners and in older saves. */
+    tenancy?: Tenancy;
+    history?: HousingHistory;
+    /** Last month the rent or mortgage was checked, so a long step settles every month it covers. */
+    lastMonth?: number;
+  };
   savings: Money;
   indexFund: Money;
   pensionPot: Money;
@@ -1110,5 +1155,19 @@ export function deserialiseState(json: string): GameState {
     housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },
     savings: zero, indexFund: zero, pensionPot: zero, lastValuationDay: state.day,
   };
+  // Housing lifecycle fields arrived after the first saves. A save from before them is a renter with no tenancy record
+  // and a mortgage with no term: both are filled in on the next tick, never guessed here.
+  const housing = state.player.assets.housing;
+  housing.history ??= { repossessions: 0, evictions: 0, moves: 0 };
+  if (housing.tenure === 'mortgaged' && !housing.loan && housing.mortgageBalance.units > 0n) {
+    housing.loan = {
+      rateBp: housing.rateType === 'fixed' ? housing.fixedRateBp ?? 600 : 600,
+      termMonths: Math.max(1, Math.round(housing.yearsLeft * 12)),
+      monthsPaid: 0,
+      arrearsMonths: 0,
+      arrearsOwed: zero,
+      startedDay: state.day,
+    };
+  }
   return state;
 }

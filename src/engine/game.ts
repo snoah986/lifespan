@@ -56,6 +56,7 @@ import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { settleEstate as settleEstateOf } from '../systems/estate';
 import { tickVices } from '../systems/vices';
+import { tickHousing } from '../systems/housing';
 import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
@@ -766,6 +767,8 @@ export class Game {
       this.push(tickNotableCareer(sim));
     }
     tickFinance(sim, stepDays / 7);
+    // The home: monthly rent or mortgage, arrears, and repossession or eviction when the money is not there.
+    this.push(...tickHousing(sim, stepDays / 7));
     // Send a household account statement per quarter, separate from the costs already debited.
     if (ageNow >= 16) {
       for (let quarter = Math.floor(from / 91) + 1; quarter <= Math.floor(to / 91); quarter++) {

@@ -39,16 +39,9 @@ export function weeklyCosts(sim: Sim): Money {
   const service = serviceWage(sim) !== undefined;
   const income = weeklyIncome(sim);
   const children = Object.values(sim.state.npcs).filter((n) => n.relation === 'child' && isAlive(n) && n.birthDay > sim.state.day - 18 * 365).length;
-  // Housing: rent or a mortgage while working age; mostly paid off in retirement; housing benefit when out of work.
+  // Housing: the tenancy's own rent, a mortgage on its real term, or the era's rent while nothing is signed yet.
   const assets = p.assets;
-  const housingShare = p.retired ? 0.05 : p.job ? 0.18 : service ? 0.1 : p.education.stage === 'university' ? 0.1 : 0.08;
-  const local = sim.economy.weeklyRent(sim.state.country, sim.state.day, sim.state.city);
-  const profile = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws);
-  // Historical rent packs describe a whole occupied dwelling; the player simulation shares a household's rent burden.
-  const localRentShare = local === undefined ? undefined : multiply(local, (housingShare / 0.18) * 0.23);
-  const rent = multiply(localRentShare ?? multiply(awe, housingShare), Math.max(0.1, 1 + (sim.state.policyModifiers.housingCostBp + profile.rentBp) / 10_000));
-  const mortgage = assets?.housing.tenure === 'mortgaged' ? mortgageWeeklyPayment(assets.housing.mortgageBalance, assets.housing.rateType === 'fixed' ? assets.housing.fixedRateBp ?? 600 : policyRateBp(sim), assets.housing.yearsLeft) : money(awe.currency, 0n);
-  const housing = assets?.housing.tenure === 'owned' ? money(awe.currency, 0n) : assets?.housing.tenure === 'mortgaged' ? mortgage : rent;
+  const housing = housingWeeklyDue(sim);
   // Everything else: most of what comes in goes out (a typical saving rate is under 10%), with a subsistence floor.
   const floor = multiply(awe, 0.15);
   const lifestyle = multiply(income, 0.72);
@@ -60,6 +53,39 @@ export function weeklyCosts(sim: Sim): Money {
   const taxBp = Math.max(0, sim.state.policyModifiers.incomeTaxBp + hubTaxReliefBp(sim));
   const tax = multiply(income, taxBp / 10_000);
   return add(add(add(add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost), vehicleCost), carCost), tax);
+}
+
+/**
+ * The housing line of the weekly account: the tenancy's rent, the mortgage payment spread across the weeks, or — for a
+ * household that has not signed anything yet — the era's local rent.
+ */
+export function housingWeeklyDue(sim: Sim): Money {
+  const p = sim.state.player;
+  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+  const housing = p.assets?.housing;
+  if (!housing) return money(awe.currency, 0n);
+  if (housing.tenure === 'owned') return money(awe.currency, 0n);
+  if (housing.tenure === 'mortgaged' && housing.mortgageBalance.units > 0n) {
+    const monthly = housing.loan
+      ? monthlyPayment(housing.mortgageBalance, housing.loan.rateBp, Math.max(1, housing.loan.termMonths - housing.loan.monthsPaid))
+      : mortgageWeeklyPayment(housing.mortgageBalance, housing.rateType === 'fixed' ? housing.fixedRateBp ?? 600 : policyRateBp(sim), housing.yearsLeft);
+    return housing.loan ? multiply(monthly, 12 / 52) : monthly;
+  }
+  if (housing.tenancy) return housing.tenancy.rentWeekly;
+  const housingShare = p.retired ? 0.05 : p.job ? 0.18 : p.education.stage === 'university' ? 0.1 : 0.08;
+  const local = sim.economy.weeklyRent(sim.state.country, sim.state.day, sim.state.city);
+  const profile = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws);
+  // Historical rent packs describe a whole occupied dwelling; the player simulation shares a household's rent burden.
+  const localRentShare = local === undefined ? undefined : multiply(local, (housingShare / 0.18) * 0.23);
+  return multiply(localRentShare ?? multiply(awe, housingShare), Math.max(0.1, 1 + (sim.state.policyModifiers.housingCostBp + profile.rentBp) / 10_000));
+}
+
+/** A level monthly payment that clears `balance` over `months` at `rateBp`, in exact pennies. */
+export function monthlyPayment(balance: Money, rateBp: number, months: number): Money {
+  if (balance.units <= 0n || months <= 0) return money(balance.currency, 0n);
+  const r = rateBp / 10_000 / 12;
+  const factor = r <= 0 ? 1 / months : r / (1 - Math.pow(1 + r, -months));
+  return money(balance.currency, BigInt(Math.max(1, Math.round(Number(balance.units) * factor))));
 }
 
 /** A level-payment estimate in exact pennies, with a transparent straight-line principal schedule. */
@@ -106,7 +132,25 @@ export function buyHome(sim: Sim, rateType: 'fixed' | 'variable' | 'cash'): bool
   p.money = sub(p.money, purchase.deposit);
   a.housing = rateType === 'cash'
     ? { tenure: 'owned', homeValue: purchase.price, mortgageBalance: purchase.mortgage, rateType: 'variable', yearsLeft: 0 }
-    : { tenure: 'mortgaged', homeValue: purchase.price, mortgageBalance: purchase.mortgage, rateType, ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}), yearsLeft: 25 };
+    : {
+      tenure: 'mortgaged',
+      homeValue: purchase.price,
+      mortgageBalance: purchase.mortgage,
+      rateType,
+      ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
+      yearsLeft: 25,
+      // The loan record is what systems/housing.ts amortises, ages into arrears and repossesses.
+      loan: {
+        rateBp: rateType === 'fixed' ? 600 : policyRateBp(sim),
+        termMonths: 25 * 12,
+        monthsPaid: 0,
+        arrearsMonths: 0,
+        arrearsOwed: money(purchase.price.currency, 0n),
+        startedDay: sim.state.day,
+        ...(rateType === 'fixed' ? { fixedUntilDay: sim.state.day + 5 * 365 } : {}),
+      },
+      history: a.housing.history ?? { repossessions: 0, evictions: 0, moves: 0 },
+    };
   return true;
 }
 
@@ -153,12 +197,7 @@ export function tickFinance(sim: Sim, weeks: number): void {
     if (assets.housing.tenure !== 'renting' && houseBefore.units > 0n) {
       assets.housing.homeValue = scale(assets.housing.homeValue, houseNow.units, houseBefore.units);
     }
-    if (assets.housing.tenure === 'mortgaged' && weeks >= 1) {
-      const principal = scale(assets.housing.mortgageBalance, BigInt(Math.max(1, Math.round(weeks * 1000))), BigInt(Math.max(1, Math.round(assets.housing.yearsLeft * 52 * 1000))));
-      assets.housing.mortgageBalance = principal.units >= assets.housing.mortgageBalance.units ? money(houseNow.currency, 0n) : sub(assets.housing.mortgageBalance, principal);
-      assets.housing.yearsLeft = Math.max(0, assets.housing.yearsLeft - weeks / 52);
-      if (assets.housing.mortgageBalance.units === 0n) assets.housing.tenure = 'owned';
-    }
+    // The mortgage itself is settled month by month in systems/housing.ts, which owns arrears and repossession.
     assets.lastValuationDay = sim.state.day;
     const worth = netWorth(sim.state.player);
     if (compare(worth, sim.state.player.peakMoney) > 0) sim.state.player.peakMoney = worth;

@@ -252,7 +252,10 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     peakMoney: zero,
     paths: emptyPaths(),
     assets: {
-      housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },
+      housing: {
+        tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0,
+        history: { repossessions: 0, evictions: 0, moves: 0 },
+      },
       savings: zero, indexFund: zero, pensionPot: zero, lastValuationDay: birthDay,
     },
   };

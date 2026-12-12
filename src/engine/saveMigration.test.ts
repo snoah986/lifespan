@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from './creation';
 import { Game } from './game';
-import { money } from './money';
+import { money, sub } from './money';
+import { purchasePlan, takeMortgage, tickHousing } from '../systems/housing';
 
 const content = loadContentDir('content');
 
@@ -29,5 +30,33 @@ describe('legacy save migration across authored systems', () => {
     expect(loaded.business?.positions[0]).toMatchObject({ assetId: 'legacy_company', shares: 1, currentValue: money('GBP', 10_000n) });
     expect(loaded.justiceLedger).toEqual([]);
     expect(loaded.politics).toEqual({ bills: [] });
+  });
+
+  it('gives a mortgage from before the housing update a term, a rate and a clean history', () => {
+    const game = Game.start(createLifeState('legacy-housing-save', { year: 1990 }, content), content);
+    const s = game.state;
+    s.player.birthDay = s.day - Math.round(30 * 365.25);
+    s.player.education = { ...s.player.education, stage: 'finished' };
+    s.player.job = { careerId: 'office_clerk', level: 0, startDay: s.day, levelSince: s.day, performance: 0.5, mastery: 0, intensity: 'standard', monthsPoor: 0 };
+    s.player.money = money('GBP', 5_000_000_000n);
+    const plan = purchasePlan(game.sim, { termYears: 25 });
+    expect(takeMortgage(game.sim, { termYears: 25, rateType: 'variable', depositCash: sub(plan.price, plan.maxLoan) }).ok).toBe(true);
+    expect(s.player.assets!.housing.loan).toBeDefined();
+
+    // What a save written before the housing lifecycle looks like: no loan record, no history, no tenancy.
+    const old = s.player.assets!.housing as Partial<NonNullable<typeof s.player.assets>['housing']>;
+    delete old.loan;
+    delete old.history;
+    delete old.lastMonth;
+
+    const loaded = Game.load(game.save(), content).state;
+    const housing = loaded.player.assets!.housing;
+    expect(housing.tenure).toBe('mortgaged');
+    expect(housing.loan).toMatchObject({ termMonths: 300, monthsPaid: 0, arrearsMonths: 0 });
+    expect(housing.loan!.rateBp).toBeGreaterThan(0);
+    expect(housing.history).toEqual({ repossessions: 0, evictions: 0, moves: 0 });
+    // The next monthly tick works from the rebuilt record instead of throwing.
+    loaded.day += 31;
+    expect(() => tickHousing(Game.load(game.save(), content).sim, 31 / 7)).not.toThrow();
   });
 });
