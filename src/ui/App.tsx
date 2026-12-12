@@ -128,7 +128,7 @@ export function Create({
   roll: (seed: string, year: number, sex: Sex | undefined, cls: SocialClass | undefined, city: City, background: OriginPreset) => BabyOption[];
   onPick: (b: BabyOption) => void;
 }) {
-  const [origin, setOrigin] = useState<StartOrigin>(START_ORIGINS[1]!);
+  const [origin, setOrigin] = useState<StartOrigin>(START_ORIGINS[START_ORIGINS.length - 1]!);
   const year = origin.year;
   const [sex, setSex] = useState<Sex>();
   const [cls, setCls] = useState<SocialClass>();

@@ -113,8 +113,9 @@ describe('character creation', () => {
     expect(s.player.sex).toBe('female');
     expect(s.player.socialClass).toBe('upper');
     expect(() => createLifeState('x', { year: 1930 }, content)).toThrow();
-    // New lives are modern only; the roller refuses the historical starts the core can still simulate.
-    expect(() => rollBabies('x', { year: 1970 }, content)).toThrow(/2020 or 2026/);
+    // The roller offers the era decades and nothing between or outside them.
+    expect(() => rollBabies('x', { year: 1975 }, content)).toThrow(/a new life starts in/);
+    expect(rollBabies('x', { year: 1970 }, content, 1)[0]!.state.player).toBeDefined();
   });
 });
 

@@ -21,15 +21,15 @@ function adult(seed: string): Game {
 const ids = (game: Game): DomainId[] => visibleDomains(game.state).map((d) => d.id);
 
 describe('modern-only new lives', () => {
-  it('offers exactly 2020 and present (2026), and refuses historical starts', () => {
-    expect([...START_YEARS]).toEqual([2020, 2026]);
-    expect(START_ORIGINS.map((o) => o.year)).toEqual([2020, 2026]);
+  it('offers 1950 to the present in era decades, and refuses a year outside them', () => {
+    expect([...START_YEARS]).toEqual([1950, 1970, 1990, 2005, 2020, 2026]);
+    expect(START_ORIGINS.map((o) => o.year)).toEqual([1950, 1970, 1990, 2005, 2020, 2026]);
     expect(LEGACY_EARLIEST_YEAR).toBe(1945);
-    expect(() => rollBabies('old', { year: 2019 }, content)).toThrow(/2020 or 2026/);
-    expect(() => rollBabies('older', { year: 1960 }, content)).toThrow();
+    expect(() => rollBabies('old', { year: 1935 }, content)).toThrow(/a new life starts in/);
+    expect(() => rollBabies('older', { year: 2030 }, content)).toThrow();
   });
 
-  it('rolls a complete 2020 life and a complete present-day life', () => {
+  it('rolls a complete life in every start year', () => {
     for (const year of START_YEARS) {
       const babies = rollBabies(`start-${year}`, { year, city: 'new_york' }, content, 2);
       expect(babies).toHaveLength(2);

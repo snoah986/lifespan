@@ -273,7 +273,7 @@ function sportName(sim: Sim, id: string): string {
   return SPORTS[id]?.[sim.state.region] ?? id;
 }
 
-function examName(sim: Sim): string {
+export function examName(sim: Sim): string {
   if (sim.state.region === 'us') return 'finals';
   return yearOfDay(sim.state.day) >= 1988 ? 'GCSEs' : 'O-levels';
 }

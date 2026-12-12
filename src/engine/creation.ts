@@ -18,10 +18,11 @@ import { emptyPaths } from '../paths/types';
 import { royalBirth } from '../systems/royalty';
 
 /**
- * New lives start in the modern world only: the pandemic year (2020) or the present (2026). Pre-2020 eras are no
- * longer offered — the simulation core still accepts legacy birth years so old saves and historical fixtures load.
+ * A new life can start in any of the era-decades the core already simulates: the fifties, the seventies, the nineties,
+ * the mid-noughties, the pandemic year or the present. Everything else — money, schooling, the street — follows the
+ * year, so the same rules run in every start.
  */
-export const START_YEARS = [2020, 2026] as const;
+export const START_YEARS = [1950, 1970, 1990, 2005, 2020, 2026] as const;
 export type StartYear = (typeof START_YEARS)[number];
 
 /** Family preset from the Origin Configurator: a normal roll, a tighter start, a comfortable one, or a royal birth. */
@@ -33,7 +34,7 @@ export const MIN_BIRTH_YEAR = START_YEARS[0];
 export const MAX_BIRTH_YEAR = START_YEARS[START_YEARS.length - 1]!;
 
 export interface StartOrigin {
-  id: 'pandemic' | 'present';
+  id: 'fifties' | 'seventies' | 'nineties' | 'noughties' | 'pandemic' | 'present';
   year: StartYear;
   label: string;
   tagline: string;
@@ -42,8 +43,40 @@ export interface StartOrigin {
   tags: string[];
 }
 
-/** The two origins the New Life configurator offers, in order. */
+/** The origins the New Life configurator offers, in order. */
 export const START_ORIGINS: readonly StartOrigin[] = [
+  {
+    id: 'fifties',
+    year: 1950,
+    label: '1950',
+    tagline: 'The austerity generation',
+    blurb: 'Born into rationing’s last years, the Festival of Britain and a country rebuilding. Old money, old schools, new health service.',
+    tags: ['£sd money', 'Eleven-plus', 'Rationing'],
+  },
+  {
+    id: 'seventies',
+    year: 1970,
+    label: '1970',
+    tagline: 'Decimal and power cuts',
+    blurb: 'Born weeks before Decimal Day. Three-day weeks, strikes and inflation, and a grammar school place still worth fighting for.',
+    tags: ['Decimal Day', 'O-levels', 'Inflation'],
+  },
+  {
+    id: 'nineties',
+    year: 1990,
+    label: '1990',
+    tagline: 'The poll tax years',
+    blurb: 'Born into a recession, the poll tax and the end of the grammar schools’ long shadow. GCSEs, then a mortgage you can just about carry.',
+    tags: ['GCSEs', 'Recession', 'Right to buy'],
+  },
+  {
+    id: 'noughties',
+    year: 2005,
+    label: '2005',
+    tagline: 'The credit boom',
+    blurb: 'Born into cheap money and a housing ladder that still had rungs. You grow up into the crash.',
+    tags: ['Credit boom', 'UCAS', 'ASBOs'],
+  },
   {
     id: 'pandemic',
     year: 2020,
@@ -280,7 +313,7 @@ export function previewFamily(state: GameState): FamilyMemberPreview[] {
 
 /** Roll `count` babies to choose from. */
 export function rollBabies(seed: string, opts: CreationOptions, content: LoadedContent, count = 4): BabyOption[] {
-  if (!isStartYear(opts.year)) throw new Error(`a new life starts in ${START_YEARS.join(' or ')}`);
+  if (!isStartYear(opts.year)) throw new Error(`a new life starts in ${START_YEARS.join(', ')}`);
   const economy = new Economy(content.economics);
   return Array.from({ length: count }, (_, i) => {
     const babySeed = `${seed}:${i}`;

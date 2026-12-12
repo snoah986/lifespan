@@ -94,7 +94,7 @@ export function applying(sim: Sim): boolean {
   return !!a && a.accepted === undefined && sim.state.player.education.stage === 'sixth_form';
 }
 
-function schemeName(sim: Sim): string {
+export function schemeName(sim: Sim): string {
   if (sim.state.region === 'us') return 'College applications';
   return yearOfDay(sim.state.day) < 1993 ? 'UCCA' : 'UCAS';
 }
