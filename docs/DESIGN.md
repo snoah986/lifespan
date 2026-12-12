@@ -1,6 +1,7 @@
 # LIFESPAN — Consolidated Design Specification
 
-**Status:** Draft for owner review. Nothing in here is built yet.
+**Status:** Living specification; updated as the build lands. The game is built: a full London or New York life plays
+from creation to death to the Chronicle. `docs/DECISIONS.md` records owner decisions and wins over this document.
 **Replaces:** Master Design Document v2, v5, and the Master Project Context. Where they conflict, this document wins;
 where this document and `DECISIONS.md` conflict, `DECISIONS.md` wins.
 

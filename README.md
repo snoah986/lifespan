@@ -43,5 +43,7 @@ npm run dist:win          # build the Windows installer + portable .exe into rel
 npm run release:win       # build and publish a GitHub Release (needs GH_TOKEN; normally done by CI on a v* tag)
 ```
 
-Status: Milestone 1 — one full London life is playable end to end (creation → life → death → Chronicle). Factory workers can
-play their shifts on the conveyor ("Work a shift"). Still to come in M1: the street view, the Desk, and ~130 more events. See `docs/DESIGN.md` §17.
+Status: milestone 1 is complete and much of milestones 2–3 is in. A full London or New York life plays from creation to
+death to the Chronicle — the street view, the Desk, the School/Career/Property/World tabs, interactive schooling, the
+crime, fame, politics and intelligence paths, business and markets, the justice ledger and the World State. The event
+deck is 700+ cards across every life stage. Open work is tracked in `docs/DESIGN.md` §17.

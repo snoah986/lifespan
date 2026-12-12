@@ -24,7 +24,11 @@ function navigables(): HTMLElement[] {
   );
 }
 
-/** A focused street view (any element inside [data-street]) translates its own arrows/D-pad; none is mounted in Play today. */
+/**
+ * A focused street view (any element inside [data-street]) translates its own arrows/D-pad. The street canvas in the
+ * scene header is decorative ([aria-hidden], never focusable), so in Play today nothing inside [data-street] can hold
+ * focus and this stays false; a future interactive street surface only has to add the attribute.
+ */
 function streetOwnsInput(): boolean {
   const active = document.activeElement;
   return active instanceof HTMLElement && active.closest('[data-street]') !== null;
