@@ -1,0 +1,1166 @@
+{
+  "kind": "events",
+  "id": "adolescence_2",
+  "description": "25 later-adolescence events (16-18) for London and New York, 1945-2026: results day, staying on or leaving, the first interview, the driving test, call-up papers, the college application, a first love that ends badly, and the last summer before everything changes.",
+  "events": [
+    {
+      "id": "results_day_by_the_letterbox",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 15, "max": 17 },
+      "years": { "from": 1988, "to": 2026 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "The Envelope on the Mat",
+      "body": "The results come in a brown envelope with your candidate number on it and the post has never been later. {{role.friend.firstName}} has already been round twice and {{role.parent.firstName}} is pretending to read the paper in the hall.",
+      "sources": [
+        { "title": "The first GCSE examinations, summer 1988", "publisher": "Ofqual" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "open_it_alone_first",
+          "label": "Take it upstairs and open it alone",
+          "outcomes": [
+            {
+              "weight": 2,
+              "when": { "path": "player.attributes.intelligence", "op": ">=", "value": 11 },
+              "text": "Five passes, two of them good. You sit on the edge of the bed for a minute and then go down and say it in a steady voice, which is the first time you have ever done that with good news.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 10 },
+                { "type": "relationship", "role": "parent", "delta": 8 },
+                { "type": "memory_card", "title": "Brown Envelope", "text": "Five passes, read alone on the edge of a bed before anyone else knew." }
+              ]
+            },
+            {
+              "weight": 2,
+              "text": "Two passes and a lot of near misses. You sit on the bed for a different reason, and then you go down and say it anyway, because there is nothing else to say.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": -6 },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "open_it_with_the_friend",
+          "label": "Open it in the street with {{role.friend.firstName}}",
+          "outcomes": [
+            {
+              "weight": 1,
+              "text": "Two envelopes opened at once on a wall, and one of you has done better than the other and both of you pretend not to notice which. The friendship survives, mostly because it is not mentioned.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 6 },
+                { "type": "life_stat", "stat": "happiness", "delta": 5 }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You both do badly, which is companionable and useless. You walk to the park and sit on the swings for two hours, and that is the results day you remember.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 12 },
+                { "type": "life_stat", "stat": "happiness", "delta": -3 },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "o_level_envelope_1962",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 15, "max": 17 },
+      "years": { "from": 1945, "to": 1988 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Six Subjects, Three Passes",
+      "body": "The certificate is a single sheet with subjects down the left and grades down the right, and it costs nothing to look at and everything to read. {{role.parent.firstName}} holds it at arm's length without glasses.",
+      "sources": [
+        { "title": "GCE O-level grading and passes, 1951-1987", "publisher": "Cambridge Assessment Archives" }
+      ],
+      "confidence": "medium",
+      "choices": [
+        {
+          "id": "go_straight_to_work",
+          "label": "Take the passes and go and find work",
+          "outcomes": [
+            {
+              "text": "Three passes is enough for a clerkship, a bank or the post office. You are earning at sixteen while half your class stays on, and nobody tells you what staying on would have been worth.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 0.5 } },
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "attribute", "attribute": "intelligence", "delta": -1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_about_the_sixth_form",
+          "label": "Ask about staying on",
+          "outcomes": [
+            {
+              "text": "The head of sixth form says yes, conditionally, and your parent says nothing at all on the way home, which you take as a permission you will be paying for.",
+              "effects": [
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 4 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leaving_school_at_sixteen",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 17 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Last Friday",
+      "body": "There is no ceremony, just a last bell and a walk out of a gate you have used four thousand times. {{role.parent.firstName}} has asked twice what the plan is and has not been given a proper answer yet.",
+      "choices": [
+        {
+          "id": "take_the_job_on_the_board",
+          "label": "Take the first job on the noticeboard",
+          "outcomes": [
+            {
+              "text": "A trainee position, a wage, and a start on Monday. On Sunday night you are more frightened than you have ever been and you go anyway.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 0.8 } },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 },
+                { "type": "attribute", "attribute": "stamina", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hold_out_for_something_better",
+          "label": "Hold out for something better",
+          "outcomes": [
+            {
+              "text": "Six weeks of the job centre and a great deal of television. The job you eventually take is not better, and you have learned what an empty week costs.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": -4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sixth_form_and_the_free_periods",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 17 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true },
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "Three A-Levels and a Common Room",
+      "body": "A study room with a kettle in it, four free periods a week and nobody making you do anything. {{role.teacher.firstName}} says the first term is where people discover who they are; {{role.friend.firstName}} has discovered the common room.",
+      "sources": [
+        { "title": "The first A-level examinations, 1951", "publisher": "Cambridge Assessment Archives" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "treat_it_like_a_job",
+          "label": "Treat the free periods as work",
+          "outcomes": [
+            {
+              "text": "Nine till four, in the library, whether or not there is anything due. It is dull and it works, and it builds a habit you will use for the rest of your life.",
+              "effects": [
+                { "type": "attribute", "attribute": "intelligence", "delta": 1 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "treat_it_like_freedom",
+          "label": "Use the time properly, as freedom",
+          "outcomes": [
+            {
+              "text": "You read four books a term that are not on the syllabus, and your grades are adequate and your head is full. You have a better year than the grades suggest.",
+              "effects": [
+                { "type": "attribute", "attribute": "creativity", "delta": 1 },
+                { "type": "relationship", "role": "friend", "delta": 8 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_love_at_the_bus_stop",
+      "category": "romance",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "crush", "select": "new_person", "createIfMissing": true }
+      ],
+      "title": "Two Buses and a Decision",
+      "body": "{{role.crush.firstName}} gets the 73 and you get the 38, and for three weeks you have both been waiting for the wrong bus. Tonight the 73 comes first and {{role.crush.firstName}} does not get on it.",
+      "choices": [
+        {
+          "id": "stay_on_the_bench",
+          "label": "Stay on the bench and say something",
+          "outcomes": [
+            {
+              "text": "The 38 goes by too. You talk for an hour and a half in the dark and it is the beginning of eleven months that change the shape of you.",
+              "effects": [
+                { "type": "bond", "role": "crush", "bond": "partner" },
+                { "type": "relationship", "role": "crush", "delta": 20 },
+                { "type": "life_stat", "stat": "happiness", "delta": 12 },
+                { "type": "memory_card", "title": "Two Buses", "text": "A bench, a bus that went by without you, and ninety minutes in the dark." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "get_on_the_bus",
+          "label": "Get on your bus",
+          "outcomes": [
+            {
+              "text": "You look out of the back window the whole way home. In September {{role.crush.firstName}} has someone else and you are certain, for years, that you know exactly when that started.",
+              "effects": [
+                { "type": "relationship", "role": "crush", "delta": 4 },
+                { "type": "life_stat", "stat": "happiness", "delta": -4 },
+                { "type": "attribute", "attribute": "courage", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behind_the_pub_after_closing",
+      "category": "friendship",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true },
+        { "id": "stranger", "select": "new_person", "createIfMissing": true }
+      ],
+      "title": "Words Outside the Saloon Bar",
+      "body": "Somebody's brother has said something about {{role.friend.firstName}}'s mother and it has been carried out into the car park. There are seven people standing in a loose ring and {{role.stranger.firstName}} is the one who said it.",
+      "choices": [
+        {
+          "id": "step_between_them",
+          "label": "Get between them and talk it down",
+          "outcomes": [
+            {
+              "text": "Two minutes of the sort of talking that only works if you are genuinely unafraid. It ends with a shrug and a muttered apology nobody believes, and everyone goes home.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 14 },
+                { "type": "attribute", "attribute": "publicSpeaking", "delta": 1 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_it_happen",
+          "label": "Let it happen",
+          "outcomes": [
+            {
+              "text": "It is over in ninety seconds and everybody is ashamed of it afterwards. {{role.friend.firstName}} does not blame you and stops ringing you, which amounts to the same thing.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": -12 },
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "attribute", "attribute": "courage", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_interview_wrong_chair",
+      "category": "work",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "boss", "select": "boss", "createIfMissing": true }
+      ],
+      "title": "A Chair That Is Too Low",
+      "body": "The interview is in a portacabin with a fan and a chair set lower than the interviewer's. {{role.boss.firstName}} asks what you would bring to the firm, and the answer you practised in the mirror has gone entirely.",
+      "choices": [
+        {
+          "id": "answer_honestly",
+          "label": "Say you will turn up and learn",
+          "outcomes": [
+            {
+              "text": "It is the least impressive answer in the room and the only true one. {{role.boss.firstName}} writes something down and offers you the job on Friday.",
+              "effects": [
+                { "type": "attribute", "attribute": "trustworthiness", "delta": 1 },
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 0.4 } },
+                { "type": "relationship", "role": "boss", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "give_the_big_answer",
+          "label": "Give the big answer you rehearsed",
+          "outcomes": [
+            {
+              "text": "You talk for four minutes about loyalty and ambition and hear yourself doing it. {{role.boss.firstName}} is polite, and the letter that arrives is polite as well.",
+              "effects": [
+                { "type": "attribute", "attribute": "manipulation", "delta": 1 },
+                { "type": "attribute", "attribute": "integrity", "delta": -1 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "call_up_papers_on_the_mat",
+      "category": "military",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1949, "to": 1963 },
+      "cities": ["london"],
+      "when": { "path": "player.sex", "op": "==", "value": "male" },
+      "oncePerLife": true,
+      "title": "A Brown Envelope From the Ministry",
+      "body": "National Service papers arrive for every young man of eighteen, and the letter gives a date, a depot and a medical. There is no question in the letter, only a place to report to.",
+      "sources": [
+        { "title": "National Service: conscription in Britain, 1949-1963", "publisher": "National Army Museum" },
+        { "title": "National Service Act 1948", "publisher": "UK Parliament" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "go_and_make_the_best_of_it",
+          "label": "Report on the date and get on with it",
+          "outcomes": [
+            {
+              "text": "Two years, a great deal of standing in the rain, and a trade you did not expect to learn. You come back at twenty-one with a way of standing that you did not have before.",
+              "effects": [
+                { "type": "attribute", "attribute": "resilience", "delta": 2 },
+                { "type": "attribute", "attribute": "fitness", "delta": 1 },
+                { "type": "attribute", "attribute": "stressTolerance", "delta": 1 },
+                { "type": "set_flag", "flag": "national_service_done" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "try_for_a_deferment",
+          "label": "Apply for deferment on a course",
+          "outcomes": [
+            {
+              "text": "The deferment is granted for a year and then expires, and you go anyway at nineteen, having spent the year looking over your shoulder.",
+              "effects": [
+                { "type": "attribute", "attribute": "intelligence", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application_form_five_choices",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1993, "to": 2026 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Five Choices and a Personal Statement",
+      "body": "Five choices on one form, one personal statement for all of them, and a deadline in January. {{role.teacher.firstName}} has read four hundred of these and says to be specific; {{role.parent.firstName}} says to stay near home.",
+      "sources": [
+        { "title": "UCAS formed from UCCA and PCAS in 1993", "publisher": "UCAS" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "apply_far_away",
+          "label": "Put the far-away cities first",
+          "outcomes": [
+            {
+              "text": "Three hundred miles of motorway and a room in a hall with a name you cannot pronounce. On the first night you are terrified and by the third week you are entirely yourself.",
+              "effects": [
+                { "type": "attribute", "attribute": "adaptability", "delta": 1 },
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 },
+                { "type": "relationship", "role": "parent", "delta": -4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "apply_near_home",
+          "label": "Choose the ones you can get home from",
+          "outcomes": [
+            {
+              "text": "A bus, a laundry bag and Sunday dinner every week. It is warmer and smaller, and you never do find out what you would have been like three hundred miles away.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 8 },
+                { "type": "attribute", "attribute": "adaptability", "delta": -1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "senior_year_college_essay",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "years": { "from": 1945, "to": 2026 },
+      "cities": ["new_york"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Six Hundred Words About Yourself",
+      "body": "The essay has to say who you are in six hundred words, and the guidance counsellor has crossed out the first two attempts. {{role.teacher.firstName}} says the third one is honest but dull; {{role.parent.firstName}} says it is fine but not the money.",
+      "choices": [
+        {
+          "id": "write_about_the_true_thing",
+          "label": "Write about the thing you have never told a school",
+          "outcomes": [
+            {
+              "text": "The shift at the shop, the year your family had, the thing you taught yourself in a bedroom. It is uncomfortable to send and it is the only one that reads like a person.",
+              "effects": [
+                { "type": "attribute", "attribute": "integrity", "delta": 1 },
+                { "type": "attribute", "attribute": "publicSpeaking", "delta": 1 },
+                { "type": "relationship", "role": "teacher", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "write_what_they_want",
+          "label": "Write the safe essay and get it in",
+          "outcomes": [
+            {
+              "text": "It is competent, it is submitted on time, and it is the work of nobody in particular. Three offers come back anyway, because grades do most of the work.",
+              "effects": [
+                { "type": "attribute", "attribute": "analytical", "delta": 1 },
+                { "type": "attribute", "attribute": "creativity", "delta": -1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "driving_lesson_third_time",
+      "category": "leisure",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1945, "to": 2026 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "instructor", "select": "new_person", "createIfMissing": true }
+      ],
+      "title": "Mirror, Signal, Manoeuvre",
+      "body": "Third lesson, a dual-control car with a smell of its own, and {{role.instructor.firstName}} has a plastic steering wheel and limitless patience. The hill start is the part you cannot do.",
+      "choices": [
+        {
+          "id": "book_the_test",
+          "label": "Book the test now and learn by doing",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You pass second time, on a wet Thursday in November, and drive home alone for the first time with the radio on far too loud.",
+              "effects": [
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 8 }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "You fail on the hill start after twenty minutes. {{role.instructor.firstName}} says the three words that you will hear in your head for the rest of your life: you were nervous.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "attribute", "attribute": "stressTolerance", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "take_twenty_more_lessons",
+          "label": "Take another ten lessons before the test",
+          "outcomes": [
+            {
+              "text": "Two hundred pounds and a great deal of confidence later you pass first time and drive like someone who has been doing it for years. The money was your summer wages.",
+              "effects": [
+                { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 0.9 } },
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "band_in_the_garage",
+      "category": "leisure",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "years": { "from": 1976, "to": 1996 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "One Amp and a Borrowed Bass",
+      "body": "There are four of you, one amplifier, and a garage belonging to somebody's uncle. {{role.friend.firstName}} has written five songs, two of which are about the same girl, and the first gig is in three weeks.",
+      "choices": [
+        {
+          "id": "practise_until_it_is_good",
+          "label": "Practise every night until it is not embarrassing",
+          "outcomes": [
+            {
+              "text": "Three weeks of two-hour rehearsals and one gig in a pub back room for nineteen people. You play badly and it is the best night of the year and nothing comes of it.",
+              "effects": [
+                { "type": "attribute", "attribute": "creativity", "delta": 1 },
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "relationship", "role": "friend", "delta": 12 },
+                { "type": "life_stat", "stat": "happiness", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chase_the_gig_now",
+          "label": "Play the gig on three rehearsals",
+          "outcomes": [
+            {
+              "text": "It is a shambles and the landlord stops it after four songs. One person in the room remembers it fondly for twenty years, and it is not you.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": -6 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pregnancy_scare_in_the_bathroom",
+      "category": "romance",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "cooldownYears": 2,
+      "roles": [
+        { "id": "partner", "select": "partner", "createIfMissing": true }
+      ],
+      "title": "Two Minutes on the Landing",
+      "body": "{{role.partner.firstName}} is late, and the two of you have been sitting on the stairs not saying anything for a while now. The chemist is a fifteen-minute walk and opens at nine.",
+      "choices": [
+        {
+          "id": "go_together",
+          "label": "Walk to the chemist together",
+          "outcomes": [
+            {
+              "weight": 3,
+              "text": "Negative. You sit on a wall outside and neither of you can speak for a minute, and then you talk properly for the first time in weeks about what you are actually doing.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": -6 },
+                { "type": "relationship", "role": "partner", "delta": 10 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "Positive. The next year is decided by a conversation on a wall outside a chemist, and whatever you choose, you are sixteen and it is enormous.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 18 },
+                { "type": "relationship", "role": "partner", "delta": 6 },
+                { "type": "set_flag", "flag": "scare_that_was_not_a_scare" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "go_alone",
+          "label": "Deal with it on your own first",
+          "outcomes": [
+            {
+              "text": "You find out alone in a public toilet and stand there for a long time. {{role.partner.firstName}} is told at four o'clock and is hurt at having been kept out of the two hours that mattered most.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 8 },
+                { "type": "relationship", "role": "partner", "delta": -10 },
+                { "type": "attribute", "attribute": "emotionalStability", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "break_up_on_the_high_street",
+      "category": "romance",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "partner", "select": "partner", "createIfMissing": true }
+      ],
+      "title": "Outside the Record Shop",
+      "body": "{{role.partner.firstName}} has something to say and has chosen a Saturday high street to say it on. You have known for a fortnight, which does not help at all.",
+      "choices": [
+        {
+          "id": "take_it_well",
+          "label": "Take it properly and walk away",
+          "outcomes": [
+            {
+              "text": "You say the decent thing, walk to the bus stop, and cry on the top deck with your hood up. Two months of misery and then, unexpectedly, a Tuesday when it is fine.",
+              "effects": [
+                { "type": "bond", "role": "partner", "bond": "ex_partner" },
+                { "type": "life_stat", "stat": "happiness", "delta": -10 },
+                { "type": "attribute", "attribute": "emotionalStability", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "make_a_scene",
+          "label": "Say the thing you will regret",
+          "outcomes": [
+            {
+              "text": "You say it in front of eight people and one of them is a friend of {{role.partner.firstName}}'s mother. It gets around. It takes a year to live down and you learn something about yourself you did not want to know.",
+              "effects": [
+                { "type": "bond", "role": "partner", "bond": "ex_partner" },
+                { "type": "life_stat", "stat": "happiness", "delta": -12 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": -1 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "night_shift_on_the_line",
+      "category": "work",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1945, "to": 1995 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "boss", "select": "boss", "createIfMissing": true },
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "Ten Till Six, on the Line",
+      "body": "The factory takes on lads of seventeen for the night shift because the money is better and nobody asks why you want it. {{role.boss.firstName}} shows you once; {{role.friend.firstName}} has been doing it for a month and looks like a different person.",
+      "choices": [
+        {
+          "id": "take_the_shift",
+          "label": "Take the shift and the money",
+          "outcomes": [
+            {
+              "text": "Eight hours of noise and a wage packet that makes you the richest person in your year. You sleep through most of your own life for two years and you save properly for the first time.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 1.6 } },
+                { "type": "attribute", "attribute": "stamina", "delta": 1 },
+                { "type": "life_stat", "stat": "health", "delta": -4 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_on_days",
+          "label": "Stay on days at the lower rate",
+          "outcomes": [
+            {
+              "text": "Less money and the same city on the same evenings as everyone else. You keep your friends, which turns out at forty to have been worth more than the difference.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 0.6 } },
+                { "type": "relationship", "role": "friend", "delta": 10 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rave_in_a_field_signposted",
+      "category": "leisure",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1988, "to": 1996 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "Directions in a Service Station",
+      "body": "The directions come by word of mouth and a hand-drawn map: a field past the motorway, the postcode of a service station, and a number to ring after ten. {{role.friend.firstName}} has borrowed a car.",
+      "choices": [
+        {
+          "id": "go",
+          "label": "Go",
+          "outcomes": [
+            {
+              "text": "A field, three marquees and eleven hundred people who are not from your school. You get home at nine on Sunday morning with your ears ringing and no regrets at all.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 10 },
+                { "type": "relationship", "role": "friend", "delta": 12 },
+                { "type": "life_stat", "stat": "health", "delta": -3 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_in",
+          "label": "Stay in and hear about it on Monday",
+          "outcomes": [
+            {
+              "text": "On Monday the story is told four times and improves each time. You decide it sounds better in the telling, which is the beginning of a long career of saying no.",
+              "effects": [
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 3 },
+                { "type": "relationship", "role": "friend", "delta": -4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_car_on_the_driveway",
+      "category": "money",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1965, "to": 2026 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Insurance in Your Own Name",
+      "body": "The car costs six hundred and the insurance costs eleven hundred, and the man on the phone does not laugh at you but his voice does. {{role.parent.firstName}} has offered to go halves and has also offered an opinion.",
+      "choices": [
+        {
+          "id": "pay_for_it_yourself",
+          "label": "Pay it yourself and keep it yours",
+          "outcomes": [
+            {
+              "text": "You work two evenings a week for the whole summer to insure a car that is worth less than the premium. It is yours, and you are the person in your year who drives.",
+              "effects": [
+                { "type": "money", "direction": "out", "amount": { "weeksOfIncome": 3 } },
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "attribute", "attribute": "trustworthiness", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "take_the_halves",
+          "label": "Take the money and share the car",
+          "outcomes": [
+            {
+              "text": "The car is on {{role.parent.firstName}}'s policy and in {{role.parent:his}} name, which means the car is not quite yours and running out of petrol is a family matter.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 0.8 } },
+                { "type": "relationship", "role": "parent", "delta": 6 },
+                { "type": "attribute", "attribute": "assertiveness", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "party_at_the_house_while_they_are_away",
+      "category": "friendship",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Fourteen People Became Forty",
+      "body": "They are away for the weekend and the invitation went to fourteen people who each told two more. By half past ten there are forty in the front room and somebody's drink is on the carpet: {{role.friend.firstName}} says it will come out with salt.",
+      "choices": [
+        {
+          "id": "clear_them_out_at_midnight",
+          "label": "Clear everybody out at midnight",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You turn the music off and become briefly unpopular and then genuinely respected. The carpet is salted, the bottles are out in the bin by two, and nobody ever knows.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 4 },
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "They do not all leave. A neighbour telephones at eleven and the weekend ends with two broken glasses and an apology you have to make in person.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 8 },
+                { "type": "attribute", "attribute": "trustworthiness", "delta": -1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_it_run",
+          "label": "Let it run and deal with it in the morning",
+          "outcomes": [
+            {
+              "text": "The morning is four hours of scrubbing and one stain that will not go. Your parents are told by a neighbour before they are told by you, which is the part that lasts.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 10 },
+                { "type": "relationship", "role": "parent", "delta": -12 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gap_year_announcement",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1990, "to": 2026 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Year Out, Announced at Dinner",
+      "body": "You have decided to defer for a year, and have chosen the middle of dinner to say so. {{role.parent.firstName}} puts the fork down and asks two questions, the second of which is about money.",
+      "choices": [
+        {
+          "id": "explain_the_plan",
+          "label": "Lay out an actual plan",
+          "outcomes": [
+            {
+              "text": "Six months working, three months away, and the arithmetic written on the back of an envelope. {{role.parent.firstName}} reads it and says, grudgingly, that it is not the worst idea in the world.",
+              "effects": [
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 6 },
+                { "type": "attribute", "attribute": "adaptability", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "have_the_row",
+          "label": "Say it does not need a plan",
+          "outcomes": [
+            {
+              "text": "The row lasts until the washing-up. You go anyway, and the year is wonderful and badly organised, and you come home with no money and one useful skill.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": -8 },
+                { "type": "attribute", "attribute": "adaptability", "delta": 2 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friend_in_the_hospital_after_the_crash",
+      "category": "friendship",
+      "stages": ["adolescence"],
+      "age": { "min": 16, "max": 18 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "Visiting Hours, Ward Six",
+      "body": "{{role.friend.firstName}} came off a motorbike on the ring road on Friday and is in ward six with a leg in traction and a face you have to get used to. The nurse says fifteen minutes and no presents.",
+      "choices": [
+        {
+          "id": "go_every_day",
+          "label": "Go every day after school",
+          "outcomes": [
+            {
+              "text": "Eleven days of plastic chairs and terrible television. You talk about nothing much, and it is the closest you have ever been to anyone, and neither of you ever mentions it again.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 20 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 },
+                { "type": "memory_card", "title": "Ward Six", "text": "Eleven days of plastic chairs and terrible television, and talking about nothing much." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_until_they_are_home",
+          "label": "Wait until they are home",
+          "outcomes": [
+            {
+              "text": "You send a card and go round in the fourth week. {{role.friend.firstName}} is pleased to see you and has, by then, been visited by everybody else.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 2 },
+                { "type": "attribute", "attribute": "courage", "delta": -1 },
+                { "type": "life_stat", "stat": "stress", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_last_summer_before_everything",
+      "category": "leisure",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "The Summer Everyone Was Still Here",
+      "body": "Six of you, one park, and the knowledge that in September three are going away. Nobody says it out loud, and everybody is being slightly nicer to each other than usual because of it.",
+      "choices": [
+        {
+          "id": "do_everything_together",
+          "label": "Do everything together, every day",
+          "outcomes": [
+            {
+              "text": "A summer of parks, cheap buses and somebody's kitchen at midnight. You will compare every subsequent summer to this one for twenty years.",
+              "effects": [
+                { "type": "relationship", "role": "friend", "delta": 15 },
+                { "type": "life_stat", "stat": "happiness", "delta": 10 },
+                { "type": "memory_card", "title": "The Last Summer", "text": "Six people, one park, and a September none of you mentioned." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "work_the_summer",
+          "label": "Work it, and save",
+          "outcomes": [
+            {
+              "text": "Eleven weeks of shifts and a bank book with four hundred pounds in it. You miss the summer and you are the only one of the six who arrives at college with any money.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 4 } },
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "relationship", "role": "friend", "delta": -6 },
+                { "type": "life_stat", "stat": "happiness", "delta": -3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_refusal_to_a_uniform",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 15, "max": 18 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "teacher", "select": "teacher", "createIfMissing": true }
+      ],
+      "title": "The Wrong Trousers",
+      "body": "The uniform policy has been reissued with a paragraph about trouser width, and half the year group has decided this is the hill. {{role.teacher.firstName}} is on the gate at eight with a clipboard and has clearly been told to hold the line.",
+      "choices": [
+        {
+          "id": "break_the_rule",
+          "label": "Walk past the clipboard in the wrong trousers",
+          "outcomes": [
+            {
+              "text": "You are sent home to change, which takes the whole morning. The policy is quietly amended in January, and a great many people claim the credit.",
+              "effects": [
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+                { "type": "relationship", "role": "teacher", "delta": -6 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "organise_the_year_group",
+          "label": "Get forty people to do it together",
+          "outcomes": [
+            {
+              "text": "Forty children in the wrong trousers cannot all be sent home, which is the whole point and the first lesson in collective power you have ever been given.",
+              "effects": [
+                { "type": "attribute", "attribute": "networking", "delta": 1 },
+                { "type": "attribute", "attribute": "publicSpeaking", "delta": 1 },
+                { "type": "relationship", "role": "teacher", "delta": -8 },
+                { "type": "set_flag", "flag": "organised_a_school_protest" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "money_for_the_deposit",
+      "category": "money",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1960, "to": 2026 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Room of Your Own, Priced",
+      "body": "The advert is on a card in a newsagent's window: a room in a shared flat, deposit and a month in advance. {{role.parent.firstName}} has offered the deposit and has made the offer sound like a loan and a judgement at once.",
+      "choices": [
+        {
+          "id": "take_the_deposit",
+          "label": "Take it and move out",
+          "outcomes": [
+            {
+              "text": "A room with a single bed and a shared kitchen, and a debt to your own parent that is repaid over two years in instalments nobody ever writes down.",
+              "effects": [
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 2.5 } },
+                { "type": "attribute", "attribute": "adaptability", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": -3 },
+                { "type": "life_stat", "stat": "happiness", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "save_it_yourself",
+          "label": "Say you will save it yourself",
+          "outcomes": [
+            {
+              "text": "Nine months of a Saturday job and no nights out, and a room in a worse flat in a worse street. It is yours in a way the other one would not have been.",
+              "effects": [
+                { "type": "attribute", "attribute": "ambition", "delta": 1 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 6 },
+                { "type": "life_stat", "stat": "happiness", "delta": -2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "results_do_not_go_the_way_you_planned",
+      "category": "school",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "cooldownYears": 2,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
+        { "id": "teacher", "select": "teacher", "createIfMissing": true }
+      ],
+      "title": "One Grade Short",
+      "body": "The offer was three Bs and the envelope says two Bs and a C. {{role.teacher.firstName}} is already on the telephone to the admissions office and {{role.parent.firstName}} is standing in the kitchen not saying anything at all.",
+      "choices": [
+        {
+          "id": "ring_round_everywhere",
+          "label": "Spend the day on the telephone",
+          "outcomes": [
+            {
+              "text": "Six calls, one clearing place at a university you had never considered, and a start in September. It is not the plan and it is a plan.",
+              "effects": [
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+                { "type": "attribute", "attribute": "adaptability", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "take_the_year_again",
+          "label": "Repeat the year and try once more",
+          "outcomes": [
+            {
+              "text": "Twelve months in the same building with the year below you, which is its own kind of humiliation and its own kind of discipline. The second envelope is better.",
+              "effects": [
+                { "type": "attribute", "attribute": "resilience", "delta": 2 },
+                { "type": "attribute", "attribute": "intelligence", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "relationship", "role": "parent", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_offer_of_a_job_abroad",
+      "category": "work",
+      "stages": ["adolescence"],
+      "age": { "min": 17, "max": 18 },
+      "years": { "from": 1960, "to": 2026 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "boss", "select": "new_person", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Six Months Somewhere Else",
+      "body": "{{role.boss.firstName}} has a cousin with a hotel on the coast who needs staff who speak English, and there is a job in it for you if you can be on a coach on Sunday. {{role.parent.firstName}} has gone very still.",
+      "choices": [
+        {
+          "id": "get_on_the_coach",
+          "label": "Get on the coach",
+          "outcomes": [
+            {
+              "text": "Six months of long hours, bad food and a language you pick up by necessity. You come home at nineteen with money, a second language and a sense of how big the world is.",
+              "effects": [
+                { "type": "attribute", "attribute": "adaptability", "delta": 2 },
+                { "type": "attribute", "attribute": "languageAptitude", "delta": 1 },
+                { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 5 } },
+                { "type": "relationship", "role": "parent", "delta": -6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_for_the_sake_of_the_family",
+          "label": "Stay because of {{role.parent.firstName}}",
+          "outcomes": [
+            {
+              "text": "You stay and it is the right thing and you will wonder about the coach for the rest of your life, particularly in a bad year at thirty-five.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 12 },
+                { "type": "attribute", "attribute": "loyaltyThreshold", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": -3 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
