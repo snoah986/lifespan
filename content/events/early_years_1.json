@@ -1,0 +1,1497 @@
+{
+  "kind": "events",
+  "id": "early_years_1",
+  "description": "33 early-childhood events (ages 0-5) for London and New York, 1945-2026: birth and infancy, first words, the clinic, sweetshops and rationing, moving house, the first fridge, smog, polio, the war coming home, and the small tyrannies of being small.",
+  "events": [
+    {
+      "id": "first_bath_in_the_front_room",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 0, "max": 1 },
+      "years": { "from": 1945, "to": 1974 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Tin Bath by the Fire",
+      "body": "You are bathed in a tin tub dragged in front of the fire, water carried up in saucepans because the geyser takes an hour to wake. {{role.mother.firstName}} tests it with a wrist, and the midwife's hands are sure and quick.",
+      "choices": [
+        {
+          "id": "shriek_and_stiffen",
+          "label": "Shriek the house down",
+          "outcomes": [
+            {
+              "text": "The whole ritual takes ninety seconds. You are warm, dry and furious, and {{role.mother.firstName}} is laughing too hard to be cross.",
+              "effects": [
+                { "type": "relationship", "role": "mother", "delta": 5 },
+                { "type": "life_stat", "stat": "stress", "delta": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lie_back_in_the_warmth",
+          "label": "Float and let them work",
+          "outcomes": [
+            {
+              "text": "You go limp as a cat in the heat, and the room fills with that specific quiet of adults who have decided this one is easy.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 5 },
+                { "type": "relationship", "role": "mother", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_word_at_the_kettle",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 1, "max": 2 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Word You Choose",
+      "body": "You have been making sounds at the kettle for a fortnight. This morning a real word comes out whole, and {{role.parent.firstName}} freezes with the teapot halfway to the cup.",
+      "choices": [
+        {
+          "id": "say_the_persons_name",
+          "label": "Say {{role.parent.firstName}}",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} repeats it back to you eleven times before lunch, and telephones two relatives to report it.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 10 },
+                { "type": "attribute", "attribute": "languageAptitude", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "say_the_dog_or_the_bus",
+          "label": "Say something wonderful and useless",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} looks faintly deflated, then decides to be delighted anyway. The word is repeated at visitors for months.",
+              "effects": [
+                { "type": "attribute", "attribute": "humour", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jab_at_the_clinic_door",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 1, "max": 3 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Green Card",
+      "body": "A card of dates and a queue of prams outside the clinic. {{role.parent.firstName}} rolls up your sleeve while the nurse draws something pale into a glass syringe, and the child in front of you is already screaming.",
+      "choices": [
+        {
+          "id": "hold_still_and_look_away",
+          "label": "Look at the poster on the wall",
+          "outcomes": [
+            {
+              "text": "It is over before you decide to cry about it. {{role.parent.firstName}} buys you a bag of shrapnel sweets on the way home.",
+              "effects": [
+                { "type": "attribute", "attribute": "stressTolerance", "delta": 1 },
+                { "type": "life_stat", "stat": "health", "delta": 2 },
+                { "type": "money", "direction": "in", "amount": { "fixed": { "amount": 2, "unit": "old_pence", "year": 1955 } } }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fight_the_whole_way",
+          "label": "Fight {{role.parent.firstName}} the whole way",
+          "outcomes": [
+            {
+              "text": "Two nurses and a mother hold you down. Afterwards nobody is angry, which is somehow worse than being told off.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "life_stat", "stat": "health", "delta": 2 },
+                { "type": "relationship", "role": "parent", "delta": -3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_shoes_measured",
+      "category": "money",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Foot Gauge",
+      "body": "The shop assistant in a brown overall crouches with a wooden gauge and presses your heel to the scale, then slides boxes down a ladder while {{role.parent.firstName}} reads the price ticket twice.",
+      "choices": [
+        {
+          "id": "walk_the_shop_floor",
+          "label": "Test them on the shop floor",
+          "outcomes": [
+            {
+              "text": "You march up and down past the stockinged legs, convinced you have grown a foot taller since the door.",
+              "effects": [
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_bright_ones",
+          "label": "Point at the pair {{role.parent.firstName}} cannot afford",
+          "outcomes": [
+            {
+              "text": "There is a short, tight conversation over your head, and you go home in the sensible brown pair. Nobody says a word about it in the car.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": -4 },
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "points_at_the_nursery_window",
+      "category": "school",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 4 },
+      "years": { "from": 1945, "to": 1990 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Waiting on the List",
+      "body": "There is a place at the nursery if one comes free, says the card on the noticeboard, and {{role.parent.firstName}} has been to the town hall twice about it. Until then you stand at the railings and watch the other children have the sand pit.",
+      "choices": [
+        {
+          "id": "watch_through_the_railings",
+          "label": "Watch from the gate",
+          "outcomes": [
+            {
+              "text": "You learn the shape of the day from outside: paint, milk, the tarpaulin rest mats. It makes the morning oddly long.",
+              "effects": [
+                { "type": "attribute", "attribute": "adaptability", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "play_with_next_door",
+          "label": "Play in the street instead",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} finds you a cardboard box and a plank, and the front garden becomes an adequate nursery by three o'clock.",
+              "effects": [
+                { "type": "attribute", "attribute": "creativity", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new_arrival_in_the_next_room",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 1, "max": 4 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
+        { "id": "sibling", "select": "sibling", "createIfMissing": true }
+      ],
+      "title": "Something Has Been Brought Home",
+      "body": "The house holds a new noise now, thin and insistent, and {{role.mother.firstName}} has stopped having an arm free. Visitors arrive with flowers and go straight past you to the next room.",
+      "choices": [
+        {
+          "id": "help_with_the_nappies",
+          "label": "Fetch things and be useful",
+          "outcomes": [
+            {
+              "text": "You become the child who fetches things, which is a small job with real status in a house where nobody has slept.",
+              "effects": [
+                { "type": "relationship", "role": "mother", "delta": 8 },
+                { "type": "relationship", "role": "sibling", "delta": 6 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "claim_the_mothers_lap",
+          "label": "Climb up where there is no room",
+          "outcomes": [
+            {
+              "text": "You are shifted gently aside twice and told to be a big girl or boy, a sentence you will hear for the next twenty years.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": -5 },
+                { "type": "relationship", "role": "sibling", "delta": -4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measles_card_pinned_to_the_door",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1945, "to": 1985 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Card on the Gate",
+      "body": "A red rash arrives with a temperature and a fortnight indoors. The health visitor recommends a card on the front gate, and {{role.parent.firstName}} turns the wireless up to cover the noise of everything you are missing outside.",
+      "choices": [
+        {
+          "id": "read_everything_in_the_house",
+          "label": "Work through the books and the radio",
+          "outcomes": [
+            {
+              "text": "By the second week you can recite the shipping forecast and half a children's annual. Your eyes ache and you feel enormously clever.",
+              "effects": [
+                { "type": "attribute", "attribute": "memory", "delta": 1 },
+                { "type": "attribute", "attribute": "languageAptitude", "delta": 1 },
+                { "type": "life_stat", "stat": "health", "delta": -4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cry_at_the_window",
+          "label": "Stand at the window all week",
+          "outcomes": [
+            {
+              "text": "The street keeps happening without you. When the card comes down you walk out blinking, and everything feels three sizes too bright.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -4 },
+                { "type": "life_stat", "stat": "happiness", "delta": -3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smog_through_the_keyhole",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1948, "to": 1962 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Yellow at Noon",
+      "body": "The fog comes in yellow and stays. By midday the kitchen window shows nothing but the wall, and {{role.parent.firstName}} wets a towel and wedges it along the bottom of the back door, muttering about the buses stopping.",
+      "sources": [
+        { "title": "The Great Smog of London, December 1952", "publisher": "Met Office" },
+        { "title": "Clean Air Act 1956", "publisher": "UK Parliament" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "stay_indoors_with_a_candle",
+          "label": "Stay in and keep the curtains closed",
+          "outcomes": [
+            {
+              "text": "Four days of dark and a cough that lasts a month. Years later you still know what that particular yellow smells like.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -6 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 },
+                { "type": "attribute", "attribute": "healthConstitution", "delta": -1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "go_out_holding_a_hand",
+          "label": "Walk to the shops holding on tight",
+          "outcomes": [
+            {
+              "text": "You go out into soup, holding a coat sleeve, and the familiar street is suddenly the shape of nothing at all. It is frightening, and a little thrilling.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -8 },
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polio_scare_baths_closed",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "years": { "from": 1947, "to": 1963 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Baths Are Shut",
+      "body": "There is a typed notice on the swimming baths and the children's pool is drained. Grown-ups in the queue pronounce it like a disease and a threat at once, and {{role.parent.firstName}} keeps your hand tighter than usual all the way home.",
+      "sources": [
+        { "title": "Polio: the 1950s vaccination campaign in Britain", "publisher": "Wellcome Collection" },
+        { "title": "Polio vaccination introduced in the UK, 1956", "publisher": "NHS" }
+      ],
+      "confidence": "medium",
+      "choices": [
+        {
+          "id": "ask_what_polio_is",
+          "label": "Ask what it does",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} tells you a shortened version and then changes the subject to the buses. You think about it for weeks.",
+              "effects": [
+                { "type": "attribute", "attribute": "analytical", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "relationship", "role": "parent", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "accept_it_quietly",
+          "label": "Accept the drained pool",
+          "outcomes": [
+            {
+              "text": "You fill the tin bath in the yard instead and are told not to drink the water. The summer is long and hot and nothing happens.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cardboard_boxes_on_moving_day",
+      "category": "housing",
+      "stages": ["early_childhood", "childhood"],
+      "age": { "min": 2, "max": 8 },
+      "cooldownYears": 8,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Everything in the Wrong Room",
+      "body": "The furniture goes into a borrowed van in the rain and comes out in a street where nobody knows your name. Your bed is made up in a room that still smells of someone else's soap.",
+      "choices": [
+        {
+          "id": "explore_the_new_street",
+          "label": "Go and map the new street",
+          "outcomes": [
+            {
+              "text": "You find a wall to walk along, a shop that sells broken biscuits cheap, and one child who says hello first.",
+              "effects": [
+                { "type": "attribute", "attribute": "adaptability", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "unpack_your_own_box",
+          "label": "Refuse to leave your box",
+          "outcomes": [
+            {
+              "text": "You sit on the lid of the box with your things inside it until {{role.parent.firstName}} gives up and leaves it in the corner for a week.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tricycle_off_the_kerb",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "years": { "from": 1945, "to": 1985 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "The Slope by the Wall",
+      "body": "There is a stretch of pavement with just enough fall in it. {{role.friend.firstName}} has already gone down it twice and is waiting at the bottom with a face that says your turn.",
+      "choices": [
+        {
+          "id": "take_the_slope",
+          "label": "Push off hard",
+          "outcomes": [
+            {
+              "weight": 2,
+              "text": "You fly the whole length of the wall with your feet off the pedals, and the world narrows to the sound of your own shrieking.",
+              "effects": [
+                { "type": "attribute", "attribute": "courage", "delta": 1 },
+                { "type": "attribute", "attribute": "coordination", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 7 }
+              ]
+            },
+            {
+              "weight": 1,
+              "text": "A wobble, a kerb, and a grazed chin. {{role.friend.firstName}} helps you up and does not tell anyone you cried.",
+              "effects": [
+                { "type": "life_stat", "stat": "health", "delta": -3 },
+                { "type": "relationship", "role": "friend", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "push_it_down_instead",
+          "label": "Push it down instead and walk",
+          "outcomes": [
+            {
+              "text": "You are careful and intact and slightly bored, which at this age are almost the same thing.",
+              "effects": [
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penny_tray_before_decimal",
+      "category": "money",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "years": { "from": 1945, "to": 1970 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Four for a Penny",
+      "body": "The sweet shop window is a grid of jars, and the sign says four for a penny on aniseed balls. {{role.parent.firstName}} puts a threepenny bit in your fist and lets you choose alone for the first time.",
+      "choices": [
+        {
+          "id": "spend_it_all_on_one_thing",
+          "label": "Spend the lot on one glorious thing",
+          "outcomes": [
+            {
+              "text": "A whole quarter of mint imperials, and a stomach ache by teatime that was entirely worth it.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 8 },
+                { "type": "life_stat", "stat": "health", "delta": -2 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "share_it_round",
+          "label": "Buy for the whole gang",
+          "outcomes": [
+            {
+              "text": "Nine aniseed balls, four children, and a reputation on the street for generosity that lasts a fortnight.",
+              "effects": [
+                { "type": "attribute", "attribute": "empathy", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new_coins_in_the_corner_shop",
+      "category": "money",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "years": { "from": 1971, "to": 1978 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The New Money",
+      "body": "The shopkeeper has a conversion chart taped to the till and a laminated card of the new coins. {{role.parent.firstName}} is still saying sixpence for things that now cost two and a half new pence.",
+      "sources": [
+        { "title": "Decimal Day, 15 February 1971", "publisher": "Royal Mint Museum" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "count_the_new_coins",
+          "label": "Learn the new coins properly",
+          "outcomes": [
+            {
+              "text": "You can count in tens before you can read, and the shopkeeper starts asking you to check the change.",
+              "effects": [
+                { "type": "attribute", "attribute": "mathAptitude", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_the_old_sixpence",
+          "label": "Keep an old sixpence as treasure",
+          "outcomes": [
+            {
+              "text": "It lives in a tin with a marble and a brass key. It is worth nothing now and you will still have it decades later.",
+              "effects": [
+                { "type": "memory_card", "title": "The Sixpence in the Tin", "text": "A coin nobody could spend any more, kept for fifty years because it was yours." }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tonsils_out_childrens_ward",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "years": { "from": 1948, "to": 1978 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Bed in the Row",
+      "body": "A row of iron beds, a jug of water you are not allowed, and the whole ward smelling of antiseptic and boiled fish. {{role.mother.firstName}} is allowed in at four o'clock and brings a comic and ice cream in a paper cup.",
+      "choices": [
+        {
+          "id": "make_friends_with_next_bed",
+          "label": "Talk to the child in the next bed",
+          "outcomes": [
+            {
+              "text": "You spend two days telling each other everything. On the third morning the bed is made up with fresh sheets and nobody explains.",
+              "effects": [
+                { "type": "attribute", "attribute": "empathy", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 },
+                { "type": "life_stat", "stat": "health", "delta": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_your_head_under_the_sheet",
+          "label": "Count the hours until four",
+          "outcomes": [
+            {
+              "text": "You learn that time is a thing you can survive by measuring. The ice cream is the best you have ever had.",
+              "effects": [
+                { "type": "attribute", "attribute": "resilience", "delta": 1 },
+                { "type": "relationship", "role": "mother", "delta": 6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "father_back_from_the_war",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 0, "max": 3 },
+      "years": { "from": 1945, "to": 1947 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "father", "select": "father", "createIfMissing": true }
+      ],
+      "title": "A Man With a Kitbag",
+      "body": "A man in a demob suit puts a kitbag down in the hall and waits for you to come to him. The photographs on the mantelpiece are of a stranger in uniform, and {{role.father.firstName}} has been away for most of your life.",
+      "sources": [
+        { "title": "Demobilisation after the Second World War", "publisher": "Imperial War Museums" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "go_to_him",
+          "label": "Walk over and hold on",
+          "outcomes": [
+            {
+              "text": "He smells of cigarettes and wool and starts to cry in a way that frightens and comforts you at once. It takes a year to feel like family.",
+              "effects": [
+                { "type": "relationship", "role": "father", "delta": 10 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hide_behind_the_door",
+          "label": "Stay behind the kitchen door",
+          "outcomes": [
+            {
+              "text": "He sits down in the good chair and talks to your mother in a low voice. It is weeks before you sit in the same room happily.",
+              "effects": [
+                { "type": "relationship", "role": "father", "delta": -6 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coronation_trestle_tables",
+      "category": "history",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1953, "to": 1953 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "title": "Tables in the Middle of the Road",
+      "body": "Bunting zigzags between upstairs windows and the whole street eats at trestle tables in the road. Somebody has a wireless on the sill and somebody else has made a jelly in a bucket, and the grown-ups keep saying the word coronation.",
+      "sources": [
+        { "title": "The Coronation of Queen Elizabeth II, 2 June 1953", "publisher": "Royal Collection Trust" },
+        { "title": "Coronation street parties, 1953", "publisher": "Historic England" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "eat_everything_offered",
+          "label": "Work along the table",
+          "outcomes": [
+            {
+              "text": "Three kinds of sandwich, a slice of something called brawn, and jelly. You are sick behind the coal shed at six and would do it again.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 9 },
+                { "type": "life_stat", "stat": "health", "delta": -2 },
+                { "type": "memory_card", "title": "Bunting in the Rain", "text": "The whole street at one long table, and a paper flag that came apart in the drizzle." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "run_with_the_other_children",
+          "label": "Run wild until dark",
+          "outcomes": [
+            {
+              "text": "You are out until nine o'clock, which has never happened before, and nobody notices because everyone is in the road.",
+              "effects": [
+                { "type": "attribute", "attribute": "stamina", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 7 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_fridge_humming",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1955, "to": 1975 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Cold Box in the Corner",
+      "body": "Two men in overalls bring in a cream cabinet on a sack barrow, and the kitchen suddenly has a low hum in it. {{role.parent.firstName}} keeps opening the door to look inside, where there is nothing but a bottle of milk and a bowl of dripping.",
+      "sources": [
+        { "title": "Domestic refrigeration in post-war Britain", "publisher": "Science Museum Group" }
+      ],
+      "confidence": "medium",
+      "choices": [
+        {
+          "id": "sit_and_listen_to_it",
+          "label": "Sit on the floor and listen to the hum",
+          "outcomes": [
+            {
+              "text": "It is the most modern sound in the house. You decide the kitchen is now the best room, and spend a winter there.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 5 },
+                { "type": "attribute", "attribute": "creativity", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sneak_the_milk",
+          "label": "Drink the cold milk straight from the bottle",
+          "outcomes": [
+            {
+              "text": "Milk that has never been in a pantry, cold enough to hurt your teeth. You are caught, and the telling-off is worth it.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 6 },
+                { "type": "relationship", "role": "parent", "delta": -3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mother_goes_back_to_work",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
+        { "id": "carer", "select": "new_person", "createIfMissing": true }
+      ],
+      "title": "A Coat and a Kiss at Seven",
+      "body": "{{role.mother.firstName}} has a job that starts at eight, which means a different house at seven, a different kettle, and a person called {{role.carer.firstName}} who does not know where the cups live.",
+      "choices": [
+        {
+          "id": "cry_at_the_door_every_morning",
+          "label": "Cry at the door each morning",
+          "outcomes": [
+            {
+              "text": "It becomes a ritual: five minutes of grief, then the day begins. {{role.mother.firstName}} cries in the car where you cannot see.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 7 },
+                { "type": "relationship", "role": "mother", "delta": -4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learn_the_new_routine",
+          "label": "Learn the new house quickly",
+          "outcomes": [
+            {
+              "text": "By the second week you know where the cups live and {{role.carer.firstName}} saves you the crusty end of the loaf. It is not the same, and it is all right.",
+              "effects": [
+                { "type": "attribute", "attribute": "adaptability", "delta": 1 },
+                { "type": "relationship", "role": "carer", "delta": 8 },
+                { "type": "life_stat", "stat": "happiness", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comfort_cloth_left_on_the_bus",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Left on the Number 38",
+      "body": "The corner of the old blanket that lives against your cheek is not in the pram, or the bag, or the pocket. It went somewhere between the stop and the front door, and the house is now the wrong shape.",
+      "choices": [
+        {
+          "id": "go_back_to_the_garage",
+          "label": "Make {{role.parent.firstName}} go back for it",
+          "outcomes": [
+            {
+              "text": "The conductor has it folded behind the till, and the walk home is a triumph. You will not lose it again for years.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 7 },
+                { "type": "relationship", "role": "parent", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "accept_the_loss",
+          "label": "Take the substitute offered",
+          "outcomes": [
+            {
+              "text": "A tea towel is not the same. You sleep badly for a fortnight and then, one night, you do not.",
+              "effects": [
+                { "type": "attribute", "attribute": "resilience", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tantrum_at_the_co_op_counter",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 4 },
+      "years": { "from": 1945, "to": 1972 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Queue Is Twelve Deep",
+      "body": "The queue at the counter goes out of the door, the ration book is open in {{role.mother.firstName}}'s hand, and the woman in front has been talking about margarine for six minutes. You want to go home and you want it audibly.",
+      "choices": [
+        {
+          "id": "scream_the_whole_queue_down",
+          "label": "Scream until the queue notices",
+          "outcomes": [
+            {
+              "text": "The queue notices. {{role.mother.firstName}} goes scarlet, abandons the shopping, and marches you home by the wrist in silence.",
+              "effects": [
+                { "type": "relationship", "role": "mother", "delta": -8 },
+                { "type": "life_stat", "stat": "stress", "delta": 8 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "count_the_tins",
+          "label": "Count the tins on the shelf",
+          "outcomes": [
+            {
+              "text": "Sixty-one tins, counted twice. The queue moves, the shopping is done, and {{role.mother.firstName}} buys you a broken biscuit on the way out.",
+              "effects": [
+                { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+                { "type": "relationship", "role": "mother", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "doctor_called_to_the_house",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 1, "max": 4 },
+      "years": { "from": 1948, "to": 1975 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
+        { "id": "doctor", "select": "new_person", "createIfMissing": true }
+      ],
+      "title": "The Black Bag on the Bed",
+      "body": "A car stops outside and {{role.doctor.firstName}} comes up the path with a bag and no hurry at all. The thermometer is shaken down, the stethoscope is cold, and {{role.parent.firstName}} answers questions in a low voice by the door.",
+      "sources": [
+        { "title": "The NHS and the family doctor, 1948 onwards", "publisher": "NHS History" }
+      ],
+      "confidence": "medium",
+      "choices": [
+        {
+          "id": "be_brave_for_the_doctor",
+          "label": "Hold still and answer properly",
+          "outcomes": [
+            {
+              "text": "You are told you are a good patient, which is a strange sort of praise and you take it anyway.",
+              "effects": [
+                { "type": "attribute", "attribute": "stressTolerance", "delta": 1 },
+                { "type": "life_stat", "stat": "health", "delta": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hide_under_the_eiderdown",
+          "label": "Refuse to come out",
+          "outcomes": [
+            {
+              "text": "The doctor examines you through a gap in the bedding, entirely unbothered, and prescribes something pink.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 4 },
+                { "type": "life_stat", "stat": "health", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snowman_before_the_thaw",
+      "category": "leisure",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Two Days of Snow",
+      "body": "Snow that is actually deep enough to matter, and the forecast says rain by Thursday. {{role.parent.firstName}} is already in a coat with a coal shovel, and the back garden is unbroken white.",
+      "choices": [
+        {
+          "id": "build_it_properly",
+          "label": "Build the biggest one on the street",
+          "outcomes": [
+            {
+              "text": "Three feet high, with a carrot from the kitchen and eyes of bottle tops. It stands until Tuesday and then leans over like a tired man.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 8 },
+                { "type": "attribute", "attribute": "creativity", "delta": 1 },
+                { "type": "memory_card", "title": "Two Days of Snow", "text": "A carrot nose and bottle-top eyes, and the whole street coming out to look." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stay_by_the_fire",
+          "label": "Watch from the window",
+          "outcomes": [
+            {
+              "text": "You watch {{role.parent.firstName}} do it alone through the glass, warm and slightly guilty and entirely content.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 4 },
+                { "type": "relationship", "role": "parent", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haircut_on_the_kitchen_chair",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Towel and the Good Scissors",
+      "body": "A towel round the shoulders, a chair in the middle of the lino, and {{role.parent.firstName}} with the good scissors and a look of concentration. The clippings fall on the towel in little dark heaps.",
+      "choices": [
+        {
+          "id": "sit_perfectly_still",
+          "label": "Sit like a statue",
+          "outcomes": [
+            {
+              "text": "It comes out straight and neat, and you are told you look like a proper schoolchild. You feel about six years old and are not yet four.",
+              "effects": [
+                { "type": "relationship", "role": "parent", "delta": 5 },
+                { "type": "attribute", "attribute": "appearance", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wriggle_and_complain",
+          "label": "Wriggle at the wrong moment",
+          "outcomes": [
+            {
+              "text": "There is a notch over one ear that cannot be fixed. {{role.parent.firstName}} says it will grow out, and it does, in about six weeks of being looked at.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 4 },
+                { "type": "attribute", "attribute": "humour", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunday_school_attendance_card",
+      "category": "neighbourhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "years": { "from": 1945, "to": 1985 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Card With Stars On It",
+      "body": "Sunday school is a cold hall, a piano slightly out of tune, and a card with a star for every week attended. {{role.parent.firstName}} says you may stop when you are old enough to decide, which is not yet.",
+      "choices": [
+        {
+          "id": "collect_the_stars",
+          "label": "Go every week for the stars",
+          "outcomes": [
+            {
+              "text": "You fill the card and get a book with a bookmark in it. You never read the book, and you keep the bookmark for years.",
+              "effects": [
+                { "type": "attribute", "attribute": "memory", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_the_awkward_question",
+          "label": "Ask why the ceiling has a hole in it",
+          "outcomes": [
+            {
+              "text": "The teacher says it is being seen to. You ask again the next week. Eventually someone patches the ceiling, which feels like a victory.",
+              "effects": [
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new_family_two_doors_down",
+      "category": "discrimination",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1948, "to": 1975 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "neighbour", "select": "new_person", "createIfMissing": true },
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Two Doors Down",
+      "body": "A family moves into the house two doors down, and the street's opinion arrives before they do. {{role.parent.firstName}} says one thing at the gate and another in the kitchen, and the grown-ups' voices carry.",
+      "sources": [
+        { "title": "The Empire Windrush and post-war Caribbean migration", "publisher": "The National Archives" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "say_hello_first",
+          "label": "Say hello over the wall",
+          "outcomes": [
+            {
+              "text": "{{role.neighbour.firstName}} gives you a piece of fruit you have never seen and tells you what it is called. You remember the word for the rest of your life.",
+              "effects": [
+                { "type": "relationship", "role": "neighbour", "delta": 10 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "repeat_what_you_heard",
+          "label": "Repeat what the gate said",
+          "outcomes": [
+            {
+              "text": "You say the word at the wall without knowing what it is. {{role.parent.firstName}} goes white and very quiet, and the apology is made by somebody else.",
+              "effects": [
+                { "type": "relationship", "role": "neighbour", "delta": -12 },
+                { "type": "life_stat", "stat": "stress", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "candles_because_the_power_is_off",
+      "category": "history",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 1970, "to": 1974 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "title": "Candles in the Front Room",
+      "body": "The power goes off at four and comes back at ten, on a schedule pinned to the fridge. The television is a dead grey eye and dinner is eaten by candlelight, which is exciting for the first hour and long after that.",
+      "sources": [
+        { "title": "The Three-Day Week, 1974", "publisher": "UK Parliament" },
+        { "title": "Electricity power cuts and the miners' strike, 1970-1974", "publisher": "National Grid" }
+      ],
+      "confidence": "high",
+      "choices": [
+        {
+          "id": "make_it_an_adventure",
+          "label": "Make a game of the dark",
+          "outcomes": [
+            {
+              "text": "You learn to do everything by candle, and to tell stories out loud in the dark. It is the best winter of your childhood and nobody else remembers it that way.",
+              "effects": [
+                { "type": "attribute", "attribute": "creativity", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "be_frightened_of_it",
+          "label": "Cling to the nearest adult",
+          "outcomes": [
+            {
+              "text": "Every shadow is a shape. You sleep in the same bed as your brother or sister for a month and are not teased about it, much.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 6 },
+                { "type": "life_stat", "stat": "happiness", "delta": -3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arm_in_a_sling_at_the_clinic",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
+      ],
+      "title": "Four Hours on a Plastic Chair",
+      "body": "You fell off the low wall and your wrist is the wrong shape. The waiting room has eleven other people, a fish tank with no fish, and a mother who keeps saying it will be seen soon.",
+      "choices": [
+        {
+          "id": "be_the_best_patient_going",
+          "label": "Sit quietly and let them set it",
+          "outcomes": [
+            {
+              "text": "The plaster goes on, the arm itches for six weeks, and every child in the street signs it in biro.",
+              "effects": [
+                { "type": "attribute", "attribute": "stressTolerance", "delta": 1 },
+                { "type": "life_stat", "stat": "health", "delta": -1 },
+                { "type": "relationship", "role": "mother", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "try_to_run_out",
+          "label": "Try to leave before the needle",
+          "outcomes": [
+            {
+              "text": "You get as far as the double doors. The nurse has done this before and settles you with a sticker and a lie about sweets.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 7 },
+                { "type": "attribute", "attribute": "courage", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cassette_in_the_back_of_the_car",
+      "category": "leisure",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "years": { "from": 1978, "to": 2004 },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Side B Again",
+      "body": "The same cassette has been playing since the motorway junction, and {{role.parent.firstName}} has stopped hearing it. You know every word and every gap where the tape stretches.",
+      "choices": [
+        {
+          "id": "sing_along_loudly",
+          "label": "Sing every word",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} joins in on the chorus badly and pretends not to know the words to the rude verse.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 6 },
+                { "type": "relationship", "role": "parent", "delta": 5 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_for_it_again",
+          "label": "Ask for it from the start again",
+          "outcomes": [
+            {
+              "text": "The tape rewinds with a mechanical whirr. It is the tenth time. Nobody in the front seats has the strength to say no.",
+              "effects": [
+                { "type": "attribute", "attribute": "memory", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tablet_at_the_kitchen_table",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "years": { "from": 2012, "to": 2026 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A Square of Bright Light",
+      "body": "The tablet lies flat on the table, playing something with a lot of colour and one repeating tune. {{role.parent.firstName}} is trying to have a conversation with another adult, and the screen has been quietly doing the parenting for twenty minutes.",
+      "choices": [
+        {
+          "id": "watch_it_all",
+          "label": "Watch it to the end",
+          "outcomes": [
+            {
+              "text": "You learn the tune and the words and three words in another language. When it is taken away the room is unbearable for four minutes.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 5 },
+                { "type": "life_stat", "stat": "stress", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "put_it_down_and_draw",
+          "label": "Push it away and get the crayons",
+          "outcomes": [
+            {
+              "text": "You draw the same house seven times with a different sky each time, and {{role.parent.firstName}} puts two of them on the fridge.",
+              "effects": [
+                { "type": "attribute", "attribute": "creativity", "delta": 1 },
+                { "type": "relationship", "role": "parent", "delta": 5 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fire_escape_on_the_fourth_floor",
+      "category": "neighbourhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cities": ["new_york"],
+      "cooldownYears": 5,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The Iron Ladder Outside the Window",
+      "body": "The fire escape is four floors of iron zigzag against the brick, and the window beside it opens with a shove. {{role.parent.firstName}} says the same sentence about it every morning and every evening.",
+      "choices": [
+        {
+          "id": "climb_out_when_no_one_looks",
+          "label": "Get one leg over the sill",
+          "outcomes": [
+            {
+              "text": "You are hauled back by the collar before your second foot leaves the room, and the window is nailed shut by the weekend.",
+              "effects": [
+                { "type": "life_stat", "stat": "stress", "delta": 8 },
+                { "type": "relationship", "role": "parent", "delta": -6 },
+                { "type": "attribute", "attribute": "impulseControl", "delta": -1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sit_and_watch_the_street",
+          "label": "Sit inside and watch the street from the sill",
+          "outcomes": [
+            {
+              "text": "You learn the block's whole cast from above: the man with the cart, the woman who shouts at the hydrant, the boys who are always late.",
+              "effects": [
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_ride_on_the_yellow_bus",
+      "category": "school",
+      "stages": ["early_childhood"],
+      "age": { "min": 4, "max": 5 },
+      "cities": ["new_york"],
+      "oncePerLife": true,
+      "title": "The Big Yellow Bus",
+      "body": "The bus is taller than the house and smells of diesel and hot vinyl. A woman with a clipboard checks a list of names, and the seat is so high that the street looks like a different street.",
+      "choices": [
+        {
+          "id": "sit_at_the_front",
+          "label": "Take the seat behind the driver",
+          "outcomes": [
+            {
+              "text": "You watch the whole route and can describe it, in order, weeks later. The driver starts saving you that seat.",
+              "effects": [
+                { "type": "attribute", "attribute": "memory", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sit_at_the_back",
+          "label": "Sit at the back with the big kids",
+          "outcomes": [
+            {
+              "text": "The back of the bus is a different country with its own laws. You are allowed in, on probation, and it goes to your head slightly.",
+              "effects": [
+                { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nurse_and_the_tradesmens_entrance",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 0, "max": 4 },
+      "when": { "path": "player.socialClass", "op": "==", "value": "upper" },
+      "oncePerLife": true,
+      "roles": [
+        { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
+        { "id": "nurse", "select": "new_person", "createIfMissing": true }
+      ],
+      "title": "The Nurse Knows the Routine",
+      "body": "There is a nurse who comes at seven and a doorman who knows the pram by sight. Your mother is in the drawing room with the telephone, and you are brought to her at eleven and at five, clean and on time.",
+      "choices": [
+        {
+          "id": "attach_to_the_nurse",
+          "label": "Hold the nurse's hand all day",
+          "outcomes": [
+            {
+              "text": "She is the person who knows your temperature and your favourite biscuit. She leaves when you are six, and it is the first real grief you have.",
+              "effects": [
+                { "type": "relationship", "role": "mother", "delta": -4 },
+                { "type": "life_stat", "stat": "happiness", "delta": 3 },
+                { "type": "attribute", "attribute": "empathy", "delta": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "perform_for_the_mother",
+          "label": "Save everything up for eleven o'clock",
+          "outcomes": [
+            {
+              "text": "You become excellent at being briefly delightful. It is a skill that will serve you well and cost you something you cannot name yet.",
+              "effects": [
+                { "type": "attribute", "attribute": "charisma", "delta": 1 },
+                { "type": "relationship", "role": "mother", "delta": 6 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rent_man_on_the_step",
+      "category": "money",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "when": { "path": "player.socialClass", "op": "==", "value": "working" },
+      "years": { "from": 1945, "to": 1980 },
+      "cities": ["london"],
+      "oncePerLife": true,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Friday on the Step",
+      "body": "The rent man comes on Friday with a book and a biro, and the money is counted out on the hall table before he arrives. This week the counting takes longer than usual and {{role.parent.firstName}} has gone quiet.",
+      "choices": [
+        {
+          "id": "stay_in_the_room",
+          "label": "Stay in the room and listen",
+          "outcomes": [
+            {
+              "text": "There is a conversation about next week, and a promise, and the door closes politely. Nobody explains anything to you and you understand all of it.",
+              "effects": [
+                { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+                { "type": "life_stat", "stat": "stress", "delta": 6 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "go_out_to_play",
+          "label": "Go out and leave them to it",
+          "outcomes": [
+            {
+              "text": "You play on the step until it is dark. When you come in, tea is on the table and nobody mentions Friday at all.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": 3 },
+                { "type": "attribute", "attribute": "resilience", "delta": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grandmothers_other_language",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 6,
+      "roles": [
+        { "id": "grandparent", "select": "grandparent", "when": { "path": "role.grandparent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Words for Things You Already Know",
+      "body": "{{role.grandparent.firstName}} says the names of things in a language your parents use only when they are tired or arguing. The bread, the window, the particular way you are held when you are ill.",
+      "choices": [
+        {
+          "id": "learn_the_words",
+          "label": "Repeat them back until they stick",
+          "outcomes": [
+            {
+              "text": "By five you have two words for everything, and one of them is a secret between you and {{role.grandparent.firstName}}.",
+              "effects": [
+                { "type": "attribute", "attribute": "languageAptitude", "delta": 1 },
+                { "type": "relationship", "role": "grandparent", "delta": 10 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "answer_in_english",
+          "label": "Answer in English",
+          "outcomes": [
+            {
+              "text": "{{role.grandparent.firstName}} smiles and switches to English and never asks again. Something small closes and you do not notice it closing.",
+              "effects": [
+                { "type": "relationship", "role": "grandparent", "delta": -3 },
+                { "type": "attribute", "attribute": "languageAptitude", "delta": -1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pigeon_on_the_window_ledge",
+      "category": "neighbourhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cities": ["new_york"],
+      "cooldownYears": 5,
+      "title": "A Bird With One Foot",
+      "body": "The pigeon has been on the ledge since Tuesday, one foot tucked up, entirely unbothered by the traffic six floors down. You have started saving crusts for it in a napkin.",
+      "choices": [
+        {
+          "id": "keep_feeding_it",
+          "label": "Feed it every day",
+          "outcomes": [
+            {
+              "text": "By Friday it is waiting for you. By the following Wednesday it has gone, and you look for it on the ledge for a fortnight.",
+              "effects": [
+                { "type": "attribute", "attribute": "empathy", "delta": 1 },
+                { "type": "life_stat", "stat": "happiness", "delta": 4 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shoo_it_away",
+          "label": "Bang the glass until it goes",
+          "outcomes": [
+            {
+              "text": "It clatters off into the air and does not come back. The ledge looks emptier than it did before the pigeon arrived.",
+              "effects": [
+                { "type": "life_stat", "stat": "happiness", "delta": -2 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
