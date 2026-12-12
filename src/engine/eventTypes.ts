@@ -12,7 +12,7 @@ import { STAT_TARGETS } from './domainHooks';
 import { z } from 'zod';
 import { ATTRIBUTE_IDS, LIFE_STATS } from './attributes';
 import { ConditionSchema, FlagNameSchema } from './conditionTypes';
-import { CitySchema, IdSchema, MoneyAmountSchema } from '../world/historyTypes';
+import { CitySchema, ConfidenceSchema, IdSchema, MoneyAmountSchema, SourceSchema } from '../world/historyTypes';
 import { TextTemplateSchema, YearRangeSchema } from '../writing/types';
 
 export const LIFE_STAGES = ['early_childhood', 'childhood', 'adolescence', 'adulthood', 'old_age'] as const;
@@ -289,10 +289,19 @@ export const EventDefSchema = z
     choices: z.array(ChoiceSchema).max(5).default([]),
     /** Effects applied as soon as the event is shown (before any choice). */
     immediate: z.array(EffectSchema).default([]),
+    /**
+     * Citation for a historical fact the event states (a date, a policy, a price, a law). Optional: an event made only
+     * of weather, mood and behaviour makes no historical claim. Sourced events also carry a confidence.
+     */
+    sources: z.array(SourceSchema).min(1).optional(),
+    confidence: ConfidenceSchema.optional(),
   })
   .superRefine((ev, ctx) => {
     if (ev.age && ev.age.min > ev.age.max) {
       ctx.addIssue({ code: 'custom', message: 'age.min must be <= age.max', path: ['age'] });
+    }
+    if (ev.sources && !ev.confidence) {
+      ctx.addIssue({ code: 'custom', message: 'a sourced event also needs a confidence', path: ['confidence'] });
     }
     const roleIds = new Set<string>();
     ev.roles.forEach((r, i) => {
