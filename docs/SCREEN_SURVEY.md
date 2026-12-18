@@ -136,3 +136,32 @@ timeline, notable-career minigame sessions (`src/ui/CareerPanel.tsx`,
 4. **Breadth: +40 new deep careers and +70 new lighter jobs** on top of the existing ~20
    (≈130 total). Deep = full ladder, workplace people, moments; light = 1–2 ranks, generic
    moments. This is the largest content job in the survey so far.
+
+## Relationships
+
+Today: Love tab = dating app (filters, shortlist, like/date/propose), partner page (home,
+money, work talk, family plans, strain, counselling, exit), parenting, will editor.
+Gaps found: dating app is not era-gated (a 1968 life gets an app); no friends system.
+
+1. **Meeting people (all chosen):** through your life (school, work, flatmates, clubs,
+   street, pub, gym); era-correct dating (dances/pubs/friends-of-friends → personal ads →
+   chat rooms → apps from the 2010s); going out as play (pick a night out, short scene,
+   approach people, chemistry; ties to Activities); friends of friends (networks grow,
+   partners bring circles, enemies spread rumours).
+
+## World — owner's core principles (raised during Relationships Q1)
+
+- **The point of being era-specific is bending history.** Business and politics can change
+  the course of events: laws you pass stay and affect the real economy; wars can be
+  started and must actually be fought and won or lost.
+- **At least 20 more countries at the same depth as London/New York**, so a life can flow
+  anywhere.
+- **Moving country:** pay for flights and visas, legal immigration routes, and the option
+  to **immigrate illegally** (with its own risks and status).
+- **Everything works in any country:** careers, fame, paths, business, politics.
+
+Current base (honest scale note): only London and New York exist, with UK/US packs for
+history, laws, economics and migration (`content/`, `src/world/migration.ts` — legal
+routes only: student, work, family, exceptional ability). Each new country needs its own
+history timeline, economics series, laws, office holders, migration rules, neighbourhoods,
+names and careers. 20 countries at London depth is many times the content that exists today.
