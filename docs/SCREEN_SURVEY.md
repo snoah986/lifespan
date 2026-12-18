@@ -148,6 +148,24 @@ Gaps found: dating app is not era-gated (a 1968 life gets an app); no friends sy
    chat rooms → apps from the 2010s); going out as play (pick a night out, short scene,
    approach people, chemistry; ties to Activities); friends of friends (networks grow,
    partners bring circles, enemies spread rumours).
+2. **Friends system (new; all chosen):** friend groups / crews (school crew, work lot, team,
+   uni flat; group vibe and drama; drift apart; reunite at reunions/funerals); hidden
+   loyalty that gets tested (back you in a fight, lend money, cover, or betray: grass, steal
+   a partner, take your business); doing things together (invite to activities; shared
+   moments build the bond, neglect fades it); friends live their own lives off-screen
+   (jobs, marriages, kids, prison, death) reported in the Feed, with the choice to step in.
+3. **Romance (all chosen):** real stages (talking → dating → official → moving in → engaged
+   → married; meeting parents, first holiday, proposal as a cinematic); compatibility and
+   clashes (personality, values, goals: kids, money, religion, career; arguments as
+   decisions; mismatches build until something breaks); cheating and affairs (either side;
+   hidden, caught, forgive or leave; tied to hidden traits); divorce for real (splitting the
+   home, custody, child maintenance, lawyers with money tiers, the ex who stays around).
+4. **Family (all chosen):** growing up shaped by parents' personalities, marriage and
+   money (divorce, step-parents, sibling rivalry, favourite/black sheep); raising kids
+   actively (kids have stats and personalities; parenting style shapes them and they
+   remember it); ageing parents (care home vs move in, who pays, sibling arguments, death
+   and the will); **play as your child** after death (inherit money, home, reputation,
+   feuds — a dynasty across generations).
 
 ## World — owner's core principles (raised during Relationships Q1)
 
