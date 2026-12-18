@@ -78,3 +78,18 @@ These come from AGENTS.md:
 - Money is shown only through `formatMoney`.
 - Cosmetic randomness is hash-based and never uses a gameplay RNG stream.
 - Full gamepad and keyboard navigation everywhere.
+
+## Where each piece lives
+
+| Screen | Files |
+|--------|-------|
+| Tokens, section colours, UI size, motion | `src/ui/frame/theme.css`, `frame.css`, `uiSettings.ts` |
+| Start page, settings, descent | `StartPage.tsx`, `Descent.tsx`, `Universe.tsx`, `universe.ts` |
+| Rail, feed, you-panel, clock | `Rail.tsx`, `sections.ts`, `Feed.tsx`, `feed.ts`, `YouPanel.tsx`, `Clock.tsx` |
+| Words for numbers | `words.ts` |
+| Decisions | `Decision.tsx` |
+| Profiles and drill-downs | `Profiles.tsx`, `dossier.ts` |
+| Portraits | `src/render/portrait/index.ts`, `Portrait.tsx` |
+| Map mode | `src/ui/map/MapMode.tsx`, `cityMap.ts` |
+| Path takeovers | `PathTakeover.tsx` (per-path looks at the end of `frame.css`) |
+| Chronicle | `src/ui/ChronicleView.tsx`, `chronicleFile.ts` |

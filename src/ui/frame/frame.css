@@ -482,3 +482,95 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
   --path-texture: repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.05) 0 1px, transparent 1px 4px);
   --path-display: ui-monospace, 'Cascadia Mono', Consolas, monospace; --path-weight: 700; --path-case: uppercase; --path-numbers: ui-monospace, Consolas, monospace;
 }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   The Chronicle: the complete file. Back among the stars the life began in, an index down the side, every part below. */
+
+.chron { --accent: #d8c08a; --accent-line: rgba(216, 192, 138, 0.28); position: fixed; inset: 0; display: grid; grid-template-columns: clamp(15rem, 17vw, 22rem) minmax(0, 1fr); color: var(--ink); }
+.chron .universe { opacity: 0.55; }
+.chron-index { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; padding: 2rem 1.4rem; background: rgba(6, 7, 12, 0.82); border-right: 1px solid var(--line); overflow-y: auto; }
+.chron-mark { margin: 0 0 1rem; font-family: var(--serif); font-size: 1.4rem; color: var(--accent); }
+.chron-index-name { margin: 0.6rem 0 0; font-family: var(--serif); font-size: 1.25rem; }
+.chron-index nav { display: flex; flex-direction: column; width: 100%; margin-top: 1.4rem; }
+.chron-index nav button { text-align: left; padding: 0.55rem 0.8rem; border: none; border-left: 2px solid transparent; background: none; color: var(--ink-dim); font: inherit; cursor: pointer; transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast); }
+.chron-index nav button:hover, .chron-index nav button:focus-visible { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+.chron-index nav button.on { color: var(--accent); border-left-color: var(--accent); }
+.chron-index-foot { margin-top: auto; width: 100%; display: grid; gap: 0.8rem; padding-top: 1.4rem; }
+.chron-score { margin: 0; display: flex; flex-direction: column; }
+.chron-score span { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+.chron-score strong { font-family: var(--serif); font-size: 2rem; font-weight: 500; color: var(--accent); }
+
+.chron-body { position: relative; z-index: 1; overflow-y: auto; scroll-behavior: smooth; padding: 0 clamp(2rem, 6vw, 8rem) 6rem; }
+.chron-cover { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 0.6rem; animation: fade-in 1.6s var(--ease) both; }
+.chron-cover .kicker { margin: 0; font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+.chron-cover h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(3rem, 6vw, 7rem); line-height: 1; }
+.chron-years { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--ink-dim); }
+.chron-faces { list-style: none; display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: clamp(0.8rem, 2vw, 2rem); margin: 2.6rem 0 2rem; padding: 0; }
+.chron-faces li { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; animation: rise-in var(--t-slow) var(--ease) both; }
+.chron-faces li:nth-child(2) { animation-delay: 120ms; } .chron-faces li:nth-child(3) { animation-delay: 240ms; } .chron-faces li:nth-child(4) { animation-delay: 360ms; }
+.chron-faces li:nth-child(5) { animation-delay: 480ms; } .chron-faces li:nth-child(6) { animation-delay: 600ms; } .chron-faces li:nth-child(7) { animation-delay: 720ms; } .chron-faces li:nth-child(8) { animation-delay: 840ms; }
+.chron-faces span { font-size: 0.8rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.chron-obituary { max-width: 46rem; margin: 0; font-family: var(--serif); font-size: 1.3rem; line-height: 1.6; color: var(--ink-dim); }
+
+.chron-part { padding: 3.4rem 0 1rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.chron-part h2 { margin: 0 0 1.4rem; font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 3vw, 3.2rem); color: var(--accent); }
+.chron-part h3 { margin: 1.6rem 0 0.7rem; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
+.chron-part .meta { color: var(--ink-faint); }
+
+.chron-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); gap: 3rem; align-items: start; }
+.chron-prose { font-family: var(--serif); font-size: 1.18rem; line-height: 1.7; max-width: 44rem; }
+.chron-prose h3 { font-family: var(--sans); }
+.chron-prose p { margin: 0 0 1rem; }
+.chron-infobox { position: sticky; top: 1rem; margin: 0; padding: 1.2rem; background: rgba(10, 11, 18, 0.85); border: 1px solid var(--accent-line); border-radius: var(--radius-lg); display: grid; gap: 0.7rem; }
+.chron-infobox div { display: grid; gap: 0.1rem; }
+.chron-infobox dt { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
+.chron-infobox dd { margin: 0; }
+
+.chron-lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.chron-line { margin: 0; padding: 1rem 1.1rem 0.6rem; background: rgba(10, 11, 18, 0.8); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.chron-line figcaption { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.4rem; }
+.chron-line .sparkline { width: 100%; height: auto; }
+.chron-line.line-health { --accent: var(--good); } .chron-line.line-stress, .chron-line.line-heat { --accent: var(--bad); } .chron-line.line-estate { --accent: var(--accent); }
+
+.chron-decade ol { list-style: none; margin: 0; padding: 0 0 0 1.2rem; border-left: 1px solid var(--accent-line); }
+.chron-decade li { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; padding: 0.55rem 0; }
+.chron-decade li::before { content: ''; position: absolute; left: calc(-1.2rem - 4px); top: 1rem; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); }
+.chron-decade li.kind-milestone::before, .chron-decade li.kind-turning::before { background: var(--accent); }
+.chron-when { font-family: var(--serif); font-size: 1.15rem; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
+.chron-when small { font-family: var(--sans); font-size: 0.72rem; color: var(--ink-faint); }
+.chron-decade p { margin: 0.2rem 0 0; color: var(--ink-dim); font-family: var(--serif); }
+
+.chron-cast ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.7rem; }
+.chron-cast li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; align-items: center; padding: 0.7rem; background: rgba(10, 11, 18, 0.8); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.chron-cast li.gone { opacity: 0.72; }
+.chron-cast li > div { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.chron-cast .person-link { font-size: 1.05rem; text-align: left; }
+.chron-feel { font-size: 0.85rem; font-family: var(--serif); font-style: italic; }
+.chron-feel.tone-good { color: var(--good); } .chron-feel.tone-bad { color: var(--bad); } .chron-feel.tone-warn { color: var(--warn); }
+
+.chron-causes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.chron-causes li { display: grid; gap: 0.2rem; padding: 0.9rem 1.1rem; background: rgba(10, 11, 18, 0.8); border-left: 2px solid var(--accent); }
+.chron-causes span { color: var(--ink-dim); font-family: var(--serif); font-style: italic; }
+.chron-memories { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1rem; }
+.chron-memories figure { margin: 0; padding: 1.2rem; background: #e9e1cf; color: #231d14; border-radius: 3px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); transform: rotate(-0.4deg); }
+.chron-memories figure:nth-child(even) { transform: rotate(0.5deg); }
+.chron-memories figcaption { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6b5d44; }
+.chron-memories p { margin: 0.5rem 0 0; font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; }
+
+.chron-traits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.6rem 1.6rem; }
+.chron-traits li { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem; padding: 0.5rem 0; }
+.chron-traits strong { font-family: var(--serif); font-weight: 500; }
+.chron-traits .sw-bar { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.chron-traits .sw-bar > span { display: block; height: 100%; background: var(--accent); }
+.chron-traits .tone-good { color: var(--good); } .chron-traits .tone-bad { color: var(--bad); }
+
+.chron-tree { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.chron-tree li { display: flex; gap: 0.8rem; align-items: baseline; padding: 0.4rem 0 0.4rem 0.8rem; border-left: 1px solid var(--accent-line); }
+.chron-score-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.4rem 1.6rem; }
+.chron-score-list li { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+.chron-heir-list { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.chron-heir { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.2rem 0.7rem 0.7rem; background: rgba(10, 11, 18, 0.85); border: 1px solid var(--accent-line); border-radius: var(--radius-lg); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.chron-heir:hover, .chron-heir:focus-visible { border-color: var(--accent); }
+.chron-heir span { display: flex; flex-direction: column; }
+.chron-heir small { color: var(--accent); }
+.chron-done { margin-top: 3rem; }
