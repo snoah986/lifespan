@@ -240,6 +240,26 @@ Today: nightlife/afterparties in Lifestyle for the rich; no general free-time sc
    regular somewhere); traditions & regulars (Sunday football, Friday curry, yearly
    holiday; missing or ending them is a moment).
 
+## Crime
+
+Today: deep syndicate path (Now brief, scores & ops, crew & turf, supply & opsec, heat &
+stash, laundering, factions, leverage, safehouses, getting out) and prison (businesses
+inside, release & licence).
+
+1. **Small end and way in (all chosen):** drift in through life (no crime button at first;
+   loan-shark favours, mates' offers, school hustles, being skint, your area; small choices
+   escalate); petty & opportunist crime (shoplifting, fare dodging, fiddling expenses,
+   knock-offs, benefit fraud, drink driving); white-collar crime (embezzlement, insider
+   trading, tax evasion, fraud, bribery; tied to Finance, Politics, Founder); being a victim
+   (mugged, burgled, scammed, assaulted; report, revenge or move on; affects mental health
+   and trust).
+2. **Arrest, court, record, prison (all chosen):** arrest & interview as a cinematic (stay
+   silent, lie, grass, solicitor with money tiers: duty vs paid); court as a cinematic
+   (jury, witnesses who may be your friends, barrister, verdict, sentence; plea bargains
+   first); a record that follows you (blocks jobs, visas, renting, travel; spent under real
+   era/country rules; background checks catch it); deeper prison life (cellmates with
+   profiles, gangs, education, visits, contraband, parole; the outside world moves on).
+
 ## World — owner's core principles (raised during Relationships Q1)
 
 - **The point of being era-specific is bending history.** Business and politics can change
