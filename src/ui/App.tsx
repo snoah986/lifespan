@@ -63,7 +63,7 @@ export function App() {
     case 'play':
       return <Play game={screen.game} onDeath={() => setScreen({ name: 'chronicle', game: screen.game })} onQuit={() => setScreen({ name: 'title' })} />;
     case 'chronicle':
-      return <ChronicleView state={screen.game.state} onDone={() => setScreen({ name: 'title' })} onContinueAsHeir={(id) => {
+      return <ChronicleView game={screen.game} onDone={() => setScreen({ name: 'title' })} onContinueAsHeir={(id) => {
         const next = Game.start(continueAsHeir(screen.game.state, id), content);
         void saves.write(saveIdFor(next.state.seed), next.save());
         setScreen({ name: 'play', game: next });

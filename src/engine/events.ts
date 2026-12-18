@@ -271,6 +271,7 @@ export function resolveContentChoice(liveSim: Sim, card: Card, choiceId: string)
   const outcomes = choice.outcomes.filter((o) => check(sim, o.when, card.roles));
   const outcome = sim.rng.events.weighted((outcomes.length ? outcomes : choice.outcomes).map((o) => ({ item: o, weight: o.weight })));
   const text = write(sim, outcome.text, card.roles);
+  const before = shiftBase(sim, card);
   applyEffects(sim, outcome.effects, card.roles, ev.id);
   const label = card.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
   log(sim, {
@@ -281,8 +282,38 @@ export function resolveContentChoice(liveSim: Sim, card: Card, choiceId: string)
     significance: Math.min(5, 2 + outcome.effects.filter((e) => e.type === 'memory' || e.type === 'bond' || e.type === 'have_child').length),
     npcIds: Object.values(card.roles),
     causes: card.causes,
+    choice: label,
+    outcome: text,
+    shift: shiftSince(sim, before),
   });
   return text;
+}
+
+interface ShiftBase {
+  health: number;
+  happiness: number;
+  stress: number;
+  cash: Money;
+  rel: [string, number][];
+}
+
+function shiftBase(sim: Sim, card: Card): ShiftBase {
+  const p = sim.state.player;
+  const ids = [...new Set(Object.values(card.roles))].filter((id) => sim.state.npcs[id]);
+  return { health: p.health, happiness: p.happiness, stress: p.stress, cash: { ...p.money }, rel: ids.map((id) => [id, sim.state.npcs[id]!.relationship]) };
+}
+
+/** What a choice changed, recorded on its log entry so the feed can show it. Reads state only; rolls nothing. */
+function shiftSince(sim: Sim, b: ShiftBase): LogEntry['shift'] {
+  const p = sim.state.player;
+  const out: NonNullable<LogEntry['shift']> = {};
+  if (p.health !== b.health) out.health = p.health - b.health;
+  if (p.happiness !== b.happiness) out.happiness = p.happiness - b.happiness;
+  if (p.stress !== b.stress) out.stress = p.stress - b.stress;
+  if (p.money.currency === b.cash.currency && p.money.units !== b.cash.units) out.cash = { currency: p.money.currency, units: p.money.units - b.cash.units };
+  const bonds = b.rel.map(([npcId, was]) => ({ npcId, delta: (sim.state.npcs[npcId]?.relationship ?? was) - was })).filter((x) => x.delta !== 0);
+  if (bonds.length) out.bonds = bonds;
+  return Object.keys(out).length ? out : undefined;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
