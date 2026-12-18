@@ -133,8 +133,8 @@
    ],
    "category": "politics",
    "title": "Ernst Reuter elected Lord Mayor",
-   "headline": "City council chooses Reuter for the Rotes Rathaus",
-   "description": "Ernst Reuter, a Social Democrat, becomes Lord Mayor. In a city run by four powers, what a mayor can actually do remains to be seen.",
+   "headline": "Council elects Reuter; the Soviets block him",
+   "description": "The council elects Ernst Reuter, a Social Democrat, as Lord Mayor, but the Soviet authorities withhold their consent and he cannot take office. A city run by four powers learns what a veto means.",
    "sources": [
     {
      "title": "Ernst Reuter",
@@ -278,7 +278,7 @@
    "category": "politics",
    "title": "Two Berlins",
    "headline": "East Berlin becomes capital of the GDR",
-   "description": "There are now two city governments in Berlin, and East Berlin becomes capital of a second German state.",
+   "description": "Since the split of 1948 there have been two city governments in Berlin, and now East Berlin becomes capital of a second German state.",
    "playerEffects": {
     "stress": 2
    },
@@ -355,19 +355,19 @@
     "berlin"
    ],
    "category": "social",
-   "title": "Marienfelde refugee camp opens",
-   "headline": "Transit camp for refugees from the East",
-   "description": "A transit camp opens in Marienfelde for refugees from the East. They will keep coming for more than a decade.",
+   "title": "Refugee reception centre opens",
+   "headline": "Emergency reception centre for refugees from the East opens",
+   "description": "An emergency reception centre opens in Charlottenburg for refugees from the East. They will keep coming for more than a decade.",
    "sources": [
     {
      "title": "Timeline of Berlin",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
      "year": 2026,
-     "note": "18 January 1950: Marienfelde refugee transit camp opened."
+     "note": "18 January 1950: refugee reception opened (Timeline_of_Berlin lists it as Marienfelde; de.wikipedia 'Notaufnahmelager Marienfelde' places the 1950 centre at Kuno-Fischer-Straße, Charlottenburg, with Marienfelde inaugurated 14 April 1953)."
     }
    ],
-   "confidence": "high"
+   "confidence": "medium"
   },
   {
    "id": "berlinale_1951",
@@ -494,9 +494,6 @@
    "title": "Guest workers recruited",
    "headline": "Bonn signs first recruitment agreement for foreign workers",
    "description": "The economy is short of hands, and the government starts recruiting workers from abroad. Nobody in an office in Bonn imagines that many of them will stay.",
-   "macro": {
-    "unemploymentDeltaBp": -50
-   },
    "sources": [
     {
      "title": "Gastarbeiter",
@@ -521,7 +518,7 @@
    "category": "culture",
    "title": "Interbau building exhibition",
    "headline": "Hansaviertel rebuilt by the world's architects",
-   "description": "Architects from around the world, Le Corbusier and Niemeyer among them, build in the Hansa quarter as part of the city's reconstruction.",
+   "description": "Architects from around the world, among them Oscar Niemeyer and Arne Jacobsen, build in the Hansa quarter as part of the city's reconstruction.",
    "sources": [
     {
      "title": "Interbau",
@@ -600,9 +597,6 @@
    "playerEffects": {
     "stress": 15,
     "happiness": -10
-   },
-   "macro": {
-    "unemploymentDeltaBp": 100
    },
    "sources": [
     {
@@ -1072,7 +1066,7 @@
    ],
    "category": "conflict",
    "title": "German Autumn",
-   "headline": "Seven weeks of terror end in a single night",
+   "headline": "Six weeks of terror end in a single night",
    "description": "A season of kidnapping and hijacking by the Red Army Faction, including the abduction of the employers' leader Hanns Martin Schleyer, ends in October. The country is left jumpy and suspicious.",
    "playerEffects": {
     "stress": 6
@@ -1824,7 +1818,7 @@
    "category": "politics",
    "title": "New Chancellery completed",
    "headline": "Federal Chancellery completed in Berlin",
-   "description": "The new Federal Chancellery is completed, and the government is now fully in Berlin.",
+   "description": "The new Federal Chancellery is completed, and the Chancellor now governs from Berlin.",
    "sources": [
     {
      "title": "Timeline of Berlin",
@@ -2199,7 +2193,7 @@
    "category": "social",
    "title": "'Wir schaffen das'",
    "headline": "Germany opens its doors to refugees",
-   "description": "Large numbers of refugees arrive in Germany, and the Chancellor says the country can manage. The arrivals and the argument both go on for years.",
+   "description": "Large numbers of refugees arrive in Germany, days after the Chancellor said the country could manage. The arrivals and the argument both go on for years.",
    "playerEffects": {
     "stress": 2
    },
@@ -2309,7 +2303,7 @@
    ],
    "category": "health",
    "title": "Coronavirus restrictions",
-   "headline": "Contact bans and curfews across Germany",
+   "headline": "Contact bans across Germany; curfews in some states",
    "description": "Schools and bars close and contact outside the household is restricted. Berlin, a city that prided itself on never closing, goes quiet.",
    "playerEffects": {
     "stress": 8,
@@ -2369,7 +2363,7 @@
    "category": "technology",
    "title": "Tegel closes",
    "headline": "Last flight leaves Berlin's old airport",
-   "description": "The last scheduled flight leaves Tegel, the airport that served West Berlin.",
+   "description": "The last scheduled flight leaves Tegel, West Berlin's main airport for decades.",
    "sources": [
     {
      "title": "Berlin Tegel Airport",
