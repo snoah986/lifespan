@@ -108,3 +108,31 @@ youth track (`src/engine/schooling.ts`, `src/ui/SchoolPanel.tsx`).
    friends weigh in), then real applications for the chosen route (UCAS/college/
    apprenticeship/jobs: statements, interviews) with offers and rejections arriving in the
    Feed over weeks.
+
+## Jobs
+
+Today: ~20 careers, job market, armed forces & intelligence, education doors, power plays
+(overtime, take credit, cover, push for raise, extra shift), quick gigs, reputation, role
+timeline, notable-career minigame sessions (`src/ui/CareerPanel.tsx`,
+`src/systems/careerOverview.ts`, `src/data/careers.ts`).
+
+1. **Doing a job:** lock in or coast (drives performance, promotion, sacking, stress/
+   burnout); real workplace people with profiles (boss, colleagues, customers; politics,
+   work bestie, promotion rival, romance); big cinematic work moments (interview, first
+   day, promotion panel, sacked, big mistake, whistleblowing, dramatic quit). Not chosen:
+   per-career skill minigames.
+2. **Getting a job (all chosen):** listings board of real vacancies at real employers (each
+   with a profile; pay, hours, requirements, commute; refresh over time; medium changes by
+   era: newspaper → Jobcentre → online); who you know (contacts get you in, skip
+   requirements, owe a favour); interview as a cinematic scene (answers, outfit, CV lies;
+   stats + choices decide); real rejection (most fail without quals/contacts; replies or
+   silence arrive in the Feed over weeks).
+3. **Progression (all chosen):** real career ladders (real ranks; promotion needs
+   performance, time served, quals, sometimes beating a rival; era pay scales); switching
+   and retraining mid-life (night school, courses, start at the bottom, partial carry-over);
+   workers' rights and unions (join, strike — tied to world events like the Miners' Strike —
+   tribunals, redundancy and payouts); self-employment in your trade, bridging to the
+   path-business rule with real employees.
+4. **Breadth: +40 new deep careers and +70 new lighter jobs** on top of the existing ~20
+   (≈130 total). Deep = full ladder, workplace people, moments; light = 1–2 ranks, generic
+   moments. This is the largest content job in the survey so far.
