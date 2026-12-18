@@ -137,10 +137,10 @@ export class Economy {
       }
       case 'DEM': {
         if (date >= EURO_BOOK_DAY) {
-          const usdPerEurBp = BigInt(this.rateBp('DE' as Country, 'usd_per_eur', date) ?? 11_000);
+          const usdPerEurBp = BigInt(this.rateBp('DE', 'usd_per_eur', date) ?? 11_000);
           return [usdPerEurBp * USD.DOLLAR, DEM.EURO * 10_000n];
         }
-        const demPerUsdBp = BigInt(this.rateBp('DE' as Country, 'dem_per_usd', date) ?? 42_000);
+        const demPerUsdBp = BigInt(this.rateBp('DE', 'dem_per_usd', date) ?? 42_000);
         return [USD.DOLLAR * 10_000n, DEM.MARK * demPerUsdBp];
       }
     }

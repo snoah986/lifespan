@@ -3,6 +3,10 @@ import { PLAYABLE_CITIES, cityProfile, countryProfile, isNationalLeaderOffice, t
 import { officeLadder } from '../paths/politicsOffices';
 import { givenName, surname } from '../data/names';
 import { createRngSet } from '../engine/rng';
+import { dayFromIso } from '../engine/calendar';
+import { DEM, formatMoney, money } from '../engine/money';
+import { loadContentDir } from '../content/loader';
+import { Economy } from './economy';
 
 describe('Germany (registry stage)', () => {
   it('exists but stays out of the city picker until its economics packs land', () => {
@@ -28,5 +32,22 @@ describe('Germany (registry stage)', () => {
     const rng = createRngSet('de-names').npc;
     expect(['Peter', 'Klaus', 'Hans', 'Jürgen', 'Dieter', 'Günther', 'Horst', 'Manfred', 'Uwe', 'Wolfgang', 'Werner', 'Rolf', 'Michael', 'Bernd', 'Helmut', 'Rainer']).toContain(givenName('de', 'male', 1948, rng));
     expect(surname('de', rng)).toMatch(/^[A-ZÄÖÜ]/);
+  });
+
+  it('prices German lives in Reichsmark, Deutsche Mark and euro from sourced packs', () => {
+    const economy = new Economy(loadContentDir('content').economics);
+    const fmt = (iso: string) => formatMoney(economy.averageWeeklyEarnings('DE', dayFromIso(iso)), { date: dayFromIso(iso) });
+    expect(fmt('1946-07-01')).toMatch(/^RM /);
+    expect(fmt('1975-07-01')).toMatch(/^DM /);
+    expect(fmt('2010-07-01')).toMatch(/^€/);
+    // SGB VI Anlage 1: DM 6,101 a year in 1960, about DM 116.90 a week.
+    const w1960 = economy.averageWeeklyEarnings('DE', dayFromIso('1960-07-01'));
+    expect(Number(w1960.units / DEM.PFENNIG)).toBeCloseTo(11690, -1);
+    // A hundred 1960 marks buy what roughly €270 bought in 2023 (Destatis CPI, spliced series).
+    const real = economy.inflate(money('DEM', 100n * DEM.MARK), dayFromIso('1960-07-01'), dayFromIso('2023-07-01'));
+    expect(Number(real.units / DEM.EURO_CENT) / 100).toBeGreaterThan(250);
+    expect(Number(real.units / DEM.EURO_CENT) / 100).toBeLessThan(300);
+    // Bretton Woods: DM 4.20 to the dollar in 1955.
+    expect(economy.rateBp('DE', 'dem_per_usd', dayFromIso('1955-07-01'))).toBeCloseTo(42107, -1);
   });
 });
