@@ -220,6 +220,26 @@ exile); "buy vehicle" in School. No ordinary possessions.
    pawn, bailiff seizure, classics appreciate); inventory with profiles (bought when/where,
    condition, value now, memories; heirlooms pass to kids).
 
+## Activities
+
+Today: nightlife/afterparties in Lifestyle for the rich; no general free-time screen.
+
+1. **Free time (all chosen):** nights out as short scenes (pub, club, party, gig, match;
+   who you talk to, how much you drink, trouble; ties to meeting people); hobbies you level
+   up over years (gym, boxing, music, gaming, cooking, art, cars → talent pathway or side
+   income); era-correct holidays and travel (Butlins → package holidays → city breaks; with
+   friends/partner/family; links to moving country); vices with real pull (gambling,
+   drinking, drugs, smoking; tied to hidden addiction vulnerability, health, money, crime).
+   **Owner rule: activities must never feel like BitLife** (one-tap generic activity
+   buttons) — each should be specific, varied and consequential.
+2. **Anti-BitLife activity design (all chosen):** plans & invites (birthdays, stag dos,
+   weddings; organise your own: who, where, when; declining has consequences); things go
+   off-script (fights, bumping into an ex, getting scouted, losing your phone, raids,
+   meeting a future business partner — rarely the same twice); era & place specific (80s
+   raves, 90s Blockbuster, 2000s MSN, Notting Hill Carnival, NYC block parties, becoming a
+   regular somewhere); traditions & regulars (Sunday football, Friday curry, yearly
+   holiday; missing or ending them is a moment).
+
 ## World — owner's core principles (raised during Relationships Q1)
 
 - **The point of being era-specific is bending history.** Business and politics can change
