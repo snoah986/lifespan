@@ -197,7 +197,7 @@
     "adolescence"
    ],
    "age": {
-    "min": 4,
+    "min": 2,
     "max": 16
    },
    "years": {
@@ -351,13 +351,6 @@
      "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
      "year": 2026,
      "note": "18 January 1950: refugee reception opened (Timeline_of_Berlin lists it as Marienfelde; de.wikipedia 'Notaufnahmelager Marienfelde' places the 1950 centre at Kuno-Fischer-Straße, Charlottenburg, with Marienfelde inaugurated 14 April 1953)."
-    },
-    {
-     "title": "Timeline of Berlin",
-     "publisher": "Wikipedia (en)",
-     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
-     "year": 2026,
-     "note": "1949: City divided into East Berlin and West Berlin; East Berlin becomes capital of the German Democratic Republic."
     }
    ],
    "confidence": "medium"
@@ -412,7 +405,7 @@
      "label": "Stay home by the radio",
      "outcomes": [
       {
-       "text": "RIAS reports every hour. You learn what a curfew is from the other side of a wall that is not built yet.",
+       "text": "RIAS reports every hour. You learn what martial law is from the other side of a wall that is not built yet.",
        "effects": [
         {
          "type": "attribute",
@@ -507,7 +500,7 @@
     "max": 60
    },
    "years": {
-    "from": 1961,
+    "from": 1964,
     "to": 1973
    },
    "cities": [
@@ -568,13 +561,6 @@
      "url": "https://en.wikipedia.org/wiki/Gastarbeiter",
      "year": 2026,
      "note": "Migrant workers who moved to West Germany between 1955 and 1973 as part of a formal guest worker programme."
-    },
-    {
-     "title": "Gastarbeiter",
-     "publisher": "Wikipedia (en)",
-     "url": "https://en.wikipedia.org/wiki/Gastarbeiter",
-     "year": 2026,
-     "note": "Guest worker programme covered migrants who moved to West Germany between 1955 and 1973."
     }
    ],
    "confidence": "medium"
@@ -619,7 +605,7 @@
      "label": "Go to Bernauer Strasse",
      "outcomes": [
       {
-       "text": "A woman throws a bundle from a window on the other side. Someone catches it. You stand there until dark.",
+       "text": "On the far pavement, people lean out of their windows and call down to friends on your side. You stand there until dark.",
        "effects": [
         {
          "type": "life_stat",
@@ -651,6 +637,10 @@
          "type": "life_stat",
          "stat": "happiness",
          "delta": -6
+        },
+        {
+         "type": "set_flag",
+         "flag": "wrote_family_envelope"
         }
        ]
       }
@@ -672,7 +662,7 @@
    "id": "ber_wall_waving",
    "category": "family",
    "title": "Waving from a Platform",
-   "body": "On Sundays you climb a wooden viewing platform and wave across the death strip to a grandparent in a window on the other side. Neither of you can hear the other.",
+   "body": "On Sundays you climb a wooden viewing platform and wave across the border strip to a grandparent in a window on the other side. Neither of you can hear the other across the strip.",
    "stages": [
     "childhood",
     "adolescence"
@@ -727,8 +717,8 @@
   {
    "id": "ber_kennedy_crowd",
    "category": "history",
-   "title": "The President on the Balcony",
-   "body": "Half the city crowds in front of Rathaus Schöneberg to see the American president. When he says the German sentence, the roar comes up from the crowd like weather.",
+   "title": "The President on the Steps",
+   "body": "A vast crowd fills the square in front of Rathaus Schöneberg to see the American president. When he says the German sentence, the roar comes up from the crowd like weather.",
    "stages": [
     "childhood",
     "adolescence",
@@ -837,7 +827,7 @@
      "label": "Sit still and say nothing at the checkpoint",
      "outcomes": [
       {
-       "text": "A long wait at the checkpoint, then the long grey road; the way back in is through Dreilinden. You know every pothole by the time you are grown.",
+       "text": "A long wait at the checkpoint, then the long grey road; on the Helmstedt road, the way back in is through Dreilinden. You know every pothole by the time you are grown.",
        "effects": [
         {
          "type": "life_stat",
@@ -1151,7 +1141,7 @@
    "id": "ber_fernsehturm_from_west",
    "category": "neighbourhood",
    "title": "The Tower on the Other Side",
-   "body": "The new television tower over Alexanderplatz is visible from your side too. On sunny days the sphere throws a cross of light that the Western papers delight in calling the Pope's revenge.",
+   "body": "The new television tower over Alexanderplatz is visible from your side too. On sunny days the sphere throws a cross of light that Berliners call the Pope's revenge.",
    "stages": [
     "childhood",
     "adolescence"
@@ -1162,7 +1152,7 @@
    },
    "years": {
     "from": 1969,
-    "to": 1975
+    "to": 1971
    },
    "cities": [
     "berlin"
@@ -1213,7 +1203,7 @@
    },
    "years": {
     "from": 1979,
-    "to": 1989
+    "to": 1984
    },
    "cities": [
     "berlin"
@@ -1279,7 +1269,7 @@
    "id": "ber_may_day_riot",
    "category": "crime",
    "title": "Labour Day in SO 36",
-   "body": "The May Day street party in Kreuzberg tips into something else after dark: a burning supermarket, cobbles in the air, riot police at both ends of the Oranienstrasse.",
+   "body": "The May Day street party in Kreuzberg tips into something else after dark: fires in the street, cobbles in the air, riot police at both ends of the Oranienstrasse.",
    "stages": [
     "adolescence",
     "adulthood"
@@ -1303,7 +1293,7 @@
      "label": "Get out before it turns",
      "outcomes": [
       {
-       "text": "You walk home through Görlitzer Park with your heart going and your jacket on inside out.",
+       "text": "You walk home across the old Görlitzer Bahnhof wasteland with your heart going and your jacket on inside out.",
        "effects": [
         {
          "type": "life_stat",
@@ -1372,7 +1362,7 @@
    },
    "years": {
     "from": 1989,
-    "to": 1995
+    "to": 1989
    },
    "cities": [
     "berlin"
@@ -1519,7 +1509,7 @@
    "id": "ber_welcome_money",
    "category": "money",
    "title": "A Hundred Marks Welcome",
-   "body": "Visitors from the East queue round the block outside the banks for their welcome money, the small sum in D-Marks the West hands every visitor, then queue again outside every shop.",
+   "body": "Visitors from the East queue round the block outside the banks for their welcome money, a hundred D-Marks, which each visitor may collect once a year, then queue again outside every shop.",
    "stages": [
     "childhood",
     "adolescence",
@@ -1531,7 +1521,7 @@
    },
    "years": {
     "from": 1989,
-    "to": 1990
+    "to": 1989
    },
    "cities": [
     "berlin"
@@ -1568,6 +1558,13 @@
      "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
      "year": 2026,
      "note": "Berlin Wall opened on 9 November 1989."
+    },
+    {
+     "title": "Begrüßungsgeld",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Begr%C3%BC%C3%9Fungsgeld",
+     "year": 2026,
+     "note": "Raised to DM 100 in 1988 and limited to once a year; paid to each visitor on showing identity papers; payments stopped on 29 December 1989."
     }
    ],
    "confidence": "high"
@@ -1658,7 +1655,7 @@
    "id": "ber_monetary_union_shop",
    "category": "work",
    "title": "The Day the D-Mark Went East",
-   "body": "Monetary union. The East's shops empty their shelves overnight and fill them with Western brands. Over there, people queue to watch the prices go up in a currency they have wanted for years.",
+   "body": "Monetary union. The East's shops empty their shelves overnight and fill them with Western brands. Over there, people queued outside the banks at midnight for a currency they have wanted for years.",
    "stages": [
     "adulthood"
    ],
@@ -1741,7 +1738,7 @@
      "label": "Go to the Reichstag",
      "outcomes": [
       {
-       "text": "A vast crowd, a lot of sparklers, and a feeling of being inside history which lasts until about the tram home.",
+       "text": "A vast crowd, a lot of sparklers, and a feeling of being inside history which lasts until about the U-Bahn home.",
        "effects": [
         {
          "type": "life_stat",
@@ -2193,7 +2190,7 @@
    },
    "years": {
     "from": 2005,
-    "to": 2023
+    "to": 2022
    },
    "cities": [
     "berlin"
@@ -2521,7 +2518,7 @@
    "id": "ber_breitscheidplatz",
    "category": "history",
    "title": "The Christmas Market",
-   "body": "A lorry has been driven into the Christmas market at Breitscheidplatz, under the broken church. The city goes very quiet. The next evening, the market opens again.",
+   "body": "A lorry has been driven into the Christmas market at Breitscheidplatz, under the broken church. The city goes very quiet. Three days later, the market opens again.",
    "stages": [
     "adolescence",
     "adulthood",
@@ -2717,7 +2714,7 @@
      "label": "Wait it out",
      "outcomes": [
       {
-       "text": "You vote at seven minutes past six. Two years later the court says everyone has to do it again.",
+       "text": "You vote at seven minutes past six. A year later the state's constitutional court says everyone has to do it again.",
        "effects": [
         {
          "type": "life_stat",
@@ -2757,13 +2754,6 @@
      "url": "https://en.wikipedia.org/wiki/2023_Berlin_repeat_state_election",
      "year": 2026,
      "note": "The 2021 Berlin state election held on 26 September 2021 was declared invalid due to irregularities."
-    },
-    {
-     "title": "2023 Berlin repeat state election",
-     "publisher": "Wikipedia (en)",
-     "url": "https://en.wikipedia.org/wiki/2023_Berlin_repeat_state_election",
-     "year": 2026,
-     "note": "Held on 12 February 2023 because the 2021 election was declared invalid."
     }
    ],
    "confidence": "medium"
@@ -2826,22 +2816,18 @@
      "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
      "year": 2026,
      "note": "Construction started 13 August 1961."
-    },
-    {
-     "title": "Berlin Wall",
-     "publisher": "Wikipedia (en)",
-     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
-     "year": 2026,
-     "note": "Berlin Wall opened on 9 November 1989."
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "when": {
+    "flag": "wrote_family_envelope"
+   }
   },
   {
    "id": "ber_marathon",
    "category": "health",
    "title": "Forty-Two Kilometres Through Berlin",
-   "body": "The marathon runs through every part of the city, past places that used to be on opposite sides of a wall. Training starts in the dark in March.",
+   "body": "The marathon runs through both halves of the city, past places that used to be on opposite sides of a wall. Training starts in the dark in March.",
    "stages": [
     "adulthood"
    ],
@@ -2850,7 +2836,7 @@
     "max": 60
    },
    "years": {
-    "from": 1990,
+    "from": 2000,
     "to": 2026
    },
    "cities": [
@@ -2895,7 +2881,7 @@
      "label": "Stand on the corner and cheer",
      "outcomes": [
       {
-       "text": "You shout 'Weiter!' at forty thousand strangers. Your voice is gone by Tuesday.",
+       "text": "You shout 'Weiter!' at thousands of strangers. Your voice is gone by Tuesday.",
        "effects": [
         {
          "type": "life_stat",
