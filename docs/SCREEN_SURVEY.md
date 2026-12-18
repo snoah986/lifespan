@@ -67,3 +67,23 @@ in the same panel.
      feels different rather than walled-off; near-affordable ones show what's missing.
    Not chosen: no-money choices showing a payment route.
    **Open:** owner wants still more ways for money to matter — expand in the Money section.
+
+## School
+
+Today: stages primary → uni (+ adult learning); 3 term actions from a list; report card,
+qualifications, clubs/sport/music, cliques, discipline, digs, uni applications, alumni,
+youth track (`src/engine/schooling.ts`, `src/ui/SchoolPanel.tsx`).
+
+1. Rejected: the stock loops (timetable week, moments-only, keep 3 actions, sliders) and a
+   proposed "stance + calendar + standings" design — **too passive**. School must be
+   something you actively play.
+2. **Active school play (chosen):**
+   - **Lock in or not:** an explicit, ongoing choice to lock in (study hard) or not, which
+     drives grades.
+   - **Choose clubs** and activities.
+   - **Schemes & hustles:** tuck-shop hustle, selling sweets/vapes, house parties, running
+     for head boy/girl, starting a band, pranks, settling rivalries.
+   - **Sports day** as a big event, with the chance to be **called up for trials** (e.g.
+     football academy) — treated as a major life moment (ties into the existing youth
+     track / football path).
+   Not chosen: walking a school map, free interactions with anyone, lessons as minigames.
