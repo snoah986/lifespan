@@ -13,7 +13,7 @@ import type { GameState, RoyaltyState } from '../engine/state';
 import { addCorrespondence } from '../engine/desk';
 import { givenName, surname } from '../data/names';
 import { politicsOf } from '../paths/politics';
-import { regionOfCountry } from '../world/countries';
+import { byCountry, regionOfCountry } from '../world/countries';
 
 export const UK_HOUSE = 'Windsor';
 
@@ -279,7 +279,7 @@ export function coronate(sim: Sim): { ok: boolean; text: string } {
   const age = playerAge(sim);
   if (age < 18) r.regency = { untilDay: s.day + Math.round((18 - age) * 365.25), regent: r.marriedIn ? 'the senior royal' : 'the Lord Chamberlain' };
   r.rank = 'monarch';
-  r.title = r.country === 'UK' ? 'Monarch' : 'Sovereign';
+  r.title = byCountry(r.country, { UK: 'Monarch', US: 'Sovereign' });
   r.coronationDay = s.day;
   r.successionRank = undefined;
   r.publicApproval = clamp(r.publicApproval + 5, 0, 100);
@@ -313,10 +313,10 @@ export function claimThrone(sim: Sim, house = UK_HOUSE): { ok: boolean; text: st
   }
   s.royalty = {
     active: true,
-    country: s.country === 'US' ? 'US' : 'UK',
+    country: byCountry<'UK' | 'US'>(s.country, { US: 'US', UK: 'UK' }),
     house,
     rank: 'monarch',
-    title: s.country === 'US' ? 'Sovereign' : 'Monarch',
+    title: byCountry(s.country, { US: 'Sovereign', UK: 'Monarch' }),
     legitimacy,
     publicApproval: clamp(38 + legitimacy / 5, 0, 100),
     powers: 'ruling',

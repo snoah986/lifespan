@@ -14,6 +14,7 @@ import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from 
 import { multiply } from '../engine/money';
 import type { Card, FootballLife } from '../engine/state';
 import { clubName, moveUp, nextRung, push, tierLabel, weeklyAverage, type FootballTier } from './football';
+import type { Region } from '../world/countries';
 
 export type Role = 'starter' | 'rotation' | 'bench';
 
@@ -35,13 +36,13 @@ export function nudgeClub(f: FootballLife, d: { trust?: number; mood?: number })
   if (d.mood) f.mood = clamp(moodOf(f) + d.mood, 0, 100);
 }
 
-const PRO_CLUBS = {
+const PRO_CLUBS: Record<Region, readonly string[]> = {
   uk: ['Northbridge City', 'Thamesmead United', 'Kingsferry Rovers', 'Ashworth Albion', 'Wexley Athletic', 'Harbour Town'],
   us: ['Hudson FC', 'Brooklyn Harbor SC', 'Lakeshore United', 'Bay Union', 'Desert Rangers', 'Capital City SC'],
 };
 
 function proClub(sim: Sim, not?: string): string {
-  const list = PRO_CLUBS[sim.state.region === 'us' ? 'us' : 'uk'].filter((c) => c !== not);
+  const list = PRO_CLUBS[sim.state.region].filter((c) => c !== not);
   return sim.rng.events.pick(list);
 }
 

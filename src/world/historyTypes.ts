@@ -12,6 +12,7 @@
 import { z } from 'zod';
 import { ConditionSchema } from '../engine/conditionTypes';
 import { TextTemplateSchema } from '../writing/types';
+import { currencyOfCountry } from './countries';
 
 export const ID_RE = /^[a-z][a-z0-9_]*$/;
 export const IdSchema = z.string().regex(ID_RE, 'ids are lower_snake_case, e.g. moon_landing_1969');
@@ -282,7 +283,7 @@ export const EconomicsPackSchema = z
       }
       if (isMoneyUnit) {
         const moneyUnit = unit as MoneyUnit;
-        if ((currencyOfUnit(moneyUnit) === 'USD') !== (p.country === 'US')) {
+        if (currencyOfUnit(moneyUnit) !== currencyOfCountry(p.country)) {
           ctx.addIssue({ code: 'custom', message: `unit ${unit} does not match country ${p.country}`, path: [...at, 'unit'] });
         }
         const err = moneyUnitDateError(moneyUnit, pt.year);

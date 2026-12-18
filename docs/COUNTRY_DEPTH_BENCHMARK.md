@@ -37,11 +37,26 @@ law activation, currency, city names, neighbourhoods, travel hubs and the new-li
 Hard-coded checks are down from 187 to **130**. `src/world/countries.test.ts` has a ratchet test that fails if the
 count goes back up.
 
-**Phase 2 (still to do):** about 130 wording and institution branches (`region === 'uk' ? 'Crown Court' : …`,
-Sandhurst, HMRC/IRS, the Official Secrets Act, school and exam names, law ranks, club and paper names, royalty,
-politics offices). These become per-country term tables in the registry. Also needed: name tables beyond `uk`/`us`,
-and new currencies in `src/engine/money.ts` (a contract change: DEM→EUR, FRF→EUR, JPY, …). The money change should
-land with the first new country.
+**Phase 2 (done, 18 Dec 2026):** about 115 UK-vs-US wording and data branches now go through
+`byRegion(region, { uk: …, us: … })` or `byCountry(country, { UK: …, US: … })`. Both are typed `Record<Region | Country, …>`,
+so adding a language variant or country makes the compiler flag **every** place that still needs its wording
+(courts, Sandhurst, HMRC/IRS, school and exam names, law ranks, paper and club names, alliances, syndicate names,
+football eras). National and city leaders in the news come from the registry (`leader`). Name tables, law ranks and
+pro clubs are `Record<Region, …>`. Hard-coded checks are down from 187 to **32**, and the ratchet is set at 32.
+
+**What's left (32), on purpose for now.** Each needs a design decision for the new country, not a mechanical swap:
+- *Country-only history and systems:* UK national service 1945–60 and the US Vietnam draft (`paths.ts`), royalty
+  (UK only), UK tuition fees and county awards (`university.ts`), US college-scout and background-check rules,
+  politics offices (`PoliticsCountry = 'UK' | 'US'`). A new country gets none of these until its own equivalents are
+  researched and added (for example Germany's Wehrpflicht 1956–2011).
+- *Early-return wording:* about 6 functions return US wording first and fall through to UK wording
+  (`schooling.ts`, `university.ts`, `jobMarket.ts`). These get converted when the third language variant is added.
+- *Per-city art and data:* skyline colours (`ui/frame/universe.ts`), football tier places, street palette,
+  neighbourhood pressures (`world/neighbourhoods.ts`), US parent occupations (`creation.ts`), the hub labels.
+- *Minigame currency symbol* (`evidence_builder`): it should come from the minigame input contract (a contract change).
+- *Currencies:* `Currency = 'GBP' | 'USD'` in `src/engine/money.ts` (a contract). `UNITS_PER_MAJOR` was added so fees no
+  longer hard-code 4800/100. New currencies come with the first new country.
+
 
 
 ## 2. Content benchmark (per country, plus one main city)

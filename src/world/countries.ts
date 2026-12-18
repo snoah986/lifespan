@@ -35,6 +35,8 @@ export interface CountryProfile {
   readonly justiceJurisdiction: JusticeJurisdiction;
   /** Who decides visa applications, in formal and short form. */
   readonly immigrationAgency: { readonly formal: string; readonly short: string };
+  /** The national leader shown in the world summary: office-holders pack id and how a holder is described. */
+  readonly leader: { readonly office: string; readonly title: string };
 }
 
 export interface CityProfile {
@@ -48,6 +50,8 @@ export interface CityProfile {
   readonly neighbourhoods: Readonly<Record<SocialClass, readonly string[]>>;
   /** One line for the city picker in the new-life descent. */
   readonly tagline: string;
+  /** The city's own leader, if an office-holders pack covers it. */
+  readonly leader?: { readonly office: string; readonly title: string };
 }
 
 export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
@@ -64,6 +68,7 @@ export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
     lawJurisdictions: ['uk', 'greater_london'],
     justiceJurisdiction: 'england_wales',
     immigrationAgency: { formal: 'Home Office', short: 'Home Office' },
+    leader: { office: 'uk_prime_minister', title: 'Prime Minister' },
   },
   US: {
     code: 'US',
@@ -75,12 +80,13 @@ export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
     lawJurisdictions: ['us_federal', 'new_york_state', 'new_york_city'],
     justiceJurisdiction: 'new_york_state',
     immigrationAgency: { formal: 'U.S. immigration services', short: 'Immigration services' },
+    leader: { office: 'us_president', title: 'President' },
   },
 };
 
 export const CITY_PROFILES: Readonly<Record<City, CityProfile>> = {
   london: { id: 'london', name: 'London', country: 'UK', hub: 'london', eventHub: 'LONDON', neighbourhoods: LONDON_NEIGHBOURHOODS, tagline: 'Terraces, estates and the Thames' },
-  new_york: { id: 'new_york', name: 'New York', country: 'US', hub: 'new_york', eventHub: 'US_METRO', neighbourhoods: NEW_YORK_NEIGHBOURHOODS, tagline: 'Brownstones, walk-ups and five boroughs' },
+  new_york: { id: 'new_york', name: 'New York', country: 'US', hub: 'new_york', eventHub: 'US_METRO', neighbourhoods: NEW_YORK_NEIGHBOURHOODS, tagline: 'Brownstones, walk-ups and five boroughs', leader: { office: 'nyc_mayor', title: 'Mayor of New York City' } },
 };
 
 export const countryProfile = (country: Country): CountryProfile => COUNTRY_PROFILES[country];
@@ -109,3 +115,11 @@ export const currencyOfEventHub = (eventHub: string): Currency | undefined => {
   const city = Object.values(CITY_PROFILES).find((c) => c.eventHub === eventHub);
   return city ? currencyOfCity(city.id) : undefined;
 };
+
+/**
+ * Pick wording or data by language variant. Every call site lists one value per region, so adding a region to
+ * `Region` makes the compiler point at each place that still needs that country's wording.
+ */
+export const byRegion = <T>(region: Region, values: Readonly<Record<Region, T>>): T => values[region];
+/** Pick wording or data by country (institutions, offices, laws). Same rule as `byRegion`. */
+export const byCountry = <T>(country: Country, values: Readonly<Record<Country, T>>): T => values[country];

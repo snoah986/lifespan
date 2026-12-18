@@ -42,7 +42,7 @@ import { BUYOUT_BOARD, VENTURE_BOARD, buyoutListing, investPrivateVenture, ipo, 
 import { nudge } from '../paths/effects';
 import { resolveParoleSession } from '../paths/crime';
 import { awe, letter, pay, resolveTrialSession } from '../paths/paths';
-import { cityName, countryOfCity } from '../world/countries';
+import { byRegion, cityName, countryOfCity, type Region } from '../world/countries';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Specs
@@ -64,7 +64,7 @@ interface CardSessionDef {
   archetype: MinigameArchetype;
   label: string;
   skin: string;
-  jobId: { uk: string; us: string };
+  jobId: Record<Region, string>;
   attributes: VisibleAttributeId[];
   major: boolean;
 }
@@ -107,7 +107,6 @@ const CIVIL_CRIME = /fraud|launder|insider|tax|regulat|embezzl|books/;
 // Helpers
 
 const decadeOf = (sim: Sim) => Math.floor(yearOfDay(sim.state.day) / 10) * 10;
-const uk = (sim: Sim) => sim.state.region === 'uk';
 
 /** Whole pounds or dollars as a plain number, for module display only (never used for gameplay money). */
 export function majorUnits(m: Money): number {
@@ -309,17 +308,17 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
       const major = caseIsMajor(sim, c);
       const evidence = c.forensicClues.length + c.witnessIds.length;
       if (spec.mode === 'investigate') {
-        return baseInput(sim, { sessionId, archetype: 'heist_ops', skin: 'detective_case', jobId: uk(sim) ? 'met_detective' : 'nypd_detective', label, attributes: CASE_ATTRS.investigate, seconds: stakeSeconds(major), difficulty: 0.55 - evidence * 0.05 + (major ? 0.1 : 0), params: { caseId: c.caseId, mode: 'investigate' }, context });
+        return baseInput(sim, { sessionId, archetype: 'heist_ops', skin: 'detective_case', jobId: byRegion(sim.state.region, { uk: 'met_detective', us: 'nypd_detective' }), label, attributes: CASE_ATTRS.investigate, seconds: stakeSeconds(major), difficulty: 0.55 - evidence * 0.05 + (major ? 0.1 : 0), params: { caseId: c.caseId, mode: 'investigate' }, context });
       }
       if (spec.mode === 'prosecution') {
-        return baseInput(sim, { sessionId, archetype: 'courtroom_trial', skin: 'prosecution_brief', jobId: uk(sim) ? 'crown_prosecution' : 'district_attorney', label, attributes: CASE_ATTRS.prosecution, seconds: stakeSeconds(major), difficulty: 0.5 - evidence * 0.04, params: { caseId: c.caseId, mode: 'prosecution' }, context });
+        return baseInput(sim, { sessionId, archetype: 'courtroom_trial', skin: 'prosecution_brief', jobId: byRegion(sim.state.region, { uk: 'crown_prosecution', us: 'district_attorney' }), label, attributes: CASE_ATTRS.prosecution, seconds: stakeSeconds(major), difficulty: 0.5 - evidence * 0.04, params: { caseId: c.caseId, mode: 'prosecution' }, context });
       }
       const civil = spec.mode === 'civil';
       return baseInput(sim, {
         sessionId,
         archetype: 'courtroom_trial',
         skin: civil ? 'civil_regulatory' : 'criminal_defense',
-        jobId: civil ? (uk(sim) ? 'fca_enforcement' : 'sec_enforcement') : uk(sim) ? 'crown_defence_barrister' : 'sdny_defense',
+        jobId: civil ? (byRegion(sim.state.region, { uk: 'fca_enforcement', us: 'sec_enforcement' })) : byRegion(sim.state.region, { uk: 'crown_defence_barrister', us: 'sdny_defense' }),
         label,
         attributes: CASE_ATTRS[spec.mode],
         seconds: stakeSeconds(major || !civil),
@@ -394,7 +393,7 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
       const standing = { clout: Math.round(fame.clout ?? 0), reputation: Math.round(fame.reputation ?? 50), pressHeat: Math.round(fame.heat) };
       const press = def.archetype === 'interrogation_vetting';
       const difficulty = press ? 0.3 + fame.heat / 200 : spec.eventId === 'path_parole' ? 0.6 - (crime.prison?.behaviour ?? 50) / 200 : 0.35 + (crime.charge ?? crime.heat) / 200 + (crime.convictions ?? 0) * 0.05 - (crime.defence ?? 0) * 0.08;
-      return baseInput(sim, { sessionId, archetype: def.archetype, skin: def.skin, jobId: uk(sim) ? def.jobId.uk : def.jobId.us, label: def.label, attributes: def.attributes, seconds: stakeSeconds(def.major), difficulty, mastery: press ? fame.mastery : crime.mastery, params: { card: spec.eventId, choice: spec.choiceId, stakes: def.major ? 'major' : 'routine' }, context: { ...context, ...standing } });
+      return baseInput(sim, { sessionId, archetype: def.archetype, skin: def.skin, jobId: def.jobId[sim.state.region], label: def.label, attributes: def.attributes, seconds: stakeSeconds(def.major), difficulty, mastery: press ? fame.mastery : crime.mastery, params: { card: spec.eventId, choice: spec.choiceId, stakes: def.major ? 'major' : 'routine' }, context: { ...context, ...standing } });
     }
     case 'debate': {
       const camp = s.politics!.campaign!;
@@ -525,12 +524,12 @@ function applyCase(sim: Sim, spec: Extract<BridgeSpec, { kind: 'case' }>, r: Min
     if (v === 'settled') {
       setCaseStatus(sim, c.caseId, 'settled');
       c.settlement = amount;
-      letter(sim, uk(sim) ? 'Financial Conduct Authority' : 'Securities and Exchange Commission', 'Settlement', `You agreed to pay ${cashText(sim, amount)} without admitting liability.`);
+      letter(sim, byRegion(sim.state.region, { uk: 'Financial Conduct Authority', us: 'Securities and Exchange Commission' }), 'Settlement', `You agreed to pay ${cashText(sim, amount)} without admitting liability.`);
       return `You settle for ${cashText(sim, amount)}, neither admitting nor denying anything. Your solicitor calls it a win.`;
     }
     setCaseStatus(sim, c.caseId, 'convicted', { sentenceYears: 0, recordIds: [`record_${c.caseId}`] });
     c.settlement = amount;
-    letter(sim, uk(sim) ? 'Financial Conduct Authority' : 'Securities and Exchange Commission', 'Final notice', `A penalty of ${cashText(sim, amount)} has been imposed, and the finding will be published.`);
+    letter(sim, byRegion(sim.state.region, { uk: 'Financial Conduct Authority', us: 'Securities and Exchange Commission' }), 'Final notice', `A penalty of ${cashText(sim, amount)} has been imposed, and the finding will be published.`);
     return `The finding goes against you: a penalty of ${cashText(sim, amount)}, and your name in the regulator's final notices.`;
   }
   // Criminal defence from the case file: the same sentencing as the trial card.

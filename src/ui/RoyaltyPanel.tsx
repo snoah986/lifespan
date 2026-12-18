@@ -22,6 +22,7 @@ import {
   type RoyalDuty,
 } from '../systems/royalty';
 import { Action, ButtonRow, Group, LockNote, Meter, PanelHead, Pill, Pills } from './kit';
+import { byCountry } from '../world/countries';
 
 export function RoyaltyPanel({ game, onChange }: { game: Game; onChange: () => void }) {
   if (game.age < 18) return (
@@ -80,7 +81,7 @@ export function RoyaltyPanel({ game, onChange }: { game: Game; onChange: () => v
 
   return (
     <div>
-      <PanelHead kicker={`${r.country === 'UK' ? 'British crown' : 'Sovereign throne'}${r.house ? ` · House of ${r.house}` : ''}`} title={`${r.title} ${s.player.firstName}`}>
+      <PanelHead kicker={`${byCountry(r.country, { UK: 'British crown', US: 'Sovereign throne' })}${r.house ? ` · House of ${r.house}` : ''}`} title={`${r.title} ${s.player.firstName}`}>
         <Pills>
           <Pill label="Rank" value={r.rank === 'heir' ? `Heir #${r.successionRank ?? '—'}` : r.rank} tone="accent" />
           <Pill label="Powers" value={r.powers === 'ruling' ? 'Ruling' : 'Ceremonial'} tone={r.powers === 'ruling' ? 'bad' : 'neutral'} />

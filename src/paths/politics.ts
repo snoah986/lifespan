@@ -45,6 +45,7 @@ import {
   type PoliticsCountry,
   type Portfolio,
 } from './politicsOffices';
+import { byCountry } from '../world/countries';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // State
@@ -76,7 +77,7 @@ export function politicsOf(sim: Sim): ResolvedPolitics {
 }
 
 export function politicsCountry(s: GameState): PoliticsCountry {
-  return s.country === 'US' ? 'US' : 'UK';
+  return byCountry<PoliticsCountry>(s.country, { US: 'US', UK: 'UK' });
 }
 
 export function currentOffice(s: GameState): PoliticalOffice | undefined {
@@ -765,7 +766,7 @@ function sanction(sim: Sim, by: string): void {
 
 function allianceList(s: GameState): string[] {
   const world = (s.world ??= {});
-  world.alliances ??= s.country === 'UK' ? ['NATO', 'United Nations', 'Commonwealth'] : ['NATO', 'United Nations'];
+  world.alliances ??= byCountry(s.country, { UK: ['NATO', 'United Nations', 'Commonwealth'], US: ['NATO', 'United Nations'] });
   return world.alliances;
 }
 

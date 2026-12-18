@@ -18,6 +18,7 @@ import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { inPrison, paths } from './paths';
 import { currentOffice } from './politics';
 import { addInto, bribedJudgeDismisses, cashText, enforcement, ventureRoll, ventureState } from './ventures';
+import { byCountry } from '../world/countries';
 
 export interface SchemeDef {
   kind: string;
@@ -175,7 +176,7 @@ export function tickFraud(sim: Sim): Card | undefined {
       c.status = 'investigating';
       scheme.caseId = c.caseId;
       card = systemCard(sim, 'fraud_regulator', {
-        title: sim.state.country === 'UK' ? 'The Serious Fraud Office calls' : 'The SEC opens an inquiry',
+        title: byCountry(sim.state.country, { UK: 'The Serious Fraud Office calls', US: 'The SEC opens an inquiry' }),
         body: `${def.label}: regulator heat ${Math.round(scheme.heat)}. They want documents by Friday.`,
         interrupt: 'danger',
         category: 'crime',

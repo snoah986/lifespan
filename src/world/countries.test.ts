@@ -49,7 +49,7 @@ describe('country registry', () => {
  * The count may only go down. When you remove some, lower BASELINE to the new count. See
  * docs/COUNTRY_DEPTH_BENCHMARK.md §1.
  */
-const BASELINE = 130;
+const BASELINE = 32;
 const PATTERN = /'UK' *\| *'US'|'uk' *\| *'us'|[!=]== *'(UK|US|uk|us|london|new_york)'/g;
 
 function sources(dir: string): string[] {

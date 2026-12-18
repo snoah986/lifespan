@@ -6,6 +6,7 @@
  */
 import type { Day } from '../engine/calendar';
 import type { Money } from '../engine/money';
+import { type Region } from '../world/countries';
 
 export const PATH_IDS = ['crime', 'fame', 'military', 'intelligence'] as const;
 export type PathId = (typeof PATH_IDS)[number];
@@ -303,7 +304,6 @@ export function migratePaths(raw: unknown): PathsState {
 // ---------------------------------------------------------------------------------------------------------------------
 // Rank tables
 
-type Region = 'uk' | 'us';
 
 const CRIME_RANKS: Record<Region, readonly string[]> = {
   uk: ['Small-time', 'Runner', 'In the firm', "The firm's fixer", 'Lieutenant', 'Head of the firm'],

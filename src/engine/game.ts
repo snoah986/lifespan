@@ -27,7 +27,7 @@ import { RepetitionMemory } from '../writing/render';
 import { Economy } from '../world/economy';
 import { tickMigration } from '../world/migration';
 import type { HistoricalEvent } from '../world/historyTypes';
-import { holderOn, primeMinisterOn } from '../world/offices';
+import { holderOn } from '../world/offices';
 import { mediaHooksBetween } from '../world/historicalRuntime';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { tickPolitics } from '../paths/politics';
@@ -92,6 +92,7 @@ import { withTags } from './choiceTags';
 import { sealLegacy, transferHeir } from '../systems/memoir';
 import { routineYouthChoice, turningPoint } from './earlyLife';
 import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
+import { cityProfile, countryProfile } from '../world/countries';
 
 export type AdvanceMode = 'step' | 'next' | 'month' | 'year';
 
@@ -951,24 +952,12 @@ export class Game {
     const at = dayFromIso(h.date);
     const playerOffice = this.state.player.office;
     const playerName = `${this.state.player.firstName} ${this.state.player.surname}`;
-    if (this.state.country === 'UK') {
-      if (playerOffice?.office === 'uk_prime_minister' && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is Prime Minister`);
+    const cityLeader = cityProfile(this.state.city).leader;
+    for (const leader of [countryProfile(this.state.country).leader, ...(cityLeader ? [cityLeader] : [])]) {
+      if (playerOffice?.office === leader.office && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is ${leader.title}`);
       else {
-        const pm = primeMinisterOn(this.sim.content.offices, h.date);
-        if (pm) offices.push(`${pm.name} (${pm.party}) is Prime Minister`);
-      }
-    } else {
-      if (playerOffice?.office === 'us_president' && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is President`);
-      else {
-        const president = holderOn(this.sim.content.offices, 'us_president', h.date);
-        if (president) offices.push(`${president.name} (${president.party}) is President`);
-      }
-      if (this.state.city === 'new_york') {
-        if (playerOffice?.office === 'nyc_mayor' && playerOffice.from <= at) offices.push(`${playerName} (${playerOffice.party}) is Mayor of New York City`);
-        else {
-          const mayor = holderOn(this.sim.content.offices, 'nyc_mayor', h.date);
-          if (mayor) offices.push(`${mayor.name} (${mayor.party}) is Mayor of New York City`);
-        }
+        const holder = holderOn(this.sim.content.offices, leader.office, h.date);
+        if (holder) offices.push(`${holder.name} (${holder.party}) is ${leader.title}`);
       }
     }
     return offices.length ? `${h.description} ${offices.join('; ')}.` : h.description;

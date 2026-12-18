@@ -21,7 +21,7 @@ import { macroState } from '../world/cycles';
 import { assessJobOffer, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
 import { justiceRulesAt } from '../world/historicalRuntime';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
-import { justiceJurisdictionOf } from '../world/countries';
+import { byRegion, justiceJurisdictionOf } from '../world/countries';
 
 export { LEVEL_EXPERIENCE_YEARS };
 /** Average of the job's attributes (1–20) an employer looks for at each rung. */
@@ -65,12 +65,12 @@ export function experienceMonths(sim: Sim, careerId: string): number {
 }
 
 function qualificationName(sim: Sim, level: number): string {
-  const us = sim.state.region === 'us';
+  const region = sim.state.region;
   const year = yearOfDay(sim.state.day);
   if (level <= 0) return 'None';
-  if (level === 1) return us ? 'High school credits' : year < 1988 ? 'O-levels' : 'GCSEs';
-  if (level === 2) return us ? 'High school diploma' : 'A-levels';
-  return us ? "Bachelor's degree" : 'A degree';
+  if (level === 1) return byRegion(region, { us: 'High school credits', uk: year < 1988 ? 'O-levels' : 'GCSEs' });
+  if (level === 2) return byRegion(region, { us: 'High school diploma', uk: 'A-levels' });
+  return byRegion(region, { us: "Bachelor's degree", uk: 'A degree' });
 }
 
 function recordCheckName(sim: Sim): string {
@@ -183,8 +183,8 @@ export function applyForJob(sim: Sim, careerId: string, level: 0 | 1 | 2): strin
   const v = assessVacancy(sim, c, level);
   if (!v.eligible) return undefined;
   (s.eventHistory.job_application ??= []).push(s.day);
-  const us = s.region === 'us';
-  const sender = us ? 'Human Resources' : yearOfDay(s.day) < 1990 ? 'Personnel department' : 'HR department';
+  const region = s.region;
+  const sender = byRegion(region, { us: 'Human Resources', uk: yearOfDay(s.day) < 1990 ? 'Personnel department' : 'HR department' });
   if (!sim.rng.events.chance(v.odds)) {
     addCorrespondence(sim, { kind: correspondenceKind(sim), sender, subject: `Your application: ${v.title}`, body: 'Thank you for your interest. On this occasion we will not be taking your application further.' });
     return `No offer for the ${v.title.toLowerCase()} post. You can try again next month.`;

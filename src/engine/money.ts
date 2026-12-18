@@ -31,6 +31,8 @@ export const GBP = {
 } as const;
 
 export const USD = { DOLLAR: 100n, CENT: 1n } as const;
+/** Base units in one major unit (pound, dollar) of each currency. */
+export const UNITS_PER_MAJOR: Readonly<Record<Currency, bigint>> = { GBP: GBP.POUND, USD: USD.DOLLAR };
 
 /** Key dates for British coinage. */
 export const DECIMAL_DAY: Day = dayFromIso('1971-02-15');

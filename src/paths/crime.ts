@@ -53,6 +53,7 @@ import {
   type PrepBeat,
   type SupplyRoute,
 } from './crimeScale';
+import { byRegion, type Region } from '../world/countries';
 
 const MAX_CREW = 5;
 const MAX_FRONTS = 3;
@@ -147,13 +148,13 @@ function contactToBuy(sim: Sim): ContactKind {
   return 'customs';
 }
 
-const CONTACT_LABEL: Record<ContactKind, (region: 'uk' | 'us') => string> = {
-  police: (r) => (r === 'uk' ? 'a detective sergeant' : 'a precinct detective'),
-  court: (r) => (r === 'uk' ? 'a clerk at the Crown Court' : 'a court clerk'),
-  customs: (r) => (r === 'uk' ? 'a customs officer at Tilbury' : 'a customs inspector at Port Newark'),
-  port: (r) => (r === 'uk' ? 'a port official at the docks' : 'a port authority official'),
-  detective: (r) => (r === 'uk' ? 'a detective on the taskforce' : 'a detective working the case'),
-  politician: (r) => (r === 'uk' ? 'a compromised councillor' : 'a bought city official'),
+const CONTACT_LABEL: Record<ContactKind, (region: Region) => string> = {
+  police: (r) => (byRegion(r, { uk: 'a detective sergeant', us: 'a precinct detective' })),
+  court: (r) => (byRegion(r, { uk: 'a clerk at the Crown Court', us: 'a court clerk' })),
+  customs: (r) => (byRegion(r, { uk: 'a customs officer at Tilbury', us: 'a customs inspector at Port Newark' })),
+  port: (r) => (byRegion(r, { uk: 'a port official at the docks', us: 'a port authority official' })),
+  detective: (r) => (byRegion(r, { uk: 'a detective on the taskforce', us: 'a detective working the case' })),
+  politician: (r) => (byRegion(r, { uk: 'a compromised councillor', us: 'a bought city official' })),
 };
 
 const FRONT_KINDS = ['launderette', 'minicab office', 'café', 'scrap yard', 'bar', 'car wash'] as const;
@@ -445,7 +446,7 @@ export function crimeDeepActions(): ActionDef[] {
       id: 'crime_switch_crew',
       path: 'crime',
       group: 'Crew and contacts',
-      label: (sim) => (sim.state.region === 'uk' ? 'Move to another firm' : 'Move to another crew'),
+      label: (sim) => (byRegion(sim.state.region, { uk: 'Move to another firm', us: 'Move to another crew' })),
       hint: 'A fresh start with different people. You lose standing; you also lose the people who know too much.',
       show: (sim) => active(sim) && paths(sim).crime.rank >= 1,
       run: (sim) => {
@@ -1010,7 +1011,7 @@ export function crimeDeepActions(): ActionDef[] {
         const completed = (pr.educationCredits ?? 0) >= 100;
         if (completed) {
           pr.educationCredits = (pr.educationCredits ?? 0) - 100;
-          const certificate = sim.state.region === 'uk' ? 'Prison vocational certificate' : 'Prison education certificate';
+          const certificate = byRegion(sim.state.region, { uk: 'Prison vocational certificate', us: 'Prison education certificate' });
           (pr.certificates ??= []).push(certificate);
           sim.state.player.attributes.intelligence = clamp(sim.state.player.attributes.intelligence + 1, 1, 20);
         }
@@ -1232,10 +1233,10 @@ export function crimeDeepActions(): ActionDef[] {
         if (licence.monthsRemaining === 0) {
           c.licence = undefined;
           if (!sim.state.player.flags.includes('licence_completed')) sim.state.player.flags.push('licence_completed');
-          letter(sim, sim.state.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
+          letter(sim, byRegion(sim.state.region, { uk: 'Probation Service', us: 'Division of Parole' }), 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
           return [card(sim, 'path_prison', 'Licence completed', 'The final appointment is shorter than the others. You leave with the conditions discharged and a copy of the record.', { significance: 3 })];
         }
-        letter(sim, sim.state.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Check-in recorded', 'Your address and attendance were recorded. Keep to the curfew and report again next month.');
+        letter(sim, byRegion(sim.state.region, { uk: 'Probation Service', us: 'Division of Parole' }), 'Check-in recorded', 'Your address and attendance were recorded. Keep to the curfew and report again next month.');
         return [card(sim, 'path_prison', 'Check-in recorded', 'The officer checks the address, asks the same question about work and makes a note of the answer. The appointment is over.', { significance: 1 })];
       },
     },
@@ -1368,20 +1369,20 @@ export function releaseOnLicence(sim: Sim, paroleApproved: boolean): void {
   s.player.happiness = clamp(s.player.happiness + 10, 0, 100);
   startLicence(sim);
   const months = c.licence?.monthsRemaining ?? 0;
-  letter(sim, s.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Conditions of release', `You are released on licence for ${months} months. Report to your supervising officer monthly, observe the 10 pm curfew, and notify us before changing address.`);
+  letter(sim, byRegion(s.region, { uk: 'Probation Service', us: 'Division of Parole' }), 'Conditions of release', `You are released on licence for ${months} months. Report to your supervising officer monthly, observe the 10 pm curfew, and notify us before changing address.`);
   if (leftover > 0) {
     if (c.prison) c.prison.contraband = 0;
     if (c.licence) c.licence.violations += 1;
-    letter(sim, s.region === 'uk' ? 'Prison Service' : 'Department of Corrections', 'A finding at the gate', `A search of your property at the gate finds ${leftover} item${leftover === 1 ? '' : 's'} of contraband left from inside. It is logged as a breach on your licence; your supervising officer will raise it at the first report.`);
+    letter(sim, byRegion(s.region, { uk: 'Prison Service', us: 'Department of Corrections' }), 'A finding at the gate', `A search of your property at the gate finds ${leftover} item${leftover === 1 ? '' : 's'} of contraband left from inside. It is logged as a breach on your licence; your supervising officer will raise it at the first report.`);
     log(sim, { kind: 'system', title: 'Searched at the gate', text: `${leftover} item${leftover === 1 ? '' : 's'} of contraband found in your property. The licence now carries a violation.`, significance: 3, eventId: 'release_search' });
   } else {
-    letter(sim, s.region === 'uk' ? 'Prison Service' : 'Department of Corrections', 'Property returned', 'Your property is returned and signed for at the gate: the clothes you arrived in and whatever the office kept. Nothing is found that should not be there.');
+    letter(sim, byRegion(s.region, { uk: 'Prison Service', us: 'Department of Corrections' }), 'Property returned', 'Your property is returned and signed for at the gate: the clothes you arrived in and whatever the office kept. Nothing is found that should not be there.');
   }
   const stash = c.stash ?? zero(s.player.money.currency);
   if (stash.units > 0n && sim.rng.events.chance(clamp(0.18 + leftover * 0.1 + c.heat / 400, 0.1, 0.8))) {
     const seized = multiply(stash, 0.35);
     c.stash = sub(stash, seized);
-    letter(sim, s.region === 'uk' ? 'Police financial investigation' : 'District attorney', 'Proceeds of crime', `A restraint order covers part of the money waiting for you: ${seized.units} in the smallest unit is seized pending explanation. The rest stays where it is, for now.`);
+    letter(sim, byRegion(s.region, { uk: 'Police financial investigation', us: 'District attorney' }), 'Proceeds of crime', `A restraint order covers part of the money waiting for you: ${seized.units} in the smallest unit is seized pending explanation. The rest stays where it is, for now.`);
     log(sim, { kind: 'system', title: 'Stash restrained', text: `The release check seizes ${seized.units} in the smallest unit from the stash.`, significance: 3, eventId: 'release_stash_seized' });
   }
   log(sim, { kind: 'milestone', title: 'Released on licence', text: `Custody ended after ${c.prison?.monthsServed ?? 0} months. ${months} months of supervision remain.`, significance: 4, eventId: 'prison_release' });
@@ -1399,7 +1400,7 @@ export function resolveParoleSession(sim: Sim, granted: boolean): string {
     return 'Parole refused. You made your case and the panel wrote it all down; it was not, they say, quite enough. You may apply again in six months.';
   }
   releaseOnLicence(sim, true);
-  letter(sim, s.region === 'uk' ? 'Parole Board' : 'State Board of Parole', 'Decision', 'The panel directs your release on licence. Your supervision conditions start today.');
+  letter(sim, byRegion(s.region, { uk: 'Parole Board', us: 'State Board of Parole' }), 'Decision', 'The panel directs your release on licence. Your supervision conditions start today.');
   return 'Parole granted. You answered every question the panel put to you, and they believed most of it. You are out today, on licence.';
 }
 
@@ -1411,7 +1412,7 @@ export function resolveParole(sim: Sim, choiceId: string): string {
   if (sim.rng.events.chance(clamp(odds, 0.05, 0.9))) {
     pr.paroleHearings = (pr.paroleHearings ?? 0) + 1;
     releaseOnLicence(sim, true);
-    letter(sim, s.region === 'uk' ? 'Parole Board' : 'State Board of Parole', 'Decision', 'The panel directs your release on licence. Conditions apply.');
+    letter(sim, byRegion(s.region, { uk: 'Parole Board', us: 'State Board of Parole' }), 'Decision', 'The panel directs your release on licence. Conditions apply.');
     return 'Parole granted. You are out today, on licence, with conditions you will be reminded of often.';
   }
   pr.paroleApproved = false;
@@ -1431,9 +1432,9 @@ export function arrestCard(sim: Sim): Card {
   return {
     ...card(sim, 'path_arrest', 'Arrested', write(sim, `A knock at six in the morning: two detectives, a warrant and a {{uk:Black Maria|us:squad car}} at the kerb. After a long day in an interview room you are charged.${c.rank >= 2 ? ' They know more about your business than you would like.' : ''} First, who is going to defend you?`), { significance: 4, interrupt: 'danger' }),
     choices: [
-      { id: 'duty', label: s.region === 'uk' ? 'The duty solicitor' : 'The public defender', hint: 'Free, overworked, and meeting you for the first time this morning.' },
-      ...(can(good) ? [{ id: 'brief', label: `A good ${s.region === 'uk' ? 'brief' : 'lawyer'} (${cash(sim, good)})`, hint: 'Better odds in court and a better deal on a plea.' }] : []),
-      ...(can(top) ? [{ id: 'silk', label: `${s.region === 'uk' ? 'A top silk' : 'A white-shoe defense team'} (${cash(sim, top)})`, hint: 'The best money can buy. Juries like them; prosecutors dread them.' }] : []),
+      { id: 'duty', label: byRegion(s.region, { uk: 'The duty solicitor', us: 'The public defender' }), hint: 'Free, overworked, and meeting you for the first time this morning.' },
+      ...(can(good) ? [{ id: 'brief', label: `A good ${byRegion(s.region, { uk: 'brief', us: 'lawyer' })} (${cash(sim, good)})`, hint: 'Better odds in court and a better deal on a plea.' }] : []),
+      ...(can(top) ? [{ id: 'silk', label: `${byRegion(s.region, { uk: 'A top silk', us: 'A white-shoe defense team' })} (${cash(sim, top)})`, hint: 'The best money can buy. Juries like them; prosecutors dread them.' }] : []),
     ],
   };
 }
@@ -1466,7 +1467,7 @@ export function resolveArrest(sim: Sim, choiceId: string): string {
     }
     c.crew = crewOf(c).filter((m) => m.loyalty >= 35);
   }
-  const who = level === 2 ? 'the best defence money can buy' : level === 1 ? 'a lawyer who returns your calls' : s.region === 'uk' ? 'the duty solicitor' : 'the public defender';
+  const who = level === 2 ? 'the best defence money can buy' : level === 1 ? 'a lawyer who returns your calls' : byRegion(s.region, { uk: 'the duty solicitor', us: 'the public defender' });
   return `You go with ${who}.${talkers.length ? ` Worse: ${talkers.length === 1 ? 'someone in the crew has' : `${talkers.length} of the crew have`} made a statement.` : ''}`;
 }
 

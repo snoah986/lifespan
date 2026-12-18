@@ -3,6 +3,7 @@
  * Lists are broad popularity buckets by birth decade, not exact rankings.
  */
 import type { RandomStream } from '../engine/rng';
+import { byRegion, type Region } from '../world/countries';
 
 type Sex = 'female' | 'male';
 
@@ -91,11 +92,11 @@ function bucket(year: number): string {
   return '2020';
 }
 
-export function givenName(region: 'uk' | 'us', sex: Sex, birthYear: number, rng: RandomStream): string {
-  const table = region === 'us' ? US_GIVEN : UK_GIVEN;
+export function givenName(region: Region, sex: Sex, birthYear: number, rng: RandomStream): string {
+  const table = byRegion(region, { uk: UK_GIVEN, us: US_GIVEN });
   return rng.pick(table[bucket(birthYear)]![sex]);
 }
 
-export function surname(region: 'uk' | 'us', rng: RandomStream): string {
-  return rng.pick(region === 'us' ? US_SURNAMES : UK_SURNAMES);
+export function surname(region: Region, rng: RandomStream): string {
+  return rng.pick(byRegion(region, { uk: UK_SURNAMES, us: US_SURNAMES }));
 }

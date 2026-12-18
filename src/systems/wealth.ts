@@ -17,6 +17,7 @@ import { addMoney, clamp, netWorth, playerAge, type Sim } from '../engine/sim';
 import type { Card, WealthPosition } from '../engine/state';
 import { cooled, depthState, inWeeks, mark, week } from '../engine/depthState';
 import { portfolioNetWorth } from '../world/property';
+import { byRegion } from '../world/countries';
 
 const cash = (sim: Sim, m: Money) => formatMoney(m, { date: sim.state.day });
 
@@ -131,13 +132,13 @@ function positionName(sim: Sim, kind: WealthPosition['kind']): string {
     case 'property_fund':
       return r.pick(['Meridian Property Income', 'Northgate Logistics REIT', 'Castlebar Commercial']);
     case 'club_stake':
-      return r.pick(sim.state.region === 'us' ? ['Hudson FC', 'Lakeshore United', 'Bay Union'] : ['Kingsferry Rovers', 'Ashworth Albion', 'Harbour Town']);
+      return r.pick(byRegion(sim.state.region, { us: ['Hudson FC', 'Lakeshore United', 'Bay Union'], uk: ['Kingsferry Rovers', 'Ashworth Albion', 'Harbour Town'] }));
     case 'lbo':
       return r.pick(['Corvell Foods', 'Stanbridge Engineering', 'Paxton Retail Group', 'Lindqvist Freight']);
     case 'sovereign':
       return r.pick(['Gulf Ports Partnership', 'Atlantic Airports Fund', 'Desert Water Infrastructure']);
     case 'media':
-      return r.pick(sim.state.region === 'us' ? ['The Metropolitan Ledger', 'The Evening Courier'] : ['The Daily Herald', 'The Sunday Chronicle']);
+      return r.pick(byRegion(sim.state.region, { us: ['The Metropolitan Ledger', 'The Evening Courier'], uk: ['The Daily Herald', 'The Sunday Chronicle'] }));
   }
 }
 

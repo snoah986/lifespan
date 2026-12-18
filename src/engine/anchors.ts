@@ -14,14 +14,14 @@ import { log, syncHistoricalLaws } from './events';
 import { clamp, type Sim } from './sim';
 import type { AnchorRecord, Headline } from './state';
 import { anchorDomain, type AnchorDomain } from './worldView';
-import { cityName } from '../world/countries';
+import { byRegion, cityName, type Region } from '../world/countries';
 
 const MAX_HEADLINES = 200;
 const CRACKDOWN_YEARS = 3;
 
 /** A parody paper of record for each region (never a real masthead). */
-export function paperName(region: 'uk' | 'us'): string {
-  return region === 'uk' ? 'The Evening Courier' : 'The New York Ledger';
+export function paperName(region: Region): string {
+  return byRegion(region, { uk: 'The Evening Courier', us: 'The New York Ledger' });
 }
 
 export function addHeadline(sim: Sim, h: Omit<Headline, 'day'>): void {

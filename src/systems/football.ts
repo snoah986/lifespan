@@ -26,6 +26,7 @@ import { schooling } from '../engine/schooling';
 import { startJob } from './career';
 import { joinFameLane } from '../paths/fame';
 import { inPrison } from '../paths/paths';
+import { byRegion } from '../world/countries';
 
 export type TrainingFocus = FootballLife['focus'];
 export type FootballTier = FootballLife['tier'];
@@ -65,16 +66,16 @@ const female = (sim: Sim) => sim.state.player.sex === 'female';
  * local side. A structural fact of the era, not a rating penalty.
  */
 function closedLadder(sim: Sim): boolean {
-  return female(sim) && yearOfDay(sim.state.day) < (sim.state.region === 'us' ? 1972 : 1971);
+  return female(sim) && yearOfDay(sim.state.day) < byRegion(sim.state.region, { us: 1972, uk: 1971 });
 }
 
 export function ladderNote(sim: Sim): string | undefined {
   if (!closedLadder(sim)) return undefined;
-  return sim.state.region === 'us'
-    ? 'No school or college soccer for girls yet. Title IX arrives in 1972.'
-    : 'The FA bars women’s teams from league grounds until 1971. The best local side is as far as it goes, for now.';
+  return byRegion(sim.state.region, {
+    us: 'No school or college soccer for girls yet. Title IX arrives in 1972.',
+    uk: 'The FA bars women’s teams from league grounds until 1971. The best local side is as far as it goes, for now.',
+  });
 }
-const us = (sim: Sim) => sim.state.region === 'us';
 const year = (sim: Sim) => yearOfDay(sim.state.day);
 
 export function football(sim: Sim): FootballLife | undefined {
@@ -92,14 +93,14 @@ export function tierLabel(sim: Sim, tier: FootballTier): string {
   const y = year(sim);
   switch (tier) {
     case 0:
-      return us(sim) ? 'Rec league' : 'Grassroots';
+      return byRegion(sim.state.region, { us: 'Rec league', uk: 'Grassroots' });
     case 1:
-      return us(sim) ? 'Travel team' : 'Top grassroots';
+      return byRegion(sim.state.region, { us: 'Travel team', uk: 'Top grassroots' });
     case 2:
-      return us(sim) ? 'Semi-pro' : 'Non-league';
+      return byRegion(sim.state.region, { us: 'Semi-pro', uk: 'Non-league' });
     case 3:
-      if (female(sim)) return us(sim) ? (y >= 1990 ? 'Elite girls’ club' : 'Regional girls’ squad') : y >= 1998 ? 'Girls’ centre of excellence' : 'County girls’ squad';
-      return us(sim) ? (y >= 2007 ? 'Pro academy' : 'Development squad') : y >= 1998 ? 'Academy' : 'Schoolboy forms';
+      if (female(sim)) return byRegion(sim.state.region, { us: y >= 1990 ? 'Elite girls’ club' : 'Regional girls’ squad', uk: y >= 1998 ? 'Girls’ centre of excellence' : 'County girls’ squad' });
+      return byRegion(sim.state.region, { us: y >= 2007 ? 'Pro academy' : 'Development squad', uk: y >= 1998 ? 'Academy' : 'Schoolboy forms' });
     case 4:
       return 'Professional';
   }
@@ -108,8 +109,8 @@ export function tierLabel(sim: Sim, tier: FootballTier): string {
 /** Weekly pay as a share of average earnings, and the plain-words line for it. */
 export function tierPay(sim: Sim, tier: FootballTier, age = playerAge(sim)): { share: number; line: string } {
   const y = year(sim);
-  const proWomen = us(sim) ? y >= 2013 : y >= 2018;
-  const zero = us(sim) ? '$0' : '£0';
+  const proWomen = y >= byRegion(sim.state.region, { us: 2013, uk: 2018 });
+  const zero = byRegion(sim.state.region, { us: '$0', uk: '£0' });
   if (tier <= 1) return { share: 0, line: age < 12 ? `${zero} · free kit and lifts to away games` : `${zero} · kit and match fees covered` };
   if (tier === 2) {
     if (age < 16) return { share: 0, line: `${zero} · travel paid` };
@@ -119,7 +120,7 @@ export function tierPay(sim: Sim, tier: FootballTier, age = playerAge(sim)): { s
   if (tier === 3) {
     if (age < 12) return { share: 0, line: `${zero} · kit, boots and travel covered` };
     if (age < 16) return { share: 0.02, line: 'Pocket money · kit and travel covered' };
-    if (us(sim)) return { share: 0.02, line: 'Expenses · college scouts at every game' };
+    if (sim.state.region === 'us') return { share: 0.02, line: 'Expenses · college scouts at every game' };
     return female(sim) && !proWomen ? { share: 0.02, line: 'Expenses · no scholarship wage yet in the women’s game' } : { share: 0.18, line: y >= 1983 ? 'Scholarship stipend, weekly' : 'Apprentice wage, weekly' };
   }
   return { share: 0, line: female(sim) && !proWomen ? 'Semi-pro terms · a day job still needed' : 'Professional contract' };
@@ -140,9 +141,9 @@ export function clubName(sim: Sim, tier: FootballTier): string {
     case 1:
       return `${place} ${rng.pick(['Elite', 'Academy FC', 'Sporting', 'United'])}${girls ? ' Girls' : ''}`;
     case 2:
-      return `${place} ${us(sim) ? 'FC' : rng.pick(['Town', 'Borough', 'Athletic'])}${female(sim) ? ' Women' : ''}`;
+      return `${place} ${sim.state.region === 'us' ? 'FC' : rng.pick(['Town', 'Borough', 'Athletic'])}${female(sim) ? ' Women' : ''}`;
     case 3:
-      return us(sim) ? `a ${tierLabel(sim, 3).toLowerCase()} in ${place}` : `a professional club’s ${tierLabel(sim, 3).toLowerCase()}`;
+      return byRegion(sim.state.region, { us: `a ${tierLabel(sim, 3).toLowerCase()} in ${place}`, uk: `a professional club’s ${tierLabel(sim, 3).toLowerCase()}` });
     case 4:
       return 'a professional club';
   }

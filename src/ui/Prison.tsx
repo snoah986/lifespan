@@ -5,6 +5,7 @@ import { formatMoney } from '../engine/money';
 import type { PathActionView } from '../paths/paths';
 import { findPlayable } from './minigames';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
+import { byRegion } from '../world/countries';
 
 const FACILITY: Record<NonNullable<Game['state']['player']['paths']['crime']['prison']>['facilityCategory'], string> = {
   local: 'Local custody', regional: 'Regional prison', high_security: 'High-security prison',
@@ -12,7 +13,7 @@ const FACILITY: Record<NonNullable<Game['state']['player']['paths']['crime']['pr
 
 function facilityLine(game: Game): string {
   const prison = game.state.player.paths.crime.prison!;
-  return `${FACILITY[prison.facilityCategory]} · security tier ${prison.securityTier} · ${game.state.region === 'uk' ? 'UK custody' : 'New York custody'}`;
+  return `${FACILITY[prison.facilityCategory]} · security tier ${prison.securityTier} · ${byRegion(game.state.region, { uk: 'UK custody', us: 'New York custody' })}`;
 }
 
 export function PrisonStage({ game }: { game: Game }) {
