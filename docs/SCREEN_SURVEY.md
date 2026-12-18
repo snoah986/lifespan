@@ -87,3 +87,24 @@ youth track (`src/engine/schooling.ts`, `src/ui/SchoolPanel.tsx`).
      football academy) — treated as a major life moment (ties into the existing youth
      track / football path).
    Not chosen: walking a school map, free interactions with anyone, lessons as minigames.
+3. **Trials play in three parts:** a prep phase (weeks of choices: extra training, diet,
+   rest, mentor) → a full-screen cinematic trial scene with choices (scout watching,
+   parents on the sideline) → a short skill minigame. Result = stats + prep + choices + skill.
+4. **Talent pathways for all (same prep → cinematic → skill structure):** other sports
+   (athletics, boxing, cricket/basketball by country, swimming; county/state → national),
+   performing arts (drama school auditions, talent shows, agents, child TV/film roles),
+   music (band → gigs → label, music scholarships), academic (scholarships, Oxbridge/Ivy
+   interviews, olympiads, gifted programmes).
+5. **Getting caught (all chosen):** school ladder (detention → isolation → on report →
+   suspension → expulsion → PRU/alternative school); parents find out (reaction by their
+   personality and class; changes the relationship); police for serious stuff (vapes/drugs,
+   injuries, theft → youth caution/record that follows into jobs and the crime path);
+   reputation cuts both ways (street rep up with peers, down with staff).
+6. **Exams: results day is the moment.** Lock-in effort across the year sets grades; exams
+   pass quietly; results day is a full-screen cinematic (envelope, friends, parents'
+   reactions, what it unlocks). No exam minigame or revision phase.
+7. **What next: crossroads + real applications.** A full-screen crossroads shows every door
+   open (from grades, money, talents, contacts; near-misses show what's missing; family and
+   friends weigh in), then real applications for the chosen route (UCAS/college/
+   apprenticeship/jobs: statements, interviews) with offers and rejections arriving in the
+   Feed over weeks.
