@@ -83,6 +83,46 @@ const US_SURNAMES = [
   'Cohen', 'Goldberg', 'Russo', 'Romano', 'Esposito', 'O\'Brien', 'Sullivan', 'Kowalski', 'Chen', 'Wong', 'Schwartz',
 ];
 
+/**
+ * Germany: the most popular names of representative birth years from beliebte-vornamen.de (Knud Bielefeld's
+ * sampled rankings since 1890; no official statistics exist), two years per bucket: 1915+1925, 1940+1950,
+ * 1965+1970, 1985+1990, 2000+2005. The 2020 bucket is the 2025 national top ten plus Berlin's 2024 list, as given
+ * by en.wikipedia "List of most popular given names". National lists, East and West pooled.
+ */
+const DE_GIVEN: Record<string, Record<Sex, string[]>> = {
+  '1900': {
+    male: ['Hans', 'Karl', 'Walter', 'Wilhelm', 'Herbert', 'Werner', 'Heinz', 'Otto', 'Ernst', 'Kurt', 'Hermann', 'Günther', 'Gerhard', 'Helmut', 'Erich'],
+    female: ['Gertrud', 'Elfriede', 'Hildegard', 'Erna', 'Margarete', 'Hertha', 'Ilse', 'Irmgard', 'Lieselotte', 'Frieda', 'Käthe', 'Ursula', 'Gerda', 'Ingeborg', 'Edith'],
+  },
+  '1940': {
+    male: ['Peter', 'Klaus', 'Hans', 'Jürgen', 'Dieter', 'Günther', 'Horst', 'Manfred', 'Uwe', 'Wolfgang', 'Werner', 'Rolf', 'Michael', 'Bernd', 'Helmut', 'Rainer'],
+    female: ['Karin', 'Ingrid', 'Helga', 'Renate', 'Elke', 'Ursula', 'Erika', 'Christa', 'Gisela', 'Monika', 'Brigitte', 'Angelika', 'Marion', 'Barbara', 'Jutta', 'Gabriele'],
+  },
+  '1960': {
+    male: ['Thomas', 'Michael', 'Andreas', 'Stefan', 'Frank', 'Torsten', 'Jörg', 'Ralf', 'Matthias', 'Christian', 'Dirk', 'Jens', 'Sven', 'Markus', 'Oliver', 'Martin'],
+    female: ['Sabine', 'Petra', 'Claudia', 'Susanne', 'Andrea', 'Martina', 'Birgit', 'Anja', 'Kerstin', 'Heike', 'Katrin', 'Nicole', 'Stefanie', 'Tanja', 'Sandra', 'Silke'],
+  },
+  '1980': {
+    male: ['Christian', 'Daniel', 'Sebastian', 'Alexander', 'Stefan', 'Jan', 'Tobias', 'Florian', 'Philipp', 'Dennis', 'Patrick', 'Marcel', 'Kevin', 'Michael', 'Benjamin', 'Fabian'],
+    female: ['Julia', 'Stefanie', 'Jennifer', 'Katharina', 'Sarah', 'Anna', 'Sandra', 'Nadine', 'Christina', 'Jessica', 'Nina', 'Melanie', 'Lisa', 'Sabrina', 'Vanessa', 'Laura'],
+  },
+  '2000': {
+    male: ['Lukas', 'Jan', 'Tim', 'Finn', 'Leon', 'Niklas', 'Tom', 'Jonas', 'Jannik', 'Luca', 'Maximilian', 'Philipp', 'Paul', 'Felix', 'Julian', 'Louis'],
+    female: ['Anna', 'Lea', 'Sarah', 'Hannah', 'Michelle', 'Laura', 'Lisa', 'Lara', 'Lena', 'Julia', 'Leonie', 'Marie', 'Johanna', 'Sophie', 'Emily', 'Lilly'],
+  },
+  '2020': {
+    male: ['Noah', 'Matteo', 'Elias', 'Theo', 'Leo', 'Luca', 'Paul', 'Leon', 'Emil', 'Felix', 'Mohammed', 'Liam', 'Henry', 'Oskar', 'Finn'],
+    female: ['Sophia', 'Emma', 'Emilia', 'Hannah', 'Lina', 'Mia', 'Clara', 'Ella', 'Mila', 'Lia', 'Mathilda', 'Charlotte'],
+  },
+};
+
+/** The 30 most common German surnames (de.wikipedia "Liste der häufigsten Familiennamen in Deutschland"). */
+const DE_SURNAMES = [
+  'Müller', 'Schmidt', 'Schneider', 'Fischer', 'Weber', 'Meyer', 'Wagner', 'Schulz', 'Bauer', 'Becker',
+  'Meier', 'Hoffmann', 'Koch', 'Klein', 'Richter', 'Wolf', 'Schwarz', 'Schäfer', 'Neumann', 'Schröder',
+  'Braun', 'Zimmermann', 'Krüger', 'Hartmann', 'Werner', 'Lange', 'Lehmann', 'König', 'Krause', 'Schulze',
+];
+
 function bucket(year: number): string {
   if (year < 1930) return '1900';
   if (year < 1955) return '1940';
@@ -93,10 +133,10 @@ function bucket(year: number): string {
 }
 
 export function givenName(region: Region, sex: Sex, birthYear: number, rng: RandomStream): string {
-  const table = byRegion(region, { uk: UK_GIVEN, us: US_GIVEN });
+  const table = byRegion(region, { uk: UK_GIVEN, us: US_GIVEN, de: DE_GIVEN });
   return rng.pick(table[bucket(birthYear)]![sex]);
 }
 
 export function surname(region: Region, rng: RandomStream): string {
-  return rng.pick(byRegion(region, { uk: UK_SURNAMES, us: US_SURNAMES }));
+  return rng.pick(byRegion(region, { uk: UK_SURNAMES, us: US_SURNAMES, de: DE_SURNAMES }));
 }

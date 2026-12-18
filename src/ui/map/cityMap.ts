@@ -37,6 +37,14 @@ const COORDS: Record<City, Record<string, [number, number]>> = {
     'Upper East Side': [40.774, -73.957], 'Brooklyn Heights': [40.696, -73.994], Riverdale: [40.89, -73.912], 'Carnegie Hill': [40.785, -73.955],
     'Cobble Hill': [40.686, -73.996], 'Upper West Side': [40.787, -73.975], Tribeca: [40.716, -74.009], 'Sutton Place': [40.758, -73.961],
   },
+  // From each locality's English Wikipedia coordinates (Dec 2026).
+  berlin: {
+    Kreuzberg: [52.4875, 13.3833], Wedding: [52.55, 13.3425], Moabit: [52.5333, 13.3333], Neukölln: [52.483, 13.45], 'Märkisches Viertel': [52.6, 13.3583],
+    Schöneberg: [52.4861, 13.3556], Steglitz: [52.4569, 13.3206], Tempelhof: [52.4667, 13.3833], Mariendorf: [52.4333, 13.3667], Friedenau: [52.4722, 13.3297],
+    Lichterfelde: [52.4333, 13.3167], Spandau: [52.55, 13.2], Reinickendorf: [52.567, 13.333], Dahlem: [52.4581, 13.2875], Grunewald: [52.4833, 13.2658],
+    Zehlendorf: [52.433, 13.2], Frohnau: [52.6333, 13.3], Westend: [52.5167, 13.2833], Wannsee: [52.4167, 13.15], Charlottenburg: [52.5167, 13.3],
+    Wilmersdorf: [52.4833, 13.3167], Gesundbrunnen: [52.5486, 13.3903], Rixdorf: [52.4776, 13.4421], Siemensstadt: [52.5406, 13.2631],
+  },
 };
 
 /** Rivers as [lat, lon] polylines, drawn over the districts. */
@@ -51,6 +59,12 @@ export const RIVERS: Record<City, [number, number][][]> = {
     [[40.695, -74.0], [40.708, -73.978], [40.735, -73.972], [40.75, -73.962], [40.77, -73.943], [40.79, -73.93], [40.806, -73.933], [40.83, -73.932], [40.87, -73.913]],
     [[40.70, -74.03], [40.67, -74.025], [40.64, -74.04], [40.61, -74.05]],
   ],
+  // The Spree, joined through landmarks on its banks (Wikipedia coordinates): Spandau Citadel, Charlottenburg Palace,
+  // Bellevue Palace, Moltke Bridge, Reichstag, Mühlendamm, Jannowitz Bridge, Oberbaum Bridge, Treptower Park.
+  berlin: [[
+    [52.5414, 13.2122], [52.5209, 13.2957], [52.5175, 13.3533], [52.5219, 13.3686], [52.5186, 13.3761], [52.5153, 13.4069],
+    [52.5145, 13.4177], [52.5019, 13.4456], [52.4883, 13.4697],
+  ]],
 };
 
 export type LayerId = 'live' | 'people' | 'business' | 'danger' | 'services';

@@ -21,7 +21,7 @@ const CRACKDOWN_YEARS = 3;
 
 /** A parody paper of record for each region (never a real masthead). */
 export function paperName(region: Region): string {
-  return byRegion(region, { uk: 'The Evening Courier', us: 'The New York Ledger' });
+  return byRegion(region, { uk: 'The Evening Courier', us: 'The New York Ledger', de: 'Der Abendkurier' });
 }
 
 export function addHeadline(sim: Sim, h: Omit<Headline, 'day'>): void {

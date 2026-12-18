@@ -191,7 +191,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
       )}
 
       {!age && !p.regime && (!office || choices.length > 0) && (
-        <Group title="The next rung" meta={office ? 'Go higher without giving up your seat; lose, and you keep it' : `${byCountry(country, { UK: 'Wards, Westminster and the cabinet', US: 'Districts, states and the cabinet' })}`} collapsible open={!office}>
+        <Group title="The next rung" meta={office ? 'Go higher without giving up your seat; lose, and you keep it' : `${byCountry(country, { UK: 'Wards, Westminster and the cabinet', US: 'Districts, states and the cabinet', DE: 'Districts, the Abgeordnetenhaus, the Bundestag and the cabinet' })}`} collapsible open={!office}>
           {choices.length === 0 && <p className="meta">No seat is open to you yet. Build credibility, a party base, or the money to buy one.</p>}
           {choices.map(({ office: option, gate }) => (
             <div className="gate-row" key={option.id}>

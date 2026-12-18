@@ -18,11 +18,11 @@ import type { Currency } from '../engine/money';
 export const ID_RE = /^[a-z][a-z0-9_]*$/;
 export const IdSchema = z.string().regex(ID_RE, 'ids are lower_snake_case, e.g. moon_landing_1969');
 
-export const COUNTRIES = ['UK', 'US'] as const;
+export const COUNTRIES = ['UK', 'US', 'DE'] as const;
 export type Country = (typeof COUNTRIES)[number];
 export const CountrySchema = z.enum(COUNTRIES);
 
-export const CITIES = ['london', 'new_york'] as const;
+export const CITIES = ['london', 'new_york', 'berlin'] as const;
 export type City = (typeof CITIES)[number];
 export const CitySchema = z.enum(CITIES);
 
@@ -345,6 +345,8 @@ export const JURISDICTIONS = [
   'new_york_state',
   'new_york_city',
   'greater_london',
+  'de_federal',
+  'berlin',
 ] as const;
 
 export const LawSchema = z

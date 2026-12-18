@@ -11,7 +11,7 @@ import type { BillArea, BillDirection, GameState, Portfolio } from '../engine/st
 
 export type { BillArea, BillDirection, Portfolio };
 
-export type PoliticsCountry = 'UK' | 'US';
+export type PoliticsCountry = 'UK' | 'US' | 'DE';
 export type OfficeTier = 'local' | 'national' | 'cabinet' | 'executive';
 export type OfficeEntry = 'election' | 'appointment';
 export type OfficePower = 'legislator' | 'defence' | 'home' | 'treasury' | 'foreign' | 'executive' | 'war';
@@ -51,6 +51,8 @@ export interface PoliticalOffice {
   min: OfficeMinimums;
   /** One line on what the job actually is. */
   note: string;
+  /** The office-holders list this seat belongs to (the player then appears in the world summary as its holder). */
+  historyOffice?: string;
 }
 
 const M = (credibility: number, party: number, approval: number, media: number, weeks: number, mediaBacking: number, underworld: number): OfficeMinimums => ({
@@ -170,6 +172,7 @@ const UK_OFFICES: readonly PoliticalOffice[] = [
     entry: 'election',
     powers: ['executive', 'war', 'legislator'],
     min: M(60, 70, 45, 45, 30, 50, 70),
+    historyOffice: 'uk_prime_minister',
     note: 'The door of Number 10, a party that wants something from you, and the power to take the country to war.',
   },
 ];
@@ -212,6 +215,7 @@ const US_OFFICES: readonly PoliticalOffice[] = [
     entry: 'election',
     powers: ['executive', 'legislator'],
     min: M(30, 25, 40, 20, 20, 30, 45),
+    historyOffice: 'nyc_mayor',
     note: 'City Hall, the police commissioner, the schools and every camera in the five boroughs.',
   },
   {
@@ -320,11 +324,158 @@ const US_OFFICES: readonly PoliticalOffice[] = [
     entry: 'election',
     powers: ['executive', 'war', 'legislator'],
     min: M(60, 65, 45, 50, 40, 55, 75),
+    historyOffice: 'us_president',
     note: 'The Oval Office, the nuclear football and a constitution that is only as strong as the people holding it.',
   },
 ];
 
-export const POLITICAL_OFFICES: readonly PoliticalOffice[] = [...UK_OFFICES, ...US_OFFICES];
+/**
+ * Germany, from a West Berlin start: a district assembly seat, the city's House of Representatives, the Bundestag
+ * (before 1990 West Berlin sent 22 non-voting members chosen by the House), a parliamentary state secretaryship
+ * (created 1967), the Governing Mayor's office, a federal ministry and the chancellorship, which the Bundestag elects.
+ * Sources: de.wikipedia "Bezirksverordnetenversammlung", "Abgeordnetenhaus von Berlin", "Parlamentarischer
+ * Staatssekretär"; en.wikipedia "West Berlin", "Chancellor of Germany", "Constructive vote of no confidence".
+ */
+const DE_OFFICES: readonly PoliticalOffice[] = [
+  {
+    id: 'de_bvv',
+    country: 'DE',
+    title: 'District councillor (Bezirksverordneter)',
+    short: 'District councillor',
+    seat: 'district assembly',
+    rank: 0,
+    tier: 'local',
+    entry: 'election',
+    powers: ['legislator'],
+    min: M(0, 0, 0, 0, 0, 0, 0),
+    note: 'A seat in the district assembly: questions to the Bezirksamt, the planning list and the playground budget.',
+  },
+  {
+    id: 'de_mda',
+    country: 'DE',
+    title: 'Member of the Abgeordnetenhaus',
+    short: 'MdA',
+    seat: 'Berlin constituency',
+    rank: 1,
+    tier: 'national',
+    entry: 'election',
+    powers: ['legislator'],
+    min: M(20, 25, 35, 10, 6, 15, 30),
+    note: 'The city-state’s parliament: police, schools and housing are decided a few streets from your flat.',
+  },
+  {
+    id: 'de_mdb',
+    country: 'DE',
+    title: 'Member of the Bundestag',
+    short: 'MdB',
+    seat: 'Bundestag seat',
+    rank: 2,
+    tier: 'national',
+    entry: 'election',
+    powers: ['legislator'],
+    min: M(30, 35, 38, 20, 12, 25, 40),
+    note: 'The federal parliament. Before 1990 West Berlin’s members were chosen by the House and could not vote in plenary.',
+  },
+  {
+    id: 'de_state_secretary',
+    country: 'DE',
+    title: 'Parliamentary State Secretary',
+    short: 'State Secretary',
+    seat: 'government',
+    rank: 2,
+    tier: 'national',
+    entry: 'appointment',
+    powers: ['legislator'],
+    min: M(35, 45, 40, 20, 12, 25, 40),
+    note: 'A ministry’s voice in the Bundestag and the usual waiting room for a minister’s chair.',
+  },
+  {
+    id: 'de_governing_mayor',
+    country: 'DE',
+    title: 'Governing Mayor of Berlin',
+    short: 'Governing Mayor',
+    seat: 'Rotes Rathaus',
+    rank: 3,
+    tier: 'national',
+    entry: 'election',
+    powers: ['executive', 'legislator'],
+    min: M(45, 50, 42, 35, 25, 40, 55),
+    historyOffice: 'berlin_mayor',
+    note: 'Head of the Senate: a city, a state and, for most of the century, a front line.',
+  },
+  {
+    id: 'de_defence',
+    country: 'DE',
+    title: 'Federal Minister of Defence',
+    short: 'Defence',
+    seat: 'cabinet',
+    rank: 3,
+    tier: 'cabinet',
+    entry: 'appointment',
+    powers: ['defence', 'legislator'],
+    portfolio: 'defence',
+    min: M(45, 55, 40, 30, 15, 35, 55),
+    note: 'Command of the Bundeswehr in peacetime, and a parliament that must mandate every deployment.',
+  },
+  {
+    id: 'de_interior',
+    country: 'DE',
+    title: 'Federal Minister of the Interior',
+    short: 'Interior',
+    seat: 'cabinet',
+    rank: 3,
+    tier: 'cabinet',
+    entry: 'appointment',
+    powers: ['home', 'legislator'],
+    portfolio: 'home',
+    min: M(45, 55, 40, 30, 15, 35, 55),
+    note: 'Federal police, the Verfassungsschutz and the borders; the states keep the rest and remind you of it.',
+  },
+  {
+    id: 'de_finance',
+    country: 'DE',
+    title: 'Federal Minister of Finance',
+    short: 'Finance',
+    seat: 'cabinet',
+    rank: 3,
+    tier: 'cabinet',
+    entry: 'appointment',
+    powers: ['treasury', 'legislator'],
+    portfolio: 'treasury',
+    min: M(50, 60, 40, 35, 25, 40, 60),
+    note: 'The federal budget, the tax share with the states and a central bank that does not take your calls.',
+  },
+  {
+    id: 'de_foreign',
+    country: 'DE',
+    title: 'Federal Foreign Minister',
+    short: 'Foreign',
+    seat: 'cabinet',
+    rank: 3,
+    tier: 'cabinet',
+    entry: 'appointment',
+    powers: ['foreign', 'legislator'],
+    portfolio: 'foreign',
+    min: M(45, 55, 40, 40, 15, 40, 55),
+    note: 'Allies, the European capitals and, until 1990, the question of the other Germany.',
+  },
+  {
+    id: 'de_chancellor',
+    country: 'DE',
+    title: 'Federal Chancellor',
+    short: 'Chancellor',
+    seat: 'Bundestag majority',
+    rank: 4,
+    tier: 'executive',
+    entry: 'election',
+    powers: ['executive', 'war', 'legislator'],
+    min: M(60, 70, 45, 45, 30, 50, 70),
+    historyOffice: 'de_chancellor',
+    note: 'Elected by the Bundestag and removable only by electing someone else; command passes to you only in a state of defence.',
+  },
+];
+
+export const POLITICAL_OFFICES: readonly PoliticalOffice[] = [...UK_OFFICES, ...US_OFFICES, ...DE_OFFICES];
 
 export function officeLadder(country: PoliticsCountry): readonly PoliticalOffice[] {
   return POLITICAL_OFFICES.filter((office) => office.country === country).sort((a, b) => a.rank - b.rank);

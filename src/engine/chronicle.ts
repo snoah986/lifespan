@@ -233,7 +233,7 @@ export function describePaths(paths: PathsState, region: Region): string | undef
   if (touched(crime)) {
     const convictions = crime.convictions ?? 0;
     const record = convictions >= 2 ? `${convictions} convictions` : convictions === 1 ? 'a criminal conviction' : '';
-    const standing = crime.peakRank >= 4 ? `a place near the top of ${byRegion(region, { uk: 'a London firm', us: 'a New York crew' })}` : crime.peakRank >= 2 ? 'years in organised crime' : '';
+    const standing = crime.peakRank >= 4 ? `a place near the top of ${byRegion(region, { uk: 'a London firm', us: 'a New York crew', de: 'a Berlin ring' })}` : crime.peakRank >= 2 ? 'years in organised crime' : '';
     if (standing && record) parts.push(standing, record);
     else if (standing) parts.push(`${standing} that the police never quite proved`);
     else parts.push(record || 'a brush with the underworld');
@@ -257,7 +257,7 @@ export function describePaths(paths: PathsState, region: Region): string | undef
   if (touched(intel)) {
     if (intel.burned) parts.push('a career in intelligence that ended abruptly, for reasons still classified');
     else if (intel.peakRank >= 3) parts.push("a career in intelligence that the files still won't discuss");
-    else if (intel.peakRank >= 1 || intel.pensioned) parts.push(byRegion(region, { uk: 'years under the Official Secrets Act', us: 'years behind a security clearance' }));
+    else if (intel.peakRank >= 1 || intel.pensioned) parts.push(byRegion(region, { uk: 'years under the Official Secrets Act', us: 'years behind a security clearance', de: 'years of classified files and security vetting' }));
     else parts.push('a little quiet work for the state');
   }
   if (parts.length === 0) return undefined;

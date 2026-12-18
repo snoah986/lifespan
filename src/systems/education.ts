@@ -88,14 +88,14 @@ export function onBirthdayEducation(sim: Sim): Card[] {
     const strong = good && academicScore(sim) + courseworkBonus(sim) >= uniBar;
     const region = s.region;
     cards.push(systemCard(sim, 'a_levels', {
-      title: byRegion(region, { us: 'Senior Year Grades', uk: 'A-Level Results' }),
+      title: byRegion(region, { us: 'Senior Year Grades', uk: 'A-Level Results', de: 'Abitur Results' }),
       body: good
         ? write(sim, strong
           ? 'Your results are strong enough to apply for a university place. Nobody in the family quite knows what that involves.'
           : 'Decent results. Enough to apply for a university place, if not to count on one, and enough for a better class of job either way.')
         : write(sim, 'The results are a disappointment. Two years, and not much to show for it.'),
       choices: good
-        ? [{ id: 'apply', label: byRegion(region, { us: 'Apply to college', uk: 'Apply to university' }), hint: 'Choose up to three courses in the School tab; offers follow.', tags: ['Degree route', 'Offers follow'] }, { id: 'work', label: 'Start work instead', tags: ['+Wage now', 'Jobs open'] }]
+        ? [{ id: 'apply', label: byRegion(region, { us: 'Apply to college', uk: 'Apply to university', de: 'Apply to university' }), hint: 'Choose up to three courses in the School tab; offers follow.', tags: ['Degree route', 'Offers follow'] }, { id: 'work', label: 'Start work instead', tags: ['+Wage now', 'Jobs open'] }]
         : [{ id: 'work', label: 'Start looking for work' }],
       category: 'school',
     }));

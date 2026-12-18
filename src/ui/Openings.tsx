@@ -140,7 +140,7 @@ export function UniversityApplications({ game, onChange }: { game: Game; onChang
     return e.outcome === 'offer' ? { text: `Offer · ${e.funding?.label ?? ''}`, tone: 'good' as const } : { text: 'Rejected', tone: 'bad' as const };
   };
   return (
-    <Group title={byRegion(region, { us: 'College applications', uk: `University applications (${view.scheme})` })} meta={`${view.used} of ${view.max} sent`} tone="active">
+    <Group title={byRegion(region, { us: 'College applications', uk: `University applications (${view.scheme})`, de: `University applications (${view.scheme})` })} meta={`${view.used} of ${view.max} sent`} tone="active">
       <Pills>
         <Pill label="Closes" value={formatDate(view.deadline, s.region)} tone={view.open ? 'good' : 'neutral'} />
         <Pill label="Offers" value={view.offers.length} tone={view.offers.length ? 'good' : 'neutral'} />

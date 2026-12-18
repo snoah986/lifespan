@@ -132,13 +132,13 @@ function positionName(sim: Sim, kind: WealthPosition['kind']): string {
     case 'property_fund':
       return r.pick(['Meridian Property Income', 'Northgate Logistics REIT', 'Castlebar Commercial']);
     case 'club_stake':
-      return r.pick(byRegion(sim.state.region, { us: ['Hudson FC', 'Lakeshore United', 'Bay Union'], uk: ['Kingsferry Rovers', 'Ashworth Albion', 'Harbour Town'] }));
+      return r.pick(byRegion(sim.state.region, { us: ['Hudson FC', 'Lakeshore United', 'Bay Union'], uk: ['Kingsferry Rovers', 'Ashworth Albion', 'Harbour Town'], de: ['SV Spreetal', 'FC Havelland 09', 'Union Moabit'] }));
     case 'lbo':
       return r.pick(['Corvell Foods', 'Stanbridge Engineering', 'Paxton Retail Group', 'Lindqvist Freight']);
     case 'sovereign':
       return r.pick(['Gulf Ports Partnership', 'Atlantic Airports Fund', 'Desert Water Infrastructure']);
     case 'media':
-      return r.pick(byRegion(sim.state.region, { us: ['The Metropolitan Ledger', 'The Evening Courier'], uk: ['The Daily Herald', 'The Sunday Chronicle'] }));
+      return r.pick(byRegion(sim.state.region, { us: ['The Metropolitan Ledger', 'The Evening Courier'], uk: ['The Daily Herald', 'The Sunday Chronicle'], de: ['Der Abendkurier', 'Berliner Morgenblatt'] }));
   }
 }
 

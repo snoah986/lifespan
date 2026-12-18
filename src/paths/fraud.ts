@@ -176,7 +176,7 @@ export function tickFraud(sim: Sim): Card | undefined {
       c.status = 'investigating';
       scheme.caseId = c.caseId;
       card = systemCard(sim, 'fraud_regulator', {
-        title: byCountry(sim.state.country, { UK: 'The Serious Fraud Office calls', US: 'The SEC opens an inquiry' }),
+        title: byCountry(sim.state.country, { UK: 'The Serious Fraud Office calls', US: 'The SEC opens an inquiry', DE: 'The Staatsanwaltschaft opens an inquiry' }),
         body: `${def.label}: regulator heat ${Math.round(scheme.heat)}. They want documents by Friday.`,
         interrupt: 'danger',
         category: 'crime',

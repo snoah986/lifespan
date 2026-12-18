@@ -69,7 +69,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export function formatDate(d: Day, region: Region = 'uk'): string {
   const { year, month, day } = ymdFromDay(d);
   const m = MONTHS[month - 1]!;
-  return byRegion(region, { us: `${m} ${day}, ${year}`, uk: `${day} ${m} ${year}` });
+  return byRegion(region, { us: `${m} ${day}, ${year}`, uk: `${day} ${m} ${year}`, de: `${day} ${m} ${year}` });
 }
 
 export function monthName(month: number): string {

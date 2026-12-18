@@ -13,7 +13,7 @@ const FACILITY: Record<NonNullable<Game['state']['player']['paths']['crime']['pr
 
 function facilityLine(game: Game): string {
   const prison = game.state.player.paths.crime.prison!;
-  return `${FACILITY[prison.facilityCategory]} · security tier ${prison.securityTier} · ${byRegion(game.state.region, { uk: 'UK custody', us: 'New York custody' })}`;
+  return `${FACILITY[prison.facilityCategory]} · security tier ${prison.securityTier} · ${byRegion(game.state.region, { uk: 'UK custody', us: 'New York custody', de: 'Berlin custody' })}`;
 }
 
 export function PrisonStage({ game }: { game: Game }) {

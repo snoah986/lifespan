@@ -14,6 +14,8 @@ import { addCorrespondence } from '../engine/desk';
 import { givenName, surname } from '../data/names';
 import { politicsOf } from '../paths/politics';
 import { byCountry, regionOfCountry } from '../world/countries';
+import type { Country } from '../world/historyTypes';
+import { officeById } from '../paths/politicsOffices';
 
 export const UK_HOUSE = 'Windsor';
 
@@ -46,7 +48,7 @@ function headline(sim: Sim, title: string, text: string): void {
   sim.state.headlines.push({ day: sim.state.day, kind: 'divergence', title, text });
 }
 
-function makeLine(sim: Sim, playerName: string, playerRank: number, house: string, country: 'UK' | 'US'): { name: string; relation: string; rank: number }[] {
+function makeLine(sim: Sim, playerName: string, playerRank: number, house: string, country: Country): { name: string; relation: string; rank: number }[] {
   const rng = sim.rng.royalty;
   const relations = ['elder sibling', 'cousin', 'uncle', 'second cousin'];
   const line: { name: string; relation: string; rank: number }[] = [];
@@ -279,7 +281,7 @@ export function coronate(sim: Sim): { ok: boolean; text: string } {
   const age = playerAge(sim);
   if (age < 18) r.regency = { untilDay: s.day + Math.round((18 - age) * 365.25), regent: r.marriedIn ? 'the senior royal' : 'the Lord Chamberlain' };
   r.rank = 'monarch';
-  r.title = byCountry(r.country, { UK: 'Monarch', US: 'Sovereign' });
+  r.title = byCountry(r.country, { UK: 'Monarch', US: 'Sovereign', DE: 'Sovereign' });
   r.coronationDay = s.day;
   r.successionRank = undefined;
   r.publicApproval = clamp(r.publicApproval + 5, 0, 100);
@@ -295,7 +297,7 @@ export function claimThrone(sim: Sim, house = UK_HOUSE): { ok: boolean; text: st
   const s = sim.state;
   const p = politicsOf(sim);
   const office = s.politics?.office;
-  const top = office?.officeId === 'uk_pm' || office?.officeId === 'us_president';
+  const top = officeById(office?.officeId)?.tier === 'executive';
   if (!p.regime && !top) return { ok: false, text: 'Only a dictator or a sitting leader can crown themselves.', tags: [] };
   const ctx = sim.economy.averageWeeklyEarnings(s.country, s.day);
   const weeks = Number(s.player.money.units) / Math.max(1, Number(ctx.units));
@@ -313,10 +315,10 @@ export function claimThrone(sim: Sim, house = UK_HOUSE): { ok: boolean; text: st
   }
   s.royalty = {
     active: true,
-    country: byCountry<'UK' | 'US'>(s.country, { US: 'US', UK: 'UK' }),
+    country: s.country,
     house,
     rank: 'monarch',
-    title: byCountry(s.country, { US: 'Sovereign', UK: 'Monarch' }),
+    title: byCountry(s.country, { US: 'Sovereign', UK: 'Monarch', DE: 'Sovereign' }),
     legitimacy,
     publicApproval: clamp(38 + legitimacy / 5, 0, 100),
     powers: 'ruling',

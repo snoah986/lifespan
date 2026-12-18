@@ -17,14 +17,16 @@
       "type": "string",
       "enum": [
         "UK",
-        "US"
+        "US",
+        "DE"
       ]
     },
     "city": {
       "type": "string",
       "enum": [
         "london",
-        "new_york"
+        "new_york",
+        "berlin"
       ]
     },
     "metric": {

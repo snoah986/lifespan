@@ -12,10 +12,11 @@ import type { Currency } from '../engine/money';
 import type { HubId } from '../engine/state';
 import { LONDON_NEIGHBOURHOODS, type SocialClass } from '../data/london';
 import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
+import { BERLIN_NEIGHBOURHOODS } from '../data/berlin';
 import type { City, Country, JusticePack, Law } from './historyTypes';
 
 /** The language variant used for `{{uk:…|us:…}}` text, dates, names and institution wording. */
-export type Region = 'uk' | 'us';
+export type Region = 'uk' | 'us' | 'de';
 
 type LawJurisdiction = Law['jurisdiction'];
 type JusticeJurisdiction = JusticePack['systems'][number]['jurisdiction'];
@@ -52,6 +53,11 @@ export interface CityProfile {
   readonly tagline: string;
   /** The city's own leader, if an office-holders pack covers it. */
   readonly leader?: { readonly office: string; readonly title: string };
+  /**
+   * Whether a life can start here or move here. A city is switched on once its country meets the depth benchmark
+   * (docs/COUNTRY_DEPTH_BENCHMARK.md) — at the least the economics packs the simulation cannot run without.
+   */
+  readonly playable: boolean;
 }
 
 export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
@@ -82,11 +88,25 @@ export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
     immigrationAgency: { formal: 'U.S. immigration services', short: 'Immigration services' },
     leader: { office: 'us_president', title: 'President' },
   },
+  DE: {
+    code: 'DE',
+    name: 'Germany',
+    region: 'de',
+    currency: 'DEM',
+    // English narration with German institutions (owner decision, Dec 2026); British English for {{uk:|us:}} text.
+    locale: 'en-GB',
+    homeCity: 'berlin',
+    lawJurisdictions: ['de_federal', 'berlin'],
+    justiceJurisdiction: 'national',
+    immigrationAgency: { formal: 'Ausländerbehörde (foreigners’ authority)', short: 'Ausländerbehörde' },
+    leader: { office: 'de_chancellor', title: 'Chancellor' },
+  },
 };
 
 export const CITY_PROFILES: Readonly<Record<City, CityProfile>> = {
-  london: { id: 'london', name: 'London', country: 'UK', hub: 'london', eventHub: 'LONDON', neighbourhoods: LONDON_NEIGHBOURHOODS, tagline: 'Terraces, estates and the Thames' },
-  new_york: { id: 'new_york', name: 'New York', country: 'US', hub: 'new_york', eventHub: 'US_METRO', neighbourhoods: NEW_YORK_NEIGHBOURHOODS, tagline: 'Brownstones, walk-ups and five boroughs', leader: { office: 'nyc_mayor', title: 'Mayor of New York City' } },
+  london: { id: 'london', name: 'London', country: 'UK', hub: 'london', eventHub: 'LONDON', neighbourhoods: LONDON_NEIGHBOURHOODS, tagline: 'Terraces, estates and the Thames', playable: true },
+  new_york: { id: 'new_york', name: 'New York', country: 'US', hub: 'new_york', eventHub: 'US_METRO', neighbourhoods: NEW_YORK_NEIGHBOURHOODS, tagline: 'Brownstones, walk-ups and five boroughs', leader: { office: 'nyc_mayor', title: 'Mayor of New York City' }, playable: true },
+  berlin: { id: 'berlin', name: 'Berlin', country: 'DE', hub: 'berlin', eventHub: 'BERLIN', neighbourhoods: BERLIN_NEIGHBOURHOODS, tagline: 'Courtyards, the Wall and the Spree', leader: { office: 'berlin_mayor', title: 'Governing Mayor of Berlin' }, playable: false },
 };
 
 export const countryProfile = (country: Country): CountryProfile => COUNTRY_PROFILES[country];
@@ -97,7 +117,9 @@ export const cityName = (city: City): string => CITY_PROFILES[city].name;
 export const homeCityOf = (country: Country): City => COUNTRY_PROFILES[country].homeCity;
 export const homeHubOf = (country: Country): HubId => CITY_PROFILES[homeCityOf(country)].hub;
 /** Every playable city, in registry order. */
-export const PLAYABLE_CITIES: readonly City[] = Object.keys(CITY_PROFILES) as City[];
+export const PLAYABLE_CITIES: readonly City[] = (Object.values(CITY_PROFILES) as CityProfile[]).filter((c) => c.playable).map((c) => c.id);
+/** Text variant for `{{uk:…|us:…}}` wording: German lives are narrated in British English. */
+export const textVariantOf = (region: Region): 'uk' | 'us' => (region === 'us' ? 'us' : 'uk');
 export const currencyOfCountry = (country: Country): Currency => COUNTRY_PROFILES[country].currency;
 /** The country whose money a currency is (first in registry order). */
 export const countryOfCurrency = (currency: Currency): Country =>
@@ -118,6 +140,9 @@ export const currencyOfEventHub = (eventHub: string): Currency | undefined => {
   const city = Object.values(CITY_PROFILES).find((c) => c.eventHub === eventHub);
   return city ? currencyOfCity(city.id) : undefined;
 };
+
+/** Is this office-holders id a country's head of government (PM, President, Chancellor…)? */
+export const isNationalLeaderOffice = (office: string): boolean => Object.values(COUNTRY_PROFILES).some((c) => c.leader.office === office);
 
 /**
  * Pick wording or data by language variant. Every call site lists one value per region, so adding a region to

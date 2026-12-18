@@ -147,7 +147,7 @@ export interface CareerDevelopmentState {
 }
 
 /** Where the player is based; offshore hubs are bolt-holes rather than simulated cities (systems/travel.ts). */
-export type HubId = 'london' | 'new_york' | 'dubai' | 'marbella' | 'safe_haven';
+export type HubId = 'london' | 'new_york' | 'berlin' | 'dubai' | 'marbella' | 'safe_haven';
 
 export interface TravelState {
   hub: HubId;
@@ -880,8 +880,8 @@ export interface BillRecord {
 
 export interface RoyaltyState {
   active: boolean;
-  /** Crowns are a British institution; the American throne is self-made. */
-  country: 'UK' | 'US';
+  /** Crowns are a British institution; the American and (post-1918) German thrones are self-made. */
+  country: Country;
   house: string;
   rank: 'royal' | 'heir' | 'monarch' | 'consort' | 'claimant';
   title: string;

@@ -17,6 +17,7 @@ import { CAREERS, type CareerDef } from '../data/careers';
 import type { PathId } from '../paths/types';
 import type { SchoolLife } from './state';
 import { byRegion } from '../world/countries';
+import { yearOfDay } from './calendar';
 
 export interface CareerDoor {
   career: CareerDef;
@@ -151,7 +152,7 @@ export function onEducationTransition(sim: Sim, before: { stage: string }): void
     addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Club scout', subject: 'A trial', body: `We have watched you play ${sportName.toLowerCase()}. Our academy would like to offer you a trial. You will find us among the job adverts.` });
   }
   if (ed.stage === 'finished' && ed.level <= 1 && playerAge(sim) <= 18) {
-    const forces = byRegion(s.region, { uk: 'Armed Forces Careers Office', us: 'Armed Forces Recruiting Station' });
+    const forces = byRegion(s.region, { uk: 'Armed Forces Careers Office', us: 'Armed Forces Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt (district recruiting office)' : 'Bundeswehr careers centre (Karrierecenter)' });
     addCorrespondence(sim, { kind: correspondenceKind(sim), sender: forces, subject: 'Your future', body: 'Leaving school? A trade, a wage and the world, paid for. Call in at your nearest office (Career tab: Other lives).' });
   }
 }

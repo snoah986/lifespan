@@ -24,7 +24,8 @@
             "type": "string",
             "enum": [
               "UK",
-              "US"
+              "US",
+              "DE"
             ]
           },
           "from": {

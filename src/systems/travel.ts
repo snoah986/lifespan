@@ -8,7 +8,7 @@ import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { multiply, neg, type Money } from '../engine/money';
 import { paths } from '../paths/paths';
 import type { HubId, TravelState } from '../engine/state';
-import { cityOfHub, homeHubOf } from '../world/countries';
+import { cityOfHub, cityProfile, homeHubOf } from '../world/countries';
 
 export interface HubDef {
   id: HubId;
@@ -41,6 +41,17 @@ export const HUBS: Record<HubId, HubDef> = {
     minWeeks: 10,
     felonyVisa: true,
     note: 'US law. A felony record needs a waiver that is rarely granted.',
+  },
+  berlin: {
+    id: 'berlin',
+    label: 'Berlin',
+    hint: 'Cheap rooms for most of the century, a federal capital from 1999, and paperwork for everything.',
+    // Top marginal income tax rate 42% (45% for very high incomes): en.wikipedia "Taxation in Germany".
+    taxBp: 4200,
+    extradition: 'full',
+    minWeeks: 8,
+    felonyVisa: false,
+    note: 'German law. Registration at a fixed address is compulsory, and the Finanzamt finds it.',
   },
   dubai: {
     id: 'dubai',
@@ -94,6 +105,8 @@ export function relocationBlocker(sim: Sim, hub: HubId): string | undefined {
   const s = sim.state;
   const current = travelState(sim);
   if (hub === current.hub) return 'You already live there.';
+  const city = cityOfHub(hub);
+  if (city && !cityProfile(city).playable) return `${HUBS[hub].label} is not open in this version yet.`;
   if (playerAge(sim) < 18) return 'You cannot relocate as a minor.';
   const target = HUBS[hub];
   if (cashWeeks(sim) < target.minWeeks) return `${target.label} needs about ${target.minWeeks} weeks of average pay behind the move.`;
@@ -192,7 +205,10 @@ export function jurisdictionNote(sim: Sim): string {
 }
 
 export function hubList(): HubDef[] {
-  return Object.values(HUBS);
+  return Object.values(HUBS).filter((h) => {
+    const city = cityOfHub(h.id);
+    return !city || cityProfile(city).playable;
+  });
 }
 
 export const travelMath = { multiply, neg };

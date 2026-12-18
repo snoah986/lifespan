@@ -173,7 +173,7 @@ export function auditCard(sim: Sim): Card | undefined {
   const life = sim.state.lifestyle;
   if (!life || (life.scrutiny ?? 0) < 60 || !cooled(sim, 'stash_audit', 180)) return undefined;
   mark(sim, 'stash_audit');
-  const taxman = byRegion(sim.state.region, { us: 'The IRS', uk: 'HMRC' });
+  const taxman = byRegion(sim.state.region, { us: 'The IRS', uk: 'HMRC', de: 'The Finanzamt' });
   const bill = multiply(week(sim), Math.round((life.scrutiny ?? 60) / 2));
   return systemCard(sim, 'stash_audit', {
     title: `${taxman} want the books`,

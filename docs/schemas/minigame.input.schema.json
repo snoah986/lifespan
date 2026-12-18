@@ -85,7 +85,8 @@
       "type": "string",
       "enum": [
         "london",
-        "new_york"
+        "new_york",
+        "berlin"
       ]
     },
     "attributes": {

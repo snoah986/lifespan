@@ -4,7 +4,7 @@ import { formatMoney } from '../engine/money';
 import type { CareerTacticalEdge, NotableCareerId, ServiceBranch } from '../engine/state';
 import { startCampaign } from '../paths/politics';
 import { officeById, officeGate, officeLadder } from '../paths/politicsOffices';
-import { politicsContext } from '../paths/politics';
+import { politicsContext, politicsCountry } from '../paths/politics';
 import { startLawCareer } from '../systems/law';
 import { startService, SERVICE_BRANCH_LABELS } from '../systems/service';
 import { startStudio } from '../systems/studio';
@@ -12,7 +12,6 @@ import { startVenture } from '../systems/venture';
 import { NOTABLE_CAREERS, approachOdds, careerProgress, entryBlocker, edgeLabel, notableCareerActive, prepareNotableCareer, resolveNotableEntry, trainNotableCareer, type TacticalApproach } from '../systems/notableCareers';
 import { Action, Meter, PanelHead, Pill, Pills } from './kit';
 import type { DrawerTab } from '../engine/earlyLife';
-import { byRegion } from '../world/countries';
 
 type CareerWorkspaceTab = DrawerTab | 'football' | 'custody' | 'later';
 
@@ -59,7 +58,7 @@ export function NotableCareerStudio({ game, onChange, onJump }: { game: Game; on
   const selectedApproach = def?.approaches.find((item) => item.id === approachId[def.id]) ?? def?.approaches[0];
   const officeChoices = useMemo(() => {
     if (!def || def.id !== 'politics') return [];
-    return officeLadder(byRegion(game.state.region, { uk: 'UK', us: 'US' })).filter((office) => office.entry === 'election' && office.rank === 0 && officeGate(office, politicsContext(game.sim)).open);
+    return officeLadder(politicsCountry(game.state)).filter((office) => office.entry === 'election' && office.rank === 0 && officeGate(office, politicsContext(game.sim)).open);
   }, [def?.id, game]);
 
   const openScene = (id: NotableCareerId) => {

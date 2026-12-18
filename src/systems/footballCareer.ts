@@ -39,6 +39,7 @@ export function nudgeClub(f: FootballLife, d: { trust?: number; mood?: number })
 const PRO_CLUBS: Record<Region, readonly string[]> = {
   uk: ['Northbridge City', 'Thamesmead United', 'Kingsferry Rovers', 'Ashworth Albion', 'Wexley Athletic', 'Harbour Town'],
   us: ['Hudson FC', 'Brooklyn Harbor SC', 'Lakeshore United', 'Bay Union', 'Desert Rangers', 'Capital City SC'],
+  de: ['SV Spreetal', 'FC Havelland 09', 'Union Moabit', 'Borussia Elbufer', 'Rot-Weiß Rheinau', 'TSV Isartal'],
 };
 
 function proClub(sim: Sim, not?: string): string {
