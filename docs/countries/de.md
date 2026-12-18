@@ -11,19 +11,20 @@ Bar: `docs/COUNTRY_DEPTH_BENCHMARK.md`. Rules: `docs/CONTENT_FIDELITY.md`.
 
 ```
 Country: DE   Main city: berlin   PR: #2 (snoah986/lifespan)
-[ ] Registry entry (country, city, currency, language variant) - see "Engine work" below
-[ ] Timeline: 0 / 88 events · decades 0/9 · all sourced -
-[x] Leaders: national 11 (complete 1949-2026; no chancellor 1945-49) · city 21 (1945-2026; one open 3-week gap in 1953)
-      verification pass: done, 108/116 facts confirmed first time, 0 wrong, 8 dates + 2 missing acting holders fixed
-[ ] Laws: 0 / 20
-[ ] CPI 0/82 · earnings 0/82 · house price 0/11 · rent 0/11 · FX 0/10 (RM→DM 1948, DM→EUR 1999/2002)
-[ ] Migration in/out rules 0 · illegal-entry rules N
-[ ] Education stages 0 · finance 0 · qualifications 0/7
-[ ] Justice systems 0/6 · media regimes 0/5, hooks 0/11 · sports 0/4
-[ ] Neighbourhoods 0/30 (West Berlin districts by class; East districts open from 1990) · names by decade N · occupations N
-[ ] Shared events checked for UK/US-only wording · country events 0/40
-[ ] Fidelity: verification pass per pack · low-confidence share % · unknowns listed
-[ ] npm run validate:content clean · npm test clean · observe run shows no blank text
+[x] Registry entry: country, city, currency (RM → DM → €), wording variant 'de', offices, names, Berlin map
+[x] Timeline: 94 / 88 events · decades 9/9 (8–14 each) · all sourced · verified (corrections applied)
+[x] Leaders: national 11 · city 21 · verified
+[x] Laws: 29 / 20 (federal + Berlin, 1948–2024) · verified; conditional laws anchored to chancellors
+[~] CPI 79/82 (from 1948) · earnings 82/82 · FX DM/$ 1948–98, $/€ 1999–2026 · verified
+    house price 0/11 · rent 0/11 — blocked: the IBB Wohnungsmarktbericht tables are on www.ibb.de (not yet allowed)
+[x] Migration in rules 7 eras (1955–2026) · verified · illegal-entry rules: none yet
+[x] Education stages 7 · finance 7 points (Hörergeld, Honnef, BAföG eras) · qualifications 10 · verified
+[x] Justice systems 4 · media regimes 8, hooks 9 · sports 2 (football, handball) · verified
+[x] Neighbourhoods 26 (24 West + 2 East from 1990) · names by decade · parents' occupations by class and sex
+[x] Shared events checked for UK/US-only wording (one fixed) · country events 40/40
+[x] Fidelity: verification pass per pack · low-confidence share 2.0% of sourced items · unknowns listed below
+[x] npm run validate:content clean · npm test clean · observer: 30 Berlin lives, 0 unresolved placeholders
+[ ] playable = true — waits for the Berlin rent and house-price packs
 ```
 
 ## Done so far
@@ -77,11 +78,28 @@ doesn't support yet. Exchange rates need Bundesbank sources.
 Bundeswehr conscription until 1990 (a known reason young West Germans moved there; to be sourced); the
 Allied status of Berlin; the 1948–49 airlift; transit to West Germany; the Wall 1961–1989.
 
-## Next packs, in order
+## What is done (Dec 2026)
 
-1. Destatis CPI and average earnings (yearly series; Bundesbank for exchange rates).
-2. Laws (≥20): Basic Law 1949, currency reform 1948, Wehrpflicht 1956/2011, abortion law 1976/1995, Hartz IV
-   2005, minimum wage 2015 and others, from gesetze-im-internet.de and the Bundestag.
-3. Berlin timeline (≥88 events, ≥6 per decade).
-4. Education (Grundschule → Gymnasium/Realschule/Hauptschule → Abitur), justice, media, sports (football,
-   handball, athletics, boxing), neighbourhoods, names.
+| Area | Where | Notes |
+| --- | --- | --- |
+| Economics | `content/economics/de_*.json`, `dem_per_usd.json`, `usd_per_eur.json` | CPI rebased to 2023 = 100 from three Destatis series; earnings from SGB VI Anlage 1; Bundesbank FX. |
+| Laws | `content/laws/de_laws_1.json` | 29 laws. Engine fix: a conditional law with no `breaksIf` used to count as diverged, so these never took effect. |
+| Timeline | `content/history/berlin_1945_2026.json` | 94 events; global events copied for DE so Berlin lives see them. |
+| Systems | `content/{education,qualifications,justice,media,sports,migration}/de_*.json` | Verified; 15 corrections applied (BZRG dates and clocks, SFB radio/TV, NetzDG → DDG, BAföG 1970s mix, nursing titles, naturalisation before 1991). |
+| Events | `content/events/berlin_life_1.json` | 40 events; each historical detail checked against the timeline's sources before verification. |
+| Engine | `src/paths/paths.ts`, `src/engine/university.ts`, `src/engine/schooling.ts`, `src/world/neighbourhoods.ts` | Call-up only after 3 Oct 1990 and before the 1 Jul 2011 suspension (West Berlin exemption), with civilian service; German grades; BAföG-era funding labels; Berlin's own neighbourhood pressures; East districts from 1990. |
+| Housing | `src/systems/housing.ts` | Lenders now apply an affordability test (all countries); Berlin's earnings-based price fallback had exposed doomed mortgages. |
+
+## Open items and known unknowns
+
+- **Rent and house prices:** IBB Wohnungsmarktbericht (www.ibb.de) is the source. Anchors found so far: Zensus 2022
+  median net cold rent €7.67/m² (berlin.de); weighted new-let rents €12.99–13.19/m² for 2024/25. Until the packs land,
+  rent and prices fall back to shares of average earnings.
+- **Bank rate:** no DE series (nor UK/US); mortgages use the shared 5% fallback plus the macro cycle.
+- **Not sourced yet:** Berlin's switch-over year from the teaching Staatsexamen to the Master of Education; the year of
+  BAföG's 1970s grant-plus-loan change (modelled at 1976); pre-1991 naturalisation periods (discretionary; 15 years used
+  as a stand-in, low confidence); call-up shares and service lengths by year (modelled 45% and 9 months).
+- **More East Berlin districts** need sourced class descriptions before they are added.
+- **Qualifications vs player records:** players' qualification ids are generic (`level1`…), set in
+  `src/engine/schooling.ts`, and never match pack credential ids, so credential-based migration checks cannot match.
+  This affects every country.

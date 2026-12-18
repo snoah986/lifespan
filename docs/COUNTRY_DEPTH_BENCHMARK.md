@@ -134,3 +134,6 @@ Country: ____   Main city: ____   PR: ____
 
 Big economies first (Survey World Q1): **Germany, France, Japan, China, Canada, Australia, Italy, Spain, Brazil,
 India**, then 10 more to be chosen. One at a time: each country passes §4 before the next one starts.
+
+Progress (Dec 2026): **Germany** meets every §4 line except the Berlin rent and house-price series (blocked on
+the IBB source), so it is not yet switched on. See `docs/countries/de.md`.
