@@ -1,0 +1,69 @@
+# LIFESPAN — per-screen survey (owner answers)
+
+Companion to `docs/UI_DESIGN.md` (frame, look, clock, creation). This file records how each
+screen *works*, decided question by question. Where the two disagree, UI_DESIGN.md wins
+unless an answer here says otherwise.
+
+## Housing
+
+Today: one generic home at the city price; move = pick a street name; rent/mortgage/
+remortgage/sell; arrears → eviction/repossession → council flat; buy-to-let portfolio
+in the same panel.
+
+1. **Finding a home: listings + map.** A letting/estate agent board in Housing shows
+   individual listings (type, beds, street, price, condition/quirks), each with its own
+   profile page; listings refresh over time and price by era + neighbourhood. Each has
+   "show on map"; Map mode's where-to-live layer opens the listings for any area.
+2. **Ways of living (all four added):** living with parents (default start; board, house
+   rules, arguments; can move back after a breakup or job loss); flatmates / house share
+   (rent a room; flatmates are real people with profiles who can befriend, date, fall out,
+   skip rent); homeless / sofa-surfing (below council: friend's sofa, hostel, street; harsh
+   health/job effects, with a way back); living with a partner (move in, split costs,
+   names on lease/deeds, home split on breakup/divorce).
+3. **Home profile page:** condition & upkeep (damp, boiler, breakdowns; pay, chase the
+   landlord or let it rot; affects health/happiness) and improvements & resale for owners
+   (extensions, kitchen, loft; raise value; builder events). Not chosen: neighbours/street
+   panel, home history.
+4. **Home vs portfolio: separate pages**, with the option to turn the property portfolio
+   into its own dedicated **Path** (landlord / property developer takeover).
+
+## Paths — cross-cutting (from Housing Q4)
+
+- Every path offers **start your own business inside that path** (e.g. a property
+  company, a football agency, a law firm), with a **dedicated business page**.
+- Businesses **hire real employees**: generated people with profiles (portraits, traits,
+  pay, performance, loyalty) who can quit, be fired, be poached or become relationships —
+  not a staff-count slider.
+5. **Bills: auto-pay + budget page + per-bill choices.** Rent, council tax, energy and
+   water pay automatically; a budget page lets you cut back (heating, food, phone, etc.).
+   When a bill can't be covered or arrives as a letter, the player chooses: **pay, delay,
+   take a loan, or go to a loan shark** — plus further options (see Q6).
+   Note: no loans / loan-shark system exists in the code yet (only a passing mention in
+   `src/systems/youth.ts`).
+6. **More ways to cover a bill:** bank overdraft, credit card, payday lenders (each with
+   its own interest, limits and credit-score effect — the legal rungs before a loan shark)
+   and asking family/friends (strains the relationship; they may call it in at a bad time).
+   Not chosen: pawning, benefits/hardship (council housing benefit already exists).
+   **Owner principle: money and debt must actually matter** — not "just a number" like
+   BitLife. (See Money section.)
+7. **Loan shark is a real person** with a profile: weekly-compounding interest, threats,
+   violence, being made to do favours (can pull you into the crime path), and danger to
+   family. Not chosen as offered: credit score gating, collector/bailiff/CCJ ladder,
+   generic stress spread — owner wants other, more tangible ways (Q8).
+8. **Making money felt (chosen):**
+   - **Payday & wallet moments:** wages land on a real payday; cash and bank are separate;
+     skint days before payday; lending a mate a tenner; losing a wallet; money moves in
+     small, felt amounts.
+   - **Money decides who you meet:** wealth changes which people, schools, venues and
+     opportunities appear; rich circles open some doors, poverty opens others (hustles,
+     community, crime contacts); losing money can lose you friends.
+   Not chosen: visible-in-world changes, remembered era prices.
+9. **Abstract layer: money gates choices** — but simulated, not BitLife's greyed button:
+   - **Cheaper versions:** paid choices come in tiers (duty solicitor → cheap lawyer → top
+     barrister); money changes outcome quality, not just access.
+   - **Who you know beats cash:** contacts can substitute for money (mechanic mate, uncle
+     who's a lawyer, a favour owed); decisions check relationships as well as the bank.
+   - **Hidden until relevant:** choices you could never afford don't appear, so a poor life
+     feels different rather than walled-off; near-affordable ones show what's missing.
+   Not chosen: no-money choices showing a payment route.
+   **Open:** owner wants still more ways for money to matter — expand in the Money section.
