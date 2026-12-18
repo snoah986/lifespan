@@ -1,0 +1,309 @@
+{
+ "kind": "office_holders",
+ "id": "de_chancellors",
+ "description": "Federal Chancellors of the Federal Republic of Germany from the first Bundestag election (15 September 1949) to December 2026, including the acting chancellor of May 1974. No chancellor existed 1945-1949 (Allied occupation). Built under docs/CONTENT_FIDELITY.md: exact dates from the German chancellor list (verified against the English office table), names and years cross-checked against the Federal Chancellery list.",
+ "office": "de_chancellor",
+ "holders": [
+  {
+   "name": "Konrad Adenauer",
+   "party": "CDU",
+   "from": "1949-09-15",
+   "to": "1963-10-16",
+   "anchor": "de_chancellor_1949",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026. This page uses resignation dates for the 1963 and 1966 handovers; the German list (handover to the successor, Adenauer caretaker 15-16 Oct 1963) is used instead."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Ludwig Erhard",
+   "party": "CDU",
+   "from": "1963-10-16",
+   "to": "1966-12-01",
+   "anchor": "de_chancellor_1963",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026. This page uses resignation dates for the 1963 and 1966 handovers; the German list (handover to the successor, Adenauer caretaker 15-16 Oct 1963) is used instead."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026. Party membership is disputed: the list notes Erhard may never have formally joined the CDU; CDU is how he governed."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Kurt Georg Kiesinger",
+   "party": "CDU",
+   "from": "1966-12-01",
+   "to": "1969-10-21",
+   "anchor": "de_chancellor_1966",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026. This page uses resignation dates for the 1963 and 1966 handovers; the German list (handover to the successor, Adenauer caretaker 15-16 Oct 1963) is used instead."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Willy Brandt",
+   "party": "SPD",
+   "from": "1969-10-21",
+   "to": "1974-05-07",
+   "anchor": "de_chancellor_1969",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Walter Scheel",
+   "party": "FDP",
+   "from": "1974-05-07",
+   "to": "1974-05-16",
+   "anchor": "de_chancellor_1974_acting",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026. Acting chancellor after Brandt resigned; not on the official list of elected chancellors."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Helmut Schmidt",
+   "party": "SPD",
+   "from": "1974-05-16",
+   "to": "1982-10-01",
+   "anchor": "de_chancellor_1974",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Helmut Kohl",
+   "party": "CDU",
+   "from": "1982-10-01",
+   "to": "1998-10-27",
+   "anchor": "de_chancellor_1982",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Gerhard Schröder",
+   "party": "SPD",
+   "from": "1998-10-27",
+   "to": "2005-11-22",
+   "anchor": "de_chancellor_1998",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Angela Merkel",
+   "party": "CDU",
+   "from": "2005-11-22",
+   "to": "2021-12-08",
+   "anchor": "de_chancellor_2005",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Olaf Scholz",
+   "party": "SPD",
+   "from": "2021-12-08",
+   "to": "2025-05-06",
+   "anchor": "de_chancellor_2021",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Friedrich Merz",
+   "party": "CDU",
+   "from": "2025-05-06",
+   "anchor": "de_chancellor_2025",
+   "sources": [
+    {
+     "title": "List of chancellors of Germany",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_chancellors_of_Germany",
+     "note": "Federal Republic table: Took office / Left office. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Die Bundeskanzler der Bundesrepublik seit 1949",
+     "publisher": "Bundesregierung (Federal Chancellery)",
+     "url": "https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+     "note": "Official list: names and years of office; \"Friedrich Merz seit 6. Mai 2025\". Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Liste der deutschen Bundeskanzler",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_deutschen_Bundeskanzler",
+     "note": "Table with exact dates of office (election/appointment to successor); footnote lists caretaker periods, e.g. Adenauer 15-16 October 1963. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  }
+ ]
+}

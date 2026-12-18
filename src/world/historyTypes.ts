@@ -341,7 +341,7 @@ export type LawsPack = z.infer<typeof LawsPackSchema>;
 // ---------------------------------------------------------------------------------------------------------------------
 // Office holders (who is PM / President / Mayor until the player diverges history)
 
-export const OFFICES = ['uk_prime_minister', 'us_president', 'nyc_mayor', 'london_mayor', 'glc_leader'] as const;
+export const OFFICES = ['uk_prime_minister', 'us_president', 'nyc_mayor', 'london_mayor', 'glc_leader', 'de_chancellor', 'berlin_mayor'] as const;
 
 export const OfficeHolderSchema = z
   .strictObject({

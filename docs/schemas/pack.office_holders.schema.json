@@ -20,7 +20,9 @@
         "us_president",
         "nyc_mayor",
         "london_mayor",
-        "glc_leader"
+        "glc_leader",
+        "de_chancellor",
+        "berlin_mayor"
       ]
     },
     "holders": {
