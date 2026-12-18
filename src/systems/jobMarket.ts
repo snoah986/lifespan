@@ -75,6 +75,8 @@ function qualificationName(sim: Sim, level: number): string {
 
 function recordCheckName(sim: Sim): string {
   if (sim.state.region === 'us') return 'Background check';
+  // The Federal Central Register Act's certificate of conduct, from 1 Jan 1972 (content/justice/de_justice_system.json).
+  if (sim.state.region === 'de') return 'Certificate of conduct (Führungszeugnis)';
   const year = yearOfDay(sim.state.day);
   return year >= 2013 ? 'DBS check' : year >= 2002 ? 'CRB check' : 'Criminal record check';
 }

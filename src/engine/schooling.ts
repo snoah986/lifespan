@@ -1019,6 +1019,8 @@ function legacyFor(sim: Sim, sc: SchoolLife, headline: string): string[] {
 function honoursFor(sim: Sim, sc: SchoolLife): string {
   const score = sc.grades * 0.7 + sc.dissertation * 0.3;
   if (sim.state.region === 'us') return score >= 85 ? 'summa cum laude' : score >= 75 ? 'magna cum laude' : score >= 65 ? 'cum laude' : 'no honours';
+  // German degrees are graded on the 1.0–4.0 scale, not classed.
+  if (sim.state.region === 'de') return score >= 80 ? 'sehr gut (1.3)' : score >= 62 ? 'gut (2.0)' : score >= 45 ? 'befriedigend (2.7)' : score >= 30 ? 'ausreichend (3.7)' : 'a bare pass (4.0)';
   return score >= 80 ? 'First' : score >= 62 ? 'Upper second (2:1)' : score >= 45 ? 'Lower second (2:2)' : score >= 30 ? 'Third' : 'Pass';
 }
 

@@ -110,6 +110,24 @@ function eraBar(year: number): number {
   return year < 1965 ? 12.5 : year < 1990 ? 11.5 : year < 2000 ? 10.5 : 9.5;
 }
 
+/**
+ * German student finance from the DE education pack: lecture fees (Hörergeld) until 1970, the Honnef model from 1957,
+ * BAföG from 1971 as a full grant, a full loan 1983–90, half grant and half loan since. No general tuition fees after
+ * 1970 in Berlin.
+ */
+function germanFunding(dated: NonNullable<ReturnType<typeof educationFinanceAt>>): { kind: NonNullable<UniversityApplication['funding']>['kind']; label: string } {
+  const feeMarks = Math.round(dated.tuitionFee.amount / 100);
+  const fee = feeMarks > 0 ? `lecture fees of about DM ${feeMarks}` : 'no tuition fees';
+  const grant = dated.maintenanceGrantShareBp, loan = dated.maintenanceLoanShareBp;
+  if (dated.aidPrograms.includes('bafoeg')) {
+    if (grant >= 10_000) return { kind: 'grant', label: `No tuition fees; BAföG as a full grant, means-tested` };
+    if (loan >= 10_000) return { kind: 'loan', label: `No tuition fees; BAföG paid entirely as a loan, means-tested` };
+    return { kind: 'need_grant', label: `No tuition fees; BAföG, half grant and half loan, means-tested` };
+  }
+  if (dated.aidPrograms.includes('honnef_model')) return { kind: 'need_grant', label: `${fee[0]!.toUpperCase()}${fee.slice(1)}; Honnef-model support if the family qualifies` };
+  return { kind: 'family', label: `${fee[0]!.toUpperCase()}${fee.slice(1)}, paid by the family` };
+}
+
 /** What a place costs and who pays, by era and region (approximate; described, not charged). */
 function eraFunding(sim: Sim): { kind: NonNullable<UniversityApplication['funding']>['kind']; label: string } {
   const year = yearOfDay(sim.state.day);
@@ -229,6 +247,7 @@ function fundingFor(sim: Sim, course: CourseDef): NonNullable<UniversityApplicat
       const amount = String(Math.round(tuitionPounds)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       return { kind: tuitionOnLoan ? 'loan' : 'grant', label: `£${amount} a year in tuition fees; ${tuitionOnLoan ? 'student-loan' : 'grant'} support applies` };
     }
+    if (region === 'de') return germanFunding(dated);
     if (dated.aidPrograms.includes('gi_bill_veteran_education')) return { kind: 'grant', label: 'GI Bill veteran education support where eligible' };
     if (region === 'uk' && yearOfDay(sim.state.day) < 1962 && dated.aidPrograms.includes('local_authority_awards')) return { kind: 'grant', label: 'A county award, if the council will give one' };
     if (!tuitionOnLoan && livingGrant) return { kind: 'grant', label: 'Tuition covered; maintenance grant support is means-tested' };

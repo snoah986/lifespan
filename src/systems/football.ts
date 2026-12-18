@@ -143,6 +143,7 @@ export function clubName(sim: Sim, tier: FootballTier): string {
     case 1:
       return `${place} ${rng.pick(['Elite', 'Academy FC', 'Sporting', 'United'])}${girls ? ' Girls' : ''}`;
     case 2:
+      if (sim.state.region === 'de') return `${rng.pick(['SV', 'FC', 'SC', 'VfB', 'TSV'])} ${place}${female(sim) ? ' (women)' : ''}`;
       return `${place} ${sim.state.region === 'us' ? 'FC' : rng.pick(['Town', 'Borough', 'Athletic'])}${female(sim) ? ' Women' : ''}`;
     case 3:
       return byRegion(sim.state.region, { us: `a ${tierLabel(sim, 3).toLowerCase()} in ${place}`, uk: `a professional club’s ${tierLabel(sim, 3).toLowerCase()}`, de: `a professional club’s ${tierLabel(sim, 3).toLowerCase()}` });

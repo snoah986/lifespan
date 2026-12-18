@@ -5,7 +5,7 @@
     {
       "id": "de_rias_1946",
       "country": "DE",
-      "from": "1946",
+      "from": "1946-09-05",
       "to": "1993-12-31",
       "medium": "radio",
       "regime": "RIAS: American-run radio in the American sector",
@@ -17,7 +17,7 @@
         "disclosureRequired": false,
         "licenseRequired": true
       },
-      "note": "RIAS was founded by the US military government after the war and broadcast until the end of 1993. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "note": "Set up by the US military government as DIAS (wire radio) from 7 February 1946, broadcasting as RIAS from 5 September 1946 until the end of 1993. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
       "sources": [
         {
           "title": "RIAS",
@@ -32,7 +32,7 @@
     {
       "id": "de_ard_public_1950",
       "country": "DE",
-      "from": "1950",
+      "from": "1950-06-09",
       "medium": "radio",
       "regime": "Public broadcasting: the ARD network of regional broadcasters",
       "effects": {
@@ -43,7 +43,7 @@
         "disclosureRequired": false,
         "licenseRequired": true
       },
-      "note": "The ARD, the association of the regional public broadcasters, has existed since 1950. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "note": "The ARD, the association of the regional public broadcasters, was founded on 9 June 1950. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
       "sources": [
         {
           "title": "ARD",
@@ -60,8 +60,8 @@
       "country": "DE",
       "from": "1954-06-01",
       "to": "2003-04-30",
-      "medium": "television",
-      "regime": "Sender Freies Berlin: Berlin's own public broadcaster",
+      "medium": "radio",
+      "regime": "Sender Freies Berlin: Berlin's own public broadcaster (radio)",
       "effects": {
         "audienceReachBp": 10000,
         "royaltyOpportunityBp": 4000,
@@ -70,14 +70,41 @@
         "disclosureRequired": false,
         "licenseRequired": true
       },
-      "note": "SFB was the public broadcaster of the Land Berlin from 1953 (on air from 1 June 1954) to 30 April 2003. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "note": "SFB was the public broadcaster of the Land Berlin from 1953, on air from 1 June 1954 with two radio programmes, until 30 April 2003. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
       "sources": [
         {
           "title": "Sender Freies Berlin",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Sender_Freies_Berlin",
           "year": 2026,
-          "note": "From 12 November 1953 (on air 1 June 1954) until 30 April 2003."
+          "note": "From 12 November 1953; on 1 June 1954 SFB began broadcasting two radio programmes, SFB 1 and SFB 2; until 30 April 2003."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_sfb_tv_1958",
+      "country": "DE",
+      "from": "1958",
+      "to": "2003-04-30",
+      "medium": "television",
+      "regime": "Sender Freies Berlin: regional television for Berlin",
+      "effects": {
+        "audienceReachBp": 11000,
+        "royaltyOpportunityBp": 4000,
+        "pressHeatBp": 5500,
+        "defamationRiskBp": 2500,
+        "disclosureRequired": false,
+        "licenseRequired": true
+      },
+      "note": "From 1958 SFB ran its own regional television programme for Berlin. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Sender Freies Berlin",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Sender_Freies_Berlin",
+          "year": 2026,
+          "note": "ab 1958 ein eigenständiges Regionalprogramm für Berlin."
         }
       ],
       "confidence": "high"
@@ -138,6 +165,7 @@
       "id": "de_netzdg_2017",
       "country": "DE",
       "from": "2017-10-01",
+      "to": "2024-05-13",
       "medium": "social_media",
       "regime": "Network Enforcement Act: platforms must remove unlawful content",
       "effects": {
@@ -148,14 +176,40 @@
         "disclosureRequired": true,
         "licenseRequired": false
       },
-      "note": "The NetzDG came into force on 1 October 2017. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "note": "The NetzDG came into force on 1 October 2017; most of it lapsed on 13 May 2024, replaced by the Digital Services Act (DDG). Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
       "sources": [
         {
           "title": "Netzwerkdurchsetzungsgesetz",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Netzwerkdurchsetzungsgesetz",
           "year": 2026,
-          "note": "In force 1 October 2017."
+          "note": "In force 1 October 2017; most parts repealed 13 May 2024 and replaced by the Digitale-Dienste-Gesetz."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_ddg_2024",
+      "country": "DE",
+      "from": "2024-05-14",
+      "medium": "social_media",
+      "regime": "Digital Services Act (DDG): EU platform rules enforced in Germany",
+      "effects": {
+        "audienceReachBp": 30000,
+        "royaltyOpportunityBp": 12000,
+        "pressHeatBp": 15000,
+        "defamationRiskBp": 5000,
+        "disclosureRequired": true,
+        "licenseRequired": false
+      },
+      "note": "The Digitale-Dienste-Gesetz came into force on 14 May 2024. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Digitale-Dienste-Gesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Digitale-Dienste-Gesetz",
+          "year": 2026,
+          "note": "In force 14 May 2024."
         }
       ],
       "confidence": "high"
@@ -164,7 +218,7 @@
   "timelineHooks": [
     {
       "id": "de_rias_on_air",
-      "date": "1946",
+      "date": "1946-09-05",
       "title": "RIAS goes on air in the American sector",
       "regimeId": "de_rias_1946",
       "sources": [
@@ -173,7 +227,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/RIAS",
           "year": 2026,
-          "note": "Broadcasting from 1946."
+          "note": "Broadcasting as RIAS from 5 September 1946."
         }
       ],
       "confidence": "high"
@@ -190,6 +244,22 @@
           "url": "https://de.wikipedia.org/wiki/Sender_Freies_Berlin",
           "year": 2026,
           "note": "Sendestart 1 June 1954."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_sfb_tv_launch",
+      "date": "1958",
+      "title": "SFB starts its own television programme for Berlin",
+      "regimeId": "de_sfb_tv_1958",
+      "sources": [
+        {
+          "title": "Sender Freies Berlin",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Sender_Freies_Berlin",
+          "year": 2026,
+          "note": "Regional programme for Berlin from 1958."
         }
       ],
       "confidence": "high"
@@ -254,6 +324,22 @@
           "url": "https://de.wikipedia.org/wiki/Netzwerkdurchsetzungsgesetz",
           "year": 2026,
           "note": "In force 1 October 2017."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_ddg_in_force",
+      "date": "2024-05-14",
+      "title": "Digital Services Act replaces most of the NetzDG",
+      "regimeId": "de_ddg_2024",
+      "sources": [
+        {
+          "title": "Digitale-Dienste-Gesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Digitale-Dienste-Gesetz",
+          "year": 2026,
+          "note": "In force 14 May 2024."
         }
       ],
       "confidence": "high"

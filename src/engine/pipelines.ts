@@ -28,7 +28,7 @@ export interface CareerDoor {
   startLevel: 0 | 1;
 }
 
-const GOOD_HONOURS = /First|Upper second|summa|magna/;
+const GOOD_HONOURS = /First|Upper second|summa|magna|sehr gut|^gut /;
 
 /** Jobs that vet applicants and will not take anyone with a conviction. */
 export const RECORD_BARRED = new Set(['lawyer', 'doctor', 'teacher', 'nurse', 'analyst']);
@@ -75,7 +75,7 @@ export function careerDoor(sim: Sim, c: CareerDef): CareerDoor {
   if (open && sc) {
     if (c.qualification === 3 && sc.honours && GOOD_HONOURS.test(sc.honours)) {
       startLevel = 1;
-      reasons.push(`${sc.honours} degree`);
+      reasons.push(sim.state.region === 'de' ? `a degree graded ${sc.honours}` : `${sc.honours} degree`);
     } else if (c.qualification >= 2 && sc.internships >= 2) {
       startLevel = 1;
       reasons.push(`${sc.internships} internships`);

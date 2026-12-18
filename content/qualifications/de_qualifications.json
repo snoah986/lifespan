@@ -57,8 +57,7 @@
       "level": "post16",
       "careers": [
         "office_clerk",
-        "nurse",
-        "teacher"
+        "nurse"
       ],
       "sources": [
         {
@@ -73,11 +72,11 @@
     },
     {
       "credential": "gesellenbrief",
-      "label": "Journeyman's certificate (Gesellenprüfung)",
+      "label": "Journeyman's or skilled-worker certificate (Gesellen-, Facharbeiter- or Kaufmannsgehilfenbrief)",
+      "note": "Crafts end in the Gesellenprüfung; industrial and commercial apprenticeships in a chamber (IHK) final examination.",
       "level": "trade",
       "careers": [
-        "factory_worker",
-        "bus_driver"
+        "factory_worker"
       ],
       "sources": [
         {
@@ -104,7 +103,8 @@
       "careers": [
         "nurse"
       ],
-      "validTo": "2019",
+      "validTo": "2022",
+      "note": "Trainees who began by the end of 2019 finished under the old law; with a three-year training the last of them qualify around 2022 (modelled end date).",
       "sources": [
         {
           "title": "Krankenpflege",
@@ -130,21 +130,21 @@
       "careers": [
         "nurse"
       ],
-      "validFrom": "2020",
+      "validFrom": "2023",
       "sources": [
         {
           "title": "Pflegeberufegesetz",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Pflegeberufegesetz",
           "year": 2026,
-          "note": "Pflegeberufegesetz, mostly in force 1 January 2020."
+          "note": "Training under the new law from 2020; the title Pflegefachfrau/Pflegefachmann applies from 2023."
         }
       ],
-      "confidence": "medium"
+      "confidence": "high"
     },
     {
       "credential": "staatsexamen_lehramt",
-      "label": "State examination for teaching (Lehramt)",
+      "label": "Teaching qualification (Lehramt: state examination, in Berlin now Master of Education)",
       "level": "professional",
       "careers": [
         "teacher"
@@ -162,27 +162,26 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Lehramtsstudium",
           "year": 2026,
-          "note": "Followed by the Vorbereitungsdienst."
+          "note": "Followed by the Vorbereitungsdienst; most Länder replaced the first state examination with a Master of Education."
         }
       ],
-      "confidence": "high"
+      "confidence": "medium"
     },
     {
       "credential": "diplom",
       "label": "Diplom",
       "level": "undergraduate",
       "careers": [
-        "office_clerk",
-        "teacher"
+        "office_clerk"
       ],
-      "note": "Comparable in level to today's Master's degree when awarded by a university.",
+      "note": "A university Diplom corresponds in level to today's Master's degree, a Fachhochschule Diplom to a Bachelor; the schema has no postgraduate level, so both are filed as undergraduate. Diplom courses were mostly phased out from 2010.",
       "sources": [
         {
           "title": "Diplom",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Diplom",
           "year": 2026,
-          "note": "University Diplom degrees correspond in level to today's Master's degrees."
+          "note": "University Diplom degrees correspond to Master's degrees, Fachhochschule Diplom degrees to Bachelor's; Diplom courses largely ran out from 2010."
         }
       ],
       "confidence": "high"
@@ -193,19 +192,20 @@
       "level": "undergraduate",
       "careers": [
         "office_clerk",
-        "teacher",
         "nurse"
       ],
+      "validFrom": "1999",
+      "note": "The Bologna process began with the 1999 declaration; the game opens the Bachelor from then.",
       "sources": [
         {
           "title": "Diplom",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Diplom",
           "year": 2026,
-          "note": "Replaced by Bachelor and Master degrees in the Bologna reforms."
+          "note": "The Bologna process was started by the declaration signed in 1999; Diplom replaced by Bachelor and Master."
         }
       ],
-      "confidence": "medium"
+      "confidence": "low"
     }
   ]
 }

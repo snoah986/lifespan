@@ -37,7 +37,7 @@
         },
         {
           "id": "professional_phase",
-          "label": "Professional contract (Bundesliga club)",
+          "label": "Professional contract (top-division club)",
           "age": {
             "min": 17,
             "max": 22
@@ -52,21 +52,21 @@
       ],
       "proMechanism": "academy_contract",
       "proContractThreshold": 90,
-      "note": "German football is club-based rather than school-based. The Bundesliga was founded on 24 August 1963; from the 2002/03 season the DFB began a talent programme obliging top clubs to run youth performance centres (NLZ). Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "note": "German football is club-based rather than school-based. The Bundesliga was decided on 28 July 1962 and began on 24 August 1963 (before it, top players were contract players in the regional Oberligen). The DFB started its talent-promotion project in the 2002/03 season; today every club in the top two divisions must run a youth performance centre (NLZ) under the licensing rules. Stage labels are generic across eras. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
       "sources": [
         {
           "title": "Fußball-Bundesliga",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga",
           "year": 2026,
-          "note": "Gründung 24. August 1963."
+          "note": "Decided by the DFB on 28 July 1962 in Dortmund; first season 1963/64, starting 24 August 1963."
         },
         {
           "title": "Nachwuchsleistungszentrum",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Nachwuchsleistungszentrum",
           "year": 2026,
-          "note": "The DFB started its talent-promotion programme in the 2002/03 season; NLZ compulsory for clubs of the top two divisions."
+          "note": "The DFB started the Nachwuchsförderung project in the 2002/03 season. All clubs of the Bundesliga and 2. Bundesliga are obliged by the licensing rules to run an NLZ."
         }
       ],
       "confidence": "medium"
@@ -131,67 +131,6 @@
         }
       ],
       "confidence": "medium"
-    },
-    {
-      "id": "athletics",
-      "name": "Athletics",
-      "stages": [
-        {
-          "id": "verein_athletics",
-          "label": "Club athletics",
-          "age": {
-            "min": 10,
-            "max": 15
-          },
-          "entryThreshold": 55,
-          "attribute": "stamina",
-          "scholarshipOrTrial": false,
-          "injuryRiskBp": 250,
-          "burnoutRiskBp": 150,
-          "progression": "club"
-        },
-        {
-          "id": "club_competition",
-          "label": "Regional and national youth championships",
-          "age": {
-            "min": 14,
-            "max": 19
-          },
-          "entryThreshold": 74,
-          "attribute": "fitness",
-          "scholarshipOrTrial": true,
-          "injuryRiskBp": 900,
-          "burnoutRiskBp": 500,
-          "progression": "club"
-        },
-        {
-          "id": "elite_senior",
-          "label": "National team",
-          "age": {
-            "min": 18,
-            "max": 30
-          },
-          "entryThreshold": 89,
-          "attribute": "stamina",
-          "scholarshipOrTrial": true,
-          "injuryRiskBp": 1200,
-          "burnoutRiskBp": 900,
-          "progression": "national_team"
-        }
-      ],
-      "proMechanism": "professional_trial",
-      "proContractThreshold": 89,
-      "note": "Athletics, like most German sport, is organised through clubs (Vereine) rather than schools. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
-      "sources": [
-        {
-          "title": "Nachwuchsleistungszentrum",
-          "publisher": "Wikipedia (de)",
-          "url": "https://de.wikipedia.org/wiki/Nachwuchsleistungszentrum",
-          "year": 2026,
-          "note": "Youth development in German sport runs through clubs."
-        }
-      ],
-      "confidence": "low"
     }
   ]
 }

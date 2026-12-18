@@ -20,7 +20,7 @@
       "yearsToCitizenship": 15,
       "dualCitizenship": false,
       "convictionBarMonths": 120,
-      "note": "Recruitment agreements bring guest workers on employer contracts (with Turkey from 30 October 1961) until the recruitment stop of 23 November 1973. Naturalisation was a claim only after 15 years. Residence and conviction thresholds are modelled.",
+      "note": "Recruitment agreements bring guest workers on employer contracts (with Turkey from 30 October 1961) until the recruitment stop of 23 November 1973. Naturalisation is at the authorities' discretion, under varying Land guidelines; the game uses the later 15-year figure as a stand-in. Residence and conviction thresholds are modelled.",
       "sources": [
         {
           "title": "Anwerbeabkommen",
@@ -37,19 +37,55 @@
           "note": "1955 to 1973 about 14 million guest workers; recruitment stop in force 23 November 1973."
         },
         {
-          "title": "Mehrstaatigkeit",
-          "publisher": "Wikipedia (de)",
-          "url": "https://de.wikipedia.org/wiki/Mehrstaatigkeit",
+          "title": "German nationality law",
+          "publisher": "Wikipedia (en)",
+          "url": "https://en.wikipedia.org/wiki/German_nationality_law",
           "year": 2026,
-          "note": "Naturalisation possible after eight instead of the previous 15 years (2000 reform)."
+          "note": "Naturalisation regulations relaxed in 1991, other immigrants eligible after 15 years; before that, discretionary; codified in legislation in 1993."
         }
       ],
-      "confidence": "medium"
+      "confidence": "low"
     },
     {
-      "id": "de_destination_1974_1999",
+      "id": "de_destination_1974_1990",
       "destination": "DE",
       "fromYear": 1974,
+      "toYear": 1990,
+      "routes": [
+        "student",
+        "family"
+      ],
+      "minimumAge": 18,
+      "sponsorRequired": false,
+      "familyRouteRequiresMarriage": true,
+      "exceptionalAbilityThreshold": 85,
+      "yearsToPermanentResidence": 8,
+      "yearsToCitizenship": 15,
+      "dualCitizenship": false,
+      "convictionBarMonths": 120,
+      "note": "After the recruitment stop, entry is mainly for family reunification and study. Naturalisation stays discretionary; 15 years is a stand-in. Residence and conviction thresholds are modelled.",
+      "sources": [
+        {
+          "title": "Anwerbestopp",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Anwerbestopp",
+          "year": 2026,
+          "note": "Recruitment stop in force from 23 November 1973."
+        },
+        {
+          "title": "German nationality law",
+          "publisher": "Wikipedia (en)",
+          "url": "https://en.wikipedia.org/wiki/German_nationality_law",
+          "year": 2026,
+          "note": "Naturalisation regulations relaxed in 1991, other immigrants eligible after 15 years; before that, discretionary; codified in legislation in 1993."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "de_destination_1991_1999",
+      "destination": "DE",
+      "fromYear": 1991,
       "toYear": 1999,
       "routes": [
         "student",
@@ -63,21 +99,28 @@
       "yearsToCitizenship": 15,
       "dualCitizenship": false,
       "convictionBarMonths": 120,
-      "note": "After the recruitment stop, entry is mainly for family reunification and study. Residence and conviction thresholds are modelled.",
+      "note": "The new Aliens Act (in force 1 January 1991) lets immigrants naturalise after 15 years' residence, codified as a legal claim in 1993. EU nationals may keep their citizenship from 1999. Residence and conviction thresholds are modelled.",
       "sources": [
         {
-          "title": "Anwerbestopp",
-          "publisher": "Wikipedia (de)",
-          "url": "https://de.wikipedia.org/wiki/Anwerbestopp",
+          "title": "German nationality law",
+          "publisher": "Wikipedia (en)",
+          "url": "https://en.wikipedia.org/wiki/German_nationality_law",
           "year": 2026,
-          "note": "Recruitment stop in force from 23 November 1973."
+          "note": "Naturalisation regulations relaxed in 1991, other immigrants eligible after 15 years; before that, discretionary; codified in legislation in 1993."
+        },
+        {
+          "title": "Ausländergesetz (Deutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Ausl%C3%A4ndergesetz_%28Deutschland%29",
+          "year": 2026,
+          "note": "Neufassung 9 July 1990, mostly in force 1 January 1991."
         },
         {
           "title": "Mehrstaatigkeit",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Mehrstaatigkeit",
           "year": 2026,
-          "note": "15 years' residence before the 2000 reform."
+          "note": "Naturalisation after eight instead of the previous 15 years (2000 reform); exceptions for EU nationals since 1999 and for Swiss nationals."
         }
       ],
       "confidence": "medium"
@@ -99,7 +142,7 @@
       "yearsToCitizenship": 8,
       "dualCitizenship": false,
       "convictionBarMonths": 120,
-      "note": "The citizenship reform cuts the residence period for naturalisation from 15 to eight years and adds birthright citizenship for children of long-settled parents. Residence and conviction thresholds are modelled.",
+      "note": "The citizenship reform cuts the residence period for naturalisation from 15 to eight years and adds birthright citizenship for children of long-settled parents. Dual citizenship stays limited outside the EU and Switzerland. Residence and conviction thresholds are modelled.",
       "sources": [
         {
           "title": "Mehrstaatigkeit",
@@ -223,7 +266,7 @@
       "yearsToCitizenship": 5,
       "dualCitizenship": true,
       "convictionBarMonths": 120,
-      "note": "From 27 June 2024 naturalisation is possible after five years and dual citizenship is generally allowed. Residence and conviction thresholds are modelled.",
+      "note": "From 27 June 2024 naturalisation is possible after five years and dual citizenship is generally allowed. The rule is keyed by year, so it also covers January to 26 June 2024, when the old eight-year rule still applied. Residence and conviction thresholds are modelled.",
       "sources": [
         {
           "title": "Einbürgerung",
@@ -237,7 +280,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Mehrstaatigkeit",
           "year": 2026,
-          "note": "Until 26 June 2024 special conditions applied for dual citizenship outside the EU and Switzerland."
+          "note": "Since the law came into force on 27 June 2024, German law generally allows dual and multiple citizenship."
         }
       ],
       "confidence": "medium"

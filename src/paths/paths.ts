@@ -1124,10 +1124,30 @@ export function yearlyPaths(sim: Sim): Card[] {
       }),
     );
   }
+  // Germany: West Berlin lay outside the Federal Republic's military laws, so its young men were never called up until
+  // reunification (3 Oct 1990; about 50,000 West Germans moved there to escape the draft). Afterwards Berliners were
+  // called up like other Germans until call-ups were suspended on 1 July 2011. Many in a cohort never served — about a
+  // quarter of men born in 1982 did military service — so the call-up chance is modelled. Objectors did civilian service
+  // (Zivildienst) instead; service lengths fell to nine and later six months (9 months used here, modelled).
+  if (s.country === 'DE' && age === 18 && s.day >= dayFromIso('1990-10-03') && s.day < dayFromIso('2011-07-01') && sim.rng.events.chance(0.45)) {
+    p.flags.push('called_up');
+    cards.push(
+      systemCard(sim, 'path_wehrdienst', {
+        title: 'Call-up papers',
+        body: write(sim, 'A letter from the Kreiswehrersatzamt: after your medical you are fit for service and are called up for basic military service with the Bundeswehr. Until the Wall came down, nobody in West Berlin got this letter.'),
+        choices: [
+          { id: 'report', label: 'Report to the barracks', hint: 'Basic military service, then home.' },
+          { id: 'refuse', label: 'Refuse to bear arms', hint: 'A written objection, then civilian service in a hospital or care home.' },
+        ],
+        category: 'path',
+        interrupt: 'danger',
+      }),
+    );
+  }
   return cards;
 }
 
-function conscript(sim: Sim): string {
+function conscript(sim: Sim, days = 730): string {
   const s = sim.state;
   const p = s.player;
   if (!joinPath(sim, 'military', 'enlisted')) {
@@ -1136,9 +1156,9 @@ function conscript(sim: Sim): string {
   }
   const m = p.paths.military;
   m.conscript = true;
-  m.serviceUntil = s.day + 730;
+  m.serviceUntil = s.day + days;
   letter(sim, byRegion(s.region, { uk: 'Ministry of Labour and National Service', us: 'Selective Service System', de: 'Kreiswehrersatzamt' }), 'Enlistment notice', 'You are to report to the training depot on the date shown, with this notice and a travel warrant.');
-  return write(sim, `A haircut, a number, a kitbag. For the next two years you are ${rankTitle('military', m, s.region)} ${p.surname}, and your time belongs to someone else.`);
+  return write(sim, `A haircut, a number, a kitbag. For the next ${days >= 700 ? 'two years' : `${Math.round(days / 30)} months`} you are ${rankTitle('military', m, s.region)} ${p.surname}, and your time belongs to someone else.`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1184,6 +1204,11 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
       if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
       imprison(sim, sim.rng.events.int(12, 30));
       return 'The board does not believe you. A federal court convicts you of refusing induction. Prison, and a record that will follow you longer than the war does.';
+    }
+    case 'path_wehrdienst': {
+      if (choiceId === 'report') return conscript(sim, 270);
+      sim.state.player.flags.push('conscientious_objector', 'zivildienst');
+      return 'You write down why you will not carry a weapon and post it to the Federal Office for Civilian Service. The answer is a placement: nine months on a hospital ward, emptying bedpans and learning the names of the people who will not leave. It is not nothing.';
     }
     case 'path_reengage': {
       if (choiceId === 'stay') return 'You sign. Somewhere a clerk files the form, and the next few years are spoken for.';

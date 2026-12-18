@@ -3,33 +3,40 @@
   "id": "de_justice_system",
   "systems": [
     {
-      "id": "de_basic_law_art_102",
+      "id": "de_west_berlin_death_penalty_abolished",
       "country": "DE",
       "jurisdiction": "national",
-      "from": "1949-05-23",
-      "name": "Death penalty abolished (Basic Law Article 102)",
+      "from": "1951-01-20",
+      "name": "Death penalty abolished in West Berlin (Federal Republic: Basic Law Article 102, 1949)",
       "rule": "capital_punishment",
       "effects": {
         "sentencingSeverityBp": 9000,
         "rehabilitationAccessBp": 2000
       },
-      "note": "Article 102 of the Basic Law abolished the death penalty in the Federal Republic in 1949; West Berlin followed in 1951. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "note": "Article 102 of the Basic Law abolished the death penalty in the Federal Republic from 24 May 1949. West Berlin, outside the Basic Law's scope under Four-Power status, abolished it by its own law in force 20 January 1951; the game's Berlin follows that date. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
       "sources": [
         {
           "title": "Todesstrafe",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Todesstrafe",
           "year": 2026,
-          "note": "Art. 102 GG trat mit der Gründung der Bundesrepublik 1949 in Kraft; West-Berlin 1951."
+          "note": "West-Berlin gehörte wegen des Viermächte-Status bis 1990 nicht zum Geltungsbereich des Grundgesetzes; am 20. Januar 1951 trat in West-Berlin das Gesetz zur Abschaffung der Todesstrafe in Kraft."
+        },
+        {
+          "title": "Grundgesetz für die Bundesrepublik Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Grundgesetz_f%C3%BCr_die_Bundesrepublik_Deutschland",
+          "year": 2026,
+          "note": "In force 24 May 1949."
         }
       ],
       "confidence": "high"
     },
     {
-      "id": "de_federal_central_register_1971",
+      "id": "de_federal_central_register_1972",
       "country": "DE",
       "jurisdiction": "national",
-      "from": "1971",
+      "from": "1972-01-01",
       "name": "Federal Central Register: convictions erased after fixed periods",
       "rule": "record_spending",
       "effects": {
@@ -38,21 +45,21 @@
         "employmentBarrierBp": 2500,
         "rehabilitationAccessBp": 6000
       },
-      "note": "Entries in the Federal Central Register are erased (getilgt) after a period set by the sentence; five years is the default case. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "note": "The Federal Central Register Act (passed 18 March 1971, in force 1 January 1972) sets two clocks: most convictions drop off the certificate of conduct after three to five years (§ 34), and are erased from the register after five to fifteen years (§ 46), depending on the sentence. recordSpentAfterMonths models the first. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
       "sources": [
         {
           "title": "Bundeszentralregistergesetz",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Bundeszentralregistergesetz",
           "year": 2026,
-          "note": "Bundeszentralregistergesetz of 1971."
+          "note": "Original version of 18 March 1971, in force 1 January 1972."
         },
         {
           "title": "Tilgungsfrist",
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Tilgungsfrist",
           "year": 2026,
-          "note": "Five years in all other cases."
+          "note": "Periods before an entry leaves the Führungszeugnis (§ 34 BZRG): five years in all other cases. Erasure periods (§ 46): five, ten, twenty, and fifteen years in all other cases."
         },
         {
           "title": "Bundeszentralregister",
@@ -68,13 +75,13 @@
       "id": "de_certificate_of_conduct",
       "country": "DE",
       "jurisdiction": "national",
-      "from": "1971",
+      "from": "1972-01-01",
       "name": "Certificate of conduct (Führungszeugnis) for employers",
       "rule": "employment_screening",
       "effects": {
         "employmentBarrierBp": 3000
       },
-      "note": "Employers and landlords may ask for a certificate of conduct; first fines of up to 90 daily rates or prison sentences of up to three months are not shown on it. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "note": "Employers and landlords may ask for a certificate of conduct. Since day fines were introduced on 1 January 1975, first fines of up to 90 daily rates or prison sentences of up to three months are not shown on it. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
       "sources": [
         {
           "title": "Führungszeugnis",
@@ -82,6 +89,13 @@
           "url": "https://de.wikipedia.org/wiki/F%C3%BChrungszeugnis",
           "year": 2026,
           "note": "Used with private employers, landlords and clubs; minor first convictions (up to 90 daily rates or three months) are not included."
+        },
+        {
+          "title": "Tagessatz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Tagessatz",
+          "year": 2026,
+          "note": "Day fines introduced in the Federal Republic on 1 January 1975."
         }
       ],
       "confidence": "medium"
