@@ -15,7 +15,13 @@
           "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
           "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
           "year": 2026,
-          "note": "DM 3.33 per US dollar. Fixed rate of 30 US cents per mark from the currency reform; the table gives 3.33 for 1948/49. The mark was devalued to 4.20 on 19 September 1949, so the true 1949 mean lies between."
+          "note": "DM 3.33 per US dollar. The table gives 3.33 for 1948/49. The fixed JEIA rate of 3.33 applied from 1 May 1948 to 18 September 1949 and 4.20 from 19 September 1949, so the true 1949 mean lies between."
+        },
+        {
+          "title": "Währungsreform 1948 (Westdeutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/W%C3%A4hrungsreform_1948_(Westdeutschland)",
+          "year": 2026
         }
       ],
       "confidence": "medium"
@@ -29,7 +35,13 @@
           "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
           "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
           "year": 2026,
-          "note": "DM 3.33 per US dollar. Fixed rate of 30 US cents per mark from the currency reform; the table gives 3.33 for 1948/49. The mark was devalued to 4.20 on 19 September 1949, so the true 1949 mean lies between."
+          "note": "DM 3.33 per US dollar. The table gives 3.33 for 1948/49. The fixed JEIA rate of 3.33 applied from 1 May 1948 to 18 September 1949 and 4.20 from 19 September 1949, so the true 1949 mean lies between."
+        },
+        {
+          "title": "Währungsreform 1948 (Westdeutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/W%C3%A4hrungsreform_1948_(Westdeutschland)",
+          "year": 2026
         }
       ],
       "confidence": "medium"
