@@ -3,7 +3,7 @@ import { loadContentDir } from '../../content/loader';
 import { createLifeState } from '../../engine/creation';
 import { dayFromIso } from '../../engine/calendar';
 import { Game } from '../../engine/game';
-import { buildFeed, groupFeed, splitDecision, type FeedItem } from './feed';
+import { buildFeed, groupFeed, splitDecision, type FeedItem } from './feedModel';
 import { shiftChips } from './Feed';
 
 const content = loadContentDir('content');

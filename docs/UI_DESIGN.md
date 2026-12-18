@@ -84,8 +84,8 @@ These come from AGENTS.md:
 | Screen | Files |
 |--------|-------|
 | Tokens, section colours, UI size, motion | `src/ui/frame/theme.css`, `frame.css`, `uiSettings.ts` |
-| Start page, settings, descent | `StartPage.tsx`, `Descent.tsx`, `Universe.tsx`, `universe.ts` |
-| Rail, feed, you-panel, clock | `Rail.tsx`, `sections.ts`, `Feed.tsx`, `feed.ts`, `YouPanel.tsx`, `Clock.tsx` |
+| Start page, settings, descent | `StartPage.tsx`, `Descent.tsx`, `Universe.tsx`, `universePaint.ts` |
+| Rail, feed, you-panel, clock | `Rail.tsx`, `sections.ts`, `Feed.tsx`, `feedModel.ts`, `YouPanel.tsx`, `Clock.tsx` |
 | Words for numbers | `words.ts` |
 | Decisions | `Decision.tsx` |
 | Profiles and drill-downs | `Profiles.tsx`, `dossier.ts` |

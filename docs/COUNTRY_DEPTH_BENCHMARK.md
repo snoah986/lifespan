@@ -51,7 +51,7 @@ pro clubs are `Record<Region, …>`. Hard-coded checks are down from 187 to **32
   researched and added (for example Germany's Wehrpflicht 1956–2011).
 - *Early-return wording:* about 6 functions return US wording first and fall through to UK wording
   (`schooling.ts`, `university.ts`, `jobMarket.ts`). These get converted when the third language variant is added.
-- *Per-city art and data:* skyline colours (`ui/frame/universe.ts`), football tier places, street palette,
+- *Per-city art and data:* skyline colours (`ui/frame/universePaint.ts`), football tier places, street palette,
   neighbourhood pressures (`world/neighbourhoods.ts`), US parent occupations (`creation.ts`), the hub labels.
 - *Minigame currency symbol* (`evidence_builder`): it should come from the minigame input contract (a contract change).
 - *Currencies:* `Currency = 'GBP' | 'USD'` in `src/engine/money.ts` (a contract). `UNITS_PER_MAJOR` was added so fees no

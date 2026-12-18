@@ -12,7 +12,7 @@ import { focusFirst, useNav } from '../nav';
 import { Universe } from './Universe';
 import { StreetBackdrop } from './StreetBackdrop';
 import { Portrait } from './Portrait';
-import type { UniverseCity } from './universe';
+import type { UniverseCity } from './universePaint';
 import { PLAYABLE_CITIES, cityName, cityProfile } from '../../world/countries';
 
 type Step = 'when' | 'where' | 'who' | 'meet';
