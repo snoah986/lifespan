@@ -1,0 +1,463 @@
+{
+  "kind": "education",
+  "id": "de_education",
+  "country": "DE",
+  "systemName": "Berlin school system (education is run by the Länder)",
+  "stages": [
+    {
+      "id": "grundschule",
+      "label": "Grundschule (primary school)",
+      "age": {
+        "min": 6,
+        "max": 12
+      },
+      "credentials": [],
+      "note": "Primary school covers years 1-6 in Berlin and Brandenburg, against 1-4 in most Länder.",
+      "sources": [
+        {
+          "title": "Bildungssystem in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bildungssystem_in_Deutschland",
+          "year": 2026,
+          "note": "Grundschulen umfassen in der Regel die Klassenstufen 1–4 (in Berlin und Brandenburg: 1–6)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "sekundarstufe_i_tripartite",
+      "label": "Hauptschule, Realschule or Gymnasium (lower secondary)",
+      "age": {
+        "min": 12,
+        "max": 16
+      },
+      "to": "2010-07-31",
+      "credentials": [
+        "hauptschulabschluss",
+        "msa"
+      ],
+      "note": "Lower secondary was split between Hauptschule, Realschule, Gymnasium and Gesamtschule, ending with the Hauptschulabschluss or a middle-school certificate.",
+      "sources": [
+        {
+          "title": "Bildungssystem in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bildungssystem_in_Deutschland",
+          "year": 2026,
+          "note": "Die Sekundarstufe I umfasst ... Hauptschule, Realschule und Sekundarbereich I des Gymnasiums und der Gesamtschule; sie endet mit dem Hauptschulabschluss oder dem mittleren Abschluss."
+        },
+        {
+          "title": "Integrierte Sekundarschule",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Integrierte_Sekundarschule",
+          "year": 2026,
+          "note": "The ISS replaced Hauptschule, Realschule and Gesamtschule in Berlin from the 2010 school-structure reform."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "sekundarstufe_i_two_pillar",
+      "label": "Integrierte Sekundarschule or Gymnasium (lower secondary)",
+      "age": {
+        "min": 12,
+        "max": 16
+      },
+      "from": "2010-08-01",
+      "credentials": [
+        "hauptschulabschluss",
+        "msa"
+      ],
+      "note": "Berlin's two-pillar model: the Integrierte Sekundarschule beside the Gymnasium. Berlin calls the middle certificate the Mittlerer Schulabschluss (MSA).",
+      "sources": [
+        {
+          "title": "Integrierte Sekundarschule",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Integrierte_Sekundarschule",
+          "year": 2026,
+          "note": "Seit der Schulstrukturreform 2010 im Land Berlin; mit dem Gymnasium Teil eines Zweisäulenmodells."
+        },
+        {
+          "title": "Mittlerer Schulabschluss",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mittlerer_Schulabschluss",
+          "year": 2026,
+          "note": "The term Mittlerer Schulabschluss is used by Bavaria, Berlin, Bremen, Hamburg and Schleswig-Holstein."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "gymnasiale_oberstufe",
+      "label": "Gymnasiale Oberstufe (upper secondary)",
+      "age": {
+        "min": 16,
+        "max": 19
+      },
+      "credentials": [
+        "abitur"
+      ],
+      "note": "The Abitur is taken after 12 or 13 years of schooling depending on Land and period (G8/G9).",
+      "sources": [
+        {
+          "title": "Abitur",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Abitur",
+          "year": 2026,
+          "note": "Die Regelschulzeit bis zum Abitur beträgt 12 oder 13 Jahre."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "duale_ausbildung",
+      "label": "Dual apprenticeship (firm and Berufsschule)",
+      "age": {
+        "min": 15,
+        "max": 25
+      },
+      "credentials": [
+        "gesellenbrief"
+      ],
+      "note": "Training at two places of learning, the firm and the vocational school, ending in a journeyman's or final examination.",
+      "sources": [
+        {
+          "title": "Duale Ausbildung",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Duale_Ausbildung",
+          "year": 2026,
+          "note": "Die Ausbildung im dualen System erfolgt an zwei Lernorten, dem Betrieb und der Berufsschule."
+        },
+        {
+          "title": "Gesellenprüfung",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Gesellenpr%C3%BCfung",
+          "year": 2026,
+          "note": "The Gesellenprüfungszeugnis is the prerequisite for many trades."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "pflegeausbildung",
+      "label": "Nursing school (three-year state-recognised training)",
+      "age": {
+        "min": 17,
+        "max": 30
+      },
+      "credentials": [
+        "krankenpflege_examen",
+        "pflegefachkraft"
+      ],
+      "note": "Nursing was trained separately from general apprenticeships. From 2020 the Pflegeberufegesetz merged elderly care, general and children's nursing into one three-year training.",
+      "sources": [
+        {
+          "title": "Pflegeberufegesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Pflegeberufegesetz",
+          "year": 2026,
+          "note": "Merges Altenpflege, Gesundheits- und Krankenpflege and Kinderkrankenpflege into one training; replaces the Krankenpflegegesetz from 2020."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "hochschule",
+      "label": "University (Universität or Fachhochschule)",
+      "age": {
+        "min": 18,
+        "max": 30
+      },
+      "credentials": [
+        "diplom",
+        "bachelor",
+        "staatsexamen_lehramt",
+        "staatsexamen_medizin"
+      ],
+      "note": "Requires the Abitur. Diplom degrees gave way to Bachelor and Master in the Bologna reforms; medicine and teaching end in a state examination.",
+      "sources": [
+        {
+          "title": "Diplom",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Diplom",
+          "year": 2026,
+          "note": "Replaced largely by Bachelor and Master degrees in the Bologna reforms."
+        },
+        {
+          "title": "Staatsexamen",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Staatsexamen",
+          "year": 2026,
+          "note": "Medizin and Lehramt are state-examination courses."
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "finance": [
+    {
+      "year": 1949,
+      "tuitionFee": {
+        "amount": 15000,
+        "unit": "pfennig",
+        "year": 1949
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 0,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [],
+      "note": "Lecture fees (Hörergeld) of about DM 150; the point is placed at 1949 as a representative early year. No general state student support before 1957.",
+      "sources": [
+        {
+          "title": "Studiengebühren in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Studiengeb%C3%BChren_in_Deutschland",
+          "year": 2026,
+          "note": "Hörergelder existed until 1970 and were levied at about DM 150."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1957,
+      "tuitionFee": {
+        "amount": 15000,
+        "unit": "pfennig",
+        "year": 1957
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 5000,
+      "maintenanceLoanShareBp": 5000,
+      "aidPrograms": [
+        "honnef_model"
+      ],
+      "note": "Student support under the Honnef model from 1957. The grant/loan split is modelled; the source does not give it.",
+      "sources": [
+        {
+          "title": "Bundesausbildungsförderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundesausbildungsf%C3%B6rderungsgesetz",
+          "year": 2026,
+          "note": "Studienförderung nach dem sogenannten Honnefer Modell existed from 1957 until BAföG in 1971."
+        },
+        {
+          "title": "Studiengebühren in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Studiengeb%C3%BChren_in_Deutschland",
+          "year": 2026,
+          "note": "Hörergelder of about DM 150 until 1970."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1970,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "pfennig",
+        "year": 1970
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 5000,
+      "maintenanceLoanShareBp": 5000,
+      "aidPrograms": [
+        "honnef_model"
+      ],
+      "note": "Lecture fees end in 1970. Honnef support continues until BAföG; split modelled.",
+      "sources": [
+        {
+          "title": "Studiengebühren in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Studiengeb%C3%BChren_in_Deutschland",
+          "year": 2026,
+          "note": "Seit 1970 wurden keine Hörergelder in dieser Form mehr erhoben."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1971,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "pfennig",
+        "year": 1971
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 10000,
+      "maintenanceLoanShareBp": 0,
+      "aidPrograms": [
+        "bafoeg"
+      ],
+      "note": "BAföG from 1 September 1971 as a full grant (nothing to repay) for students in need.",
+      "sources": [
+        {
+          "title": "Bundesausbildungsförderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundesausbildungsf%C3%B6rderungsgesetz",
+          "year": 2026,
+          "note": "Am 1. September 1971 das BAföG als Vollzuschuss (es musste also nichts zurückgezahlt werden)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1983,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "pfennig",
+        "year": 1983
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 0,
+      "maintenanceLoanShareBp": 10000,
+      "aidPrograms": [
+        "bafoeg"
+      ],
+      "note": "Student BAföG becomes a full loan from 1983 to 1990. (A mixed grant and basic-loan model came in during the 1970s; its year is not given in the source.)",
+      "sources": [
+        {
+          "title": "Bundesausbildungsförderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundesausbildungsf%C3%B6rderungsgesetz",
+          "year": 2026,
+          "note": "Die Umstellung der studentischen Ausbildungsförderung auf Volldarlehen (1983 bis 1990)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1990,
+      "tuitionFee": {
+        "amount": 0,
+        "unit": "pfennig",
+        "year": 1990
+      },
+      "tuitionLoanShareBp": 0,
+      "maintenanceGrantShareBp": 5000,
+      "maintenanceLoanShareBp": 5000,
+      "aidPrograms": [
+        "bafoeg"
+      ],
+      "note": "Since 1990 BAföG is paid half as grant, half as loan. Berlin never introduced general tuition fees, and since 2014 no Land charges them.",
+      "sources": [
+        {
+          "title": "Bundesausbildungsförderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundesausbildungsf%C3%B6rderungsgesetz",
+          "year": 2026,
+          "note": "Die Förderung im wiedervereinigten Deutschland wird seither zu 50 % als Zuschuss und zu 50 % als Darlehen gewährt."
+        },
+        {
+          "title": "Studiengebühren in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Studiengeb%C3%BChren_in_Deutschland",
+          "year": 2026,
+          "note": "In Ostdeutschland einschließlich Berlin hatte kein Bundesland allgemeine Studiengebühren eingeführt; seit 2014 keine allgemeinen Studiengebühren mehr."
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "courses": [
+    {
+      "id": "de_medicine",
+      "title": "Medicine (Staatsexamen)",
+      "degreeCredential": "staatsexamen_medizin",
+      "durationYears": 6,
+      "entryThresholds": [
+        {
+          "fromYear": 1949,
+          "minimumIntelligence": 70,
+          "note": "Abitur required; modelled threshold."
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "nurse",
+          "multiplier": 1.3
+        }
+      ],
+      "note": "Medicine ends in a state examination. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Staatsexamen",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Staatsexamen",
+          "year": 2026,
+          "note": "The article treats Medizin and Lehramt as state-examination courses."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "de_teaching",
+      "title": "Teacher training (Lehramt)",
+      "degreeCredential": "staatsexamen_lehramt",
+      "durationYears": 5,
+      "entryThresholds": [
+        {
+          "fromYear": 1949,
+          "minimumIntelligence": 55,
+          "note": "Abitur required; modelled threshold."
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "teacher",
+          "multiplier": 1.5
+        }
+      ],
+      "note": "Teaching degrees end in a state examination, followed by the Vorbereitungsdienst. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Lehramtsstudium",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Lehramtsstudium",
+          "year": 2026,
+          "note": "Teacher training followed by the Vorbereitungsdienst (Referendariat)."
+        },
+        {
+          "title": "Staatsexamen",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Staatsexamen",
+          "year": 2026,
+          "note": "Lehramt concluded by Staatsexamen."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "de_diplom_engineering",
+      "title": "Engineering or economics (Diplom, later Bachelor/Master)",
+      "degreeCredential": "diplom",
+      "durationYears": 5,
+      "entryThresholds": [
+        {
+          "fromYear": 1949,
+          "minimumIntelligence": 58,
+          "note": "Abitur required; modelled threshold."
+        }
+      ],
+      "careerMultipliers": [
+        {
+          "career": "office_clerk",
+          "multiplier": 1.4
+        },
+        {
+          "career": "factory_worker",
+          "multiplier": 1.2
+        }
+      ],
+      "note": "The Diplom has largely been replaced by Bachelor and Master degrees in the Bologna reforms. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Diplom",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Diplom",
+          "year": 2026,
+          "note": "Das Diplom ist im Laufe der Bologna-Reformen weitgehend durch die gestuften Bachelor- und Mastergrade ersetzt worden."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}

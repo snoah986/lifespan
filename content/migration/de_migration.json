@@ -1,0 +1,247 @@
+{
+  "kind": "migration_rules",
+  "id": "de_migration",
+  "rules": [
+    {
+      "id": "de_destination_1955_1973",
+      "destination": "DE",
+      "fromYear": 1955,
+      "toYear": 1973,
+      "routes": [
+        "student",
+        "work",
+        "family"
+      ],
+      "minimumAge": 18,
+      "sponsorRequired": true,
+      "familyRouteRequiresMarriage": true,
+      "exceptionalAbilityThreshold": 80,
+      "yearsToPermanentResidence": 8,
+      "yearsToCitizenship": 15,
+      "dualCitizenship": false,
+      "convictionBarMonths": 120,
+      "note": "Recruitment agreements bring guest workers on employer contracts (with Turkey from 30 October 1961) until the recruitment stop of 23 November 1973. Naturalisation was a claim only after 15 years. Residence and conviction thresholds are modelled.",
+      "sources": [
+        {
+          "title": "Anwerbeabkommen",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Anwerbeabkommen",
+          "year": 2026,
+          "note": "Agreement with Turkey dated 30 October 1961."
+        },
+        {
+          "title": "Anwerbestopp",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Anwerbestopp",
+          "year": 2026,
+          "note": "1955 to 1973 about 14 million guest workers; recruitment stop in force 23 November 1973."
+        },
+        {
+          "title": "Mehrstaatigkeit",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mehrstaatigkeit",
+          "year": 2026,
+          "note": "Naturalisation possible after eight instead of the previous 15 years (2000 reform)."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_destination_1974_1999",
+      "destination": "DE",
+      "fromYear": 1974,
+      "toYear": 1999,
+      "routes": [
+        "student",
+        "family"
+      ],
+      "minimumAge": 18,
+      "sponsorRequired": false,
+      "familyRouteRequiresMarriage": true,
+      "exceptionalAbilityThreshold": 85,
+      "yearsToPermanentResidence": 8,
+      "yearsToCitizenship": 15,
+      "dualCitizenship": false,
+      "convictionBarMonths": 120,
+      "note": "After the recruitment stop, entry is mainly for family reunification and study. Residence and conviction thresholds are modelled.",
+      "sources": [
+        {
+          "title": "Anwerbestopp",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Anwerbestopp",
+          "year": 2026,
+          "note": "Recruitment stop in force from 23 November 1973."
+        },
+        {
+          "title": "Mehrstaatigkeit",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mehrstaatigkeit",
+          "year": 2026,
+          "note": "15 years' residence before the 2000 reform."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_destination_2000_2004",
+      "destination": "DE",
+      "fromYear": 2000,
+      "toYear": 2004,
+      "routes": [
+        "student",
+        "family"
+      ],
+      "minimumAge": 18,
+      "sponsorRequired": false,
+      "familyRouteRequiresMarriage": true,
+      "exceptionalAbilityThreshold": 85,
+      "yearsToPermanentResidence": 8,
+      "yearsToCitizenship": 8,
+      "dualCitizenship": false,
+      "convictionBarMonths": 120,
+      "note": "The citizenship reform cuts the residence period for naturalisation from 15 to eight years and adds birthright citizenship for children of long-settled parents. Residence and conviction thresholds are modelled.",
+      "sources": [
+        {
+          "title": "Mehrstaatigkeit",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mehrstaatigkeit",
+          "year": 2026,
+          "note": "Naturalisation after eight instead of 15 years; ius soli if a parent has lived in Germany at least eight years with permanent residence."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_destination_2005_2011",
+      "destination": "DE",
+      "fromYear": 2005,
+      "toYear": 2011,
+      "routes": [
+        "student",
+        "work",
+        "family",
+        "exceptional_ability"
+      ],
+      "minimumAge": 18,
+      "sponsorRequired": true,
+      "familyRouteRequiresMarriage": true,
+      "exceptionalAbilityThreshold": 80,
+      "yearsToPermanentResidence": 5,
+      "yearsToCitizenship": 8,
+      "dualCitizenship": false,
+      "convictionBarMonths": 120,
+      "note": "The Immigration Act of 2004, in force 1 January 2005, opens work routes for skilled migrants. Residence and conviction thresholds are modelled.",
+      "sources": [
+        {
+          "title": "Zuwanderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Zuwanderungsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 30. Juli 2004, in force 1 January 2005."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_destination_2012_2019",
+      "destination": "DE",
+      "fromYear": 2012,
+      "toYear": 2019,
+      "routes": [
+        "student",
+        "work",
+        "family",
+        "exceptional_ability"
+      ],
+      "minimumAge": 18,
+      "sponsorRequired": true,
+      "familyRouteRequiresMarriage": true,
+      "exceptionalAbilityThreshold": 75,
+      "yearsToPermanentResidence": 4,
+      "yearsToCitizenship": 8,
+      "dualCitizenship": false,
+      "convictionBarMonths": 120,
+      "note": "The EU Blue Card for highly qualified workers applies in Germany from 1 August 2012. Residence and conviction thresholds are modelled.",
+      "sources": [
+        {
+          "title": "Blaue Karte EU",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Blaue_Karte_EU",
+          "year": 2026,
+          "note": "Implemented in Germany with effect from 1 August 2012."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_destination_2020_2023",
+      "destination": "DE",
+      "fromYear": 2020,
+      "toYear": 2023,
+      "routes": [
+        "student",
+        "work",
+        "family",
+        "exceptional_ability"
+      ],
+      "minimumAge": 18,
+      "sponsorRequired": true,
+      "familyRouteRequiresMarriage": true,
+      "exceptionalAbilityThreshold": 70,
+      "yearsToPermanentResidence": 4,
+      "yearsToCitizenship": 8,
+      "dualCitizenship": false,
+      "convictionBarMonths": 120,
+      "note": "The Skilled Immigration Act, mostly in force 1 March 2020, widens work routes to vocationally qualified workers. Residence and conviction thresholds are modelled.",
+      "sources": [
+        {
+          "title": "Fachkräfteeinwanderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Fachkr%C3%A4fteeinwanderungsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 15. August 2019, mostly in force 1 March 2020."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_destination_2024_2026",
+      "destination": "DE",
+      "fromYear": 2024,
+      "toYear": 2026,
+      "routes": [
+        "student",
+        "work",
+        "family",
+        "exceptional_ability"
+      ],
+      "minimumAge": 18,
+      "sponsorRequired": true,
+      "familyRouteRequiresMarriage": true,
+      "exceptionalAbilityThreshold": 70,
+      "yearsToPermanentResidence": 4,
+      "yearsToCitizenship": 5,
+      "dualCitizenship": true,
+      "convictionBarMonths": 120,
+      "note": "From 27 June 2024 naturalisation is possible after five years and dual citizenship is generally allowed. Residence and conviction thresholds are modelled.",
+      "sources": [
+        {
+          "title": "Einbürgerung",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Einb%C3%BCrgerung",
+          "year": 2026,
+          "note": "Five years of habitual and lawful residence."
+        },
+        {
+          "title": "Mehrstaatigkeit",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mehrstaatigkeit",
+          "year": 2026,
+          "note": "Until 26 June 2024 special conditions applied for dual citizenship outside the EU and Switzerland."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ],
+  "credentialEquivalences": []
+}

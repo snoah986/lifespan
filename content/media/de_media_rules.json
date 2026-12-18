@@ -1,0 +1,262 @@
+{
+  "kind": "media_rules",
+  "id": "de_media_rules",
+  "regimes": [
+    {
+      "id": "de_rias_1946",
+      "country": "DE",
+      "from": "1946",
+      "to": "1993-12-31",
+      "medium": "radio",
+      "regime": "RIAS: American-run radio in the American sector",
+      "effects": {
+        "audienceReachBp": 9000,
+        "royaltyOpportunityBp": 3000,
+        "pressHeatBp": 4000,
+        "defamationRiskBp": 2500,
+        "disclosureRequired": false,
+        "licenseRequired": true
+      },
+      "note": "RIAS was founded by the US military government after the war and broadcast until the end of 1993. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "RIAS",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/RIAS",
+          "year": 2026,
+          "note": "Founded by the US military administration; broadcast until end of 1993; TV programme 1988-1992."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_ard_public_1950",
+      "country": "DE",
+      "from": "1950",
+      "medium": "radio",
+      "regime": "Public broadcasting: the ARD network of regional broadcasters",
+      "effects": {
+        "audienceReachBp": 12000,
+        "royaltyOpportunityBp": 4000,
+        "pressHeatBp": 4500,
+        "defamationRiskBp": 2500,
+        "disclosureRequired": false,
+        "licenseRequired": true
+      },
+      "note": "The ARD, the association of the regional public broadcasters, has existed since 1950. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "ARD",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/ARD",
+          "year": 2026,
+          "note": "Rundfunkverbund der Landesrundfunkanstalten; besteht seit 1950."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_sfb_1954",
+      "country": "DE",
+      "from": "1954-06-01",
+      "to": "2003-04-30",
+      "medium": "television",
+      "regime": "Sender Freies Berlin: Berlin's own public broadcaster",
+      "effects": {
+        "audienceReachBp": 10000,
+        "royaltyOpportunityBp": 4000,
+        "pressHeatBp": 5000,
+        "defamationRiskBp": 2500,
+        "disclosureRequired": false,
+        "licenseRequired": true
+      },
+      "note": "SFB was the public broadcaster of the Land Berlin from 1953 (on air from 1 June 1954) to 30 April 2003. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Sender Freies Berlin",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Sender_Freies_Berlin",
+          "year": 2026,
+          "note": "From 12 November 1953 (on air 1 June 1954) until 30 April 2003."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_zdf_1963",
+      "country": "DE",
+      "from": "1963-04-01",
+      "medium": "television",
+      "regime": "Second public channel (ZDF)",
+      "effects": {
+        "audienceReachBp": 14000,
+        "royaltyOpportunityBp": 4500,
+        "pressHeatBp": 5500,
+        "defamationRiskBp": 2500,
+        "disclosureRequired": false,
+        "licenseRequired": true
+      },
+      "note": "ZDF began broadcasting on 1 April 1963. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "ZDF",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/ZDF",
+          "year": 2026,
+          "note": "Sendestart 1. April 1963."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_dual_system_1984",
+      "country": "DE",
+      "from": "1984-01-01",
+      "medium": "television",
+      "regime": "Dual broadcasting system: commercial television alongside public",
+      "effects": {
+        "audienceReachBp": 20000,
+        "royaltyOpportunityBp": 9000,
+        "pressHeatBp": 9000,
+        "defamationRiskBp": 3000,
+        "disclosureRequired": false,
+        "licenseRequired": true
+      },
+      "note": "Commercial television began on 1 January 1984 with the Ludwigshafen cable pilot project. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Privatfernsehen",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Privatfernsehen",
+          "year": 2026,
+          "note": "Am 1. Januar 1984 startete mit dem Kabelpilotprojekt Ludwigshafen das duale Rundfunksystem in Deutschland."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_netzdg_2017",
+      "country": "DE",
+      "from": "2017-10-01",
+      "medium": "social_media",
+      "regime": "Network Enforcement Act: platforms must remove unlawful content",
+      "effects": {
+        "audienceReachBp": 30000,
+        "royaltyOpportunityBp": 12000,
+        "pressHeatBp": 15000,
+        "defamationRiskBp": 5000,
+        "disclosureRequired": true,
+        "licenseRequired": false
+      },
+      "note": "The NetzDG came into force on 1 October 2017. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Netzwerkdurchsetzungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Netzwerkdurchsetzungsgesetz",
+          "year": 2026,
+          "note": "In force 1 October 2017."
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "timelineHooks": [
+    {
+      "id": "de_rias_on_air",
+      "date": "1946",
+      "title": "RIAS goes on air in the American sector",
+      "regimeId": "de_rias_1946",
+      "sources": [
+        {
+          "title": "RIAS",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/RIAS",
+          "year": 2026,
+          "note": "Broadcasting from 1946."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_sfb_launch",
+      "date": "1954-06-01",
+      "title": "Sender Freies Berlin goes on air",
+      "regimeId": "de_sfb_1954",
+      "sources": [
+        {
+          "title": "Sender Freies Berlin",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Sender_Freies_Berlin",
+          "year": 2026,
+          "note": "Sendestart 1 June 1954."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_zdf_launch",
+      "date": "1963-04-01",
+      "title": "ZDF, a second television channel, begins broadcasting",
+      "regimeId": "de_zdf_1963",
+      "sources": [
+        {
+          "title": "ZDF",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/ZDF",
+          "year": 2026,
+          "note": "Sendestart 1 April 1963."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_private_tv_launch",
+      "date": "1984-01-01",
+      "title": "Commercial television arrives",
+      "regimeId": "de_dual_system_1984",
+      "sources": [
+        {
+          "title": "Privatfernsehen",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Privatfernsehen",
+          "year": 2026,
+          "note": "Dual system from 1 January 1984."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_rias_off_air",
+      "date": "1993-12-31",
+      "title": "RIAS stops broadcasting",
+      "regimeId": "de_rias_1946",
+      "sources": [
+        {
+          "title": "RIAS",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/RIAS",
+          "year": 2026,
+          "note": "Broadcast until the end of 1993."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_netzdg_in_force",
+      "date": "2017-10-01",
+      "title": "Network Enforcement Act comes into force",
+      "regimeId": "de_netzdg_2017",
+      "sources": [
+        {
+          "title": "Netzwerkdurchsetzungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Netzwerkdurchsetzungsgesetz",
+          "year": 2026,
+          "note": "In force 1 October 2017."
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

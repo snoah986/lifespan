@@ -1,0 +1,113 @@
+{
+  "kind": "justice",
+  "id": "de_justice_system",
+  "systems": [
+    {
+      "id": "de_basic_law_art_102",
+      "country": "DE",
+      "jurisdiction": "national",
+      "from": "1949-05-23",
+      "name": "Death penalty abolished (Basic Law Article 102)",
+      "rule": "capital_punishment",
+      "effects": {
+        "sentencingSeverityBp": 9000,
+        "rehabilitationAccessBp": 2000
+      },
+      "note": "Article 102 of the Basic Law abolished the death penalty in the Federal Republic in 1949; West Berlin followed in 1951. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Todesstrafe",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Todesstrafe",
+          "year": 2026,
+          "note": "Art. 102 GG trat mit der Gründung der Bundesrepublik 1949 in Kraft; West-Berlin 1951."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_federal_central_register_1971",
+      "country": "DE",
+      "jurisdiction": "national",
+      "from": "1971",
+      "name": "Federal Central Register: convictions erased after fixed periods",
+      "rule": "record_spending",
+      "effects": {
+        "recordSpentAfterMonths": 60,
+        "recordSealingAvailable": true,
+        "employmentBarrierBp": 2500,
+        "rehabilitationAccessBp": 6000
+      },
+      "note": "Entries in the Federal Central Register are erased (getilgt) after a period set by the sentence; five years is the default case. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Bundeszentralregistergesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundeszentralregistergesetz",
+          "year": 2026,
+          "note": "Bundeszentralregistergesetz of 1971."
+        },
+        {
+          "title": "Tilgungsfrist",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Tilgungsfrist",
+          "year": 2026,
+          "note": "Five years in all other cases."
+        },
+        {
+          "title": "Bundeszentralregister",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundeszentralregister",
+          "year": 2026,
+          "note": "Entries are subject to erasure; the period depends on the sentence."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_certificate_of_conduct",
+      "country": "DE",
+      "jurisdiction": "national",
+      "from": "1971",
+      "name": "Certificate of conduct (Führungszeugnis) for employers",
+      "rule": "employment_screening",
+      "effects": {
+        "employmentBarrierBp": 3000
+      },
+      "note": "Employers and landlords may ask for a certificate of conduct; first fines of up to 90 daily rates or prison sentences of up to three months are not shown on it. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Führungszeugnis",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/F%C3%BChrungszeugnis",
+          "year": 2026,
+          "note": "Used with private employers, landlords and clubs; minor first convictions (up to 90 daily rates or three months) are not included."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_prison_act_1977",
+      "country": "DE",
+      "jurisdiction": "national",
+      "from": "1977-01-01",
+      "name": "Prison Act: resocialisation as the aim of imprisonment",
+      "rule": "rehabilitation",
+      "effects": {
+        "rehabilitationAccessBp": 7500,
+        "sentencingSeverityBp": 8500
+      },
+      "note": "The Strafvollzugsgesetz, in force 1 January 1977, makes a life without crime the goal of imprisonment. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Strafvollzugsgesetz (Deutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Strafvollzugsgesetz_%28Deutschland%29",
+          "year": 2026,
+          "note": "Gesetz vom 16. März 1976, in force 1 January 1977; Vollzugsziel: ein Leben ohne Straftaten (Resozialisierung)."
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

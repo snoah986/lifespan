@@ -1,0 +1,197 @@
+{
+  "kind": "sports_pathways",
+  "id": "de_sports_pathways",
+  "country": "DE",
+  "sports": [
+    {
+      "id": "football",
+      "name": "Football",
+      "stages": [
+        {
+          "id": "verein_youth",
+          "label": "Club youth football (Verein)",
+          "age": {
+            "min": 6,
+            "max": 12
+          },
+          "entryThreshold": 55,
+          "attribute": "coordination",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 350,
+          "burnoutRiskBp": 180,
+          "progression": "club"
+        },
+        {
+          "id": "nlz_academy",
+          "label": "Youth performance centre (NLZ)",
+          "age": {
+            "min": 12,
+            "max": 18
+          },
+          "entryThreshold": 77,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 800,
+          "burnoutRiskBp": 550,
+          "progression": "academy"
+        },
+        {
+          "id": "professional_phase",
+          "label": "Professional contract (Bundesliga club)",
+          "age": {
+            "min": 17,
+            "max": 22
+          },
+          "entryThreshold": 90,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1700,
+          "burnoutRiskBp": 1100,
+          "progression": "professional_contract"
+        }
+      ],
+      "proMechanism": "academy_contract",
+      "proContractThreshold": 90,
+      "note": "German football is club-based rather than school-based. The Bundesliga was founded on 24 August 1963; from the 2002/03 season the DFB began a talent programme obliging top clubs to run youth performance centres (NLZ). Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Fußball-Bundesliga",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Fu%C3%9Fball-Bundesliga",
+          "year": 2026,
+          "note": "Gründung 24. August 1963."
+        },
+        {
+          "title": "Nachwuchsleistungszentrum",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Nachwuchsleistungszentrum",
+          "year": 2026,
+          "note": "The DFB started its talent-promotion programme in the 2002/03 season; NLZ compulsory for clubs of the top two divisions."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "handball",
+      "name": "Handball",
+      "stages": [
+        {
+          "id": "verein_youth",
+          "label": "Club youth handball",
+          "age": {
+            "min": 8,
+            "max": 14
+          },
+          "entryThreshold": 55,
+          "attribute": "coordination",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 500,
+          "burnoutRiskBp": 200,
+          "progression": "club"
+        },
+        {
+          "id": "regional_youth",
+          "label": "Regional youth selection",
+          "age": {
+            "min": 14,
+            "max": 19
+          },
+          "entryThreshold": 75,
+          "attribute": "strength",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1200,
+          "burnoutRiskBp": 600,
+          "progression": "club"
+        },
+        {
+          "id": "bundesliga_contract",
+          "label": "Handball-Bundesliga contract",
+          "age": {
+            "min": 18,
+            "max": 34
+          },
+          "entryThreshold": 89,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 2200,
+          "burnoutRiskBp": 1100,
+          "progression": "professional_contract"
+        }
+      ],
+      "proMechanism": "club_contract",
+      "proContractThreshold": 89,
+      "note": "The Handball-Bundesliga was founded in 1966. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Handball-Bundesliga",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Handball-Bundesliga",
+          "year": 2026,
+          "note": "Gegründet 1966."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "athletics",
+      "name": "Athletics",
+      "stages": [
+        {
+          "id": "verein_athletics",
+          "label": "Club athletics",
+          "age": {
+            "min": 10,
+            "max": 15
+          },
+          "entryThreshold": 55,
+          "attribute": "stamina",
+          "scholarshipOrTrial": false,
+          "injuryRiskBp": 250,
+          "burnoutRiskBp": 150,
+          "progression": "club"
+        },
+        {
+          "id": "club_competition",
+          "label": "Regional and national youth championships",
+          "age": {
+            "min": 14,
+            "max": 19
+          },
+          "entryThreshold": 74,
+          "attribute": "fitness",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 900,
+          "burnoutRiskBp": 500,
+          "progression": "club"
+        },
+        {
+          "id": "elite_senior",
+          "label": "National team",
+          "age": {
+            "min": 18,
+            "max": 30
+          },
+          "entryThreshold": 89,
+          "attribute": "stamina",
+          "scholarshipOrTrial": true,
+          "injuryRiskBp": 1200,
+          "burnoutRiskBp": 900,
+          "progression": "national_team"
+        }
+      ],
+      "proMechanism": "professional_trial",
+      "proContractThreshold": 89,
+      "note": "Athletics, like most German sport, is organised through clubs (Vereine) rather than schools. Thresholds and percentages are game-tuning values (modelled), not historical statistics.",
+      "sources": [
+        {
+          "title": "Nachwuchsleistungszentrum",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Nachwuchsleistungszentrum",
+          "year": 2026,
+          "note": "Youth development in German sport runs through clubs."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}

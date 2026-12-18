@@ -98,11 +98,11 @@ events:
 
   it('validates the real content folder', () => {
     const content = loadContentDir('content');
-    expect(content.education.map((pack) => pack.country).sort()).toEqual(['UK', 'US']);
-    expect(content.qualifications.map((pack) => pack.country).sort()).toEqual(['UK', 'US']);
-    expect(content.sportsPathways).toHaveLength(2);
-    expect(content.justice).toHaveLength(2);
-    expect(content.mediaRules).toHaveLength(2);
+    expect(content.education.map((pack) => pack.country).sort()).toEqual(['DE', 'UK', 'US']);
+    expect(content.qualifications.map((pack) => pack.country).sort()).toEqual(['DE', 'UK', 'US']);
+    expect(content.sportsPathways.map((pack) => pack.country).sort()).toEqual(['DE', 'UK', 'US']);
+    expect(content.justice).toHaveLength(3);
+    expect(content.mediaRules).toHaveLength(3);
     expect(content.mediaRules.flatMap((pack) => pack.timelineHooks).some((hook) => hook.id === 'uk_itv_launch')).toBe(true);
     expect(content.timeline.has('uk_itv_launch')).toBe(false);
     expect(content.timeline.get('itv_launch_1955')?.description).toContain('Independent Television begins');
