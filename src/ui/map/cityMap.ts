@@ -44,6 +44,7 @@ const COORDS: Record<City, Record<string, [number, number]>> = {
     Lichterfelde: [52.4333, 13.3167], Spandau: [52.55, 13.2], Reinickendorf: [52.567, 13.333], Dahlem: [52.4581, 13.2875], Grunewald: [52.4833, 13.2658],
     Zehlendorf: [52.433, 13.2], Frohnau: [52.6333, 13.3], Westend: [52.5167, 13.2833], Wannsee: [52.4167, 13.15], Charlottenburg: [52.5167, 13.3],
     Wilmersdorf: [52.4833, 13.3167], Gesundbrunnen: [52.5486, 13.3903], Rixdorf: [52.4776, 13.4421], Siemensstadt: [52.5406, 13.2631],
+    'Prenzlauer Berg': [52.5392, 13.4242], Friedrichshain: [52.5158, 13.4542],
   },
 };
 
@@ -112,7 +113,7 @@ export function cityMap(game: Game): CityMap {
   const s = game.state;
   const city = s.city;
   const coords = COORDS[city];
-  const lists = neighbourhoodsOf(city);
+  const lists = neighbourhoodsOf(city, yearOfDay(s.day));
   const names = (Object.keys(lists) as SocialClass[]).flatMap((cls) => lists[cls].map((name) => ({ name, cls }))).filter((d) => coords[d.name]);
   const lats = names.map((d) => coords[d.name]![0]);
   const lons = names.map((d) => coords[d.name]![1]);

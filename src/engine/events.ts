@@ -593,7 +593,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         s.region = regionOfCountry(country);
         establishMigration(sim, assessment, country, homeCountry);
         syncHistoricalLaws(sim);
-        s.player.neighbourhood = sim.rng.events.pick(neighbourhoodsOf(fx.city)[s.player.socialClass]);
+        s.player.neighbourhood = sim.rng.events.pick(neighbourhoodsOf(fx.city, yearOfDay(s.day))[s.player.socialClass]);
         addCorrespondence(sim, { kind: correspondenceKind(sim), sender: countryProfile(country).immigrationAgency.short, subject: `Move to ${cityName(fx.city)} recorded`, body: `Your move to ${cityName(fx.city)} is complete. Household accounts have been converted at the historical exchange-rate estimate.` });
         break;
       }

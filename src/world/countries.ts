@@ -12,7 +12,7 @@ import type { Currency } from '../engine/money';
 import type { HubId } from '../engine/state';
 import { LONDON_NEIGHBOURHOODS, type SocialClass } from '../data/london';
 import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
-import { BERLIN_NEIGHBOURHOODS } from '../data/berlin';
+import { BERLIN_NEIGHBOURHOODS, BERLIN_NEIGHBOURHOODS_FROM } from '../data/berlin';
 import type { City, Country, JusticePack, Law } from './historyTypes';
 
 /** The language variant used for `{{uk:…|us:…}}` text, dates, names and institution wording. */
@@ -49,6 +49,8 @@ export interface CityProfile {
   /** Life-event pack `cityHub` tag for this city. */
   readonly eventHub: string;
   readonly neighbourhoods: Readonly<Record<SocialClass, readonly string[]>>;
+  /** First year a neighbourhood can be lived in, for places that opened later (East Berlin from 1990). */
+  readonly neighbourhoodsFrom?: Readonly<Record<string, number>>;
   /** One line for the city picker in the new-life descent. */
   readonly tagline: string;
   /** The city's own leader, if an office-holders pack covers it. */
@@ -106,7 +108,7 @@ export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
 export const CITY_PROFILES: Readonly<Record<City, CityProfile>> = {
   london: { id: 'london', name: 'London', country: 'UK', hub: 'london', eventHub: 'LONDON', neighbourhoods: LONDON_NEIGHBOURHOODS, tagline: 'Terraces, estates and the Thames', playable: true },
   new_york: { id: 'new_york', name: 'New York', country: 'US', hub: 'new_york', eventHub: 'US_METRO', neighbourhoods: NEW_YORK_NEIGHBOURHOODS, tagline: 'Brownstones, walk-ups and five boroughs', leader: { office: 'nyc_mayor', title: 'Mayor of New York City' }, playable: true },
-  berlin: { id: 'berlin', name: 'Berlin', country: 'DE', hub: 'berlin', eventHub: 'BERLIN', neighbourhoods: BERLIN_NEIGHBOURHOODS, tagline: 'Courtyards, the Wall and the Spree', leader: { office: 'berlin_mayor', title: 'Governing Mayor of Berlin' }, playable: false },
+  berlin: { id: 'berlin', name: 'Berlin', country: 'DE', hub: 'berlin', eventHub: 'BERLIN', neighbourhoods: BERLIN_NEIGHBOURHOODS, neighbourhoodsFrom: BERLIN_NEIGHBOURHOODS_FROM, tagline: 'Courtyards, the Wall and the Spree', leader: { office: 'berlin_mayor', title: 'Governing Mayor of Berlin' }, playable: false },
 };
 
 export const countryProfile = (country: Country): CountryProfile => COUNTRY_PROFILES[country];
@@ -128,7 +130,13 @@ export const currencyOfCity = (city: City): Currency => currencyOfCountry(countr
 export const regionOfCountry = (country: Country): Region => COUNTRY_PROFILES[country].region;
 export const regionOfCity = (city: City): Region => regionOfCountry(countryOfCity(city));
 export const localeOfRegion = (region: Region): string => (Object.values(COUNTRY_PROFILES).find((c) => c.region === region) ?? COUNTRY_PROFILES.UK).locale;
-export const neighbourhoodsOf = (city: City): Readonly<Record<SocialClass, readonly string[]>> => CITY_PROFILES[city].neighbourhoods;
+/** The city's neighbourhoods by class; with a year, only those open that year (East Berlin only from 1990). */
+export function neighbourhoodsOf(city: City, year?: number): Readonly<Record<SocialClass, readonly string[]>> {
+  const { neighbourhoods, neighbourhoodsFrom } = CITY_PROFILES[city];
+  if (year === undefined || !neighbourhoodsFrom) return neighbourhoods;
+  const open = (name: string) => (neighbourhoodsFrom[name] ?? 0) <= year;
+  return { working: neighbourhoods.working.filter(open), middle: neighbourhoods.middle.filter(open), upper: neighbourhoods.upper.filter(open) };
+}
 export const lawAppliesIn = (country: Country, law: { country: Country; jurisdiction: LawJurisdiction }): boolean =>
   law.country === country && COUNTRY_PROFILES[country].lawJurisdictions.includes(law.jurisdiction);
 export const justiceJurisdictionOf = (country: Country): JusticeJurisdiction => COUNTRY_PROFILES[country].justiceJurisdiction;

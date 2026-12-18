@@ -9,6 +9,7 @@ import { ageOf, createNpc, createPerson, fullName, birthDayForAge, type Sim } fr
 import { SAVE_VERSION, type GameState, type Npc, type Player, type Sex } from './state';
 import type { LoadedContent } from '../content/loader';
 import { parentOccupation, type SocialClass } from '../data/london';
+import { berlinParentOccupation } from '../data/berlin';
 import { countryOfCity, currencyOfCountry, neighbourhoodsOf, regionOfCountry } from '../world/countries';
 import { givenName, surname as randomSurname } from '../data/names';
 import { RepetitionMemory } from '../writing/render';
@@ -208,9 +209,9 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
       { item: 'middle', weight: 35 },
       { item: 'upper', weight: 10 },
     ]);
-  const neighbourhood = r.pick(neighbourhoodsOf(city)[socialClass]);
-  const familyName = randomSurname(region, r);
   const year = yearOfDay(birthDay);
+  const neighbourhood = r.pick(neighbourhoodsOf(city, year)[socialClass]);
+  const familyName = randomSurname(region, r);
 
   const motherAge = r.int(socialClass === 'working' ? 18 : 22, socialClass === 'working' ? 36 : 39);
   const mother = createNpc(sim, r, {
@@ -221,7 +222,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     bond: 'family',
     context: 'family',
     relationship: 60,
-    occupation: region === 'uk' ? parentOccupation(socialClass, 'female', year, r) : r.pick(['nurse', 'teacher', 'shop worker', 'factory worker', 'office clerk', 'home health aide', 'transit worker']),
+    occupation: region === 'uk' ? parentOccupation(socialClass, 'female', year, r) : region === 'de' ? berlinParentOccupation(socialClass, 'female', year, r) : r.pick(['nurse', 'teacher', 'shop worker', 'factory worker', 'office clerk', 'home health aide', 'transit worker']),
   });
   const parents: Npc[] = [mother];
   if (r.chance(year < 1970 ? 0.94 : 0.85)) {
@@ -234,7 +235,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
         bond: 'family',
         context: 'family',
         relationship: 55,
-        occupation: region === 'uk' ? parentOccupation(socialClass, 'male', year, r) : r.pick(['driver', 'teacher', 'machinist', 'office clerk', 'postal worker', 'construction worker', 'shopkeeper']),
+        occupation: region === 'uk' ? parentOccupation(socialClass, 'male', year, r) : region === 'de' ? berlinParentOccupation(socialClass, 'male', year, r) : r.pick(['driver', 'teacher', 'machinist', 'office clerk', 'postal worker', 'construction worker', 'shopkeeper']),
       }),
     );
   }

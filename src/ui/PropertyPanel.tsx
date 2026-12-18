@@ -53,7 +53,7 @@ export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => 
   const home = housingView(game.sim);
   const plan = purchasePlan(game.sim, { termYears: 25 });
   const multiple = incomeMultipleForYear(yearOfDay(s.day));
-  const streets = neighbourhoodsOf(s.city)[s.player.socialClass].filter((n) => n !== s.player.neighbourhood);
+  const streets = neighbourhoodsOf(s.city, yearOfDay(s.day))[s.player.socialClass].filter((n) => n !== s.player.neighbourhood);
   const act = (result: { ok: boolean; message: string }) => {
     setNote(result.message);
     onChange();

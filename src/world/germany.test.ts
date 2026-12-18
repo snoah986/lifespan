@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYABLE_CITIES, cityProfile, countryProfile, isNationalLeaderOffice, textVariantOf } from './countries';
+import { PLAYABLE_CITIES, cityProfile, countryProfile, isNationalLeaderOffice, neighbourhoodsOf, textVariantOf } from './countries';
+import { neighbourhoodProfile } from './neighbourhoods';
 import { officeLadder } from '../paths/politicsOffices';
 import { givenName, surname } from '../data/names';
 import { createRngSet } from '../engine/rng';
@@ -49,5 +50,15 @@ describe('Germany (registry stage)', () => {
     expect(Number(real.units / DEM.EURO_CENT) / 100).toBeLessThan(300);
     // Bretton Woods: DM 4.20 to the dollar in 1955.
     expect(economy.rateBp('DE', 'dem_per_usd', dayFromIso('1955-07-01'))).toBeCloseTo(42107, -1);
+  });
+
+  it('opens East Berlin districts only after reunification and gentrifies Kreuzberg from 1990', () => {
+    expect(neighbourhoodsOf('berlin', 1975).working).not.toContain('Prenzlauer Berg');
+    expect(neighbourhoodsOf('berlin', 1991).working).toContain('Prenzlauer Berg');
+    expect(neighbourhoodsOf('berlin').working).toContain('Friedrichshain');
+    expect(neighbourhoodProfile('berlin', 'Kreuzberg', 1980).rentBp).toBeLessThan(0);
+    expect(neighbourhoodProfile('berlin', 'Kreuzberg', 2015).rentBp).toBeGreaterThan(neighbourhoodProfile('berlin', 'Kreuzberg', 1980).rentBp);
+    const capped = neighbourhoodProfile('berlin', 'Kreuzberg', 2020, ['de_berlin_rent_cap_2020']);
+    expect(capped.rentBp).toBeLessThan(neighbourhoodProfile('berlin', 'Kreuzberg', 2020).rentBp);
   });
 });
