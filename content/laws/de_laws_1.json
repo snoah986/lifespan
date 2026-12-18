@@ -9,7 +9,7 @@
       "jurisdiction": "berlin",
       "title": "Currency reform in West Berlin",
       "enacted": "1948-06-24",
-      "summary": "The Deutsche Mark reaches the western sectors of Berlin, stamped with a B. Wages, rents and pensions convert one for one; savings are cut to a fraction.",
+      "summary": "The Deutsche Mark reaches the western sectors of Berlin, its notes stamped with a B. For now the East mark circulates too, and most wages are paid only partly in the new money.",
       "tags": [
         "currency_reform"
       ],
@@ -19,7 +19,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/W%C3%A4hrungsreform_1948_%28Westdeutschland%29",
           "year": 2026,
-          "note": "From 24 June 1948 the western Allies issued DM notes in their sectors, stamped 'B'; wages, pensions, rents converted 1:1."
+          "note": "From 24 June 1948 the western Allies issued DM notes in their sectors, stamped 'B'; two currencies then circulated in West Berlin and wages there were (with exceptions) paid at most a quarter in DM."
         }
       ],
       "confidence": "high"
@@ -30,7 +30,7 @@
       "jurisdiction": "de_federal",
       "title": "Basic Law (Grundgesetz)",
       "enacted": "1949-05-23",
-      "summary": "The Basic Law becomes the constitution of the Federal Republic: human dignity first, a federal state, and courts that can strike down Parliament.",
+      "summary": "The Basic Law becomes the constitution of the Federal Republic: human dignity first, basic rights, and a federal state.",
       "tags": [
         "civil_rights",
         "constitution"
@@ -75,7 +75,7 @@
       "title": "Coal and Steel Co-determination Act",
       "enacted": "1951-05-21",
       "inForce": "1951-06-07",
-      "summary": "Workers in coal, iron and steel gain seats and a real say on the supervisory boards of their companies.",
+      "summary": "In coal, iron and steel companies with more than a thousand staff, workers gain seats on the supervisory board.",
       "tags": [
         "industrial_relations"
       ],
@@ -165,7 +165,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Bundesentsch%C3%A4digungsgesetz",
           "year": 2026,
-          "note": "Original act of 18 September 1953, in force 1 October 1953; replaced by the Bundesentschädigungsgesetz of 29 June 1956."
+          "note": "Original act of 18 September 1953, in force 1 October 1953; superseded by the Bundesentschädigungsgesetz of 29 June 1956, effective retroactively from 1 April 1956."
         }
       ],
       "confidence": "high"
@@ -177,7 +177,7 @@
       "title": "Compulsory Military Service Act (Wehrpflichtgesetz)",
       "enacted": "1956-07-21",
       "repealed": "2011-07-01",
-      "summary": "Young men of the Federal Republic are called up for the Bundeswehr. West Berliners are exempt: under the Allies' reserved rights the military laws were never adopted in the city.",
+      "summary": "Young men of the Federal Republic are called up for the Bundeswehr. West Berliners are exempt: under the Allies' reserved rights the military laws were never adopted in the city. Call-ups are suspended from July 2011, though the duty revives in a state of defence.",
       "tags": [
         "conscription"
       ],
@@ -247,6 +247,7 @@
       "jurisdiction": "de_federal",
       "title": "Criminal law reform of §175 (homosexuality between adult men)",
       "enacted": "1969-06-25",
+      "inForce": "1969-09-01",
       "summary": "Consensual sex between adult men is no longer a crime, though Paragraph 175 survives for younger men.",
       "tags": [
         "decriminalises_homosexuality"
@@ -261,7 +262,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Paragraph_175",
           "year": 2026,
-          "note": "Fassung vom 25. Juni 1969 (Bundesrepublik): consensual acts between adult men no longer punishable."
+          "note": "Fassung vom 25. Juni 1969 (Bundesrepublik), in force 1 September 1969: consensual acts between adult men no longer punishable."
         }
       ],
       "confidence": "high"
@@ -271,7 +272,8 @@
       "country": "DE",
       "jurisdiction": "de_federal",
       "title": "Abolition of §175",
-      "enacted": "1994-06-11",
+      "enacted": "1994-05-31",
+      "inForce": "1994-06-11",
       "summary": "Paragraph 175 is struck from the criminal code altogether, the same age of consent for everyone.",
       "tags": [
         "decriminalises_homosexuality"
@@ -282,7 +284,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Paragraph_175",
           "year": 2026,
-          "note": "§175 in the version of 11 June 1994 abolished it."
+          "note": "Bundestag vote 10 March 1994, signed 31 May 1994, promulgated 10 June 1994; §175 existed until 10 June 1994."
         }
       ],
       "confidence": "high"
@@ -294,7 +296,7 @@
       "title": "Federal Training Assistance Act (BAföG)",
       "enacted": "1971-08-26",
       "inForce": "1971-09-01",
-      "summary": "Students from families without money get a state grant to live on while they study. A working-class child can now afford to go to university.",
+      "summary": "Students from families without money get state support to live on while they study, in the name of equal opportunity.",
       "tags": [
         "higher_education_grants"
       ],
@@ -333,7 +335,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Paragraph_218",
           "year": 2026,
-          "note": "26 April 1974 Bundestag passed a 12-week time limit; Constitutional Court struck it down on 25 February 1975; the new §§218 ff. came into force on 22 June 1976 with four indications."
+          "note": "26 April 1974 Bundestag passed a 12-week time limit; Constitutional Court struck it down on 25 February 1975; the new §§218 ff. came into force on 22 June 1976 with four indications. The enactment date is not given in the source, so the in-force date is used."
         }
       ],
       "confidence": "high"
@@ -461,7 +463,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Paragraph_218",
           "year": 2026,
-          "note": "Schwangeren- und Familienhilfeänderungsgesetz published 25 August 1995, mainly in force 1 October 1995."
+          "note": "Schwangeren- und Familienhilfeänderungsgesetz published (verkündet) 25 August 1995; the enacted date used here is that publication date, mainly in force 1 October 1995."
         }
       ],
       "confidence": "high"
@@ -602,7 +604,7 @@
       "country": "DE",
       "jurisdiction": "berlin",
       "title": "Rent brake (Mietpreisbremse) in Berlin",
-      "enacted": "2015-04-21",
+      "enacted": "2015-03-05",
       "inForce": "2015-06-01",
       "summary": "Berlin is declared a tight housing market, so rents on new tenancies are capped relative to the local comparative rent.",
       "tags": [
@@ -614,7 +616,7 @@
           "publisher": "Wikipedia (de)",
           "url": "https://de.wikipedia.org/wiki/Mietpreisbremse",
           "year": 2026,
-          "note": "Mietrechtsnovellierungsgesetz mostly in force 1 June 2015; Berlin designated a tight housing market under the Mietenbegrenzungsverordnung with effect from 1 June 2015."
+          "note": "Federal Mietrechtsnovellierungsgesetz passed by the Bundestag on 5 March 2015, mostly in force 1 June 2015; Länder could designate areas from 28 April 2015; Berlin designated a tight housing market under the Mietenbegrenzungsverordnung with effect from 1 June 2015."
         }
       ],
       "confidence": "high"
