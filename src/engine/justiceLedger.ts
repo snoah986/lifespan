@@ -5,6 +5,7 @@ import type { JusticeCase } from './state';
 import type { Sim } from './sim';
 import { justiceRulesAt } from '../world/historicalRuntime';
 import { isoFromDay } from './calendar';
+import { justiceJurisdictionOf } from '../world/countries';
 
 export function recordCrimeCase(sim: Sim, input: { crimeType: string; perpetratorIds?: string[]; stolenAmount?: bigint; forensicClues?: string[]; witnessIds?: string[] }): JusticeCase {
   const list = (sim.state.justiceLedger ??= []);
@@ -17,7 +18,7 @@ export function setCaseStatus(sim: Sim, id: string, status: JusticeCase['status'
   const previous = c.status;
   c.status = status;
   if (outcome?.sentenceYears !== undefined) {
-    const jurisdiction = sim.state.country === 'US' ? 'new_york_state' : 'england_wales';
+    const jurisdiction = justiceJurisdictionOf(sim.state.country);
     const sentencing = justiceRulesAt(sim.content.justice, sim.state.country, isoFromDay(sim.state.day), jurisdiction).filter((rule) => rule.rule === 'sentencing');
     const severityBp = sentencing.reduce((best, rule) => Math.max(best, rule.effects.sentencingSeverityBp ?? 10_000), 10_000);
     const minimumMonths = sentencing.reduce((best, rule) => Math.max(best, rule.effects.mandatoryMinimumMonths ?? 0), 0);

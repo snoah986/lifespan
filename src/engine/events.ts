@@ -28,8 +28,7 @@ import { applyLegacyLifePath, applyPathEffect } from '../paths/effects';
 import { ATTRIBUTES } from './attributes';
 import { breakAnchor } from './anchors';
 import { anchorWeightBoost } from './worldView';
-import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
-import { LONDON_NEIGHBOURHOODS } from '../data/london';
+import { cityName, countryOfCity, countryProfile, currencyOfCountry, lawAppliesIn, neighbourhoodsOf, regionOfCountry } from '../world/countries';
 import { assessMigration, establishMigration } from '../world/migration';
 import { activeHistoricalLaws } from '../world/historicalRuntime';
 
@@ -362,14 +361,10 @@ function setLawActive(sim: Sim, law: Law, active: boolean): void {
 /** Reconcile current law effects with the player's date and jurisdiction. */
 export function syncHistoricalLaws(sim: Sim): void {
   const s = sim.state;
-  const jurisdictions = [...new Set([...sim.content.laws.values()].filter((law) => law.country === s.country &&
-    (s.country === 'US' ? ['us_federal', 'new_york_state', 'new_york_city'].includes(law.jurisdiction) : ['uk', 'greater_london', 'england_wales'].includes(law.jurisdiction)))
-    .map((law) => law.jurisdiction))];
+  const jurisdictions = [...new Set([...sim.content.laws.values()].filter((law) => lawAppliesIn(s.country, law)).map((law) => law.jurisdiction))];
   const datedLaws = new Set(jurisdictions.flatMap((jurisdiction) => activeHistoricalLaws(sim.content.laws.values(), s.country, isoFromDay(s.day), jurisdiction, s.lawOverrides, s.brokenAnchors)));
   for (const law of sim.content.laws.values()) {
-    const usJurisdiction = law.country === 'US' && ['us_federal', 'new_york_state', 'new_york_city'].includes(law.jurisdiction);
-    const ukJurisdiction = law.country === 'UK' && ['uk', 'greater_london'].includes(law.jurisdiction);
-    const inJurisdiction = s.country === law.country && (s.country === 'US' ? usJurisdiction : ukJurisdiction);
+    const inJurisdiction = lawAppliesIn(s.country, law);
     const override = s.lawOverrides[law.id];
     const effectiveFrom = dayFromIso(law.inForce ?? law.enacted);
     const ended = law.repealed !== undefined && s.day >= dayFromIso(law.repealed);
@@ -525,7 +520,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           break;
         }
         addMoney(sim, neg(capital));
-        const zero = zeroMoney(sim.state.country === 'US' ? 'USD' : 'GBP');
+        const zero = zeroMoney(currencyOfCountry(sim.state.country));
         const company = {
           id: newId(sim, 'co'), name: write(sim, fx.name, roles), sector: fx.sector, city: s.city, founded: s.day,
           treasury: capital, debt: zero, units: 1, staff: 0, weeklyWage: zero, valuation: multiply(capital, 1.2),
@@ -534,7 +529,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           sharePrice: money(capital.currency, capital.units / 1000n || 1n), dividendYield: 0.02, publicFloatPct: 0,
         };
         (s.business ??= { companies: [], positions: [] }).companies.push(company);
-        log(sim, { kind: 'milestone', title: `${company.name} opens`, text: `A ${fx.sector} venture begins in ${s.city === 'london' ? 'London' : 'New York'}.`, significance: 3, eventId });
+        log(sim, { kind: 'milestone', title: `${company.name} opens`, text: `A ${fx.sector} venture begins in ${cityName(s.city)}.`, significance: 3, eventId });
         break;
       }
       case 'set_flag':
@@ -560,16 +555,16 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
       }
       case 'emigrate': {
         if (fx.city === s.city) break;
-        const destinationCountry = fx.city === 'new_york' ? 'US' : 'UK';
+        const destinationCountry = countryOfCity(fx.city);
         const assessment = assessMigration(sim, destinationCountry);
         if (!assessment.eligible) {
-          const agency = destinationCountry === 'US' ? 'U.S. immigration services' : 'Home Office';
+          const agency = countryProfile(destinationCountry).immigrationAgency.formal;
           log(sim, { kind: 'system', title: 'A move is not approved', text: assessment.reason, significance: 3 });
           addCorrespondence(sim, { kind: correspondenceKind(sim), sender: agency, subject: 'Application cannot proceed', body: assessment.reason });
           break;
         }
         const homeCountry = s.country;
-        const priorCity = s.city === 'new_york' ? 'New York' : 'London';
+        const priorCity = cityName(s.city);
         if (s.player.job) {
           const oldJob = s.player.job;
           const severance = multiply(weeklyWage(sim), 4);
@@ -581,7 +576,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           s.eventHistory.job_search = [];
         }
         const country = destinationCountry;
-        const currency = country === 'US' ? 'USD' : 'GBP';
+        const currency = currencyOfCountry(country);
         const convert = (value: Money) => sim.economy.convert(value, currency, s.day);
         s.player.money = convert(s.player.money);
         s.player.peakMoney = convert(s.player.peakMoney);
@@ -595,11 +590,11 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         }
         s.city = fx.city;
         s.country = country;
-        s.region = country === 'US' ? 'us' : 'uk';
+        s.region = regionOfCountry(country);
         establishMigration(sim, assessment, country, homeCountry);
         syncHistoricalLaws(sim);
-        s.player.neighbourhood = sim.rng.events.pick((country === 'US' ? NEW_YORK_NEIGHBOURHOODS : LONDON_NEIGHBOURHOODS)[s.player.socialClass]);
-        addCorrespondence(sim, { kind: correspondenceKind(sim), sender: country === 'US' ? 'Immigration services' : 'Home Office', subject: `Move to ${fx.city === 'new_york' ? 'New York' : 'London'} recorded`, body: `Your move to ${fx.city === 'new_york' ? 'New York' : 'London'} is complete. Household accounts have been converted at the historical exchange-rate estimate.` });
+        s.player.neighbourhood = sim.rng.events.pick(neighbourhoodsOf(fx.city)[s.player.socialClass]);
+        addCorrespondence(sim, { kind: correspondenceKind(sim), sender: countryProfile(country).immigrationAgency.short, subject: `Move to ${cityName(fx.city)} recorded`, body: `Your move to ${cityName(fx.city)} is complete. Household accounts have been converted at the historical exchange-rate estimate.` });
         break;
       }
       case 'political_office':

@@ -8,6 +8,7 @@ import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { multiply, neg, type Money } from '../engine/money';
 import { paths } from '../paths/paths';
 import type { HubId, TravelState } from '../engine/state';
+import { cityOfHub, homeHubOf } from '../world/countries';
 
 export interface HubDef {
   id: HubId;
@@ -76,7 +77,7 @@ export const HUBS: Record<HubId, HubDef> = {
 const awe = (sim: Sim): Money => sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day);
 
 export function travelState(sim: Sim): TravelState {
-  return (sim.state.travel ??= { hub: sim.state.country === 'US' ? 'new_york' : 'london', since: sim.state.day, moves: 0, exile: false });
+  return (sim.state.travel ??= { hub: homeHubOf(sim.state.country), since: sim.state.day, moves: 0, exile: false });
 }
 
 export function hubOf(sim: Sim): HubDef {
@@ -123,7 +124,7 @@ export function relocate(sim: Sim, hub: HubId): string {
   travel.hub = hub;
   travel.since = s.day;
   travel.moves += 1;
-  travel.exile = hub === 'safe_haven' || (wasExile && hub !== 'london' && hub !== 'new_york');
+  travel.exile = hub === 'safe_haven' || (wasExile && cityOfHub(hub) === undefined);
   travel.denied = undefined;
   if (hub === 'dubai') s.player.flags.push('dubai_base');
   if (hub === 'marbella') s.player.flags.push('marbella_base');
@@ -161,7 +162,7 @@ export function returnHome(sim: Sim): string {
   const crime = s.player.paths.crime;
   if (crime.heat > 60 || s.player.flags.includes('rico_target')) return 'Your lawyer says the airport is a trap. Stay put until the heat drops.';
   travel.exile = false;
-  travel.hub = s.country === 'US' ? 'new_york' : 'london';
+  travel.hub = homeHubOf(s.country);
   travel.since = s.day;
   s.player.flags = s.player.flags.filter((flag) => flag !== 'in_exile');
   return 'You fly home. Nobody meets you at the airport, which is its own kind of answer.';

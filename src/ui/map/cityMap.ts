@@ -13,10 +13,10 @@ import { yearOfDay } from '../../engine/calendar';
 import { ageOf, isAlive } from '../../engine/sim';
 import type { City } from '../../world/historyTypes';
 import { neighbourhoodProfile } from '../../world/neighbourhoods';
-import { LONDON_NEIGHBOURHOODS, type SocialClass } from '../../data/london';
-import { NEW_YORK_NEIGHBOURHOODS } from '../../data/locations';
+import type { SocialClass } from '../../data/london';
 import { rentFor } from '../../systems/housing';
 import { fnv } from '../../render/portrait';
+import { neighbourhoodsOf } from '../../world/countries';
 
 /** [lat, lon] of each neighbourhood's centre, approximately. */
 const COORDS: Record<City, Record<string, [number, number]>> = {
@@ -98,7 +98,7 @@ export function cityMap(game: Game): CityMap {
   const s = game.state;
   const city = s.city;
   const coords = COORDS[city];
-  const lists = city === 'london' ? LONDON_NEIGHBOURHOODS : NEW_YORK_NEIGHBOURHOODS;
+  const lists = neighbourhoodsOf(city);
   const names = (Object.keys(lists) as SocialClass[]).flatMap((cls) => lists[cls].map((name) => ({ name, cls }))).filter((d) => coords[d.name]);
   const lats = names.map((d) => coords[d.name]![0]);
   const lons = names.map((d) => coords[d.name]![1]);

@@ -22,6 +22,7 @@ import { launderingRate } from './crimeScale';
 import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence, resolveArrest, resolveParole, resolveScoreCall, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 import { consumeCareerPathEdge } from '../systems/notableCareers';
+import { cityName } from '../world/countries';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -822,7 +823,7 @@ function maybePromote(sim: Sim, id: PathId, immediateOnly = false): Card | undef
   s.player.happiness = clamp(s.player.happiness + 6, 0, 100);
   switch (id) {
     case 'crime':
-      if (path.rank === MAX_RANK) breakAnchor(sim, `crime_syndicate_${s.city}`, `${s.city === 'london' ? 'London' : 'New York'} gains an underworld figure the history books did not have.`);
+      if (path.rank === MAX_RANK) breakAnchor(sim, `crime_syndicate_${s.city}`, `${cityName(s.city)} gains an underworld figure the history books did not have.`);
       return card(sim, 'path_promotion', title, path.rank === MAX_RANK ? 'Nobody holds a ceremony. People simply start asking your permission. The organisation is yours now, and so is every problem it has.' : `People who used to give you orders now ask your opinion. In the trade's quiet way, you have gone up: ${title.toLowerCase()}.`, { significance: path.rank >= 4 ? 5 : 3 });
     case 'fame':
       if (path.rank === MAX_RANK) breakAnchor(sim, `public_icon_${s.country.toLowerCase()}`, 'A name enters public life that the history books did not have.');

@@ -21,6 +21,7 @@ import { macroState } from '../world/cycles';
 import { assessJobOffer, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
 import { justiceRulesAt } from '../world/historicalRuntime';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
+import { justiceJurisdictionOf } from '../world/countries';
 
 export { LEVEL_EXPERIENCE_YEARS };
 /** Average of the job's attributes (1–20) an employer looks for at each rung. */
@@ -108,7 +109,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   reqs.push({ label: 'Skills', detail: `${bar}+ wanted · yours ${Math.round(skill * 10) / 10}`, met: skill >= bar, hard: false });
   const record = p.flags.includes('criminal_record');
   const convictions = (s.justiceLedger ?? []).filter((item) => item.perpetratorIds.includes(p.id) && ['convicted', 'paroled'].includes(item.status));
-  const spentAfter = justiceRulesAt(sim.content.justice, s.country, `${yearOfDay(s.day)}-12-31`, s.country === 'US' ? 'new_york_state' : 'england_wales')
+  const spentAfter = justiceRulesAt(sim.content.justice, s.country, `${yearOfDay(s.day)}-12-31`, justiceJurisdictionOf(s.country))
     .filter((rule) => ['record_spending', 'rehabilitation'].includes(rule.rule))
     .reduce((minimum, rule) => Math.max(minimum, rule.effects.recordSpentAfterMonths ?? 0), 0);
   const recordSpent = record && convictions.length > 0 && convictions.every((item) => spentAfter > 0 && (yearOfDay(s.day) - item.year) * 12 >= spentAfter);

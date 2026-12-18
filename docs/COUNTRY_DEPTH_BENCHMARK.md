@@ -29,6 +29,21 @@ engine reads, with no country names inside the code. That includes the language/
 Without it, every new country means changing 53 files by hand, and adding 20 countries would mean doing that 20 times.
 **This is a code task and gates everything below.**
 
+**Progress (phase 1 done, 18 Dec 2026):** `src/world/countries.ts` now holds the registry: a country profile (name,
+language variant, currency, locale, home city, law and justice jurisdictions, immigration agency) and a city profile
+(name, country, travel hub, event hub, neighbourhoods, picker tagline). Both are `Record<Country | City, …>`, so adding
+a code to `COUNTRIES` / `CITIES` makes the compiler list every field still missing. Character creation, emigration,
+law activation, currency, city names, neighbourhoods, travel hubs and the new-life city picker all read from it.
+Hard-coded checks are down from 187 to **130**. `src/world/countries.test.ts` has a ratchet test that fails if the
+count goes back up.
+
+**Phase 2 (still to do):** about 130 wording and institution branches (`region === 'uk' ? 'Crown Court' : …`,
+Sandhurst, HMRC/IRS, the Official Secrets Act, school and exam names, law ranks, club and paper names, royalty,
+politics offices). These become per-country term tables in the registry. Also needed: name tables beyond `uk`/`us`,
+and new currencies in `src/engine/money.ts` (a contract change: DEM→EUR, FRF→EUR, JPY, …). The money change should
+land with the first new country.
+
+
 ## 2. Content benchmark (per country, plus one main city)
 
 Figures come from `content/` and `src/data/`. The US/New York column is there for comparison: it's already thinner

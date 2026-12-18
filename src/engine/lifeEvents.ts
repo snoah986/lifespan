@@ -16,15 +16,16 @@ import { addMoney, check, clamp, playerAge, write, type Sim } from './sim';
 import { money, neg, type Money } from './money';
 import type { Card, CardChoice } from './state';
 import { EVENT_CATEGORIES, INTERRUPT_CATEGORIES, LIFE_STAGES, EffectSchema } from './eventTypes';
+import { COUNTRY_PROFILES, cityOfHub, cityProfile, currencyOfEventHub, homeCityOf, localeOfRegion } from '../world/countries';
 
 const hubFor = (sim: Sim): string => {
   const travel = sim.state.travel?.hub;
-  if (travel === 'london') return 'LONDON';
-  if (travel === 'new_york') return 'US_METRO';
+  const travelCity = travel ? cityOfHub(travel) : undefined;
+  if (travelCity) return cityProfile(travelCity).eventHub;
   if (travel === 'dubai') return 'DUBAI';
   if (travel === 'marbella') return 'MARBELLA';
   if (travel === 'safe_haven') return 'NON_EXTRADITION';
-  return sim.state.country === 'US' ? 'US_METRO' : 'LONDON';
+  return cityProfile(homeCityOf(sim.state.country)).eventHub;
 };
 
 const cashAmount = (amount: number, currency: Money['currency'] = 'GBP'): Money => money(currency, BigInt(Math.round(Math.abs(amount) * 100)));
@@ -373,9 +374,8 @@ function requirementsFor(choice: LifeEventChoice): NonNullable<LifeEventChoice['
 
 function eventCurrency(def: LifeEventDefinition): Money['currency'] {
   const jurisdiction = def.triggers.jurisdiction?.toLowerCase();
-  if (jurisdiction === 'us' || def.triggers.cityHub === 'US_METRO') return 'USD';
-  if (jurisdiction === 'uk' || def.triggers.cityHub === 'LONDON') return 'GBP';
-  return 'GBP';
+  const byJurisdiction = (Object.values(COUNTRY_PROFILES).find((c) => c.region === jurisdiction))?.currency;
+  return byJurisdiction ?? (def.triggers.cityHub ? currencyOfEventHub(def.triggers.cityHub) : undefined) ?? 'GBP';
 }
 
 /** Weighted candidates, down-weighting events that fired in the previous life so consecutive lives differ. */
@@ -423,7 +423,7 @@ export function choiceBlocker(sim: Sim, choice: LifeEventChoice): string | undef
 
 function formatCash(sim: Sim, amount: number, currency: Money['currency'] = sim.state.player.money.currency): string {
   try {
-    return new Intl.NumberFormat(sim.state.region === 'us' ? 'en-US' : 'en-GB', {
+    return new Intl.NumberFormat(localeOfRegion(sim.state.region), {
       style: 'currency',
       currency,
       maximumFractionDigits: 0,

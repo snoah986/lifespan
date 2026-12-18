@@ -42,6 +42,7 @@ import { BUYOUT_BOARD, VENTURE_BOARD, buyoutListing, investPrivateVenture, ipo, 
 import { nudge } from '../paths/effects';
 import { resolveParoleSession } from '../paths/crime';
 import { awe, letter, pay, resolveTrialSession } from '../paths/paths';
+import { cityName, countryOfCity } from '../world/countries';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Specs
@@ -291,7 +292,7 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
       const crime = s.player.paths.crime;
       const context = {
         caseId: c.caseId,
-        caseLabel: `${c.crimeType.replace(/_/g, ' ')}, ${c.city === 'london' ? 'London' : 'New York'} ${c.year}`,
+        caseLabel: `${c.crimeType.replace(/_/g, ' ')}, ${cityName(c.city)} ${c.year}`,
         crimeType: c.crimeType,
         suspectId: c.perpetratorIds[0] ?? 'unknown',
         suspectName: personName(sim, c.perpetratorIds[0] ?? ''),
@@ -378,7 +379,7 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
     }
     case 'venture': {
       const l = VENTURE_BOARD.find((x) => x.id === spec.listingId)!;
-      const valuation = multiply(sim.economy.averageWeeklyEarnings(l.city === 'new_york' ? 'US' : 'UK', s.day), l.weeks);
+      const valuation = multiply(sim.economy.averageWeeklyEarnings(countryOfCity(l.city), s.day), l.weeks);
       const ctx = { listingId: l.id, companyName: l.name, sector: l.sector, valuation: majorUnits(valuation), regime: sectorRegime(sim, l.sector), dueDiligence: ['founder-led, pre-profit', 'a term sheet with liquidation preferences'], partnerTrust: 55, city: l.city, currency: valuation.currency };
       return baseInput(sim, { sessionId, archetype: 'market_terminal', skin: 'venture_equity', jobId: 'venture_founder', label: `${l.name}: the round`, attributes: DEAL_ATTRS, seconds: stakeSeconds(false), difficulty: 0.45, params: { ...ctx, deal: 'venture' }, context: ctx });
     }

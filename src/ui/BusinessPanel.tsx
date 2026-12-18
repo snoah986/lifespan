@@ -19,6 +19,7 @@ import { BigPlays } from './WealthPanel';
 import { FraudGroup } from './VenturesPanel';
 import { equityOf } from '../systems/wealth';
 import { ButtonRow, Facts, Field, Group, LockNote, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
+import { cityName, countryOfCity } from '../world/countries';
 
 const SECTORS: BusinessCompany['sector'][] = ['hospitality', 'retail', 'franchise', 'media', 'tech', 'logistics', 'finance', 'property'];
 const SECTOR_LABELS: Record<BusinessCompany['sector'], string> = {
@@ -265,14 +266,14 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
               <details className="sub-details deal-list">
                 <summary data-nav>New pitches · {VENTURE_BOARD.length}</summary>
                 {VENTURE_BOARD.map((l) => {
-                const value = multiply(game.sim.economy.averageWeeklyEarnings(l.city === 'new_york' ? 'US' : 'UK', s.day), l.weeks);
+                const value = multiply(game.sim.economy.averageWeeklyEarnings(countryOfCity(l.city), s.day), l.weeks);
                 const cost = local(multiply(value, ventureStake / 100));
                 const why = lock ?? fundsReason(game, cost);
                 return (
                   <div className="deal-choice" key={l.id}>
                     <strong>{l.name}</strong>
                     <span>Buy {cashOf(game, cost)} for {ventureStake}% · Risk High</span>
-                    <details className="sub-details"><summary data-nav>Details · {SECTOR_LABELS[l.sector]} in {l.city === 'london' ? 'London' : 'New York'}</summary><span className="meta">Worth about {cashOf(game, local(value))}. No profit yet; these shares can be hard to sell.</span></details>
+                    <details className="sub-details"><summary data-nav>Details · {SECTOR_LABELS[l.sector]} in {cityName(l.city)}</summary><span className="meta">Worth about {cashOf(game, local(value))}. No profit yet; these shares can be hard to sell.</span></details>
                     <button data-nav type="button" disabled={Boolean(why)} title={why ?? `Need ${cashOf(game, cost)} to invest.`} onClick={() => run(() => investPrivateVenture(game.sim, l.id, ventureStake), `${ventureStake}% share bought.`)}>{why ? 'Need more cash' : `Buy ${ventureStake}%`}</button>
                   </div>
                 );
@@ -326,7 +327,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                     <div><span className="market-quote-label">Last quote</span><strong className="listing-price">{cashOf(game, local(asset.price))}</strong></div>
                     <MarketSparkline asset={asset} />
                   </div>
-                  <p className="meta">{asset.sector} · {asset.city === 'london' ? 'London' : 'New York'} · price swings about {Math.round(asset.volatility * 100)}%{asset.sector === 'memecoin' ? ' · very speculative' : ''}</p>
+                  <p className="meta">{asset.sector} · {cityName(asset.city)} · price swings about {Math.round(asset.volatility * 100)}%{asset.sector === 'memecoin' ? ' · very speculative' : ''}</p>
                   {!age && (
                     <ButtonRow>
                       <button data-nav type="button" disabled={Boolean(why)} title={why} onClick={() => run(() => buyMarketAsset(game.sim, asset.id, marketStake), `Bought ${cashOf(game, marketStake)} of ${asset.ticker}.`)}>
@@ -348,7 +349,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
               <div>
                 <p className="panel-kicker">Selected asset</p>
                 <h3>{selectedAsset.ticker} · {selectedAsset.name}</h3>
-                <p className="meta">{selectedAsset.sector} · {selectedAsset.city === 'london' ? 'London' : 'New York'} · {Math.round(selectedAsset.volatility * 100)}% typical swing · {selectedHype.label.toLowerCase()}</p>
+                <p className="meta">{selectedAsset.sector} · {cityName(selectedAsset.city)} · {Math.round(selectedAsset.volatility * 100)}% typical swing · {selectedHype.label.toLowerCase()}</p>
               </div>
               <strong>{cashOf(game, local(selectedAsset.price))}</strong>
             </div>

@@ -18,6 +18,7 @@ import type { LoadedContent } from '../content/loader';
 import { RepetitionMemory, renderTemplate, type TextContext } from '../writing/render';
 import type { Economy } from '../world/economy';
 import { macroState } from '../world/cycles';
+import { cityName } from '../world/countries';
 
 export interface Sim {
   state: GameState;
@@ -282,7 +283,7 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
     case 'neighbourhood':
       return parts[1] === 'name' ? s.player.neighbourhood : undefined;
     case 'city':
-      return parts[1] === 'name' ? (s.city === 'london' ? 'London' : 'New York') : undefined;
+      return parts[1] === 'name' ? (cityName(s.city)) : undefined;
     case 'country':
       return parts[1] === 'name' ? 'Britain' : undefined;
     case 'politics': {

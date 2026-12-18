@@ -1,5 +1,5 @@
 /** Date-resolved adapters for the historical education, sport, justice and media packs. */
-import type { EducationPack, JusticePack, Law, MediaRulesPack, SportsPathwayPack } from './historyTypes';
+import type { Country, EducationPack, JusticePack, Law, MediaRulesPack, SportsPathwayPack } from './historyTypes';
 
 export interface HistoricalPacks {
   education: readonly EducationPack[];
@@ -15,14 +15,14 @@ function stamp(value: string): number {
 }
 
 /** Most recent funding point on or before the requested year. */
-export function educationFinanceAt(packs: readonly EducationPack[], country: 'UK' | 'US', year: number) {
+export function educationFinanceAt(packs: readonly EducationPack[], country: Country, year: number) {
   const pack = packs.find((candidate) => candidate.country === country);
   if (!pack) return undefined;
   return [...pack.finance].filter((point) => point.year <= year).sort((a, b) => b.year - a.year)[0];
 }
 
 /** Highest age-appropriate sports stage whose entry threshold the player meets. */
-export function sportsStageAt(packs: readonly SportsPathwayPack[], country: 'UK' | 'US', sportId: string, age: number, score: number) {
+export function sportsStageAt(packs: readonly SportsPathwayPack[], country: Country, sportId: string, age: number, score: number) {
   const sport = packs.find((pack) => pack.country === country)?.sports.find((item) => item.id === sportId);
   if (!sport) return undefined;
   return [...sport.stages].reverse().find((stage) => age >= stage.age.min && age <= stage.age.max && score >= stage.entryThreshold);
@@ -31,7 +31,7 @@ export function sportsStageAt(packs: readonly SportsPathwayPack[], country: 'UK'
 /** Dated law activation, including player overrides and broken-anchor clauses. `to` is exclusive. */
 export function activeHistoricalLaws(
   laws: Iterable<Law>,
-  country: 'UK' | 'US',
+  country: Country,
   date: string,
   jurisdiction: string,
   overrides: Readonly<Record<string, 'on' | 'off'>> = {},
@@ -52,14 +52,14 @@ export function activeHistoricalLaws(
 }
 
 /** Active justice statutes for the jurisdiction, with conservative combined safeguards and barriers. */
-export function justiceRulesAt(packs: readonly JusticePack[], country: 'UK' | 'US', date: string, jurisdiction: JusticePack['systems'][number]['jurisdiction']) {
+export function justiceRulesAt(packs: readonly JusticePack[], country: Country, date: string, jurisdiction: JusticePack['systems'][number]['jurisdiction']) {
   const at = stamp(date);
   return packs.flatMap((pack) => pack.systems).filter((rule) => rule.country === country && rule.jurisdiction === jurisdiction
     && stamp(rule.from) <= at && (rule.to === undefined || at < stamp(rule.to)));
 }
 
 /** Current broadcast/press regime for each medium; the latest matching regime wins. */
-export function mediaRegimesAt(packs: readonly MediaRulesPack[], country: 'UK' | 'US', date: string) {
+export function mediaRegimesAt(packs: readonly MediaRulesPack[], country: Country, date: string) {
   const at = stamp(date);
   const active = packs.flatMap((pack) => pack.regimes).filter((rule) => rule.country === country && stamp(rule.from) <= at
     && (rule.to === undefined || at < stamp(rule.to)));
@@ -67,7 +67,7 @@ export function mediaRegimesAt(packs: readonly MediaRulesPack[], country: 'UK' |
 }
 
 /** Distribution limits and regulatory obligations for a chosen outlet. */
-export function mediaDistributionAt(packs: readonly MediaRulesPack[], country: 'UK' | 'US', medium: MediaRulesPack['regimes'][number]['medium'], date: string, licensed = true) {
+export function mediaDistributionAt(packs: readonly MediaRulesPack[], country: Country, medium: MediaRulesPack['regimes'][number]['medium'], date: string, licensed = true) {
   const regime = mediaRegimesAt(packs, country, date).find((candidate) => candidate.medium === medium);
   if (!regime) return undefined;
   return {

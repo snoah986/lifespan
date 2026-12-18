@@ -13,6 +13,7 @@ import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
 import type { NotableState } from '../notable/types';
 import type { City, Country } from '../world/historyTypes';
+import { currencyOfCountry, type Region } from '../world/countries';
 import { migratePaths, type PathsState } from '../paths/types';
 
 import type { AnnalSnapshot } from './annals';
@@ -670,7 +671,7 @@ export interface GameState {
   mode: 'ironman' | 'free';
   city: City;
   country: Country;
-  region: 'uk' | 'us';
+  region: Region;
   day: Day;
   player: Player;
   npcs: Record<string, Npc>;
@@ -1164,7 +1165,7 @@ export function deserialiseState(json: string): GameState {
   state.openBridgeSession = undefined;
   state.legacy ??= [{ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay: state.player.birthDay }];
   state.player.paths = migratePaths(state.player.paths);
-  const zero: Money = { currency: state.country === 'US' ? 'USD' : 'GBP', units: 0n };
+  const zero: Money = { currency: currencyOfCountry(state.country), units: 0n };
   state.player.assets ??= {
     housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },
     savings: zero, indexFund: zero, pensionPot: zero, lastValuationDay: state.day,

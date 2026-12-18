@@ -8,6 +8,7 @@ import type { BridgeSpec, CaseMode } from '../engine/bridges';
 import { formatMoney } from '../engine/money';
 import type { JusticeCase } from '../engine/state';
 import { ButtonRow, Group, PanelHead, Pill, Pills } from './kit';
+import { cityName } from '../world/countries';
 
 const MODE_LABEL: Record<CaseMode, string> = {
   investigate: 'Work the case',
@@ -41,7 +42,7 @@ export function CasesPanel({ game, onBridge, onAutoBridge }: { game: Game; onCha
     return (
       <Group key={c.caseId} title={`${c.crimeType.replace(/_/g, ' ').replace(/^./, (x) => x.toUpperCase())}`} meta={<span className={`status ${statusTone(c.status)}`}>{c.status}</span>} tone={mine && c.status === 'charged' ? 'active' : undefined} collapsible open={OPEN.has(c.status)}>
         <Pills>
-          <Pill value={`${c.city === 'london' ? 'London' : 'New York'} ${c.year}`} />
+          <Pill value={`${cityName(c.city)} ${c.year}`} />
           <Pill label="Clues" value={c.forensicClues.length} />
           <Pill label="Witnesses" value={c.witnessIds.length} />
           {c.stolenAmount.units > 0n && <Pill label="Taken" value={formatMoney(c.stolenAmount, { date: s.day })} tone="warn" />}

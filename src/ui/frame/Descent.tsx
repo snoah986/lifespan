@@ -13,6 +13,7 @@ import { Universe } from './Universe';
 import { StreetBackdrop } from './StreetBackdrop';
 import { Portrait } from './Portrait';
 import type { UniverseCity } from './universe';
+import { PLAYABLE_CITIES, cityName, cityProfile } from '../../world/countries';
 
 type Step = 'when' | 'where' | 'who' | 'meet';
 const STEPS: Step[] = ['when', 'where', 'who', 'meet'];
@@ -35,7 +36,6 @@ const SEXES: { id: Sex | undefined; label: string }[] = [
   { id: 'female', label: 'A girl' },
   { id: 'male', label: 'A boy' },
 ];
-const CITY_LABEL: Record<City, string> = { london: 'London', new_york: 'New York' };
 
 /** Where each era's star sits on screen (percent), a loose constellation from left to right. */
 const STAR_SPOTS = [
@@ -149,12 +149,12 @@ export function Descent({
               const p = cityPos[c as UniverseCity];
               return p ? (
                 <span key={c} className={`city-pin ${city === c ? 'chosen' : ''}`} style={{ left: p.x, top: p.y }} aria-hidden>
-                  {CITY_LABEL[c]}
+                  {cityName(c)}
                 </span>
               ) : null;
             })}
             <div className="city-choices">
-              {(['london', 'new_york'] as City[]).map((c) => (
+              {PLAYABLE_CITIES.map((c) => (
                 <button
                   key={c}
                   data-nav
@@ -168,8 +168,8 @@ export function Descent({
                     setStep('who');
                   }}
                 >
-                  <strong>{CITY_LABEL[c]}</strong>
-                  <small>{c === 'london' ? 'Terraces, estates and the Thames' : 'Brownstones, walk-ups and five boroughs'}</small>
+                  <strong>{cityName(c)}</strong>
+                  <small>{cityProfile(c).tagline}</small>
                 </button>
               ))}
             </div>
@@ -179,7 +179,7 @@ export function Descent({
         {step === 'who' && (
           <>
             <h1 className="descent-title">Who are you born to?</h1>
-            <p className="descent-sub">{CITY_LABEL[city]}, {origin.label}. The lights are on in a million windows.</p>
+            <p className="descent-sub">{cityName(city)}, {origin.label}. The lights are on in a million windows.</p>
             <div className="who-grid">
               {PRESETS.map((p) => (
                 <button

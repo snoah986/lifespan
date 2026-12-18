@@ -5,9 +5,10 @@ import { log } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { createNpc, type Sim } from '../engine/sim';
 import type { BusinessCompany, BusinessLedger, MarketAsset, PortfolioPosition } from '../engine/state';
+import { cityName, countryOfCity, currencyOfCity, currencyOfCountry } from './countries';
 
 const ledger = (sim: Sim) => (sim.state.business ??= { companies: [], positions: [], marketAssets: [] });
-const currentCurrency = (sim: Sim): Currency => sim.state.country === 'US' ? 'USD' : 'GBP';
+const currentCurrency = (sim: Sim): Currency => currencyOfCountry(sim.state.country);
 const zeroFor = (sim: Sim): Money => zero(currentCurrency(sim));
 const safeTicker = (name: string): string => name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5).padEnd(3, 'X');
 
@@ -64,7 +65,7 @@ function tickerFor(sim: Sim, companyId: string, name: string): string {
 }
 
 function makeCompany(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, city = sim.state.city): BusinessCompany {
-  const inCompanyCurrency = convert(sim, capital, city === 'new_york' ? 'USD' : 'GBP');
+  const inCompanyCurrency = convert(sim, capital, currencyOfCity(city));
   return {
     id: `co_${sim.state.nextId++}`, name: name.trim() || 'New venture', sector, city, founded: sim.state.day,
     treasury: inCompanyCurrency, debt: zero(inCompanyCurrency.currency), units: 1, staff: 0, weeklyWage: zero(inCompanyCurrency.currency),
@@ -85,7 +86,7 @@ export function foundBusiness(sim: Sim, name: string, sector: BusinessCompany['s
   const c = makeCompany(sim, name, sector, capital);
   ledger(sim).companies.push(c);
   if (!p.flags.includes('business_owner')) p.flags.push('business_owner');
-  log(sim, { kind: 'milestone', title: `${c.name} opens`, text: `A ${sector} business begins in ${c.city === 'london' ? 'London' : 'New York'}.`, significance: 3, eventId: 'business_founded' });
+  log(sim, { kind: 'milestone', title: `${c.name} opens`, text: `A ${sector} business begins in ${cityName(c.city)}.`, significance: 3, eventId: 'business_founded' });
   notice(sim, 'Business register', `${c.name} is open`, `The ${sector} venture begins trading with ${formatMoney(c.treasury, { date: sim.state.day })} in its treasury.`);
   return c;
 }
@@ -234,7 +235,7 @@ export function investPrivateVenture(sim: Sim, listingId: (typeof VENTURE_BOARD)
   const listing = VENTURE_BOARD.find((x) => x.id === listingId); if (!listing) throw new Error('Venture listing not found.');
   const companyId = `venture_${listing.id}`; let c = ledger(sim).companies.find((x) => x.id === companyId);
   if (!c) {
-    const weekly = sim.economy.averageWeeklyEarnings(listing.city === 'new_york' ? 'US' : 'UK', sim.state.day);
+    const weekly = sim.economy.averageWeeklyEarnings(countryOfCity(listing.city), sim.state.day);
     const valuation = multiply(weekly, listing.weeks); c = makeCompany(sim, listing.name, listing.sector, zero(valuation.currency), listing.city);
     c.id = companyId; c.valuation = valuation; c.equityPct = 100; c.playerManaged = false; c.reputation = 65;
     ledger(sim).companies.push(c);

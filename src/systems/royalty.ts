@@ -13,6 +13,7 @@ import type { GameState, RoyaltyState } from '../engine/state';
 import { addCorrespondence } from '../engine/desk';
 import { givenName, surname } from '../data/names';
 import { politicsOf } from '../paths/politics';
+import { regionOfCountry } from '../world/countries';
 
 export const UK_HOUSE = 'Windsor';
 
@@ -53,7 +54,7 @@ function makeLine(sim: Sim, playerName: string, playerRank: number, house: strin
   for (let i = 0; i < 3; i++) {
     if (rank === playerRank) rank += 1;
     const sex = rng.chance(0.5) ? 'female' : 'male';
-    const first = givenName(country === 'UK' ? 'uk' : 'us', sex, 1960, rng);
+    const first = givenName(regionOfCountry(country), sex, 1960, rng);
     line.push({ name: `${first} ${house}`, relation: relations[rank % relations.length]!, rank });
     rank += 1;
   }

@@ -5,6 +5,7 @@
  */
 import { fractionalYear, type Day } from '../engine/calendar';
 import { GBP, USD, divRound, fromContent, money, type Currency, type Money } from '../engine/money';
+import { currencyOfCountry } from './countries';
 import type { Country, EconomicMetric, EconomicsPack, MoneyUnit } from './historyTypes';
 
 export interface EconomyOptions {
@@ -21,7 +22,7 @@ interface Point {
   value: number; // money base units, basis points, or index ×1000
 }
 
-export const currencyOf = (country: Country): Currency => (country === 'US' ? 'USD' : 'GBP');
+export const currencyOf = (country: Country): Currency => currencyOfCountry(country);
 
 function key(country: Country, metric: EconomicMetric, occupation?: string, city?: string): string {
   return `${country}:${city ?? ''}:${metric}:${occupation ?? ''}`;

@@ -18,6 +18,7 @@ import { streetPropsFor, weatherFor } from './streetView';
 import { Gauge, Sparkline } from './charts';
 import { Pill, Pills, stageWord } from './kit';
 import { dailyPulse } from '../systems/modernPulse';
+import { cityName } from '../world/countries';
 
 export type StageTab = 'people' | 'log' | 'school' | 'career' | 'business' | 'politics' | 'cases' | 'world' | 'desk' | 'settings';
 
@@ -87,7 +88,7 @@ export function SceneHeader({ game, compact }: { game: Game; compact?: boolean }
       <div className="scene-shade" aria-hidden />
       <div className="scene-caption">
         <p className="scene-kicker">
-          {s.city === 'london' ? 'London' : 'New York'} · {p.neighbourhood} · {decade}
+          {cityName(s.city)} · {p.neighbourhood} · {decade}
         </p>
         <p className="scene-date">
           {formatDate(s.day, s.region)} · {seasonOf(s.day)}, {weather}
@@ -398,7 +399,7 @@ export function IdentityLine({ game }: { game: Game }) {
     <Pills>
       <Pill value={stageWord(game.age)} tone="accent" />
       <Pill label="Age" value={game.age} />
-      <Pill value={s.city === 'london' ? 'London' : 'New York'} />
+      <Pill value={cityName(s.city)} />
       {career && job && <Pill value={career.titles[job.level]} />}
     </Pills>
   );
