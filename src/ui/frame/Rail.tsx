@@ -33,7 +33,7 @@ export function Rail({
           const total = sec.pages.reduce((n, p) => n + (badges[p.id] ?? 0), 0);
           return (
             <li key={sec.id} className={`rail-section sec-${sec.id}${open ? ' open' : ''}`}>
-              <button data-nav className="rail-section-head" aria-expanded={open} onClick={() => onPage(sec.pages[0]!.id)}>
+              <button data-nav className="rail-section-head" title={sec.label} aria-expanded={open} onClick={() => onPage(sec.pages[0]!.id)}>
                 <span className="rail-glyph" aria-hidden>
                   {sec.glyph}
                 </span>

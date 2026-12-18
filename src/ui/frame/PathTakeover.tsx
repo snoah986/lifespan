@@ -1,0 +1,84 @@
+/**
+ * Paths take over the screen (docs/UI_DESIGN.md): crime, politics, football, the Crown, the law, service, a founder's
+ * desk, the trading floor, an empire and the case files each get their own look. The rail folds to a strip, a banner
+ * says who you are in that world and what it is costing, and Exit returns to the life.
+ */
+import type { ReactNode } from 'react';
+import type { Game } from '../../engine/game';
+import { notableCareer } from '../../notable/careers';
+import { notableIdForTab } from '../../notable/engine';
+import { rankTitle } from '../../paths/types';
+import { statWord } from './words';
+import type { PageId } from './sections';
+
+export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'founder', 'finance', 'empire', 'cases']);
+
+interface Banner {
+  kicker: string;
+  title: string;
+  line: string;
+  pills: { label: string; value: string; tone?: string }[];
+  active: boolean;
+}
+
+const FALLBACK: Record<string, { kicker: string; title: string; line: string }> = {
+  crime: { kicker: 'The other economy', title: 'The street', line: 'Nobody keeps minutes. Everybody keeps score.' },
+  football: { kicker: 'The beautiful game', title: 'Pitch & locker room', line: 'Ninety minutes, a season, a career measured in knees.' },
+  politics: { kicker: 'Public life', title: 'The chamber', line: 'A whip count, a constituency and a press office that never sleeps.' },
+  crown: { kicker: 'The institution', title: 'The Crown', line: 'Duty first, and the papers second.' },
+  law: { kicker: 'Chambers', title: 'The bar', line: 'Every brief is a reputation on loan.' },
+  service: { kicker: 'In uniform', title: 'Service', line: 'Orders, postings and the people beside you.' },
+  founder: { kicker: 'The start-up', title: 'The founder’s desk', line: 'A cap table, a burn rate and a runway that gets shorter.' },
+  finance: { kicker: 'The floor', title: 'Trading & the City', line: 'A P&L, a compliance officer and a number by Friday.' },
+  empire: { kicker: 'Holdings', title: 'The empire', line: 'Everything you own, and everything that owns a piece of you.' },
+  cases: { kicker: 'The file room', title: 'Cases', line: 'Charges, investigations and what they found.' },
+};
+
+export function pathBanner(game: Game, page: PageId): Banner {
+  const s = game.state;
+  const base = FALLBACK[page] ?? { kicker: 'A path', title: page, line: '' };
+  const id = notableIdForTab(page);
+  const def = id ? notableCareer(id) : undefined;
+  const track = id ? s.notable?.tracks?.[id] : undefined;
+  if (def && track?.active) {
+    return { kicker: def.kicker, title: def.title, line: def.blurb, pills: def.telemetry(track, s).slice(0, 5), active: true };
+  }
+  if (page === 'crime' && s.player.paths.crime.active) {
+    const heat = statWord('heat', s.player.paths.crime.heat, 'Heat');
+    return { ...base, line: rankTitle('crime', s.player.paths.crime, s.region), pills: [{ label: 'Police heat', value: heat.word, tone: heat.tone }], active: true };
+  }
+  if (page === 'cases') {
+    const open = (s.justiceLedger ?? []).filter((c) => c.status === 'charged' || c.status === 'investigating').length;
+    return { ...base, pills: [{ label: 'Open', value: open === 0 ? 'none' : String(open), tone: open ? 'warn' : undefined }], active: open > 0 };
+  }
+  return { ...base, line: def ? `${def.blurb} Not part of this life yet.` : base.line, pills: [], active: false };
+}
+
+export function PathTakeover({ game, page, onExit, children }: { game: Game; page: PageId; onExit: () => void; children: ReactNode }) {
+  const b = pathBanner(game, page);
+  return (
+    <div className={`takeover-body path-${page}${b.active ? ' path-active' : ''}`}>
+      <header className="takeover-banner">
+        <div className="takeover-id">
+          <p className="takeover-kicker">{b.kicker}</p>
+          <h1 className="takeover-title">{b.title}</h1>
+          {b.line && <p className="takeover-line">{b.line}</p>}
+        </div>
+        {b.pills.length > 0 && (
+          <dl className="takeover-pills">
+            {b.pills.map((p) => (
+              <div key={p.label} className={p.tone ? `tone-${p.tone}` : ''}>
+                <dt>{p.label}</dt>
+                <dd>{p.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <button data-nav className="takeover-exit" onClick={onExit}>
+          Back to the life
+        </button>
+      </header>
+      <div className="takeover-content">{children}</div>
+    </div>
+  );
+}

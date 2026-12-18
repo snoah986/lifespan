@@ -64,6 +64,7 @@ import { AppSettings } from './frame/StartPage';
 import { SECTIONS, sectionOf, visiblePages, visibleSections, type PageId } from './frame/sections';
 import { statWord } from './frame/words';
 import { MapMode } from './map/MapMode';
+import { PathTakeover, TAKEOVER_PAGES } from './frame/PathTakeover';
 import { PersonLink, ProfilesProvider, useProfiles } from './frame/Profiles';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
@@ -281,10 +282,63 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     cases: (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length,
   };
   const note = shiftNote ?? advanceNote;
+  const pageBody = (
+    <>
+      {notableMode && activeNotable ? (
+            <NotableWorkspace game={game} id={activeNotable} onChange={refresh} />
+          ) : (
+            <>
+              {activePage === 'feed' && (
+                <Feed
+                  game={game}
+                  onPage={changePage}
+                  note={note}
+                  extra={
+                    shiftModule && s.player.job ? (
+                      <button data-nav className="feed-shift" onClick={startShift}>
+                        Take charge <small>a high-stakes shift at work</small>
+                      </button>
+                    ) : undefined
+                  }
+                />
+              )}
+              {activePage === 'you' && <YouPage game={game} onChange={refresh} />}
+              {activePage === 'custody' && (
+                <>
+                  <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />
+                  <PrisonStage game={game} />
+                </>
+              )}
+              {activePage === 'people' && <People game={game} onChange={refresh} />}
+              {activePage === 'log' && <LifeLog game={game} />}
+              {activePage === 'family' && <FamilyPanel game={game} onChange={refresh} />}
+              {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onJump={(t) => changePage(t)} onNotableEntry={setEntryCareer} />}
+              {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
+              {activePage === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
+              {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
+              {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
+              {activePage === 'property' && <PropertyPanel game={game} onChange={refresh} />}
+              {activePage === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
+              {activePage === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+              {activePage === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
+              {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
+              {activePage === 'empire' && <EmpirePanel game={game} onChange={refresh} />}
+              {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+              {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
+              {activePage === 'world' && <WorldPanel game={game} />}
+              {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'desk' && <Desk game={game} onChange={refresh} />}
+              {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
+              {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
+              {(activePage === 'service' || activePage === 'founder' || activePage === 'finance') && !activeNotable && <p className="empty">Nothing here yet.</p>}
+            </>
+          )}
+    </>
+  );
 
   return (
     <ProfilesProvider game={game} onOpenChange={setDrawerOpen}>
-    <div className={`frame sec-${section}${wideBusiness && activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''}`} data-section={section}>
+    <div className={`frame sec-${section}${TAKEOVER_PAGES.has(activePage) ? ` takeover path-${activePage}` : ''}${wideBusiness && activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''}`} data-section={section}>
       <Rail
         sections={sections}
         page={activePage}
@@ -341,55 +395,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         </header>
         {imprisoned && <PrisonBanner game={game} />}
         <main className={`frame-page page-${activePage}`} key={activePage} role="region" aria-label={PAGE_LABEL[activePage]}>
-          {notableMode && activeNotable ? (
-            <NotableWorkspace game={game} id={activeNotable} onChange={refresh} />
-          ) : (
-            <>
-              {activePage === 'feed' && (
-                <Feed
-                  game={game}
-                  onPage={changePage}
-                  note={note}
-                  extra={
-                    shiftModule && s.player.job ? (
-                      <button data-nav className="feed-shift" onClick={startShift}>
-                        Take charge <small>a high-stakes shift at work</small>
-                      </button>
-                    ) : undefined
-                  }
-                />
-              )}
-              {activePage === 'you' && <YouPage game={game} onChange={refresh} />}
-              {activePage === 'custody' && (
-                <>
-                  <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />
-                  <PrisonStage game={game} />
-                </>
-              )}
-              {activePage === 'people' && <People game={game} onChange={refresh} />}
-              {activePage === 'log' && <LifeLog game={game} />}
-              {activePage === 'family' && <FamilyPanel game={game} onChange={refresh} />}
-              {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onJump={(t) => changePage(t)} onNotableEntry={setEntryCareer} />}
-              {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
-              {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
-              {activePage === 'property' && <PropertyPanel game={game} onChange={refresh} />}
-              {activePage === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
-              {activePage === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-              {activePage === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
-              {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
-              {activePage === 'empire' && <EmpirePanel game={game} onChange={refresh} />}
-              {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-              {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
-              {activePage === 'world' && <WorldPanel game={game} />}
-              {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'desk' && <Desk game={game} onChange={refresh} />}
-              {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
-              {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
-              {(activePage === 'service' || activePage === 'founder' || activePage === 'finance') && !activeNotable && <p className="empty">Nothing here yet.</p>}
-            </>
-          )}
+          {TAKEOVER_PAGES.has(activePage) ? <PathTakeover game={game} page={activePage} onExit={() => changePage('feed')}>{pageBody}</PathTakeover> : pageBody}
         </main>
         {actionToast && (
           <div className="action-toast" role="status" aria-live="polite">

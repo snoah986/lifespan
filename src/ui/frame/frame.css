@@ -386,3 +386,99 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .map-move { padding: 0.8rem 1rem; font-family: var(--serif); font-size: 1.1rem; background: var(--accent); color: #111; border: none; cursor: pointer; }
 .map-note { margin: 0; color: var(--ink-dim); font-family: var(--serif); font-style: italic; }
 @media (max-width: 1300px) { .map-mode { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   Path takeovers: the rail folds to a strip and each world brings its own palette, texture and type. */
+
+.frame.takeover { grid-template-columns: 4.4rem minmax(0, 1fr); transition: grid-template-columns var(--t-med) var(--ease); }
+.frame.takeover .rail { padding: 1rem 0.5rem; align-items: center; }
+.frame.takeover .rail-mark, .frame.takeover .rail-you span, .frame.takeover .rail-label, .frame.takeover .rail-pages, .frame.takeover .rail-foot, .frame.takeover .rail-badge { display: none; }
+.frame.takeover .rail-head { border: none; padding: 0 0 0.6rem; }
+.frame.takeover .rail-section-head { justify-content: center; padding: 0.7rem 0; }
+.frame.takeover .rail-section.open > .rail-section-head::before { left: -0.5rem; }
+.frame.takeover .frame-main { background: var(--path-bg, var(--bg)); }
+.frame.takeover .frame-top { background: color-mix(in srgb, var(--path-bg-solid, var(--bg)) 80%, transparent); }
+
+.takeover-body { display: grid; gap: 1.4rem; animation: zoom-in var(--t-slow) var(--ease) both; }
+.takeover-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1.6rem; align-items: end; padding: 2.2rem 2.4rem; border-radius: var(--radius-lg); background: var(--path-banner, var(--bg-raised)); border: 1px solid var(--accent-line); overflow: hidden; }
+.takeover-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--path-texture, none); opacity: 0.5; }
+.takeover-kicker { margin: 0; font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+.takeover-title { margin: 0.3rem 0 0; font-family: var(--path-display, var(--serif)); font-size: clamp(2.4rem, 4vw, 5.2rem); font-weight: var(--path-weight, 400); line-height: 1; letter-spacing: var(--path-tracking, -0.01em); text-transform: var(--path-case, none); }
+.takeover-line { margin: 0.7rem 0 0; max-width: 48rem; color: var(--ink-dim); font-family: var(--serif); font-style: italic; font-size: 1.1rem; }
+.takeover-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; position: relative; z-index: 1; }
+.takeover-pills div { min-width: 7rem; padding: 0.55rem 0.8rem; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--accent-line); border-radius: var(--radius); }
+.takeover-pills dt { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
+.takeover-pills dd { margin: 0.2rem 0 0; font-family: var(--path-numbers, var(--sans)); font-size: 1.05rem; }
+.takeover-pills .tone-bad dd, .takeover-pills .tone-danger dd { color: var(--bad); }
+.takeover-pills .tone-good dd { color: var(--good); }
+.takeover-pills .tone-warn dd { color: var(--warn); }
+.takeover-exit { position: relative; z-index: 1; padding: 0.6rem 1.1rem; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--accent-line); color: var(--ink); font: inherit; cursor: pointer; }
+.takeover-body:not(.path-active) .takeover-title { opacity: 0.85; }
+
+/* Crime: sodium streetlight on wet tarmac. */
+.frame.path-crime, .frame.path-empire {
+  --accent: #e0554f; --bg-raised: #191214; --bg-elev: #22171a; --bg-sunk: #0e0a0b;
+  --path-bg-solid: #0f0b0c;
+  --path-bg: radial-gradient(ellipse at 70% -10%, rgba(224, 120, 40, 0.12), transparent 55%), #0f0b0c;
+  --path-banner: linear-gradient(120deg, #2a1414, #140c0d 60%);
+  --path-texture: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 9px);
+  --path-display: var(--sans); --path-weight: 800; --path-case: uppercase; --path-tracking: 0.02em;
+}
+.frame.path-empire { --accent: #d4a24a; --path-banner: linear-gradient(120deg, #2a2012, #120e0a 60%); }
+/* Football: floodlit grass and chalk. */
+.frame.path-football {
+  --accent: #7fd88f; --bg-raised: #10201a; --bg-elev: #162a21; --bg-sunk: #0a1410;
+  --path-bg-solid: #0b1712;
+  --path-bg: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 6rem, transparent 6rem 12rem), #0b1712;
+  --path-banner: linear-gradient(180deg, #1f4a32, #10261b);
+  --path-texture: radial-gradient(circle at 50% 120%, transparent 9rem, rgba(255, 255, 255, 0.18) 9rem 9.15rem, transparent 9.15rem), linear-gradient(90deg, transparent 49.9%, rgba(255, 255, 255, 0.18) 49.9% 50.1%, transparent 50.1%);
+  --path-display: var(--sans); --path-weight: 800; --path-case: uppercase; --path-numbers: var(--sans);
+}
+/* Politics: green benches and dispatch-box brass. */
+.frame.path-politics {
+  --accent: #c9b06b; --bg-raised: #13201b; --bg-elev: #1a2a23; --bg-sunk: #0b1310;
+  --path-bg-solid: #0d1714; --path-bg: #0d1714;
+  --path-banner: linear-gradient(135deg, #1e3a2e, #0f1d17);
+  --path-texture: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 3px, transparent 3px 14px);
+  --path-display: var(--serif); --path-weight: 600;
+}
+/* The Crown: purple, ermine and gold leaf. */
+.frame.path-crown {
+  --accent: #d9b55a; --bg-raised: #1c1426; --bg-elev: #241a31; --bg-sunk: #120d19;
+  --path-bg-solid: #140e1c; --path-bg: radial-gradient(ellipse at 50% -20%, rgba(217, 181, 90, 0.12), transparent 60%), #140e1c;
+  --path-banner: linear-gradient(135deg, #3a2352, #1a1026);
+  --path-texture: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1.5px) 0 0 / 14px 14px;
+  --path-display: var(--serif); --path-weight: 500; --path-case: none; --path-tracking: 0.04em;
+}
+/* The law and the case files: oxblood leather and cream paper. */
+.frame.path-law, .frame.path-cases {
+  --accent: #e3cfa3; --bg-raised: #1f1413; --bg-elev: #2a1b19; --bg-sunk: #140d0c;
+  --path-bg-solid: #170f0e; --path-bg: #170f0e;
+  --path-banner: linear-gradient(135deg, #4a1f1c, #22100f);
+  --path-texture: repeating-linear-gradient(0deg, rgba(227, 207, 163, 0.04) 0 1px, transparent 1px 1.6rem);
+  --path-display: var(--serif); --path-weight: 600;
+}
+.frame.path-cases { --accent: #c9a86a; --path-banner: linear-gradient(135deg, #2e2418, #15110b); }
+/* Service: olive drab and stencil. */
+.frame.path-service {
+  --accent: #b8c27a; --bg-raised: #191c13; --bg-elev: #20251a; --bg-sunk: #0f110b;
+  --path-bg-solid: #12140d; --path-bg: #12140d;
+  --path-banner: linear-gradient(135deg, #343b22, #171a10);
+  --path-texture: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.2) 0 10px, transparent 10px 20px);
+  --path-display: var(--sans); --path-weight: 800; --path-case: uppercase; --path-tracking: 0.12em;
+}
+/* Founder: late-night terminal teal. */
+.frame.path-founder {
+  --accent: #4fd1c5; --bg-raised: #0f1c1e; --bg-elev: #142628; --bg-sunk: #091214;
+  --path-bg-solid: #0a1517; --path-bg: radial-gradient(circle, rgba(79, 209, 197, 0.06) 1px, transparent 1.5px) 0 0 / 22px 22px, #0a1517;
+  --path-banner: linear-gradient(135deg, #123a3a, #0b1b1d);
+  --path-display: ui-monospace, 'Cascadia Mono', Consolas, monospace; --path-weight: 600; --path-numbers: ui-monospace, Consolas, monospace;
+}
+/* Finance: amber screens on black. */
+.frame.path-finance {
+  --accent: #ffb000; --bg-raised: #121108; --bg-elev: #1a180c; --bg-sunk: #080805;
+  --path-bg-solid: #0a0906; --path-bg: #0a0906;
+  --path-banner: linear-gradient(180deg, #221d08, #0d0c06);
+  --path-texture: repeating-linear-gradient(0deg, rgba(255, 176, 0, 0.05) 0 1px, transparent 1px 4px);
+  --path-display: ui-monospace, 'Cascadia Mono', Consolas, monospace; --path-weight: 700; --path-case: uppercase; --path-numbers: ui-monospace, Consolas, monospace;
+}
