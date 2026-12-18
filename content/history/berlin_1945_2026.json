@@ -1,0 +1,2589 @@
+{
+ "kind": "timeline",
+ "id": "berlin_1945_2026",
+ "description": "94 historical events from 1945 to 2026 as experienced from (West) Berlin: occupation, blockade, the Wall and its fall, reunification and the capital years, plus national and global events that reached Berlin. Every date comes from the cited Wikipedia article.",
+ "events": [
+  {
+   "id": "berlin_battle_ends_1945",
+   "date": "1945-05-02",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "war",
+   "title": "Battle of Berlin ends",
+   "headline": "Red Army takes the Reichstag; the guns stop over Berlin",
+   "description": "The cellar door opens on a city of rubble and silence. Somebody says it is over, and nobody quite believes it until the first Russian patrol walks past without stopping.",
+   "ageRange": {
+    "min": 3,
+    "max": 99
+   },
+   "playerEffects": {
+    "stress": -5,
+    "health": -3
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "2 May 1945: Red Army capture of the Reichstag building; Battle of Berlin ends."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_surrender_karlshorst_1945",
+   "date": "1945-05-08",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "war",
+   "title": "Germany surrenders",
+   "headline": "Instrument of surrender signed in Karlshorst",
+   "description": "In a requisitioned officers' mess in Karlshorst the war is signed away. In the street there is no celebrating, only queues for water and the work of finding out who is still alive.",
+   "playerEffects": {
+    "stress": -6
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "8 May 1945: Ceremonial German Instrument of Surrender signed in Karlshorst."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "berlin_sectors_1945",
+   "date": "1945-07",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "The western Allies arrive",
+   "headline": "Americans, British and French take up their sectors",
+   "description": "The western Allies take over their sectors. The map of the city is now drawn in four colours, and which one you live in starts to matter.",
+   "playerEffects": {
+    "stress": -2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "4 July 1945 U.S. sector commander; 5 July British; 11 July French sector commander appointed."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "berlin_election_1946",
+   "date": "1946-10-20",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "First postwar city election",
+   "headline": "Berliners vote across all four sectors",
+   "description": "For the only time in a generation the whole city votes together. The queues outside the polling stations are longer than the bread queues, which is saying something.",
+   "ageRange": {
+    "min": 18,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 2
+   },
+   "sources": [
+    {
+     "title": "1946 Berlin state election",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/1946_Berlin_state_election",
+     "year": 2026,
+     "note": "Held on 20 October 1946; the only all-Berlin election between the end of the war and 1990."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "reuter_lord_mayor_1947",
+   "date": "1947-06-24",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Ernst Reuter elected Lord Mayor",
+   "headline": "City council chooses Reuter for the Rotes Rathaus",
+   "description": "Ernst Reuter, a Social Democrat, becomes Lord Mayor. In a city run by four powers, what a mayor can actually do remains to be seen.",
+   "sources": [
+    {
+     "title": "Ernst Reuter",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Ernst_Reuter",
+     "year": 2026,
+     "note": "Term as Lord Mayor of Greater Berlin starting 24 June 1947."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "gatow_air_disaster_1948",
+   "date": "1948-04-05",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "disaster",
+   "title": "Gatow air disaster",
+   "headline": "Soviet fighter collides with British airliner over Gatow",
+   "description": "A Soviet fighter clips a British airliner on its approach to Gatow and both fall. The city reads it as a warning before anyone is ready to say of what.",
+   "playerEffects": {
+    "stress": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "5 April 1948: 1948 Gatow air disaster."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "berlin_blockade_1948",
+   "date": "1948-06-24",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "The Blockade begins",
+   "headline": "Soviets cut road, rail and canal links to West Berlin",
+   "description": "The roads, railways and canals to the West are cut. The city has only what it has stored, and whatever can be brought in some other way.",
+   "playerEffects": {
+    "stress": 10,
+    "happiness": -6,
+    "health": -2
+   },
+   "macro": {
+    "unemploymentDeltaBp": 300
+   },
+   "sources": [
+    {
+     "title": "Berlin Blockade",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Blockade",
+     "year": 2026,
+     "note": "The Soviet Union blocked the Western Allies' railway, road and canal access to their sectors from 24 June 1948 to 12 May 1949."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "berlin_airlift_1948",
+   "date": "1948-06-26",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "The Airlift",
+   "headline": "Allied aircraft begin flying in food and coal",
+   "description": "The western Allies begin supplying the city by air. The sound of aircraft overhead, day and night, becomes the sound of the city.",
+   "playerEffects": {
+    "happiness": 3,
+    "stress": -2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "26 June 1948: Allied airlift of supplies begins."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "free_university_1948",
+   "date": "1948-12-04",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "social",
+   "title": "Free University founded",
+   "headline": "Students and professors found a university in Dahlem",
+   "description": "Students and professors found a new university in West Berlin, with American support, as a western counterpart to the old university in the Soviet sector.",
+   "ageRange": {
+    "min": 16,
+    "max": 40
+   },
+   "sources": [
+    {
+     "title": "Free University of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Free_University_of_Berlin",
+     "year": 2026,
+     "note": "Established in West Berlin by faculty members and students on 4 December 1948, with American support."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "city_divided_1949",
+   "date": "1949",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Two Berlins",
+   "headline": "East Berlin becomes capital of the GDR",
+   "description": "There are now two city governments in Berlin, and East Berlin becomes capital of a second German state.",
+   "playerEffects": {
+    "stress": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "1949: City divided into East Berlin and West Berlin; East Berlin becomes capital of the German Democratic Republic."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "blockade_ends_1949",
+   "date": "1949-05-12",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "The Blockade is lifted",
+   "headline": "Blockade lifted after almost eleven months",
+   "description": "The blockade is lifted and the lorries roll in from the West again. The shops slowly refill.",
+   "playerEffects": {
+    "happiness": 8,
+    "stress": -8
+   },
+   "sources": [
+    {
+     "title": "Berlin Blockade",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Blockade",
+     "year": 2026,
+     "note": "The blockade lasted from 24 June 1948 to 12 May 1949."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "federal_republic_founded_1949",
+   "date": "1949-05-23",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "politics",
+   "title": "The Federal Republic is founded",
+   "headline": "Basic Law proclaimed in Bonn",
+   "description": "A new state, the Federal Republic, is founded in the West with its Basic Law. West Berlin's place in it is left, for now, to the Allies.",
+   "sources": [
+    {
+     "title": "Grundgesetz für die Bundesrepublik Deutschland",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Grundgesetz_f%C3%BCr_die_Bundesrepublik_Deutschland",
+     "year": 2026,
+     "note": "Grundgesetz für die Bundesrepublik Deutschland vom 23. Mai 1949."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "marienfelde_camp_1950",
+   "date": "1950-01-18",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "social",
+   "title": "Marienfelde refugee camp opens",
+   "headline": "Transit camp for refugees from the East",
+   "description": "A transit camp opens in Marienfelde for refugees from the East. They will keep coming for more than a decade.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "18 January 1950: Marienfelde refugee transit camp opened."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "berlinale_1951",
+   "date": "1951-06-06",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "First Berlin Film Festival",
+   "headline": "Film festival opens in West Berlin",
+   "description": "West Berlin holds its first international film festival, and the city has a reason to dress up.",
+   "ageRange": {
+    "min": 12,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "6–17 June 1951: Berlin International Film Festival begins in West Berlin."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "east_berlin_uprising_1953",
+   "date": "1953-06-17",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "Uprising in East Berlin",
+   "headline": "Strikes and protests crushed by Soviet troops",
+   "description": "Across the sector border, workers in East Berlin rise in protest. Soviet troops put the uprising down.",
+   "playerEffects": {
+    "stress": 6
+   },
+   "sources": [
+    {
+     "title": "East German uprising of 1953",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/East_German_uprising_of_1953",
+     "year": 2026,
+     "note": "Uprising of 16–17 June 1953, suppressed by Soviet forces."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "world_cup_win_1954",
+   "date": "1954-07-04",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "sport",
+   "title": "The Miracle of Bern",
+   "headline": "West Germany beat Hungary 3–2 in the World Cup final",
+   "description": "West Germany beat the favourites Hungary in the World Cup final in Bern. Crowds gather round wirelesses, and for an afternoon nobody talks about the war.",
+   "ageRange": {
+    "min": 5,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 8
+   },
+   "sources": [
+    {
+     "title": "1954 FIFA World Cup final",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/1954_FIFA_World_Cup_final",
+     "year": 2026,
+     "note": "Played in Bern on 4 July 1954; West Germany beat Hungary 3–2."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "amerika_gedenkbibliothek_1954",
+   "date": "1954-09-10",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "America Memorial Library opens",
+   "headline": "America Memorial Library opens",
+   "description": "The America Memorial Library opens as West Berlin's new public library.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "10 September 1954: Amerika-Gedenkbibliothek opened."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "gastarbeiter_programme_1955",
+   "date": "1955",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "economy",
+   "title": "Guest workers recruited",
+   "headline": "Bonn signs first recruitment agreement for foreign workers",
+   "description": "The economy is short of hands, and the government starts recruiting workers from abroad. Nobody in an office in Bonn imagines that many of them will stay.",
+   "macro": {
+    "unemploymentDeltaBp": -50
+   },
+   "sources": [
+    {
+     "title": "Gastarbeiter",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Gastarbeiter",
+     "year": 2026,
+     "note": "Migrant workers who moved to West Germany between 1955 and 1973 as part of a formal guest worker programme."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "interbau_1957",
+   "date": "1957-07",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Interbau building exhibition",
+   "headline": "Hansaviertel rebuilt by the world's architects",
+   "description": "Architects from around the world, Le Corbusier and Niemeyer among them, build in the Hansa quarter as part of the city's reconstruction.",
+   "sources": [
+    {
+     "title": "Interbau",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Interbau",
+     "year": 2026,
+     "note": "Exhibition officially opened in July 1957 for the reconstruction of the Hansa quarter; architects included Le Corbusier, Oscar Niemeyer and Arne Jacobsen."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "city_motorway_1958",
+   "date": "1958",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "technology",
+   "title": "First stretch of city motorway",
+   "headline": "A100 opens in West Berlin",
+   "description": "The first piece of motorway cuts through the city. The future, it is now agreed, belongs to the car.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "1958: Bundesautobahn 100 opened."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "gropiusstadt_1960",
+   "date": "1960",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "social",
+   "title": "Gropiusstadt is planned",
+   "headline": "A new housing estate",
+   "description": "A large new housing estate, Gropiusstadt, is developed on the edge of the city.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "1960: Gropiusstadt developed."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "berlin_wall_1961",
+   "date": "1961-08-13",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "The Wall goes up",
+   "headline": "East German troops seal the sector border overnight",
+   "description": "Overnight the sector border is sealed with barbed wire and soldiers. Families who went to bed in one city wake up in two.",
+   "playerEffects": {
+    "stress": 15,
+    "happiness": -10
+   },
+   "macro": {
+    "unemploymentDeltaBp": 100
+   },
+   "sources": [
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Construction started 13 August 1961."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "checkpoint_charlie_1961",
+   "date": "1961-10-27",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "Tanks at Checkpoint Charlie",
+   "headline": "US and Soviet tanks face each other on Friedrichstraße",
+   "description": "American and Soviet tanks face each other at Checkpoint Charlie. For a day and a night the whole city holds its breath.",
+   "playerEffects": {
+    "stress": 8
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "27–28 October 1961: U.S.–Soviet confrontation at Checkpoint Charlie."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "peter_fechter_1962",
+   "date": "1962-08-17",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "Peter Fechter dies at the Wall",
+   "headline": "Eighteen-year-old killed trying to cross the Wall",
+   "description": "An eighteen-year-old is shot by border guards trying to cross the Wall, and dies at it.",
+   "playerEffects": {
+    "stress": 5,
+    "happiness": -4
+   },
+   "sources": [
+    {
+     "title": "Peter Fechter",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Peter_Fechter",
+     "year": 2026,
+     "note": "Died 17 August 1962, aged 18; killed at the Berlin Wall by East German border guards."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "kennedy_berlin_1963",
+   "date": "1963-06-26",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Kennedy in Berlin",
+   "headline": "'Ich bin ein Berliner'",
+   "description": "The American president speaks from the balcony of West Berlin's city hall and tells the crowd, in German, that he is a Berliner.",
+   "playerEffects": {
+    "happiness": 6,
+    "stress": -3
+   },
+   "sources": [
+    {
+     "title": "Ich bin ein Berliner",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Ich_bin_ein_Berliner",
+     "year": 2026,
+     "note": "Kennedy delivered the speech from the balcony of West Berlin's city hall on 26 June 1963."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "philharmonie_opens_1963",
+   "date": "1963-10-15",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Philharmonie opens",
+   "headline": "Karajan conducts Beethoven's Ninth in Scharoun's new hall",
+   "description": "Hans Scharoun's new concert hall opens with Herbert von Karajan conducting Beethoven's Ninth.",
+   "ageRange": {
+    "min": 10,
+    "max": 99
+   },
+   "sources": [
+    {
+     "title": "Berlin Philharmonie",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Philharmonie",
+     "year": 2026,
+     "note": "Opened on 15 October 1963 with Herbert von Karajan conducting Beethoven's 9th Symphony; designed by Hans Scharoun."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "europa_center_1965",
+   "date": "1965-04-02",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "economy",
+   "title": "Europa-Center opens",
+   "headline": "West Berlin's new shopping and office tower",
+   "description": "The Europa-Center, a shopping centre and office tower, opens in West Berlin.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "2 April 1965: Europa-Center inaugurated."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "benno_ohnesorg_1967",
+   "date": "1967-06-02",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "social",
+   "title": "Benno Ohnesorg is shot",
+   "headline": "Student killed by police at a demonstration",
+   "description": "A student is shot dead by a policeman at a demonstration. The student movement has its martyr, and the city a fault line.",
+   "ageRange": {
+    "min": 14,
+    "max": 99
+   },
+   "playerEffects": {
+    "stress": 4
+   },
+   "sources": [
+    {
+     "title": "Death of Benno Ohnesorg",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Death_of_Benno_Ohnesorg",
+     "year": 2026,
+     "note": "Fatally shot by policeman Karl-Heinz Kurras during a demonstration in West Berlin, 2 June 1967."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "new_national_gallery_1968",
+   "date": "1968",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Neue Nationalgalerie opens",
+   "headline": "New National Gallery opens",
+   "description": "The New National Gallery opens in West Berlin.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "1968: New National Gallery opens in West Berlin."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "dutschke_shot_1968",
+   "date": "1968-04-11",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "social",
+   "title": "Rudi Dutschke shot",
+   "headline": "Student leader gravely wounded",
+   "description": "The student leader Rudi Dutschke is shot and gravely wounded. The movement he led takes to the streets in anger.",
+   "ageRange": {
+    "min": 14,
+    "max": 99
+   },
+   "playerEffects": {
+    "stress": 4
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "11 April 1968: Josef Bachmann's assassination attempt against Rudi Dutschke."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "tv_tower_1969",
+   "date": "1969-10-03",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "The Fernsehturm opens",
+   "headline": "East Berlin's TV tower is finished",
+   "description": "East Berlin's television tower is finished, and it can be seen from almost anywhere in the West. Nobody on either side quite manages to ignore it.",
+   "sources": [
+    {
+     "title": "Fernsehturm Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Fernsehturm_Berlin",
+     "year": 2026,
+     "note": "Constructed between 1965 and 1969 by the GDR; interior and entrance pavilion completed by 3 October 1969."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "four_power_agreement_1972",
+   "date": "1972-06-03",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Four Power Agreement in force",
+   "headline": "Transit to the West and visits to the East made easier",
+   "description": "The agreement of the four powers on Berlin comes into force. It does not move the Wall, but it settles, for now, how the city is to live with it.",
+   "playerEffects": {
+    "stress": -3,
+    "happiness": 2
+   },
+   "sources": [
+    {
+     "title": "Four Power Agreement on Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Four_Power_Agreement_on_Berlin",
+     "year": 2026,
+     "note": "Final protocol signed on 3 June 1972 at the Allied Control Council building."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "munich_massacre_1972",
+   "date": "1972-09-05",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "conflict",
+   "title": "Munich Olympic hostage crisis",
+   "headline": "Israeli athletes taken hostage in the Olympic village",
+   "description": "Members of the Israeli Olympic team are taken hostage at the Munich games. It ends in the deaths of the hostages, and the television stays on all night.",
+   "ageRange": {
+    "min": 8,
+    "max": 99
+   },
+   "playerEffects": {
+    "stress": 5,
+    "happiness": -4
+   },
+   "sources": [
+    {
+     "title": "Munich massacre",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Munich_massacre",
+     "year": 2026,
+     "note": "5–6 September 1972, Israeli Olympic team taken hostage in Munich."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "guest_worker_stop_1973",
+   "date": "1973",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "economy",
+   "title": "Recruitment of guest workers ends",
+   "headline": "No new contracts for foreign workers",
+   "description": "Recruitment of foreign workers stops. Those already here must decide whether to go home or bring their families over.",
+   "sources": [
+    {
+     "title": "Gastarbeiter",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Gastarbeiter",
+     "year": 2026,
+     "note": "Guest worker programme covered migrants who moved to West Germany between 1955 and 1973."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "oil_crisis_1973",
+   "date": "1973-10",
+   "scope": "global",
+   "countries": [
+    "DE"
+   ],
+   "category": "economy",
+   "title": "Oil crisis",
+   "headline": "Arab producers embargo oil; Sunday driving banned",
+   "description": "Petrol prices jump and the government bans Sunday driving. Families walk and cycle on empty roads, and the price of everything else starts to follow petrol up.",
+   "playerEffects": {
+    "stress": 3
+   },
+   "macro": {
+    "inflationDeltaBp": 200,
+    "unemploymentDeltaBp": 100,
+    "equityMarketPct": -15
+   },
+   "sources": [
+    {
+     "title": "1973 oil crisis",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/1973_oil_crisis",
+     "year": 2026,
+     "note": "OAPEC embargo announced in October 1973; Germany among the countries that banned driving on Sundays."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "world_cup_win_1974",
+   "date": "1974-07-07",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "sport",
+   "title": "World champions again",
+   "headline": "West Germany beat the Netherlands in Munich",
+   "description": "West Germany win the World Cup final against the Netherlands in Munich, and the pubs of Berlin stay open long after the whistle.",
+   "ageRange": {
+    "min": 5,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 6
+   },
+   "sources": [
+    {
+     "title": "1974 FIFA World Cup final",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/1974_FIFA_World_Cup_final",
+     "year": 2026,
+     "note": "Played at the Olympiastadion in Munich on 7 July 1974 between the Netherlands and West Germany."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "berlin_marathon_1974",
+   "date": "1974-10-13",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "sport",
+   "title": "First Berlin Marathon",
+   "headline": "A few hundred runners in the Grunewald",
+   "description": "The first Berlin Marathon is run. Hardly anyone outside running clubs notices.",
+   "ageRange": {
+    "min": 10,
+    "max": 99
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "13 October 1974: Berlin Marathon begins in West Berlin."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "palace_of_the_republic_1976",
+   "date": "1976-04-23",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Palace of the Republic opens",
+   "headline": "East Berlin's showpiece parliament and leisure palace",
+   "description": "Across the Wall the GDR opens its Palace of the Republic, glass, bronze and lamps, a parliament and a place for a night out under one roof.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "23 April 1976: Palace of the Republic inaugurated."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "german_autumn_1977",
+   "date": "1977-10-18",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "conflict",
+   "title": "German Autumn",
+   "headline": "Seven weeks of terror end in a single night",
+   "description": "A season of kidnapping and hijacking by the Red Army Faction, including the abduction of the employers' leader Hanns Martin Schleyer, ends in October. The country is left jumpy and suspicious.",
+   "playerEffects": {
+    "stress": 6
+   },
+   "sources": [
+    {
+     "title": "German Autumn",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/German_Autumn",
+     "year": 2026,
+     "note": "Events of 5 September – 18 October 1977, including the Hanns Martin Schleyer kidnapping."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "icc_opens_1979",
+   "date": "1979-04-02",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "economy",
+   "title": "Congress centre opens",
+   "headline": "A huge new congress centre for trade fairs",
+   "description": "The International Congress Centre opens, meant to bring conferences and trade fairs to the island city.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "2 April 1979: Internationales Congress Centrum Berlin opened."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "tempodrom_1980",
+   "date": "1980-05-01",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Tempodrom opens",
+   "headline": "A circus tent for concerts by the Wall",
+   "description": "A big top goes up near the Wall and becomes a home for concerts and shows that the city's grander halls would not book.",
+   "ageRange": {
+    "min": 14,
+    "max": 60
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "1 May 1980: Tempodrom opened."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "restaurant_bombing_1982",
+   "date": "1982-01-15",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "Restaurant bombing",
+   "headline": "Bomb explodes in a West Berlin restaurant",
+   "description": "A bomb goes off in a West Berlin restaurant.",
+   "playerEffects": {
+    "stress": 3
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "15 January 1982: 1982 Berlin restaurant bombing."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "french_consulate_bombing_1983",
+   "date": "1983-08-25",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "French consulate bombed",
+   "headline": "Explosion at the French consulate in West Berlin",
+   "description": "A bomb explodes at the French consulate in West Berlin.",
+   "playerEffects": {
+    "stress": 3
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "25 August 1983: Bombing of French consulate in West Berlin."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "diepgen_mayor_1984",
+   "date": "1984-02-09",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Diepgen becomes mayor",
+   "headline": "Eberhard Diepgen elected Governing Mayor",
+   "description": "The Christian Democrat Eberhard Diepgen becomes Governing Mayor of West Berlin.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "9 February 1984: Eberhard Diepgen becomes mayor of West Berlin."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "bundesgartenschau_1985",
+   "date": "1985",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Federal Garden Show",
+   "headline": "West Berlin hosts the Bundesgartenschau",
+   "description": "West Berlin hosts the federal garden show.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "1985: West Berlin hosts Bundesgartenschau (garden show)."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "la_belle_bombing_1986",
+   "date": "1986-04-05",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "La Belle discotheque bombing",
+   "headline": "Bomb kills three at a Friedenau nightclub",
+   "description": "A bomb tears through a discotheque in Friedenau popular with American soldiers, killing three and injuring more than two hundred.",
+   "playerEffects": {
+    "stress": 4
+   },
+   "sources": [
+    {
+     "title": "La Belle bombing",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/La_Belle_bombing",
+     "year": 2026,
+     "note": "On 5 April 1986 three people were killed and 229 injured when La Belle discothèque in Friedenau was bombed; the venue was frequented by US soldiers."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "chernobyl_1986",
+   "date": "1986-04-26",
+   "scope": "global",
+   "countries": [
+    "DE"
+   ],
+   "category": "health",
+   "title": "Chernobyl",
+   "headline": "Reactor explodes in the Soviet Union; radiation crosses Europe",
+   "description": "A reactor explodes in Soviet Ukraine and a radioactive cloud drifts across Europe. For weeks parents argue about what is safe to eat and where children may play.",
+   "playerEffects": {
+    "stress": 5
+   },
+   "sources": [
+    {
+     "title": "Chernobyl disaster",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Chernobyl_disaster",
+     "year": 2026,
+     "note": "On 26 April 1986 reactor 4 of the Chernobyl Nuclear Power Plant exploded, releasing radioactive material into the environment."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "berlin_750_years_1987",
+   "date": "1987",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Berlin turns 750",
+   "headline": "Berlin celebrates its 750th anniversary",
+   "description": "Berlin celebrates 750 years since its founding, with exhibitions, festivals and a great deal of speechmaking on both sides of the Wall.",
+   "playerEffects": {
+    "happiness": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "1987: 750th anniversary of founding of Berlin celebrated."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "kreuzberg_may_day_1987",
+   "date": "1987-05-01",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "social",
+   "title": "May Day riots in Kreuzberg",
+   "headline": "Riots in Kreuzberg on May Day",
+   "description": "May Day in Kreuzberg turns into a night of rioting in SO 36. It will come round again the next year, and the year after.",
+   "playerEffects": {
+    "stress": 3
+   },
+   "sources": [
+    {
+     "title": "Kreuzberg",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Kreuzberg",
+     "year": 2026,
+     "note": "Starting in 1987, there have been violent riots in SO 36 on Labour Day."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "reagan_berlin_1987",
+   "date": "1987-06-12",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Reagan at the Brandenburg Gate",
+   "headline": "'Mr Gorbachev, tear down this wall!'",
+   "description": "The American president stands at the Brandenburg Gate and calls on the Soviet leader to tear down the Wall.",
+   "sources": [
+    {
+     "title": "Tear down this wall!",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Tear_down_this_wall%21",
+     "year": 2026,
+     "note": "On 12 June 1987 at the Brandenburg Gate, Reagan called on Gorbachev to open the Berlin Wall."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "european_capital_of_culture_1988",
+   "date": "1988",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "European Capital of Culture",
+   "headline": "West Berlin takes the title for a year",
+   "description": "West Berlin is European Capital of Culture for the year, and the programme is thick with exhibitions and festivals.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "1988: West Berlin designated a European Capital of Culture."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "love_parade_1989",
+   "date": "1989-07",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "First Love Parade",
+   "headline": "150 people dance down the Kurfürstendamm",
+   "description": "A hundred and fifty people dance through the streets of Berlin behind a sound system and call it a demonstration. It will grow.",
+   "ageRange": {
+    "min": 14,
+    "max": 50
+   },
+   "sources": [
+    {
+     "title": "Love Parade",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Love_Parade",
+     "year": 2026,
+     "note": "Started in July 1989, when 150 people took to the streets in Berlin."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "alexanderplatz_demo_1989",
+   "date": "1989-11-04",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Alexanderplatz demonstration",
+   "headline": "Mass demonstration in East Berlin",
+   "description": "Across the Wall, a great crowd gathers on Alexanderplatz. In the West people watch on television and wonder how long it can last.",
+   "playerEffects": {
+    "stress": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "4 November 1989: Alexanderplatz demonstration in East Berlin."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "fall_of_the_wall_1989",
+   "date": "1989-11-09",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "The Wall falls",
+   "headline": "Border opened; Berliners dance on the Wall",
+   "description": "The border opens in the night and by morning the crossings are thronged. Strangers embrace strangers, East Berliners walk into the West for the first time in twenty-eight years, and nobody is quite sure it is really happening.",
+   "playerEffects": {
+    "happiness": 15,
+    "stress": -6
+   },
+   "sources": [
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Berlin Wall opened on 9 November 1989."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "wall_demolition_1990",
+   "date": "1990-06-13",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "The Wall comes down",
+   "headline": "Official demolition of the Berlin Wall begins",
+   "description": "The official demolition of the Wall begins, slab by slab.",
+   "playerEffects": {
+    "happiness": 3
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "13 June 1990: Demolition of the Berlin wall begins."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "monetary_union_1990",
+   "date": "1990-07-01",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "economy",
+   "title": "Monetary union",
+   "headline": "The Deutsche Mark comes to the East",
+   "description": "The Deutsche Mark becomes the currency of East Germany too, months before the two states formally unite.",
+   "macro": {
+    "inflationDeltaBp": 50,
+    "unemploymentDeltaBp": 50
+   },
+   "sources": [
+    {
+     "title": "German reunification",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/German_reunification",
+     "year": 2026,
+     "note": "Monetary, economic and social union from a treaty signed 18 May 1990, effective 1 July 1990."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "world_cup_win_1990",
+   "date": "1990-07-08",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "sport",
+   "title": "World champions in Rome",
+   "headline": "West Germany win the World Cup",
+   "description": "West Germany win the World Cup in Rome, a summer when it is no longer clear how long there will be a West Germany to win it.",
+   "ageRange": {
+    "min": 5,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 6
+   },
+   "sources": [
+    {
+     "title": "1990 FIFA World Cup final",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/1990_FIFA_World_Cup_final",
+     "year": 2026,
+     "note": "Date 8 July 1990."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "east_side_gallery_1990",
+   "date": "1990-09-28",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "East Side Gallery",
+   "headline": "Artists paint a surviving stretch of the Wall",
+   "description": "A long surviving stretch of the Wall is turned into an open-air gallery.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "28 September 1990: East Side Gallery opened."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "reunification_1990",
+   "date": "1990-10-03",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "politics",
+   "title": "Reunification",
+   "headline": "Germany is one country again; Berlin is its capital",
+   "description": "At midnight the GDR ceases to exist. Berlin is one city again, though for years people will still say 'over there' about the other half.",
+   "playerEffects": {
+    "happiness": 8,
+    "stress": -3
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "3 October 1990: German reunification; unified Berlin designated capital of the Federal Republic of Germany."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "capital_decision_1991",
+   "date": "1991-06-20",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Bundestag votes to move to Berlin",
+   "headline": "Bundestag votes to move the government to Berlin",
+   "description": "After a long debate the Bundestag votes to move parliament and government from Bonn to Berlin.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "20 June 1991: Decision on the Capital of Germany."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "mykonos_killings_1992",
+   "date": "1992-09-17",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "Mykonos restaurant assassinations",
+   "headline": "Assassinations at the Mykonos restaurant",
+   "description": "Gunmen carry out political assassinations at the Mykonos restaurant in Berlin.",
+   "playerEffects": {
+    "stress": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "17 September 1992: Mykonos restaurant assassinations."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "allies_leave_1994",
+   "date": "1994-09",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "The occupying armies leave",
+   "headline": "Last Russian and Allied troops depart",
+   "description": "The Russian army and the Western Allies leave. After half a century Berlin is nobody's garrison.",
+   "playerEffects": {
+    "happiness": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "9 September 1994: Russian and Allied forces depart."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "wrapped_reichstag_1995",
+   "date": "1995-06",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "The Wrapped Reichstag",
+   "headline": "Christo and Jeanne-Claude wrap the Reichstag in silver fabric",
+   "description": "The Reichstag is wrapped in silver fabric by Christo and Jeanne-Claude, and crowds come to look.",
+   "playerEffects": {
+    "happiness": 3
+   },
+   "sources": [
+    {
+     "title": "Wrapped Reichstag",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Wrapped_Reichstag",
+     "year": 2026,
+     "note": "Wrapped Reichstag, Project for Berlin is a 1995 environmental artwork by Christo and Jeanne-Claude; the timeline gives June 1995."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "bundestag_moves_1999",
+   "date": "1999-04-19",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Bundestag sits in Berlin",
+   "headline": "Parliament meets in the rebuilt Reichstag",
+   "description": "The Bundestag moves from Bonn and sits in the rebuilt Reichstag.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "19 April 1999: German Bundestag relocated to Berlin from Bonn per Berlin-Bonn Act."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "sony_center_2000",
+   "date": "2000-06-14",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "economy",
+   "title": "Sony Center opens",
+   "headline": "New Sony Center opens",
+   "description": "The Sony Center opens, part of the new city rising on land the Wall left empty.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "14 June 2000: Sony Center opened."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "district_merger_2001",
+   "date": "2001",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Districts merged",
+   "headline": "Districts merged into double-barrelled boroughs",
+   "description": "Berlin's districts are merged into larger ones with double-barrelled names such as Friedrichshain-Kreuzberg and Charlottenburg-Wilmersdorf.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "2001: Merger of boroughs: Charlottenburg-Wilmersdorf, Friedrichshain-Kreuzberg, Marzahn-Hellersdorf, Steglitz-Zehlendorf, Tempelhof-Schöneberg, and Treptow-Köpenick formed."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "chancellery_2001",
+   "date": "2001-05-02",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "New Chancellery completed",
+   "headline": "Federal Chancellery completed in Berlin",
+   "description": "The new Federal Chancellery is completed, and the government is now fully in Berlin.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "2 May 2001: Federal Chancellery (Berlin) completed."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "wowereit_mayor_2001",
+   "date": "2001-06-16",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Wowereit becomes Governing Mayor",
+   "headline": "Klaus Wowereit takes over the Rotes Rathaus",
+   "description": "The Social Democrat Klaus Wowereit becomes Governing Mayor, inheriting a city deep in debt.",
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "16 June 2001: Klaus Wowereit becomes governing mayor."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "september_11_berlin_2001",
+   "date": "2001-09-11",
+   "scope": "global",
+   "countries": [
+    "DE"
+   ],
+   "category": "conflict",
+   "title": "September 11",
+   "headline": "Attacks on New York and Washington",
+   "description": "Hijacked planes are flown into the World Trade Center and the Pentagon. The television shows it again and again.",
+   "playerEffects": {
+    "stress": 6
+   },
+   "macro": {
+    "equityMarketPct": -10
+   },
+   "sources": [
+    {
+     "title": "September 11 attacks",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/September_11_attacks",
+     "year": 2026,
+     "note": "The attacks took place on September 11, 2001."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "euro_cash_2002",
+   "date": "2002-01-01",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "economy",
+   "title": "The euro arrives",
+   "headline": "Euro notes and coins replace the Deutsche Mark",
+   "description": "Euro notes and coins replace the Deutsche Mark. For a long time people go on converting prices back into marks in their heads.",
+   "playerEffects": {
+    "stress": 1
+   },
+   "sources": [
+    {
+     "title": "Euro banknotes",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Euro_banknotes",
+     "year": 2026,
+     "note": "Euro banknotes in circulation from 1 January 2002."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "hartz_iv_2005",
+   "date": "2005-01-01",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "economy",
+   "title": "Hartz IV in force",
+   "headline": "Unemployment benefit and welfare merged",
+   "description": "Long-term unemployment benefit and welfare are merged into a single payment, and 'Hartz IV' enters the language.",
+   "ageRange": {
+    "min": 16,
+    "max": 99
+   },
+   "playerEffects": {
+    "stress": 2
+   },
+   "sources": [
+    {
+     "title": "Hartz concept",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Hartz_concept",
+     "year": 2026,
+     "note": "Hartz IV was implemented on 1 January 2005."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "holocaust_memorial_2005",
+   "date": "2005-05-10",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Holocaust memorial inaugurated",
+   "headline": "Memorial to the Murdered Jews of Europe opens",
+   "description": "A field of grey concrete slabs is inaugurated a block south of the Brandenburg Gate, sixty years after the end of the war.",
+   "sources": [
+    {
+     "title": "Memorial to the Murdered Jews of Europe",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Memorial_to_the_Murdered_Jews_of_Europe",
+     "year": 2026,
+     "note": "Inaugurated on 10 May 2005, 60 years after the end of WWII in Europe; one block south of the Brandenburg Gate."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "hauptbahnhof_2006",
+   "date": "2006-05-26",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "technology",
+   "title": "Hauptbahnhof opens",
+   "headline": "Berlin finally has a central station",
+   "description": "Berlin's new central station opens.",
+   "sources": [
+    {
+     "title": "Berlin Hauptbahnhof",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof",
+     "year": 2026,
+     "note": "Ceremonial opening on 26 May 2006; full operation two days later."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "world_cup_final_berlin_2006",
+   "date": "2006-07-09",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "sport",
+   "title": "World Cup final in Berlin",
+   "headline": "Italy beat France on penalties at the Olympiastadion",
+   "description": "The World Cup final is played at the Olympiastadion and goes to Italy on penalties. It ends a summer when the whole country seemed to be out on the streets.",
+   "ageRange": {
+    "min": 5,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 5
+   },
+   "sources": [
+    {
+     "title": "2006 FIFA World Cup final",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_final",
+     "year": 2026,
+     "note": "Played 9 July 2006 at the Olympiastadion, Berlin; Italy won 5–3 on penalties."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_financial_crisis_2008",
+   "date": "2008-10",
+   "scope": "global",
+   "countries": [
+    "DE"
+   ],
+   "category": "economy",
+   "title": "Financial crisis",
+   "headline": "Hypo Real Estate rescued as the banks wobble",
+   "description": "The global banking crisis reaches Germany, and a large property lender has to be rescued. Savers start to ask whether their own bank is safe.",
+   "playerEffects": {
+    "stress": 6
+   },
+   "macro": {
+    "equityMarketPct": -30,
+    "unemploymentDeltaBp": 50
+   },
+   "sources": [
+    {
+     "title": "Hypo Real Estate",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Hypo_Real_Estate",
+     "year": 2026,
+     "note": "Received a bailout from the Bundesbank and other German banks in October 2008 during the 2008 financial crisis."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "athletics_worlds_2009",
+   "date": "2009-08-15",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "sport",
+   "title": "World Athletics Championships",
+   "headline": "World Athletics Championships in Berlin",
+   "description": "The world athletics championships come to Berlin.",
+   "ageRange": {
+    "min": 8,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 1
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "15–23 August 2009: World Championships in Athletics held."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "nuclear_exit_2011",
+   "date": "2011",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "politics",
+   "title": "Nuclear exit",
+   "headline": "Government turns against nuclear power after Fukushima",
+   "description": "After the disaster at Fukushima the government announces that Germany's nuclear plants will close.",
+   "sources": [
+    {
+     "title": "Nuclear power in Germany",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Nuclear_power_in_Germany",
+     "year": 2026,
+     "note": "After the 2011 Fukushima nuclear disaster and subsequent anti-nuclear protests, the government announced that it would close the plants."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "conscription_suspended_2011",
+   "date": "2011-07-01",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "politics",
+   "title": "Conscription suspended",
+   "headline": "No more call-up papers",
+   "description": "Compulsory military service is suspended. The brown envelope no longer arrives.",
+   "ageRange": {
+    "min": 14,
+    "max": 30
+   },
+   "sources": [
+    {
+     "title": "Wehrpflicht in Deutschland",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Wehrpflicht_in_Deutschland",
+     "year": 2026,
+     "note": "Conscription suspended on 1 July 2011; it remains for a state of tension or defence."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "occupy_berlin_2011",
+   "date": "2011-10-15",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "social",
+   "title": "Occupy Berlin",
+   "headline": "Protesters camp against the banks",
+   "description": "Protesters against the banks gather in Berlin, part of a movement in cities around the world.",
+   "ageRange": {
+    "min": 14,
+    "max": 99
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "15 October 2011: Occupy Berlin."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "world_cup_win_2014",
+   "date": "2014-07-13",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "sport",
+   "title": "World champions in Rio",
+   "headline": "Germany beat Argentina in the Maracanã",
+   "description": "Germany beat Argentina in the World Cup final in Rio de Janeiro.",
+   "ageRange": {
+    "min": 5,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 6
+   },
+   "sources": [
+    {
+     "title": "2014 FIFA World Cup final",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2014_FIFA_World_Cup_final",
+     "year": 2026,
+     "note": "Played at the Maracanã in Rio de Janeiro on 13 July 2014 between Germany and Argentina."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "refugee_summer_2015",
+   "date": "2015-09-05",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "social",
+   "title": "'Wir schaffen das'",
+   "headline": "Germany opens its doors to refugees",
+   "description": "Large numbers of refugees arrive in Germany, and the Chancellor says the country can manage. The arrivals and the argument both go on for years.",
+   "playerEffects": {
+    "stress": 2
+   },
+   "sources": [
+    {
+     "title": "2015 European migrant crisis",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2015_European_migrant_crisis",
+     "year": 2026,
+     "note": "Refugees arrived in Germany from 5 September 2015; Merkel's phrase 'wir schaffen das' became a symbol of her policy."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "gentrification_protest_2016",
+   "date": "2016-07",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "social",
+   "title": "Gentrification protest in Friedrichshain",
+   "headline": "Protest against gentrification turns violent",
+   "description": "A protest against gentrification in Friedrichshain ends in clashes with the police.",
+   "playerEffects": {
+    "stress": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "July 2016: Protest against gentrification in Friedrichshain."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "breitscheidplatz_2016",
+   "date": "2016-12-19",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "Christmas market attack",
+   "headline": "Truck driven into crowd at Breitscheidplatz",
+   "description": "A truck is driven into the Christmas market beside the Kaiser Wilhelm Memorial Church. Concrete barriers appear at Christmas markets afterwards.",
+   "playerEffects": {
+    "stress": 8,
+    "happiness": -4
+   },
+   "sources": [
+    {
+     "title": "2016 Berlin truck attack",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2016_Berlin_truck_attack",
+     "year": 2026,
+     "note": "On 19 December 2016 a truck was deliberately driven into the Christmas market next to the Kaiser Wilhelm Memorial Church at Breitscheidplatz."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "babylon_berlin_2017",
+   "date": "2017-10-13",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "culture",
+   "title": "Babylon Berlin",
+   "headline": "Television series about 1929 Berlin premieres",
+   "description": "A lavish television series about Berlin in 1929 premieres.",
+   "ageRange": {
+    "min": 12,
+    "max": 99
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "13 October 2017: Babylon Berlin TV series released."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "covid_restrictions_2020",
+   "date": "2020-03-22",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "health",
+   "title": "Coronavirus restrictions",
+   "headline": "Contact bans and curfews across Germany",
+   "description": "Schools and bars close and contact outside the household is restricted. Berlin, a city that prided itself on never closing, goes quiet.",
+   "playerEffects": {
+    "stress": 8,
+    "happiness": -6,
+    "health": -1
+   },
+   "macro": {
+    "unemploymentDeltaBp": 100,
+    "equityMarketPct": -25
+   },
+   "sources": [
+    {
+     "title": "COVID-19 pandemic in Germany",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/COVID-19_pandemic_in_Germany",
+     "year": 2026,
+     "note": "By 22 March 2020 curfews were imposed in six German states while others prohibited physical contact with more than one person outside the household."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_opens_2020",
+   "date": "2020-10-31",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "technology",
+   "title": "BER finally opens",
+   "headline": "New airport opens after years of delay",
+   "description": "Berlin's new airport opens fourteen years after construction started. The city has joked about it for so long that nobody quite knows what to say.",
+   "sources": [
+    {
+     "title": "Berlin Brandenburg Airport",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Brandenburg_Airport",
+     "year": 2026,
+     "note": "Opened for commercial traffic on 31 October 2020, 14 years after construction started."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "tegel_closes_2020",
+   "date": "2020-11-08",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "technology",
+   "title": "Tegel closes",
+   "headline": "Last flight leaves Berlin's old airport",
+   "description": "The last scheduled flight leaves Tegel, the airport that served West Berlin.",
+   "sources": [
+    {
+     "title": "Berlin Tegel Airport",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Tegel_Airport",
+     "year": 2026,
+     "note": "Last scheduled flights on 8 November 2020."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "rent_cap_void_2021",
+   "date": "2021-04-15",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "law",
+   "title": "Rent cap struck down",
+   "headline": "Constitutional Court voids Berlin's Mietendeckel",
+   "description": "The Constitutional Court rules that Berlin had no power to cap rents, and the rent cap is void.",
+   "ageRange": {
+    "min": 18,
+    "max": 99
+   },
+   "playerEffects": {
+    "stress": 4
+   },
+   "sources": [
+    {
+     "title": "Mietendeckel",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Mietendeckel",
+     "year": 2026,
+     "note": "Constitutional Court decision of 25 March 2021, published 15 April 2021, declared the law void."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "berlin_election_2021",
+   "date": "2021-09-26",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Election day chaos",
+   "headline": "Berlin's election day goes wrong",
+   "description": "Berlin votes in state and federal elections on the same day, and the running of the polls goes badly wrong. The result will not stand.",
+   "ageRange": {
+    "min": 18,
+    "max": 99
+   },
+   "playerEffects": {
+    "stress": 1
+   },
+   "sources": [
+    {
+     "title": "2023 Berlin repeat state election",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2023_Berlin_repeat_state_election",
+     "year": 2026,
+     "note": "The 2021 Berlin state election held on 26 September 2021 was declared invalid due to irregularities."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ukraine_war_2022",
+   "date": "2022-02-24",
+   "scope": "global",
+   "countries": [
+    "DE"
+   ],
+   "category": "conflict",
+   "title": "Russia invades Ukraine",
+   "headline": "Russia launches full-scale invasion of Ukraine",
+   "description": "Russia launches a full-scale invasion of Ukraine. War is back in Europe, and the cost of energy starts to climb.",
+   "playerEffects": {
+    "stress": 6
+   },
+   "macro": {
+    "inflationDeltaBp": 300,
+    "equityMarketPct": -10
+   },
+   "sources": [
+    {
+     "title": "Russian invasion of Ukraine",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Russian_invasion_of_Ukraine",
+     "year": 2026,
+     "note": "Full-scale invasion began 24 February 2022."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "repeat_election_2023",
+   "date": "2023-02-12",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "politics",
+   "title": "Election rerun",
+   "headline": "Berlin votes again after the 2021 vote is declared invalid",
+   "description": "Berlin holds its state election again, because the 2021 vote was declared invalid.",
+   "ageRange": {
+    "min": 18,
+    "max": 99
+   },
+   "sources": [
+    {
+     "title": "2023 Berlin repeat state election",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2023_Berlin_repeat_state_election",
+     "year": 2026,
+     "note": "Held on 12 February 2023 because the 2021 election was declared invalid."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "last_reactors_off_2023",
+   "date": "2023-04-15",
+   "scope": "national",
+   "countries": [
+    "DE"
+   ],
+   "category": "politics",
+   "title": "Last reactors switched off",
+   "headline": "Germany's final nuclear plants close",
+   "description": "The last three nuclear power stations go offline.",
+   "sources": [
+    {
+     "title": "Nuclear power in Germany",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Nuclear_power_in_Germany",
+     "year": 2026,
+     "note": "Scholz announced on 10 October 2022 that the last three plants would keep operating until 15 April 2023."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "euro_2024_final",
+   "date": "2024-07-14",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "sport",
+   "title": "Euro 2024 final in Berlin",
+   "headline": "European Championship final played in Berlin",
+   "description": "Germany hosts the European Championship, and the final is played in Berlin.",
+   "ageRange": {
+    "min": 5,
+    "max": 99
+   },
+   "playerEffects": {
+    "happiness": 2
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "14 July 2024: UEFA Euro 2024 final."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "power_grid_arson_2026",
+   "date": "2026-01-03",
+   "scope": "city",
+   "countries": [
+    "DE"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "category": "conflict",
+   "title": "Arson on the power grid",
+   "headline": "Attack on Berlin's electricity network",
+   "description": "An arson attack damages Berlin's electricity network in the depths of winter.",
+   "playerEffects": {
+    "stress": 4
+   },
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "3 January 2026: 2026 arson attack on the Berlin power grid."
+    }
+   ],
+   "confidence": "low"
+  }
+ ]
+}
