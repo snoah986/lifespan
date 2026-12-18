@@ -66,7 +66,7 @@ in the same panel.
    - **Hidden until relevant:** choices you could never afford don't appear, so a poor life
      feels different rather than walled-off; near-affordable ones show what's missing.
    Not chosen: no-money choices showing a payment route.
-   **Open:** owner wants still more ways for money to matter — expand in the Money section.
+   More ways for money to matter: see Money Q2.
 
 ## School
 
@@ -186,6 +186,27 @@ health — the thinnest system in the game.
    doctor scenes as cinematics (diagnosis, surgery, A&E, bedside visitors, treatment/risk
    choices); lifestyle choices as ongoing settings like school's lock-in (gym, diet,
    smoking, drinking, sleep) with slow visible effects.
+
+## Money
+
+Today: Business tab (My Businesses, Deals, Stocks, My Bag) and late-game Big plays; no
+everyday money page. Housing answers already set: auto-pay + budget, overdraft/card/
+payday/family/loan shark, payday & wallet moments, money shapes who you meet, money gates
+choices (tiers, contacts, hidden options).
+
+1. **Everyday Money page:** cash, bank & debts (wallet, current account, savings, every
+   debt with its weekly cost; words first, drill to statements); budget & bills (income in,
+   bills out, what's left, cut-backs with effects shown); payslip view (gross → tax/NI →
+   pension → net, era-correct rates, side cash separate). Not chosen: lifetime money chart
+   on this page.
+2. **More ways money matters (all chosen; closes the open item from Housing):** people ask
+   you for money (family, mates, exes, charities, schemes; yes/no shifts relationships;
+   more requests the richer you get); money changes how you're treated (waiters, police,
+   landlords, judges, schools, dates react to wealth and class in text and outcomes); lose
+   it fast, build it slow (bad bets, divorce, lawsuits, addiction, crashes tied to world
+   events can wipe out years; savings, insurance, lawyers as real protection); spending
+   shows on you (clothes on the portrait, car in the street scene, the watch noticed;
+   characters comment).
 
 ## World — owner's core principles (raised during Relationships Q1)
 
