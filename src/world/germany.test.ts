@@ -8,6 +8,8 @@ import { dayFromIso } from '../engine/calendar';
 import { DEM, formatMoney, money } from '../engine/money';
 import { loadContentDir } from '../content/loader';
 import { Economy } from './economy';
+import { Game } from '../engine/game';
+import { createLifeState } from '../engine/creation';
 
 describe('Germany (registry stage)', () => {
   it('exists but stays out of the city picker until its economics packs land', () => {
@@ -60,5 +62,12 @@ describe('Germany (registry stage)', () => {
     expect(neighbourhoodProfile('berlin', 'Kreuzberg', 2015).rentBp).toBeGreaterThan(neighbourhoodProfile('berlin', 'Kreuzberg', 1980).rentBp);
     const capped = neighbourhoodProfile('berlin', 'Kreuzberg', 2020, ['de_berlin_rent_cap_2020']);
     expect(capped.rentBp).toBeLessThan(neighbourhoodProfile('berlin', 'Kreuzberg', 2020).rentBp);
+  });
+
+  it('puts conditional laws without an extra break condition into force', () => {
+    const content = loadContentDir('content');
+    const game = Game.start(createLifeState('de-laws', { year: 1990, city: 'berlin' }, content), content);
+    expect(game.state.activeLaws).toContain('de_bafoeg_1971');
+    expect(game.state.activeLaws).toContain('de_marriage_reform_1977');
   });
 });

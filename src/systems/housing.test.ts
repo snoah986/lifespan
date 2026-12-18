@@ -3,7 +3,7 @@ import { loadContentDir } from '../content/loader';
 import { yearOfDay } from '../engine/calendar';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
-import { formatMoney, money, sub } from '../engine/money';
+import { formatMoney, money, multiply, sub } from '../engine/money';
 import type { Card } from '../engine/state';
 import { homePrice, weeklyIncome } from './finance';
 import { housingView, moveHome, purchasePlan, remortgage, rentFor, rentHome, sellHomeNow, takeMortgage, tickHousing } from './housing';
@@ -64,9 +64,14 @@ describe('housing affordability', () => {
     expect(refused.mortgage.units).toBeGreaterThan(refused.maxLoan.units);
     expect(refused.canBuy).toBe(false);
     expect(refused.reasons.join(' ')).toMatch(/income/);
-    // The same household, same pay, borrows inside the multiple by putting its savings down.
-    const allowed = purchasePlan(game.sim, { depositCash: sub(first.price, first.maxLoan) });
-    expect(allowed.mortgage.units).toBe(allowed.maxLoan.units);
+    // Inside the multiple but at its ceiling, the repayments are more than the household has left each month.
+    const atCap = purchasePlan(game.sim, { depositCash: sub(first.price, first.maxLoan) });
+    expect(atCap.mortgage.units).toBe(atCap.maxLoan.units);
+    expect(atCap.canBuy).toBe(false);
+    expect(atCap.reasons.join(' ')).toMatch(/left each month/);
+    // The same household, same pay, borrows a loan it can service by putting more of its savings down.
+    const allowed = purchasePlan(game.sim, { depositCash: sub(first.price, multiply(first.maxLoan, 0.25)) });
+    expect(allowed.mortgage.units).toBeLessThan(allowed.maxLoan.units);
     expect(allowed.canBuy).toBe(true);
   });
 

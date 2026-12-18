@@ -368,8 +368,10 @@ export function syncHistoricalLaws(sim: Sim): void {
     const override = s.lawOverrides[law.id];
     const effectiveFrom = dayFromIso(law.inForce ?? law.enacted);
     const ended = law.repealed !== undefined && s.day >= dayFromIso(law.repealed);
-    const diverged = law.divergence.mode === 'conditional' && (s.brokenAnchors.includes(law.divergence.anchor) || check(sim, law.divergence.breaksIf));
-    const historicallyActive = datedLaws.has(law.id) && !(law.divergence.mode === 'conditional' && check(sim, law.divergence.breaksIf));
+    // An absent `breaksIf` means "no extra condition breaks it", not "always broken" (an empty condition evaluates true).
+    const breaks = law.divergence.mode === 'conditional' && law.divergence.breaksIf !== undefined && check(sim, law.divergence.breaksIf);
+    const diverged = law.divergence.mode === 'conditional' && (s.brokenAnchors.includes(law.divergence.anchor) || breaks);
+    const historicallyActive = datedLaws.has(law.id) && !breaks;
     const active = inJurisdiction && override !== 'off' && (override === 'on' ? !ended : historicallyActive && !diverged);
     setLawActive(sim, law, active);
   }

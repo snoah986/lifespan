@@ -2763,7 +2763,7 @@
         }
       ],
       "title": "The Front Door Key",
-      "body": "Your childhood bedroom suddenly looks smaller than it did a year ago. {{role.parent.firstName}} slides a freshly cut front-door key across the kitchen table, while {{role.friend.firstName}} is already talking about jobs, flats, and getting out into London.",
+      "body": "Your childhood bedroom suddenly looks smaller than it did a year ago. {{role.parent.firstName}} slides a freshly cut front-door key across the kitchen table, while {{role.friend.firstName}} is already talking about jobs, flats, and getting out into the rest of {{city.name}}.",
       "choices": [
         {
           "id": "promise_to_keep_in_touch",
