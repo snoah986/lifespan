@@ -287,3 +287,8 @@ history, laws, economics and migration (`content/`, `src/world/migration.ts` —
 routes only: student, work, family, exceptional ability). Each new country needs its own
 history timeline, economics series, laws, office holders, migration rules, neighbourhoods,
 names and careers. 20 countries at London depth is many times the content that exists today.
+
+1. **Country order: big economies first** — Germany, France, Japan, China, Canada,
+   Australia, Italy, Spain, Brazil, India, then 10 more. Each must pass
+   `docs/COUNTRY_DEPTH_BENCHMARK.md` before the next starts, built under
+   `docs/CONTENT_FIDELITY.md`.
