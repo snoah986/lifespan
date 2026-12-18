@@ -83,7 +83,19 @@ export function mediaDistributionAt(packs: readonly MediaRulesPack[], country: C
 }
 
 /** Media timeline hooks falling in (after, through] the requested date range. */
-export function mediaHooksBetween(packs: readonly MediaRulesPack[], after: string, through: string) {
+/**
+ * Media hooks dated in (after, through]. With a country, only hooks whose regime or law belongs to that country are
+ * returned, so a New York cable ruling never reaches a life in London or Berlin.
+ */
+export function mediaHooksBetween(packs: readonly MediaRulesPack[], after: string, through: string, country?: Country, laws?: ReadonlyMap<string, Law>) {
   const start = stamp(after), end = stamp(through);
-  return packs.flatMap((pack) => pack.timelineHooks).filter((hook) => stamp(hook.date) > start && stamp(hook.date) <= end);
+  const regimeCountry = new Map(packs.flatMap((pack) => pack.regimes.map((regime) => [regime.id, regime.country] as const)));
+  const hookCountry = (hook: MediaRulesPack['timelineHooks'][number]): Country | undefined =>
+    (hook.regimeId ? regimeCountry.get(hook.regimeId) : undefined) ?? (hook.lawId ? laws?.get(hook.lawId)?.country : undefined);
+  return packs.flatMap((pack) => pack.timelineHooks).filter((hook) => {
+    if (!(stamp(hook.date) > start && stamp(hook.date) <= end)) return false;
+    if (country === undefined) return true;
+    const owner = hookCountry(hook);
+    return owner === undefined || owner === country;
+  });
 }

@@ -937,7 +937,7 @@ export class Game {
       log(sim, { kind: 'history', title, text: body, eventId: h.id, significance: 2 });
       this.push({ id: `c${(s.nextId++).toString(36)}`, day: s.day, source: 'history', eventId: h.id, category: h.category, interrupt: 'history', title, body, choices: [], roles: {} });
     }
-    for (const hook of mediaHooksBetween(sim.content.mediaRules, isoFromDay(from), isoFromDay(to))) {
+    for (const hook of mediaHooksBetween(sim.content.mediaRules, isoFromDay(from), isoFromDay(to), s.country, sim.content.laws)) {
       const id = `media_hook_${hook.id}`;
       if (s.firedHistory.includes(id)) continue;
       s.firedHistory.push(id);

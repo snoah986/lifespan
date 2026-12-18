@@ -79,6 +79,10 @@ describe('historical education, sport, justice, and media data', () => {
     expect(creator20.disclosureRequired).toBe(true);
     expect(mediaRegimesAt(content.mediaRules, 'UK', '1952-01-01').some((rule) => rule.id === 'uk_public_broadcasting_1945')).toBe(true);
     expect(mediaHooksBetween(content.mediaRules, '1955-01-01', '1956-01-01').some((hook) => hook.id === 'uk_itv_launch')).toBe(true);
+    // A country filter keeps another country's media news out of the feed.
+    expect(mediaHooksBetween(content.mediaRules, '1955-01-01', '1956-01-01', 'US', content.laws).some((hook) => hook.id === 'uk_itv_launch')).toBe(false);
+    expect(mediaHooksBetween(content.mediaRules, '1981-01-01', '1982-01-01', 'UK', content.laws).some((hook) => hook.id === 'us_mtv_video_era')).toBe(false);
+    expect(mediaHooksBetween(content.mediaRules, '1981-01-01', '1982-01-01', 'US', content.laws).some((hook) => hook.id === 'us_mtv_video_era')).toBe(true);
 
     expect(justiceRulesAt(content.justice, 'UK', '1985-01-01', 'england_wales').some((rule) => rule.id === 'uk_pace_1984')).toBe(true);
     expect(justiceRulesAt(content.justice, 'UK', '1970-01-01', 'england_wales').some((rule) => rule.id === 'uk_rehabilitation_offenders_1974')).toBe(false);
