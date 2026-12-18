@@ -167,6 +167,26 @@ Gaps found: dating app is not era-gated (a 1968 life gets an app); no friends sy
    and the will); **play as your child** after death (inherit money, home, reputation,
    feuds — a dynasty across generations).
 
+## Health
+
+Today: one health number drifting with age/stress/fitness, era-scaled mortality, random
+cause of death (`src/systems/health.ts`). No screen, illnesses, doctors, injuries or mental
+health — the thinnest system in the game.
+
+1. **Replace the single number with (all chosen):** real conditions (illness and injury from
+   genes, lifestyle, job, age, era; symptoms, treatment, lasting effects); a body you build
+   (fitness, weight, diet, sleep, smoking, drinking as habits; shown on the portrait; shape
+   stamina, sport chances, later illness); mental health (stress, anxiety, depression,
+   burnout, addiction tied to debt, loss, work, trauma; therapy with money tiers,
+   medication, friends' support, or not coping); era & country healthcare (NHS waits vs US
+   insurance and medical bills; era-correct treatments; private care as a money choice).
+2. **On screen (all chosen):** body screen (body diagram; conditions, injuries, habits as
+   words with drill-downs; medical record as a profile); symptoms you notice (vague Feed
+   signs; see a doctor or ignore; ignoring can mean finding out too late); hospital and
+   doctor scenes as cinematics (diagnosis, surgery, A&E, bedside visitors, treatment/risk
+   choices); lifestyle choices as ongoing settings like school's lock-in (gym, diet,
+   smoking, drinking, sleep) with slow visible effects.
+
 ## World — owner's core principles (raised during Relationships Q1)
 
 - **The point of being era-specific is bending history.** Business and politics can change
