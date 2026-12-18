@@ -15,10 +15,16 @@ describe('full-stage command layout', () => {
     const html = renderToStaticMarkup(createElement(WorkspaceCanvas, { children: 'Career workspace' }));
     expect(html).toContain('workspace-canvas');
     expect(html).toContain('Career workspace');
-    const css = readFileSync(new URL('./midnight.css', import.meta.url), 'utf8');
-    expect(css).toContain('.play-body .panel { grid-column: 2');
-    expect(css).toContain('.play-body.has-card .panel { display: none; }');
-    expect(css).not.toMatch(/grid-template-columns:\s*minmax\(15rem, 18\.5rem\)\s+minmax\(0, 1fr\)\s+minmax\(24rem, 32rem\)/);
+  });
+
+  it('lays the play frame out as rail | page and takes decisions full screen without blurring them', () => {
+    const css = readFileSync(new URL('./frame/frame.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.frame \{[^}]*display: grid; grid-template-columns: clamp\(13rem, 15vw, 20rem\) minmax\(0, 1fr\)/);
+    const decision = css.match(/\.decision \{[^}]*\}/)?.[0] ?? '';
+    expect(decision).toContain('position: fixed; inset: 0');
+    expect(decision).not.toContain('blur');
+    const inner = css.match(/\.decision-inner \{[^}]*\}/)?.[0] ?? '';
+    expect(inner).not.toContain('blur');
   });
 
   it('resolves and dismisses a crisis choice in one action with a result for the toast', () => {

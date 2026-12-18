@@ -16,6 +16,8 @@ export interface NavHandlers {
   bumper?: (dir: -1 | 1) => void;
   /** Right trigger: skip to the next event from anywhere in the workspace. */
   timeAdvance?: () => void;
+  /** Right trigger (or Enter) held down: run time on, one step per call, until released. */
+  timeRepeat?: () => void;
 }
 
 function navigables(): HTMLElement[] {
@@ -53,6 +55,8 @@ export function focusFirst(selector = '[data-nav][data-autofocus], [data-nav]', 
 
 const BUTTON = { A: 0, B: 1, LB: 4, RB: 5, RT: 7, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 } as const;
 const REPEAT_MS = 180;
+const HOLD_DELAY_MS = 420;
+const HOLD_STEP_MS = 240;
 
 export function useNav(handlers: NavHandlers, enabled = true): void {
   const ref = useRef(handlers);
@@ -74,7 +78,7 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
         e.preventDefault();
         moveFocus(-1);
       } else if (e.key === 'Escape') ref.current.back?.();
-      else if (e.key === 'Enter' && !['BUTTON', 'A'].includes(target.tagName)) ref.current.timeAdvance?.();
+      else if (e.key === 'Enter' && !['BUTTON', 'A'].includes(target.tagName)) (e.repeat ? ref.current.timeRepeat ?? ref.current.timeAdvance : ref.current.timeAdvance)?.();
       else if (e.key === '[') ref.current.bumper?.(-1);
       else if (e.key === ']') ref.current.bumper?.(1);
       else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.altKey) ref.current.digit?.(Number(e.key));
@@ -84,6 +88,8 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
     let raf = 0;
     let prev: boolean[] = [];
     let lastMove = 0;
+    let rtSince = 0;
+    let rtLast = 0;
     const poll = (t: number) => {
       const pad = navigator.getGamepads?.().find((p) => p && p.connected);
       if (pad) {
@@ -101,7 +107,16 @@ export function useNav(handlers: NavHandlers, enabled = true): void {
         if (!wantNext && !wantPrev) lastMove = 0;
         if (!street && down(BUTTON.A)) (document.activeElement as HTMLElement | null)?.click();
         if (!street && down(BUTTON.B)) ref.current.back?.();
-        if (!street && down(BUTTON.RT)) ref.current.timeAdvance?.();
+        if (!street && down(BUTTON.RT)) {
+          ref.current.timeAdvance?.();
+          rtSince = t;
+          rtLast = t;
+        }
+        // Holding RT runs time on: after a short pause, one step every HOLD_STEP_MS until it is let go.
+        if (!street && pressed[BUTTON.RT] && prev[BUTTON.RT] && t - rtSince > HOLD_DELAY_MS && t - rtLast > HOLD_STEP_MS) {
+          ref.current.timeRepeat?.();
+          rtLast = t;
+        }
         if (down(BUTTON.START)) ref.current.menu?.();
         if (down(BUTTON.LB)) ref.current.bumper?.(-1);
         if (down(BUTTON.RB)) ref.current.bumper?.(1);
