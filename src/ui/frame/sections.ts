@@ -1,10 +1,10 @@
 /**
- * The left rail (docs/UI_DESIGN.md): seven groups, each with its pages, each group with its accent colour. Pure data
+ * The left rail (docs/UI_DESIGN.md): eight groups, each with its pages, each group with its accent colour. Pure data
  * and gating, so which pages a life can see is testable without a DOM. Page ids are the panel keys Play renders.
  */
 import type { GameState } from '../../engine/state';
 
-export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'paths' | 'world';
+export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'paths' | 'map' | 'world';
 
 export type PageId =
   | 'feed' | 'you' | 'log' | 'lifestyle'
@@ -12,7 +12,7 @@ export type PageId =
   | 'career' | 'school' | 'fame'
   | 'desk' | 'property' | 'business'
   | 'crime' | 'politics' | 'crown' | 'law' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
-  | 'world' | 'settings' | 'later' | 'custody';
+  | 'map' | 'world' | 'settings' | 'later' | 'custody';
 
 export interface PageDef {
   id: PageId;
@@ -50,6 +50,7 @@ export const SECTIONS: readonly SectionDef[] = [
       { id: 'cases', label: 'Cases' },
     ],
   },
+  { id: 'map', label: 'Map', glyph: '◇', pages: [{ id: 'map', label: 'The city' }] },
   { id: 'world', label: 'World', glyph: '◍', pages: [{ id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }] },
 ];
 

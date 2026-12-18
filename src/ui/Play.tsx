@@ -63,6 +63,7 @@ import { StatWordView, YouPanel, subjectOf } from './frame/YouPanel';
 import { AppSettings } from './frame/StartPage';
 import { SECTIONS, sectionOf, visiblePages, visibleSections, type PageId } from './frame/sections';
 import { statWord } from './frame/words';
+import { MapMode } from './map/MapMode';
 import { PersonLink, ProfilesProvider, useProfiles } from './frame/Profiles';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
@@ -382,6 +383,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
               {activePage === 'world' && <WorldPanel game={game} />}
+              {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <Desk game={game} onChange={refresh} />}
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
               {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
