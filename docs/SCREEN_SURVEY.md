@@ -260,6 +260,17 @@ inside, release & licence).
    era/country rules; background checks catch it); deeper prison life (cellmates with
    profiles, gangs, education, visits, contraband, parole; the outside world moves on).
 
+## Death & legacy
+
+Already approved in UI_DESIGN.md: the Chronicle (full life file, charts, hidden traits
+revealed). Relationships Q4: play as your child.
+
+1. **Adds (all chosen):** death as a final cinematic (bedside or alone, last words, how it
+   happened; sudden deaths cut to black); funeral and who shows up (who came, spoke, cried;
+   will reading sparks family fights); legacy that lasts for heirs (businesses, laws passed,
+   history bent, a street named after you, feuds); scores & comparisons (ratings for wealth,
+   love, fame, impact; achievements; a family-tree hall comparing lives).
+
 ## World — owner's core principles (raised during Relationships Q1)
 
 - **The point of being era-specific is bending history.** Business and politics can change
