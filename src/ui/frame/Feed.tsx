@@ -8,7 +8,9 @@ import { formatDate } from '../../engine/calendar';
 import { waitingOn } from '../Stage';
 import { buildFeed, sinceLabel, type FeedItem } from './feed';
 import type { PageId } from './sections';
-import { YouPanel } from './YouPanel';
+import { YouPanel, subjectOf } from './YouPanel';
+import { Portrait } from './Portrait';
+import { useProfiles } from './Profiles';
 
 const FILTERS: { id: 'all' | FeedItem['kind']; label: string }[] = [
   { id: 'all', label: 'Everything' },
@@ -26,6 +28,7 @@ export function Feed({ game, onPage, note, extra }: { game: Game; onPage: (p: Pa
   const items = useMemo(() => buildFeed(s, 60), [s, s.day, s.log.length, s.inbox.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = filter === 'all' ? items : items.filter((i) => i.kind === filter);
   const waiting = waitingOn(game);
+  const { openPerson } = useProfiles();
   return (
     <div className="home">
       <section className="feed" aria-label="Your life">
@@ -72,6 +75,11 @@ export function Feed({ game, onPage, note, extra }: { game: Game; onPage: (p: Pa
                     <strong className="feed-item-title">{item.title}</strong>
                     <span className="feed-item-text">{item.text}</span>
                   </button>
+                  {item.npcIds && item.npcIds.length > 0 && (
+                    <span className="feed-faces">
+                      {item.npcIds.slice(0, 3).map((id) => s.npcs[id] && <Portrait key={id} who={subjectOf(s.npcs[id]!, s.day)} size={34} onClick={() => openPerson(id)} />)}
+                    </span>
+                  )}
                   {expanded && item.page && (
                     <button data-nav className="feed-item-open" onClick={() => onPage(item.page!)}>
                       Open

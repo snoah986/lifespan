@@ -63,6 +63,7 @@ import { StatWordView, YouPanel, subjectOf } from './frame/YouPanel';
 import { AppSettings } from './frame/StartPage';
 import { SECTIONS, sectionOf, visiblePages, visibleSections, type PageId } from './frame/sections';
 import { statWord } from './frame/words';
+import { PersonLink, ProfilesProvider, useProfiles } from './frame/Profiles';
 
 /** A minigame being played: a work shift, or an upper-tier path action (the session bridge, engine/sessions.ts). */
 interface ActiveShift {
@@ -89,6 +90,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const [entryCareer, setEntryCareer] = useState<NotableCareerId>();
   const [actionToast, setActionToast] = useState<string>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const refresh = useCallback(() => {
     game.checkNotableOutreach();
     setTick((t) => t + 1);
@@ -244,7 +246,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         if (choice && !choice.disabled) chooseOrPlay(choice.id);
       },
     },
-    !shift,
+    !shift && !drawerOpen,
   );
 
   if (shift) {
@@ -280,6 +282,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const note = shiftNote ?? advanceNote;
 
   return (
+    <ProfilesProvider game={game} onOpenChange={setDrawerOpen}>
     <div className={`frame sec-${section}${wideBusiness && activePage === 'business' ? ' frame-wide' : ''}${card ? ' has-decision' : ''}`} data-section={section}>
       <Rail
         sections={sections}
@@ -417,6 +420,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       {entryCareer && !card && <NotableEntryScene game={game} id={entryCareer} onChange={refresh} onClose={() => setEntryCareer(undefined)} />}
       <QuickJump open={jumpOpen} tabs={railOrder} labels={PAGE_LABEL} onClose={() => setJumpOpen(false)} onGo={changePage} />
     </div>
+    </ProfilesProvider>
   );
 }
 
@@ -506,6 +510,7 @@ function relationWord(n: Npc): string {
 
 function People({ game, onChange }: { game: Game; onChange: () => void }) {
   const s = game.state;
+  const { openPerson } = useProfiles();
   const known = new Set(s.memory.map((m) => m.npcId));
   const people = Object.values(s.npcs)
     .filter((n) => n.relation || n.bond !== 'acquaintance' || known.has(n.id) || (n.context === 'work' && isAlive(n)))
@@ -534,9 +539,9 @@ function People({ game, onChange }: { game: Game; onChange: () => void }) {
           <ul className="people">
             {group.members.map((n) => (
               <li key={n.id} className={isAlive(n) ? '' : 'dead'}>
-                <Portrait who={subjectOf(n, s.day)} size={44} />
+                <Portrait who={subjectOf(n, s.day)} size={44} onClick={() => openPerson(n.id)} />
                 <div>
-                  <strong>{fullName(n)}</strong>
+                  <PersonLink id={n.id}><strong>{fullName(n)}</strong></PersonLink>
                   <span className="meta">{relationWord(n)} · {isAlive(n) ? `${ageOf(n, s.day)}${n.occupation ? ` · ${n.occupation}` : ''}` : `died ${yearOfDay(n.deathDay!)}`}</span>
                 </div>
                 {isAlive(n) && <span className={`opinion tone-${statWord('opinion', n.relationship).tone}`} title={`Opinion of you ${n.relationship}`}>{statWord('opinion', n.relationship).word}</span>}
@@ -562,7 +567,7 @@ function InnerCircle({ game, onChange }: { game: Game; onChange: () => void }) {
       <ul className="desk-list">
         {circle.map((npc) => (
           <li key={npc.id}>
-            <strong>{npc.firstName} {npc.surname}</strong>
+            <PersonLink id={npc.id}><strong>{npc.firstName} {npc.surname}</strong></PersonLink>
             <span className="meta"> · {arcLabel(arcOf(npc))} · loyalty {loyaltyOf(npc)} · snitch {snitchRiskOf(game.sim, npc)}</span>
             <button
               data-nav

@@ -14,24 +14,54 @@ import { stageWord } from '../kit';
 import { nextMilestone } from '../Stage';
 import { Portrait, type PortraitSubject } from './Portrait';
 import { statWord, type Scale } from './words';
+import { useProfiles } from './Profiles';
+import type { StatKey } from './dossier';
 
 export function subjectOf(p: Person, day: Day): PortraitSubject {
   return { id: p.id, firstName: p.firstName, surname: p.surname, sex: p.sex, age: ageOf(p, day), year: yearOfDay(p.deathDay ?? day), familyKey: p.surname, dead: !isAlive(p) };
 }
 
 /** A word for a stat, with its number one hover away. */
-export function StatWordView({ scale, value, label, showLabel = true }: { scale: Scale; value: number; label: string; showLabel?: boolean }) {
+export function StatWordView({ scale, value, label, showLabel = true, drill }: { scale: Scale; value: number; label: string; showLabel?: boolean; drill?: StatKey }) {
   const w = statWord(scale, value, label);
-  return (
-    <span className={`stat-word tone-${w.tone}`} title={w.exact} tabIndex={0}>
+  const { openStat } = useProfiles();
+  const body = (
+    <>
       {showLabel && <span className="sw-label">{label}</span>}
       <span className="sw-word">{w.word}</span>
       <span className="sw-bar" aria-hidden>
         <span style={{ width: `${Math.round(w.fill)}%` }} />
       </span>
+    </>
+  );
+  return drill ? (
+    <button type="button" data-nav className={`stat-word stat-drill tone-${w.tone}`} title={`${w.exact} · open the history`} onClick={() => openStat(drill, value)}>
+      {body}
+    </button>
+  ) : (
+    <span className={`stat-word tone-${w.tone}`} title={w.exact} tabIndex={0}>
+      {body}
     </span>
   );
 }
+
+/** A money figure that opens its history. */
+function MoneyDrill({ label, text, drill, value }: { label: string; text: string; drill?: StatKey; value: number }) {
+  const { openStat } = useProfiles();
+  return drill ? (
+    <button type="button" data-nav className="money-drill" onClick={() => openStat(drill, value, text)} title="Open the history">
+      <dt>{label}</dt>
+      <dd>{text}</dd>
+    </button>
+  ) : (
+    <div>
+      <dt>{label}</dt>
+      <dd>{text}</dd>
+    </div>
+  );
+}
+
+const whole = (m: { currency: string; units: bigint }) => Number(m.currency === 'GBP' ? m.units / 4800n : m.units / 100n);
 
 export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => void }) {
   const s = game.state;
@@ -52,25 +82,14 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
         </div>
       </div>
       <dl className="you-money">
-        <div>
-          <dt>In hand</dt>
-          <dd>{formatMoney(p.money, { date: s.day })}</dd>
-        </div>
-        <div>
-          <dt>Worth</dt>
-          <dd>{formatMoney(estateValue(s), { date: s.day })}</dd>
-        </div>
-        {job && (
-          <div>
-            <dt>A week</dt>
-            <dd>{formatMoney(weeklyWage(game.sim), { date: s.day })}</dd>
-          </div>
-        )}
+        <MoneyDrill label="In hand" text={formatMoney(p.money, { date: s.day })} drill="money" value={whole(p.money)} />
+        <MoneyDrill label="Worth" text={formatMoney(estateValue(s), { date: s.day })} drill="estate" value={whole(estateValue(s))} />
+        {job && <MoneyDrill label="A week" text={formatMoney(weeklyWage(game.sim), { date: s.day })} value={0} />}
       </dl>
       <div className="you-stats">
-        <StatWordView scale="health" value={p.health} label="Health" />
-        <StatWordView scale="happiness" value={p.happiness} label="Mood" />
-        <StatWordView scale="stress" value={p.stress} label="Stress" />
+        <StatWordView scale="health" value={p.health} label="Health" drill="health" />
+        <StatWordView scale="happiness" value={p.happiness} label="Mood" drill="happiness" />
+        <StatWordView scale="stress" value={p.stress} label="Stress" drill="stress" />
         <StatWordView scale="attribute" value={p.attributes.intelligence} label="Smarts" />
         <StatWordView scale="attribute" value={p.attributes.appearance} label="Looks" />
       </div>

@@ -15,6 +15,7 @@ import { StreetBackdrop } from './StreetBackdrop';
 import { Portrait } from './Portrait';
 import { subjectOf } from './YouPanel';
 import { statWord } from './words';
+import { useProfiles } from './Profiles';
 
 /** What the life looked like the moment before a choice, so the aftermath can say what changed. */
 export interface Snapshot {
@@ -100,6 +101,7 @@ export function Decision({
 }) {
   const s = game.state;
   const p = s.player;
+  const { openPerson } = useProfiles();
   const people = Object.entries(card.roles ?? {})
     .filter(([role]) => !ROLE_SKIP.has(role))
     .map(([role, id]) => ({ role, npc: s.npcs[id] }))
@@ -132,7 +134,7 @@ export function Decision({
           <ul className="decision-people" aria-label="Who is involved">
             {people.map(({ role, npc }) => (
               <li key={npc.id}>
-                <Portrait who={subjectOf(npc, s.day)} size={56} ring="var(--sec-people)" />
+                <Portrait who={subjectOf(npc, s.day)} size={56} ring="var(--sec-people)" onClick={() => openPerson(npc.id)} />
                 <span>
                   <strong>{fullName(npc)}</strong>
                   <small>
