@@ -148,7 +148,10 @@
                 "enum": [
                   "old_pence",
                   "pence",
-                  "cents"
+                  "cents",
+                  "reichspfennig",
+                  "pfennig",
+                  "euro_cents"
                 ]
               },
               "year": {

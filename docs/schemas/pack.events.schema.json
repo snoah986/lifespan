@@ -391,7 +391,10 @@
                                               "enum": [
                                                 "old_pence",
                                                 "pence",
-                                                "cents"
+                                                "cents",
+                                                "reichspfennig",
+                                                "pfennig",
+                                                "euro_cents"
                                               ]
                                             },
                                             "year": {
@@ -1226,7 +1229,10 @@
                                   "enum": [
                                     "old_pence",
                                     "pence",
-                                    "cents"
+                                    "cents",
+                                    "reichspfennig",
+                                    "pfennig",
+                                    "euro_cents"
                                   ]
                                 },
                                 "year": {

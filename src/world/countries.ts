@@ -99,6 +99,9 @@ export const homeHubOf = (country: Country): HubId => CITY_PROFILES[homeCityOf(c
 /** Every playable city, in registry order. */
 export const PLAYABLE_CITIES: readonly City[] = Object.keys(CITY_PROFILES) as City[];
 export const currencyOfCountry = (country: Country): Currency => COUNTRY_PROFILES[country].currency;
+/** The country whose money a currency is (first in registry order). */
+export const countryOfCurrency = (currency: Currency): Country =>
+  (Object.values(COUNTRY_PROFILES).find((c) => c.currency === currency) ?? COUNTRY_PROFILES.UK).code;
 export const currencyOfCity = (city: City): Currency => currencyOfCountry(countryOfCity(city));
 export const regionOfCountry = (country: Country): Region => COUNTRY_PROFILES[country].region;
 export const regionOfCity = (city: City): Region => regionOfCountry(countryOfCity(city));

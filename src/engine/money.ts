@@ -6,17 +6,31 @@
  *   farthing (¼d, until 1960)   5      old penny (1d)   20     shilling (1s = 12d)   240
  *   old halfpenny (½d)          10     new halfpenny    24     new penny (1p)         48      £1   4800
  *
- * USD is stored in cents. All values are bigint, so dynasty fortunes, national budgets and centuries of simulated
+ * USD is stored in cents.
+ *
+ * DEM is the German mark lineage — Reichsmark → Deutsche Mark → euro — stored in 1/100,000 pfennig, so both the
+ * pfennig (100,000) and the euro cent (195,583, at the fixed rate DM 1.95583 = €1) are whole numbers. The stored
+ * amount never changes at a changeover; only the display does, the way GBP spans Decimal Day:
+ *
+ *   before 24 Jun 1948  "RM 12.50"   Reichsmark (West Berlin got the Deutsche Mark on 24 June 1948, three days after
+ *                                    the western zones; the Ostmark also circulated there until 20 March 1949)
+ *   24 Jun 1948 – 2001  "DM 12.50"   (the euro was book money from 1 Jan 1999, but marks stayed the cash)
+ *   from 1 Jan 2002     "€6.39"      euro cash
+ *
+ * Current payments (wages, rents, prices) converted 1:1 in the 1948 reform, so a 1:1 display switch is faithful for
+ * them; the cut to savings (about 100 RM → 6.50 DM) is a one-off event, not a unit change.
+ *
+ * All values are bigint, so dynasty fortunes, national budgets and centuries of simulated
  * inflation can never overflow or drift. Never convert money to a float except for display ratios.
  */
 import { dayFromIso, type Day } from './calendar';
 import type { MoneyAmount } from '../world/historyTypes';
 
-export type Currency = 'GBP' | 'USD';
+export type Currency = 'GBP' | 'USD' | 'DEM';
 
 export interface Money {
   readonly currency: Currency;
-  /** GBP: 1/4800 £. USD: cents. */
+  /** GBP: 1/4800 £. USD: cents. DEM: 1/100,000 pfennig. */
   readonly units: bigint;
 }
 
@@ -31,8 +45,30 @@ export const GBP = {
 } as const;
 
 export const USD = { DOLLAR: 100n, CENT: 1n } as const;
-/** Base units in one major unit (pound, dollar) of each currency. */
-export const UNITS_PER_MAJOR: Readonly<Record<Currency, bigint>> = { GBP: GBP.POUND, USD: USD.DOLLAR };
+
+export const DEM = {
+  MARK: 10_000_000n,
+  PFENNIG: 100_000n,
+  /** DM 1.95583 = €1 (irrevocable rate fixed 31 Dec 1998, effective 1 Jan 1999). */
+  EURO: 19_558_300n,
+  EURO_CENT: 195_583n,
+} as const;
+
+/** Base units in one major unit of each currency: pound, dollar, mark (the euro is `DEM.EURO`; see `majorUnitOn`). */
+export const UNITS_PER_MAJOR: Readonly<Record<Currency, bigint>> = { GBP: GBP.POUND, USD: USD.DOLLAR, DEM: DEM.MARK };
+
+/** The Deutsche Mark reaches West Berlin (24 June 1948; the western zones had it from 21 June). */
+export const DM_DAY_WEST_BERLIN: Day = dayFromIso('1948-06-24');
+/** The euro becomes book money at DM 1.95583 (1 Jan 1999). */
+export const EURO_BOOK_DAY: Day = dayFromIso('1999-01-01');
+/** Euro notes and coins; the mark stops being legal tender the same day (1 Jan 2002). */
+export const EURO_CASH_DAY: Day = dayFromIso('2002-01-01');
+
+/** Base units in one major unit of the money people actually handled on a date (DEM: mark until 2001, then euro). */
+export function majorUnitOn(currency: Currency, date: Day): bigint {
+  if (currency === 'DEM' && date >= EURO_CASH_DAY) return DEM.EURO;
+  return UNITS_PER_MAJOR[currency];
+}
 
 /** Key dates for British coinage. */
 export const DECIMAL_DAY: Day = dayFromIso('1971-02-15');
@@ -79,7 +115,17 @@ export function cents(n: number | bigint): Money {
   return money('USD', toBig(n));
 }
 
-/** Content MoneyAmount (old_pence / pence / cents) → exact Money. */
+/** Pfennig or Reichspfennig → DEM. */
+export function pfennig(n: number | bigint): Money {
+  return money('DEM', toBig(n) * DEM.PFENNIG);
+}
+
+/** Euro cents (German) → DEM. */
+export function euroCents(n: number | bigint): Money {
+  return money('DEM', toBig(n) * DEM.EURO_CENT);
+}
+
+/** Content MoneyAmount → exact Money. */
 export function fromContent(m: Pick<MoneyAmount, 'amount' | 'unit'>): Money {
   switch (m.unit) {
     case 'old_pence':
@@ -88,6 +134,11 @@ export function fromContent(m: Pick<MoneyAmount, 'amount' | 'unit'>): Money {
       return newPence(m.amount);
     case 'cents':
       return cents(m.amount);
+    case 'reichspfennig':
+    case 'pfennig':
+      return pfennig(m.amount);
+    case 'euro_cents':
+      return euroCents(m.amount);
   }
 }
 
@@ -189,10 +240,33 @@ export function ratio(a: Money, b: Money): number {
   return Number((a.units * 1_000_000n) / b.units) / 1_000_000;
 }
 
-/** Major units as a float (pounds/dollars) — display and charts only, never storage. */
-export function toMajor(a: Money): number {
-  const per = a.currency === 'GBP' ? GBP.POUND : USD.DOLLAR;
+/**
+ * Major units as a float — display and charts only, never storage. Pounds, dollars, or for DEM marks (euros when a
+ * date on or after 1 Jan 2002 is given).
+ */
+export function toMajor(a: Money, date?: Day): number {
+  const per = date === undefined ? UNITS_PER_MAJOR[a.currency] : majorUnitOn(a.currency, date);
   return Number(a.units) / Number(per);
+}
+
+/** Whole major units, truncated toward zero (pounds, dollars, marks or euros on that date). */
+export function wholeMajor(a: Money, date?: Day): bigint {
+  return a.units / (date === undefined ? UNITS_PER_MAJOR[a.currency] : majorUnitOn(a.currency, date));
+}
+
+/** Money from a whole or fractional count of major units on a date (e.g. a typed amount). Rounded to the base unit. */
+export function fromMajor(currency: Currency, amount: number, date?: Day): Money {
+  const per = date === undefined ? UNITS_PER_MAJOR[currency] : majorUnitOn(currency, date);
+  return money(currency, BigInt(Math.round(amount * Number(per))));
+}
+
+/** The symbol of the money in use on a date: £, $, RM, DM or €. */
+export function currencySymbol(currency: Currency, date: Day): string {
+  if (currency === 'GBP') return '£';
+  if (currency === 'USD') return '$';
+  if (date < DM_DAY_WEST_BERLIN) return 'RM';
+  if (date < EURO_CASH_DAY) return 'DM';
+  return '€';
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -201,6 +275,7 @@ export function toMajor(a: Money): number {
 /** The smallest coin in circulation on a date (the step prices and change are rounded to). */
 export function smallestCoin(currency: Currency, date: Day): bigint {
   if (currency === 'USD') return USD.CENT;
+  if (currency === 'DEM') return date < EURO_CASH_DAY ? DEM.PFENNIG : DEM.EURO_CENT;
   if (date < FARTHING_WITHDRAWN) return GBP.FARTHING;
   if (date < OLD_HALFPENNY_WITHDRAWN) return GBP.OLD_HALFPENNY;
   if (date < DECIMAL_DAY) return GBP.OLD_PENNY;
@@ -285,7 +360,16 @@ function compactMajor(symbol: string, units: bigint, per: bigint): string {
   return `${symbol}${v >= 100 ? v.toFixed(0) : v.toFixed(1).replace(/\.0$/, '')}${suffix}`;
 }
 
-/** Era-correct display: £sd before Decimal Day, decimal £ after, $ for USD. Negative amounts get a leading "−". */
+/** RM / DM / € display. Small change below one mark reads "50 pf" (or "50 Rpf"); euros read "€0.50". */
+function formatMark(units: bigint, date: Day, style: MoneyStyle): string {
+  const symbol = currencySymbol('DEM', date);
+  if (symbol === '€') return formatDecimal('€', units, DEM.EURO, DEM.EURO_CENT, date, 'DEM', style);
+  const rounded = divRound(units, DEM.PFENNIG) * DEM.PFENNIG;
+  if (rounded > 0n && rounded < DEM.MARK) return `${rounded / DEM.PFENNIG} ${symbol === 'RM' ? 'Rpf' : 'pf'}`;
+  return formatDecimal(`${symbol} `, units, DEM.MARK, DEM.PFENNIG, date, 'DEM', style);
+}
+
+/** Era-correct display: £sd before Decimal Day, decimal £ after, $ for USD, RM / DM / € for the German mark lineage. Negative amounts get a leading "−". */
 export function formatMoney(a: Money, opts: FormatOptions): string {
   const style = opts.style ?? 'standard';
   const negative = a.units < 0n;
@@ -293,6 +377,8 @@ export function formatMoney(a: Money, opts: FormatOptions): string {
   let out: string;
   if (a.currency === 'USD') {
     out = formatDecimal('$', units, USD.DOLLAR, USD.CENT, opts.date, 'USD', style);
+  } else if (a.currency === 'DEM') {
+    out = formatMark(units, opts.date, style);
   } else if (opts.date < DECIMAL_DAY) {
     out = formatLsd(units, opts.date, style);
   } else {

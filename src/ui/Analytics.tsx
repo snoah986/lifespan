@@ -5,7 +5,7 @@
  */
 import { yearOfDay } from '../engine/calendar';
 import { snapshotOf, type AnnalSnapshot } from '../engine/annals';
-import { toMajor } from '../engine/money';
+import { currencySymbol, toMajor } from '../engine/money';
 import { ageOf, isAlive } from '../engine/sim';
 import type { GameState } from '../engine/state';
 import { PATH_IDS, PATH_LABELS, rankTitle } from '../paths/types';
@@ -20,7 +20,7 @@ export function lifeSeries(state: GameState): AnnalSnapshot[] {
   return annals.at(-1)?.age === age ? [...annals.slice(0, -1), now] : [...annals, now];
 }
 
-const sym = (s: GameState) => (s.player.money.currency === 'USD' ? '$' : '£');
+const sym = (s: GameState) => currencySymbol(s.player.money.currency, s.day);
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -37,9 +37,9 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 export function LifeArc({ state }: { state: GameState }) {
   const series = lifeSeries(state);
   const ages = series.map((a) => a.age);
-  const estate = series.map((a) => toMajor(a.estate));
-  const household = series.map((a) => toMajor(a.household));
-  const business = series.map((a) => toMajor(a.business));
+  const estate = series.map((a) => toMajor(a.estate, state.day));
+  const household = series.map((a) => toMajor(a.household, state.day));
+  const business = series.map((a) => toMajor(a.business, state.day));
   const peak = Math.max(...estate);
   const now = estate.at(-1) ?? 0;
   const fameOn = series.some((a) => a.clout > 0 || a.fanbase > 0);
@@ -192,7 +192,7 @@ export function DivergenceTimeline({ state }: { state: GameState }) {
 export function LegacyRecap({ state }: { state: GameState }) {
   const series = lifeSeries(state);
   const p = state.player;
-  const estate = series.map((a) => toMajor(a.estate));
+  const estate = series.map((a) => toMajor(a.estate, state.day));
   const peakIdx = estate.indexOf(Math.max(...estate));
   const fame = p.paths.fame;
   const honours: string[] = [];

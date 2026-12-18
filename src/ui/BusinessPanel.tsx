@@ -11,7 +11,7 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
-import { add, formatMoney, multiply, zero, type Money } from '../engine/money';
+import { add, currencySymbol, formatMoney, fromMajor, multiply, zero, type Money } from '../engine/money';
 import { formatDate } from '../engine/calendar';
 import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, BUYOUT_BOARD, chooseStaffAgreement, chooseSupplierStrategy, closeOption, estimateOptionPremium, foundBusiness, injectCapital, investPrivateVenture, ipo, issueDebt, linkCrimeFront, openOption, optionPayoutAtPrice, publicAssets, quarterlyAction, repayDebt, scaleBusiness, scaleBusinessToFranchise, sellPosition, sweepDividend, tuneOperations, VENTURE_BOARD } from '../world/business';
 import type { BusinessCompany, MarketAsset, OptionContract, PortfolioPosition } from '../engine/state';
@@ -40,10 +40,10 @@ const FRANCHISES = [
 type BusinessTab = 'businesses' | 'deals' | 'stocks' | 'bag';
 type OrderPreset = '100' | '1000' | '10000' | 'max';
 
-function majorAmount(value: string, currency: Money['currency']): Money {
+function majorAmount(value: string, currency: Money['currency'], date: number): Money {
   const amount = Number(value);
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000) return zero(currency);
-  return { currency, units: BigInt(Math.round(amount * (currency === 'GBP' ? 4800 : 100))) };
+  return fromMajor(currency, amount, date);
 }
 
 /** Rough monthly trading profit from the same inputs the ledger uses. Labelled as an estimate in the UI. */
@@ -91,7 +91,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
   const awe = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
   const personalCapital = multiply(awe, 52);
   const availableCash = s.player.money.units > 0n ? s.player.money : zero(currency);
-  const marketStake = orderPreset === 'max' ? availableCash : majorAmount(orderPreset, currency);
+  const marketStake = orderPreset === 'max' ? availableCash : majorAmount(orderPreset, currency, s.day);
   const assets = publicAssets(game.sim);
   const selectedAsset = assets.find((asset) => asset.id === selectedAssetId) ?? assets[0]!;
   const optionStrike = multiply(selectedAsset.price, strikePercent / 100);
@@ -307,7 +307,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                 <p className="meta">Pick an amount. No borrowing, no margin calls.</p>
               </div>
               <div className="order-presets" role="group" aria-label="Amount to invest">
-                {([['100', `${currency === 'GBP' ? '£' : '$'}100`], ['1000', `${currency === 'GBP' ? '£' : '$'}1,000`], ['10000', `${currency === 'GBP' ? '£' : '$'}10,000`], ['max', 'Max Affordable']] as const).map(([preset, label]) => (
+                {([['100', `${currencySymbol(currency, s.day)}100`], ['1000', `${currencySymbol(currency, s.day)}1,000`], ['10000', `${currencySymbol(currency, s.day)}10,000`], ['max', 'Max Affordable']] as const).map(([preset, label]) => (
                   <button key={preset} data-nav type="button" aria-pressed={orderPreset === preset} className={orderPreset === preset ? 'active' : ''} onClick={() => setOrderPreset(preset)}>{label}</button>
                 ))}
               </div>

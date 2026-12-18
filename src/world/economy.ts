@@ -4,9 +4,9 @@
  * Pure; money stays exact except where a series is interpolated (then rounded to the base unit).
  */
 import { fractionalYear, type Day } from '../engine/calendar';
-import { GBP, USD, divRound, fromContent, money, type Currency, type Money } from '../engine/money';
-import { currencyOfCountry } from './countries';
-import type { Country, EconomicMetric, EconomicsPack, MoneyUnit } from './historyTypes';
+import { DEM, EURO_BOOK_DAY, GBP, USD, divRound, fromContent, money, type Currency, type Money } from '../engine/money';
+import { countryOfCurrency, currencyOfCountry } from './countries';
+import { MONEY_UNITS, type Country, type EconomicMetric, type EconomicsPack, type MoneyUnit } from './historyTypes';
 
 export interface EconomyOptions {
   /** Annual price inflation used after the last data point (and by the future simulation until it takes over). */
@@ -38,7 +38,7 @@ export class Economy {
     for (const pack of packs) {
       const pts: Point[] = pack.points.map((p) => {
         const unit = p.unit ?? pack.unit;
-        const isMoney = unit === 'old_pence' || unit === 'pence' || unit === 'cents';
+        const isMoney = (MONEY_UNITS as readonly string[]).includes(unit);
         const value = isMoney ? Number(fromContent({ amount: p.value, unit: unit as MoneyUnit }).units) : p.value;
         return { year: p.year + 0.5, value };
       });
@@ -83,7 +83,7 @@ export class Economy {
   }
 
   /** Inflate (or deflate) an amount from one date to another using the price index. Identity without data. */
-  inflate(m: Money, from: Day, to: Day, country: Country = m.currency === 'USD' ? 'US' : 'UK'): Money {
+  inflate(m: Money, from: Day, to: Day, country: Country = countryOfCurrency(m.currency)): Money {
     const a = this.priceIndex(country, from);
     const b = this.priceIndex(country, to);
     if (a === undefined || b === undefined || a <= 0) return m;
@@ -117,16 +117,40 @@ export class Economy {
   }
 
   /** Rate series (basis points) at a date. */
-  rateBp(country: Country, metric: 'bank_rate' | 'unemployment_rate' | 'usd_per_gbp', date: Day): number | undefined {
+  rateBp(country: Country, metric: 'bank_rate' | 'unemployment_rate' | 'usd_per_gbp' | 'dem_per_usd' | 'usd_per_eur', date: Day): number | undefined {
     const v = this.valueAt(key(country, metric), fractionalYear(date), 0);
     return v === undefined ? undefined : Math.round(v);
   }
 
-  /** Convert between the two supported currencies using the historical USD-per-GBP series. */
+  /**
+   * US cents per base unit of a currency on a date, as a fraction [numerator, denominator]. GBP uses the UK
+   * `usd_per_gbp` series; DEM uses `dem_per_usd` through 1998 and `usd_per_eur` from 1999 (both under country DE).
+   * The fallbacks are only for missing packs: $1.20/£, the Bretton Woods DM 4.20/$ and $1.10/€.
+   */
+  private usdCentsPerUnit(currency: Currency, date: Day): readonly [bigint, bigint] {
+    switch (currency) {
+      case 'USD':
+        return [1n, 1n];
+      case 'GBP': {
+        const usdPerGbpBp = BigInt(this.rateBp('UK', 'usd_per_gbp', date) ?? 12_000);
+        return [usdPerGbpBp * USD.DOLLAR, GBP.POUND * 10_000n];
+      }
+      case 'DEM': {
+        if (date >= EURO_BOOK_DAY) {
+          const usdPerEurBp = BigInt(this.rateBp('DE' as Country, 'usd_per_eur', date) ?? 11_000);
+          return [usdPerEurBp * USD.DOLLAR, DEM.EURO * 10_000n];
+        }
+        const demPerUsdBp = BigInt(this.rateBp('DE' as Country, 'dem_per_usd', date) ?? 42_000);
+        return [USD.DOLLAR * 10_000n, DEM.MARK * demPerUsdBp];
+      }
+    }
+  }
+
+  /** Convert between currencies through the US dollar, at the historical rates for the date. */
   convert(amount: Money, currency: Currency, date: Day): Money {
     if (amount.currency === currency) return amount;
-    const usdPerGbpBp = BigInt(this.rateBp('UK', 'usd_per_gbp', date) ?? 12_000);
-    if (amount.currency === 'GBP') return money('USD', divRound(amount.units * usdPerGbpBp * USD.DOLLAR, GBP.POUND * 10_000n));
-    return money('GBP', divRound(amount.units * 10_000n * GBP.POUND, USD.DOLLAR * usdPerGbpBp));
+    const [aNum, aDen] = this.usdCentsPerUnit(amount.currency, date);
+    const [bNum, bDen] = this.usdCentsPerUnit(currency, date);
+    return money(currency, divRound(amount.units * aNum * bDen, aDen * bNum));
   }
 }

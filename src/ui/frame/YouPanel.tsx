@@ -6,7 +6,7 @@ import type { Game } from '../../engine/game';
 import type { Person } from '../../engine/state';
 import type { Day } from '../../engine/calendar';
 import { yearOfDay } from '../../engine/calendar';
-import { formatMoney } from '../../engine/money';
+import { formatMoney, wholeMajor, type Money } from '../../engine/money';
 import { estateValue } from '../../engine/annals';
 import { ageOf, fullName, isAlive, weeklyWage } from '../../engine/sim';
 import { careerById } from '../../data/careers';
@@ -61,7 +61,7 @@ function MoneyDrill({ label, text, drill, value }: { label: string; text: string
   );
 }
 
-const whole = (m: { currency: string; units: bigint }) => Number(m.currency === 'GBP' ? m.units / 4800n : m.units / 100n);
+const whole = (m: Money) => Number(wholeMajor(m));
 
 export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => void }) {
   const s = game.state;

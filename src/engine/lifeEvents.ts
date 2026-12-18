@@ -13,7 +13,7 @@ import { ConditionSchema } from './conditionTypes';
 import { CitySchema, IdSchema } from '../world/historyTypes';
 import { TextTemplateSchema } from '../writing/types';
 import { addMoney, check, clamp, playerAge, write, type Sim } from './sim';
-import { money, neg, type Money } from './money';
+import { currencySymbol, money, neg, type Money } from './money';
 import type { Card, CardChoice } from './state';
 import { EVENT_CATEGORIES, INTERRUPT_CATEGORIES, LIFE_STAGES, EffectSchema } from './eventTypes';
 import { COUNTRY_PROFILES, cityOfHub, cityProfile, currencyOfEventHub, homeCityOf, localeOfRegion } from '../world/countries';
@@ -422,6 +422,8 @@ export function choiceBlocker(sim: Sim, choice: LifeEventChoice): string | undef
 }
 
 function formatCash(sim: Sim, amount: number, currency: Money['currency'] = sim.state.player.money.currency): string {
+  // Intl knows "DEM" and "EUR" but not that one lineage switches symbol in 1948 and 2002.
+  if (currency === 'DEM') return `${currencySymbol(currency, sim.state.day)}${Math.round(amount)}`;
   try {
     return new Intl.NumberFormat(localeOfRegion(sim.state.region), {
       style: 'currency',
@@ -429,7 +431,7 @@ function formatCash(sim: Sim, amount: number, currency: Money['currency'] = sim.
       maximumFractionDigits: 0,
     }).format(amount);
   } catch {
-    return `${currency === 'USD' ? '$' : '£'}${Math.round(amount)}`;
+    return `${currencySymbol(currency, sim.state.day)}${Math.round(amount)}`;
   }
 }
 

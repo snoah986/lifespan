@@ -47,7 +47,7 @@ function marketAssets(sim: Sim): MarketAsset[] {
   book.marketAssets ??= [];
   for (const seed of MARKET_SEEDS) {
     if (book.marketAssets.some((x) => x.id === seed.id)) continue;
-    const country = seed.currency === 'USD' ? 'US' : 'UK';
+    const country = countryOfCity(seed.city);
     const weekly = sim.economy.averageWeeklyEarnings(country, sim.state.day);
     book.marketAssets.push({ ...seed, price: multiply(weekly, seed.sector === 'memecoin' ? 0.7 : seed.sector === 'index' ? 8 : 4) });
   }

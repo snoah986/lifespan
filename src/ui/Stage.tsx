@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { formatDate, seasonOf, yearOfDay } from '../engine/calendar';
 import type { Game } from '../engine/game';
 import { estateValue } from '../engine/annals';
-import { toMajor } from '../engine/money';
+import { currencySymbol, toMajor } from '../engine/money';
 import { isAlive } from '../engine/sim';
 import { createRng } from '../engine/rng';
 import { careerById } from '../data/careers';
@@ -105,8 +105,8 @@ export function PulseStrip({ game }: { game: Game }) {
   const s = game.state;
   const p = s.player;
   const annals = s.annals ?? [];
-  const estate = toMajor(estateValue(s));
-  const prior = annals.length ? toMajor(annals.at(-1)!.estate) : undefined;
+  const estate = toMajor(estateValue(s), s.day);
+  const prior = annals.length ? toMajor(annals.at(-1)!.estate, s.day) : undefined;
   const wealthDelta = prior === undefined ? 0 : Math.sign(Math.round(estate - prior));
   const fame = p.paths.fame;
   const fameOn = fame.active || (fame.works?.length ?? 0) > 0;
@@ -116,7 +116,7 @@ export function PulseStrip({ game }: { game: Game }) {
   const circle = living.filter((n) => n.relation || n.bond === 'friend' || n.bond === 'partner' || n.bond === 'spouse');
   const warmth = circle.length ? circle.reduce((t, n) => t + n.relationship, 0) / circle.length : 0;
   const standing = fameOn ? fame.reputation ?? 50 : 50 + warmth / 2;
-  const wealthTrail = [...annals.slice(-12).map((a) => toMajor(a.estate)), estate];
+  const wealthTrail = [...annals.slice(-12).map((a) => toMajor(a.estate, s.day)), estate];
   return (
     <section className="pulse" aria-label="Pulse">
       <Gauge label={p.job ? 'Momentum' : p.schooling && p.education.stage !== 'finished' ? 'Schoolwork' : 'Momentum'} value={momentum} tone="accent" />
@@ -150,7 +150,7 @@ function activePathStanding(game: Game): number {
 }
 
 function money(game: Game, major: number): string {
-  const sym = game.state.player.money.currency === 'USD' ? '$' : '£';
+  const sym = currencySymbol(game.state.player.money.currency, game.state.day);
   const a = Math.abs(major);
   const sign = major < 0 ? '−' : '';
   if (a >= 1e6) return `${sign}${sym}${(a / 1e6).toFixed(2)}m`;
@@ -303,7 +303,7 @@ function objectives(game: Game): Objective[] {
   const camp = s.politics?.campaign;
   if (camp) out.push({ id: 'seat', label: `Win ${camp.district}`, detail: `${camp.office} · a majority needs 50%`, progress: Math.min(100, camp.support * 2) });
   if (p.schooling && p.education.stage !== 'finished' && p.education.stage !== 'none') out.push({ id: 'grades', label: 'Top of the class', detail: 'Grades this year', progress: p.schooling.grades });
-  const estate = toMajor(estateValue(s));
+  const estate = toMajor(estateValue(s), s.day);
   if (game.age >= 16) {
     const mark = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8].find((m) => estate < m);
     if (mark) out.push({ id: 'wealth', label: `Worth ${money(game, mark)}`, detail: `Estate ${money(game, estate)}`, progress: Math.max(0, (estate / mark) * 100) });
