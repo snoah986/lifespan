@@ -208,6 +208,18 @@ choices (tiers, contacts, hidden options).
    shows on you (clothes on the portrait, car in the street scene, the watch noticed;
    characters comment).
 
+## Possessions
+
+Today: Lifestyle tab for the rich (status purchases, party circuit, stash & wash, bases,
+exile); "buy vehicle" in School. No ordinary possessions.
+
+1. **Owning things (all chosen):** era-correct shop (Walkman → Nokia → iPhone, Escort →
+   Tesla, consoles, clothes, furniture; era prices); things do something (car widens
+   reachable jobs/homes, phone/computer unlocks dating and job options, tools enable trades,
+   console = happiness for time); wear, theft & resale (age, break, stolen, insurance, sell,
+   pawn, bailiff seizure, classics appreciate); inventory with profiles (bought when/where,
+   condition, value now, memories; heirlooms pass to kids).
+
 ## World — owner's core principles (raised during Relationships Q1)
 
 - **The point of being era-specific is bending history.** Business and politics can change
