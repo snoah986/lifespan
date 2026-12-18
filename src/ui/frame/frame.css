@@ -196,18 +196,6 @@ button.portrait { cursor: pointer; }
 .feed-shift { display: flex; align-items: baseline; gap: 0.8rem; margin: 0 0 1.2rem; padding: 0.8rem 1.2rem; font-family: var(--serif); font-size: 1.2rem; background: var(--sec-work); color: #111; border: none; cursor: pointer; }
 .feed-shift small { font-family: var(--sans); font-size: 0.82rem; opacity: 0.75; }
 .feed-filters { margin: 0 0 1rem; }
-.feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-.feed-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; background: color-mix(in srgb, var(--bg-raised) 92%, transparent); border: 1px solid var(--line); border-radius: var(--radius); animation: rise-in var(--t-med) var(--ease) both; }
-.feed-item::before { content: ''; position: absolute; left: 0; top: 0.8rem; bottom: 0.8rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); opacity: 0.8; }
-.feed-item-main { display: grid; gap: 0.25rem; padding: 0.9rem 1.2rem 0.9rem 1.4rem; background: none; border: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; min-width: 0; }
-.feed-item-label { font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-.feed-item-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; }
-.feed-item-text { color: var(--ink-dim); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--serif); font-size: 1.02rem; }
-.feed-item.expanded .feed-item-text { -webkit-line-clamp: unset; display: block; }
-.feed-item.kind-turning { border-color: var(--accent-line); background: color-mix(in srgb, var(--accent) 7%, var(--bg-raised)); }
-.feed-item.kind-turning .feed-item-title { font-size: 1.6rem; }
-.feed-item.unread .feed-item-title::after { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-left: 0.6rem; border-radius: 50%; background: var(--accent); vertical-align: middle; }
-.feed-item-open { margin: 0.8rem 0.8rem 0 0; padding: 0.4rem 0.9rem; background: none; border: 1px solid var(--accent-line); color: var(--accent); font: inherit; font-size: 0.85rem; cursor: pointer; }
 
 .you-panel { position: sticky; top: 0; display: grid; gap: 1.2rem; padding: 1.4rem; background: color-mix(in srgb, var(--bg-raised) 94%, transparent); border: 1px solid var(--line); border-radius: var(--radius-lg); --accent: var(--sec-you); margin-top: 24vh; backdrop-filter: blur(8px); }
 .you-id { display: flex; gap: 1rem; align-items: center; }
@@ -336,8 +324,6 @@ button.stat-word { width: 100%; padding: 0.2rem 0.3rem; margin: -0.2rem -0.3rem;
 button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .money-drill { display: block; padding: 0.6rem 0.7rem; background: var(--bg-sunk); border: 1px solid transparent; border-radius: var(--radius); text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .money-drill:hover:not(:disabled) { border-color: var(--sec-money); background: var(--bg-sunk); }
-.feed-item { grid-template-columns: minmax(0, 1fr) auto auto; }
-.feed-faces { display: flex; gap: 0.3rem; padding: 0.9rem 0.9rem 0 0; }
 
 /* ---------------------------------------------------------------------------------------------------------------------
    Map mode: layers | the city | the district card */
@@ -574,3 +560,88 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .chron-heir span { display: flex; flex-direction: column; }
 .chron-heir small { color: var(--accent); }
 .chron-done { margin-top: 3rem; }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   Feed cards: a picture of what kind of thing it was, the set-up, what you chose and what came of it, the people in it
+   and what it changed. Grouped into stretches of time. */
+
+.feed-group { margin-bottom: 1.8rem; }
+.feed-divider { display: flex; align-items: baseline; gap: 0.9rem; margin: 0 0 0.7rem; padding: 0.7rem 0 0.5rem; font-family: var(--serif); font-weight: 400; font-size: 1.35rem; }
+.feed-divider::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); transform: translateY(-0.3rem); }
+.feed-divider small { order: 2; font-family: var(--sans); font-size: 0.75rem; color: var(--ink-faint); letter-spacing: 0.06em; }
+.feed-divider::after { order: 3; }
+
+.feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.feed-item {
+  position: relative; display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); overflow: hidden;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 9%, var(--bg-raised)) 0%, var(--bg-raised) 38%);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  animation: rise-in var(--t-med) var(--ease) both; transition: border-color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
+}
+.feed-item:hover, .feed-item:focus-within { border-color: var(--accent-line); transform: translateY(-1px); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32); }
+.feed-glyph { display: flex; justify-content: center; padding-top: 1.05rem; background: color-mix(in srgb, var(--accent) 11%, transparent); border-right: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+.feed-glyph-svg { width: 1.8rem; height: 1.8rem; padding: 0.45rem; box-sizing: content-box; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, var(--bg-sunk)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.feed-item-body { min-width: 0; display: grid; }
+.feed-item-main { display: grid; gap: 0.3rem; padding: 0.95rem 1.3rem 0.8rem; background: none; border: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; min-width: 0; }
+.feed-item-label { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; font-size: 0.74rem; letter-spacing: 0.08em; }
+.feed-item-label b { color: var(--accent); text-transform: uppercase; letter-spacing: 0.14em; font-weight: 600; }
+.feed-item-label em { font-style: normal; padding: 0.12rem 0.5rem; border-radius: 999px; background: var(--accent); color: #111; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.66rem; }
+.feed-item-label span { color: var(--ink-faint); }
+.feed-item-title { font-family: var(--serif); font-size: 1.38rem; font-weight: 500; line-height: 1.2; }
+.feed-item-text { color: var(--ink-dim); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--serif); font-size: 1.04rem; }
+.feed-item.expanded .feed-item-text, .feed-item.expanded .feed-choice-outcome { -webkit-line-clamp: unset; display: block; }
+.feed-item.unread .feed-item-title::after { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-left: 0.6rem; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+
+.feed-choice { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0.25rem 0.8rem; margin: 0 1.3rem 0.85rem; padding: 0.7rem 0.95rem; background: rgba(0, 0, 0, 0.26); border-left: 2px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; }
+.feed-choice-tag { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+.feed-choice-label { font-weight: 600; color: var(--ink); }
+.feed-choice-outcome { grid-column: 1 / -1; margin: 0.15rem 0 0; font-family: var(--serif); font-style: italic; color: var(--ink-dim); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+.feed-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; padding: 0.65rem 1.3rem 0.85rem; border-top: 1px solid var(--line); background: rgba(0, 0, 0, 0.12); }
+.feed-people { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+.feed-person { display: inline-flex; align-items: center; gap: 0.45rem; }
+.feed-person .person-link { font-size: 0.9rem; }
+.feed-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0 auto; padding: 0; }
+.feed-chips li { padding: 0.22rem 0.6rem; border-radius: 999px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line-strong); color: var(--ink-dim); cursor: default; }
+.feed-chips li.tone-good { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.feed-chips li.tone-bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.feed-item-open { margin-left: auto; padding: 0.4rem 0.9rem; background: none; border: 1px solid var(--accent-line); color: var(--accent); font: inherit; font-size: 0.85rem; cursor: pointer; }
+
+.feed-item.kind-turning { border-color: var(--accent-line); background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 20%, var(--bg-raised)) 0%, color-mix(in srgb, var(--accent) 5%, var(--bg-raised)) 60%); }
+.feed-item.kind-turning .feed-item-title { font-size: 1.75rem; }
+.feed-item.kind-turning .feed-glyph-svg { width: 2.2rem; height: 2.2rem; background: var(--accent); color: #111; }
+.feed-item.kind-news { background: linear-gradient(100deg, color-mix(in srgb, var(--sec-world) 8%, var(--bg-raised)), var(--bg-raised) 40%); }
+.feed-item.kind-news .feed-item-title { font-style: italic; }
+.feed-item.kind-letter .feed-item-text { font-family: var(--sans); font-size: 0.95rem; }
+
+/* The side column: you, your people, the year so far. Stays in view while the feed scrolls. */
+.home-side { position: sticky; top: 0; margin-top: 24vh; display: grid; gap: 1rem; max-height: calc(100vh - 7rem); overflow-y: auto; scrollbar-width: thin; padding-bottom: 1rem; }
+.home-side .you-panel { position: static; margin-top: 0; }
+.side-card { padding: 1.1rem 1.3rem 1.2rem; background: color-mix(in srgb, var(--bg-raised) 94%, transparent); border: 1px solid var(--line); border-radius: var(--radius-lg); backdrop-filter: blur(8px); }
+.side-card header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.7rem; }
+.side-card h3 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.2rem; color: var(--accent); }
+.side-more { background: none; border: none; color: var(--ink-faint); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.side-more:hover, .side-more:focus-visible { color: var(--ink); }
+.side-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.side-people li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.7rem; align-items: center; }
+.side-people li > div { display: flex; flex-direction: column; min-width: 0; }
+.side-people .person-link { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-people .meta { font-size: 0.78rem; color: var(--ink-faint); }
+.side-feel { font-family: var(--serif); font-style: italic; font-size: 0.92rem; color: var(--ink-dim); }
+.side-feel.tone-good { color: var(--good); } .side-feel.tone-bad { color: var(--bad); } .side-feel.tone-warn { color: var(--warn); }
+.side-year { margin: 0; display: grid; gap: 0.45rem; }
+.side-year div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
+.side-year dt { color: var(--ink-dim); font-size: 0.9rem; }
+.side-year dd { margin: 0; font-family: var(--serif); }
+.side-year .tone-good dd { color: var(--good); } .side-year .tone-bad dd { color: var(--bad); }
+
+/* Post is routine: a compact row, so the moments of the life carry the feed. Opening one shows it in full. */
+.feed-item.kind-letter { grid-template-columns: 3.2rem minmax(0, 1fr); box-shadow: none; background: color-mix(in srgb, var(--bg-raised) 90%, transparent); }
+.feed-item.kind-letter .feed-glyph { padding-top: 0.75rem; }
+.feed-item.kind-letter .feed-glyph-svg { width: 1.2rem; height: 1.2rem; padding: 0.35rem; }
+.feed-item.kind-letter .feed-item-main { padding: 0.6rem 1.1rem 0.6rem; gap: 0.15rem; }
+.feed-item.kind-letter .feed-item-title { font-size: 1.05rem; }
+.feed-item.kind-letter .feed-item-text { -webkit-line-clamp: 1; font-size: 0.88rem; }
+.feed-item.kind-letter.expanded .feed-item-text { -webkit-line-clamp: unset; }
+.feed-divider span, .feed-divider small { padding: 0.15rem 0.6rem; border-radius: var(--radius); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); }
+.feed-divider span { margin-left: -0.6rem; }

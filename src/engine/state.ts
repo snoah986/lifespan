@@ -635,6 +635,20 @@ export interface LogEntry {
   significance: number;
   npcIds?: string[];
   causes?: string[];
+  /** The choice taken, when the entry records a decision (older saves lack it; `text` always carries the whole). */
+  choice?: string;
+  /** What came of the choice, on its own. */
+  outcome?: string;
+  /** What the choice changed, for the feed: the player's vitals, cash and how each person involved now feels. */
+  shift?: LogShift;
+}
+
+export interface LogShift {
+  health?: number;
+  happiness?: number;
+  stress?: number;
+  cash?: Money;
+  bonds?: { npcId: string; delta: number }[];
 }
 
 export interface ScheduledEvent {

@@ -375,7 +375,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         }
       />
       <div className="frame-main">
-        {activePage === 'feed' && (
+        {/* The street renderer keeps one live scene; while a decision shows its own street, the feed's waits. */}
+        {activePage === 'feed' && !(card && !priorityCard) && (
           <StreetBackdrop seed={s.seed} day={s.day} socialClass={s.player.socialClass} neighbourhood={s.player.neighbourhood} happiness={s.player.happiness} health={s.player.health} city={s.city} className="frame-street" />
         )}
         <header className="frame-top">
