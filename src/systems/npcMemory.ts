@@ -14,9 +14,14 @@ export function loyaltyOf(npc: Npc): number {
 }
 
 export function snitchRiskOf(sim: Sim, npc: Npc): number {
+  return npc.snitchRisk ?? baseSnitchRisk(sim, npc);
+}
+
+/** What loyalty, grudges, the heat and how they feel about you say right now, before neglect or a favour moves it. */
+function baseSnitchRisk(sim: Sim, npc: Npc): number {
   const crime = paths(sim).crime;
   const heat = crime.active ? crime.heat : 0;
-  return npc.snitchRisk ?? clamp(Math.round((100 - loyaltyOf(npc)) * 0.7 + npc.grudge * 1.2 + heat * 0.15 - npc.relationship * 0.2), 0, 100);
+  return clamp(Math.round((100 - loyaltyOf(npc)) * 0.7 + npc.grudge * 1.2 + heat * 0.15 - npc.relationship * 0.2), 0, 100);
 }
 
 export function arcOf(npc: Npc): NonNullable<Npc['arc']> | 'drifting' {
@@ -74,10 +79,12 @@ export function tickNpcMemory(sim: Sim): void {
             : npc.relationship < 0 ? -2 : 0;
     npc.loyalty = clamp(loyaltyOf(npc) + drift, 0, 100);
     const neglected = npc.lastMemoryDay === undefined ? sim.state.day - npc.metDay > 365 * 4 : sim.state.day - npc.lastMemoryDay > 365 * 4;
-    let risk = snitchRiskOf(sim, npc);
-    if (neglected) risk += 4;
-    if (crime.active && crime.heat > 40) risk += 3;
-    if (npc.relationship >= 50) risk -= 2;
+    // Re-read from where things stand, then nudge: the old value only ever climbed (+4 for every half-year of
+    // neglect, compounding), so a devoted mother who never shared a new memory ended up labelled an informant.
+    let risk = baseSnitchRisk(sim, npc);
+    if (neglected) risk += 8;
+    if (crime.active && crime.heat > 40) risk += 6;
+    if (npc.relationship >= 50) risk -= 5;
     npc.snitchRisk = clamp(risk, 0, 100);
     npc.arc = arcOf(npc) === 'drifting' ? undefined : (arcOf(npc) as Npc['arc']);
   }

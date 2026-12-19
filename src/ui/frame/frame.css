@@ -645,3 +645,111 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .feed-item.kind-letter.expanded .feed-item-text { -webkit-line-clamp: unset; }
 .feed-divider span, .feed-divider small { padding: 0.15rem 0.6rem; border-radius: var(--radius); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); }
 .feed-divider span { margin-left: -0.6rem; }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   Page headers: every page opens with its section colour, a big title, where things stand, facts in words and faces. */
+
+.page-hero {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.2rem 2.4rem; align-items: end;
+  margin: 0 0 1.8rem; padding: 2rem 2.2rem 1.8rem; border-radius: var(--radius-lg); overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    linear-gradient(120deg, color-mix(in srgb, var(--accent) 12%, var(--bg-raised)), var(--bg-raised) 70%);
+  border: 1px solid var(--accent-line); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+  animation: rise-in var(--t-slow) var(--ease) both;
+}
+.page-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 12px); }
+.page-hero-kicker { margin: 0; font-size: 0.78rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); }
+.page-hero-title { margin: 0.35rem 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 3.6vw, 4.4rem); line-height: 1.02; }
+.page-hero-line { margin: 0.7rem 0 0; max-width: 52rem; font-family: var(--serif); font-size: 1.2rem; line-height: 1.5; color: var(--ink-dim); }
+.page-hero-facts { position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8.5rem, auto); gap: 0.6rem; margin: 0; }
+.page-hero-facts div { padding: 0.75rem 0.95rem; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.page-hero-facts dt { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
+.page-hero-facts dd { margin: 0.3rem 0 0; font-family: var(--serif); font-size: 1.2rem; white-space: nowrap; }
+.page-hero-facts .tone-good dd { color: var(--good); } .page-hero-facts .tone-bad dd { color: var(--bad); } .page-hero-facts .tone-warn dd { color: var(--warn); }
+.page-hero-faces { position: relative; z-index: 1; grid-column: 1 / -1; list-style: none; margin: 0.4rem 0 0; padding: 1.2rem 0 0; border-top: 1px solid var(--line); display: flex; gap: 1.1rem; overflow-x: auto; scrollbar-width: thin; }
+.page-hero-faces li { flex: none; width: 6.2rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.15rem; animation: rise-in var(--t-med) var(--ease) both; }
+.page-hero-faces li:nth-child(n + 2) { animation-delay: 60ms; } .page-hero-faces li:nth-child(n + 4) { animation-delay: 120ms; } .page-hero-faces li:nth-child(n + 6) { animation-delay: 180ms; }
+.page-hero-face-name { margin-top: 0.35rem; font-size: 0.92rem; }
+.page-hero-face-rel { font-size: 0.72rem; color: var(--ink-faint); }
+.page-hero-face-feel { font-family: var(--serif); font-style: italic; font-size: 0.85rem; color: var(--ink-dim); }
+.page-hero-face-feel.tone-good { color: var(--good); } .page-hero-face-feel.tone-bad { color: var(--bad); } .page-hero-face-feel.tone-warn { color: var(--warn); }
+@media (max-width: 1500px) { .page-hero { grid-template-columns: 1fr; } .page-hero-facts { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); } }
+
+/* With a header in place, the old panel title underneath would only repeat it. */
+.frame-page:has(> .page-hero) .panel-head > h2, .frame-page:has(> .page-hero) .panel-kicker { display: none; }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   The shared building blocks (kit.tsx), restyled inside the play frame so every older page gets the new weight:
+   cards with a coloured head, readable type, actions that look pressable, facts as tiles. */
+
+.frame-page .group {
+  margin: 0 0 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--bg-raised)), var(--bg-raised) 6rem);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+.frame-page .group-active { border-color: var(--accent-line); }
+.frame-page .group-locked { background: transparent; box-shadow: none; border-style: dashed; }
+.frame-page .group-head { position: relative; padding: 0.95rem 1.3rem 0.85rem 1.5rem; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.frame-page .group-head::before { content: ''; position: absolute; left: 0; top: 0.8rem; bottom: 0.8rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.frame-page .group-title { font-family: var(--serif); font-weight: 500; font-size: 1.3rem; }
+.frame-page .group-meta { font-size: 0.85rem; color: var(--ink-faint); }
+.frame-page .group-body { padding: 1.1rem 1.3rem 1.2rem; font-size: 1rem; line-height: 1.55; }
+.frame-page .group-body p { color: var(--ink-dim); }
+.frame-page details.group:not([open]) { box-shadow: none; background: color-mix(in srgb, var(--bg-raised) 80%, transparent); }
+.frame-page details.group:not([open]) > .group-head { border-bottom: none; }
+.frame-page details.group > summary.group-head::after { content: '+'; margin-left: 0.8rem; color: var(--accent); font-size: 1.2rem; line-height: 1; }
+.frame-page details.group[open] > summary.group-head::after { content: '−'; }
+.frame-page details.group > summary.group-head:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+.frame-page .panel-head { margin-bottom: 1.1rem; }
+.frame-page .pills { gap: 0.5rem; margin: 0.5rem 0 0.9rem; }
+.frame-page .pill { padding: 0.35rem 0.8rem; font-size: 0.9rem; background: rgba(0, 0, 0, 0.25); }
+.frame-page .pill-label { font-size: 0.68rem; }
+
+.frame-page .act {
+  gap: 0.3rem; padding: 0.85rem 1.1rem; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-elev) 90%, transparent); color: var(--ink); text-align: left; cursor: pointer;
+  transition: border-color var(--t-fast), transform var(--t-fast), background var(--t-fast);
+}
+.frame-page .act:not(:disabled):hover, .frame-page .act:not(:disabled):focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg-elev)); transform: translateY(-1px); }
+.frame-page .act-top strong { font-size: 1.02rem; }
+.frame-page .act-hint { font-size: 0.9rem; line-height: 1.45; }
+.frame-page .act-primary { border-color: var(--accent-line); background: color-mix(in srgb, var(--accent) 14%, var(--bg-elev)); }
+.frame-page .act-tag { color: var(--accent); border-color: var(--accent-line); }
+.frame-page .act-locked, .frame-page .act:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.frame-page .facts { gap: 0.6rem; }
+.frame-page .facts div { padding: 0.65rem 0.85rem; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); border-radius: var(--radius); }
+.frame-page .facts dt { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.frame-page .facts dd { margin: 0.25rem 0 0; font-size: 1.05rem; }
+
+.frame-page .meter .track { height: 6px; border-radius: 3px; }
+.frame-page .lock-note { padding: 1rem 1.2rem; border-radius: var(--radius-lg); border: 1px dashed var(--line-strong); background: rgba(0, 0, 0, 0.18); }
+.frame-page .empty { padding: 2rem; text-align: center; font-family: var(--serif); font-style: italic; color: var(--ink-faint); border: 1px dashed var(--line); border-radius: var(--radius-lg); }
+
+/* People as cards: the inner circle with loyalty in words, then everyone else in a grid of faces. */
+.circle-cards { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 0.8rem; }
+.circle-cards li { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'face id' 'facts facts' 'act act'; gap: 0.7rem 0.9rem; align-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.circle-cards li > .portrait, .circle-cards li > button:first-child { grid-area: face; }
+.circle-card-id { grid-area: id; display: flex; flex-direction: column; min-width: 0; }
+.circle-card-id .person-link { text-align: left; font-size: 1.05rem; }
+.circle-card-id .meta { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.circle-card-facts { grid-area: facts; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; }
+.circle-card-facts div { padding: 0.5rem 0.7rem; border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
+.circle-card-facts dt { font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.circle-card-facts dd { margin: 0.2rem 0 0; font-family: var(--serif); font-size: 1rem; }
+.circle-card-facts .tone-good dd { color: var(--good); } .circle-card-facts .tone-bad dd { color: var(--bad); }
+.circle-card-act { grid-area: act; justify-self: start; padding: 0.4rem 0.9rem; background: none; border: 1px solid var(--accent-line); border-radius: var(--radius); color: var(--accent); font: inherit; font-size: 0.88rem; cursor: pointer; }
+.circle-card-act:hover, .circle-card-act:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+.frame-page .people-group { margin: 1.6rem 0 0; }
+.frame-page .people-group > h3 { display: flex; align-items: baseline; gap: 0.9rem; margin: 0 0 0.8rem; font-family: var(--serif); font-weight: 400; font-size: 1.4rem; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.frame-page .people-group > h3::after { content: ''; flex: 1; height: 1px; background: var(--line-strong); }
+.frame-page ul.people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.7rem; }
+.frame-page ul.people li { padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 7%, var(--bg-raised)), var(--bg-raised) 50%); transition: border-color var(--t-fast), transform var(--t-fast); }
+.frame-page ul.people li:hover { border-color: var(--accent-line); transform: translateY(-1px); }
+.frame-page ul.people li.dead { background: transparent; opacity: 0.6; }
+.frame-page ul.people li > div { display: flex; flex-direction: column; gap: 0.1rem; }
+.frame-page ul.people .person-link { text-align: left; }
+.frame-page ul.people .opinion { font-family: var(--serif); font-style: italic; border: none; background: none; padding: 0; font-size: 0.95rem; }

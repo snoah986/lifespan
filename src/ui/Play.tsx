@@ -58,6 +58,7 @@ import { Clock } from './frame/Clock';
 import { Feed } from './frame/Feed';
 import { Decision, snapshotFor, type Snapshot } from './frame/Decision';
 import { StreetBackdrop } from './frame/StreetBackdrop';
+import { PageHero } from './frame/PageHero';
 import { Portrait } from './frame/Portrait';
 import { StatWordView, YouPanel, subjectOf } from './frame/YouPanel';
 import { AppSettings } from './frame/StartPage';
@@ -284,6 +285,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const note = shiftNote ?? advanceNote;
   const pageBody = (
     <>
+      {!notableMode && <PageHero game={game} page={activePage} />}
       {notableMode && activeNotable ? (
             <NotableWorkspace game={game} id={activeNotable} onChange={refresh} />
           ) : (
@@ -567,30 +569,54 @@ function People({ game, onChange }: { game: Game; onChange: () => void }) {
 
 function InnerCircle({ game, onChange }: { game: Game; onChange: () => void }) {
   const [note, setNote] = useState<string>();
+  const { openPerson } = useProfiles();
   const circle = innerCircle(game.sim);
   if (circle.length === 0) return null;
   return (
     <Group title="Inner circle" meta="loyalty vs the wire" collapsible open>
       <p className="meta">The people who have been here longest. Loyalty is what they will do for you; snitch risk is what they will do when the police ask.</p>
       {note && <p className="shift-note">{note}</p>}
-      <ul className="desk-list">
-        {circle.map((npc) => (
-          <li key={npc.id}>
-            <PersonLink id={npc.id}><strong>{npc.firstName} {npc.surname}</strong></PersonLink>
-            <span className="meta"> · {arcLabel(arcOf(npc))} · loyalty {loyaltyOf(npc)} · snitch {snitchRiskOf(game.sim, npc)}</span>
-            <button
-              data-nav
-              type="button"
-              className="link"
-              onClick={() => {
-                setNote(investInNpc(game.sim, npc.id));
-                onChange();
-              }}
-            >
-              Put a week in
-            </button>
-          </li>
-        ))}
+      <ul className="circle-cards">
+        {circle.map((npc) => {
+          const loyalty = loyaltyOf(npc);
+          const risk = snitchRiskOf(game.sim, npc);
+          const loyal = loyalty >= 90 ? 'would do anything' : loyalty >= 70 ? 'solid' : loyalty >= 45 ? 'steady enough' : loyalty >= 25 ? 'wavering' : 'not to be counted on';
+          const talk = risk >= 70 ? 'would talk' : risk >= 45 ? 'might talk' : risk >= 20 ? 'unlikely to talk' : 'would never talk';
+          return (
+            <li key={npc.id}>
+              <Portrait who={subjectOf(npc, game.state.day)} size={56} onClick={() => openPerson(npc.id)} />
+              <div className="circle-card-id">
+                <PersonLink id={npc.id}>
+                  <strong>
+                    {npc.firstName} {npc.surname}
+                  </strong>
+                </PersonLink>
+                <span className="meta">{arcLabel(arcOf(npc))}</span>
+              </div>
+              <dl className="circle-card-facts">
+                <div className={loyalty >= 70 ? 'tone-good' : loyalty < 45 ? 'tone-bad' : ''} title={`Loyalty ${loyalty}`}>
+                  <dt>Loyalty</dt>
+                  <dd>{loyal}</dd>
+                </div>
+                <div className={risk >= 45 ? 'tone-bad' : risk < 20 ? 'tone-good' : ''} title={`Snitch risk ${risk}`}>
+                  <dt>If the police ask</dt>
+                  <dd>{talk}</dd>
+                </div>
+              </dl>
+              <button
+                data-nav
+                type="button"
+                className="circle-card-act"
+                onClick={() => {
+                  setNote(investInNpc(game.sim, npc.id));
+                  onChange();
+                }}
+              >
+                Put a week in
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </Group>
   );
