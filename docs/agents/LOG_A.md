@@ -24,3 +24,11 @@ Checks: typecheck exit 0; `npm test` 158 files / 1310 tests passed; `npm run val
 Observer: 200 lives, 1945–2010, seed demo, exit 0: mean lifespan 71.6, median 76, ever married 43.5%, expelled 23.0%, descendants 0.20/life, wills 1.5%, content coverage 679/892, missing text 0.00. Compared with A-PT-02 run (71.3 / 43.5% / 0.21 / 1.5%): no rate moved by more than half.
 Assumed: youth record-spending default 12 months (no sourced youth rule in content/justice yet); generic youth court / disposal names by region; youth fines are small (half a week's average earnings) and paid by parents; arrests still follow real heat only (`tickCrime` requires heat or an active operation).
 Next: A-PT-04.
+### 2026-12-19 — A-M2-01 — REVIEW
+
+Did: Audited existing code for inheritance, heirs, estate, World State, contacts and causality. Wrote docs/agents/AUDIT_M2.md with file:line references. No code changed.
+Files: docs/agents/AUDIT_M2.md (new); docs/agents/BOARD.md (row claimed); docs/agents/LOG_A.md.
+Checks: npm ci ok; npm run typecheck ok (tsc + ui); npm test 155 files / 1297 tests passed; npm run validate:content ok (87 files, 892 events, 892 events... 892 events, 30 grammar rules, ...). Observer baseline (50 lives, seed demo): Legacy records 0.04 descendants per life; wills 2.0%.
+Observer: 0.04 descendants/life, 2.0% wills (target ≥1.2 and ≥40%).
+Assumed: none.
+Next: A-M2-02 (wills as a real life beat); fix float round-trip in willPreview. Branch feat/a-m2-01-audit-inheritance (local only; not pushed).
