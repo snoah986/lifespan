@@ -57,7 +57,10 @@
 
 .era-stars { position: absolute; inset: 0; }
 .era-star { position: absolute; transform: translate(-50%, -50%); background: none; border: none; color: #fff; cursor: pointer; display: grid; justify-items: center; gap: 0.6rem; padding: 1rem; }
-.era-star:hover:not(:disabled) { background: none; }
+/* The global button:hover lift (styles.css) would replace the centring transform and shove the star off the pointer,
+   which ends the hover and snaps it back: a flicker loop. Keep the star still. */
+.era-star, .era-star:hover:not(:disabled), .era-star:active, .era-star:focus { transform: translate(-50%, -50%); background: none; border: none; }
+.era-star { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .era-star-dot { width: 0.9rem; height: 0.9rem; border-radius: 50%; background: #fff; box-shadow: 0 0 1rem 0.3rem rgba(190, 210, 255, 0.55), 0 0 3rem 1rem rgba(160, 190, 255, 0.2); transition: transform var(--t-med) var(--ease), box-shadow var(--t-med); animation: pulse-soft 3.2s ease-in-out infinite; }
 .era-star:hover .era-star-dot, .era-star:focus-visible .era-star-dot, .era-star.chosen .era-star-dot { transform: scale(1.8); box-shadow: 0 0 1.4rem 0.6rem rgba(230, 236, 255, 0.85), 0 0 5rem 2rem rgba(160, 190, 255, 0.3); }
 .era-star-year { font-family: var(--serif); font-size: clamp(1.4rem, 2.2vw, 3rem); letter-spacing: 0.04em; text-shadow: 0 0 1rem rgba(0, 0, 0, 0.8); }
