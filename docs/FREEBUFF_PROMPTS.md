@@ -67,8 +67,10 @@ These run alongside the milestones and are not optional:
 5. **Protect `main`:**
    - require a pull request;
    - require the `checks` workflow to pass;
-   - require the review job to pass;
    - no direct pushes.
+
+   Claude Code Review never blocks a merge: its check always counts as passing. The gate is your rule (and the
+   agents'): no merge while a PR has an open Important finding.
 6. **Check the coordination files.** They are already in `docs/agents/` on this branch:
    - `BOARD.md` (filled with the first tickets)
    - `HANDOFF.md`
@@ -178,9 +180,13 @@ docs/DECISIONS.md, AGENTS.md, CLAUDE.md, package.json dependencies, package-lock
     <every ASSUMED: line, or "none">
     ## Not done
     <anything left, or "nothing">
-- The automatic Claude Code review will comment. Fix every point it marks as a blocker in the same PR, push, and let
-  it review again. If you disagree with a point, answer in the PR thread with the file:line evidence; do not argue
-  without evidence, and do not dismiss the review.
+- Claude Code Review reviews every push to your PR. It marks findings Important (red), Nit (yellow) or Pre-existing
+  (purple). Fix every Important finding in the same PR and push; the next review resolves the threads it judges
+  fixed. Do not resolve review threads yourself. Fix Nits when they are cheap. Leave Pre-existing ones, but note
+  them in HANDOFF.md if they are in another lane. If you disagree with a finding, reply in its thread with file:line
+  evidence; the next review reads the reply. Never comment "@claude review stop".
+- A PR is ready for the owner only when its latest review has no open Important finding. Then set the BOARD row to
+  REVIEW.
 - At the start of each session, and before opening a PR, merge the latest main into your branch (git merge, not
   rebase). Resolve conflicts only inside your own lane; if a conflict is in another lane's file, take main's version
   and log it.
@@ -420,69 +426,53 @@ Milestone content:
 
 ---
 
-## 7. Automatic Claude Code review
+## 7. Automatic Claude Code review (chosen: Claude Code Review)
 
-The review rules are in **`REVIEW.md`** at the repo root: blockers and notes, built from `AGENTS.md` and the shared
-rules above. There are two ways to have Claude Code apply them to every agent PR. Pick one.
+The review rules are in **`REVIEW.md`** at the repo root:
+- the invariant breaches it reports as **Important**;
+- the smaller points it reports as **Nit**, at most five per review.
 
-### Option 1 — Claude Code Review (no workflow file)
+### Turn it on (owner, once)
 
-**Needs:** a Team or Enterprise plan. It is billed through usage credits.
+1. **Merge `REVIEW.md` into `main` and protect `main`** (section 2). Code Review reads `REVIEW.md` and `CLAUDE.md`
+   from the protected default branch, so rules on a feature branch are ignored.
+2. **Turn on Review.** As an Owner or Claude Ship admin:
+   - Go to claude.ai → Organization settings → **Claude Ship** (https://claude.ai/admin-settings/claude-ship).
+   - Turn on **Review**.
+   - Connect GitHub and install the Claude GitHub App on `snoah986/lifespan`.
+   - Select the repo and click **Turn on**.
+3. **Set the repo's options:**
+   - **Review runs:** **After every push**, so each fix is re-checked.
+   - **Review level:** **Standard**. Use `@claude review` on a big engine PR if you want a fresh pass.
+4. **Set a monthly spend limit** for the Claude Code Review service at https://claude.ai/admin-settings/usage. There
+   is none until you set one. Three agents pushing all night can run up a lot of reviews.
 
-1. Go to claude.ai → Organization settings → Claude Ship (https://claude.ai/admin-settings/claude-ship).
-2. Install the Claude GitHub App on `snoah986/lifespan`.
-3. Select the repo and click **Turn on**.
-4. Set the trigger to **After every push**. The agents fix blockers by pushing, so every push needs a fresh review.
+Needs a Team or Enterprise plan.
 
-It reads `CLAUDE.md` and the root `REVIEW.md` from the **protected default branch**. Merge `REVIEW.md` into `main`
-and protect `main` before turning it on.
+### How it behaves
+
+- **On the PR:** each review posts a check run named **Claude Code Review** and inline comments:
+  - Important (red);
+  - Nit (yellow);
+  - Pre-existing (purple).
+- **It never blocks a merge.** The check finishes neutral, which GitHub counts as passing. **The rule is: don't merge
+  while an Important finding is open.** The agents' shared rules (§7) say the same.
+- **Re-reviews:** the next review resolves a thread when it judges the issue fixed, and reads replies.
+  - "Code review skipped, no new changes" means nothing new was pushed.
+  - "Code review not repeated, earlier findings still open" means the old findings stand.
+  - Comment `@claude review` to force a new pass.
+- **For a deeper look before merging a large PR,** ask Claude Code in a session: "review PR <n> against REVIEW.md".
 
 Docs:
 - https://code.claude.com/docs/en/code-review-setup.md
 - https://code.claude.com/docs/en/code-review-customize.md
+- https://code.claude.com/docs/en/code-review-pull-requests.md
 - https://code.claude.com/docs/en/code-review-costs.md
 
-### Option 2 — GitHub Action (any plan; you host it)
+### Fallback
 
-1. Add a repo secret: `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` for subscription auth (then use
-   `claude_code_oauth_token:` in the workflow).
-2. Save this as `.github/workflows/claude-review.yml`. It is the documented example from
-   https://code.claude.com/docs/en/github-actions.md, with the prompt pointed at `REVIEW.md`:
-
-```yaml
-name: Claude review
-on:
-  pull_request:
-    types: [opened, synchronize, ready_for_review, reopened]
-jobs:
-  review:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-      issues: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 1
-      - uses: anthropics/claude-code-action@v1
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          plugin_marketplaces: "https://github.com/anthropics/claude-plugins-official.git"
-          plugins: "code-review@claude-plugins-official"
-          prompt: "Read REVIEW.md, AGENTS.md and the ticket in the PR body, then run /code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}. Mark each finding BLOCKER or NOTE as REVIEW.md defines them."
-          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
-```
-
-The workflow is not committed: without the secret it would fail on every PR. Add it once the secret exists, or ask
-Claude Code to.
-
-### Either way
-
-- Don't merge a PR that has an open BLOCKER.
-- For a deeper look at a large PR, ask Claude Code in a session: "review PR <n> against REVIEW.md".
-- PRs from forks get no review. The agents push branches to this repo, so this doesn't affect them.
+If you leave the Team/Enterprise plan, the GitHub Action route works on any plan; see
+https://code.claude.com/docs/en/github-actions.md.
 
 ---
 

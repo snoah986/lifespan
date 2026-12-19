@@ -1,9 +1,18 @@
 # Review rules for LIFESPAN pull requests
 
-Claude Code reads this file, along with `CLAUDE.md` and `AGENTS.md`, when it reviews a pull request. Report each
-finding as a **BLOCKER** or a **NOTE**. A pull request with any blocker is not ready to merge.
+Claude Code Review reads this file from `main`, along with `CLAUDE.md` (and through it `AGENTS.md`), on every pull
+request.
 
-## Blockers
+**Severity:**
+
+- **Important** is reserved for the breaches listed under Blockers below. A pull request with an open Important
+  finding is not ready to merge.
+- **Everything else is a Nit,** including the items under Notes.
+- **Report at most five Nits per review.**
+- **Skip:** generated files under `docs/schemas/` (except to flag that they changed) and screenshots under
+  `docs/agents/shots/`.
+
+## Blockers (report as Important)
 
 1. **Impure core:**
    - React, DOM, `window`, Electron or PixiJS imported anywhere under `src/engine`, `src/world`, `src/npc`,
@@ -64,7 +73,7 @@ finding as a **BLOCKER** or a **NOTE**. A pull request with any blocker is not r
     - graphic violence;
     - discrimination as a flat stat penalty or played for laughs.
 
-## Notes (do not block)
+## Notes (report as Nit)
 
 - Duplicates code that already exists elsewhere in the repo.
 - Numbers shown without words, or a page that can be empty with no explanation.
