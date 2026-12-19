@@ -255,7 +255,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
       context: 'family',
       relationship: 40,
     });
-    for (let tries = 0; usedNames.has(sib.firstName) && tries < 10; tries++) sib.firstName = givenName(region, sib.sex, yearOfDay(sib.birthDay), r);
+    for (let tries = 0; usedNames.has(sib.firstName) && tries < 10; tries++) sib.firstName = givenName(region, sib.sex, yearOfDay(sib.birthDay), r, familyName);
     usedNames.add(sib.firstName);
   }
 
@@ -264,7 +264,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
   for (let i = 0; i < grandparents; i++) {
     createNpc(sim, r, {
       birthDay: birthDayForAge(sim, r, motherAge + r.int(20, 32)),
-      surname: i === 0 ? familyName : undefined,
+      surname: familyName,
       relation: 'grandparent',
       bond: 'family',
       context: 'family',
@@ -273,7 +273,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
   }
 
   const person = createPerson(sim, r, { sex: opts.sex, birthDay, surname: familyName, parents });
-  for (let tries = 0; usedNames.has(person.firstName) && tries < 10; tries++) person.firstName = givenName(region, person.sex, year, r);
+  for (let tries = 0; usedNames.has(person.firstName) && tries < 10; tries++) person.firstName = givenName(region, person.sex, year, r, familyName);
   const zero = money(currencyOfCountry(country), 0n);
   state.player = {
     ...person,

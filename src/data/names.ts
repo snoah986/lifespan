@@ -132,7 +132,43 @@ function bucket(year: number): string {
   return '2020';
 }
 
-export function givenName(region: Region, sex: Sex, birthYear: number, rng: RandomStream): string {
+/** Given names that fit a family surname, so a family does not read as two cultures spliced together. */
+const UK_SURNAME_GIVEN: Record<string, Record<Sex, string[]>> = {
+  'south-asian-muslim': {
+    male: ['Mohammed', 'Muhammad', 'Ali', 'Imran', 'Yusuf', 'Omar', 'Hassan', 'Tariq', 'Ibrahim', 'Rashid'],
+    female: ['Aisha', 'Fatima', 'Zainab', 'Maryam', 'Aaliyah', 'Sana', 'Nadia', 'Shabana', 'Yasmin', 'Amina'],
+  },
+  'south-asian': {
+    male: ['Raj', 'Amit', 'Sanjay', 'Vikram', 'Arjun', 'Ravi', 'Deepak', 'Sunil'],
+    female: ['Priya', 'Anita', 'Sunita', 'Meera', 'Kavita', 'Asha', 'Nisha', 'Rekha'],
+  },
+};
+const US_SURNAME_GIVEN: Record<string, Record<Sex, string[]>> = {
+  hispanic: {
+    male: ['José', 'Luis', 'Carlos', 'Miguel', 'Jorge', 'Diego', 'Mateo', 'Rafael'],
+    female: ['María', 'Sofía', 'Lucía', 'Elena', 'Rosa', 'Camila', 'Isabel', 'Carmen'],
+  },
+  vietnamese: {
+    male: ['Minh', 'Anh', 'Duc', 'Huy', 'Khanh', 'Long', 'Nam', 'Tuan'],
+    female: ['Linh', 'Mai', 'Lan', 'Thao', 'Trang', 'Ngoc', 'Huong', 'Vy'],
+  },
+};
+const UK_MUSLIM_SURNAMES = new Set(['Khan', 'Begum', 'Ali', 'Hussain']);
+const UK_SOUTH_ASIAN_SURNAMES = new Set(['Patel', 'Singh']);
+const US_HISPANIC_SURNAMES = new Set(['Garcia', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Perez', 'Sanchez', 'Ramirez', 'Torres', 'Flores']);
+const US_VIETNAMESE_SURNAMES = new Set(['Nguyen']);
+
+export function givenName(region: Region, sex: Sex, birthYear: number, rng: RandomStream, familySurname?: string): string {
+  if (familySurname) {
+    const ukGroup = UK_MUSLIM_SURNAMES.has(familySurname) ? 'south-asian-muslim' : UK_SOUTH_ASIAN_SURNAMES.has(familySurname) ? 'south-asian' : undefined;
+    const usGroup = US_HISPANIC_SURNAMES.has(familySurname) ? 'hispanic' : US_VIETNAMESE_SURNAMES.has(familySurname) ? 'vietnamese' : undefined;
+    const fit = byRegion(region, {
+      uk: ukGroup ? UK_SURNAME_GIVEN[ukGroup] : undefined,
+      us: usGroup ? US_SURNAME_GIVEN[usGroup] : undefined,
+      de: undefined,
+    });
+    if (fit) return rng.pick(fit[sex]);
+  }
   const table = byRegion(region, { uk: UK_GIVEN, us: US_GIVEN, de: DE_GIVEN });
   return rng.pick(table[bucket(birthYear)]![sex]);
 }

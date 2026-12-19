@@ -132,7 +132,8 @@ function candidates(sim: Sim, role: Role, taken: Set<string>): Npc[] {
     case 'parent':
       return all.filter((n) => n.relation === 'mother' || n.relation === 'father');
     case 'sibling':
-      return byRel('sibling');
+      // Brothers and sisters are near in age: an older sibling is not cast as a small child.
+      return byRel('sibling').filter((n) => Math.abs(ageOf(n, s.day) - age) <= 5);
     case 'grandparent':
       return byRel('grandparent');
     case 'child':
@@ -182,6 +183,8 @@ function createForRole(sim: Sim, role: Role): Npc | undefined {
       return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age), bond: 'ex_partner', context: 'romance', relationship: 10 });
     case 'child':
       return createNpc(sim, rng, { birthDay: sim.state.day, parents: [sim.state.player], relation: 'child', bond: 'family', context: 'family', relationship: 60 });
+    case 'sibling':
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, peerAge), surname: sim.state.player.surname, parents: Object.values(sim.state.npcs).filter((n) => n.relation === 'mother' || n.relation === 'father'), relation: 'sibling', bond: 'family', context: 'family', relationship: 40 });
     case 'colleague':
       return sim.state.player.job || sim.state.player.retired
         ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(18, 60)), context: 'work', occupation: sim.state.player.retired ? 'former colleague' : undefined })
@@ -205,6 +208,13 @@ export function castRoles(sim: Sim, ev: EventDef, preset: Record<string, string>
   const taken = new Set(Object.values(roles));
   for (const role of ev.roles) {
     if (roles[role.id]) continue;
+    // A new baby is a new person, not an older sibling cast in the part.
+    if (ev.id === 'new_arrival_in_the_next_room' && role.id === 'sibling' && role.select === 'sibling') {
+      const baby = createNpc(sim, sim.rng.npc, { birthDay: sim.state.day, surname: sim.state.player.surname, parents: Object.values(sim.state.npcs).filter((n) => n.relation === 'mother' || n.relation === 'father'), relation: 'sibling', bond: 'family', context: 'family', relationship: 50 });
+      roles[role.id] = baby.id;
+      taken.add(baby.id);
+      continue;
+    }
     const pool = candidates(sim, role, taken).filter((n) => check(sim, role.when, { ...roles, [role.id]: n.id }));
     let chosen: Npc | undefined = pool.length > 0 ? sim.rng.events.pick(pool) : undefined;
     if (!chosen && (role.createIfMissing || role.select === 'new_person')) chosen = createForRole(sim, role);
@@ -260,6 +270,17 @@ export function pickContentEvent(sim: Sim): { ev: EventDef; roles: Record<string
 // ---------------------------------------------------------------------------------------------------------------------
 // Cards
 
+/** A moving-day card actually moves the household: a different street of the same class in the same city. */
+function moveToNewStreet(sim: Sim): void {
+  const s = sim.state;
+  const p = s.player;
+  const options = neighbourhoodsOf(s.city, yearOfDay(s.day))[p.socialClass].filter((name) => name !== p.neighbourhood);
+  if (options.length === 0) return;
+  p.neighbourhood = sim.rng.events.pick(options);
+  if (p.assets?.housing?.history) p.assets.housing.history.moves += 1;
+  if (!p.flags.includes('moved_house')) p.flags.push('moved_house');
+}
+
 export function cardFromEvent(sim: Sim, ev: EventDef, roles: Record<string, string>, source: Card['source'] = 'content', causes?: string[]): Card {
   const s = sim.state;
   (s.eventHistory[ev.id] ??= []).push(s.day);
@@ -278,6 +299,7 @@ export function cardFromEvent(sim: Sim, ev: EventDef, roles: Record<string, stri
     roles,
     causes,
   };
+  if (ev.id === 'cardboard_boxes_on_moving_day') moveToNewStreet(sim);
   applyEffects(sim, ev.immediate, roles, ev.id);
   if (card.choices.length === 0) {
     log(sim, { kind: source === 'karma' ? 'karma' : 'event', title: card.title, text: card.body, eventId: ev.id, significance: 2, npcIds: Object.values(roles), causes });

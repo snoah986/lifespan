@@ -91,6 +91,7 @@ Fixed in PR #11 — test: `src/engine/calendarClock.test.ts` (4 tests).
 - Amy appears from nowhere and her outcome jumps "four years" ahead.
 Done when: tests for sibling age gating of events, the new-baby event creating an NPC, a move changing neighbourhood,
 surname coherence within a family, no duplicate people on one screen.
+Fixed in PR pending — test: `src/engine/familyPeople.test.ts` (4 tests).
 
 ### A-PT-06 Money, wages and prices
 - Implausible wages: shop assistant £708.08/wk and machine operative £974.70/wk at 16 (≈ 4× an apprentice). Youth and

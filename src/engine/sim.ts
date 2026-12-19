@@ -90,10 +90,11 @@ export interface NewPersonOptions {
 
 export function createPerson(sim: Pick<Sim, 'state'>, rng: RandomStream, opts: NewPersonOptions): Person {
   const sex = opts.sex ?? (rng.chance(0.5) ? 'female' : 'male');
+  const surname = opts.surname ?? randomSurname(sim.state.region, rng);
   return {
     id: `p${(sim.state.nextId++).toString(36)}`,
-    firstName: givenName(sim.state.region, sex, yearOfDay(opts.birthDay), rng),
-    surname: opts.surname ?? randomSurname(sim.state.region, rng),
+    firstName: givenName(sim.state.region, sex, yearOfDay(opts.birthDay), rng, surname),
+    surname,
     sex,
     pronouns: pronounsFor(sex),
     birthDay: opts.birthDay,

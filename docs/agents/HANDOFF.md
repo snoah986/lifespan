@@ -30,4 +30,11 @@ Until these land, engine text uses `byRegion` wording in `src/systems/youthJusti
 - Duplicate "Month used. Next move <date>": it appears both in `crimeBrief(sim).nextStep` (`src/paths/crimeBrief.ts:85`) and again in `src/ui/CrimePanel.tsx:64`. Show the line in one place only (keep the panel line, or drop the brief's `nextStep` when the panel shows it).
 - Seasonal cards now only fire in their month/date window (December for Christmas, late Dec/early Jan for New Year, November for Bonfire night, October for Halloween, February for Valentine). If an event is seasonal but its id/title has none of those words, add the word to the id/title or ask A to widen `inSeasonalWindow` in `src/engine/events.ts`.
 
+### 2026-12-19 — A-PT-05 people: one list per screen and one label per relative (by A-PT-05, PR pending)
+- Duplicate people on one screen: the same person (or two with the same name) appears twice, e.g. "Muhammad" once as friend and once "from school", and "School friends 10" with 8 shown. Group people by NPC id, not by name, and show each id once; make the count use the same list as the display (B, `src/ui/`).
+- Relation labels: Katie shows "Mother" then "Parent"; pick one label function (from `npc.relation` + `npc.sex`) and use it everywhere; show siblings under "Your people".
+- A friend who walked the player to the gate for eleven weeks shows "Neutral": use `npc.relationship` thresholds, not the `bond` alone.
+- Amy appearing from nowhere and her outcome jumping four years ahead: check `src/ui/` date/age labels (engine `ageOf` is correct on current data).
+- Engine fixes landed: sibling role casting only uses siblings within 5 years of the player's age (older siblings are not cast as small children; a missing sibling is created at a peer age); `new_arrival_in_the_next_room` now creates a real age-0 sibling NPC; `cardboard_boxes_on_moving_day` moves the household to another street of the same class in the same city and increments housing moves; all parents, siblings and grandparents share the player's surname; given names fit South Asian / Hispanic / Vietnamese surnames from the name tables.
+
 ## For the owner
