@@ -146,7 +146,10 @@ If your ticket needs a contract change:
   1. Stop work on that ticket.
   2. Add an entry to docs/agents/PROPOSALS.md: the file, the exact diff you want, why, and what uses it.
   3. Mark the ticket BLOCKED(proposal) on the BOARD.
-  4. Move on to the next ticket.
+  4. Commit that (plus any research notes, e.g. docs/agents/SOURCES_<id>.md) on a branch
+     feat/<lane>-<ticket-id>-proposal and open a PR titled "Proposal: <ticket-id> <short name>". It changes only
+     docs/agents/. Work that is not pushed does not exist: the owner cannot approve what they cannot see.
+  5. Move on to the next ticket.
 Never work around a frozen contract with a parallel type, an `any`, a cast or a duplicate schema.
 
 === 5. FILES NOBODY BUT THE OWNER EDITS ===
@@ -158,6 +161,8 @@ docs/DECISIONS.md, AGENTS.md, CLAUDE.md, package.json dependencies, package-lock
   check pass. If an existing test is wrong, propose the change in QUESTIONS.md and leave it.
 - Every behaviour you add gets a test in the same commit, next to the code (foo.ts → foo.test.ts).
 - Before EVERY commit run all three:  npm run typecheck   npm test   npm run validate:content
+  (Yes, even for a docs-only commit. If npm test cannot run on your machine, that is a blocker: write the exact
+  error in HANDOFF.md under "For the owner" and stop; never commit around it.)
   All three must pass. No exceptions, no "will fix next commit".
 - After any change that affects whole lives (engine, systems, events), also run:
     npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo
