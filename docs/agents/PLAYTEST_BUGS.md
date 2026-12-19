@@ -211,8 +211,9 @@ Content fixes (two smell sentences, "Patriot_Eagle_88", sentence-case event titl
 
 ### C-PT-05 Sourced data A and B need
 Per-district London / New York / Berlin rents and characteristics by era (for A-PT-09), youth and apprentice wage
-rates by era (A-PT-06), youth justice disposals by era for the UK, US and Germany (A-PT-03), and the raising of the
-participation age (A-PT-02). Researcher + verifier pass, `sources` and `confidence` on every figure.
+rates by era (A-PT-06), youth justice disposals by era for the UK, US and Germany (A-PT-03), and the raising of
+the participation age (A-PT-02). Researcher + verifier pass, `sources` and `confidence` on every figure.
+Fixed in PR #8 — test: `src/content/sourcedData.test.ts:12`; data and sources in `docs/agents/SOURCES_c_pt_05.md`.
 
 ---
 

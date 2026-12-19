@@ -32,3 +32,11 @@ Files: `content/events/*` (27 packs), `src/content/playtestTextFixes.test.ts`, d
 Checks: same 17 vitest tests passed; `npm run validate:content` passed.
 Assumed: proper-noun list curated for title sentence-casing; engine-side text fixes need A.
 Next: C-PT-05.
+
+### 2026-12-19 — C-PT-05 — REVIEW
+
+Did: Wrote `docs/agents/SOURCES_c_pt_05.md` with sourced, confidence-tagged data for A-PT-02 (RPA 1947/1973/2013/2015 and NY/German age rules), A-PT-06 (UK NMW youth/apprentice rates 1999–2027, UK NES youth earnings 1979–1988, NY minimum wage 1960–2026, German apprentice pay anchors), A-PT-03 (UK youth justice timeline and YJB 2022/23 + 2024/25 stats, NY Raise the Age and juvenile dispositions, German JGG/StGB), and A-PT-09 (London ONS 2024/25 rents for all 33 boroughs and 30 game neighbourhoods; NYC 2021/2023 NYCHVS borough medians; Berlin 2024 IBB offer rents and BBU existing rents by Bezirk; era backcast rule marked ASSUMED/low). Added `src/content/sourcedData.test.ts`. Ran a separate verifier agent: 228 confirmed, 6 wrong, 9 doesn't say, 0 unreachable; corrected/narrowed all 15 items and replaced Berlin 2026 median source with the official press release.
+Files: `docs/agents/SOURCES_c_pt_05.md`, `src/content/sourcedData.test.ts`, `docs/agents/BOARD.md`, `docs/agents/PLAYTEST_BUGS.md`, `docs/agents/HANDOFF.md`, `docs/agents/LOG_C.md`.
+Checks: `npx vitest run src/content/sourcedData.test.ts src/content/playtestTextFixes.test.ts src/content/childhoodCoverage.test.ts src/content/eraPacks.test.ts` → 23 passed; `npm run validate:content` → Content OK — 88 file(s), 934 events; `npm run typecheck` → exit 0.
+Assumed: older-era per-district rents are low-confidence backcasts from 2024/25 district anchors and citywide curves because official district rent data only starts in the 2020s; content test lives in `src/content/` for the same vitest reason as C-PT-01.
+Next: C-CR-01.
