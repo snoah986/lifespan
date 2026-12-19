@@ -36,25 +36,59 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | C-M2-02 | M2 | C | Fertility by decade (UK) | TODO | |
 | C-M2-03 | M2 | C | Will, funeral and heirloom events and text | TODO | |
 
-## Proposed: crime redesign (do not start)
+## Playtest bugs (owner's videos, 19 Dec 2026)
 
-Plan: `docs/CRIME_REDESIGN.md`. Status **PROPOSED** means waiting for the owner to approve the plan and answer its §11.
-No agent works on these rows until the owner changes them to TODO. Lane X = Claude Code (contracts and engine).
+Details and "done when" for every row: `docs/agents/PLAYTEST_BUGS.md`. These come BEFORE your lane's milestone rows.
+SERIOUS rows first.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| X-CR-01 | Crime | X | Contracts: area economy, turf cells, crews, era crime profiles, music scenes, justice fields + schemas | PROPOSED | |
-| X-CR-02 | Crime | X | Neighbourhood economy sim (deprivation, gentrification) replacing hard-coded sets in `src/world/neighbourhoods.ts` | PROPOSED | |
-| X-CR-03 | Crime | X | Crews as living NPC groups: form, grow, split, move, beef, rank ladders by era | PROPOSED | |
-| X-CR-04 | Crime | X | Belonging score from roots and ties; one age rule for crime; youth grooming with exits | PROPOSED | |
-| X-CR-05 | Crime | X | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street → supply → organised; Kensington route) | PROPOSED | |
-| X-CR-06 | Crime | X | Knife carrying, incidents, victims who persist, fear for non-offenders | PROPOSED | |
-| X-CR-07 | Crime | X | Local justice engine: youth court, joint enterprise, knife minimums, RICO, Jugendstrafrecht (pack-driven) | PROPOSED | |
-| X-CR-08 | Crime | X | Drill / rap exit on the fame path: scene ladder, release studio cards, the street pulls back | PROPOSED | |
-| C-CR-01 | Crime | C | Sourced area history per city and era: London, New York, Berlin, 1945–2026 (verifier pass) | PROPOSED | |
-| C-CR-02 | Crime | C | Turf cell geography: London postcodes, NYC precinct blocks, Berlin Kieze | PROPOSED | |
-| C-CR-03 | Crime | C | Justice pack extensions, all three countries, sourced | PROPOSED | |
-| C-CR-04 | Crime | C | Era crime profiles and fictional crews per city and era | PROPOSED | |
-| C-CR-05 | Crime | C | Event cards: street, knife, grooming, community and families, all five crime types, three cities | PROPOSED | |
-| C-CR-06 | Crime | C | Slang and voice grammar packs per city and era; music scene packs | PROPOSED | |
-| B-CR-01 | Crime | B | Screens: crew, belonging, turf (if approved), court, release studio | PROPOSED | |
+| A-PT-01 | Playtest | A | SERIOUS: football is the career; wire the notable track into football.ts; block full-time jobs | TODO | |
+| A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | TODO | |
+| A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | TODO | |
+| A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | TODO | |
+| A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | TODO | |
+| A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | TODO | |
+| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels | TODO | |
+| A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | TODO | |
+| A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | TODO | |
+| A-PT-10 | Playtest | A | Minigame era skin for future decades | TODO | |
+| B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | TODO | |
+| B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | TODO | |
+| B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | TODO | |
+| B-PT-04 | Playtest | B | Pop-ups: one opaque transmission, no raw numbers | TODO | |
+| B-PT-05 | Playtest | B | Child-appropriate You page and vices panel | TODO | |
+| B-PT-06 | Playtest | B | School screen: sticky bar, dropdowns, last matches list | TODO | |
+| B-PT-07 | Playtest | B | Start screen and family picker polish | TODO | |
+| B-PT-08 | Playtest | B | Factory minigame readability | TODO | |
+| B-PT-09 | Playtest | B | Small text and status lines | TODO | |
+| C-PT-01 | Playtest | C | Childhood events: no empty year | TODO | |
+| C-PT-02 | Playtest | C | Children's football writing; repeated match lines | TODO | |
+| C-PT-03 | Playtest | C | Era voice for 2030s+; dates relative to the player | TODO | |
+| C-PT-04 | Playtest | C | Text fixes: smells, handle "88", Other lives, GCSE subjects, sentence case | TODO | |
+| C-PT-05 | Playtest | C | Sourced data for A-PT-02/03/06/09 | TODO | |
+| X-PT-01 | Playtest | X | Electron window: frameless / fullscreen (Claude Code) | TODO | |
+
+## Crime redesign
+
+Plan: `docs/CRIME_REDESIGN.md` (approved; owner answers in §11). Lane X = Claude Code. Rows marked
+BLOCKED(X-CR-01) wait for the new contracts to be merged. Vertical slice first: the 2010s in all three cities.
+Start these only after your lane's SERIOUS playtest rows are in REVIEW.
+
+| Id | Milestone | Lane | Title | Status | Branch / PR |
+|----|-----------|------|-------|--------|-------------|
+| X-CR-01 | Crime | X | Contracts: area economy, turf cells, crews, era crime profiles, music scenes, justice fields + schemas | TODO | |
+| A-CR-02 | Crime | A | Neighbourhood economy sim (deprivation, gentrification) replacing hard-coded sets in `src/world/neighbourhoods.ts` | BLOCKED(X-CR-01) | |
+| A-CR-03 | Crime | A | Crews as living NPC groups: form, grow, split, move, beef, rank ladders by era | BLOCKED(X-CR-01) | |
+| A-CR-04 | Crime | A | Belonging from roots and ties; one crime age rule; youth grooming with exits | BLOCKED(X-CR-01) | |
+| A-CR-05 | Crime | A | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street → supply → organised; Kensington route) | BLOCKED(X-CR-01) | |
+| A-CR-06 | Crime | A | Knife carrying, incidents, victims who persist, fear for non-offenders | BLOCKED(X-CR-01) | |
+| A-CR-07 | Crime | A | Local justice engine: youth court, joint enterprise, knife minimums, RICO, Jugendstrafrecht (pack-driven) | BLOCKED(X-CR-01) | |
+| A-CR-08 | Crime | A | Drill / rap exit on the fame path: scene ladder, release studio cards, the street pulls back | BLOCKED(X-CR-01) | |
+| C-CR-01 | Crime | C | Sourced area history per city and era: London, New York, Berlin, 1945–2026 (research now; packs after X-CR-01) | TODO | |
+| C-CR-02 | Crime | C | Turf cell geography: London postcodes, NYC precinct blocks, Berlin Kieze (research now) | TODO | |
+| C-CR-03 | Crime | C | Justice pack extensions, all three countries, sourced (research now) | TODO | |
+| C-CR-04 | Crime | C | Era crime profiles and fictional crews per city and era | BLOCKED(X-CR-01) | |
+| C-CR-05 | Crime | C | Event cards: street, knife, grooming, community and families, five crime types, three cities | BLOCKED(X-CR-01) | |
+| C-CR-06 | Crime | C | Slang and voice grammar packs per city and era; music scene packs | BLOCKED(X-CR-01) | |
+| B-CR-01 | Crime | B | Screens: crew, belonging, Map turf layer, court, release studio | BLOCKED(X-CR-01) | |

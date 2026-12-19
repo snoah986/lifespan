@@ -1,7 +1,7 @@
 # Crime path redesign — plan for owner review
 
-Status: **PLAN ONLY.** Nothing here is built. The owner reviews this, then the tickets in `docs/agents/BOARD.md`
-(section "Proposed: crime redesign") move to TODO. New contracts below need the owner's OK (AGENTS.md §4) and, once
+Status: **APPROVED PLAN, not built yet** (owner answered §11 on 19 Dec 2026). Tickets are in `docs/agents/BOARD.md`,
+section "Crime redesign". New contracts below need the owner's OK (AGENTS.md §4) and, once
 approved, a row in `docs/DECISIONS.md` written by the owner.
 
 ## 1. What the owner asked for (survey, 19 Dec 2026)
@@ -151,18 +151,25 @@ All era-bounded and sourced. Examples, not an exhaustive list:
 Plus **local voice and slang** packs per city and era (grammar packs, dry and grounded, never parody), and
 **community and families** events (mothers, youth workers, faith leaders, teachers, victims' families).
 
-## 11. Open questions for the owner
+## 11. Owner answers (19 Dec 2026)
 
-1. **Map.** You didn't tick the map turf layer, but the Map already has "Turf & heat". Feed it from the new model
-   (cheap), or leave the map out of crime?
-2. **Divergence.** Real history drives hotspots "until your life diverges". Is that the player's first serious crime,
-   or a fixed year (e.g. the present day, 2026)?
-3. **Contract change.** This needs new pack kinds (area economy, turf cells, crews, era crime profiles, scenes) and new
-   schema fields in the justice pack. OK to add them as contracts once you approve this plan?
-4. **Order.** All three cities at the same depth means a long build before anything is playable. Agree to ship it in
-   layers (engine for all three, then content for all three, then music), rather than city by city?
+1. **Map: yes.** The Map's "Turf & heat" layer shows the new turf cells, crew borders, contested cells and police
+   operations, month by month (replaces the syndicate-holds-the-roughest-districts rule in `src/ui/map/cityMap.ts`).
+2. **Divergence: the owner asked which is better. Chosen: a hybrid.** The city-wide picture (which areas are hotspots,
+   which crime is in fashion, policing eras, laws) follows sourced history up to the last sourced year of the packs
+   (today 2026), whatever the player does, then the simulation runs it. The player's own crew, the cells it fights over
+   and the NPCs it touches diverge from the first serious act. Why: a single life should not rewrite London's history
+   because of one burglary, but what the player does to their own streets must matter immediately.
+3. **New contracts: yes.** Claude Code adds the pack kinds and schemas (X-CR-01) before any agent builds on them.
+4. **Order: the owner asked which is better. Chosen: layers, with a vertical slice first.** Step 1: contracts and the
+   engine for all three cities, proven on one era (2010s) in London, New York and Berlin at full depth, so the whole
+   loop (economy → crews → belonging → incidents → justice → music exit) is playable early. Step 2: every other era
+   for all three cities, at the same depth. Step 3: polish and balance from playtests. Why: all three cities share one
+   engine, so building it once and proving it on three cities catches city-specific assumptions early, and the owner
+   gets something playable months sooner than "all eras first".
 
-## 12. Proposed tickets
+## 12. Tickets
 
-Listed in `docs/agents/BOARD.md` under "Proposed: crime redesign" with status **PROPOSED**. None start until the owner
-approves this plan and answers §11.
+In `docs/agents/BOARD.md` under "Crime redesign". X-CR-01 (contracts) comes first and is Claude Code's; engine
+rows are Agent A's, screens Agent B's, research and packs Agent C's. Agent C may research now and write packs once
+X-CR-01 is merged.
