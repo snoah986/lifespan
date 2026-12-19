@@ -56,6 +56,7 @@ import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { settleEstate as settleEstateOf } from '../systems/estate';
 import { tickVices } from '../systems/vices';
+import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
 import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
@@ -766,6 +767,7 @@ export class Game {
       studioMonthly(sim);
       this.push(...monthlyDepth(sim));
       this.push(...monthlyPower(sim));
+      this.push(...tickFines(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
       this.push(tickNotableCareer(sim));
     }

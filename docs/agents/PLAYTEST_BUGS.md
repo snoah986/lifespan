@@ -66,6 +66,7 @@ fall on parents or are small; the fine has a due date that actually resolves (pa
 professions closed" must follow spent-conviction rules for youth records. Use `content/justice/` — if a rule is
 missing, write a HANDOFF to Agent C for a sourced entry.
 Done when: tests: 15-year-old charged → youth court path; fine due date resolves; youth record spends on schedule.
+Fixed in PR pending — test: `src/paths/youthJustice.test.ts` (5 tests).
 
 ### A-PT-04 Calendar and clock
 - Seasonal events ignore the date (Christmas Eve on 6 February). Gate seasonal events to their real dates.

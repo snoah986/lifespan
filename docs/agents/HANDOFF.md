@@ -18,4 +18,11 @@ One age table now lives in `src/engine/ageRules.ts`: `AGE_RULES`, `minimumAge(si
 ### 2026-12-19 — A-PT-02 needs a sourced participation-age law (by A-PT-02, PR pending)
 Need: a laws-pack entry for England tagged `raising_participation_age` (raising of the participation age: education or training to 18), with sources and confidence. `src/systems/education.ts raisingParticipationAge(sim)` reads active law tags from `content/laws`; no date is hard-coded in code. Until it lands, the leaving card keeps the lower leaving age.
 Note on C-PT-01 (`content/c-round2`, commit af69713): the 42 new weight-1 events dropped the romance beat deck share to 4.88%, below the 5% guard in `src/systems/romance.test.ts` (npm test fails). C-S-01 hit the same guard and raised `romance_first_meeting` weight in `content/events/adult_1.json` (19 to 21); do the same before opening the PR.
+### 2026-12-19 — A-PT-03 needs sourced youth justice entries (by A-PT-03, PR pending)
+Need in `content/justice/uk_justice_system.json`, `us_justice_system.json`, `de_justice_system.json`:
+1. Youth court / appropriate adult rule per era and country (when under-18s stop going to adult court, and what the court is called).
+2. Youth disposals by era and seriousness: a light disposal (UK referral order), a supervision disposal (UK youth rehabilitation order), and a custody disposal (UK detention and training order; US juvenile detention; DE youth custody / Jugendstrafe) with the years each opens or closes, sourced.
+3. A record-spending rule for youth convictions: a `record_spending` or `rehabilitation` rule whose id contains `youth` (e.g. `uk_youth_record_spending`) with `recordSpentAfterMonths` and its source. `src/systems/youthJustice.ts` reads the shortest active rule with `youth` in its id; with none present it falls back to 12 months (ASSUMED, in QUESTIONS.md).
+Until these land, engine text uses `byRegion` wording in `src/systems/youthJustice.ts` (Youth Court / Family Court / Jugendgericht; referral order / youth rehabilitation order / detention and training order plus US/DE wording) and a fixed 12-month youth spending period. No historical dates are hard-coded in code.
+
 ## For the owner

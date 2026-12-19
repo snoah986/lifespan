@@ -16,6 +16,8 @@ import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, setCaseStatus } from '../engine/justiceLedger';
+import { addFine } from '../systems/fines';
+import { isYouth, offenceName, youthCourtName, youthDisposalName } from '../systems/youthJustice';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
 import { launderingRate } from './crimeScale';
@@ -926,7 +928,10 @@ function arrest(sim: Sim): Card {
   c.charge = Math.round(c.heat);
   c.defence = undefined;
   s.player.stress = clamp(s.player.stress + 15, 0, 100);
-  letter(sim, byRegion(s.region, { uk: 'Crown Prosecution Service', us: 'Office of the District Attorney', de: 'Staatsanwaltschaft Berlin' }), 'Notice of charge', `You have been charged and will appear before the court. You are entitled to legal representation.`);
+  const offence = offenceName(sim);
+  const youth = isYouth(sim);
+  const court = youth ? youthCourtName(sim) : byRegion(s.region, { uk: "Magistrates' Court", us: 'Criminal Court of the City of New York', de: 'Amtsgericht Tiergarten' });
+  letter(sim, byRegion(s.region, { uk: 'Crown Prosecution Service', us: 'Office of the District Attorney', de: 'Staatsanwaltschaft Berlin' }), 'Notice of charge', `You have been charged with ${offence} and will appear before the ${court}.${youth ? ' An appropriate adult will sit with you.' : ' You are entitled to legal representation.'}`);
   // Two steps (crime.ts): choose a lawyer, then how to plead.
   return arrestCard(sim);
 }
@@ -1333,6 +1338,8 @@ function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: strin
   const s = sim.state;
   const p = s.player;
   const c = p.paths.crime;
+  const youth = isYouth(sim);
+  const offence = offenceName(sim);
   if (acquitted) {
     const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
     if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'acquitted');
@@ -1341,18 +1348,20 @@ function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: strin
     return `${note} You walk out of court a free ${p.sex === 'female' ? 'woman' : 'man'}, with the distinct impression that the detectives will be back.`;
   }
   const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
-    if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] });
-    else c.convictions = (c.convictions ?? 0) + 1;
+  const convictedCase = linkedCase ? setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] }) : undefined;
+  if (convictedCase) convictedCase.youth = youth;
+  else c.convictions = (c.convictions ?? 0) + 1;
   if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
   const seized = c.stash && c.stash.units > 0n ? c.stash : undefined;
   c.stash = money(p.money.currency, 0n);
   c.heat = 15;
   const seizedText = seized ? ` The ${cash(sim, seized)} in the stash is confiscated.` : '';
+  if (youth) return concludeYouth(sim, months, note, seizedText, offence);
   if (months <= 4 && (c.convictions ?? 0) === 1) {
     const fine = multiply(awe(sim), 2);
-    pay(sim, multiply(fine, -1));
-    letter(sim, byRegion(s.region, { uk: "Magistrates' Court", us: 'Criminal Court of the City of New York', de: 'Amtsgericht Tiergarten' }), 'Notice of sentence', `You were convicted and fined ${cash(sim, fine)}, with a suspended sentence. Payment is due within 28 days.`);
-    return `${note} A fine of ${cash(sim, fine)} and a suspended sentence: no cell, but a record.${seizedText}`;
+    addFine(sim, fine, { reason: `${offence} — court fine`, days: 28 });
+    letter(sim, byRegion(s.region, { uk: "Magistrates' Court", us: 'Criminal Court of the City of New York', de: 'Amtsgericht Tiergarten' }), 'Notice of sentence', `You were convicted of ${offence} and fined ${cash(sim, fine)}, with a suspended sentence. Payment is due within 28 days; if it is not paid, costs are added and the court is told.`);
+    return `${note} A fine of ${cash(sim, fine)} is due within 28 days, with a suspended sentence: no cell, but a record.${seizedText}`;
   }
   const whole = Math.max(3, Math.round(months));
   imprison(sim, whole);
@@ -1360,6 +1369,26 @@ function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: strin
   const term = whole >= 24 ? `${Math.round(whole / 12)} years` : `${whole} months`;
   letter(sim, byRegion(s.region, { uk: 'Crown Court', us: 'Supreme Court of the State of New York', de: 'Landgericht Berlin' }), 'Notice of sentence', `You were convicted and sentenced to ${term} imprisonment.`);
   return `${note} The sentence is ${term}.${seizedText} The door of the van closes with a sound you will hear in your sleep.`;
+}
+
+/** Youth court (A-PT-03): appropriate adult, youth disposal by seriousness, small fine for the lightest cases. */
+function concludeYouth(sim: Sim, months: number, note: string, seizedText: string, offence: string): string {
+  const court = youthCourtName(sim);
+  const disposal = youthDisposalName(sim, months);
+  if (months <= 4) {
+    const fine = multiply(awe(sim), 0.5);
+    addFine(sim, fine, { reason: `${offence} — youth fine`, days: 28, youth: true });
+    letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}, with an appropriate adult present. Disposal: ${disposal}, with a fine of ${cash(sim, fine)} that your parents pay.`);
+    return `${note} In the ${court}, with an appropriate adult beside you, the offence is ${offence}. The ${disposal}: a small fine of ${cash(sim, fine)} that your parents pay, and no custody.${seizedText}`;
+  }
+  if (months <= 12) {
+    letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}, with an appropriate adult present. Disposal: ${disposal} for 6 months.`);
+    return `${note} In the ${court}, the offence is ${offence}. The ${disposal}: supervision for 6 months, no custody.${seizedText}`;
+  }
+  const youthMonths = Math.min(12, Math.max(3, Math.round(months)));
+  letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}, with an appropriate adult present. Disposal: ${disposal}, ${youthMonths} months.`);
+  imprison(sim, youthMonths);
+  return `${note} In the ${court}, the offence is ${offence}. The ${disposal}: ${youthMonths} months in youth custody.${seizedText}`;
 }
 
 function resolveScandal(sim: Sim, choiceId: string): string {
