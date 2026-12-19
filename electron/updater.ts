@@ -12,6 +12,7 @@
  */
 import { app, BrowserWindow, ipcMain } from 'electron';
 import electronUpdater, { type ProgressInfo, type UpdateInfo } from 'electron-updater';
+import { canUseSourceUpdates, setupSourceUpdates } from './sourceUpdater';
 
 export type UpdateState =
   | { state: 'disabled'; reason: string }
@@ -45,6 +46,12 @@ function disabledReason(): string | undefined {
 }
 
 export function setupAutoUpdates(): void {
+  // Run from a git checkout (npm start): pull and rebuild from GitHub instead of using installer releases.
+  if (canUseSourceUpdates()) {
+    setupSourceUpdates();
+    return;
+  }
+
   // IPC is registered even when updates are disabled, so the UI can always ask and get a clear answer.
   ipcMain.handle('updates:get', () => status);
 

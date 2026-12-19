@@ -35,7 +35,15 @@ export type UpdateState =
   | { state: 'downloading'; version: string; percent: number }
   | { state: 'downloaded'; version: string }
   | { state: 'up-to-date'; version: string; lastChecked: number }
-  | { state: 'error'; message: string; lastChecked?: number };
+  | { state: 'error'; message: string; lastChecked?: number }
+  /** Running from a git checkout: updates are pulled from GitHub and rebuilt (electron/sourceUpdater.ts). */
+  | {
+      state: 'source';
+      phase: 'checking' | 'up-to-date' | 'pulling' | 'installing' | 'building' | 'ready' | 'blocked' | 'error';
+      message: string;
+      branch: string;
+      commit: string;
+    };
 
 declare global {
   interface Window {
