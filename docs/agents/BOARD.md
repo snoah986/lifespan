@@ -44,7 +44,7 @@ SERIOUS rows first.
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
 | A-PT-01 | Playtest | A | SERIOUS: football is the career — now done as A-SP-02 (Sports redesign); no separate patch | BLOCKED(X-SP-01) | |
-| A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | TODO | |
+| A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | IN PROGRESS(A) | feat/a-round2 |
 | A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | TODO | |
 | A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | TODO | |
 | A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | TODO | |
@@ -53,7 +53,7 @@ SERIOUS rows first.
 | A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | TODO | |
 | A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | TODO | |
 | A-PT-10 | Playtest | A | Minigame era skin for future decades | TODO | |
-| B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | TODO | |
+| B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | IN PROGRESS(B) | feat/b-round2 |
 | B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | TODO | |
 | B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | TODO | |
 | B-PT-04 | Playtest | B | Pop-ups: one opaque transmission, no raw numbers | TODO | |
