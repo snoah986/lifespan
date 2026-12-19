@@ -115,3 +115,27 @@ Claude Code's contracts. Social app and fame overlay wait for the fame rework su
 | C-SP-01 | Sports | C | Sport packs: skills, age curves and competition structure by era for every sport and country (sourced; research now) | TODO | |
 | C-SP-02 | Sports | C | Invented clubs and crests per tier and city; very specific skill words per sport | BLOCKED(X-SP-01) | |
 | C-SP-03 | Sports | C | Key-moment, transfer, agent, dressing-room, life-around-the-game and manager event text per sport | BLOCKED(X-SP-01) | |
+
+## Fame, phone and shops
+
+Plan: `docs/FAME_REDESIGN.md` (owner survey 19 Dec 2026). Fame becomes a layer every part of life feeds; a real
+phone page with era apps; a social app that is a game in itself; shops, online shopping and inventory. Rows marked
+BLOCKED(X-FM-01) wait for Claude Code's contracts.
+
+| Id | Milestone | Lane | Title | Status | Branch / PR |
+|----|-----------|------|-------|--------|-------------|
+| X-FM-01 | Fame | X | Contracts: fame layer, device and platform packs, social model, item and shop packs, press model + schemas | TODO | |
+| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event → fame mapping; move fame path onto it | BLOCKED(X-FM-01) | |
+| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | BLOCKED(X-FM-01) | |
+| A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | BLOCKED(X-FM-01) | |
+| A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | BLOCKED(X-FM-01) | |
+| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | BLOCKED(X-FM-01) | |
+| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | BLOCKED(X-FM-01) | |
+| B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | BLOCKED(X-FM-01) | |
+| B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | BLOCKED(X-FM-01) | |
+| B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | BLOCKED(X-FM-01) | |
+| B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | BLOCKED(X-FM-01) | |
+| B-FM-05 | Fame | B | Chronicle legacy page | BLOCKED(X-FM-01) | |
+| C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | TODO | |
+| C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | BLOCKED(X-FM-01) | |
+| C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | BLOCKED(X-FM-01) | |

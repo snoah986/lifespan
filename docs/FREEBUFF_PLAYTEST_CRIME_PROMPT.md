@@ -5,7 +5,7 @@ normal prompt (§4 A, §5 B or §6 C), then the block below with the lane letter
 board, bug list and crime plan live there once merged.
 
 ```text
-=== ROUND 2: PLAYTEST FIXES, SPORTS REDESIGN, CRIME REDESIGN — Agent <A|B|C> ===
+=== ROUND 2: PLAYTEST FIXES, SPORTS, CRIME, FAME REDESIGNS — Agent <A|B|C> ===
 
 You are Agent <A|B|C>. Everything in the shared rules and your lane prompt still applies. This round adds two bodies
 of work. Do them in this order and do not skip ahead.
@@ -15,7 +15,8 @@ of work. Do them in this order and do not skip ahead.
                                     the fix and a "Done when" test. This is your spec for the PT rows.
 2. docs/CRIME_REDESIGN.md         — the approved crime plan. §1 = the owner's decisions, §11 = owner answers.
 2b. docs/SPORTS_REDESIGN.md       — the approved sports plan. §1 = the owner's decisions.
-3. docs/agents/BOARD.md           — sections "Playtest bugs", "Sports redesign", "Crime redesign". Your lane only.
+2c. docs/FAME_REDESIGN.md         — the approved fame, phone, social and shops plan. §1 = the owner's decisions.
+3. docs/agents/BOARD.md           — sections "Playtest bugs", "Sports redesign", "Crime redesign", "Fame, phone and shops". Your lane only.
 Before touching any file named in the bug list, open it and confirm the line still says what the bug list says
 ("seen:" pointers were read on 19 Dec 2026 and may have moved). Cite path:line in your log.
 
@@ -87,8 +88,19 @@ club-led week. Invented clubs on the real league structure. Full transfer flow w
 agency. Management career for anyone at any time. After playing, each route (coaching, punditry, business, fall
 from grace) is its own thing. Social app and fame overlay are NOT in this round (fame rework comes later).
 Rows: A: A-SP-02..07 · B: B-SP-01..04 · C: C-SP-01 (research now), C-SP-02..03. All except C-SP-01 are
-BLOCKED(X-SP-01) until Claude Code merges the sport contracts. Order: after your SERIOUS playtest rows, sports rows
-and crime rows alternate by what is unblocked — sports first when both are.
+BLOCKED(X-SP-01) until Claude Code merges the sport contracts. Order: after your SERIOUS playtest rows, sports, fame and
+crime rows by what is unblocked (see the order line in the fame section).
+
+--- FAME, PHONE AND SHOPS (read docs/FAME_REDESIGN.md; owner decisions in §1 — do not re-ask) ---
+Fame is a layer every part of life feeds (reach by area, separate audiences, love vs heat, decay), by era's media.
+A phone is a real object: once owned it is its own page drawn as an era-correct phone screen; old phones lag; it can
+be snatched, hacked or searched. Social apps by era (parody names) are a game in themselves: posting, comments from
+known NPCs and a generated crowd about what actually happened, DMs, verification, growth, collabs, beefs, money,
+trends, real consequences. Shops by era and area, online shopping, inventory with effects. Press, interviews,
+scandal lifecycle, PR. Fame overlay with an off switch. Lanes become real careers. Chronicle legacy page.
+Everything offline from the writing engine; no real brand, app, paper or person names.
+Rows: A: A-FM-02..07 · B: B-FM-01..05 · C: C-FM-01 (research now), C-FM-02..03. All except C-FM-01 are
+BLOCKED(X-FM-01). Order when several are unblocked: sports, then fame, then crime.
 
 --- EXTRA RULES FOR THIS ROUND ---
 - Tone: violence brief and non-graphic; no glamour; no mockery of victims, areas or communities; dry and grounded.
@@ -109,7 +121,7 @@ QUESTIONS.md, take the smallest choice that matches the plan, mark it ASSUMED, c
 
 ## For the owner
 
-- Claude Code does **X-SP-01** and **X-CR-01** (the new contracts and schemas) and **X-PT-01** (the Electron window). The agents' crime
+- Claude Code does **X-SP-01**, **X-FM-01** and **X-CR-01** (the new contracts and schemas) and **X-PT-01** (the Electron window). The agents' crime
   engine rows wait on X-CR-01, so start that before or alongside the agents.
 - The year-picker fix (`1942bd3`) and these docs are on `claude/pensive-ptolemy-tp1kae`; merge to `main` so the agents
   see them.
