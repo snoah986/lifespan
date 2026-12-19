@@ -317,7 +317,7 @@ DESIGN RULES — the owner chose these; do not drift:
 - Must look right at 1920×1080 and 2560×1440, and scale to 4K.
 - The UI reads game state; it never changes it except through the Game API (advance, choose, acknowledge, and the
   action functions Agent A lists in HANDOFF.md). No gameplay logic in React components: put pure helpers in a .ts
-  file next to the component and test them there (the pattern of src/ui/frame/feed.ts and pageHero.ts).
+  file next to the component and test them there (the pattern of src/ui/frame/pageHero.ts).
 - Hidden traits: never read them in any live-play component. Only ChronicleView may show them, after death.
 - Minigames implement MinigameModule from src/minigames/types.ts, take only the contract's input, use the
   `minigame` RNG stream passed in, and have a preview page in src/minigames/index.html. Follow the folder layout of
