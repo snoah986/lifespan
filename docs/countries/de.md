@@ -94,10 +94,11 @@ Allied status of Berlin; the 1948–49 airlift; transit to West Germany; the Wal
 ## Open items and known unknowns
 
 - **Rent and house prices:** sourced only from 2014 (rent, Berliner Mietspiegel city average) and 2015 (price, the
-  Gutachterausschuss mean for converted pre-1919 flats), both from the IBB Wohnungsmarktbericht 2025 Tabellenband.
+  Gutachterausschuss mean for converted flats built up to 1919), both from the IBB Wohnungsmarktbericht 2025 Tabellenband.
   The flat sizes (60 m² rented, 70 m² bought) are modelled. Earlier years hold rent and prices at their 2014/2015
-  share of average earnings, so West Berlin's rent control (to 1988), the 1990s–2000s slump and the 2010s boom are
-  not in the curve. Rent is what a sitting tenant pays: new lets cost about twice as much (IBB median asking rent
+  share of average earnings, so West Berlin's rent control on older flats (into the late 1980s), the 1990s–2000s slump and
+  the 2010s boom are not in the curve. The independent check judged 2000–2010 flat prices likely 1.3–1.8× too high;
+  no sourced series was found to correct them. Owner-occupied flats exist only from the WEG (in Berlin 10 Aug 1951). Rent is what a sitting tenant pays: new lets cost about twice as much (IBB median asking rent
   2025: €15.78/m²), which the game does not yet separate.
 - **Bank rate:** no DE series (nor UK/US); mortgages use the shared 5% fallback plus the macro cycle.
 - **Not sourced yet:** Berlin's switch-over year from the teaching Staatsexamen to the Master of Education; the year of

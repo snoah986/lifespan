@@ -1,7 +1,7 @@
 {
   "kind": "economics",
   "id": "berlin_weekly_rent",
-  "description": "Weekly net cold rent (Nettokaltmiete, before heating and service charges) of a modelled 60 m2 Berlin flat in an existing tenancy. Anchored to the Berliner Mietspiegel city averages for survey years 2014-2023 (IBB Tabellenband 2025, Tab. 23); earlier years hold rent at its 2014 share of German average earnings and are model estimates. Before 1990 this stands for West Berlin. New lets cost far more than sitting tenancies (IBB median asking rent 2025: 15.78 EUR/m2).",
+  "description": "Weekly net cold rent (Nettokaltmiete, before heating and service charges) of a modelled 60 m2 Berlin flat at the Mietspiegel comparative rent (a stand-in for existing tenancies). Anchored to the Berliner Mietspiegel city averages for survey years 2014-2023 (IBB Tabellenband 2025, Tab. 23); earlier years hold rent at its 2014 share of German average earnings and are model estimates. Before 1990 this stands for West Berlin. New lets cost far more than sitting tenancies (IBB median asking rent 2025: 15.78 EUR/m2).",
   "country": "DE",
   "city": "berlin",
   "metric": "weekly_rent",
@@ -316,7 +316,7 @@
           "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
           "publisher": "Investitionsbank Berlin",
           "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
-          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel), insgesamt 5.84 EUR/m2 net cold per month, survey date 09/2014. Weekly figure is a modelled 60 m2 flat, x 12/52."
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2015), insgesamt 5.84 EUR/m2 net cold per month, survey date 09/2014. Weekly figure is a modelled 60 m2 flat, x 12/52."
         }
       ],
       "confidence": "medium"
@@ -330,7 +330,7 @@
           "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
           "publisher": "Investitionsbank Berlin",
           "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
-          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel), insgesamt 6.39 EUR/m2 net cold per month, survey date 09/2016. Weekly figure is a modelled 60 m2 flat, x 12/52."
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2017), insgesamt 6.39 EUR/m2 net cold per month, survey date 09/2016. Weekly figure is a modelled 60 m2 flat, x 12/52."
         }
       ],
       "confidence": "medium"
@@ -344,7 +344,7 @@
           "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
           "publisher": "Investitionsbank Berlin",
           "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
-          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel), insgesamt 6.72 EUR/m2 net cold per month, survey date 09/2018. Weekly figure is a modelled 60 m2 flat, x 12/52."
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2019), insgesamt 6.72 EUR/m2 net cold per month, survey date 09/2018. Weekly figure is a modelled 60 m2 flat, x 12/52."
         }
       ],
       "confidence": "medium"
@@ -358,7 +358,7 @@
           "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
           "publisher": "Investitionsbank Berlin",
           "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
-          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel), insgesamt 6.79 EUR/m2 net cold per month, survey date 09/2020. Weekly figure is a modelled 60 m2 flat, x 12/52."
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2021, an index update), insgesamt 6.79 EUR/m2 net cold per month, reference date 09/2020. Weekly figure is a modelled 60 m2 flat, x 12/52."
         }
       ],
       "confidence": "medium"
@@ -372,7 +372,7 @@
           "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
           "publisher": "Investitionsbank Berlin",
           "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
-          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel), insgesamt 7.16 EUR/m2 net cold per month, survey date 09/2022. Weekly figure is a modelled 60 m2 flat, x 12/52."
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2023, an index update), insgesamt 7.16 EUR/m2 net cold per month, reference date 09/2022. Weekly figure is a modelled 60 m2 flat, x 12/52."
         }
       ],
       "confidence": "medium"
@@ -386,7 +386,7 @@
           "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
           "publisher": "Investitionsbank Berlin",
           "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
-          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel), insgesamt 7.21 EUR/m2 net cold per month, survey date 09/2023. Weekly figure is a modelled 60 m2 flat, x 12/52."
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2024), insgesamt 7.21 EUR/m2 net cold per month, survey date 09/2023. Weekly figure is a modelled 60 m2 flat, x 12/52."
         }
       ],
       "confidence": "medium"
