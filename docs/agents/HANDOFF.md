@@ -37,4 +37,13 @@ Until these land, engine text uses `byRegion` wording in `src/systems/youthJusti
 - Amy appearing from nowhere and her outcome jumping four years ahead: check `src/ui/` date/age labels (engine `ageOf` is correct on current data).
 - Engine fixes landed: sibling role casting only uses siblings within 5 years of the player's age (older siblings are not cast as small children; a missing sibling is created at a peer age); `new_arrival_in_the_next_room` now creates a real age-0 sibling NPC; `cardboard_boxes_on_moving_day` moves the household to another street of the same class in the same city and increments housing moves; all parents, siblings and grandparents share the player's surname; given names fit South Asian / Hispanic / Vietnamese surnames from the name tables.
 
+### 2026-12-19 — A-PT-06 money: display rule, one net worth, shortfall text (by A-PT-06, PR pending)
+- Price display: call `roundForDisplay(money, day)` from `src/engine/money.ts` before `formatMoney` for prices and large figures (nearest £1 for £100–£999, nearest £10 for £1,000–£9,999, nearest £100 for £10,000+; small sums unchanged). Apply to Desk "Typical home", garage prices, "Hire coach", Business figures, estate figures.
+- One net worth: Desk uses `netWorth(player)` (includes cash, savings, index fund, pension, home equity, car equity). `src/ui/BusinessPanel.tsx:109` adds cash + stocks + bets + businesses by hand and leaves out home and car; `src/ui/shell/Shell.tsx` also computes its own. Use `netWorth(player)` plus business/portfolio values (see `src/systems/estate.ts` `portfolioNetWorth(sim)`) through one helper so every page shows the same number.
+- "No · need £X more" (`src/ui/Desk.tsx:66,124,127,128`): compute `sub(target, s.player.money)` using the same target the action checks (deposit for mortgage, price for cash), then pass through `roundForDisplay` + `formatMoney`; do not add or drop fees in one place only.
+- Wages: `weeklyWage(sim)` and job-market advertised pay now apply `youthWageMultiplier(playerAge(sim))` (under 18: 0.6 of adult; 18–20: 0.8; 21+: 1.0). Show this on the job advert so the lower number is explained.
+
+### 2026-12-19 — A-PT-06 needs sourced youth wage rates in the economics pack (by A-PT-06, PR pending)
+Need in `content/economics/` (C): a sourced youth/apprentice rate series by era for the UK, US and Germany (e.g. a `youth_wage_rates` pack or fields on the earnings packs) with the age bands and their share of the adult rate. `src/engine/sim.ts` `youthWageMultiplier` currently uses ASSUMED 0.6 (under 18) and 0.8 (18–20); when the pack lands, read the bands from it and keep the multiplier as fallback. Also asked in QUESTIONS.md.
+
 ## For the owner

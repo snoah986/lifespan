@@ -6,7 +6,7 @@ import { ATTRIBUTES, type AttributeId } from './attributes';
 import { addYears, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
 import { evalCondition, type ConditionScope } from './conditions';
 import type { Condition } from './conditionTypes';
-import { add, compare, money, scale, type Money } from './money';
+import { add, compare, money, multiply, scale, type Money } from './money';
 import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStream } from './rng';
 import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
 import { careerById } from '../data/careers';
@@ -153,6 +153,17 @@ export function netWorth(player: Player): Money {
 
 export const gbp = (units: bigint): Money => money('GBP', units);
 
+/**
+ * Pay for a young worker as a share of the adult rate. ASSUMED until content/economics carries sourced youth
+ * rates: under-18s earn 60% of the adult rate, 18-20 year-olds 80%. Older workers get the full rate.
+ */
+export function youthWageMultiplier(age: number): number {
+  if (age < 16) return 0;
+  if (age < 18) return 0.6;
+  if (age < 21) return 0.8;
+  return 1;
+}
+
 /** The player's weekly wage (0 if not working). */
 export function weeklyWage(sim: Sim): Money {
   const job = sim.state.player.job;
@@ -161,7 +172,8 @@ export function weeklyWage(sim: Sim): Money {
   const career = careerById(job.careerId);
   const mult = career ? career.wage[job.level] : 1;
   const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + (job.raise ?? 0)))));
-  return scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
+  const paid = scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
+  return multiply(paid, youthWageMultiplier(playerAge(sim)));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
