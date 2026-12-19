@@ -13,7 +13,7 @@
       "oncePerLife": true,
       "weight": 1.2,
       "interrupt": "history",
-      "title": "The Ledger on the Desk",
+      "title": "The ledger on the desk",
       "body": "A senior employee has sent a reporter copies of the company accounts. The files show a supplier being paid through a chain of shell firms. {{@era_news_medium}}",
       "choices": [
         {"id":"publish","label":"Put the records in the open","outcomes":[{"text":"The story runs with your name attached. The documents are clear; the motives are argued over for weeks.","effects":[{"type":"path","path":"fame","reputation":7,"heat":8},{"type":"correspondence","sender":"Company solicitor","subject":"Immediate preservation notice","body":"Preserve every invoice, message and copy of the supplier ledger. The board will meet after the first reports."},{"type":"set_flag","flag":"company_whistleblower_cooperated"}]}]},
@@ -29,7 +29,7 @@
       "oncePerLife": true,
       "weight": 1.5,
       "interrupt": "danger",
-      "title": "The Inspectors at Opening Time",
+      "title": "The inspectors at opening time",
       "body": "Uniformed officers and financial investigators enter just as the shutters go up. They ask for the till records, the supplier invoices and the name of whoever handles the cash.",
       "choices": [
         {"id":"hand_over","label":"Hand over the records","outcomes":[{"text":"The accounts are taken away for examination. You are free to go, though nobody promises the inquiry ends there.","effects":[{"type":"path","path":"crime","heat":-6,"standing":-3},{"type":"correspondence","sender":"Financial investigation unit","subject":"Records received","body":"The material has been logged. Do not destroy or alter any related business records."},{"type":"set_flag","flag":"business_records_seized"}]}]},
@@ -45,7 +45,7 @@
       "oncePerLife": true,
       "weight": 1.1,
       "interrupt": "money",
-      "title": "The Founder in the Advert",
+      "title": "The founder in the advert",
       "body": "A campaign puts your face beside the company ticker. A customer group says the advert hides a price rise and asks whether you knew about it.",
       "choices": [
         {"id":"disclose","label":"Explain what changed and why","outcomes":[{"text":"The answer is specific enough to be checked. It costs the company a clean headline, but the row cools by the evening news.","effects":[{"type":"path","path":"fame","reputation":5,"heat":-3},{"type":"policy","key":"employmentAccessBp","deltaBp":100},{"type":"correspondence","sender":"Investor relations","subject":"Customer statement issued","body":"Your explanation and the pricing schedule have been sent to shareholders and the consumer desk."}]}]},
@@ -60,7 +60,7 @@
       "when": {"all": [{"flag":"business_owner"},{"path":"player.paths.fame.active","op":"==","value":true}]},
       "oncePerLife": true,
       "weight": 1.4,
-      "title": "A Smaller Room, a Better Idea",
+      "title": "A smaller room, a better idea",
       "body": "After the scandal and the cancelled contracts, a local venue offers you one quiet evening to talk about the work you still believe in. A neighbourhood business group asks if you would help them plan a new venture.",
       "choices": [
         {"id":"consult","label":"Help the local group build its plan","outcomes":[{"text":"You make introductions, read the figures and keep your name off the banner. It is a useful way back into the room.","effects":[{"type":"path","path":"fame","reputation":8,"heat":-8,"standing":5},{"type":"money","direction":"in","amount":{"weeksOfIncome":3}},{"type":"correspondence","sender":"Neighbourhood enterprise group","subject":"A place at the table","body":"Thank you for the advice. The first meeting is next month; we have attached the accounts and lease."}]}]},
@@ -75,7 +75,7 @@
       "when": {"all": [{"flag":"business_owner"}]},
       "cooldownYears": 8,
       "weight": 1.3,
-      "title": "A Contract under Public Review",
+      "title": "A contract under public review",
       "body": "The council's procurement committee is reviewing a service contract after a public meeting about wages and access. The local paper wants to know whether your company will accept the revised terms.",
       "choices": [
         {"id":"accept_terms","label":"Accept the wage and access clauses","outcomes":[{"text":"The contract margin is tighter, but the new terms keep the service running and the workers on the rota.","effects":[{"type":"policy","key":"wageBp","deltaBp":150},{"type":"policy","key":"employmentAccessBp","deltaBp":250},{"type":"path","path":"fame","reputation":3},{"type":"correspondence","kind":"job_notice","sender":"City procurement office","subject":"Contract variation accepted","body":"The revised pay and access clauses will apply from the next service period."}]}]},
@@ -91,7 +91,7 @@
       "oncePerLife": true,
       "weight": 1,
       "interrupt": "money",
-      "title": "Questions before the Opening Bell",
+      "title": "Questions before the opening bell",
       "body": "A regulator asks whether the company's political donations were followed by an unusually timed share purchase. The papers have already connected your name to both.",
       "choices": [
         {"id":"cooperate","label":"Give the investigators the trading records","outcomes":[{"text":"The records show the purchase was disclosed. The review continues, but the market receives a clear statement.","effects":[{"type":"path","path":"crime","heat":-3},{"type":"path","path":"fame","reputation":4,"heat":4},{"type":"correspondence","sender":"Market conduct office","subject":"Trading records logged","body":"The account history has been received. A case officer will write if further material is required."}]}]},

@@ -37,7 +37,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Someone Else's Patch",
+      "title": "Someone else's patch",
       "body": "Word reaches you that {{role.rival.firstName}} {{role.rival.surname}} has been doing business on streets your people consider theirs. Nobody has said anything yet. Everybody is waiting to see whether you will.",
       "choices": [
         {
@@ -174,7 +174,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Loose Tongue",
+      "title": "A loose tongue",
       "body": "{{role.associate.firstName}} has been seen drinking with people who ask too many questions, and the police seem to know things they shouldn't.",
       "choices": [
         {
@@ -284,7 +284,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Quiet Word",
+      "title": "A quiet word",
       "body": "Detective {{role.detective.surname}} buys you a drink you did not ask for. The suggestion, made very pleasantly, is that you could help each other: a name now and then, and certain files could go missing.",
       "choices": [
         {
@@ -379,7 +379,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "One Last Job",
+      "title": "One last job",
       "body": "{{role.associate.firstName}} {{role.associate.surname}}, older and greyer, turns up on the doorstep with a proposition and the old grin. One job, a good one, and then everyone goes home rich.",
       "choices": [
         {
@@ -476,7 +476,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Someone From the Business",
+      "title": "Someone from the business",
       "body": "After a performance, a person in a good coat introduces {{role.scout:him}}self as {{role.scout.firstName}} {{role.scout.surname}} and hands you a card. {{role.scout:he:cap}} represents people. {{role.scout:he:cap}} would like to represent you.",
       "choices": [
         {
@@ -576,7 +576,7 @@
       "weight": 1.0,
       "cooldownYears": 3,
       "roles": [],
-      "title": "A Friendly Journalist",
+      "title": "A friendly journalist",
       "body": "A charming stranger at a party turns out to be very interested in your private life, and to have a tape recorder in {{uk:her handbag|us:her purse}}.",
       "choices": [
         {
@@ -642,7 +642,7 @@
       "weight": 1.0,
       "cooldownYears": 2,
       "roles": [],
-      "title": "Awards Night",
+      "title": "Awards night",
       "body": "You are nominated. There is a dinner, a dress code and a long evening of watching other people's names read out, waiting to hear whether yours will be.",
       "choices": [
         {
@@ -734,7 +734,7 @@
       "weight": 3.0,
       "oncePerLife": true,
       "roles": [],
-      "title": "The Old Songs",
+      "title": "The old songs",
       "body": "A promoter writes: there is an audience, older now, that remembers your work fondly. Would you consider doing it all again, one more time?",
       "choices": [
         {
@@ -819,7 +819,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Someone to Rely On",
+      "title": "Someone to rely on",
       "body": "In the long hours of the posting you come to depend on {{role.comrade.firstName}} {{role.comrade.surname}}: a steady voice, a terrible singer, the sort of person you would follow into a building.",
       "choices": [
         {
@@ -881,7 +881,7 @@
       "weight": 1.0,
       "cooldownYears": 10,
       "roles": [],
-      "title": "The Reunion",
+      "title": "The reunion",
       "body": "An invitation to a regimental reunion: a function room, a buffet, and the people who were young with you in uniform, now older than seems possible.",
       "choices": [
         {
@@ -979,7 +979,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Tap on the Shoulder",
+      "title": "A tap on the shoulder",
       "body": "{{role.tutor.firstName}} {{role.tutor.surname}}, who once taught you, invites you to lunch and spends most of it asking about your views, your languages and your discretion. At the end {{role.tutor:he}} says some friends would like to meet you.",
       "choices": [
         {
@@ -1057,7 +1057,7 @@
       "cooldownYears": 5,
       "interrupt": "danger",
       "roles": [],
-      "title": "A Walk-In",
+      "title": "A walk-in",
       "body": "A man from a foreign delegation approaches you in a museum and says, in very careful English, that he would like to change sides. He has a family, a briefcase and about ten minutes.",
       "choices": [
         {
@@ -1141,7 +1141,7 @@
           "select": "partner"
         }
       ],
-      "title": "Where Do You Go?",
+      "title": "Where do you go?",
       "body": "{{role.partner.firstName}} asks, not for the first time, where exactly you were last week, and why your office never seems to have a phone number.",
       "choices": [
         {

@@ -12,7 +12,7 @@
       "roles": [
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Three Hundred New Names",
+      "title": "Three hundred new names",
       "body": "The corridor smells of floor polish and older children, and your name is on a list in a hall built for four hundred. {{role.classmate.firstName}} from the old school has been put in a different form and is already on the far side of the hall.",
       "choices": [
         {
@@ -54,7 +54,7 @@
       "roles": [
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "One Cigarette Between Four",
+      "title": "One cigarette between four",
       "body": "Four of you behind the sports hall with a single cigarette and a shared understanding that none of us can actually afford this. {{role.classmate.firstName}} lights it badly with a match held against the wall.",
       "choices": [
         {
@@ -95,7 +95,7 @@
       "roles": [
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Six Weeks of Mirror",
+      "title": "Six weeks of mirror",
       "body": "Your face has decided to make an announcement, and {{role.classmate.firstName}} has the sort of skin that photographs well. There is a school photograph at the end of the month and every morning begins at the bathroom mirror.",
       "choices": [
         {
@@ -137,7 +137,7 @@
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
         { "id": "father", "select": "father", "when": { "path": "role.father.alive", "op": "==", "value": true } }
       ],
-      "title": "Downstairs, at Eleven",
+      "title": "Downstairs, at eleven",
       "body": "The voices come up through the floor and stop when you move on the boards. {{role.mother.firstName}} and {{role.father.firstName}} have been very polite to each other for weeks, which is worse than the shouting.",
       "choices": [
         {
@@ -180,7 +180,7 @@
       "roles": [
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
       ],
-      "title": "The First One",
+      "title": "The first one",
       "body": "It happens in a maths lesson, of all places, and you sit very still until the bell. {{role.mother.firstName}} has told you about this so calmly that you cannot decide whether it is a medical event or a family ceremony.",
       "choices": [
         {
@@ -223,7 +223,7 @@
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Three Inches in a Summer",
+      "title": "Three inches in a summer",
       "body": "You have grown three inches since July and your wrists are past the end of every sleeve. In the changing room {{role.classmate.firstName}} points out that your ankles are showing, in front of everyone.",
       "choices": [
         {
@@ -266,7 +266,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Choose Three and a Reserve",
+      "title": "Choose three and a reserve",
       "body": "The options form is on the kitchen table with a column to tick and a note about which subjects combine well. {{role.teacher.firstName}} says to pick what you are good at. {{role.parent.firstName}} says to pick something that leads somewhere.",
       "choices": [
         {
@@ -310,7 +310,7 @@
       "roles": [
         { "id": "teacher", "select": "teacher", "createIfMissing": true }
       ],
-      "title": "O-Levels or the Other One",
+      "title": "O-levels or the other one",
       "body": "The school decides who sits O-levels and who goes to the CSE, and the decision is mostly made by an examination at fourteen. {{role.teacher.firstName}} has written three names on the board in green chalk, and yours is not among them.",
       "sources": [
         { "title": "The General Certificate of Education, Ordinary level, and the CSE (1965-1987)", "publisher": "Cambridge Assessment Archives" },
@@ -358,7 +358,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Different Table in the Canteen",
+      "title": "Different table in the canteen",
       "body": "{{role.friend.firstName}} has started sitting with a group from the other year and has adopted two words you would not have heard last term. You are still at the same table, which is now half empty.",
       "choices": [
         {
@@ -400,7 +400,7 @@
       "roles": [
         { "id": "sibling", "select": "sibling", "when": { "path": "role.sibling.alive", "op": "==", "value": true } }
       ],
-      "title": "A Suitcase in the Hall",
+      "title": "A suitcase in the hall",
       "body": "{{role.sibling.firstName}} is leaving — for work, for a course, for a flat with two friends — and the room you have shared or envied is going to be empty by Sunday. The suitcase is already in the hall.",
       "choices": [
         {
@@ -442,7 +442,7 @@
       "roles": [
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Two Barges and a Bet",
+      "title": "Two barges and a bet",
       "body": "The back of the shop is out of sight of the till, and {{role.classmate.firstName}} has already put two chocolate bars in their sleeve. There is a dare in the air and a shopkeeper who has been good to your family for years.",
       "choices": [
         {
@@ -484,7 +484,7 @@
       "roles": [
         { "id": "crush", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Folded Four Times",
+      "title": "Folded four times",
       "body": "The note has been folded into a square and has three words on it that took an hour to choose. {{role.crush.firstName}} is two rows away and the teacher's back is turned for perhaps four seconds.",
       "choices": [
         {
@@ -538,7 +538,7 @@
         { "id": "coach", "select": "new_person", "createIfMissing": true },
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Twenty Minutes to Be Seen",
+      "title": "Twenty minutes to be seen",
       "body": "Every boy and girl in the borough with boots and a parent is here. {{role.coach.firstName}} has a clipboard and twenty minutes and {{role.friend.firstName}} is on the next pitch getting a look.",
       "choices": [
         {
@@ -581,7 +581,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Side One, Number 38",
+      "title": "Side one, number 38",
       "body": "A tape in a plastic box, foam headphones thin as a slice of ham, and a bus that takes forty minutes. {{role.friend.firstName}} has been asking to borrow it for a week.",
       "choices": [
         {
@@ -623,7 +623,7 @@
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "The Phone Line Is Busy",
+      "title": "The phone line is busy",
       "body": "The modem screeches for eleven seconds and then you are on, at forty seconds to load a page. The telephone line is tied up, which means {{role.parent.firstName}} cannot ring your grandmother and everyone in the house knows it.",
       "sources": [
         { "title": "Dial-up internet in British homes, 1992-2004", "publisher": "Science Museum Group" }
@@ -672,7 +672,7 @@
       "roles": [
         { "id": "boss", "select": "boss", "createIfMissing": true }
       ],
-      "title": "Saturday, Eight Till Four",
+      "title": "Saturday, eight till four",
       "body": "The supermarket takes on weekend staff at the minimum it can legally pay, and {{role.boss.firstName}} has explained the tills twice. Your first shift is a Saturday and everyone you know will be in town.",
       "choices": [
         {
@@ -715,7 +715,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Half Past Eleven",
+      "title": "Half past eleven",
       "body": "The last bus went at eleven and you are forty minutes late, and there are two lights on in the house: the hall and the front room. {{role.parent.firstName}} is sitting up.",
       "choices": [
         {
@@ -757,7 +757,7 @@
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Nothing Before Sunset",
+      "title": "Nothing before sunset",
       "body": "For a month each year the household eats before dawn and after sunset, and the school day lands awkwardly in between. {{role.friend.firstName}} has offered to keep you company at lunch, which means sitting opposite you in the canteen for an hour.",
       "choices": [
         {
@@ -799,7 +799,7 @@
       "roles": [
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "January, New Corridors",
+      "title": "January, new corridors",
       "body": "The world you have spent two years learning has been replaced in the middle of a term, and every corridor has a different rule. {{role.classmate.firstName}} is assigned to show you round and has clearly been asked to by a teacher.",
       "choices": [
         {
@@ -842,7 +842,7 @@
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
         { "id": "partner", "select": "new_person", "createIfMissing": true }
       ],
-      "title": "Someone New on Sunday",
+      "title": "Someone new on Sunday",
       "body": "{{role.mother.firstName}} has someone coming for Sunday lunch, and has been making an unusual effort with the table. {{role.partner.firstName}} arrives with a bottle of something and a joke that is not quite for you.",
       "choices": [
         {
@@ -885,7 +885,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Eighty-One Per Cent",
+      "title": "Eighty-one per cent",
       "body": "The letter comes in a window envelope and says your attendance is eighty-one per cent and asks whether there is anything the school should know. {{role.teacher.firstName}} has signed it by hand rather than printed.",
       "choices": [
         {
@@ -927,7 +927,7 @@
       "roles": [
         { "id": "boss", "select": "new_person", "createIfMissing": true }
       ],
-      "title": "Cash in an Envelope",
+      "title": "Cash in an envelope",
       "body": "{{role.boss.firstName}} pays in cash at the end of the Saturday, in an envelope, no questions and no payslip. The money is better than the legal Saturday job and it is not written down anywhere.",
       "choices": [
         {
@@ -971,7 +971,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Lights Go Out",
+      "title": "The lights go out",
       "body": "At half past nine every light in the block goes out at once, and the street fills with people standing in the road looking up. The transistor says the whole city is down and that nothing is coming back tonight.",
       "sources": [
         { "title": "The New York City blackout of 13 July 1977", "publisher": "NYC Department of Records" }
@@ -1017,7 +1017,7 @@
       "roles": [
         { "id": "teacher", "select": "teacher", "createIfMissing": true }
       ],
-      "title": "Kept Behind Again",
+      "title": "Kept behind again",
       "body": "{{role.teacher.firstName}} has kept you behind for the third time about the standard of your work, and this time there is no anger in it at all. The offer on the table is an hour a week, before school, for as long as it takes.",
       "choices": [
         {

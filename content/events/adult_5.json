@@ -23,7 +23,7 @@
       "oncePerLife": true,
       "weight": 5,
       "roles": [],
-      "title": "A Petition for Equal Treatment",
+      "title": "A petition for equal treatment",
       "body": "A neighbourhood group is collecting accounts of discrimination at work and in rented housing. The new city law promises stronger enforcement; organisers want the city to act on it.",
       "choices": [
         {
@@ -89,7 +89,7 @@
       "oncePerLife": true,
       "weight": 10,
       "roles": [],
-      "title": "The Grid Needs Attention",
+      "title": "The grid needs attention",
       "body": "A local engineer warns that overloaded lines could fail again. A tenants’ group is asking officials to fund neighbourhood backup systems before the next summer rush.",
       "choices": [
         {
@@ -157,7 +157,7 @@
       "oncePerLife": true,
       "weight": 7,
       "roles": [],
-      "title": "A Meeting About Rent",
+      "title": "A meeting about rent",
       "body": "Tenants compare rent notices and repairs in the basement of a walk-up. A new stabilization law covers many apartments, but neighbours want to know who will enforce it.",
       "choices": [
         {
@@ -228,7 +228,7 @@
       "oncePerLife": true,
       "weight": 1.2,
       "roles": [],
-      "title": "A City on the Brink",
+      "title": "A city on the brink",
       "body": "The city is struggling to borrow. Neighbours debate layoffs, service cuts, and whether a local recovery fund can protect essential jobs while the state takes control of the budget.",
       "choices": [
         {
@@ -299,7 +299,7 @@
       "oncePerLife": true,
       "weight": 1,
       "roles": [],
-      "title": "A Neighbourhood Keeps Its Lights",
+      "title": "A neighbourhood keeps its lights",
       "body": "After the earlier blackout, a block association has pooled money for emergency lighting and a phone tree. A forecast calls for another strained summer on the grid.",
       "choices": [
         {
@@ -360,7 +360,7 @@
       "oncePerLife": true,
       "weight": 1.3,
       "roles": [],
-      "title": "Talks at the Transit Union Hall",
+      "title": "Talks at the transit union hall",
       "body": "A local transport committee asks you to mediate between workers and management before holiday service is interrupted. Both sides are tired of being treated as a headline.",
       "choices": [
         {
@@ -427,7 +427,7 @@
       "oncePerLife": true,
       "weight": 1.1,
       "roles": [],
-      "title": "A Storm Plan for the Block",
+      "title": "A storm plan for the block",
       "body": "With a major storm approaching, neighbours need a plan for medicines, lifts, and older residents. The city has warned that coastal flooding may cut off whole streets.",
       "choices": [
         {
@@ -494,7 +494,7 @@
       "oncePerLife": true,
       "weight": 1,
       "roles": [],
-      "title": "A Hearing on the Manhattan Toll",
+      "title": "A hearing on the Manhattan toll",
       "body": "Drivers, shopkeepers, disability advocates, and transit riders fill a public hearing about congestion pricing. The MTA is preparing for a launch, but exemptions and local mitigation remain contested.",
       "choices": [
         {

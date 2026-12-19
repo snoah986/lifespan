@@ -35,7 +35,7 @@
           }
         }
       ],
-      "title": "A Name on the Panel",
+      "title": "A name on the panel",
       "body": "You expect an ordinary interview or application review — and find {{role.them.fullName}} sitting across the table. {{role.them:he:cap}} hasn't seen you in {{role.them.yearsKnown}} years, yet {{role.them:his}} face brightens the instant your name is read out.",
       "choices": [
         {
@@ -122,7 +122,7 @@
           }
         }
       ],
-      "title": "An Envelope Through the Door",
+      "title": "An envelope through the door",
       "body": "A thick envelope with no return address drops onto the mat in {{neighbourhood.name}}. Inside is crisp cash and a short handwritten note from {{role.them.fullName}}: 'I'm back on my feet at last, {{player.firstName}}. With interest, and thank you.'",
       "choices": [
         {
@@ -220,7 +220,7 @@
           }
         }
       ],
-      "title": "Behind the Glass Partition",
+      "title": "Behind the glass partition",
       "body": "You sit down to sort out {{a loan application|a lease renewal|a trade reference|a permit}} — and look up to see {{role.them.fullName}} holding your file. Neither of you has forgotten how you parted {{role.them.yearsKnown}} years ago.",
       "choices": [
         {
@@ -326,7 +326,7 @@
           }
         }
       ],
-      "title": "A Quiet Word on the Kerb",
+      "title": "A quiet word on the kerb",
       "body": "Caught in a petty muddle over {{an expired ticket|a council fine|a misplaced permit}}, an official reaches for a pen — then pauses, looks again, and turns out to be {{role.them.fullName}}.",
       "choices": [
         {
@@ -418,7 +418,7 @@
           }
         }
       ],
-      "title": "Tea in the Waiting Room",
+      "title": "Tea in the waiting room",
       "body": "Hours into a grey afternoon on plastic hospital chairs, someone brings out two real mugs of tea and pulls up a seat beside you. It is {{role.them.fullName}}, working the ward desk after all these years, making sure you aren't left staring at the wall alone.",
       "immediate": [
         {
@@ -470,7 +470,7 @@
           }
         }
       ],
-      "title": "A Quiet Remark Across the Table",
+      "title": "A quiet remark across the table",
       "body": "In the middle of a crowded party in {{neighbourhood.name}}, {{role.them.fullName}} appears at the edge of your circle, smiles thinly, and drops a pointed remark about what you did years ago — just loud enough for everyone holding a glass to hear.",
       "choices": [
         {
@@ -564,7 +564,7 @@
           }
         }
       ],
-      "title": "A Word in the Agent's Ear",
+      "title": "A word in the agent's ear",
       "body": "You are ready to sign for {{a decent flat|a garage lock-up|a local allotment plot}} when the clerk calls back to say a character query came up. One surname in the conversation gives it away: {{role.them.fullName}}.",
       "choices": [
         {
@@ -764,7 +764,7 @@
           }
         }
       ],
-      "title": "Smaller Than You Remembered",
+      "title": "Smaller than you remembered",
       "body": "After {{role.them.yearsKnown}} years, you end up standing behind {{role.them.fullName}} in a drizzle-soaked queue — someone who once loomed large in your bad memories, now looking older, shabbier, and distinctly nervous to meet your eye.",
       "choices": [
         {
@@ -834,7 +834,7 @@
           "select": "ally"
         }
       ],
-      "title": "A Quiet Introduction",
+      "title": "A quiet introduction",
       "body": "{{role.ally.firstName}} drops by with a card and a name: someone {{role.ally:he}} knows is looking for a reliable pair of hands for {{a tidy piece of side work|a step up in pay|a short contract}}. 'I already told them you're straight as a die.'",
       "choices": [
         {
@@ -920,7 +920,7 @@
           }
         }
       ],
-      "title": "The New Inspector",
+      "title": "The new inspector",
       "body": "Word goes round the floor that {{an outside auditor|the new supplier liaison|head office's troubleshooter}} is coming through every file with a fine comb — and when the door opens, it is {{role.them.fullName}}.",
       "choices": [
         {
@@ -1000,7 +1000,7 @@
           }
         }
       ],
-      "title": "Found During a Clear-Out",
+      "title": "Found during a clear-out",
       "body": "A parcel arrives in the post from {{role.them.fullName}}: three blurred snapshots, a spare brass key, and a handful of old letters turned up while moving house. The slip inside reads only: 'Thought you might want these back. Hope life's been kind.'",
       "choices": [
         {
@@ -1061,7 +1061,7 @@
           "select": "ally"
         }
       ],
-      "title": "A Spare Key Worth Gold",
+      "title": "A spare key worth gold",
       "body": "Returning home late from away, you find {{role.ally.firstName}} waiting on your step with towels and a wrench: {{role.ally:he}} spotted water seeping under the front sill, used the spare key you trusted {{role.ally:him}} with years ago, and turned the stopcock before the ceiling came down.",
       "immediate": [
         {
@@ -1119,7 +1119,7 @@
           }
         }
       ],
-      "title": "Short Memory, Long Ledger",
+      "title": "Short memory, long ledger",
       "body": "In front of half the regulars in {{neighbourhood.name}}, {{role.them.fullName}} steps up to the bar beside you and reminds everyone cleanly that you still owe {{role.them:him}} for the mess you left {{role.them.yearsKnown}} years ago.",
       "choices": [
         {
@@ -1206,7 +1206,7 @@
           }
         }
       ],
-      "title": "Ten Years Too Late, Perhaps",
+      "title": "Ten years too late, perhaps",
       "body": "Outside the station in {{neighbourhood.name}}, {{role.them.fullName}} touches your sleeve hesitantly. Looking older and tired, {{role.them:he}} says {{role.them:he}} has wanted to apologise for years and couldn't walk past one more time without saying so.",
       "choices": [
         {
@@ -1276,7 +1276,7 @@
           "select": "nemesis"
         }
       ],
-      "title": "A Quiet Knife in the Post",
+      "title": "A quiet knife in the post",
       "body": "An opportunity you had practically sewn up vanishes overnight after somebody sends an anonymous letter full of sharp half-truths — details only {{role.nemesis.fullName}} would know how to twist.",
       "choices": [
         {
@@ -1349,7 +1349,7 @@
           "select": "nemesis"
         }
       ],
-      "title": "Cooling Chairs",
+      "title": "Cooling chairs",
       "body": "Over a month, people you used to nod to along {{neighbourhood.name}} begin crossing the road early or cancelling plans. Then you spot {{role.nemesis.fullName}} buying drinks in the corner with two of them, leaning in eagerly.",
       "choices": [
         {
@@ -1436,7 +1436,7 @@
           "select": "nemesis"
         }
       ],
-      "title": "Someone Made a Phone Call",
+      "title": "Someone made a phone call",
       "body": "Out of nowhere, {{a council enforcement officer|a licensing inspector|an aggressive debt query}} arrives asking pointed questions phrased almost word for word like an old quarrel you had with {{role.nemesis.fullName}}.",
       "choices": [
         {
@@ -1516,7 +1516,7 @@
           "select": "nemesis"
         }
       ],
-      "title": "On Your Own Street",
+      "title": "On your own Street",
       "body": "Coming up the pavement in {{neighbourhood.name}}, you find {{role.nemesis.fullName}} waiting near your gate, voice raised just enough for twitching curtains up and down the terrace to catch every word.",
       "choices": [
         {
@@ -1587,7 +1587,7 @@
           "select": "nemesis"
         }
       ],
-      "title": "A Note Through a Mutual Face",
+      "title": "A note through a mutual face",
       "body": "After {{role.nemesis.yearsKnown}} years of cold war, word reaches you that {{role.nemesis.fullName}} wants twenty minutes in a quiet café — 'Too old for this, {{player.firstName}}. Let's draw a line under it, or keep swinging.'",
       "choices": [
         {

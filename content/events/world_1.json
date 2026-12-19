@@ -10,7 +10,7 @@
       "age": { "min": 16, "max": 80 },
       "when": { "any": [ { "path": "world.crackdown", "op": "==", "value": true }, { "path": "player.paths.crime.heat", "op": ">=", "value": 30 } ] },
       "cooldownYears": 2,
-      "title": "Stop and Search",
+      "title": "Stop and search",
       "body": "Since the papers started printing names, there are uniforms on every corner of {{neighbourhood.name}}. Two of them want a word with you.",
       "choices": [
         { "id": "comply", "label": "Turn out your pockets", "outcomes": [ { "text": "They find nothing worth writing down, and write it down anyway.", "effects": [ { "type": "life_stat", "target": "player", "stat": "stress", "delta": 6 } ] } ] },
@@ -27,7 +27,7 @@
       "age": { "min": 18, "max": 90 },
       "when": { "path": "world.divergence", "op": ">=", "value": 1 },
       "cooldownYears": 3,
-      "title": "A Meeting in the Church Hall",
+      "title": "A meeting in the church hall",
       "body": "Things have not gone the way anyone expected, and {{neighbourhood.name}} has opinions. There is a meeting tonight.",
       "choices": [
         { "id": "go", "label": "Go and speak", "outcomes": [ { "text": "You say your piece. Some nod. A man at the back writes down your name.", "effects": [ { "type": "life_stat", "target": "player", "stat": "happiness", "delta": 3 }, { "type": "policy", "key": "unrestBp", "deltaBp": -100 } ] } ] },
@@ -41,7 +41,7 @@
       "age": { "min": 18, "max": 90 },
       "when": { "any": [ { "path": "world.anchors.public_icon_uk", "op": "==", "value": true }, { "path": "world.anchors.public_icon_us", "op": "==", "value": true } ] },
       "cooldownYears": 4,
-      "title": "The Biography",
+      "title": "The biography",
       "body": "A publisher would like your life in hardback, preferably before anyone else writes it for you.",
       "choices": [
         { "id": "accept", "label": "Sign and sit for the interviews", "outcomes": [ { "text": "A ghostwriter moves into your afternoons and asks about your mother.", "effects": [ { "type": "money", "direction": "in", "amount": { "weeksOfIncome": 8 } }, { "type": "path", "path": "fame", "reputation": 4 } ] } ] },
@@ -55,7 +55,7 @@
       "age": { "min": 21, "max": 90 },
       "when": { "any": [ { "path": "world.diverged.intelligence", "op": ">=", "value": 1 }, { "path": "player.paths.intelligence.active", "op": "==", "value": true } ] },
       "oncePerLife": true,
-      "title": "The Inquiry",
+      "title": "The inquiry",
       "body": "A select committee would like to know what happened. You were asked never to say.",
       "choices": [
         { "id": "silent", "label": "Say nothing", "outcomes": [ { "text": "You are thanked for your time in a tone that thanks you for nothing.", "effects": [ { "type": "path", "path": "intelligence", "standing": 5 } ] } ] },

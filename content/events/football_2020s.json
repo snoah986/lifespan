@@ -6,7 +6,7 @@
     {
       "id": "fb_academy_under_review",
       "category": "career_fame",
-      "title": "Under Review",
+      "title": "Under review",
       "body": "The retained list goes up on a Friday, as it always does, pinned beside the physio room like a parish notice. Your name is not in the column marked Retained, nor in the one marked Released. It sits alone under a heading someone has typed in bold: Under Review. The academy manager says you have until the spring to make it a short conversation.",
       "stages": [
         "adolescence"
@@ -322,7 +322,7 @@
     {
       "id": "fb_academy_first_team_training",
       "category": "career_fame",
-      "title": "Called Up to Train",
+      "title": "Called up to train",
       "body": "A text at seven in the morning: first-team training, ten o'clock, bring your own boots. You are there to make up the numbers in a small-sided game, and everyone knows it, and you know that everyone knows it.",
       "stages": [
         "adolescence"
@@ -490,7 +490,7 @@
     {
       "id": "fb_academy_boot_offer",
       "category": "career_fame",
-      "title": "A Pair of Boots",
+      "title": "A pair of boots",
       "body": "A rep from Strivon, who make boots in colours not found in nature, wants to send you free pairs and, in return, the occasional photo. There is also a 'content agreement', six pages long, which your {{uk:mum|us:mom}} has read twice and understood once.",
       "stages": [
         "adolescence"
@@ -616,7 +616,7 @@
     {
       "id": "fb_academy_exams_clash",
       "category": "career_fame",
-      "title": "Exams Week",
+      "title": "Exams week",
       "body": "Your {{uk:GCSEs|us:finals}} land in the same fortnight as a youth cup semi-final and two scout-heavy friendlies. The education officer at the academy, who takes her job more seriously than anyone else in the building, would like a word.",
       "stages": [
         "adolescence"
@@ -870,7 +870,7 @@
     {
       "id": "fb_academy_agent_gift",
       "category": "career_fame",
-      "title": "The Man With the Trainers",
+      "title": "The man with the trainers",
       "body": "Someone has been talking to your family. A pair of limited-edition trainers arrives at the house, then a phone call about 'representation', then an invitation to dinner. At your age it is against the rules for an agent to sign you. Everyone involved knows the rules, which is why nobody mentions them.",
       "stages": [
         "adolescence"
@@ -990,7 +990,7 @@
     {
       "id": "fb_nl_shift_clash",
       "category": "career_fame",
-      "title": "Tuesday Nights",
+      "title": "Tuesday nights",
       "body": "Your day-job rota has you on lates on Tuesdays and Thursdays from next month, which is to say on training nights. The {{uk:gaffer|us:coach}}, who also runs a {{uk:plastering firm|us:plumbing business}}, says he understands. He says it in the voice of a man who will pick someone else.",
       "stages": [
         "adulthood"
@@ -1130,7 +1130,7 @@
     {
       "id": "fb_nl_envelope",
       "category": "money",
-      "title": "The Envelope",
+      "title": "The envelope",
       "body": "Saturday's wages come in a brown envelope from the chairman's jacket, as they have since the club was founded. This season the treasurer has started asking whether everybody is 'all square with {{uk:HMRC|us:the IRS}}'. He asks it looking at the floor.",
       "stages": [
         "adulthood"
@@ -1236,7 +1236,7 @@
     {
       "id": "fb_nl_cup_draw",
       "category": "career_fame",
-      "title": "The Draw",
+      "title": "The draw",
       "body": "The cup draw is on the radio at Monday lunchtime and the whole club listens to it in the bar. Your number comes out next to a top-flight side. By teatime there is a camera crew outside the tea hut and the chairman is wearing a tie.",
       "stages": [
         "adulthood"
@@ -1385,7 +1385,7 @@
     {
       "id": "fb_nl_sunday_ringer",
       "category": "money",
-      "title": "A Sunday Morning",
+      "title": "A Sunday morning",
       "body": "A man from a Sunday league side wants you as a ringer for their cup final. Cash, under a false name, on a council pitch with dog walkers on the touchline. It breaks your registration rules, and possibly your ankle.",
       "stages": [
         "adulthood"
@@ -1497,7 +1497,7 @@
     {
       "id": "fb_nl_scout",
       "category": "career_fame",
-      "title": "A Scout in the Stand",
+      "title": "A scout in the stand",
       "body": "There is a man in the stand with a notepad and a club coat zipped to the chin, and everyone on the pitch has seen him. Word in the dressing room is that he is from a league club looking for {{uk:a striker|us:a forward}}, or a full-back, or nobody in particular.",
       "stages": [
         "adulthood"
@@ -1616,7 +1616,7 @@
     {
       "id": "fb_deadline_call",
       "category": "career_fame",
-      "title": "Deadline Day",
+      "title": "Deadline day",
       "body": "Nine in the morning on the last day of the window, and {{role.agent.firstName}} is already on the phone. {{uk:Castlegate United|us:Harlem River SC}} have made an offer. Your own club would take it. There is a medical slot at four and a helicopter, apparently, though {{role.agent.firstName}} may be exaggerating about the helicopter.",
       "stages": [
         "adulthood"
@@ -1778,7 +1778,7 @@
     {
       "id": "fb_deadline_medical",
       "category": "career_fame",
-      "title": "The Medical",
+      "title": "The medical",
       "body": "A private clinic off a motorway junction. A doctor who doesn't look up, a scan, a treadmill and a stack of forms. At half six somebody notices something about your old ankle and calls somebody else. The window shuts at eleven.",
       "stages": [
         "adulthood"
@@ -1934,7 +1934,7 @@
     {
       "id": "fb_deadline_aftermath",
       "category": "career_fame",
-      "title": "New Dressing Room",
+      "title": "New dressing room",
       "body": "Two months in and the new place is still a building where you don't know which door the canteen is behind. The captain, {{role.captain.firstName}}, has been polite in a way that isn't the same as friendly. The fans haven't made up their minds.",
       "stages": [
         "adulthood"
@@ -2054,7 +2054,7 @@
     {
       "id": "fb_agent_fee",
       "category": "money",
-      "title": "Ten Per Cent",
+      "title": "Ten per cent",
       "body": "{{role.agent.firstName}} has negotiated your new deal, and also, it turns out, a fee from the club for doing so, and a 'consultancy' from an intermediary in another country whom you have never met. The paperwork is very tidy. That is not reassuring.",
       "stages": [
         "adulthood"
@@ -2228,7 +2228,7 @@
     {
       "id": "fb_dressing_room_rift",
       "category": "career_fame",
-      "title": "Two Tables",
+      "title": "Two tables",
       "body": "The canteen has two tables now. On one, the senior pros who think the manager's methods are rubbish. On the other, the younger lads who think the senior pros are finished. {{role.teammate.firstName}} keeps a seat free for you on the first. Nobody has asked you which table you are on, which means everyone already has.",
       "stages": [
         "adulthood"
@@ -2383,7 +2383,7 @@
     {
       "id": "fb_tabloid_leak",
       "category": "celebrity",
-      "title": "Sources Close to the Player",
+      "title": "Sources close to the player",
       "body": "{{uk:The Morning Bugle|us:The Daily Ledger}} has a story about you: a row with the manager, a hotel bar, a quote in inverted commas you don't remember saying. The byline is {{role.journalist.fullName}}. Somebody inside the club has been talking.",
       "stages": [
         "adulthood"
@@ -2524,7 +2524,7 @@
     {
       "id": "fb_painkillers",
       "category": "health",
-      "title": "Before the Final",
+      "title": "Before the final",
       "body": "The cup final is tomorrow and your foot has a crack in it that the scan shows as a faint grey line. The club doctor lays out the options without any hurry: an injection that will numb it for ninety minutes, or the bench. She says plainly that numbing an injury means you cannot feel it getting worse.",
       "stages": [
         "adulthood"
@@ -2852,7 +2852,7 @@
     {
       "id": "fb_callup",
       "category": "career_fame",
-      "title": "The Squad List",
+      "title": "The squad list",
       "body": "The national squad is announced at two o'clock on a Thursday, and you are watching it on your phone in a supermarket car park like everybody else. Your name is the twenty-third of twenty-three. The phone does not stop for an hour.",
       "stages": [
         "adulthood"
@@ -2972,7 +2972,7 @@
     {
       "id": "fb_international_debut",
       "category": "career_fame",
-      "title": "Seventy-Eighth Minute",
+      "title": "Seventy-eighth minute",
       "body": "Two-nil up against a side you could not find on a map. In the seventy-eighth minute the fourth official holds up a board with your number on it. Your {{uk:mum|us:mom}} is somewhere in the stand, holding a flag the wrong way up.",
       "stages": [
         "adulthood"
@@ -3089,7 +3089,7 @@
     {
       "id": "fb_abuse_after_miss",
       "category": "celebrity",
-      "title": "After the Penalty",
+      "title": "After the penalty",
       "body": "You missed. Low, to the keeper's left, which is where you always put it, which is why the keeper went that way. By midnight your phone has filled with messages from strangers about your family, your face and your future, some of them in emojis. A few are much worse than that.",
       "stages": [
         "adulthood"
@@ -3230,7 +3230,7 @@
     {
       "id": "fb_gambling_sponsor",
       "category": "money",
-      "title": "On the Shirt",
+      "title": "On the shirt",
       "body": "The club's new shirt sponsor is BetHarbour, whose adverts feature men in a pub cheering a phone. They want a player for a campaign, and they've picked you. The fee is large. A charity you once visited, which works with people who've lost homes to gambling, has your number.",
       "stages": [
         "adulthood"
@@ -3348,7 +3348,7 @@
     {
       "id": "fb_teammate_debt",
       "category": "money",
-      "title": "A Word in the Car Park",
+      "title": "A word in the car Park",
       "body": "{{role.teammate.firstName}} waits by your car after training, which has never happened before. There is a betting debt, a large one, to some men who are not a bookmaker. {{role.teammate.firstName}} needs money by Friday. Footballers are forbidden to bet on football. {{role.teammate.firstName}} has been betting on football.",
       "stages": [
         "adulthood"
@@ -3508,7 +3508,7 @@
     {
       "id": "fb_teammate_debt_return",
       "category": "money",
-      "title": "Paid Back",
+      "title": "Paid back",
       "body": "{{role.teammate.firstName}} turns up at your door with an envelope and a bottle of something good. It has been a long year: no bets, a counsellor, a move to a smaller club. The envelope has most of what you lent.",
       "stages": [
         "adulthood"
@@ -3604,7 +3604,7 @@
     {
       "id": "fb_contract_year",
       "category": "money",
-      "title": "Final Year",
+      "title": "Final year",
       "body": "Your contract runs out in June. The club have offered terms, on the same money, and say it is the best they can do. {{role.agent.firstName}} says it isn't. The fans have noticed you haven't signed, and a few have strong views.",
       "stages": [
         "adulthood"
@@ -3781,7 +3781,7 @@
     {
       "id": "fb_manager_sacked",
       "category": "career_fame",
-      "title": "The Manager Has Left the Club",
+      "title": "The manager has left the club",
       "body": "The club statement goes out at 7:40 in the morning: by mutual consent, thanks for {{role.manager:his}} efforts, wish {{role.manager:him}} well. {{role.manager.firstName}} picked you when nobody else would. By ten there is an interim in a club tracksuit two sizes too big.",
       "stages": [
         "adulthood"
@@ -3900,7 +3900,7 @@
     {
       "id": "fb_var_controversy",
       "category": "celebrity",
-      "title": "On Review",
+      "title": "On review",
       "body": "The goal stands for three minutes while somebody in a windowless room off the {{uk:M4|us:Turnpike}} draws lines on a still frame. Then the referee walks to the monitor, makes a rectangle in the air with his fingers, and it's gone. Your armpit, apparently, was offside. A microphone is waiting for you in the tunnel.",
       "stages": [
         "adulthood"
@@ -4039,7 +4039,7 @@
     {
       "id": "fb_charity_match",
       "category": "leisure",
-      "title": "A Charity Match",
+      "title": "A charity match",
       "body": "An invitation to play in the charity match at a big stadium: retired legends, two comedians, a boy band and a former cabinet minister who insists on taking the penalties. It's for a children's hospital, it's on television, and it's in the middle of your rest week.",
       "stages": [
         "adulthood"
@@ -4177,7 +4177,7 @@
     {
       "id": "fb_loan_move",
       "category": "career_fame",
-      "title": "A Season Away",
+      "title": "A season away",
       "body": "The manager calls you into his office, which is a portakabin with a sofa, and says the words every young player dreads and some secretly want: 'We think a loan would do you good.' {{uk:Hollins Park Rangers|us:Lakeview Union}}, two divisions down, want you for the season.",
       "stages": [
         "adulthood"
@@ -4300,7 +4300,7 @@
     {
       "id": "fb_hamstring_scan",
       "category": "health",
-      "title": "Grade Two",
+      "title": "Grade two",
       "body": "Something went at the back of your thigh with a sound that only you heard. Now you are in a tube, listening to a machine knock, while the club doctor and a physio look at a screen and say nothing in particular. Grade two, they say. Four to six weeks. Unless.",
       "stages": [
         "adulthood"
@@ -4453,7 +4453,7 @@
     {
       "id": "fb_rival_elbow",
       "category": "career_fame",
-      "title": "An Elbow",
+      "title": "An elbow",
       "body": "Corner kick, sixtieth minute. {{role.opponent.firstName}}, the centre-half who has been holding your shirt all afternoon, jumps with an elbow, and the referee is looking the other way. You can taste blood.",
       "stages": [
         "adulthood"
@@ -4620,7 +4620,7 @@
     {
       "id": "fb_kids_shirt",
       "category": "leisure",
-      "title": "The Shirt",
+      "title": "The shirt",
       "body": "A group of kids is waiting at the barrier after the game, one of them holding a sign in felt-tip that says your name and SHIRT PLEASE and a drawing of you that is mostly teeth. Your shirt is soaked and the club charges you for every one you give away.",
       "stages": [
         "adulthood"
@@ -4732,7 +4732,7 @@
     {
       "id": "fb_journalist_lunch",
       "category": "celebrity",
-      "title": "Off the Record",
+      "title": "Off the record",
       "body": "{{role.journalist.fullName}}, who covers the club for a paper and is better informed than most of the coaching staff, asks you to lunch. 'Off the record,' {{role.journalist:he}} says, which in this trade is a hope, not a promise.",
       "stages": [
         "adulthood"
@@ -4883,7 +4883,7 @@
     {
       "id": "fb_journalist_favour",
       "category": "celebrity",
-      "title": "A Favour Called In",
+      "title": "A favour called in",
       "body": "{{role.journalist.firstName}} rings late on a Sunday. There's a story about to break about a teammate, a nightclub and a phone, and {{role.journalist:he}} needs one thing confirmed. Just yes or no. {{role.journalist:he:cap}} reminds you, gently, of lunch.",
       "stages": [
         "adulthood"
@@ -5032,7 +5032,7 @@
     {
       "id": "fb_last_years",
       "category": "career_fame",
-      "title": "Thirty-Two",
+      "title": "Thirty-two",
       "body": "You still win most of your races, but you notice them now. Recovery takes three days, not two. The club's sports scientists have started using phrases like 'load management' near you. {{role.agent.firstName}} wants to talk about the future.",
       "stages": [
         "adulthood"

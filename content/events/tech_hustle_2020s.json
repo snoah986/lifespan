@@ -6,7 +6,7 @@
     {
       "id": "tech_viral_launch",
       "category": "career_fame",
-      "title": "The Graph Goes Vertical",
+      "title": "The graph goes vertical",
       "body": "Somebody with a great many followers mentioned the product over breakfast, and by lunch the sign-up chart looks like a cliff turned on its side. The servers are {{wheezing|groaning|on fire in the figurative sense, for now}}. Your team is staring at you, because this is the bit they cannot decide for them.",
       "stages": [
         "adulthood",
@@ -184,7 +184,7 @@
     {
       "id": "tech_outage",
       "category": "finance_shocks",
-      "title": "Status: Degraded",
+      "title": "Status: degraded",
       "body": "At 3.12 in the morning the dashboard turns a colour no one chose. Customers cannot log in, and some of them run businesses on top of yours. The cause, it emerges, is a configuration change nobody remembers approving. Your hosting provider, Nimbus Stack, says everything on its side is green.",
       "stages": [
         "adulthood",
@@ -344,7 +344,7 @@
     {
       "id": "tech_data_breach",
       "category": "finance_shocks",
-      "title": "Somebody Has the Database",
+      "title": "Somebody has the database",
       "body": "An email arrives from an address made of random letters. It contains a sample of your customer records, names and all, and a price. The security contractor you call says the breach is real, the ransom is negotiable, and the law is not: the {{uk:Information Commissioner's Office|us:state attorney general}} expects to hear from you within days.",
       "stages": [
         "adulthood",
@@ -539,7 +539,7 @@
     {
       "id": "tech_vc_term_sheet",
       "category": "money",
-      "title": "The Term Sheet",
+      "title": "The term sheet",
       "body": "{{role.vc.firstName}} {{role.vc.surname}} of Brightwater Partners has the easy smile of someone who has never had to make payroll. The offer is generous on the front page. On page four there is a 3x liquidation preference, on page six a board seat, and on page nine a clause your lawyer reads twice and then reads aloud.",
       "stages": [
         "adulthood",
@@ -755,7 +755,7 @@
     {
       "id": "tech_vc_board_seat",
       "category": "work",
-      "title": "Board Composition",
+      "title": "Board composition",
       "body": "The quarterly board meeting has a new item on the agenda, typed in a font you do not use. {{role.vc.firstName}} proposes a second Brightwater seat 'for governance', a new chief operating officer of Brightwater's choosing, and a vesting reset for the founders. The vote is arithmetic, and the arithmetic is not yours.",
       "stages": [
         "adulthood",
@@ -995,7 +995,7 @@
     {
       "id": "tech_vc_liquidation_pref",
       "category": "finance_shocks",
-      "title": "Page Four, Remembered",
+      "title": "Page four, remembered",
       "body": "A buyer has appeared: Hallcrest Systems wants the company, at a price that sounds enormous until your lawyer runs it through the waterfall. Brightwater's 3x preference comes out first. What is left, divided among the founders and the staff with options, is the price of a modest car each. {{role.vc.firstName}} calls it 'a solid outcome for everyone'.",
       "stages": [
         "adulthood",
@@ -1214,7 +1214,7 @@
     {
       "id": "tech_buyout_offer",
       "category": "money",
-      "title": "An Approach from Hallcrest",
+      "title": "An approach from Hallcrest",
       "body": "A lunch at a restaurant with no prices on the menu. Hallcrest Systems' head of corporate development would like to buy your best product line outright, and would like your best people to come with it. The number is large. The handshake is firm. The eye contact is a fraction too long.",
       "stages": [
         "adulthood",
@@ -1370,7 +1370,7 @@
     {
       "id": "tech_cofounder_split",
       "category": "work",
-      "title": "Irreconcilable Differences",
+      "title": "Irreconcilable differences",
       "body": "{{role.cofounder.firstName}}, who built the first version with you on a kitchen table, has stopped coming to stand-ups. When you finally talk, it is about everything at once: the direction, the money, a remark you made at a party in the second year. {{role.cofounder.firstName}} wants out, and still owns a third of the company.",
       "stages": [
         "adulthood",
@@ -1564,7 +1564,7 @@
     {
       "id": "tech_down_round",
       "category": "finance_shocks",
-      "title": "The Flat Round That Isn't Flat",
+      "title": "The flat round that isn't flat",
       "body": "The money is running out on a date you can circle on the calendar. The only investors still taking meetings will put in cash at half last year's valuation, and they want the employee option pool re-priced in their favour. The phrase they use is 'right-sizing expectations'.",
       "stages": [
         "adulthood",
@@ -1742,7 +1742,7 @@
     {
       "id": "tech_hype_pivot",
       "category": "career_fame",
-      "title": "Add the Word to the Deck",
+      "title": "Add the word to the deck",
       "body": "Every investor email this month mentions the same new technology, the one that is going to change everything, again. {{role.adviser.firstName}}, an adviser who owns a small slice of your company and a large opinion, says the round will close in a week if the pitch deck says the word on every slide. Your product does not, strictly speaking, do the thing.",
       "stages": [
         "adulthood",
@@ -1930,7 +1930,7 @@
     {
       "id": "tech_staff_poached",
       "category": "work",
-      "title": "The Team Lead Has an Offer",
+      "title": "The team lead has an offer",
       "body": "{{role.lead.firstName}} runs the team that keeps everything upright, and has just been offered half again as much by a rival with a ping-pong table and a far larger budget. {{role.lead.firstName:he:cap}} has come to you first, which you understand is both a courtesy and a negotiation.",
       "stages": [
         "adulthood",
@@ -2088,7 +2088,7 @@
     {
       "id": "tech_tax_inquiry",
       "category": "finance_shocks",
-      "title": "A Letter About the R&D Claim",
+      "title": "A letter about the r&D claim",
       "body": "{{uk:HMRC|us:The IRS}} would like to discuss your research and development tax credits, specifically which parts of the company's work counted as research and which, in the reviewer's dry phrase, 'appear to be ordinary software'. The letter runs to three pages and uses the word 'compliance' nine times.",
       "stages": [
         "adulthood",
@@ -2239,7 +2239,7 @@
     {
       "id": "tech_staff_organise",
       "category": "work",
-      "title": "The Petition in the Shared Drive",
+      "title": "The petition in the shared drive",
       "body": "Someone has created a document called 'Things We Would Like' and every member of staff has added to it. It begins with the reasonable (proper on-call pay, a pay band that is written down) and ends with a request to be recognised as a union. {{role.organiser.firstName}}, who wrote the first line, is waiting outside your office.",
       "stages": [
         "adulthood",
@@ -2408,7 +2408,7 @@
     {
       "id": "tech_media_exclusive",
       "category": "career_fame",
-      "title": "The Story Is Probably True",
+      "title": "The story is probably true",
       "body": "Your newsroom has a story about a well-connected developer, built on documents from a source who will not go on the record. It would be the biggest thing you have published. The lawyer reading it says it is 'defensible', the way a doctor says an operation is 'routine'. {{role.editor.firstName}}, your editor, wants it out tonight.",
       "stages": [
         "adulthood",
@@ -2596,7 +2596,7 @@
     {
       "id": "tech_hallcrest_clone",
       "category": "finance_shocks",
-      "title": "Hallcrest Ships Your Product",
+      "title": "Hallcrest ships your product",
       "body": "Hallcrest Systems has launched something that does what yours does, bundled free with what millions already pay them for. The keynote did not mention you. The screenshots did not need to.",
       "stages": [
         "adulthood",
@@ -2734,7 +2734,7 @@
     {
       "id": "tech_promotion_showdown",
       "category": "work",
-      "title": "One Job, Two Names",
+      "title": "One job, two names",
       "body": "There is one senior role and two people who think it is theirs: you, and {{role.rival.firstName}}, who sits four desks away and has started bringing pastries to the meetings {{role.boss.firstName}} attends. The decision is in a fortnight. Both of you have been asked to 'present a vision'.",
       "stages": [
         "adulthood",
@@ -3000,7 +3000,7 @@
     {
       "id": "tech_rival_payback",
       "category": "work",
-      "title": "The Missing Attachment",
+      "title": "The missing attachment",
       "body": "The client presentation is in an hour and your slides are not in the shared folder. The version history says they were moved, then deleted, by an account that was logged in from {{role.rival.firstName}}'s machine. {{role.rival.firstName}} is already in the meeting room, setting out the biscuits.",
       "stages": [
         "adulthood",
@@ -3227,7 +3227,7 @@
     {
       "id": "tech_workplace_sabotage",
       "category": "work",
-      "title": "Your Work, Their Name",
+      "title": "Your work, their name",
       "body": "The project you spent three months on is presented at the all-hands. {{role.colleague.firstName}} presents it. Your name appears once, on the final slide, in a list of 'people who helped', between the facilities manager and the coffee machine.",
       "stages": [
         "adulthood",
@@ -3401,7 +3401,7 @@
     {
       "id": "tech_rto_mandate",
       "category": "work",
-      "title": "Five Days a Week, Effective Monday",
+      "title": "Five days a week, effective Monday",
       "body": "The memo is titled 'Collaboration and Culture' and its content is a turnstile. Everyone returns to the office five days a week. Badge swipes will be 'monitored for engagement'. The office has three hundred desks for five hundred staff, and the coffee machine has been broken since the spring.",
       "stages": [
         "adulthood",
@@ -3603,7 +3603,7 @@
     {
       "id": "tech_layoff_list",
       "category": "work",
-      "title": "The Spreadsheet You Were Not Meant to See",
+      "title": "The spreadsheet you were not meant to see",
       "body": "{{role.boss.firstName}} shared the wrong screen in a meeting, and for four seconds you saw a spreadsheet titled 'Restructure v7'. Your name was not on it. {{role.friend.firstName}}'s was, and {{role.friend.firstName}} has just put down a deposit on a flat.",
       "stages": [
         "adulthood",
@@ -3808,7 +3808,7 @@
     {
       "id": "tech_ai_replacement",
       "category": "work",
-      "title": "The Copperhead Pilot",
+      "title": "The Copperhead pilot",
       "body": "{{role.boss.firstName}} has a slide deck about Copperhead Assist, an AI tool that will 'augment' your team. The final slide, which {{role.boss.firstName}} skips quickly, shows the team at half its current size. You have been asked to lead the pilot.",
       "stages": [
         "adulthood",
@@ -4005,7 +4005,7 @@
     {
       "id": "tech_poaching_offer",
       "category": "work",
-      "title": "A Recruiter Who Knows Your Salary",
+      "title": "A recruiter who knows your salary",
       "body": "{{role.recruiter.firstName}} from a search firm with a one-word name knows your salary to the nearest thousand, your manager's name, and the fact that you have not had a pay rise in two years. A rival wants you. The offer is real, and the company behind it is the one everyone in your line of work quietly envies.",
       "stages": [
         "adulthood"
@@ -4202,7 +4202,7 @@
     {
       "id": "tech_productivity_tracker",
       "category": "work",
-      "title": "Tallyware Is Installed",
+      "title": "Tallyware is installed",
       "body": "A new icon appears on your work laptop overnight: Tallyware, which counts keystrokes, takes a screenshot every ten minutes, and gives each employee a daily 'focus score'. Yours, it turns out, is 61. {{role.colleague.firstName}} has already bought a gadget that moves the mouse by itself.",
       "stages": [
         "adulthood",
@@ -4362,7 +4362,7 @@
     {
       "id": "tech_whistleblower",
       "category": "work",
-      "title": "The Numbers That Do Not Add Up",
+      "title": "The numbers that do not add up",
       "body": "You are asked to 'tidy up' a quarterly report for investors. Tidying, it turns out, means moving next year's revenue into this year. {{role.boss.firstName}} calls it 'timing'. The {{uk:Financial Conduct Authority|us:Securities and Exchange Commission}} has a different word for it, and a whistleblowing line.",
       "stages": [
         "adulthood",
@@ -4545,7 +4545,7 @@
     {
       "id": "tech_crunch_sprint",
       "category": "work",
-      "title": "Launch Week",
+      "title": "Launch week",
       "body": "The launch date was set by someone who is not on your team, in a meeting you were not in. The work needs six weeks; you have nine days. {{role.boss.firstName}} has ordered dinner to the office for the foreseeable future and called it 'a celebration'.",
       "stages": [
         "adulthood",
@@ -4699,7 +4699,7 @@
     {
       "id": "tech_side_hustle_launch",
       "category": "money",
-      "title": "The Thing You Do at Weekends",
+      "title": "The thing you do at weekends",
       "body": "For two years you have been making something on the side: {{candles that sell out at the market|a newsletter four thousand people actually open|hand-printed tote bags with dry slogans|a podcast with a small, fierce audience}}. A friend who understands spreadsheets says it could be a business. Your bank balance says it would need to be.",
       "stages": [
         "adulthood"
@@ -4832,7 +4832,7 @@
     {
       "id": "tech_viral_post",
       "category": "career_fame",
-      "title": "Four Million Views",
+      "title": "Four million views",
       "body": "You posted something at eleven at night and went to bed. You wake to a phone that will not stop vibrating. Four million strangers have seen your {{forty-second rant about the bus|video of your grandmother's recipe|joke about your landlord|slightly unhinged review of a sandwich}}. Some of them are already writing to you about 'partnership opportunities'.",
       "stages": [
         "adulthood",
@@ -4993,7 +4993,7 @@
     {
       "id": "tech_influencer_deal",
       "category": "money",
-      "title": "The Brand Would Love to Work With You",
+      "title": "The brand would love to work with you",
       "body": "An email from a 'partnerships manager' at Vigour Daily, who sell gummy vitamins in pastel tins and have recently been described by a consumer magazine as 'optimistic'. They are offering a sum for a three-video campaign that would take you six months to earn otherwise. The brief includes the words 'authentic' and 'no need to mention the study'.",
       "stages": [
         "adulthood",
@@ -5172,7 +5172,7 @@
     {
       "id": "tech_algorithm_change",
       "category": "finance_shocks",
-      "title": "The Feed Has Changed",
+      "title": "The feed has changed",
       "body": "Scrollhouse, the platform where most of your audience lives, has announced 'an exciting update to discovery'. Overnight your views fall by two-thirds. The forums are full of theories. The platform's statement says it is prioritising 'meaningful content', which apparently is no longer yours.",
       "stages": [
         "adulthood",
@@ -5343,7 +5343,7 @@
     {
       "id": "tech_sample_dispute",
       "category": "money",
-      "title": "Eight Bars, Uncleared",
+      "title": "Eight bars, uncleared",
       "body": "A track you made {{in your bedroom|on a borrowed laptop|between shifts}} has been picked up by a playlist with millions of listeners. The royalties are starting to mean something. Then a letter from a publisher: the eight-bar loop at the heart of it comes from a 1970s record you found in a charity shop, and its owner, {{role.claimant.firstName}} {{role.claimant.surname}}, would like a word.",
       "stages": [
         "adulthood"
@@ -5530,7 +5530,7 @@
     {
       "id": "tech_design_copied",
       "category": "money",
-      "title": "Mode Rapide Has Your Design",
+      "title": "Mode Rapide has your design",
       "body": "The print you designed and sold in small batches, the one with the {{pigeons in hard hats|tube map turned into a cat|bodega cat in a crown}}, is now on a T-shirt in the window of Mode Rapide, the fast-fashion chain, at a price that does not cover the cost of your ink. They have changed one colour. Their legal department is in another country.",
       "stages": [
         "adulthood",
@@ -5703,7 +5703,7 @@
     {
       "id": "tech_gig_deactivation",
       "category": "finance_shocks",
-      "title": "Account Deactivated",
+      "title": "Account deactivated",
       "body": "You do evening shifts for Hurrier, the delivery app, to make the numbers add up. Tonight the app shows a grey screen: 'Your account has been deactivated following a review of your activity.' There is no phone number. There is a form with a 500-character limit, and a chatbot that says it understands your frustration.",
       "stages": [
         "adulthood"
@@ -5843,7 +5843,7 @@
     {
       "id": "tech_resale_bots",
       "category": "money",
-      "title": "Bots, Trainers, and a Spare Room Full of Boxes",
+      "title": "Bots, trainers, and a spare room full of boxes",
       "body": "{{role.mate.firstName}} has a sideline reselling limited-edition trainers and concert tickets, bought in seconds by software and sold on at three times the price. {{role.mate.firstName}} needs a partner with some cash and a spare room. The spreadsheet is very persuasive. The legal position is, at best, nuanced.",
       "stages": [
         "adulthood"

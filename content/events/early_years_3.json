@@ -14,7 +14,7 @@
       "roles": [
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Pudding in a Metal Bowl",
+      "title": "Pudding in a metal bowl",
       "body": "The dinner lady puts a bowl of semolina in front of you with a red dollop of jam on top and stands there with her arms folded. {{role.classmate.firstName}} has already got rid of theirs by giving it to the boy who eats anything.",
       "choices": [
         {
@@ -57,7 +57,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "The Green Water",
+      "title": "The green water",
       "body": "On the hottest day of the year the canal looks like the only good idea in the borough. {{role.friend.firstName}} is already taking off his shoes, and there is a sign on the towpath that somebody has painted over.",
       "choices": [
         {
@@ -99,7 +99,7 @@
       "roles": [
         { "id": "sibling", "select": "sibling", "when": { "path": "role.sibling.alive", "op": "==", "value": true } }
       ],
-      "title": "Top Bunk, Bottom Bunk",
+      "title": "Top bunk, bottom bunk",
       "body": "The room is small enough that the beds have to be stacked, and {{role.sibling.firstName}} has the top bunk because {{role.sibling:he}} is older. Every night there is a negotiation about the light and the window.",
       "choices": [
         {
@@ -142,7 +142,7 @@
         { "id": "grandparent", "select": "grandparent", "when": { "path": "role.grandparent.alive", "op": "==", "value": true } },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Best Teapot",
+      "title": "The best teapot",
       "body": "The best teapot comes out, which means {{role.grandparent.firstName}} is coming, which means the good behaviour is required from noon. The meat is on since ten and the whole house smells of it.",
       "choices": [
         {
@@ -185,7 +185,7 @@
       "roles": [
         { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
       ],
-      "title": "Put It On the Slate",
+      "title": "Put it on the slate",
       "body": "The corner shop keeps a book under the counter with the family name on a page. {{role.neighbour.firstName}} will let you have a bottle of pop and write it down, and your mother has not been asked about it.",
       "choices": [
         {
@@ -227,7 +227,7 @@
         { "id": "friend", "select": "friend", "createIfMissing": true },
         { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
       ],
-      "title": "One Day, One Innings",
+      "title": "One day, one innings",
       "body": "A bin for stumps, a fence for a boundary, and a tennis ball that is losing its fur. {{role.friend.firstName}} bowls fast and short and the ball has already gone into {{role.neighbour.firstName}}'s garden twice.",
       "choices": [
         {
@@ -269,7 +269,7 @@
         { "id": "friend", "select": "friend", "createIfMissing": true },
         { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
       ],
-      "title": "A Test to Get In",
+      "title": "A test to get in",
       "body": "The older boys on the estate have a gang with a name and a rule that you have to do something to get in. This afternoon's something involves {{role.neighbour.firstName}}'s garden shed and a window.",
       "choices": [
         {
@@ -313,7 +313,7 @@
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "A Note in the Book Bag",
+      "title": "A note in the book bag",
       "body": "A duplicated letter comes home in the book bag about head lice in class three, and a fine-toothed comb is on the kitchen table before you have your coat off. {{role.parent.firstName}} is not angry, which is somehow worse.",
       "choices": [
         {
@@ -354,8 +354,8 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Coach at Seven in the Morning",
-      "body": "The coach leaves at seven and the whole family is on it with sandwiches in foil and a flask of tea. The sea, when it arrives, is colder and greyer than the picture on the coach timetable.",
+      "title": "Coach at seven in the morning",
+      "body": "The coach leaves at seven and the whole family is on it with foil-wrapped sandwiches and a shared bottle of squash. The sea, when it arrives, is colder and greyer than the picture on the coach timetable.",
       "choices": [
         {
           "id": "straight_into_the_water",
@@ -366,7 +366,7 @@
               "effects": [
                 { "type": "life_stat", "stat": "happiness", "delta": 9 },
                 { "type": "attribute", "attribute": "courage", "delta": 1 },
-                { "type": "memory_card", "title": "The Grey Sea", "text": "A flask, foil sandwiches and water cold enough to stop your breath." }
+                { "type": "memory_card", "title": "The Grey Sea", "text": "Foil sandwiches, squash, and water cold enough to stop your breath." }
               ]
             }
           ]
@@ -396,7 +396,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Two to a Seat",
+      "title": "Two to a seat",
       "body": "A coach with no air, a permission slip signed in biro, and {{role.teacher.firstName}} counting heads at the door for the first of nine times. {{role.classmate.firstName}} has brought enough sweets to start a small economy.",
       "choices": [
         {
@@ -437,7 +437,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Where Did You Last Have Them",
+      "title": "Where did you last have them",
       "body": "The test is at nine and the glasses are not in the bag, the coat, the desk or the cloakroom. {{role.parent.firstName}} is already turning the sofa cushions over with the expression of somebody who has done this before.",
       "choices": [
         {
@@ -480,7 +480,7 @@
       "roles": [
         { "id": "grandparent", "select": "grandparent", "when": { "path": "role.grandparent.alive", "op": "==", "value": true } }
       ],
-      "title": "Basket on the Allotment Roof",
+      "title": "Basket on the allotment roof",
       "body": "There are pigeons in a shed at the allotment with a blue pencil for the eggs and a clock for the race, and {{role.grandparent.firstName}} talks about them the way other people talk about the weather.",
       "choices": [
         {
@@ -521,7 +521,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Channel Four Is Ours",
+      "title": "Channel four is ours",
       "body": "Two walkie-talkies with a range of about forty yards, if the batteries hold and you stand in the right window. {{role.friend.firstName}} is at number nineteen with the other one.",
       "choices": [
         {
@@ -562,7 +562,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "No Brakes at the Top",
+      "title": "No brakes at the top",
       "body": "The hill behind {{neighbourhood.name}} is steep and half the older children walk their bikes down it. Your brakes work exactly as far as the top of the hill and then they do not.",
       "choices": [
         {
@@ -605,7 +605,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Second Set, Second Room",
+      "title": "Second set, second room",
       "body": "The lists go up on the noticeboard by the hall, and the names are in order. You are in the second set, one line below {{role.classmate.firstName}}, and the room you go to is on the other side of the corridor.",
       "choices": [
         {
@@ -649,7 +649,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Setting Up at Five",
+      "title": "Setting up at five",
       "body": "The stall has to be up by six, which means leaving the house in the dark with the barrow. {{role.parent.firstName}} gives you the change bag and the job of shouting, and the pay is a pound and a hot sandwich.",
       "choices": [
         {
@@ -692,7 +692,7 @@
         { "id": "sibling", "select": "sibling", "when": { "path": "role.sibling.alive", "op": "==", "value": true } },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Name on the Cup",
+      "title": "The name on the cup",
       "body": "{{role.sibling.firstName}} has won something at school and the cup is on the sideboard with the name engraved on a little plate. {{role.parent.firstName}} keeps finding reasons for visitors to go into that room.",
       "choices": [
         {
@@ -734,7 +734,7 @@
         { "id": "classmate", "select": "classmate", "createIfMissing": true },
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "The Bit Behind the Bins",
+      "title": "The bit behind the bins",
       "body": "It has gone past name-calling. {{role.classmate.firstName}} has been waiting behind the bins for a week now, and today {{role.friend.firstName}} is not with you.",
       "choices": [
         {
@@ -779,7 +779,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "One Machine, Twelve Children",
+      "title": "One machine, twelve children",
       "body": "The computer is in the stock cupboard on a trolley, and there is a club on Tuesdays for twelve children with one machine between them. {{role.teacher.firstName}} has written a programme on the board in a language nobody understands yet.",
       "sources": [
         { "title": "The BBC Micro in British schools, 1981-1994", "publisher": "BBC History" }
@@ -826,7 +826,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Box in a Bucket of Sand",
+      "title": "A box in a bucket of sand",
       "body": "The box has been in the shed for a fortnight and tonight it comes out. {{role.parent.firstName}} has a bucket of sand, a torch and the expression of a man doing something he is not entirely licensed for.",
       "choices": [
         {
@@ -866,7 +866,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Kettle on the Lino",
+      "title": "The kettle on the lino",
       "body": "The kettle is off but the water in it is not, and the pan handle is nearer the edge of the stove than anyone thought. The next twenty minutes involve a running tap, a tea towel and {{role.parent.firstName}} saying sorry more than once.",
       "immediate": [
         { "type": "life_stat", "stat": "health", "delta": -4 }
@@ -910,7 +910,7 @@
       "roles": [
         { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
       ],
-      "title": "The Usual",
+      "title": "The usual",
       "body": "{{role.neighbour.firstName}} has your order ready before you reach the counter: a bag of broken biscuits and a bottle of orange, on account of your family. This is either a kindness or a file being kept.",
       "choices": [
         {
@@ -952,7 +952,7 @@
         { "id": "classmate", "select": "classmate", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "One Phone Between Thirty",
+      "title": "One phone between thirty",
       "body": "{{role.classmate.firstName}} has brought a phone to school, which is against the rules, and by lunchtime eleven children have held it. The screen is scratched and the battery is at nine per cent.",
       "choices": [
         {

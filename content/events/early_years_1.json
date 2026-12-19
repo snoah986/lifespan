@@ -14,7 +14,7 @@
       "roles": [
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
       ],
-      "title": "The Tin Bath by the Fire",
+      "title": "The tin bath by the fire",
       "body": "You are bathed in a tin tub dragged in front of the fire, water carried up in saucepans because the geyser takes an hour to wake. {{role.mother.firstName}} tests it with a wrist, and the midwife's hands are sure and quick.",
       "choices": [
         {
@@ -54,7 +54,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Word You Choose",
+      "title": "The word you choose",
       "body": "You have been making sounds at the kettle for a fortnight. This morning a real word comes out whole, and {{role.parent.firstName}} freezes with the teapot halfway to the cup.",
       "choices": [
         {
@@ -95,7 +95,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Green Card",
+      "title": "The green card",
       "body": "A card of dates and a queue of prams outside the clinic. {{role.parent.firstName}} rolls up your sleeve while the nurse draws something pale into a glass syringe, and the child in front of you is already screaming.",
       "choices": [
         {
@@ -137,7 +137,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Foot Gauge",
+      "title": "The foot gauge",
       "body": "The shop assistant in a brown overall crouches with a wooden gauge and presses your heel to the scale, then slides boxes down a ladder while {{role.parent.firstName}} reads the price ticket twice.",
       "choices": [
         {
@@ -178,7 +178,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Waiting on the List",
+      "title": "Waiting on the list",
       "body": "There is a place at the nursery if one comes free, says the card on the noticeboard, and {{role.parent.firstName}} has been to the town hall twice about it. Until then you stand at the railings and watch the other children have the sand pit.",
       "choices": [
         {
@@ -219,7 +219,7 @@
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
         { "id": "sibling", "select": "sibling", "createIfMissing": true }
       ],
-      "title": "Something Has Been Brought Home",
+      "title": "Something has been brought home",
       "body": "The house holds a new noise now, thin and insistent, and {{role.mother.firstName}} has stopped having an arm free. Visitors arrive with flowers and go straight past you to the next room.",
       "choices": [
         {
@@ -261,7 +261,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Card on the Gate",
+      "title": "A card on the gate",
       "body": "A red rash arrives with a temperature and a fortnight indoors. The health visitor recommends a card on the front gate, and {{role.parent.firstName}} turns the wireless up to cover the noise of everything you are missing outside.",
       "choices": [
         {
@@ -304,7 +304,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Yellow at Noon",
+      "title": "Yellow at noon",
       "body": "The fog comes in yellow and stays. By midday the kitchen window shows nothing but the wall, and {{role.parent.firstName}} wets a towel and wedges it along the bottom of the back door, muttering about the buses stopping.",
       "sources": [
         { "title": "The Great Smog of London, December 1952", "publisher": "Met Office" },
@@ -353,7 +353,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Baths Are Shut",
+      "title": "The baths are shut",
       "body": "There is a typed notice on the swimming baths and the children's pool is drained. Grown-ups in the queue pronounce it like a disease and a threat at once, and {{role.parent.firstName}} keeps your hand tighter than usual all the way home.",
       "sources": [
         { "title": "Polio: the 1950s vaccination campaign in Britain", "publisher": "Wellcome Collection" },
@@ -398,7 +398,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Everything in the Wrong Room",
+      "title": "Everything in the wrong room",
       "body": "The furniture goes into a borrowed van in the rain and comes out in a street where nobody knows your name. Your bed is made up in a room that still smells of someone else's soap.",
       "choices": [
         {
@@ -439,7 +439,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "The Slope by the Wall",
+      "title": "The slope by the Wall",
       "body": "There is a stretch of pavement with just enough fall in it. {{role.friend.firstName}} has already gone down it twice and is waiting at the bottom with a face that says your turn.",
       "choices": [
         {
@@ -490,7 +490,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Four for a Penny",
+      "title": "Four for a penny",
       "body": "The sweet shop window is a grid of jars, and the sign says four for a penny on aniseed balls. {{role.parent.firstName}} puts a threepenny bit in your fist and lets you choose alone for the first time.",
       "choices": [
         {
@@ -532,7 +532,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The New Money",
+      "title": "The new money",
       "body": "The shopkeeper has a conversion chart taped to the till and a laminated card of the new coins. {{role.parent.firstName}} is still saying sixpence for things that now cost two and a half new pence.",
       "sources": [
         { "title": "Decimal Day, 15 February 1971", "publisher": "Royal Mint Museum" }
@@ -576,7 +576,7 @@
       "roles": [
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
       ],
-      "title": "A Bed in the Row",
+      "title": "A bed in the row",
       "body": "A row of iron beds, a jug of water you are not allowed, and the whole ward smelling of antiseptic and boiled fish. {{role.mother.firstName}} is allowed in at four o'clock and brings a comic and ice cream in a paper cup.",
       "choices": [
         {
@@ -618,7 +618,7 @@
       "roles": [
         { "id": "father", "select": "father", "createIfMissing": true }
       ],
-      "title": "A Man With a Kitbag",
+      "title": "A man with a kitbag",
       "body": "A man in a demob suit puts a kitbag down in the hall and waits for you to come to him. The photographs on the mantelpiece are of a stranger in uniform, and {{role.father.firstName}} has been away for most of your life.",
       "sources": [
         { "title": "Demobilisation after the Second World War", "publisher": "Imperial War Museums" }
@@ -661,7 +661,7 @@
       "years": { "from": 1953, "to": 1953 },
       "cities": ["london"],
       "oncePerLife": true,
-      "title": "Tables in the Middle of the Road",
+      "title": "Tables in the middle of the road",
       "body": "Bunting zigzags between upstairs windows and the whole street eats at trestle tables in the road. Somebody has a wireless on the sill and somebody else has made a jelly in a bucket, and the grown-ups keep saying the word coronation.",
       "sources": [
         { "title": "The Coronation of Queen Elizabeth II, 2 June 1953", "publisher": "Royal Collection Trust" },
@@ -709,7 +709,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Cold Box in the Corner",
+      "title": "A cold box in the corner",
       "body": "Two men in overalls bring in a cream cabinet on a sack barrow, and the kitchen suddenly has a low hum in it. {{role.parent.firstName}} keeps opening the door to look inside, where there is nothing but a bottle of milk and a bowl of dripping.",
       "sources": [
         { "title": "Domestic refrigeration in post-war Britain", "publisher": "Science Museum Group" }
@@ -754,7 +754,7 @@
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
         { "id": "carer", "select": "new_person", "createIfMissing": true }
       ],
-      "title": "A Coat and a Kiss at Seven",
+      "title": "A coat and a kiss at seven",
       "body": "{{role.mother.firstName}} has a job that starts at eight, which means a different house at seven, a different kettle, and a person called {{role.carer.firstName}} who does not know where the cups live.",
       "choices": [
         {
@@ -795,7 +795,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Left on the Number 38",
+      "title": "Left on the number 38",
       "body": "The corner of the old blanket that lives against your cheek is not in the pram, or the bag, or the pocket. It went somewhere between the stop and the front door, and the house is now the wrong shape.",
       "choices": [
         {
@@ -837,7 +837,7 @@
       "roles": [
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
       ],
-      "title": "The Queue Is Twelve Deep",
+      "title": "The queue is twelve deep",
       "body": "The queue at the counter goes out of the door, the ration book is open in {{role.mother.firstName}}'s hand, and the woman in front has been talking about margarine for six minutes. You want to go home and you want it audibly.",
       "choices": [
         {
@@ -879,7 +879,7 @@
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
         { "id": "doctor", "select": "new_person", "createIfMissing": true }
       ],
-      "title": "The Black Bag on the Bed",
+      "title": "The black bag on the bed",
       "body": "A car stops outside and {{role.doctor.firstName}} comes up the path with a bag and no hurry at all. The thermometer is shaken down, the stethoscope is cold, and {{role.parent.firstName}} answers questions in a low voice by the door.",
       "sources": [
         { "title": "The NHS and the family doctor, 1948 onwards", "publisher": "NHS History" }
@@ -923,7 +923,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Two Days of Snow",
+      "title": "Two days of snow",
       "body": "Snow that is actually deep enough to matter, and the forecast says rain by Thursday. {{role.parent.firstName}} is already in a coat with a coal shovel, and the back garden is unbroken white.",
       "choices": [
         {
@@ -964,7 +964,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Towel and the Good Scissors",
+      "title": "A towel and the good scissors",
       "body": "A towel round the shoulders, a chair in the middle of the lino, and {{role.parent.firstName}} with the good scissors and a look of concentration. The clippings fall on the towel in little dark heaps.",
       "choices": [
         {
@@ -1005,7 +1005,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Card With Stars On It",
+      "title": "A card with stars on it",
       "body": "Sunday school is a cold hall, a piano slightly out of tune, and a card with a star for every week attended. {{role.parent.firstName}} says you may stop when you are old enough to decide, which is not yet.",
       "choices": [
         {
@@ -1048,7 +1048,7 @@
         { "id": "neighbour", "select": "new_person", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Two Doors Down",
+      "title": "Two doors down",
       "body": "A family moves into the house two doors down, and the street's opinion arrives before they do. {{role.parent.firstName}} says one thing at the gate and another in the kitchen, and the grown-ups' voices carry.",
       "sources": [
         { "title": "The Empire Windrush and post-war Caribbean migration", "publisher": "The National Archives" }
@@ -1091,7 +1091,7 @@
       "years": { "from": 1970, "to": 1974 },
       "cities": ["london"],
       "oncePerLife": true,
-      "title": "Candles in the Front Room",
+      "title": "Candles in the front room",
       "body": "The power goes off at four and comes back at ten, on a schedule pinned to the fridge. The television is a dead grey eye and dinner is eaten by candlelight, which is exciting for the first hour and long after that.",
       "sources": [
         { "title": "The Three-Day Week, 1974", "publisher": "UK Parliament" },
@@ -1136,7 +1136,7 @@
       "roles": [
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } }
       ],
-      "title": "Four Hours on a Plastic Chair",
+      "title": "Four hours on a plastic chair",
       "body": "You fell off the low wall and your wrist is the wrong shape. The waiting room has eleven other people, a fish tank with no fish, and a mother who keeps saying it will be seen soon.",
       "choices": [
         {
@@ -1178,7 +1178,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Side B Again",
+      "title": "Side b again",
       "body": "The same cassette has been playing since the motorway junction, and {{role.parent.firstName}} has stopped hearing it. You know every word and every gap where the tape stretches.",
       "choices": [
         {
@@ -1219,7 +1219,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Square of Bright Light",
+      "title": "A square of bright light",
       "body": "The tablet lies flat on the table, playing something with a lot of colour and one repeating tune. {{role.parent.firstName}} is trying to have a conversation with another adult, and the screen has been quietly doing the parenting for twenty minutes.",
       "choices": [
         {
@@ -1260,7 +1260,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Iron Ladder Outside the Window",
+      "title": "The iron ladder outside the window",
       "body": "The fire escape is four floors of iron zigzag against the brick, and the window beside it opens with a shove. {{role.parent.firstName}} says the same sentence about it every morning and every evening.",
       "choices": [
         {
@@ -1299,7 +1299,7 @@
       "age": { "min": 4, "max": 5 },
       "cities": ["new_york"],
       "oncePerLife": true,
-      "title": "The Big Yellow Bus",
+      "title": "The big yellow bus",
       "body": "The bus is taller than the house and smells of diesel and hot vinyl. A woman with a clipboard checks a list of names, and the seat is so high that the street looks like a different street.",
       "choices": [
         {
@@ -1341,7 +1341,7 @@
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
         { "id": "nurse", "select": "new_person", "createIfMissing": true }
       ],
-      "title": "The Nurse Knows the Routine",
+      "title": "The nurse knows the routine",
       "body": "There is a nurse who comes at seven and a doorman who knows the pram by sight. Your mother is in the drawing room with the telephone, and you are brought to her at eleven and at five, clean and on time.",
       "choices": [
         {
@@ -1385,7 +1385,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Friday on the Step",
+      "title": "Friday on the step",
       "body": "The rent man comes on Friday with a book and a biro, and the money is counted out on the hall table before he arrives. This week the counting takes longer than usual and {{role.parent.firstName}} has gone quiet.",
       "choices": [
         {
@@ -1425,7 +1425,7 @@
       "roles": [
         { "id": "grandparent", "select": "grandparent", "when": { "path": "role.grandparent.alive", "op": "==", "value": true } }
       ],
-      "title": "Words for Things You Already Know",
+      "title": "Words for things you already know",
       "body": "{{role.grandparent.firstName}} says the names of things in a language your parents use only when they are tired or arguing. The bread, the window, the particular way you are held when you are ill.",
       "choices": [
         {
@@ -1463,7 +1463,7 @@
       "age": { "min": 2, "max": 5 },
       "cities": ["new_york"],
       "cooldownYears": 5,
-      "title": "A Bird With One Foot",
+      "title": "A bird with one foot",
       "body": "The pigeon has been on the ledge since Tuesday, one foot tucked up, entirely unbothered by the traffic six floors down. You have started saving crusts for it in a napkin.",
       "choices": [
         {
@@ -1502,7 +1502,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Four Steps and a Sofa",
+      "title": "Four steps and a sofa",
       "body": "You let go of the arm of the sofa and take four steps across the rug before your legs decide to sit you down. {{role.parent.firstName}} has both hands out and has gone completely silent.",
       "choices": [
         {
@@ -1544,7 +1544,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Something for the Gums",
+      "title": "Something for the gums",
       "body": "The gums are swollen and the whole house has been awake since two. {{role.parent.firstName}} has a bottle of something amber and a finger and is being advised by a neighbour through the back door.",
       "choices": [
         {
@@ -1585,7 +1585,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Bag From the Cousin",
+      "title": "A bag from the cousin",
       "body": "A bag arrives with four jumpers, two pairs of trousers and a coat in it, all one size too big and all in good condition. {{role.parent.firstName}} is delighted; you would like to know why the cousin did not want them.",
       "choices": [
         {
@@ -1627,7 +1627,7 @@
       "roles": [
         { "id": "father", "select": "father", "when": { "path": "role.father.alive", "op": "==", "value": true } }
       ],
-      "title": "Pram Wheels and a Plank",
+      "title": "Pram wheels and a plank",
       "body": "{{role.father.firstName}} has spent three Sundays in the shed with a plank, four pram wheels and a length of rope, and refuses to say what it is. This afternoon he wheels it out and puts you on it at the top of the path.",
       "choices": [
         {
@@ -1671,7 +1671,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Shallow End in Winter",
+      "title": "The shallow end in winter",
       "body": "The public baths are warmer than the house and echoing enough to make your ears ring, and the shallow end is a foot of green water with a tiled step. {{role.parent.firstName}} is holding a towel on the rail and watching you very closely.",
       "choices": [
         {
@@ -1714,7 +1714,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Down the Coal Hole",
+      "title": "Down the coal hole",
       "body": "The coal cellar is reached by a hatch in the yard and there are steps down into the dark and a smell of damp brick. Something in there has eyes and has been in there since before you were born.",
       "choices": [
         {
@@ -1756,7 +1756,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Stool That Spins",
+      "title": "A stool that spins",
       "body": "The counter has chrome along the edge and stools that turn all the way round. {{role.parent.firstName}} orders a milkshake in a tall glass and the man behind the counter puts a paper hat on you.",
       "choices": [
         {
@@ -1796,7 +1796,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Bump the Size of an Egg",
+      "title": "A bump the size of an egg",
       "body": "You went over the low wall at speed and your head found the concrete. There is a lump coming up over one eye and a great deal of blood from a small cut, and every adult in the playground is now involved.",
       "immediate": [
         { "type": "life_stat", "stat": "health", "delta": -3 }
@@ -1842,7 +1842,7 @@
         { "id": "neighbour", "select": "neighbour", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Two Hours at Number Twelve",
+      "title": "Two hours at number twelve",
       "body": "Two afternoons a week you are at {{role.neighbour.firstName}}'s house, where the wireless is always on and there are biscuits in a tin that is not for guests. {{role.parent.firstName}} collects you at half past five.",
       "choices": [
         {
