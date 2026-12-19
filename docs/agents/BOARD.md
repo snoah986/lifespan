@@ -33,7 +33,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | C-S-02 | Standing | C | Fix or flag never-firing events (after A-S-01) | TODO | |
 | C-S-03 | Standing | C | Sourced UK death rates by cause and decade | BLOCKED(proposal) | proposal: new pack kind "mortality" + metric share_of_deaths_per_10000 — see docs/agents/PROPOSALS.md |
 | C-M2-01 | M2 | C | Inheritance and intestacy law by era (UK) | REVIEW | feat/c-c-m2-01-inheritance-law |
-| C-M2-02 | M2 | C | Fertility by decade (UK) | TODO | |
+| C-M2-02 | M2 | C | Fertility by decade (UK) | BLOCKED(proposal) | feat/c-c-m2-02-proposal |
 | C-M2-03 | M2 | C | Will, funeral and heirloom events and text | TODO | |
 
 ## Playtest bugs (owner's videos, 19 Dec 2026)
