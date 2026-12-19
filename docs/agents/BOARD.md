@@ -12,7 +12,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| A-M2-01 | M2 | A | Audit inheritance, heirs, estate, World State, contacts, causality → docs/agents/AUDIT_M2.md | TODO | |
+| A-M2-01 | M2 | A | Audit inheritance, heirs, estate, World State, contacts, causality → docs/agents/AUDIT_M2.md | REVIEW | feat/a-m2-01-audit-inheritance |
 | A-M2-02 | M2 | A | Wills as a real life beat; intestacy from the laws pack | TODO | |
 | A-M2-03 | M2 | A | Descendants simulated as full NPCs (≥ 1.2 per life) | TODO | |
 | A-M2-04 | M2 | A | World State passes to the heir | TODO | |
