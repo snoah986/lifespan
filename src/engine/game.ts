@@ -7,7 +7,7 @@
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
 import { yearOfDay, ymdFromDay, isoFromDay, dayFromIso, type Day } from './calendar';
-import { EVENTS_PER_YEAR, STEP_DAYS, cardFromEvent, dueScheduled, log, pickContentEvent, resolveContentChoice, stageForAge, systemCard, syncHistoricalLaws } from './events';
+import { EVENTS_PER_YEAR, STEP_DAYS, STEP_LABEL, cardFromEvent, dueScheduled, log, nextStepDay, pickContentEvent, resolveContentChoice, stageForAge, systemCard, syncHistoricalLaws } from './events';
 import { ageOf, attachRng, clamp, check, isAlive, netWorth, playerAge, syncRng, write, type Sim } from './sim';
 import { deserialiseState, serialiseState, type Card, type GameState, type Npc } from './state';
 import type { Intensity, MinigameInput } from '../minigames/types';
@@ -123,6 +123,14 @@ const BEREAVEMENT_RELATIONS = new Set(['mother', 'father', 'sibling', 'child']);
 function monthIndex(d: Day): number {
   const { year, month } = ymdFromDay(d);
   return year * 12 + month;
+}
+
+/** What the next tap of the clock covers: its length in days and in words. */
+export function stepInfo(sim: Sim): { days: number; label: string } {
+  const s = sim.state;
+  const age = playerAge(sim);
+  const stage = stageForAge(age);
+  return { days: nextStepDay(s.day, s.player.birthDay, age, stage) - s.day, label: STEP_LABEL[stage] };
 }
 
 export class Game {
@@ -715,8 +723,8 @@ export class Game {
     const p = s.player;
     const from = s.day;
     const ageBefore = playerAge(sim);
-    const stepDays = STEP_DAYS[stageForAge(ageBefore)];
-    const to = from + stepDays;
+    const to = nextStepDay(from, p.birthDay, ageBefore, stageForAge(ageBefore));
+    const stepDays = to - from;
     s.day = to;
     tickMigration(sim);
     this.push(...tickDelayedCallbacks(sim));

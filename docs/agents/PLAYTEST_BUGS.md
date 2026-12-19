@@ -76,6 +76,7 @@ Fixed in PR #10 — test: `src/paths/youthJustice.test.ts` (5 tests).
   Make the step predictable and say what it is.
 - "Month used. Next move 12 January 2041" printed twice.
 Done when: a 20-year run test shows the birthday on the same date every year and no step over the stated length.
+Fixed in PR pending — test: `src/engine/calendarClock.test.ts` (4 tests).
 
 ### A-PT-05 Family and people
 - A 17-year-old sibling (Charlie) acts like a small child at 24 ("shaking every parcel under the tree").

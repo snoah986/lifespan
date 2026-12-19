@@ -3,7 +3,7 @@
  */
 import { applyStat } from './domainHooks';
 import { createRngSet } from './rng';
-import { yearOfDay, yearsBetween, dayFromIso, isoFromDay, type Day } from './calendar';
+import { addMonths, addYears, dayFromIso, isoFromDay, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
 import type { Effect, EventDef, LifeStage, Role } from './eventTypes';
 import type { Law } from '../world/historyTypes';
 import { fromContent, money, multiply, neg, zero as zeroMoney, type Money } from './money';
@@ -44,14 +44,58 @@ export function stageForAge(age: number): LifeStage {
   return 'old_age';
 }
 
-/** Days per step for each stage. */
+/** Most days one step can cover for each stage (calendar steps never exceed this). */
 export const STEP_DAYS: Record<LifeStage, number> = {
-  early_childhood: 365,
-  childhood: 121, // ~a school term
-  adolescence: 30,
-  adulthood: 7,
-  old_age: 91,
+  early_childhood: 92, // a season: three calendar months
+  childhood: 123, // a school term: four calendar months
+  adolescence: 31, // a calendar month
+  adulthood: 7, // a week
+  old_age: 92, // a season: three calendar months
 };
+
+/** Plain words for the step length, for the clock and tests. */
+export const STEP_LABEL: Record<LifeStage, string> = {
+  early_childhood: '3 months (a season)',
+  childhood: '4 months (a school term)',
+  adolescence: '1 month',
+  adulthood: '1 week',
+  old_age: '3 months (a season)',
+};
+
+/**
+ * The next step end date. Calendar steps are anchored on the birth date's day of the month, so the same day never
+ * drifts (15 Dec stays the 15th); a step is capped at the next birthday so birthdays land on the exact date each year.
+ */
+export function nextStepDay(from: Day, birthDay: Day, age: number, stage: LifeStage): Day {
+  let to: Day;
+  if (stage === 'adulthood') {
+    to = from + 7;
+  } else {
+    const months = stage === 'early_childhood' ? 3 : stage === 'childhood' ? 4 : stage === 'adolescence' ? 1 : 3;
+    let k = 1;
+    while (k < 6000 && addMonths(birthDay, k * months) <= from) k++;
+    to = addMonths(birthDay, k * months);
+  }
+  let birthday = addYears(birthDay, age + 1);
+  while (birthday <= from) birthday = addYears(birthday, 1);
+  if (birthday > from && birthday < to) return birthday;
+  return Math.max(from + 1, to);
+}
+
+/**
+ * Seasonal events only fire in their season. The window comes from the event's own words (id and title); events with
+ * no seasonal words fire all year.
+ */
+export function inSeasonalWindow(id: string, title: string, day: Day): boolean {
+  const text = `${id} ${title}`.toLowerCase();
+  const { month, day: dom } = ymdFromDay(day);
+  if (/christmas|santa|advent|mistletoe|nativity|boxing day/.test(text)) return month === 12;
+  if (/new[ _-]?year|hogmanay|nye/.test(text)) return (month === 12 && dom >= 28) || (month === 1 && dom <= 3);
+  if (/bonfire|guy fawkes|fireworks night/.test(text)) return month === 11 && dom >= 1 && dom <= 10;
+  if (/halloween|trick or treat/.test(text)) return month === 10 && dom >= 20;
+  if (/valentine/.test(text)) return month === 2 && dom >= 7 && dom <= 15;
+  return true;
+}
 
 /** Expected content events per year, per stage. */
 export const EVENTS_PER_YEAR: Record<LifeStage, number> = {
@@ -194,10 +238,15 @@ export function isEligible(sim: Sim, ev: EventDef): boolean {
   return check(sim, ev.when);
 }
 
+/** Eligible and, for a seasonal card, the date is in its season. This is what the event picker uses. */
+export function isPickable(sim: Sim, ev: EventDef): boolean {
+  return isEligible(sim, ev) && inSeasonalWindow(ev.id, ev.title ?? '', sim.state.day);
+}
+
 /** Pick and cast one eligible content event (excluding karma/nemesis, owned by the reappearance engine, and daily, owned by the pulse). */
 export function pickContentEvent(sim: Sim): { ev: EventDef; roles: Record<string, string> } | undefined {
   const pool = [...sim.content.events.values()].filter(
-    (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && ev.category !== 'daily' && isEligible(sim, ev),
+    (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && ev.category !== 'daily' && isPickable(sim, ev),
   );
   for (let attempt = 0; attempt < 4 && pool.length > 0; attempt++) {
     const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight * anchorWeightBoost(sim.state, e.when) })));
@@ -588,6 +637,16 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           s.player.assets.pensionPot = convert(s.player.assets.pensionPot);
           s.player.assets.housing.homeValue = convert(s.player.assets.housing.homeValue);
           s.player.assets.housing.mortgageBalance = convert(s.player.assets.housing.mortgageBalance);
+          const tenancy = s.player.assets.housing.tenancy;
+          if (tenancy) {
+            tenancy.rentWeekly = convert(tenancy.rentWeekly);
+            tenancy.depositHeld = convert(tenancy.depositHeld);
+          }
+          const vehicle = s.player.assets.vehicle;
+          if (vehicle) {
+            vehicle.weeklyPayment = convert(vehicle.weeklyPayment);
+            vehicle.weeklyUpkeep = convert(vehicle.weeklyUpkeep);
+          }
           s.player.assets.lastValuationDay = s.day;
         }
         s.city = fx.city;

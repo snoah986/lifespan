@@ -3,7 +3,7 @@
  * helpers for people, ages, data-path resolution and text rendering.
  */
 import { ATTRIBUTES, type AttributeId } from './attributes';
-import { addYears, yearOfDay, yearsBetween, type Day } from './calendar';
+import { addYears, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
 import { evalCondition, type ConditionScope } from './conditions';
 import type { Condition } from './conditionTypes';
 import { add, compare, money, scale, type Money } from './money';
@@ -300,8 +300,14 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
       return yearOfDay(s.day);
     case 'age':
       return playerAge(sim);
-    case 'date':
-      return s.day;
+    case 'date': {
+      if (parts.length === 1) return s.day;
+      const ymd = ymdFromDay(s.day);
+      if (parts[1] === 'month') return ymd.month;
+      if (parts[1] === 'day') return ymd.day;
+      if (parts[1] === 'year') return ymd.year;
+      return undefined;
+    }
     case 'world':
       return parts[1] === 'averageWage' ? sim.economy.averageWeeklyEarnings(s.country, s.day) : worldField(s, parts.slice(1));
     default:
