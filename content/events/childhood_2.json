@@ -370,7 +370,7 @@
           }
         }
       ],
-      "title": "The Hand That Is a Hare",
+      "title": "The hand that is a hare",
       "body": "{{role.father.firstName}} folds his fingers under the lamp and a hare leaps across the wall. Then a beak, then something with horns that makes you shriek.",
       "choices": [
         {
@@ -1050,7 +1050,7 @@
           }
         }
       ],
-      "title": "Side A, Track Three",
+      "title": "Side one, track three",
       "body": "The cassette in the car has one good song and one song that is not as good. {{role.parent.firstName}} fast-forwards with a thumb, watching the road, and lands a little past the start.",
       "choices": [
         {
