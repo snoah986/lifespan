@@ -139,3 +139,17 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | TODO | |
 | C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | BLOCKED(X-FM-01) | |
 | C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | BLOCKED(X-FM-01) | |
+
+## Life pages (Notable careers, You pages, Lifestyle) — see docs/LIFE_PAGES_REDESIGN.md
+
+| ID | Area | Lane | Task | Status | Notes |
+|----|------|------|------|--------|-------|
+| X-LP-01 | Life pages | X | Contracts: door record, chapter record + schemas | TODO | |
+| A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | BLOCKED(X-LP-01) | |
+| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | BLOCKED(X-LP-01) | |
+| B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | BLOCKED(X-LP-01) | |
+| B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | TODO | |
+| B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | TODO | |
+| B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | BLOCKED(X-LP-01) | |
+| B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | TODO | |
+| C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | TODO | |

@@ -5,7 +5,7 @@ normal prompt (§4 A, §5 B or §6 C), then the block below with the lane letter
 board, bug list and crime plan live there once merged.
 
 ```text
-=== ROUND 2: PLAYTEST FIXES, SPORTS, CRIME, FAME REDESIGNS — Agent <A|B|C> ===
+=== ROUND 2: PLAYTEST FIXES, SPORTS, CRIME, FAME, LIFE PAGES REDESIGNS — Agent <A|B|C> ===
 
 You are Agent <A|B|C>. Everything in the shared rules and your lane prompt still applies. This round adds two bodies
 of work. Do them in this order and do not skip ahead.
@@ -16,6 +16,7 @@ of work. Do them in this order and do not skip ahead.
 2. docs/CRIME_REDESIGN.md         — the approved crime plan. §1 = the owner's decisions, §11 = owner answers.
 2b. docs/SPORTS_REDESIGN.md       — the approved sports plan. §1 = the owner's decisions.
 2c. docs/FAME_REDESIGN.md         — the approved fame, phone, social and shops plan. §1 = the owner's decisions.
+2d. docs/LIFE_PAGES_REDESIGN.md   — the approved Notable careers → doors, You pages and Lifestyle plan. §1 = owner decisions.
 3. docs/agents/BOARD.md           — sections "Playtest bugs", "Sports redesign", "Crime redesign", "Fame, phone and shops". Your lane only.
 Before touching any file named in the bug list, open it and confirm the line still says what the bug list says
 ("seen:" pointers were read on 19 Dec 2026 and may have moved). Cite path:line in your log.
@@ -102,6 +103,15 @@ Everything offline from the writing engine; no real brand, app, paper or person 
 Rows: A: A-FM-02..07 · B: B-FM-01..05 · C: C-FM-01 (research now), C-FM-02..03. All except C-FM-01 are
 BLOCKED(X-FM-01). Order when several are unblocked: sports, then fame, then crime.
 
+--- LIFE PAGES: NOTABLE CAREERS, YOU PAGES, LIFESTYLE (read docs/LIFE_PAGES_REDESIGN.md; do not re-ask) ---
+The Notable careers grid is removed. Big careers open as doors from life (a scout, a teacher, a cousin, a recruiter),
+each with an opener NPC, a reason and an expiry; a small Doors list under Work shows only what is open now. Each
+career has its own full screen. You section = Profile, Life story (chapters written by the writing engine), Lifestyle,
+Health and mind (words, not numbers). Lifestyle split: laundering and exile go to the crime screen, VIP parties to
+fame, Bases become Moving abroad, Status becomes style and possessions. Everything age-gated.
+Rows: A: A-LP-01..02 · B: B-LP-01..05 · C: C-LP-01. B-LP-02, B-LP-03, B-LP-05 and C-LP-01 can start now; the rest
+are BLOCKED(X-LP-01).
+
 --- EXTRA RULES FOR THIS ROUND ---
 - Tone: violence brief and non-graphic; no glamour; no mockery of victims, areas or communities; dry and grounded.
   Slang is researched and era-correct, never parody. Agent C's verifier checks every slang entry against a source.
@@ -121,7 +131,7 @@ QUESTIONS.md, take the smallest choice that matches the plan, mark it ASSUMED, c
 
 ## For the owner
 
-- Claude Code does **X-SP-01**, **X-FM-01** and **X-CR-01** (the new contracts and schemas) and **X-PT-01** (the Electron window). The agents' crime
+- Claude Code does **X-SP-01**, **X-FM-01**, **X-CR-01** and **X-LP-01** (the new contracts and schemas) and **X-PT-01** (the Electron window). The agents' crime
   engine rows wait on X-CR-01, so start that before or alongside the agents.
 - The year-picker fix (`1942bd3`) and these docs are on `claude/pensive-ptolemy-tp1kae`; merge to `main` so the agents
   see them.
