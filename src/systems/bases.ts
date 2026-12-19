@@ -23,6 +23,7 @@ import { paths } from '../paths/paths';
 export const HUB_PERKS: Record<HubId, string[]> = {
   london: ['Full tax', '+Press attention', 'Home turf'],
   new_york: ['Bigger deals', '+Fame clout', 'Federal attention'],
+  berlin: ['Heavy tax', 'Cheap rent', 'Registration rules'],
   dubai: ['No income tax', '+Clout', 'Luxury costs'],
   marbella: ['+Underworld contacts', 'Extradition treaty', 'Expat sun'],
   safe_haven: ['No extradition', '-Police heat', '-Happiness'],

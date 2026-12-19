@@ -8,6 +8,7 @@ import { formatDate, yearOfDay } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
 import { MAJORS } from '../engine/schooling';
 import { Group, Pill, Pills } from './kit';
+import { byRegion } from '../world/countries';
 
 interface Req {
   label: string;
@@ -117,7 +118,7 @@ export function UniversityApplications({ game, onChange }: { game: Game; onChang
   const view = game.universityApplications();
   if (!view) return null;
   const s = game.state;
-  const us = s.region === 'us';
+  const region = s.region;
   const apply = (id: string) => {
     const text = game.applyToUniversity(id);
     if (text) {
@@ -139,7 +140,7 @@ export function UniversityApplications({ game, onChange }: { game: Game; onChang
     return e.outcome === 'offer' ? { text: `Offer · ${e.funding?.label ?? ''}`, tone: 'good' as const } : { text: 'Rejected', tone: 'bad' as const };
   };
   return (
-    <Group title={us ? 'College applications' : `University applications (${view.scheme})`} meta={`${view.used} of ${view.max} sent`} tone="active">
+    <Group title={byRegion(region, { us: 'College applications', uk: `University applications (${view.scheme})`, de: `University applications (${view.scheme})` })} meta={`${view.used} of ${view.max} sent`} tone="active">
       <Pills>
         <Pill label="Closes" value={formatDate(view.deadline, s.region)} tone={view.open ? 'good' : 'neutral'} />
         <Pill label="Offers" value={view.offers.length} tone={view.offers.length ? 'good' : 'neutral'} />

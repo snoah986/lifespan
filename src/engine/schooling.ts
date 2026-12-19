@@ -9,7 +9,7 @@
  */
 import { yearOfDay, yearsBetween, type Day } from './calendar';
 import { log } from './events';
-import { multiply, money } from './money';
+import { multiply, money, UNITS_PER_MAJOR } from './money';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from './sim';
 import { buyHome } from '../systems/finance';
 import { joinFameLane } from '../paths/fame';
@@ -17,6 +17,7 @@ import type { VisibleAttributeId } from './attributes';
 import { sportsStageAt } from '../world/historicalRuntime';
 import type { SchoolLife } from './state';
 import { FAILING_GRADES, HOT_HEAT, policeHeat, recentCaution, streetBar } from './earlyLife';
+import { byCountry, byRegion, currencyOfCountry, type Region } from '../world/countries';
 
 export type SchoolStage = 'primary' | 'secondary' | 'college' | 'university' | 'adult';
 
@@ -94,17 +95,17 @@ export function schoolStage(sim: Sim): SchoolStage | undefined {
 
 /** "Sixth form" in London, "High school" in New York, etc. */
 export function stageLabel(sim: Sim, stage = schoolStage(sim)): string {
-  const us = sim.state.region === 'us';
+  const region = sim.state.region;
   const age = playerAge(sim);
   switch (stage) {
     case 'primary':
-      return us ? 'Elementary school' : 'Primary school';
+      return byRegion(region, { us: 'Elementary school', uk: 'Primary school', de: 'Grundschule' });
     case 'secondary':
-      return us ? (age < 14 ? 'Middle school' : 'High school') : 'Secondary school';
+      return byRegion(region, { us: age < 14 ? 'Middle school' : 'High school', uk: 'Secondary school', de: 'Oberschule' });
     case 'college':
-      return us ? 'High school (senior years)' : 'Sixth form / College';
+      return byRegion(region, { us: 'High school (senior years)', uk: 'Sixth form / College', de: 'Gymnasiale Oberstufe' });
     case 'university':
-      return us ? 'College' : 'University';
+      return byRegion(region, { us: 'College', uk: 'University', de: 'Universität' });
     case 'adult':
       return 'Adult study';
     default:
@@ -130,13 +131,13 @@ export const SUBJECT_FOCUS: Record<string, { label: string; attributes: VisibleA
   technical: { label: 'Technical drawing and woodwork', attributes: ['coordination', 'analytical'] },
 };
 
-export const SPORTS: Record<string, { uk: string; us: string; attributes: VisibleAttributeId[] }> = {
-  football: { uk: 'Football', us: 'Soccer', attributes: ['fitness', 'coordination'] },
-  athletics: { uk: 'Athletics', us: 'Track and field', attributes: ['fitness', 'stamina'] },
-  basketball: { uk: 'Basketball', us: 'Basketball', attributes: ['coordination', 'strength'] },
-  bat_ball: { uk: 'Cricket', us: 'Baseball', attributes: ['coordination', 'courage'] },
-  swimming: { uk: 'Swimming', us: 'Swimming', attributes: ['stamina', 'fitness'] },
-  rugby: { uk: 'Rugby', us: 'Football', attributes: ['strength', 'courage'] },
+export const SPORTS: Record<string, { uk: string; us: string; de: string; attributes: VisibleAttributeId[] }> = {
+  football: { uk: 'Football', us: 'Soccer', de: 'Football', attributes: ['fitness', 'coordination'] },
+  athletics: { uk: 'Athletics', us: 'Track and field', de: 'Athletics', attributes: ['fitness', 'stamina'] },
+  basketball: { uk: 'Basketball', us: 'Basketball', de: 'Basketball', attributes: ['coordination', 'strength'] },
+  bat_ball: { uk: 'Cricket', us: 'Baseball', de: 'Handball', attributes: ['coordination', 'courage'] },
+  swimming: { uk: 'Swimming', us: 'Swimming', de: 'Swimming', attributes: ['stamina', 'fitness'] },
+  rugby: { uk: 'Rugby', us: 'Football', de: 'Rugby', attributes: ['strength', 'courage'] },
 };
 
 export const CLUBS: Record<string, { label: string; attributes: VisibleAttributeId[] }> = {
@@ -151,11 +152,11 @@ export const CLUBS: Record<string, { label: string; attributes: VisibleAttribute
   film: { label: 'Film society', attributes: ['creativity', 'networking'] },
 };
 
-export const TRACKS: Record<string, { uk: string; us: string; academic: boolean }> = {
-  academic: { uk: 'A-levels', us: 'College prep / AP classes', academic: true },
-  applied: { uk: 'BTEC', us: 'General diploma', academic: true },
-  vocational: { uk: 'Vocational trade course', us: 'Vocational / shop classes', academic: false },
-  apprenticeship: { uk: 'Apprenticeship', us: 'Apprenticeship', academic: false },
+export const TRACKS: Record<string, { uk: string; us: string; de: string; academic: boolean }> = {
+  academic: { uk: 'A-levels', us: 'College prep / AP classes', de: 'Abitur', academic: true },
+  applied: { uk: 'BTEC', us: 'General diploma', de: 'Fachabitur', academic: true },
+  vocational: { uk: 'Vocational trade course', us: 'Vocational / shop classes', de: 'Berufsfachschule', academic: false },
+  apprenticeship: { uk: 'Apprenticeship', us: 'Apprenticeship', de: 'Ausbildung (dual apprenticeship)', academic: false },
 };
 
 /** Exam-room ability on the 1–20 attribute scale, moved ±3 by school-life grades (0 by default). */
@@ -275,6 +276,8 @@ function sportName(sim: Sim, id: string): string {
 
 export function examName(sim: Sim): string {
   if (sim.state.region === 'us') return 'finals';
+  // Berlin's Mittlerer Schulabschluss exam at the end of year 10 dates from the 2004 school law.
+  if (sim.state.region === 'de') return yearOfDay(sim.state.day) >= 2004 ? 'the MSA (year 10 exams)' : 'year 10 exams';
   return yearOfDay(sim.state.day) >= 1988 ? 'GCSEs' : 'O-levels';
 }
 
@@ -282,7 +285,7 @@ function termIndex(day: Day): number {
   return Math.floor(day / TERM_DAYS);
 }
 
-function opts(record: Record<string, { label?: string; uk?: string; us?: string }>, sim: Sim): Option[] {
+function opts(record: Record<string, { label?: string; uk?: string; us?: string; de?: string }>, sim: Sim): Option[] {
   return Object.entries(record).map(([id, v]) => ({ id, label: v.label ?? v[sim.state.region] ?? id }));
 }
 
@@ -314,8 +317,8 @@ function sportAction(sim: Sim, sc: SchoolLife, sport: string, ceiling: number): 
   const odds = 0.25 + skillOf(sim, def.attributes) * 0.6 - rec.level * 0.08;
   const name = sportName(sim, sport);
   const score = Math.round(def.attributes.reduce((sum, id) => sum + (sim.state.player.attributes[id] ?? 10), 0) / def.attributes.length / 20 * 100);
-  const datedStage = sportsStageAt(sim.content.sportsPathways, sim.state.country, sport === 'bat_ball' ? (sim.state.country === 'US' ? 'baseball' : 'cricket') : sport, playerAge(sim), score);
-  const datedStages = sim.content.sportsPathways.find((pack) => pack.country === sim.state.country)?.sports.find((item) => item.id === (sport === 'bat_ball' ? (sim.state.country === 'US' ? 'baseball' : 'cricket') : sport))?.stages ?? [];
+  const datedStage = sportsStageAt(sim.content.sportsPathways, sim.state.country, sport === 'bat_ball' ? (byCountry(sim.state.country, { US: 'baseball', UK: 'cricket', DE: 'handball' })) : sport, playerAge(sim), score);
+  const datedStages = sim.content.sportsPathways.find((pack) => pack.country === sim.state.country)?.sports.find((item) => item.id === (sport === 'bat_ball' ? (byCountry(sim.state.country, { US: 'baseball', UK: 'cricket', DE: 'handball' })) : sport))?.stages ?? [];
   const datedCeiling = datedStage ? Math.min(ceiling, Math.max(1, datedStages.findIndex((stage) => stage.id === datedStage.id) + 2)) : ceiling;
   if (rec.level < datedCeiling && sim.rng.events.chance(clamp(odds, 0.05, 0.9))) {
     rec.level++;
@@ -458,7 +461,7 @@ const ACTIONS: readonly ActionDef[] = [
     id: 'exam_prep',
     tags: (_sim, sc) => (sc.effort === 'cramming' ? ['++Exam marks', '+Stress', '-Health'] : sc.effort === 'coasting' ? ['+Exam marks', '+Stress'] : ['+Exam marks', '+Stress']),
     stages: ['secondary', 'college'],
-    label: (sim) => (schoolStage(sim) === 'college' ? (sim.state.region === 'us' ? 'Cram for the SATs' : 'Revise for finals') : `Revise for ${examName(sim)}`),
+    label: (sim) => (schoolStage(sim) === 'college' ? (byRegion(sim.state.region, { us: 'Cram for the SATs', uk: 'Revise for finals', de: 'Revise for the Abitur' })) : `Revise for ${examName(sim)}`),
     hint: 'Past papers and late nights. Better results, at the price of some stress and sleep.',
     minAge: 14,
     run: (sim, sc) => {
@@ -532,7 +535,7 @@ const ACTIONS: readonly ActionDef[] = [
     id: 'truant',
     tags: () => ['+Happiness', '-Grades', '+Truancy record', '45% caught'],
     stages: ['secondary', 'college'],
-    label: (sim) => (sim.state.region === 'us' ? 'Cut class' : 'Bunk off'),
+    label: (sim) => (byRegion(sim.state.region, { us: 'Cut class', uk: 'Bunk off', de: 'Skip school' })),
     hint: 'A day in the park instead of double maths. Fun now; the register remembers.',
     run: (sim, sc) => {
       sc.record.truancies++;
@@ -683,7 +686,7 @@ const ACTIONS: readonly ActionDef[] = [
   {
     id: 'major',
     stages: ['university'],
-    label: (sim) => (sim.state.region === 'us' ? 'Declare a major' : 'Choose your degree'),
+    label: (sim) => (byRegion(sim.state.region, { us: 'Declare a major', uk: 'Choose your degree', de: 'Choose your subject' })),
     hint: 'Law, medicine, sciences, engineering, business, media, politics, sport, teaching. It decides your first jobs.',
     options: () => Object.entries(MAJORS).map(([id, m]) => ({ id, label: m.label })),
     chosen: (sc) => sc.major,
@@ -717,7 +720,7 @@ const ACTIONS: readonly ActionDef[] = [
   {
     id: 'dissertation',
     stages: ['university'],
-    label: (sim) => (sim.state.region === 'us' ? 'Senior thesis' : 'Dissertation'),
+    label: (sim) => (byRegion(sim.state.region, { us: 'Senior thesis', uk: 'Dissertation', de: 'Final thesis' })),
     hint: 'The long piece of work at the end. It weighs heavily in your final result.',
     blocker: (sim, sc) => (!sc.major ? 'Choose a course first.' : playerAge(sim) < 20 ? 'That comes in your final year.' : sc.dissertation >= 100 ? 'Finished and bound.' : undefined),
     run: (sim, sc) => {
@@ -962,8 +965,8 @@ export function takeSchoolAction(sim: Sim, id: string, option?: string): string 
       ];
       const course = courses.find((c) => c.id === option);
       if (!course || sc.adultCredentials?.some((c) => c.id === course.id) || (course.id === 'business_degree' && !sc.qualifications.some((q) => q.id === 'degree'))) return undefined;
-      const currency = sim.state.region === 'us' ? 'USD' : 'GBP';
-      const fee = money(currency, currency === 'USD' ? BigInt(course.fee * 100) : BigInt(course.fee * 4800));
+      const currency = currencyOfCountry(sim.state.country);
+      const fee = money(currency, BigInt(course.fee) * UNITS_PER_MAJOR[currency]);
       if (sim.state.player.money.currency !== fee.currency || sim.state.player.money.units < fee.units) return 'There is not enough cash to cover the course fee.';
       addMoney(sim, { ...fee, units: -fee.units });
       sc.adultCourse = { id: course.id, label: course.label, progress: 0, required: course.sessions };
@@ -1016,6 +1019,8 @@ function legacyFor(sim: Sim, sc: SchoolLife, headline: string): string[] {
 function honoursFor(sim: Sim, sc: SchoolLife): string {
   const score = sc.grades * 0.7 + sc.dissertation * 0.3;
   if (sim.state.region === 'us') return score >= 85 ? 'summa cum laude' : score >= 75 ? 'magna cum laude' : score >= 65 ? 'cum laude' : 'no honours';
+  // German degrees are graded on the 1.0–4.0 scale, not classed.
+  if (sim.state.region === 'de') return score >= 80 ? 'sehr gut (1.3)' : score >= 62 ? 'gut (2.0)' : score >= 45 ? 'befriedigend (2.7)' : score >= 30 ? 'ausreichend (3.7)' : 'a bare pass (4.0)';
   return score >= 80 ? 'First' : score >= 62 ? 'Upper second (2:1)' : score >= 45 ? 'Lower second (2:2)' : score >= 30 ? 'Third' : 'Pass';
 }
 
@@ -1031,15 +1036,15 @@ export function recordEducationChange(sim: Sim, before: { stage: string; level: 
   const ed = sim.state.player.education;
   if (ed.level <= before.level) return;
   const sc = schooling(sim);
-  const us = sim.state.region === 'us';
+  const region = sim.state.region;
   const add = (id: string, label: string, grade?: string) => {
     if (sc.qualifications.some((q) => q.id === id)) return;
     sc.qualifications.push({ id, label, day: sim.state.day, ...(grade ? { grade } : {}) });
   };
-  if (ed.level >= 1 && before.level < 1) add('level1', us ? 'High school credits' : examName(sim), gradeWord(sc.grades));
+  if (ed.level >= 1 && before.level < 1) add('level1', byRegion(region, { us: 'High school credits', uk: examName(sim), de: examName(sim) }), gradeWord(sc.grades));
   if (ed.level >= 2 && before.level < 2) {
     const track = TRACKS[sc.track ?? 'academic']!;
-    add('level2', us ? (sc.track === 'academic' || !sc.track ? 'High school diploma (college prep)' : `High school diploma: ${track.us.toLowerCase()}`) : track.uk, gradeWord(sc.grades));
+    add('level2', byRegion(region, { us: sc.track === 'academic' || !sc.track ? 'High school diploma (college prep)' : `High school diploma: ${track.us.toLowerCase()}`, uk: track.uk, de: track.de }), gradeWord(sc.grades));
   }
   if (ed.level >= 3 && before.level < 3) {
     if (!sc.major) {
@@ -1056,13 +1061,13 @@ export function recordEducationChange(sim: Sim, before: { stage: string; level: 
       ...(sc.music?.level ? [`Music: ${MUSIC_LEVELS[sc.music.level]}.`] : []),
     ];
     const m = MAJORS[sc.major]!;
-    add('degree', us ? `BA/BS, ${m.label}` : `BA/BSc, ${m.label}`, sc.honours);
+    add('degree', byRegion(region, { us: `BA/BS, ${m.label}`, uk: `BA/BSc, ${m.label}`, de: yearOfDay(sim.state.day) < 2000 ? `Diplom / Magister, ${m.label}` : `Bachelor, ${m.label}` }), sc.honours);
     log(sim, { kind: 'milestone', title: 'Degree awarded', text: `${m.label}, ${sc.honours}.`, significance: 4, eventId: 'school_honours' });
   }
 }
 
 /** Short human summary for the Chronicle's Education section. */
-export function describeSchooling(sc: SchoolLife | undefined, region: 'uk' | 'us'): string[] {
+export function describeSchooling(sc: SchoolLife | undefined, region: Region): string[] {
   if (!sc) return [];
   const out: string[] = [];
   const sports = Object.entries(sc.sports).filter(([, r]) => r.level >= 2).sort((a, b) => b[1].level - a[1].level);

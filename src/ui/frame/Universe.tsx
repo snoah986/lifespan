@@ -3,7 +3,7 @@
  * Animates gently (twinkle, drift, a turning Earth) unless reduced motion is on.
  */
 import { useEffect, useRef } from 'react';
-import { CITY_COORDS, makeStars, paintCity, paintEarth, paintNebula, paintStars, type UniverseCity, type UniverseStage } from './universe';
+import { CITY_COORDS, makeStars, paintCity, paintEarth, paintNebula, paintStars, type UniverseCity, type UniverseStage } from './universePaint';
 import { motionReduced } from './uiSettings';
 
 export interface UniverseProps {

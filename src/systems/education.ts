@@ -10,6 +10,7 @@ import { clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
 import { academicScore, courseworkBonus } from '../engine/schooling';
 import { openApplications } from '../engine/university';
+import { byRegion } from '../world/countries';
 
 export function schoolLeavingAge(year: number): number {
   return year >= 1973 ? 16 : 15;
@@ -85,16 +86,16 @@ export function onBirthdayEducation(sim: Sim): Card[] {
     // Whether the results make a university place likely is now decided course by course (src/engine/university.ts).
     const uniBar = year < 1965 ? 12.5 : year < 1990 ? 11.5 : year < 2000 ? 10.5 : 9.5;
     const strong = good && academicScore(sim) + courseworkBonus(sim) >= uniBar;
-    const us = s.region === 'us';
+    const region = s.region;
     cards.push(systemCard(sim, 'a_levels', {
-      title: us ? 'Senior Year Grades' : 'A-Level Results',
+      title: byRegion(region, { us: 'Senior Year Grades', uk: 'A-Level Results', de: 'Abitur Results' }),
       body: good
         ? write(sim, strong
           ? 'Your results are strong enough to apply for a university place. Nobody in the family quite knows what that involves.'
           : 'Decent results. Enough to apply for a university place, if not to count on one, and enough for a better class of job either way.')
         : write(sim, 'The results are a disappointment. Two years, and not much to show for it.'),
       choices: good
-        ? [{ id: 'apply', label: us ? 'Apply to college' : 'Apply to university', hint: 'Choose up to three courses in the School tab; offers follow.', tags: ['Degree route', 'Offers follow'] }, { id: 'work', label: 'Start work instead', tags: ['+Wage now', 'Jobs open'] }]
+        ? [{ id: 'apply', label: byRegion(region, { us: 'Apply to college', uk: 'Apply to university', de: 'Apply to university' }), hint: 'Choose up to three courses in the School tab; offers follow.', tags: ['Degree route', 'Offers follow'] }, { id: 'work', label: 'Start work instead', tags: ['+Wage now', 'Jobs open'] }]
         : [{ id: 'work', label: 'Start looking for work' }],
       category: 'school',
     }));

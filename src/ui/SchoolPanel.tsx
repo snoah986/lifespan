@@ -13,6 +13,7 @@ import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
 import { UniversityApplications } from './Openings';
 import { FootballGroup } from './FootballPanel';
 import { YOUTH_TRACKS, chooseYouthTrack, takeYouthMoment, youthMomentOptions, youthStage, youthSummary, type YouthTrackId } from '../systems/youth';
+import { byRegion } from '../world/countries';
 
 type SchoolTab = 'hub' | 'life' | 'next' | 'legacy';
 
@@ -110,7 +111,7 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
                 {sc.effort && <li>Study effort: {sc.effort === 'cramming' ? 'cramming, all hours' : sc.effort === 'coasting' ? 'coasting' : 'steady'}</li>}
                 {sc.clique && <li>Crowd: {CLIQUES[sc.clique].label}</li>}
                 {sc.major && <li>Course: {MAJORS[sc.major]?.label}{sc.honours ? ` · ${sc.honours}` : ''}</li>}
-                {sc.dissertation > 0 && sc.dissertation < 100 && <li>{region === 'us' ? 'Thesis' : 'Dissertation'}: {sc.dissertation}%</li>}
+                {sc.dissertation > 0 && sc.dissertation < 100 && <li>{byRegion(region, { us: 'Thesis', uk: 'Dissertation', de: 'Final thesis' })}: {sc.dissertation}%</li>}
                 {sc.internships > 0 && <li>Internships: {sc.internships}</li>}
                 {sports.map(([id, r]) => (
                   <li key={id}>

@@ -14,13 +14,14 @@ import { log, syncHistoricalLaws } from './events';
 import { clamp, type Sim } from './sim';
 import type { AnchorRecord, Headline } from './state';
 import { anchorDomain, type AnchorDomain } from './worldView';
+import { byRegion, cityName, type Region } from '../world/countries';
 
 const MAX_HEADLINES = 200;
 const CRACKDOWN_YEARS = 3;
 
 /** A parody paper of record for each region (never a real masthead). */
-export function paperName(region: 'uk' | 'us'): string {
-  return region === 'uk' ? 'The Evening Courier' : 'The New York Ledger';
+export function paperName(region: Region): string {
+  return byRegion(region, { uk: 'The Evening Courier', us: 'The New York Ledger', de: 'Der Abendkurier' });
 }
 
 export function addHeadline(sim: Sim, h: Omit<Headline, 'day'>): void {
@@ -47,7 +48,7 @@ export function breakAnchor(sim: Sim, anchor: string, source: string, note?: str
   const rec: AnchorRecord = { anchor, day: s.day, domain, source, city: s.city, ...(note ? { note } : {}) };
   (s.anchorLog ??= []).push(rec);
   syncHistoricalLaws(sim);
-  const city = s.city === 'london' ? 'London' : 'New York';
+  const city = cityName(s.city);
   const title = DOMAIN_HEADLINE[domain](city);
   addHeadline(sim, { kind: 'divergence', title, text: note ?? `The record and the history books part company in ${yearOfDay(s.day)}.`, anchor });
   if (note) log(sim, { kind: 'milestone', title: 'The record diverges', text: note, significance: 4, eventId: `anchor_${domain}` });

@@ -21,6 +21,7 @@ import { macroState } from '../world/cycles';
 import { assessJobOffer, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
 import { justiceRulesAt } from '../world/historicalRuntime';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
+import { byRegion, justiceJurisdictionOf } from '../world/countries';
 
 export { LEVEL_EXPERIENCE_YEARS };
 /** Average of the job's attributes (1–20) an employer looks for at each rung. */
@@ -64,16 +65,18 @@ export function experienceMonths(sim: Sim, careerId: string): number {
 }
 
 function qualificationName(sim: Sim, level: number): string {
-  const us = sim.state.region === 'us';
+  const region = sim.state.region;
   const year = yearOfDay(sim.state.day);
   if (level <= 0) return 'None';
-  if (level === 1) return us ? 'High school credits' : year < 1988 ? 'O-levels' : 'GCSEs';
-  if (level === 2) return us ? 'High school diploma' : 'A-levels';
-  return us ? "Bachelor's degree" : 'A degree';
+  if (level === 1) return byRegion(region, { us: 'High school credits', uk: year < 1988 ? 'O-levels' : 'GCSEs', de: 'Mittlere Reife' });
+  if (level === 2) return byRegion(region, { us: 'High school diploma', uk: 'A-levels', de: 'Abitur' });
+  return byRegion(region, { us: "Bachelor's degree", uk: 'A degree', de: 'A degree' });
 }
 
 function recordCheckName(sim: Sim): string {
   if (sim.state.region === 'us') return 'Background check';
+  // The Federal Central Register Act's certificate of conduct, from 1 Jan 1972 (content/justice/de_justice_system.json).
+  if (sim.state.region === 'de') return 'Certificate of conduct (Führungszeugnis)';
   const year = yearOfDay(sim.state.day);
   return year >= 2013 ? 'DBS check' : year >= 2002 ? 'CRB check' : 'Criminal record check';
 }
@@ -108,7 +111,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   reqs.push({ label: 'Skills', detail: `${bar}+ wanted · yours ${Math.round(skill * 10) / 10}`, met: skill >= bar, hard: false });
   const record = p.flags.includes('criminal_record');
   const convictions = (s.justiceLedger ?? []).filter((item) => item.perpetratorIds.includes(p.id) && ['convicted', 'paroled'].includes(item.status));
-  const spentAfter = justiceRulesAt(sim.content.justice, s.country, `${yearOfDay(s.day)}-12-31`, s.country === 'US' ? 'new_york_state' : 'england_wales')
+  const spentAfter = justiceRulesAt(sim.content.justice, s.country, `${yearOfDay(s.day)}-12-31`, justiceJurisdictionOf(s.country))
     .filter((rule) => ['record_spending', 'rehabilitation'].includes(rule.rule))
     .reduce((minimum, rule) => Math.max(minimum, rule.effects.recordSpentAfterMonths ?? 0), 0);
   const recordSpent = record && convictions.length > 0 && convictions.every((item) => spentAfter > 0 && (yearOfDay(s.day) - item.year) * 12 >= spentAfter);
@@ -182,8 +185,8 @@ export function applyForJob(sim: Sim, careerId: string, level: 0 | 1 | 2): strin
   const v = assessVacancy(sim, c, level);
   if (!v.eligible) return undefined;
   (s.eventHistory.job_application ??= []).push(s.day);
-  const us = s.region === 'us';
-  const sender = us ? 'Human Resources' : yearOfDay(s.day) < 1990 ? 'Personnel department' : 'HR department';
+  const region = s.region;
+  const sender = byRegion(region, { us: 'Human Resources', uk: yearOfDay(s.day) < 1990 ? 'Personnel department' : 'HR department', de: 'Personalabteilung' });
   if (!sim.rng.events.chance(v.odds)) {
     addCorrespondence(sim, { kind: correspondenceKind(sim), sender, subject: `Your application: ${v.title}`, body: 'Thank you for your interest. On this occasion we will not be taking your application further.' });
     return `No offer for the ${v.title.toLowerCase()} post. You can try again next month.`;

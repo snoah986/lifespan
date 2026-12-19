@@ -9,7 +9,7 @@ import { focusFirst, useNav } from '../nav';
 import { Portrait } from './Portrait';
 import { subjectOf } from './YouPanel';
 import { personDossier, statDrill, type StatKey } from './dossier';
-import { sinceLabel } from './feed';
+import { sinceLabel } from './feedModel';
 
 type Open = { kind: 'person'; id: string } | { kind: 'stat'; key: StatKey; value: number; text?: string };
 

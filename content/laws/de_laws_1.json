@@ -1,0 +1,726 @@
+{
+  "kind": "laws",
+  "id": "de_laws_1",
+  "description": "West German, German federal and Berlin laws 1948-2024, each dated from the German Wikipedia article on the law.",
+  "laws": [
+    {
+      "id": "de_currency_reform_west_berlin_1948",
+      "country": "DE",
+      "jurisdiction": "berlin",
+      "title": "Currency reform in West Berlin",
+      "enacted": "1948-06-24",
+      "summary": "The Deutsche Mark reaches the western sectors of Berlin, its notes stamped with a B. For now the East mark circulates too, and most wages are paid only partly in the new money.",
+      "tags": [
+        "currency_reform"
+      ],
+      "sources": [
+        {
+          "title": "Währungsreform 1948 (Westdeutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/W%C3%A4hrungsreform_1948_%28Westdeutschland%29",
+          "year": 2026,
+          "note": "From 24 June 1948 the western Allies issued DM notes in their sectors, stamped 'B'; two currencies then circulated in West Berlin and wages there were (with exceptions) paid at most a quarter in DM."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_basic_law_1949",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Basic Law (Grundgesetz)",
+      "enacted": "1949-05-23",
+      "summary": "The Basic Law becomes the constitution of the Federal Republic: human dignity first, basic rights, and a federal state.",
+      "tags": [
+        "civil_rights",
+        "constitution"
+      ],
+      "sources": [
+        {
+          "title": "Grundgesetz für die Bundesrepublik Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Grundgesetz_f%C3%BCr_die_Bundesrepublik_Deutschland",
+          "year": 2026,
+          "note": "Grundgesetz für die Bundesrepublik Deutschland vom 23. Mai 1949."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_berlin_aid_act_1950",
+      "country": "DE",
+      "jurisdiction": "berlin",
+      "title": "Act to promote the economy of West Berlin",
+      "enacted": "1950-03-07",
+      "inForce": "1950-03-10",
+      "summary": "Bonn pays to keep the island city working: tax advantages for business and employees in West Berlin, revised again and again until the 1990s.",
+      "tags": [
+        "regional_subsidy"
+      ],
+      "sources": [
+        {
+          "title": "Berlinförderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Berlinf%C3%B6rderungsgesetz",
+          "year": 2026,
+          "note": "Originally the 'Gesetz zur Förderung der Wirtschaft von Groß-Berlin (West)', dated 7 March 1950, in force 10 March 1950; later renamed Berlinförderungsgesetz and wound down after 1994."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "de_coal_steel_codetermination_1951",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Coal and Steel Co-determination Act",
+      "enacted": "1951-05-21",
+      "inForce": "1951-06-07",
+      "summary": "In coal, iron and steel companies with more than a thousand staff, workers gain seats on the supervisory board.",
+      "tags": [
+        "industrial_relations"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1949"
+      },
+      "sources": [
+        {
+          "title": "Montan-Mitbestimmungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Montan-Mitbestimmungsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 21. Mai 1951, in force 7 June 1951."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_burden_sharing_act_1952",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Equalisation of Burdens Act (Lastenausgleich)",
+      "enacted": "1952-08-14",
+      "inForce": "1952-09-01",
+      "summary": "Those whose property survived the war pay a levy over thirty years towards those who lost everything, the expellees from the east above all.",
+      "tags": [
+        "wealth_levy",
+        "refugee_support"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1949"
+      },
+      "sources": [
+        {
+          "title": "Lastenausgleichsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Lastenausgleichsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 14. August 1952, in force 1 September 1952."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_works_constitution_act_1952",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Works Constitution Act",
+      "enacted": "1952-10-11",
+      "inForce": "1952-11-14",
+      "summary": "Every firm of five or more may elect a works council, which must be consulted on hiring, firing and the hours of the day.",
+      "tags": [
+        "employment_rights",
+        "industrial_relations"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1949"
+      },
+      "sources": [
+        {
+          "title": "Betriebsverfassungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Betriebsverfassungsgesetz",
+          "year": 2026,
+          "note": "Betriebsverfassungsgesetz vom 11. Oktober 1952, in force 14 November 1952."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_federal_compensation_act_1953",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Federal Supplementary Compensation Act for victims of Nazi persecution",
+      "enacted": "1953-09-18",
+      "inForce": "1953-10-01",
+      "summary": "Survivors of Nazi persecution may claim compensation for lost health, liberty, careers and property, through forms, doctors and long waits.",
+      "tags": [
+        "reparations"
+      ],
+      "sources": [
+        {
+          "title": "Bundesentschädigungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundesentsch%C3%A4digungsgesetz",
+          "year": 2026,
+          "note": "Original act of 18 September 1953, in force 1 October 1953; superseded by the Bundesentschädigungsgesetz of 29 June 1956, effective retroactively from 1 April 1956."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_conscription_1956",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Compulsory Military Service Act (Wehrpflichtgesetz)",
+      "enacted": "1956-07-21",
+      "repealed": "2011-07-01",
+      "summary": "Young men of the Federal Republic are called up for the Bundeswehr. West Berliners are exempt: under the Allies' reserved rights the military laws were never adopted in the city. Call-ups are suspended from July 2011, though the duty revives in a state of defence.",
+      "tags": [
+        "conscription"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1949"
+      },
+      "sources": [
+        {
+          "title": "Wehrpflicht in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Wehrpflicht_in_Deutschland",
+          "year": 2026,
+          "note": "Wehrpflichtgesetz vom 21. Juli 1956; suspended from 1 July 2011. West Berlin citizens were not subject to conscription during the division because the military legislation was not adopted there under Allied reserved rights."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_equal_rights_act_1957",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Equal Rights Act (Gleichberechtigungsgesetz)",
+      "enacted": "1957-06-18",
+      "inForce": "1958-07-01",
+      "summary": "A husband can no longer give notice on his wife's job for her, and marriages share the gains made during them. His casting vote over the children lasts until the Constitutional Court strikes it down in 1959.",
+      "tags": [
+        "gender_equality"
+      ],
+      "sources": [
+        {
+          "title": "Gleichberechtigungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Gleichberechtigungsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 18. Juni 1957, in force 1 July 1958."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_federal_social_assistance_1961",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Federal Social Assistance Act",
+      "enacted": "1961-06-30",
+      "inForce": "1962-06-01",
+      "repealed": "2005-01-01",
+      "summary": "Federal law sets out what the welfare office must provide to people who cannot keep themselves.",
+      "tags": [
+        "welfare"
+      ],
+      "sources": [
+        {
+          "title": "Bundessozialhilfegesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundessozialhilfegesetz",
+          "year": 2026,
+          "note": "Gesetz vom 30. Juni 1961, in force 1 June 1962; replaced from 2005 by SGB XII."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_175_reform_1969",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Criminal law reform of §175 (homosexuality between adult men)",
+      "enacted": "1969-06-25",
+      "inForce": "1969-09-01",
+      "summary": "Consensual sex between adult men is no longer a crime, though Paragraph 175 survives for younger men.",
+      "tags": [
+        "decriminalises_homosexuality"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1966"
+      },
+      "sources": [
+        {
+          "title": "Paragraph 175",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Paragraph_175",
+          "year": 2026,
+          "note": "Fassung vom 25. Juni 1969 (Bundesrepublik), in force 1 September 1969: consensual acts between adult men no longer punishable."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_175_abolished_1994",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Abolition of §175",
+      "enacted": "1994-05-31",
+      "inForce": "1994-06-11",
+      "summary": "Paragraph 175 is struck from the criminal code altogether, the same age of consent for everyone.",
+      "tags": [
+        "decriminalises_homosexuality"
+      ],
+      "sources": [
+        {
+          "title": "Paragraph 175",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Paragraph_175",
+          "year": 2026,
+          "note": "Bundestag vote 10 March 1994, signed 31 May 1994, promulgated 10 June 1994; §175 existed until 10 June 1994."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_bafoeg_1971",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Federal Training Assistance Act (BAföG)",
+      "enacted": "1971-08-26",
+      "inForce": "1971-09-01",
+      "summary": "Students from families without money get state support to live on while they study, in the name of equal opportunity.",
+      "tags": [
+        "higher_education_grants"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1969"
+      },
+      "sources": [
+        {
+          "title": "Bundesausbildungsförderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bundesausbildungsf%C3%B6rderungsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 26. August 1971, in force 1 September 1971."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_abortion_indications_1976",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Abortion law reform (indications model, §218)",
+      "enacted": "1976-06-22",
+      "summary": "Abortion stays a crime but goes unpunished in four cases (medical, criminological, eugenic and social grounds), after the Constitutional Court struck down the 1974 time-limit law.",
+      "tags": [
+        "reproductive_rights"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1974"
+      },
+      "sources": [
+        {
+          "title": "Paragraph 218",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Paragraph_218",
+          "year": 2026,
+          "note": "26 April 1974 Bundestag passed a 12-week time limit; Constitutional Court struck it down on 25 February 1975; the new §§218 ff. came into force on 22 June 1976 with four indications. The enactment date is not given in the source, so the in-force date is used."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_codetermination_act_1976",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Co-determination Act 1976",
+      "enacted": "1976-05-04",
+      "inForce": "1976-07-01",
+      "summary": "In companies with more than two thousand staff, employees elect members of the supervisory board alongside the shareholders.",
+      "tags": [
+        "industrial_relations",
+        "employment_rights"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1974"
+      },
+      "sources": [
+        {
+          "title": "Mitbestimmungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mitbestimmungsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 4. Mai 1976, in force 1 July 1976."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_marriage_reform_1977",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "First Marriage and Family Law Reform Act",
+      "enacted": "1976-06-14",
+      "inForce": "1977-07-01",
+      "summary": "Divorce no longer asks who was to blame, only whether the marriage has broken down. The housewife marriage is no longer the model written into law.",
+      "tags": [
+        "divorce_reform",
+        "gender_equality"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1974"
+      },
+      "sources": [
+        {
+          "title": "Erstes Gesetz zur Reform des Ehe- und Familienrechts",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Erstes_Gesetz_zur_Reform_des_Ehe-_und_Familienrechts",
+          "year": 2026,
+          "note": "Gesetz vom 14. Juni 1976, in force 1 July 1977."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_asylum_compromise_1993",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Asylum compromise (Article 16a Basic Law)",
+      "enacted": "1993-05-26",
+      "inForce": "1993-07-01",
+      "summary": "The right to asylum is cut back: anyone arriving from an EU country or a 'safe third country' can no longer claim it.",
+      "tags": [
+        "asylum_restriction"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1982"
+      },
+      "sources": [
+        {
+          "title": "Asylkompromiss",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Asylkompromiss",
+          "year": 2026,
+          "note": "Bundestag vote of 26 May 1993; the new Article 16a GG and the amended asylum procedure took effect on 1 July 1993."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_long_term_care_insurance_1995",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Long-term Care Insurance (Pflegeversicherung)",
+      "enacted": "1994-04-22",
+      "inForce": "1995-01-01",
+      "summary": "A compulsory social insurance pays towards nursing care at home or in a home.",
+      "tags": [
+        "welfare"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1982"
+      },
+      "sources": [
+        {
+          "title": "Pflegeversicherung (Deutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Pflegeversicherung_%28Deutschland%29",
+          "year": 2026,
+          "note": "Passed by the Bundestag on 22 April 1994 and the Bundesrat on 27 April 1994 with effect from 1 January 1995."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_abortion_counselling_1995",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Pregnant Women and Family Assistance Amendment Act",
+      "enacted": "1995-08-25",
+      "inForce": "1995-10-01",
+      "summary": "A unified Germany settles on one rule: abortion in the first twelve weeks stays unlawful but unpunished after compulsory counselling.",
+      "tags": [
+        "reproductive_rights"
+      ],
+      "sources": [
+        {
+          "title": "Paragraph 218",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Paragraph_218",
+          "year": 2026,
+          "note": "Schwangeren- und Familienhilfeänderungsgesetz published (verkündet) 25 August 1995; the enacted date used here is that publication date, mainly in force 1 October 1995."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_civil_partnership_2001",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Civil Partnership Act",
+      "enacted": "2001-02-16",
+      "inForce": "2001-08-01",
+      "summary": "Same-sex couples may register a life partnership at the registry office, with most of the duties of marriage and fewer of its rights.",
+      "tags": [
+        "same_sex_partnership"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1998"
+      },
+      "sources": [
+        {
+          "title": "Lebenspartnerschaftsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Lebenspartnerschaftsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 16. Februar 2001, in force 1 August 2001; no new partnerships since 1 October 2017."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_hartz_iv_2005",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Fourth Act for Modern Services in the Labour Market (Hartz IV)",
+      "enacted": "2003-12-24",
+      "inForce": "2005-01-01",
+      "summary": "Long-term unemployment benefit and welfare merge into Unemployment Benefit II, paid only after the claimant's savings and household income have been counted.",
+      "tags": [
+        "welfare_cut"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1998"
+      },
+      "sources": [
+        {
+          "title": "Hartz-Konzept",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Hartz-Konzept",
+          "year": 2026,
+          "note": "Viertes Gesetz für moderne Dienstleistungen am Arbeitsmarkt vom 24. Dezember 2003; the ALG II rate applied from 1 January 2005."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_immigration_act_2005",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Immigration Act (Zuwanderungsgesetz)",
+      "enacted": "2004-07-30",
+      "inForce": "2005-01-01",
+      "summary": "Germany admits for the first time in law that it is a country of immigration: residence permits are simplified and newcomers are offered integration courses.",
+      "tags": [
+        "immigration_reform"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_1998"
+      },
+      "sources": [
+        {
+          "title": "Zuwanderungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Zuwanderungsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 30. Juli 2004, in force 1 January 2005."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_equal_treatment_act_2006",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "General Equal Treatment Act (AGG)",
+      "enacted": "2006-08-14",
+      "inForce": "2006-08-18",
+      "summary": "Employers and landlords may not discriminate on grounds of race, ethnic origin, sex, religion, disability, age or sexual identity.",
+      "tags": [
+        "equal_employment",
+        "fair_housing"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_2005"
+      },
+      "sources": [
+        {
+          "title": "Allgemeines Gleichbehandlungsgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Allgemeines_Gleichbehandlungsgesetz",
+          "year": 2026,
+          "note": "Gesetz vom 14. August 2006, in force 18 August 2006."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_minimum_wage_2015",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Minimum Wage Act",
+      "enacted": "2014-08-11",
+      "inForce": "2015-01-01",
+      "summary": "A national minimum wage of €8.50 an hour applies to almost every job.",
+      "tags": [
+        "wage_floor"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_2005"
+      },
+      "sources": [
+        {
+          "title": "Mindestlohngesetz (Deutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mindestlohngesetz_%28Deutschland%29",
+          "year": 2026,
+          "note": "Art. 1 G vom 11. August 2014; from 1 January 2015 a minimum wage of €8.50 gross per hour."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_rent_brake_berlin_2015",
+      "country": "DE",
+      "jurisdiction": "berlin",
+      "title": "Rent brake (Mietpreisbremse) in Berlin",
+      "enacted": "2015-03-05",
+      "inForce": "2015-06-01",
+      "summary": "Berlin is declared a tight housing market, so rents on new tenancies are capped relative to the local comparative rent.",
+      "tags": [
+        "rent_control"
+      ],
+      "sources": [
+        {
+          "title": "Mietpreisbremse",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mietpreisbremse",
+          "year": 2026,
+          "note": "Federal Mietrechtsnovellierungsgesetz passed by the Bundestag on 5 March 2015, mostly in force 1 June 2015; Länder could designate areas from 28 April 2015; Berlin designated a tight housing market under the Mietenbegrenzungsverordnung with effect from 1 June 2015."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_marriage_for_all_2017",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Marriage for all",
+      "enacted": "2017-06-30",
+      "inForce": "2017-10-01",
+      "summary": "Same-sex couples may marry; no new civil partnerships are registered.",
+      "tags": [
+        "same_sex_marriage"
+      ],
+      "sources": [
+        {
+          "title": "Ehe für alle",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Ehe_f%C3%BCr_alle",
+          "year": 2026,
+          "note": "Passed 30 June 2017; in force 1 October 2017."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_berlin_rent_cap_2020",
+      "country": "DE",
+      "jurisdiction": "berlin",
+      "title": "Berlin rent cap (Mietendeckel)",
+      "enacted": "2020-01-30",
+      "inForce": "2020-02-23",
+      "repealed": "2021-04-15",
+      "summary": "Berlin freezes rents, planned for five years, and bans excessive ones. The Constitutional Court rules that a Land had no power to pass it, and the law is void.",
+      "tags": [
+        "rent_control"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "berlin_mayor_2014"
+      },
+      "sources": [
+        {
+          "title": "Mietendeckel",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mietendeckel",
+          "year": 2026,
+          "note": "Passed by the Abgeordnetenhaus on 30 January 2020, in force 23 February 2020; the Constitutional Court's decision of 25 March 2021, published 15 April 2021, declared it void."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_buergergeld_2023",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Citizen's Income (Bürgergeld)",
+      "enacted": "2022-12-16",
+      "inForce": "2023-01-01",
+      "summary": "Hartz IV becomes Bürgergeld, with a year's grace in which more savings are left untouched.",
+      "tags": [
+        "welfare"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_2021"
+      },
+      "sources": [
+        {
+          "title": "Bürgergeld",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/B%C3%BCrgergeld",
+          "year": 2026,
+          "note": "Gesetz vom 16. Dezember 2022, mostly in force 1 January 2023."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "de_cannabis_act_2024",
+      "country": "DE",
+      "jurisdiction": "de_federal",
+      "title": "Consumer Cannabis Act",
+      "enacted": "2024-03-27",
+      "inForce": "2024-04-01",
+      "summary": "Adults may carry up to 25 grams and grow three plants at home.",
+      "tags": [
+        "drug_decriminalisation"
+      ],
+      "divergence": {
+        "mode": "conditional",
+        "anchor": "de_chancellor_2021"
+      },
+      "sources": [
+        {
+          "title": "Konsumcannabisgesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Konsumcannabisgesetz",
+          "year": 2026,
+          "note": "In force 1 April 2024 (Art. 15 G vom 27. März 2024)."
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

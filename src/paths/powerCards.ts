@@ -14,6 +14,7 @@ import { resolveFraudCard, tickFraud } from './fraud';
 import { resolveSyndicateCard, tickSyndicate } from './syndicate';
 import { cooledFor, markUsed, ventureRoll } from './ventures';
 import { inPrison } from './paths';
+import { byCountry } from '../world/countries';
 
 export const POWER_CARDS = new Set<string>(['syndicate_raid', 'fraud_betrayal', 'fraud_regulator', 'power_confidence', 'power_defence_incident']);
 
@@ -29,18 +30,20 @@ function confidenceCard(sim: Sim): Card | undefined {
   if (p.standing.approval >= 30 || !cooledFor(sim, 'confidence', CONFIDENCE_GAP_DAYS)) return undefined;
   if (!ventureRoll(sim, 'confidence').chance(0.2 + (30 - p.standing.approval) / 100)) return undefined;
   markUsed(sim, 'confidence');
-  const uk = office.country === 'UK';
+  const country = office.country;
   return systemCard(sim, 'power_confidence', {
-    title: uk ? 'A vote of no confidence' : 'Articles of impeachment',
-    body: uk
-      ? `Approval ${Math.round(p.standing.approval)}. The opposition tables the motion and half your own benches are taking calls from journalists.`
-      : `Approval ${Math.round(p.standing.approval)}. The House Judiciary Committee has its articles drafted and its cameras booked.`,
+    title: byCountry(country, { UK: 'A vote of no confidence', US: 'Articles of impeachment', DE: 'A constructive vote of no confidence' }),
+    body: byCountry(country, {
+      UK: `Approval ${Math.round(p.standing.approval)}. The opposition tables the motion and half your own benches are taking calls from journalists.`,
+      US: `Approval ${Math.round(p.standing.approval)}. The House Judiciary Committee has its articles drafted and its cameras booked.`,
+      DE: `Approval ${Math.round(p.standing.approval)}. The opposition has a candidate and is counting heads: under Article 67 it needs a majority of the whole Bundestag to elect a successor.`,
+    }),
     interrupt: 'danger',
     category: 'politics',
     significance: 5,
     choices: [
-      { id: 'face_vote', label: uk ? 'Face the vote' : 'Fight it in the Senate', hint: 'Count the loyalists and call in every favour.', tags: ['Odds: party standing', 'Win: +Party', 'Lose: out of office'] },
-      { id: 'go_country', label: uk ? 'Call a snap election' : 'Take it to the country', hint: uk ? 'Let the voters decide, and hope they like you more than your colleagues do.' : 'A primetime address over the heads of Congress.', tags: ['Odds: approval', 'Win: +Approval', 'Lose: out of office'] },
+      { id: 'face_vote', label: byCountry(country, { UK: 'Face the vote', US: 'Fight it in the Senate', DE: 'Face the Bundestag' }), hint: 'Count the loyalists and call in every favour.', tags: ['Odds: party standing', 'Win: +Party', 'Lose: out of office'] },
+      { id: 'go_country', label: byCountry(country, { UK: 'Call a snap election', US: 'Take it to the country', DE: 'Ask for a vote of confidence' }), hint: byCountry(country, { UK: 'Let the voters decide, and hope they like you more than your colleagues do.', US: 'A primetime address over the heads of Congress.', DE: 'Lose it on purpose, and the President may dissolve the Bundestag for an early election.' }), tags: ['Odds: approval', 'Win: +Approval', 'Lose: out of office'] },
       { id: 'resign', label: 'Resign with dignity', hint: 'Leave before they push you.', tags: ['Out of office', '+Credibility'] },
     ],
   });

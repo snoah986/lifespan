@@ -25,6 +25,7 @@ import { nudge } from './effects';
 import { ensureScale, factionsOf } from './crimeScale';
 import { awe, card, cash, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
 import type { FameLane, PathState } from './types';
+import { cityName } from '../world/countries';
 
 const AGENT_CUT = 0.15;
 
@@ -602,7 +603,7 @@ export function fameDeepActions(): ActionDef[] {
       blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 40).units ? undefined : 'Save up about 40 weeks of average pay first.',
       run: (sim) => {
         const f = fame(sim); const investment = multiply(awe(sim), 40); pay(sim, multiply(investment, -1));
-        f.sportsClub = { name: `${sim.state.city === 'london' ? 'London' : 'New York'} Athletic`, stakePct: 15, investment };
+        f.sportsClub = { name: `${cityName(sim.state.city)} Athletic`, stakePct: 15, investment };
         f.clout = clamp((f.clout ?? 0) + 6, 0, 100);
         return [card(sim, 'path_fame', 'A seat at the club', `You own 15% of ${f.sportsClub.name}. The supporters know your name; so does the accounts department.`, { significance: 4 })];
       },

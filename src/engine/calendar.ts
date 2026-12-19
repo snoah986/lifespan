@@ -1,3 +1,4 @@
+import { byRegion, type Region } from '../world/countries';
 /**
  * In-game calendar. A date is a whole number of days since 1900-01-01 (day 0). Pure and deterministic — uses the
  * proleptic Gregorian calendar via Date.UTC only for conversion, never the real clock.
@@ -65,10 +66,10 @@ export function addYears(d: Day, years: number): Day {
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** "20 July 1969" (UK) or "July 20, 1969" (US). */
-export function formatDate(d: Day, region: 'uk' | 'us' = 'uk'): string {
+export function formatDate(d: Day, region: Region = 'uk'): string {
   const { year, month, day } = ymdFromDay(d);
   const m = MONTHS[month - 1]!;
-  return region === 'us' ? `${m} ${day}, ${year}` : `${day} ${m} ${year}`;
+  return byRegion(region, { us: `${m} ${day}, ${year}`, uk: `${day} ${m} ${year}`, de: `${day} ${m} ${year}` });
 }
 
 export function monthName(month: number): string {

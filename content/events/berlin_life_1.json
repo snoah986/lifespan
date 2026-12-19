@@ -1,0 +1,2976 @@
+{
+ "kind": "events",
+ "id": "berlin_life_1",
+ "description": "40 Berlin everyday events, 1948-2026: the airlift and the blockade, the new money, the Wall and the transit road, 1967-68, squats and May Day in Kreuzberg, the night of 9 November, reunification and the cheap East, the capital's arrival, the euro, Hartz IV, gentrification, 2015 and the airport that would not open. Historical claims reuse the sources of the verified Berlin timeline.",
+ "events": [
+  {
+   "id": "ber_raisin_bombers",
+   "category": "history",
+   "title": "Raisin Bombers",
+   "body": "The planes come in over the rooftops all day and all night, so low the windows hum. {{role.parent.firstName}} says each one is carrying coal or flour, and that the whole city is being fed from the sky.",
+   "stages": [
+    "early_childhood",
+    "childhood"
+   ],
+   "age": {
+    "min": 3,
+    "max": 10
+   },
+   "years": {
+    "from": 1948,
+    "to": 1949
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent",
+     "when": {
+      "path": "role.parent.alive",
+      "op": "==",
+      "value": true
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "count_planes",
+     "label": "Sit on the wall at Tempelhof and count them",
+     "outcomes": [
+      {
+       "text": "You lose count and start again. Years later the sound of a propeller still makes you look up.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "memory",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "help_queue",
+     "label": "Stand in the bread queue so the grown-ups can work",
+     "outcomes": [
+      {
+       "text": "Two hours in the cold for a loaf. {{role.parent.firstName}} cuts you the heel, which everyone knows is the best part.",
+       "effects": [
+        {
+         "type": "relationship",
+         "role": "parent",
+         "delta": 6
+        },
+        {
+         "type": "attribute",
+         "attribute": "resilience",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "26 June 1948: Allied airlift of supplies begins."
+    },
+    {
+     "title": "Berlin Blockade",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Blockade",
+     "year": 2026,
+     "note": "The Soviet Union blocked the Western Allies' railway, road and canal access to their sectors from 24 June 1948 to 12 May 1949."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_cold_flat_blockade",
+   "category": "housing",
+   "title": "One Warm Room",
+   "body": "Electricity comes on for a few hours, at odd times of day, and the whole family lives in the kitchen because it is the only room with a stove. The coal ration is counted in lumps.",
+   "stages": [
+    "early_childhood",
+    "childhood"
+   ],
+   "age": {
+    "min": 2,
+    "max": 12
+   },
+   "years": {
+    "from": 1948,
+    "to": 1949
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent",
+     "when": {
+      "path": "role.parent.alive",
+      "op": "==",
+      "value": true
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "gather_wood",
+     "label": "Go out to the Tiergarten for wood",
+     "outcomes": [
+      {
+       "text": "You come back with an armful of twigs and a story about a policeman who looked the other way.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "health",
+         "delta": -2
+        },
+        {
+         "type": "attribute",
+         "attribute": "courage",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stay_under_blankets",
+     "label": "Stay under the blankets with a book",
+     "outcomes": [
+      {
+       "text": "You read the same book four times. By spring you know it by heart.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "languageAptitude",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Blockade",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Blockade",
+     "year": 2026,
+     "note": "The Soviet Union blocked the Western Allies' railway, road and canal access to their sectors from 24 June 1948 to 12 May 1949."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_new_money_1948",
+   "category": "money",
+   "title": "New Money",
+   "body": "The new Deutsche Mark has come to the western sectors, and the Soviets say the blockade will go on until it is withdrawn. {{role.parent.firstName}} lays the first notes on the table and looks at them as if they might fly away.",
+   "stages": [
+    "early_childhood",
+    "childhood",
+    "adolescence"
+   ],
+   "age": {
+    "min": 2,
+    "max": 16
+   },
+   "years": {
+    "from": 1948,
+    "to": 1948
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent",
+     "when": {
+      "path": "role.parent.alive",
+      "op": "==",
+      "value": true
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "save_it",
+     "label": "Put your share in a tin",
+     "outcomes": [
+      {
+       "text": "The tin goes under the bed. You check it every night for a month.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "impulseControl",
+         "delta": 1
+        },
+        {
+         "type": "money",
+         "direction": "in",
+         "amount": {
+          "weeksOfIncome": 0.5
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "spend_it",
+     "label": "Spend it on something you can hold",
+     "outcomes": [
+      {
+       "text": "A pencil case, a bag of sweets and, briefly, a sense of being rich.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Blockade",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Blockade",
+     "year": 2026,
+     "note": "The Soviet Union blocked the Western Allies' railway, road and canal access to their sectors from 24 June 1948 to 12 May 1949."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_refugee_cousins",
+   "category": "family",
+   "title": "Cousins from the East",
+   "body": "Relatives arrive from the other side with two suitcases and a story they tell only in a low voice. They sleep in the front room until the reception centre finds them somewhere.",
+   "stages": [
+    "childhood",
+    "adolescence"
+   ],
+   "age": {
+    "min": 6,
+    "max": 17
+   },
+   "years": {
+    "from": 1950,
+    "to": 1961
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent",
+     "when": {
+      "path": "role.parent.alive",
+      "op": "==",
+      "value": true
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "give_up_room",
+     "label": "Give up your bed for the youngest",
+     "outcomes": [
+      {
+       "text": "A month on the floor. The youngest cousin follows you everywhere after that.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "empathy",
+         "delta": 1
+        },
+        {
+         "type": "relationship",
+         "role": "parent",
+         "delta": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ask_questions",
+     "label": "Ask what it is like over there",
+     "outcomes": [
+      {
+       "text": "The answer is long and careful. You realise grown-ups also have to choose what to say.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "socialAwareness",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "18 January 1950: refugee reception opened (Timeline_of_Berlin lists it as Marienfelde; de.wikipedia 'Notaufnahmelager Marienfelde' places the 1950 centre at Kuno-Fischer-Straße, Charlottenburg, with Marienfelde inaugurated 14 April 1953)."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_june_1953",
+   "category": "history",
+   "title": "Seventeenth of June",
+   "body": "Word comes across the sector line that workers on the Stalinallee have put down their tools. By afternoon there are Soviet tanks in the streets over there, and the radio will not stop talking.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 8,
+    "max": 60
+   },
+   "years": {
+    "from": 1953,
+    "to": 1953
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "go_to_border",
+     "label": "Walk to the sector line to see",
+     "outcomes": [
+      {
+       "text": "You see smoke over Potsdamer Platz and a man crying in the street. Nobody on your side knows what to do.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 6
+        },
+        {
+         "type": "attribute",
+         "attribute": "courage",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stay_by_radio",
+     "label": "Stay home by the radio",
+     "outcomes": [
+      {
+       "text": "RIAS reports every hour. You learn what martial law is from the other side of a wall that is not built yet.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "socialAwareness",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "East German uprising of 1953",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/East_German_uprising_of_1953",
+     "year": 2026,
+     "note": "Uprising of 16–17 June 1953, suppressed by Soviet forces."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_miracle_of_bern",
+   "category": "leisure",
+   "title": "The Miracle of Bern",
+   "body": "The whole courtyard crowds into the one flat with a set, or around a radio turned up to its last notch. Three goals to two. Grown men are hugging strangers on the stairs.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 6,
+    "max": 60
+   },
+   "years": {
+    "from": 1954,
+    "to": 1954
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "neighbour",
+     "select": "neighbour",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "celebrate",
+     "label": "Join the singing in the street",
+     "outcomes": [
+      {
+       "text": "You sing words you don't know. It is the first time you remember the grown-ups looking proud.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "1954 FIFA World Cup final",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/1954_FIFA_World_Cup_final",
+     "year": 2026,
+     "note": "Played in Bern on 4 July 1954; West Germany beat Hungary 3–2."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_guest_worker_colleague",
+   "category": "work",
+   "title": "The New Man on the Line",
+   "body": "A new colleague from Anatolia starts on the line beside you, with twelve words of German and a photo of three children in his breast pocket. The foreman talks to him very loudly.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 18,
+    "max": 60
+   },
+   "years": {
+    "from": 1964,
+    "to": 1973
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "colleague",
+     "select": "colleague",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "show_ropes",
+     "label": "Show him the tricks of the job",
+     "outcomes": [
+      {
+       "text": "He learns fast and brings tea in a glass on Fridays. You learn eight words of Turkish, mostly about tea.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "empathy",
+         "delta": 1
+        },
+        {
+         "type": "relationship",
+         "role": "colleague",
+         "delta": 10
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "keep_head_down",
+     "label": "Keep your head down",
+     "outcomes": [
+      {
+       "text": "You let the foreman do the talking. Some evenings you wonder what he writes home about you.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "socialAwareness",
+         "delta": -1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Gastarbeiter",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Gastarbeiter",
+     "year": 2026,
+     "note": "Migrant workers who moved to West Germany between 1955 and 1973 as part of a formal guest worker programme."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_wall_morning",
+   "category": "history",
+   "title": "Barbed Wire on a Sunday",
+   "body": "You wake to the news that the sector line has been closed in the night with barbed wire and soldiers. By the afternoon there are people standing on chairs to wave across it.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 6,
+    "max": 70
+   },
+   "years": {
+    "from": 1961,
+    "to": 1961
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent",
+     "when": {
+      "path": "role.parent.alive",
+      "op": "==",
+      "value": true
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "go_and_look",
+     "label": "Go to Bernauer Strasse",
+     "outcomes": [
+      {
+       "text": "On the far pavement, people lean out of their windows and call down to friends on your side. You stand there until dark.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 8
+        },
+        {
+         "type": "attribute",
+         "attribute": "resilience",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "count_family",
+     "label": "Count who in the family is on which side",
+     "outcomes": [
+      {
+       "text": "{{role.parent.firstName}} writes the names on the back of an envelope. Two columns. The envelope stays in a drawer for twenty-eight years.",
+       "effects": [
+        {
+         "type": "relationship",
+         "role": "parent",
+         "delta": 4
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": -6
+        },
+        {
+         "type": "set_flag",
+         "flag": "wrote_family_envelope"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Construction started 13 August 1961."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_wall_waving",
+   "category": "family",
+   "title": "Waving from a Platform",
+   "body": "On Sundays you climb a wooden viewing platform and wave across the border strip to a grandparent in a window on the other side. Neither of you can hear the other across the strip.",
+   "stages": [
+    "childhood",
+    "adolescence"
+   ],
+   "age": {
+    "min": 5,
+    "max": 16
+   },
+   "years": {
+    "from": 1961,
+    "to": 1971
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "wave_handkerchief",
+     "label": "Wave a white handkerchief so they can see you",
+     "outcomes": [
+      {
+       "text": "A small white flag goes up in the window in reply. You do this for years.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "empathy",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": -2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Construction started 13 August 1961."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_kennedy_crowd",
+   "category": "history",
+   "title": "The President on the Steps",
+   "body": "A vast crowd fills the square in front of Rathaus Schöneberg to see the American president. When he says the German sentence, the roar comes up from the crowd like weather.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 8,
+    "max": 70
+   },
+   "years": {
+    "from": 1963,
+    "to": 1963
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent",
+     "when": {
+      "path": "role.parent.alive",
+      "op": "==",
+      "value": true
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "go",
+     "label": "Squeeze into the crowd",
+     "outcomes": [
+      {
+       "text": "You see the top of his head for six seconds. It is enough to talk about for years.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 6
+        },
+        {
+         "type": "attribute",
+         "attribute": "memory",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "watch_at_home",
+     "label": "Watch it at home",
+     "outcomes": [
+      {
+       "text": "On the little screen he looks tired and very young. {{role.parent.firstName}} is unexpectedly moved.",
+       "effects": [
+        {
+         "type": "relationship",
+         "role": "parent",
+         "delta": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Ich bin ein Berliner",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Ich_bin_ein_Berliner",
+     "year": 2026,
+     "note": "Kennedy delivered the speech from the balcony of West Berlin's city hall on 26 June 1963."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_transit_drive",
+   "category": "leisure",
+   "title": "The Transit Road",
+   "body": "The drive to West Germany means the transit motorway: border guards, passport photographs compared against your face, a speed limit nobody dares break and nowhere to stop but the official rest areas.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 6,
+    "max": 70
+   },
+   "years": {
+    "from": 1972,
+    "to": 1989
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "behave",
+     "label": "Sit still and say nothing at the checkpoint",
+     "outcomes": [
+      {
+       "text": "A long wait at the checkpoint, then the long grey road; on the Helmstedt road, the way back in is through Dreilinden. You know every pothole by the time you are grown.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "joke",
+     "label": "Make a joke to the guard",
+     "outcomes": [
+      {
+       "text": "He does not laugh. Nobody in the car speaks for twenty kilometres.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 6
+        },
+        {
+         "type": "attribute",
+         "attribute": "impulseControl",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Four Power Agreement on Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Four_Power_Agreement_on_Berlin",
+     "year": 2026,
+     "note": "Final protocol signed on 3 June 1972 at the Allied Control Council building."
+    },
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Construction started 13 August 1961."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_ohnesorg_demo",
+   "category": "politics",
+   "title": "Second of June",
+   "body": "Students are protesting the Shah's visit outside the opera. By night a student called Benno Ohnesorg has been shot dead by a policeman, and the city is arguing with itself at every kitchen table.",
+   "stages": [
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 16,
+    "max": 40
+   },
+   "years": {
+    "from": 1967,
+    "to": 1967
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent",
+     "when": {
+      "path": "role.parent.alive",
+      "op": "==",
+      "value": true
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "march",
+     "label": "Join the march the next week",
+     "outcomes": [
+      {
+       "text": "You carry a placard with a slogan you are not quite sure of. Your name goes into a notebook somewhere.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "courage",
+         "delta": 1
+        },
+        {
+         "type": "attribute",
+         "attribute": "assertiveness",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "argue_home",
+     "label": "Argue with your parents about it",
+     "outcomes": [
+      {
+       "text": "Dinner goes cold. {{role.parent.firstName}} says the students should be grateful. You say a great deal.",
+       "effects": [
+        {
+         "type": "relationship",
+         "role": "parent",
+         "delta": -6
+        },
+        {
+         "type": "attribute",
+         "attribute": "publicSpeaking",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Death of Benno Ohnesorg",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Death_of_Benno_Ohnesorg",
+     "year": 2026,
+     "note": "Fatally shot by policeman Karl-Heinz Kurras during a demonstration in West Berlin, 2 June 1967."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_dutschke_easter",
+   "category": "politics",
+   "title": "Easter 1968",
+   "body": "Rudi Dutschke has been shot in the street. That night the crowds march on the Springer press headquarters in the Kochstrasse, the papers they blame for the hatred.",
+   "stages": [
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 16,
+    "max": 40
+   },
+   "years": {
+    "from": 1968,
+    "to": 1968
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "join",
+     "label": "Go to the Springer building",
+     "outcomes": [
+      {
+       "text": "Water cannon, wet coats and a night in a stranger's flat. You will tell this story with some editing for fifty years.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "courage",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "health",
+         "delta": -3
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stay_home",
+     "label": "Stay home and listen",
+     "outcomes": [
+      {
+       "text": "You hear the sirens until two. In the morning the bus driver has opinions too.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "socialAwareness",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "11 April 1968: Josef Bachmann's assassination attempt against Rudi Dutschke."
+    },
+    {
+     "title": "Rudi Dutschke",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Rudi_Dutschke",
+     "year": 2026,
+     "note": "Dutschke campaigned against the Axel Springer press, which controlled about two thirds of West Berlin's leading media."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_kreuzberg_flat",
+   "category": "housing",
+   "title": "Coal Oven and Shared Toilet",
+   "body": "The flat in the back courtyard has a coal oven, a toilet on the half-landing shared with two other families and rent so low you assume there is a catch. There is: the coal is carried up four floors.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 18,
+    "max": 35
+   },
+   "years": {
+    "from": 1965,
+    "to": 1989
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "neighbour",
+     "select": "neighbour",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "take_it",
+     "label": "Take it and carry the coal",
+     "outcomes": [
+      {
+       "text": "You learn which neighbour plays the trumpet at midnight and which one will lend you a bucket.",
+       "effects": [
+        {
+         "type": "money",
+         "direction": "in",
+         "amount": {
+          "weeksOfIncome": 0.5
+         }
+        },
+        {
+         "type": "life_stat",
+         "stat": "health",
+         "delta": -1
+        },
+        {
+         "type": "attribute",
+         "attribute": "stamina",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hold_out",
+     "label": "Hold out for something with central heating",
+     "outcomes": [
+      {
+       "text": "Six more months in a sublet, a better flat and less money.",
+       "effects": [
+        {
+         "type": "money",
+         "direction": "out",
+         "amount": {
+          "weeksOfIncome": 1
+         }
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 3
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ber_fernsehturm_from_west",
+   "category": "neighbourhood",
+   "title": "The Tower on the Other Side",
+   "body": "The new television tower over Alexanderplatz is visible from your side too. On sunny days the sphere throws a cross of light that Berliners call the Pope's revenge.",
+   "stages": [
+    "childhood",
+    "adolescence"
+   ],
+   "age": {
+    "min": 6,
+    "max": 16
+   },
+   "years": {
+    "from": 1969,
+    "to": 1971
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "look",
+     "label": "Look for the cross on sunny days",
+     "outcomes": [
+      {
+       "text": "You find it twice. A strange thing, to be dazzled by a building you are not allowed to visit.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "creativity",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Fernsehturm Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Fernsehturm_Berlin",
+     "year": 2026,
+     "note": "Constructed between 1965 and 1969 by the GDR; interior and entrance pavilion completed by 3 October 1969."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_squat_kreuzberg",
+   "category": "housing",
+   "title": "The House on the Corner",
+   "body": "A crowd of young people have moved into an empty tenement the owners were leaving to rot. There are banners, a soup kitchen and a sign saying everyone is welcome to Sunday repairs.",
+   "stages": [
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 17,
+    "max": 35
+   },
+   "years": {
+    "from": 1979,
+    "to": 1984
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "help_repair",
+     "label": "Help with the Sunday repairs",
+     "outcomes": [
+      {
+       "text": "You learn to fix a roof and to argue about property in four different ways.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "adaptability",
+         "delta": 1
+        },
+        {
+         "type": "attribute",
+         "attribute": "strength",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "keep_out",
+     "label": "Keep out of it",
+     "outcomes": [
+      {
+       "text": "The police clear it eventually, or they don't. Either way the house is still there, painted.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Kreuzberg",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Kreuzberg",
+     "year": 2026,
+     "note": "Starting in 1987, there have been violent riots in SO 36 on Labour Day."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_may_day_riot",
+   "category": "crime",
+   "title": "Labour Day in SO 36",
+   "body": "The May Day street party in Kreuzberg tips into something else after dark: fires in the street, cobbles in the air, riot police at both ends of the Oranienstrasse.",
+   "stages": [
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 16,
+    "max": 40
+   },
+   "years": {
+    "from": 1987,
+    "to": 1989
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "leave",
+     "label": "Get out before it turns",
+     "outcomes": [
+      {
+       "text": "You walk home across the old Görlitzer Bahnhof wasteland with your heart going and your jacket on inside out.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 4
+        },
+        {
+         "type": "attribute",
+         "attribute": "socialAwareness",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stay",
+     "label": "Stay to see what happens",
+     "outcomes": [
+      {
+       "text": "A baton across the shoulders and a night you don't mention to your mother.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "health",
+         "delta": -6
+        },
+        {
+         "type": "attribute",
+         "attribute": "courage",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Kreuzberg",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Kreuzberg",
+     "year": 2026,
+     "note": "Starting in 1987, there have been violent riots in SO 36 on Labour Day."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_love_parade",
+   "category": "leisure",
+   "title": "A Hundred and Fifty People and a Lorry",
+   "body": "Someone has organised a demonstration under the motto Peace, Joy, Pancakes, which turns out to be about a hundred and fifty people and music on the Kurfürstendamm. It is very small and very loud.",
+   "stages": [
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 16,
+    "max": 35
+   },
+   "years": {
+    "from": 1989,
+    "to": 1989
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "friend",
+     "select": "friend",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "dance",
+     "label": "Dance behind the truck",
+     "outcomes": [
+      {
+       "text": "Your ears ring for two days. You will claim, later, to have been there at the start of something.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 8
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -4
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Love Parade",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Love_Parade",
+     "year": 2026,
+     "note": "Started in July 1989, when 150 people took to the streets in Berlin."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_wall_opens_night",
+   "category": "history",
+   "title": "The Night of the Ninth",
+   "body": "Someone at a press conference has said the border is open, and now thousands are at Bornholmer Strasse and the guards are lifting the barrier. People are crying and handing out sparkling wine to strangers.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 6,
+    "max": 90
+   },
+   "years": {
+    "from": 1989,
+    "to": 1989
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent",
+     "when": {
+      "path": "role.parent.alive",
+      "op": "==",
+      "value": true
+     }
+    }
+   ],
+   "choices": [
+    {
+     "id": "go_to_gate",
+     "label": "Go to the Brandenburg Gate",
+     "outcomes": [
+      {
+       "text": "You stand on the Wall with a stranger's arm around you and a bottle you did not buy. You will never quite be able to describe it.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 15
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -6
+        },
+        {
+         "type": "attribute",
+         "attribute": "memory",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "call_family",
+     "label": "Wait by the phone for the relatives",
+     "outcomes": [
+      {
+       "text": "At four in the morning the bell rings. They are standing there in the stairwell, laughing.",
+       "effects": [
+        {
+         "type": "relationship",
+         "role": "parent",
+         "delta": 8
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 12
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Berlin Wall opened on 9 November 1989."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_welcome_money",
+   "category": "money",
+   "title": "A Hundred Marks Welcome",
+   "body": "Visitors from the East queue round the block outside the banks for their welcome money, a hundred D-Marks, which each visitor may collect once a year, then queue again outside every shop.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 8,
+    "max": 80
+   },
+   "years": {
+    "from": 1989,
+    "to": 1989
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "show_round",
+     "label": "Show a family from Pankow round the shops",
+     "outcomes": [
+      {
+       "text": "They spend it slowly, as if it might be the last, and thank you for an hour.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "empathy",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 5
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Berlin Wall opened on 9 November 1989."
+    },
+    {
+     "title": "Begrüßungsgeld",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Begr%C3%BC%C3%9Fungsgeld",
+     "year": 2026,
+     "note": "Raised to DM 100 in 1988 and limited to once a year; paid to each visitor on showing identity papers; payments stopped on 29 December 1989."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_wall_pecker",
+   "category": "money",
+   "title": "Wall Peckers",
+   "body": "All along the Wall people are chipping at the concrete with hammers and chisels and selling the pieces to tourists, the painted side up.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 8,
+    "max": 70
+   },
+   "years": {
+    "from": 1989,
+    "to": 1990
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "sell_pieces",
+     "label": "Borrow a hammer and sell the pieces",
+     "outcomes": [
+      {
+       "text": "You make a little money and a terrible noise. Your piece in a jar is the one you keep.",
+       "effects": [
+        {
+         "type": "money",
+         "direction": "in",
+         "amount": {
+          "weeksOfIncome": 0.5
+         }
+        },
+        {
+         "type": "attribute",
+         "attribute": "ambition",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "keep_one",
+     "label": "Chip off one piece for yourself",
+     "outcomes": [
+      {
+       "text": "It sits on a shelf for the rest of your life, picking up dust and meaning.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "memory",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Berlin Wall opened on 9 November 1989."
+    },
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "13 June 1990: Demolition of the Berlin wall begins."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_monetary_union_shop",
+   "category": "work",
+   "title": "The Day the D-Mark Went East",
+   "body": "Monetary union. The East's shops empty their shelves overnight and fill them with Western brands. Over there, people queued outside the banks at midnight for a currency they have wanted for years.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 18,
+    "max": 65
+   },
+   "years": {
+    "from": 1990,
+    "to": 1990
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "work_extra",
+     "label": "Take the extra shifts the shop offers",
+     "outcomes": [
+      {
+       "text": "Six weeks of double shifts and customers who examine every label as if it might be lying.",
+       "effects": [
+        {
+         "type": "money",
+         "direction": "in",
+         "amount": {
+          "weeksOfIncome": 1.5
+         }
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 6
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "German reunification",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/German_reunification",
+     "year": 2026,
+     "note": "Monetary, economic and social union from a treaty signed 18 May 1990, effective 1 July 1990."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_reunification_night",
+   "category": "history",
+   "title": "Third of October",
+   "body": "At midnight the flag goes up in front of the Reichstag and the city is one again, on paper. The fireworks are good. Nobody yet knows what it will cost.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 8,
+    "max": 90
+   },
+   "years": {
+    "from": 1990,
+    "to": 1990
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "go",
+     "label": "Go to the Reichstag",
+     "outcomes": [
+      {
+       "text": "A vast crowd, a lot of sparklers, and a feeling of being inside history which lasts until about the U-Bahn home.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 8
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "3 October 1990: German reunification; unified Berlin designated capital of the Federal Republic of Germany."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_east_flat_1990s",
+   "category": "housing",
+   "title": "Prenzlauer Berg, Cheap",
+   "body": "Flats in the old East are going for almost nothing: coal ovens, bullet marks in the façade, a toilet on the landing and owners nobody can find. Half your friends have moved over.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 19,
+    "max": 35
+   },
+   "years": {
+    "from": 1991,
+    "to": 1999
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "friend",
+     "select": "friend",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "move",
+     "label": "Move east",
+     "outcomes": [
+      {
+       "text": "You paint the walls yourself and learn the new tram routes. The landlord, when one finally appears, has plans.",
+       "effects": [
+        {
+         "type": "money",
+         "direction": "in",
+         "amount": {
+          "weeksOfIncome": 0.5
+         }
+        },
+        {
+         "type": "attribute",
+         "attribute": "adaptability",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stay",
+     "label": "Stay where you are",
+     "outcomes": [
+      {
+       "text": "Your friends throw parties in courtyards you are always just about to visit.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": -1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "3 October 1990: German reunification; unified Berlin designated capital of the Federal Republic of Germany."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_allies_leave",
+   "category": "history",
+   "title": "The Last Parade",
+   "body": "The Allied troops are leaving, after half a century. The Americans, British and French march down the boulevards one last time, and an odd number of Berliners find they are crying.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 10,
+    "max": 90
+   },
+   "years": {
+    "from": 1994,
+    "to": 1994
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "watch",
+     "label": "Go and watch them leave",
+     "outcomes": [
+      {
+       "text": "A British band plays something you half recognise. A whole childhood of jeeps and patrols turns the corner.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "memory",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "9 September 1994: Russian and Allied forces depart."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_wrapped_reichstag",
+   "category": "leisure",
+   "title": "The Wrapped Reichstag",
+   "body": "The Reichstag has been wrapped in silver fabric and rope by two artists, and the meadow in front of it has become the biggest picnic in Europe.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 6,
+    "max": 90
+   },
+   "years": {
+    "from": 1995,
+    "to": 1995
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "friend",
+     "select": "friend",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "picnic",
+     "label": "Spend an evening on the lawn",
+     "outcomes": [
+      {
+       "text": "Strangers share wine, a man plays the accordion badly, and the building glows like a lamp.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 8
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -6
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Wrapped Reichstag",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Wrapped_Reichstag",
+     "year": 2026,
+     "note": "Wrapped Reichstag, Project for Berlin is a 1995 environmental artwork by Christo and Jeanne-Claude; the timeline gives June 1995."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_building_site",
+   "category": "neighbourhood",
+   "title": "The Biggest Building Site in Europe",
+   "body": "Potsdamer Platz is a hole full of cranes on the old death strip, and everyone has a view about what is going up.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood"
+   ],
+   "age": {
+    "min": 8,
+    "max": 80
+   },
+   "years": {
+    "from": 1995,
+    "to": 2000
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "visit",
+     "label": "Climb up and look at the cranes",
+     "outcomes": [
+      {
+       "text": "The cranes turn in the dusk, like a slow mechanical ballet.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "creativity",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "14 June 2000: Sony Center opened."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_capital_moves",
+   "category": "work",
+   "title": "The Bonners Arrive",
+   "body": "The government is moving from Bonn and bringing thousands of civil servants who ask where to buy good bread and complain about the dog dirt.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 20,
+    "max": 65
+   },
+   "years": {
+    "from": 1999,
+    "to": 2002
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "colleague",
+     "select": "colleague",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "befriend",
+     "label": "Help a new arrival find their feet",
+     "outcomes": [
+      {
+       "text": "They are grateful, pay for dinner, and still never quite like the city.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "networking",
+         "delta": 1
+        },
+        {
+         "type": "relationship",
+         "role": "colleague",
+         "delta": 6
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mock",
+     "label": "Make Bonn jokes at their expense",
+     "outcomes": [
+      {
+       "text": "They have heard all of them. Some of them are funnier than yours.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "humour",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "19 April 1999: German Bundestag relocated to Berlin from Bonn per Berlin-Bonn Act."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_euro_counting",
+   "category": "money",
+   "title": "Teuro",
+   "body": "Prices are now in euros, and every café has quietly rounded up. Older customers do the sum out loud at the till, doubling everything back into marks.",
+   "stages": [
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 18,
+    "max": 90
+   },
+   "years": {
+    "from": 2002,
+    "to": 2003
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "convert",
+     "label": "Keep converting in your head",
+     "outcomes": [
+      {
+       "text": "You do it for years, long after it stops meaning anything.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "mathAptitude",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "let_go",
+     "label": "Let the old prices go",
+     "outcomes": [
+      {
+       "text": "It is easier than you thought, and a little sad.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "adaptability",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Euro banknotes",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Euro_banknotes",
+     "year": 2026,
+     "note": "Euro banknotes in circulation from 1 January 2002."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_jobcentre_hartz",
+   "category": "money",
+   "title": "The Jobcenter Letter",
+   "body": "The letter from the Jobcenter is four pages long, uses the word 'integration' eleven times and asks you to account for every euro in your savings and every square metre of your flat.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 20,
+    "max": 64
+   },
+   "years": {
+    "from": 2005,
+    "to": 2022
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": false,
+   "weight": 0.4,
+   "choices": [
+    {
+     "id": "comply",
+     "label": "Fill in every form",
+     "outcomes": [
+      {
+       "text": "Three weeks and a folder thick enough to stop a door. The money arrives, eventually, slightly less than you expected.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 8
+        },
+        {
+         "type": "money",
+         "direction": "in",
+         "amount": {
+          "weeksOfIncome": 1
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "advice",
+     "label": "Go to a welfare advice centre first",
+     "outcomes": [
+      {
+       "text": "A retired social worker reads it twice and finds two mistakes in their favour, not yours.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 3
+        },
+        {
+         "type": "attribute",
+         "attribute": "assertiveness",
+         "delta": 1
+        },
+        {
+         "type": "money",
+         "direction": "in",
+         "amount": {
+          "weeksOfIncome": 1.5
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Hartz concept",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Hartz_concept",
+     "year": 2026,
+     "note": "Hartz IV was implemented on 1 January 2005."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_world_cup_2006",
+   "category": "leisure",
+   "title": "A Summer of Flags",
+   "body": "The World Cup is in Germany and the fan mile in front of the Brandenburg Gate is full every night. For the first time in living memory, people hang the flag out of their windows without embarrassment.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 8,
+    "max": 80
+   },
+   "years": {
+    "from": 2006,
+    "to": 2006
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "friend",
+     "select": "friend",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "fan_mile",
+     "label": "Watch the games on the fan mile",
+     "outcomes": [
+      {
+       "text": "A thousand strangers groan at the same moment. It is oddly healing.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 8
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "stay_away",
+     "label": "Stay away from the crowds",
+     "outcomes": [
+      {
+       "text": "You hear every goal through the open windows anyway.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "2006 FIFA World Cup final",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_final",
+     "year": 2026,
+     "note": "Played 9 July 2006 at the Olympiastadion, Berlin; Italy won 5–3 on penalties."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_rent_rise_letter",
+   "category": "housing",
+   "title": "The Modernisation Letter",
+   "body": "The new owners of your building announce a 'modernisation': a lift, new windows, a balcony nobody asked for, and a rent that will rise to match.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 25,
+    "max": 80
+   },
+   "years": {
+    "from": 2010,
+    "to": 2026
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": false,
+   "weight": 0.6,
+   "roles": [
+    {
+     "id": "neighbour",
+     "select": "neighbour",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "fight",
+     "label": "Join the tenants' meeting and fight it",
+     "outcomes": [
+      {
+       "text": "Months of letters, a lawyer from the tenants' association and a smaller rise than they wanted.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "assertiveness",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 6
+        },
+        {
+         "type": "money",
+         "direction": "out",
+         "amount": {
+          "weeksOfIncome": 1
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "move_out",
+     "label": "Take the settlement and move out to the edge of the city",
+     "outcomes": [
+      {
+       "text": "A flat in Marzahn with a view of everything and a commute of fifty minutes.",
+       "effects": [
+        {
+         "type": "money",
+         "direction": "in",
+         "amount": {
+          "weeksOfIncome": 2
+         }
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": -4
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "July 2016: Protest against gentrification in Friedrichshain."
+    },
+    {
+     "title": "Mietendeckel",
+     "publisher": "Wikipedia (de)",
+     "url": "https://de.wikipedia.org/wiki/Mietendeckel",
+     "year": 2026,
+     "note": "Constitutional Court decision of 25 March 2021, published 15 April 2021, declared the law void."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_refugee_volunteer",
+   "category": "neighbourhood",
+   "title": "Outside the Registration Office",
+   "body": "Hundreds of new arrivals are sleeping outside the city's registration office, waiting to be counted. Volunteers are handing out water, nappies and phone chargers from folding tables.",
+   "stages": [
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 16,
+    "max": 80
+   },
+   "years": {
+    "from": 2015,
+    "to": 2016
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "volunteer",
+     "label": "Spend your weekends helping",
+     "outcomes": [
+      {
+       "text": "You teach German verbs to a pharmacist from Aleppo who teaches you to make coffee properly.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "empathy",
+         "delta": 2
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 4
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "donate",
+     "label": "Drop off a bag of clothes",
+     "outcomes": [
+      {
+       "text": "It takes ten minutes and you think about it for months.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "empathy",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "2015 European migrant crisis",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2015_European_migrant_crisis",
+     "year": 2026,
+     "note": "Refugees arrived in Germany from 5 September 2015; Merkel's phrase 'wir schaffen das' became a symbol of her policy."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_breitscheidplatz",
+   "category": "history",
+   "title": "The Christmas Market",
+   "body": "A lorry has been driven into the Christmas market at Breitscheidplatz, under the broken church. The city goes very quiet. Three days later, the market opens again.",
+   "stages": [
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 14,
+    "max": 90
+   },
+   "years": {
+    "from": 2016,
+    "to": 2016
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "go_back",
+     "label": "Go back to the market the next week",
+     "outcomes": [
+      {
+       "text": "A candle among hundreds. A mulled wine you drink quickly. It matters to go.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "courage",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "2016 Berlin truck attack",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2016_Berlin_truck_attack",
+     "year": 2026,
+     "note": "On 19 December 2016 a truck was deliberately driven into the Christmas market next to the Kaiser Wilhelm Memorial Church at Breitscheidplatz."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_ber_never_opens",
+   "category": "neighbourhood",
+   "title": "The Airport That Wasn't",
+   "body": "The new airport was meant to open years ago. It is now a national joke with a fire-safety system nobody can get to work, and every Berliner has a theory.",
+   "stages": [
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 14,
+    "max": 90
+   },
+   "years": {
+    "from": 2012,
+    "to": 2020
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "joke",
+     "label": "Join in the jokes",
+     "outcomes": [
+      {
+       "text": "You have three good ones and a long one about the escalators.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "humour",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 2
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Brandenburg Airport",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Brandenburg_Airport",
+     "year": 2026,
+     "note": "Opened for commercial traffic on 31 October 2020, 14 years after construction started."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ber_tegel_last_flight",
+   "category": "neighbourhood",
+   "title": "Tegel Goes Quiet",
+   "body": "The last plane leaves Tegel and the north-west of the city hears silence for the first time in decades. People stand on balconies to watch it go.",
+   "stages": [
+    "childhood",
+    "adolescence",
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 8,
+    "max": 90
+   },
+   "years": {
+    "from": 2020,
+    "to": 2020
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "watch",
+     "label": "Watch the last departure",
+     "outcomes": [
+      {
+       "text": "It banks over the lake and is gone. Your ears keep listening for the next one for weeks.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "memory",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Tegel Airport",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Tegel_Airport",
+     "year": 2026,
+     "note": "Last scheduled flights on 8 November 2020."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_election_queue",
+   "category": "politics",
+   "title": "Two Hours to Vote",
+   "body": "The polling station has run out of the right ballot papers, the marathon has closed the roads and the queue goes round the block. People are still voting after the first results come in.",
+   "stages": [
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 18,
+    "max": 90
+   },
+   "years": {
+    "from": 2021,
+    "to": 2021
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "choices": [
+    {
+     "id": "wait",
+     "label": "Wait it out",
+     "outcomes": [
+      {
+       "text": "You vote at seven minutes past six. A year later the state's constitutional court says everyone has to do it again.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": 4
+        },
+        {
+         "type": "attribute",
+         "attribute": "resilience",
+         "delta": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "give_up",
+     "label": "Go home",
+     "outcomes": [
+      {
+       "text": "You feel guilty about it until the rerun is announced, and then you feel vindicated.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "2023 Berlin repeat state election",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/2023_Berlin_repeat_state_election",
+     "year": 2026,
+     "note": "The 2021 Berlin state election held on 26 September 2021 was declared invalid due to irregularities."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_cold_war_childhood_memory",
+   "category": "family",
+   "title": "The Envelope in the Drawer",
+   "body": "Clearing out {{role.parent.firstName:possessive}} flat, you find an old envelope with two columns of family names, one for each side of the Wall. Some names have a line through them and a date.",
+   "stages": [
+    "adulthood",
+    "old_age"
+   ],
+   "age": {
+    "min": 40,
+    "max": 85
+   },
+   "years": {
+    "from": 1995,
+    "to": 2026
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": true,
+   "weight": 1,
+   "roles": [
+    {
+     "id": "parent",
+     "select": "parent"
+    }
+   ],
+   "choices": [
+    {
+     "id": "keep",
+     "label": "Keep it",
+     "outcomes": [
+      {
+       "text": "It goes into the box of things you will one day explain to someone.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "memory",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": -3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Berlin Wall",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Berlin_Wall",
+     "year": 2026,
+     "note": "Construction started 13 August 1961."
+    }
+   ],
+   "confidence": "high",
+   "when": {
+    "flag": "wrote_family_envelope"
+   }
+  },
+  {
+   "id": "ber_marathon",
+   "category": "health",
+   "title": "Forty-Two Kilometres Through Berlin",
+   "body": "The marathon runs through both halves of the city, past places that used to be on opposite sides of a wall. Training starts in the dark in March.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 22,
+    "max": 60
+   },
+   "years": {
+    "from": 2000,
+    "to": 2026
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": false,
+   "weight": 0.3,
+   "choices": [
+    {
+     "id": "train",
+     "label": "Train and run it",
+     "outcomes": [
+      {
+       "text": "Five hours, a lost toenail and a medal you hang on the bathroom door.",
+       "effects": [
+        {
+         "type": "attribute",
+         "attribute": "fitness",
+         "delta": 2
+        },
+        {
+         "type": "attribute",
+         "attribute": "stamina",
+         "delta": 1
+        },
+        {
+         "type": "life_stat",
+         "stat": "health",
+         "delta": 4
+        },
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cheer",
+     "label": "Stand on the corner and cheer",
+     "outcomes": [
+      {
+       "text": "You shout 'Weiter!' at thousands of strangers. Your voice is gone by Tuesday.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 4
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "title": "Timeline of Berlin",
+     "publisher": "Wikipedia (en)",
+     "url": "https://en.wikipedia.org/wiki/Timeline_of_Berlin",
+     "year": 2026,
+     "note": "13 October 1974: Berlin Marathon begins in West Berlin."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ber_late_night_spaeti",
+   "category": "neighbourhood",
+   "title": "The Corner Shop at Two in the Morning",
+   "body": "The corner shop below your flat is open until the small hours and sells beer, tobacco, newspapers and advice. The owner knows everyone's business and keeps most of it to himself.",
+   "stages": [
+    "adulthood"
+   ],
+   "age": {
+    "min": 18,
+    "max": 60
+   },
+   "years": {
+    "from": 1995,
+    "to": 2026
+   },
+   "cities": [
+    "berlin"
+   ],
+   "oncePerLife": false,
+   "weight": 0.4,
+   "roles": [
+    {
+     "id": "neighbour",
+     "select": "neighbour",
+     "createIfMissing": true
+    }
+   ],
+   "choices": [
+    {
+     "id": "chat",
+     "label": "Stop for a beer on the bench outside",
+     "outcomes": [
+      {
+       "text": "Over the years he tells you about his village, his daughter at the Free University and the price of everything.",
+       "effects": [
+        {
+         "type": "relationship",
+         "role": "neighbour",
+         "delta": 8
+        },
+        {
+         "type": "life_stat",
+         "stat": "happiness",
+         "delta": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hurry",
+     "label": "Buy what you need and go",
+     "outcomes": [
+      {
+       "text": "He nods. He nods at everyone.",
+       "effects": [
+        {
+         "type": "life_stat",
+         "stat": "stress",
+         "delta": -1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

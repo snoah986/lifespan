@@ -11,7 +11,7 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
-import { add, formatMoney, multiply, zero, type Money } from '../engine/money';
+import { add, currencySymbol, formatMoney, fromMajor, multiply, zero, type Money } from '../engine/money';
 import { formatDate } from '../engine/calendar';
 import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, BUYOUT_BOARD, chooseStaffAgreement, chooseSupplierStrategy, closeOption, estimateOptionPremium, foundBusiness, injectCapital, investPrivateVenture, ipo, issueDebt, linkCrimeFront, openOption, optionPayoutAtPrice, publicAssets, quarterlyAction, repayDebt, scaleBusiness, scaleBusinessToFranchise, sellPosition, sweepDividend, tuneOperations, VENTURE_BOARD } from '../world/business';
 import type { BusinessCompany, MarketAsset, OptionContract, PortfolioPosition } from '../engine/state';
@@ -19,6 +19,7 @@ import { BigPlays } from './WealthPanel';
 import { FraudGroup } from './VenturesPanel';
 import { equityOf } from '../systems/wealth';
 import { ButtonRow, Facts, Field, Group, LockNote, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
+import { cityName, countryOfCity } from '../world/countries';
 
 const SECTORS: BusinessCompany['sector'][] = ['hospitality', 'retail', 'franchise', 'media', 'tech', 'logistics', 'finance', 'property'];
 const SECTOR_LABELS: Record<BusinessCompany['sector'], string> = {
@@ -39,10 +40,10 @@ const FRANCHISES = [
 type BusinessTab = 'businesses' | 'deals' | 'stocks' | 'bag';
 type OrderPreset = '100' | '1000' | '10000' | 'max';
 
-function majorAmount(value: string, currency: Money['currency']): Money {
+function majorAmount(value: string, currency: Money['currency'], date: number): Money {
   const amount = Number(value);
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000_000) return zero(currency);
-  return { currency, units: BigInt(Math.round(amount * (currency === 'GBP' ? 4800 : 100))) };
+  return fromMajor(currency, amount, date);
 }
 
 /** Rough monthly trading profit from the same inputs the ledger uses. Labelled as an estimate in the UI. */
@@ -90,7 +91,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
   const awe = game.sim.economy.averageWeeklyEarnings(s.country, s.day);
   const personalCapital = multiply(awe, 52);
   const availableCash = s.player.money.units > 0n ? s.player.money : zero(currency);
-  const marketStake = orderPreset === 'max' ? availableCash : majorAmount(orderPreset, currency);
+  const marketStake = orderPreset === 'max' ? availableCash : majorAmount(orderPreset, currency, s.day);
   const assets = publicAssets(game.sim);
   const selectedAsset = assets.find((asset) => asset.id === selectedAssetId) ?? assets[0]!;
   const optionStrike = multiply(selectedAsset.price, strikePercent / 100);
@@ -265,14 +266,14 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
               <details className="sub-details deal-list">
                 <summary data-nav>New pitches · {VENTURE_BOARD.length}</summary>
                 {VENTURE_BOARD.map((l) => {
-                const value = multiply(game.sim.economy.averageWeeklyEarnings(l.city === 'new_york' ? 'US' : 'UK', s.day), l.weeks);
+                const value = multiply(game.sim.economy.averageWeeklyEarnings(countryOfCity(l.city), s.day), l.weeks);
                 const cost = local(multiply(value, ventureStake / 100));
                 const why = lock ?? fundsReason(game, cost);
                 return (
                   <div className="deal-choice" key={l.id}>
                     <strong>{l.name}</strong>
                     <span>Buy {cashOf(game, cost)} for {ventureStake}% · Risk High</span>
-                    <details className="sub-details"><summary data-nav>Details · {SECTOR_LABELS[l.sector]} in {l.city === 'london' ? 'London' : 'New York'}</summary><span className="meta">Worth about {cashOf(game, local(value))}. No profit yet; these shares can be hard to sell.</span></details>
+                    <details className="sub-details"><summary data-nav>Details · {SECTOR_LABELS[l.sector]} in {cityName(l.city)}</summary><span className="meta">Worth about {cashOf(game, local(value))}. No profit yet; these shares can be hard to sell.</span></details>
                     <button data-nav type="button" disabled={Boolean(why)} title={why ?? `Need ${cashOf(game, cost)} to invest.`} onClick={() => run(() => investPrivateVenture(game.sim, l.id, ventureStake), `${ventureStake}% share bought.`)}>{why ? 'Need more cash' : `Buy ${ventureStake}%`}</button>
                   </div>
                 );
@@ -306,7 +307,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                 <p className="meta">Pick an amount. No borrowing, no margin calls.</p>
               </div>
               <div className="order-presets" role="group" aria-label="Amount to invest">
-                {([['100', `${currency === 'GBP' ? '£' : '$'}100`], ['1000', `${currency === 'GBP' ? '£' : '$'}1,000`], ['10000', `${currency === 'GBP' ? '£' : '$'}10,000`], ['max', 'Max Affordable']] as const).map(([preset, label]) => (
+                {([['100', `${currencySymbol(currency, s.day)}100`], ['1000', `${currencySymbol(currency, s.day)}1,000`], ['10000', `${currencySymbol(currency, s.day)}10,000`], ['max', 'Max Affordable']] as const).map(([preset, label]) => (
                   <button key={preset} data-nav type="button" aria-pressed={orderPreset === preset} className={orderPreset === preset ? 'active' : ''} onClick={() => setOrderPreset(preset)}>{label}</button>
                 ))}
               </div>
@@ -326,7 +327,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                     <div><span className="market-quote-label">Last quote</span><strong className="listing-price">{cashOf(game, local(asset.price))}</strong></div>
                     <MarketSparkline asset={asset} />
                   </div>
-                  <p className="meta">{asset.sector} · {asset.city === 'london' ? 'London' : 'New York'} · price swings about {Math.round(asset.volatility * 100)}%{asset.sector === 'memecoin' ? ' · very speculative' : ''}</p>
+                  <p className="meta">{asset.sector} · {cityName(asset.city)} · price swings about {Math.round(asset.volatility * 100)}%{asset.sector === 'memecoin' ? ' · very speculative' : ''}</p>
                   {!age && (
                     <ButtonRow>
                       <button data-nav type="button" disabled={Boolean(why)} title={why} onClick={() => run(() => buyMarketAsset(game.sim, asset.id, marketStake), `Bought ${cashOf(game, marketStake)} of ${asset.ticker}.`)}>
@@ -348,7 +349,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
               <div>
                 <p className="panel-kicker">Selected asset</p>
                 <h3>{selectedAsset.ticker} · {selectedAsset.name}</h3>
-                <p className="meta">{selectedAsset.sector} · {selectedAsset.city === 'london' ? 'London' : 'New York'} · {Math.round(selectedAsset.volatility * 100)}% typical swing · {selectedHype.label.toLowerCase()}</p>
+                <p className="meta">{selectedAsset.sector} · {cityName(selectedAsset.city)} · {Math.round(selectedAsset.volatility * 100)}% typical swing · {selectedHype.label.toLowerCase()}</p>
               </div>
               <strong>{cashOf(game, local(selectedAsset.price))}</strong>
             </div>

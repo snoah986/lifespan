@@ -16,8 +16,6 @@ import {
   setPropertyManager,
   type PropertyKind,
 } from '../world/property';
-import { LONDON_NEIGHBOURHOODS } from '../data/london';
-import { NEW_YORK_NEIGHBOURHOODS } from '../data/locations';
 import {
   moveHome,
   purchasePlan,
@@ -30,6 +28,7 @@ import {
 } from '../systems/housing';
 import { yearOfDay } from '../engine/calendar';
 import { Action, ButtonRow, Facts, Group, PanelHead, Pill, Pills } from './kit';
+import { neighbourhoodsOf } from '../world/countries';
 
 export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => void }) {
   const [note, setNote] = useState<string>();
@@ -54,7 +53,7 @@ export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => 
   const home = housingView(game.sim);
   const plan = purchasePlan(game.sim, { termYears: 25 });
   const multiple = incomeMultipleForYear(yearOfDay(s.day));
-  const streets = (s.city === 'new_york' ? NEW_YORK_NEIGHBOURHOODS : LONDON_NEIGHBOURHOODS)[s.player.socialClass].filter((n) => n !== s.player.neighbourhood);
+  const streets = neighbourhoodsOf(s.city, yearOfDay(s.day))[s.player.socialClass].filter((n) => n !== s.player.neighbourhood);
   const act = (result: { ok: boolean; message: string }) => {
     setNote(result.message);
     onChange();

@@ -12,6 +12,7 @@ import type { Card } from '../engine/state';
 import { cooled, depthState, mark, week } from '../engine/depthState';
 import { lifestyleState } from './lifestyle';
 import { paths } from '../paths/paths';
+import { byRegion } from '../world/countries';
 
 const cash = (sim: Sim, m: ReturnType<typeof week>) => formatMoney(m, { date: sim.state.day });
 
@@ -172,7 +173,7 @@ export function auditCard(sim: Sim): Card | undefined {
   const life = sim.state.lifestyle;
   if (!life || (life.scrutiny ?? 0) < 60 || !cooled(sim, 'stash_audit', 180)) return undefined;
   mark(sim, 'stash_audit');
-  const taxman = sim.state.region === 'us' ? 'The IRS' : 'HMRC';
+  const taxman = byRegion(sim.state.region, { us: 'The IRS', uk: 'HMRC', de: 'The Finanzamt' });
   const bill = multiply(week(sim), Math.round((life.scrutiny ?? 60) / 2));
   return systemCard(sim, 'stash_audit', {
     title: `${taxman} want the books`,

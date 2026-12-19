@@ -1,0 +1,1640 @@
+{
+  "kind": "economics",
+  "id": "de_average_weekly_earnings",
+  "description": "Average gross weekly earnings in (West) Germany, derived from the statutory pension 'Durchschnittsentgelt' (average annual gross pay of all insured employees, SGB VI Anlage 1) divided by 52.18 weeks. Reichsmark 1945-47, Deutsche Mark 1948-2001, euro from 2002. 2025 and 2026 are the provisional values set in advance by ordinance.",
+  "country": "DE",
+  "metric": "average_weekly_earnings",
+  "unit": "pfennig",
+  "points": [
+    {
+      "year": 1945,
+      "value": 3408,
+      "unit": "reichspfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 1,778 RM / 52.1786 weeks = 34.08 RM a week. Reichsmark year; wages were converted 1:1 at the 1948 currency reform, so the series is continuous. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1946,
+      "value": 3408,
+      "unit": "reichspfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 1,778 RM / 52.1786 weeks = 34.08 RM a week. Reichsmark year; wages were converted 1:1 at the 1948 currency reform, so the series is continuous. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1947,
+      "value": 3513,
+      "unit": "reichspfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 1,833 RM / 52.1786 weeks = 35.13 RM a week. Reichsmark year; wages were converted 1:1 at the 1948 currency reform, so the series is continuous. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1948,
+      "value": 4253,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 2,219 DM / 52.1786 weeks = 42.53 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1949,
+      "value": 5439,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 2,838 DM / 52.1786 weeks = 54.39 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1950,
+      "value": 6058,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 3,161 DM / 52.1786 weeks = 60.58 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1951,
+      "value": 6859,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 3,579 DM / 52.1786 weeks = 68.59 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1952,
+      "value": 7382,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 3,852 DM / 52.1786 weeks = 73.82 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1953,
+      "value": 7783,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 4,061 DM / 52.1786 weeks = 77.83 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1954,
+      "value": 8114,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 4,234 DM / 52.1786 weeks = 81.14 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1955,
+      "value": 8716,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 4,548 DM / 52.1786 weeks = 87.16 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1956,
+      "value": 9284,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 4,844 DM / 52.1786 weeks = 92.84 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1957,
+      "value": 9665,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 5,043 DM / 52.1786 weeks = 96.65 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1958,
+      "value": 10215,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 5,330 DM / 52.1786 weeks = 102.15 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1959,
+      "value": 10736,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 5,602 DM / 52.1786 weeks = 107.36 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1960,
+      "value": 11693,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 6,101 DM / 52.1786 weeks = 116.93 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1961,
+      "value": 12885,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 6,723 DM / 52.1786 weeks = 128.85 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1962,
+      "value": 14044,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 7,328 DM / 52.1786 weeks = 140.44 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1963,
+      "value": 14901,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 7,775 DM / 52.1786 weeks = 149.01 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1964,
+      "value": 16227,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 8,467 DM / 52.1786 weeks = 162.27 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1965,
+      "value": 17687,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 9,229 DM / 52.1786 weeks = 176.87 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1966,
+      "value": 18960,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 9,893 DM / 52.1786 weeks = 189.60 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1967,
+      "value": 19585,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 10,219 DM / 52.1786 weeks = 195.85 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1968,
+      "value": 20779,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 10,842 DM / 52.1786 weeks = 207.79 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1969,
+      "value": 22689,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 11,839 DM / 52.1786 weeks = 226.89 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1970,
+      "value": 25572,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 13,343 DM / 52.1786 weeks = 255.72 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1971,
+      "value": 28615,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 14,931 DM / 52.1786 weeks = 286.15 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1972,
+      "value": 31306,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 16,335 DM / 52.1786 weeks = 313.06 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1973,
+      "value": 35062,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 18,295 DM / 52.1786 weeks = 350.62 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1974,
+      "value": 39060,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 20,381 DM / 52.1786 weeks = 390.60 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1975,
+      "value": 41795,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 21,808 DM / 52.1786 weeks = 417.95 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1976,
+      "value": 44721,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 23,335 DM / 52.1786 weeks = 447.21 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1977,
+      "value": 47807,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 24,945 DM / 52.1786 weeks = 478.07 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1978,
+      "value": 50293,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 26,242 DM / 52.1786 weeks = 502.93 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1979,
+      "value": 53058,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 27,685 DM / 52.1786 weeks = 530.58 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1980,
+      "value": 56508,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 29,485 DM / 52.1786 weeks = 565.08 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1981,
+      "value": 59220,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 30,900 DM / 52.1786 weeks = 592.20 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1982,
+      "value": 61707,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 32,198 DM / 52.1786 weeks = 617.07 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1983,
+      "value": 63806,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 33,293 DM / 52.1786 weeks = 638.06 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1984,
+      "value": 65720,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 34,292 DM / 52.1786 weeks = 657.20 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1985,
+      "value": 67625,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 35,286 DM / 52.1786 weeks = 676.25 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1986,
+      "value": 70195,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 36,627 DM / 52.1786 weeks = 701.95 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1987,
+      "value": 72302,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 37,726 DM / 52.1786 weeks = 723.02 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1988,
+      "value": 74544,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 38,896 DM / 52.1786 weeks = 745.44 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1989,
+      "value": 76781,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 40,063 DM / 52.1786 weeks = 767.81 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1990,
+      "value": 80389,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 41,946 DM / 52.1786 weeks = 803.89 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1991,
+      "value": 85133,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 44,421 DM / 52.1786 weeks = 851.33 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1992,
+      "value": 89730,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 46,820 DM / 52.1786 weeks = 897.30 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1993,
+      "value": 92333,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 48,178 DM / 52.1786 weeks = 923.33 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1994,
+      "value": 94180,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 49,142 DM / 52.1786 weeks = 941.80 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1995,
+      "value": 97099,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 50,665 DM / 52.1786 weeks = 970.99 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1996,
+      "value": 99041,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 51,678 DM / 52.1786 weeks = 990.41 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1997,
+      "value": 99932,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 52,143 DM / 52.1786 weeks = 999.32 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1998,
+      "value": 101431,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 52,925 DM / 52.1786 weeks = 1014.31 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1999,
+      "value": 102546,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 53,507 DM / 52.1786 weeks = 1025.46 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2000,
+      "value": 103981,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 54,256 DM / 52.1786 weeks = 1039.81 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2001,
+      "value": 105821,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 55,216 DM / 52.1786 weeks = 1058.21 DM a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2002,
+      "value": 54862,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 28,626 EUR / 52.1786 weeks = 548.62 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2003,
+      "value": 55460,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 28,938 EUR / 52.1786 weeks = 554.60 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2004,
+      "value": 55693,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 29,060 EUR / 52.1786 weeks = 556.93 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2005,
+      "value": 55966,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 29,202 EUR / 52.1786 weeks = 559.66 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2006,
+      "value": 56525,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 29,494 EUR / 52.1786 weeks = 565.25 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2007,
+      "value": 57401,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 29,951 EUR / 52.1786 weeks = 574.01 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2008,
+      "value": 58693,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 30,625 EUR / 52.1786 weeks = 586.93 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2009,
+      "value": 58465,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 30,506 EUR / 52.1786 weeks = 584.65 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2010,
+      "value": 59687,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 31,144 EUR / 52.1786 weeks = 596.87 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2011,
+      "value": 61520,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 32,100 EUR / 52.1786 weeks = 615.20 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2012,
+      "value": 63248,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 33,002 EUR / 52.1786 weeks = 632.48 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2013,
+      "value": 64507,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 33,659 EUR / 52.1786 weeks = 645.07 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2014,
+      "value": 66146,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 34,514 EUR / 52.1786 weeks = 661.46 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2015,
+      "value": 67773,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 35,363 EUR / 52.1786 weeks = 677.73 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2016,
+      "value": 69352,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 36,187 EUR / 52.1786 weeks = 693.52 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2017,
+      "value": 71058,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 37,077 EUR / 52.1786 weeks = 710.58 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2018,
+      "value": 73233,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 38,212 EUR / 52.1786 weeks = 732.33 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2019,
+      "value": 75320,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 39,301 EUR / 52.1786 weeks = 753.20 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2020,
+      "value": 75063,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 39,167 EUR / 52.1786 weeks = 750.63 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2021,
+      "value": 77547,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 40,463 EUR / 52.1786 weeks = 775.47 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2022,
+      "value": 80594,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 42,053 EUR / 52.1786 weeks = 805.94 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2023,
+      "value": 85729,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 44,732 EUR / 52.1786 weeks = 857.29 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2024,
+      "value": 90238,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 47,085 EUR / 52.1786 weeks = 902.38 EUR a week. The table reproduces SGB VI Anlage 1."
+        },
+        {
+          "title": "Sozialgesetzbuch VI, Anlage 1: Durchschnittsentgelt in Euro/DM/RM",
+          "publisher": "Bundesministerium der Justiz (gesetze-im-internet.de)",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2025,
+      "value": 96770,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 50,493 EUR / 52.1786 weeks = 967.70 EUR a week. Provisional value fixed in advance by ordinance, not yet the final outturn."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2026,
+      "value": 99550,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "Durchschnittsentgelt (table reproducing SGB VI Anlage 1 and the provisional values)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Durchschnittsentgelt",
+          "year": 2026,
+          "note": "Average annual gross earnings of insured employees 51,944 EUR / 52.1786 weeks = 995.50 EUR a week. Provisional value fixed in advance by ordinance, not yet the final outturn."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

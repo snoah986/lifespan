@@ -1,0 +1,541 @@
+{
+ "kind": "office_holders",
+ "id": "berlin_mayors",
+ "description": "Heads of the Berlin city government for a West Berlin life: Oberbürgermeister of Greater Berlin 1945-1948, West Berlin Oberbürgermeister then Governing Mayor 1948-1990, Governing Mayor of reunified Berlin to December 2026. East Berlin mayors are excluded (they belong to a future GDR pack). Built under docs/CONTENT_FIDELITY.md.",
+ "office": "berlin_mayor",
+ "holders": [
+  {
+   "name": "Arthur Werner",
+   "party": "Non-partisan",
+   "from": "1945-05-17",
+   "to": "1946-12-10",
+   "anchor": "berlin_mayor_1945",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026. Oberbürgermeister of Greater Berlin under quadripartite Allied control."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Otto Ostrowski",
+   "party": "SPD",
+   "from": "1946-12-05",
+   "to": "1947-04-17",
+   "anchor": "berlin_mayor_1946",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026. The English list gives 10 Dec 1946-11 Jun 1947; the German list gives the election (5 Dec 1946) and resignation (17 Apr 1947) dates, citing the session record."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Ferdinand Friedensburg",
+   "party": "CDU",
+   "from": "1947-04-17",
+   "to": "1947-05-08",
+   "anchor": "berlin_mayor_1947_acting",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026. Listed as kommissarisch (acting)."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Louise Schroeder",
+   "party": "SPD",
+   "from": "1947-05-08",
+   "to": "1948-12-07",
+   "anchor": "berlin_mayor_1947",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026. Listed as amtierend (acting) 8 May 1947-7 Dec 1948. Friedensburg also stood in for her 14 Aug-1 Dec 1948 (English list); folded into this entry because the game tracks the office, not deputies."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Ernst Reuter",
+   "party": "SPD",
+   "from": "1948-12-07",
+   "to": "1953-09-29",
+   "anchor": "berlin_mayor_1948",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026. Oberbürgermeister of West Berlin from 7 December 1948, Governing Mayor from 1 February 1951."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Walther Schreiber",
+   "party": "CDU",
+   "from": "1953-10-22",
+   "to": "1955-01-11",
+   "anchor": "berlin_mayor_1953",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026. The English list starts his term on 29 Sep 1953, the day Reuter died; the German list gives his election on 22 Oct 1953. No source names an acting holder in between, so that gap is left open."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Otto Suhr",
+   "party": "SPD",
+   "from": "1955-01-11",
+   "to": "1957-08-30",
+   "anchor": "berlin_mayor_1955",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Franz Amrehn",
+   "party": "CDU",
+   "from": "1957-08-30",
+   "to": "1957-10-03",
+   "anchor": "berlin_mayor_1957_acting",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026. Listed as kommissarisch (acting) after Suhr died."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Willy Brandt",
+   "party": "SPD",
+   "from": "1957-10-03",
+   "to": "1966-12-01",
+   "anchor": "berlin_mayor_1957",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Heinrich Albertz",
+   "party": "SPD",
+   "from": "1966-12-01",
+   "to": "1967-10-19",
+   "anchor": "berlin_mayor_1966",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Klaus Schütz",
+   "party": "SPD",
+   "from": "1967-10-19",
+   "to": "1977-05-02",
+   "anchor": "berlin_mayor_1967",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Dietrich Stobbe",
+   "party": "SPD",
+   "from": "1977-05-02",
+   "to": "1981-01-23",
+   "anchor": "berlin_mayor_1977",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026. The English list prints 2 May 1978, a typo: its own day count and end date for Schütz (2 May 1977) only fit 1977, as does the German list."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Hans-Jochen Vogel",
+   "party": "SPD",
+   "from": "1981-01-23",
+   "to": "1981-06-11",
+   "anchor": "berlin_mayor_1981",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Richard von Weizsäcker",
+   "party": "CDU",
+   "from": "1981-06-11",
+   "to": "1984-02-09",
+   "anchor": "berlin_mayor_1981b",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Eberhard Diepgen",
+   "party": "CDU",
+   "from": "1984-02-09",
+   "to": "1989-03-16",
+   "anchor": "berlin_mayor_1984",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Walter Momper",
+   "party": "SPD",
+   "from": "1989-03-16",
+   "to": "1991-01-24",
+   "anchor": "berlin_mayor_1989",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026. West Berlin until reunification on 3 October 1990, then jointly with Tino Schwierzina (East Berlin) until 24 January 1991."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Eberhard Diepgen",
+   "party": "CDU",
+   "from": "1991-01-24",
+   "to": "2001-06-16",
+   "anchor": "berlin_mayor_1991",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Klaus Wowereit",
+   "party": "SPD",
+   "from": "2001-06-16",
+   "to": "2014-12-11",
+   "anchor": "berlin_mayor_2001",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Michael Müller",
+   "party": "SPD",
+   "from": "2014-12-11",
+   "to": "2021-12-21",
+   "anchor": "berlin_mayor_2014",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Franziska Giffey",
+   "party": "SPD",
+   "from": "2021-12-21",
+   "to": "2023-04-27",
+   "anchor": "berlin_mayor_2021",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "name": "Kai Wegner",
+   "party": "CDU",
+   "from": "2023-04-27",
+   "anchor": "berlin_mayor_2023",
+   "sources": [
+    {
+     "title": "Liste der Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Liste_der_B%C3%BCrgermeister_von_Berlin",
+     "note": "Exact dates for Groß-Berlin 1945-1951 and the Governing Mayors, including acting (kommissarisch) holders; cites the city parliament records. Retrieved 18 Dec 2026."
+    },
+    {
+     "title": "List of mayors of Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/List_of_mayors_of_Berlin",
+     "note": "Tables for Allied-controlled Berlin (1945-1948), West Berlin (1948-1990) and reunified Berlin. Retrieved 18 Dec 2026. German page infobox: Amtsinhaber Kai Wegner, Amtsbeginn 27. April 2023."
+    },
+    {
+     "title": "Regierender Bürgermeister von Berlin",
+     "publisher": "Wikipedia (Deutsch)",
+     "url": "https://de.wikipedia.org/wiki/Regierender_B%C3%BCrgermeister_von_Berlin",
+     "note": "Navigation list of Governing Mayors with years of office. Retrieved 18 Dec 2026."
+    }
+   ],
+   "confidence": "high"
+  }
+ ]
+}

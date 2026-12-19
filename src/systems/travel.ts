@@ -8,6 +8,7 @@ import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { multiply, neg, type Money } from '../engine/money';
 import { paths } from '../paths/paths';
 import type { HubId, TravelState } from '../engine/state';
+import { cityOfHub, cityProfile, homeHubOf } from '../world/countries';
 
 export interface HubDef {
   id: HubId;
@@ -40,6 +41,17 @@ export const HUBS: Record<HubId, HubDef> = {
     minWeeks: 10,
     felonyVisa: true,
     note: 'US law. A felony record needs a waiver that is rarely granted.',
+  },
+  berlin: {
+    id: 'berlin',
+    label: 'Berlin',
+    hint: 'Cheap rooms for most of the century, a federal capital from 1999, and paperwork for everything.',
+    // Top marginal income tax rate 42% (45% for very high incomes): en.wikipedia "Taxation in Germany".
+    taxBp: 4200,
+    extradition: 'full',
+    minWeeks: 8,
+    felonyVisa: false,
+    note: 'German law. Registration at a fixed address is compulsory, and the Finanzamt finds it.',
   },
   dubai: {
     id: 'dubai',
@@ -76,7 +88,7 @@ export const HUBS: Record<HubId, HubDef> = {
 const awe = (sim: Sim): Money => sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day);
 
 export function travelState(sim: Sim): TravelState {
-  return (sim.state.travel ??= { hub: sim.state.country === 'US' ? 'new_york' : 'london', since: sim.state.day, moves: 0, exile: false });
+  return (sim.state.travel ??= { hub: homeHubOf(sim.state.country), since: sim.state.day, moves: 0, exile: false });
 }
 
 export function hubOf(sim: Sim): HubDef {
@@ -93,6 +105,8 @@ export function relocationBlocker(sim: Sim, hub: HubId): string | undefined {
   const s = sim.state;
   const current = travelState(sim);
   if (hub === current.hub) return 'You already live there.';
+  const city = cityOfHub(hub);
+  if (city && !cityProfile(city).playable) return `${HUBS[hub].label} is not open in this version yet.`;
   if (playerAge(sim) < 18) return 'You cannot relocate as a minor.';
   const target = HUBS[hub];
   if (cashWeeks(sim) < target.minWeeks) return `${target.label} needs about ${target.minWeeks} weeks of average pay behind the move.`;
@@ -123,7 +137,7 @@ export function relocate(sim: Sim, hub: HubId): string {
   travel.hub = hub;
   travel.since = s.day;
   travel.moves += 1;
-  travel.exile = hub === 'safe_haven' || (wasExile && hub !== 'london' && hub !== 'new_york');
+  travel.exile = hub === 'safe_haven' || (wasExile && cityOfHub(hub) === undefined);
   travel.denied = undefined;
   if (hub === 'dubai') s.player.flags.push('dubai_base');
   if (hub === 'marbella') s.player.flags.push('marbella_base');
@@ -161,7 +175,7 @@ export function returnHome(sim: Sim): string {
   const crime = s.player.paths.crime;
   if (crime.heat > 60 || s.player.flags.includes('rico_target')) return 'Your lawyer says the airport is a trap. Stay put until the heat drops.';
   travel.exile = false;
-  travel.hub = s.country === 'US' ? 'new_york' : 'london';
+  travel.hub = homeHubOf(s.country);
   travel.since = s.day;
   s.player.flags = s.player.flags.filter((flag) => flag !== 'in_exile');
   return 'You fly home. Nobody meets you at the airport, which is its own kind of answer.';
@@ -191,7 +205,10 @@ export function jurisdictionNote(sim: Sim): string {
 }
 
 export function hubList(): HubDef[] {
-  return Object.values(HUBS);
+  return Object.values(HUBS).filter((h) => {
+    const city = cityOfHub(h.id);
+    return !city || cityProfile(city).playable;
+  });
 }
 
 export const travelMath = { multiply, neg };

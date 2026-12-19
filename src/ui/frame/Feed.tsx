@@ -10,7 +10,7 @@ import { formatMoney, sub } from '../../engine/money';
 import { isAlive } from '../../engine/sim';
 import type { GameState } from '../../engine/state';
 import { waitingOn } from '../Stage';
-import { buildFeed, groupFeed, sinceLabel, splitDecision, type FeedItem } from './feed';
+import { buildFeed, groupFeed, sinceLabel, splitDecision, type FeedItem } from './feedModel';
 import type { PageId } from './sections';
 import { YouPanel, subjectOf } from './YouPanel';
 import { Portrait } from './Portrait';

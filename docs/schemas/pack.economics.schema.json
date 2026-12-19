@@ -17,14 +17,16 @@
       "type": "string",
       "enum": [
         "UK",
-        "US"
+        "US",
+        "DE"
       ]
     },
     "city": {
       "type": "string",
       "enum": [
         "london",
-        "new_york"
+        "new_york",
+        "berlin"
       ]
     },
     "metric": {
@@ -42,7 +44,9 @@
         "consumer_price_index",
         "bank_rate",
         "unemployment_rate",
-        "usd_per_gbp"
+        "usd_per_gbp",
+        "dem_per_usd",
+        "usd_per_eur"
       ]
     },
     "occupation": {
@@ -55,6 +59,9 @@
         "old_pence",
         "pence",
         "cents",
+        "reichspfennig",
+        "pfennig",
+        "euro_cents",
         "basis_points",
         "index_x1000"
       ]
@@ -81,6 +88,9 @@
               "old_pence",
               "pence",
               "cents",
+              "reichspfennig",
+              "pfennig",
+              "euro_cents",
               "basis_points",
               "index_x1000"
             ]

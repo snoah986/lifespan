@@ -20,6 +20,7 @@ import { CLUBS, MAJORS, SPORTS, academicScore, schooling } from './schooling';
 import type { Card, UniversityApplication, UniversityApplications } from './state';
 import { universityCoursesAt, assessUniversityAdmission } from '../world/employment';
 import { educationFinanceAt } from '../world/historicalRuntime';
+import { byRegion } from '../world/countries';
 
 export const MAX_APPLICATIONS = 3;
 /** Days the application window stays open, and how long a decision takes. */
@@ -96,12 +97,35 @@ export function applying(sim: Sim): boolean {
 
 export function schemeName(sim: Sim): string {
   if (sim.state.region === 'us') return 'College applications';
+  // ZVS allocated restricted subjects from 1973; it became the Stiftung für Hochschulzulassung (hochschulstart.de) in 2010.
+  if (sim.state.region === 'de') {
+    const y = yearOfDay(sim.state.day);
+    return y < 1973 ? 'University applications' : y < 2010 ? 'ZVS' : 'hochschulstart.de';
+  }
   return yearOfDay(sim.state.day) < 1993 ? 'UCCA' : 'UCAS';
 }
 
 /** The era's bar for a place, on the academic scale: places expanded from ~5% of leavers in the 1960s to ~40% by 2000. */
 function eraBar(year: number): number {
   return year < 1965 ? 12.5 : year < 1990 ? 11.5 : year < 2000 ? 10.5 : 9.5;
+}
+
+/**
+ * German student finance from the DE education pack: lecture fees (Hörergeld) until 1970, the Honnef model from 1957,
+ * BAföG from 1971 as a full grant, a full loan 1983–90, half grant and half loan since. No general tuition fees after
+ * 1970 in Berlin.
+ */
+function germanFunding(dated: NonNullable<ReturnType<typeof educationFinanceAt>>): { kind: NonNullable<UniversityApplication['funding']>['kind']; label: string } {
+  const feeMarks = Math.round(dated.tuitionFee.amount / 100);
+  const fee = feeMarks > 0 ? `lecture fees of about DM ${feeMarks}` : 'no tuition fees';
+  const grant = dated.maintenanceGrantShareBp, loan = dated.maintenanceLoanShareBp;
+  if (dated.aidPrograms.includes('bafoeg')) {
+    if (grant >= 10_000) return { kind: 'grant', label: `No tuition fees; BAföG as a full grant, means-tested` };
+    if (loan >= 10_000) return { kind: 'loan', label: `No tuition fees; BAföG paid entirely as a loan, means-tested` };
+    return { kind: 'need_grant', label: `No tuition fees; BAföG, half grant and half loan, means-tested` };
+  }
+  if (dated.aidPrograms.includes('honnef_model')) return { kind: 'need_grant', label: `${fee[0]!.toUpperCase()}${fee.slice(1)}; Honnef-model support if the family qualifies` };
+  return { kind: 'family', label: `${fee[0]!.toUpperCase()}${fee.slice(1)}, paid by the family` };
 }
 
 /** What a place costs and who pays, by era and region (approximate; described, not charged). */
@@ -141,13 +165,13 @@ export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requi
   const p = s.player;
   const sc = schooling(sim);
   const major = MAJORS[course.id]!;
-  const us = s.region === 'us';
+  const region = s.region;
   const year = yearOfDay(s.day);
   const academic = academicScore(sim);
   const bar = eraBar(year);
   const reqs: Requirement[] = [];
   let historicalEntryPenalty = 0;
-  const contentCourses = universityCoursesAt(sim.content.education, us ? 'US' : 'UK', year);
+  const contentCourses = universityCoursesAt(sim.content.education, sim.state.country, year);
   const aliases: Record<string, string[]> = {
     law: ['law', 'business_and_accounting'], medicine: ['medicine_and_nursing'], engineering: ['engineering'],
     business: ['business_and_accounting'], stem: ['engineering'], politics: ['teacher_education', 'business_and_accounting'],
@@ -168,11 +192,11 @@ export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requi
       reqs.push({ label: 'Historical entry standard', detail: result.missing.join(', '), met: false, hard: false });
     }
   }
-  reqs.push({ label: us ? 'High school diploma' : 'A-levels', detail: p.education.level >= 2 ? 'Passed' : 'Not passed', met: p.education.level >= 2, hard: true });
+  reqs.push({ label: byRegion(region, { us: 'High school diploma', uk: 'A-levels', de: 'Abitur' }), detail: p.education.level >= 2 ? 'Passed' : 'Not passed', met: p.education.level >= 2, hard: true });
   reqs.push({ label: 'Intelligence', detail: `${course.minIntelligence}+ wanted · yours ${p.attributes.intelligence}`, met: p.attributes.intelligence >= course.minIntelligence, hard: false });
   reqs.push({ label: 'School grades', detail: `${major.minGrades}+ wanted · yours ${Math.round(sc.grades)}`, met: sc.grades >= major.minGrades, hard: false });
   const exams = academic >= bar + 1.5 ? 'Strong' : academic >= bar ? 'Good enough' : 'Below the usual offer';
-  reqs.push({ label: us ? 'Grades and test scores' : 'Exam results', detail: exams, met: academic >= bar, hard: false });
+  reqs.push({ label: byRegion(region, { us: 'Grades and test scores', uk: 'Exam results', de: 'Abitur average (Numerus clausus)' }), detail: exams, met: academic >= bar, hard: false });
   const clubs = course.clubs.filter((c) => sc.clubs[c] !== undefined);
   const sport = bestSportLevel(sim);
   const sportCounts = course.id === 'sports_science' ? (sport?.level ?? 0) >= 2 : (sport?.level ?? 0) >= 3;
@@ -185,7 +209,7 @@ export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requi
   const expelled = sc.record.expulsions > 0;
   const recordHard = record && course.recordCheck === 'strict';
   reqs.push({
-    label: course.recordCheck === 'ordinary' ? 'Character' : us ? 'Character and fitness' : 'Fitness to practise',
+    label: course.recordCheck === 'ordinary' ? 'Character' : byRegion(region, { us: 'Character and fitness', uk: 'Fitness to practise', de: 'Certificate of good conduct' }),
     detail: record ? (recordHard ? 'A conviction rules this course out' : 'A conviction must be declared') : expelled ? 'Expelled from school once' : 'Clean record',
     met: !record && !expelled,
     hard: recordHard,
@@ -204,27 +228,28 @@ export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requi
 /** Funding attached to an offer: a scholarship where the record earns one, otherwise the era's terms. */
 function fundingFor(sim: Sim, course: CourseDef): NonNullable<UniversityApplication['funding']> {
   const sport = bestSportLevel(sim);
-  const us = sim.state.region === 'us';
+  const region = sim.state.region;
   if (sport && sport.level >= 4) {
     const name = (SPORTS[sport.id]?.[sim.state.region] ?? sport.id).toLowerCase();
-    return { kind: 'sports_scholarship', label: us ? `An athletic scholarship (${name})` : `A sports bursary (${name})` };
+    return { kind: 'sports_scholarship', label: byRegion(region, { us: `An athletic scholarship (${name})`, uk: `A sports bursary (${name})`, de: `A place on an elite-sport programme (${name})` }) };
   }
   const academic = academicScore(sim);
   if (academic >= Math.max(15, eraBar(yearOfDay(sim.state.day)) + 3.5) && course.competition < 0.15) {
-    return { kind: 'scholarship', label: us ? 'A merit scholarship' : 'A college scholarship for academic promise' };
+    return { kind: 'scholarship', label: byRegion(region, { us: 'A merit scholarship', uk: 'A college scholarship for academic promise', de: 'A Studienstiftung scholarship' }) };
   }
-  const dated = educationFinanceAt(sim.content.education, us ? 'US' : 'UK', yearOfDay(sim.state.day));
+  const dated = educationFinanceAt(sim.content.education, sim.state.country, yearOfDay(sim.state.day));
   if (dated) {
     const tuitionOnLoan = dated.tuitionLoanShareBp > 0;
     const livingGrant = dated.maintenanceGrantShareBp > 0;
     const tuitionUnit = dated.tuitionFee.unit === 'old_pence' ? 240 : 100;
     const tuitionPounds = dated.tuitionFee.amount / tuitionUnit;
-    if (!us && tuitionPounds > 0 && yearOfDay(sim.state.day) < 2006) {
+    if (region === 'uk' && tuitionPounds > 0 && yearOfDay(sim.state.day) < 2006) {
       const amount = String(Math.round(tuitionPounds)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       return { kind: tuitionOnLoan ? 'loan' : 'grant', label: `£${amount} a year in tuition fees; ${tuitionOnLoan ? 'student-loan' : 'grant'} support applies` };
     }
+    if (region === 'de') return germanFunding(dated);
     if (dated.aidPrograms.includes('gi_bill_veteran_education')) return { kind: 'grant', label: 'GI Bill veteran education support where eligible' };
-    if (us === false && yearOfDay(sim.state.day) < 1962 && dated.aidPrograms.includes('local_authority_awards')) return { kind: 'grant', label: 'A county award, if the council will give one' };
+    if (region === 'uk' && yearOfDay(sim.state.day) < 1962 && dated.aidPrograms.includes('local_authority_awards')) return { kind: 'grant', label: 'A county award, if the council will give one' };
     if (!tuitionOnLoan && livingGrant) return { kind: 'grant', label: 'Tuition covered; maintenance grant support is means-tested' };
     if (tuitionOnLoan && livingGrant) return { kind: 'need_grant', label: 'Tuition and living costs financed through student loans with means-tested grant support' };
     if (tuitionOnLoan) return { kind: 'loan', label: 'Tuition and maintenance financed mainly through student loans' };
@@ -236,14 +261,14 @@ function fundingFor(sim: Sim, course: CourseDef): NonNullable<UniversityApplicat
 export function openApplications(sim: Sim): string {
   const s = sim.state;
   s.player.education.applications = { opened: s.day, deadline: s.day + WINDOW_DAYS, entries: [] };
-  const us = s.region === 'us';
+  const region = s.region;
   addCorrespondence(sim, {
     kind: correspondenceKind(sim),
-    sender: us ? 'Guidance counselor' : schemeName(sim),
-    subject: us ? 'College applications' : 'Your application form',
+    sender: byRegion(region, { us: 'Guidance counselor', uk: schemeName(sim), de: schemeName(sim) }),
+    subject: byRegion(region, { us: 'College applications', uk: 'Your application form', de: 'Your application for a place' }),
     body: `Choose up to ${MAX_APPLICATIONS} courses in the School tab. Each shows what the admissions tutors look for and your chances. Applications close in about three months; decisions follow within weeks.`,
   });
-  return us ? 'The guidance counselor hands you a stack of brochures and a deadline.' : 'The form arrives: a handful of boxes for the rest of your life.';
+  return byRegion(region, { us: 'The guidance counselor hands you a stack of brochures and a deadline.', uk: 'The form arrives: a handful of boxes for the rest of your life.', de: 'The form arrives, with your Abitur average already deciding half of it.' });
 }
 
 /** The applications panel. Undefined when there is no window (before results, or after the decision). */
@@ -298,7 +323,7 @@ function decide(sim: Sim): void {
     if (offer) e.funding = fundingFor(sim, course);
     addCorrespondence(sim, {
       kind: correspondenceKind(sim),
-      sender: s.region === 'us' ? 'Office of Admissions' : 'Admissions tutor',
+      sender: byRegion(s.region, { us: 'Office of Admissions', uk: 'Admissions tutor', de: 'Studierendensekretariat (admissions office)' }),
       subject: offer ? `Offer: ${label}` : `Your application: ${label}`,
       body: offer ? `We are pleased to offer you a place to read ${label.toLowerCase()}. Funding: ${e.funding!.label.toLowerCase()}.` : `We regret that we are unable to offer you a place to read ${label.toLowerCase()} this year.`,
     });
@@ -323,12 +348,12 @@ export function tickApplications(sim: Sim): Card[] {
   const view = applicationsView(sim)!;
   if (!view.canAnswer || a.offersSent) return [];
   a.offersSent = true;
-  const us = s.region === 'us';
+  const region = s.region;
   if (view.offers.length === 0) {
-    return [finish(sim, us ? 'Every envelope is thin. No college will take you this year.' : 'No offers. Not this year, at least.')];
+    return [finish(sim, byRegion(region, { us: 'Every envelope is thin. No college will take you this year.', uk: 'No offers. Not this year, at least.', de: 'No place. Your average missed the cut-off this year.' }))];
   }
   return [systemCard(sim, 'uni_offers', {
-    title: us ? 'College Offers' : 'University Offers',
+    title: byRegion(region, { us: 'College Offers', uk: 'University Offers', de: 'University Places' }),
     body: `${view.offers.length === 1 ? 'One offer' : `${view.offers.length} offers`} in hand. Which will it be?`,
     choices: [
       ...view.offers.map((o) => ({ id: `accept:${o.courseId}`, label: `Read ${MAJORS[o.courseId]!.label.toLowerCase()}`, hint: o.funding?.label })),
@@ -343,7 +368,7 @@ function finish(sim: Sim, text: string): Card {
   const s = sim.state;
   s.player.education.applications!.accepted = 'declined';
   s.player.education.stage = 'finished';
-  return systemCard(sim, 'uni_rejected', { title: s.region === 'us' ? 'No College Place' : 'No University Place', body: text, category: 'school', significance: 3 });
+  return systemCard(sim, 'uni_rejected', { title: byRegion(s.region, { us: 'No College Place', uk: 'No University Place', de: 'No University Place' }), body: text, category: 'school', significance: 3 });
 }
 
 /** Take an offer: matriculate into that degree. Returns outcome text. */
@@ -362,7 +387,7 @@ export function acceptOffer(sim: Sim, courseId: string): string {
     addMoney(sim, multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), 8));
     if (!s.player.flags.includes('academic_scholarship')) s.player.flags.push('academic_scholarship');
   }
-  log(sim, { kind: 'milestone', title: s.region === 'us' ? 'College' : 'University', text: `Went up to read ${label.toLowerCase()}${offer.funding ? ` (${offer.funding.label.toLowerCase()})` : ''}.`, significance: 4 });
+  log(sim, { kind: 'milestone', title: byRegion(s.region, { us: 'College', uk: 'University', de: 'University' }), text: `Went up to read ${label.toLowerCase()}${offer.funding ? ` (${offer.funding.label.toLowerCase()})` : ''}.`, significance: 4 });
   return 'Three years. A room of your own. A different world.';
 }
 

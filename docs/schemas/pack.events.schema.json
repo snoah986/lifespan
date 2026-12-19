@@ -135,7 +135,8 @@
               "type": "string",
               "enum": [
                 "london",
-                "new_york"
+                "new_york",
+                "berlin"
               ]
             }
           },
@@ -391,7 +392,10 @@
                                               "enum": [
                                                 "old_pence",
                                                 "pence",
-                                                "cents"
+                                                "cents",
+                                                "reichspfennig",
+                                                "pfennig",
+                                                "euro_cents"
                                               ]
                                             },
                                             "year": {
@@ -1226,7 +1230,10 @@
                                   "enum": [
                                     "old_pence",
                                     "pence",
-                                    "cents"
+                                    "cents",
+                                    "reichspfennig",
+                                    "pfennig",
+                                    "euro_cents"
                                   ]
                                 },
                                 "year": {

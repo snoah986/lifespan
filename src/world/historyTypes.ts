@@ -12,15 +12,17 @@
 import { z } from 'zod';
 import { ConditionSchema } from '../engine/conditionTypes';
 import { TextTemplateSchema } from '../writing/types';
+import { currencyOfCountry } from './countries';
+import type { Currency } from '../engine/money';
 
 export const ID_RE = /^[a-z][a-z0-9_]*$/;
 export const IdSchema = z.string().regex(ID_RE, 'ids are lower_snake_case, e.g. moon_landing_1969');
 
-export const COUNTRIES = ['UK', 'US'] as const;
+export const COUNTRIES = ['UK', 'US', 'DE'] as const;
 export type Country = (typeof COUNTRIES)[number];
 export const CountrySchema = z.enum(COUNTRIES);
 
-export const CITIES = ['london', 'new_york'] as const;
+export const CITIES = ['london', 'new_york', 'berlin'] as const;
 export type City = (typeof CITIES)[number];
 export const CitySchema = z.enum(CITIES);
 
@@ -77,11 +79,46 @@ const sourced = {
 // ---------------------------------------------------------------------------------------------------------------------
 // Money
 
-export const MONEY_UNITS = ['old_pence', 'pence', 'cents'] as const;
+/**
+ * Content money units. GBP: `old_pence` before Decimal Day, `pence` after. USD: `cents`. German mark lineage (DEM):
+ * `reichspfennig` before the Deutsche Mark reached West Berlin (24 Jun 1948), `pfennig` from then to the end of 2001,
+ * `euro_cents` from 1 Jan 1999 (book money; cash from 2002). When a second euro country arrives, `euro_cents` must
+ * resolve by the pack's country — today it means German euros.
+ */
+export const MONEY_UNITS = ['old_pence', 'pence', 'cents', 'reichspfennig', 'pfennig', 'euro_cents'] as const;
 export type MoneyUnit = (typeof MONEY_UNITS)[number];
 
-export function currencyOfUnit(unit: MoneyUnit): 'GBP' | 'USD' {
-  return unit === 'cents' ? 'USD' : 'GBP';
+export function currencyOfUnit(unit: MoneyUnit): Currency {
+  switch (unit) {
+    case 'cents':
+      return 'USD';
+    case 'old_pence':
+    case 'pence':
+      return 'GBP';
+    case 'reichspfennig':
+    case 'pfennig':
+    case 'euro_cents':
+      return 'DEM';
+  }
+}
+
+const DM_DAY_WEST_BERLIN_ISO = '1948-06-24';
+const EURO_BOOK_YEAR = 1999;
+const LAST_MARK_YEAR = 2001;
+
+function markUnitDateError(unit: MoneyUnit, year: number, date?: string): string | null {
+  const exact = date !== undefined && date.length === 10;
+  if (unit === 'reichspfennig') {
+    if (exact ? date >= DM_DAY_WEST_BERLIN_ISO : year > 1948) return `reichspfennig used ${exact ? `on ${date}` : `in ${year}`}, after the Deutsche Mark (${DM_DAY_WEST_BERLIN_ISO}) — use pfennig`;
+    return null;
+  }
+  if (unit === 'pfennig') {
+    if (exact ? date < DM_DAY_WEST_BERLIN_ISO : year < 1948) return `pfennig used ${exact ? `on ${date}` : `in ${year}`}, before the Deutsche Mark (${DM_DAY_WEST_BERLIN_ISO}) — use reichspfennig`;
+    if (year > LAST_MARK_YEAR) return `pfennig used in ${year}, after euro cash (2002-01-01) — use euro_cents`;
+    return null;
+  }
+  if (unit === 'euro_cents' && year < EURO_BOOK_YEAR) return `euro_cents used in ${year}, before the euro (1999-01-01)`;
+  return null;
 }
 
 /**
@@ -90,6 +127,7 @@ export function currencyOfUnit(unit: MoneyUnit): 'GBP' | 'USD' {
  */
 export function moneyUnitDateError(unit: MoneyUnit, year: number, date?: string): string | null {
   if (unit === 'cents') return null;
+  if (currencyOfUnit(unit) === 'DEM') return markUnitDateError(unit, year, date);
   if (date !== undefined && date.length === 10) {
     const preDecimal = date < DECIMAL_DAY;
     if (unit === 'old_pence' && !preDecimal) return `old_pence used on ${date}, after Decimal Day (${DECIMAL_DAY})`;
@@ -228,6 +266,10 @@ export const ECONOMIC_METRICS = {
   unemployment_rate: 'rate',
   /** Basis points of USD per GBP (e.g. 12500 = $1.25 per £1). */
   usd_per_gbp: 'rate',
+  /** Basis points of Deutsche Mark per USD (e.g. 42000 = DM 4.20 per $1), through 1998. */
+  dem_per_usd: 'rate',
+  /** Basis points of USD per euro (e.g. 11000 = $1.10 per €1), from 1999. */
+  usd_per_eur: 'rate',
 } as const;
 export type EconomicMetric = keyof typeof ECONOMIC_METRICS;
 export const EconomicMetricSchema = z.enum(Object.keys(ECONOMIC_METRICS) as [EconomicMetric, ...EconomicMetric[]]);
@@ -282,7 +324,7 @@ export const EconomicsPackSchema = z
       }
       if (isMoneyUnit) {
         const moneyUnit = unit as MoneyUnit;
-        if ((currencyOfUnit(moneyUnit) === 'USD') !== (p.country === 'US')) {
+        if (currencyOfUnit(moneyUnit) !== currencyOfCountry(p.country)) {
           ctx.addIssue({ code: 'custom', message: `unit ${unit} does not match country ${p.country}`, path: [...at, 'unit'] });
         }
         const err = moneyUnitDateError(moneyUnit, pt.year);
@@ -303,6 +345,8 @@ export const JURISDICTIONS = [
   'new_york_state',
   'new_york_city',
   'greater_london',
+  'de_federal',
+  'berlin',
 ] as const;
 
 export const LawSchema = z
@@ -340,7 +384,7 @@ export type LawsPack = z.infer<typeof LawsPackSchema>;
 // ---------------------------------------------------------------------------------------------------------------------
 // Office holders (who is PM / President / Mayor until the player diverges history)
 
-export const OFFICES = ['uk_prime_minister', 'us_president', 'nyc_mayor', 'london_mayor', 'glc_leader'] as const;
+export const OFFICES = ['uk_prime_minister', 'us_president', 'nyc_mayor', 'london_mayor', 'glc_leader', 'de_chancellor', 'berlin_mayor'] as const;
 
 export const OfficeHolderSchema = z
   .strictObject({

@@ -15,7 +15,7 @@ import { playerAge, type Sim } from '../engine/sim';
 import type { Card, HouseholdAssets, Tenancy } from '../engine/state';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { policyRateBp } from '../world/cycles';
-import { homePurchase, monthlyPayment, mortgageWeeklyPayment, weeklyCosts, weeklyIncome } from './finance';
+import { homePurchase, housingWeeklyDue, monthlyPayment, mortgageWeeklyPayment, weeklyCosts, weeklyIncome } from './finance';
 
 type Housing = HouseholdAssets['housing'];
 
@@ -118,6 +118,14 @@ export function purchasePlan(sim: Sim, opts: PlanOptions = {}): HomePlan {
   if (inArrears(sim)) reasons.push('Arrears block new borrowing until they are cleared.');
   if (sim.state.player.money.units < deposit.units) reasons.push('The deposit is more than you have in cash.');
   if (mortgage.units > maxLoan.units) reasons.push(`The loan is over ${multiple}× household income.`);
+  // Affordability: the lender checks that the repayment fits what the household has left after its other outgoings.
+  // Without this, a loan inside the income multiple could still cost more each month than the household can pay,
+  // and the purchase would end in arrears and repossession within months.
+  if (mortgage.units > 0n && (!housing || housing.tenure === 'renting')) {
+    const otherWeekly = sub(weeklyCosts(sim), housingWeeklyDue(sim));
+    const spareMonthly = multiply(sub(weeklyIncome(sim), otherWeekly), 52 / 12);
+    if (monthly.units > spareMonthly.units) reasons.push('The repayments would be more than you have left each month.');
+  }
   if (playerAge(sim) >= LAST_PAYMENT_AGE) reasons.push('No lender writes a mortgage past 75.');
   return {
     price: quote.price,

@@ -45,6 +45,7 @@ import {
   type PoliticsCountry,
   type Portfolio,
 } from './politicsOffices';
+import { byCountry, isNationalLeaderOffice } from '../world/countries';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // State
@@ -76,7 +77,7 @@ export function politicsOf(sim: Sim): ResolvedPolitics {
 }
 
 export function politicsCountry(s: GameState): PoliticsCountry {
-  return s.country === 'US' ? 'US' : 'UK';
+  return byCountry<PoliticsCountry>(s.country, { US: 'US', UK: 'UK', DE: 'DE' });
 }
 
 export function currentOffice(s: GameState): PoliticalOffice | undefined {
@@ -92,8 +93,8 @@ export function officePowers(s: GameState): OfficePower[] {
 }
 
 function rankOfAnchorOffice(id: string): number {
-  if (id === 'uk_prime_minister' || id === 'us_president') return 4;
-  if (id === 'nyc_mayor' || id === 'london_mayor') return 2;
+  if (isNationalLeaderOffice(id)) return 4;
+  if (id === 'nyc_mayor' || id === 'london_mayor' || id === 'berlin_mayor') return 2;
   return 1;
 }
 
@@ -337,9 +338,7 @@ function installOffice(sim: Sim, office: PoliticalOffice, party: string): HeldOf
   p.standing.party = clamp(p.standing.party + (office.tier === 'cabinet' ? 8 : 4), 0, 100);
   p.standing.rivals = Math.max(0, p.standing.rivals - 1);
   if (office.powers.includes('defence')) p.forces.loyalty = clamp(p.forces.loyalty + 5, 0, 100);
-  if (office.id === 'uk_pm') s.player.office = { office: 'uk_prime_minister', party, from: s.day } satisfies PlayerOffice;
-  if (office.id === 'us_president') s.player.office = { office: 'us_president', party, from: s.day } satisfies PlayerOffice;
-  if (office.id === 'us_mayor') s.player.office = { office: 'nyc_mayor', party, from: s.day } satisfies PlayerOffice;
+  if (office.historyOffice) s.player.office = { office: office.historyOffice, party, from: s.day } satisfies PlayerOffice;
   s.headlines ??= [];
   s.headlines.push({ day: s.day, kind: 'divergence', title: `${office.title}: ${party}`, text: `The count is in and the seat is yours. ${office.note}` });
   return held;
@@ -416,7 +415,7 @@ export function resignOffice(sim: Sim, reason = 'resigned'): string {
   if (!office) return 'You hold no office.';
   closeTerm(p, s.day, office.id);
   p.office = undefined;
-  if (s.player.office && (s.player.office.office === 'uk_prime_minister' || s.player.office.office === 'us_president')) s.player.office = undefined;
+  if (s.player.office && isNationalLeaderOffice(s.player.office.office)) s.player.office = undefined;
   p.standing.party = clamp(p.standing.party - (office.tier === 'cabinet' ? 6 : 3), 0, 100);
   log(sim, { kind: 'milestone', title: `Out of office: ${office.title}`, text: `You ${reason}. The boxes are packed by lunchtime and the phone stops by Friday.`, significance: 4, eventId: 'politics_resign' });
   return `You leave ${office.title}. The party keeps the seat; you keep the contacts.`;
@@ -765,7 +764,7 @@ function sanction(sim: Sim, by: string): void {
 
 function allianceList(s: GameState): string[] {
   const world = (s.world ??= {});
-  world.alliances ??= s.country === 'UK' ? ['NATO', 'United Nations', 'Commonwealth'] : ['NATO', 'United Nations'];
+  world.alliances ??= byCountry(s.country, { UK: ['NATO', 'United Nations', 'Commonwealth'], US: ['NATO', 'United Nations'], DE: ['NATO', 'United Nations', 'European Union'] });
   return world.alliances;
 }
 
@@ -799,7 +798,7 @@ export function stageCoup(sim: Sim): CoupOutcome {
   const fate: CoupFate = ctx.crimeTier >= 3 && ctx.weeks >= 50 ? 'exile' : p.standing.scandal >= 45 || p.standing.approval < 25 ? 'prison' : 'counter_coup';
   if (p.office) closeTerm(p, s.day, p.office.officeId);
   p.office = undefined;
-  if (s.player.office && (s.player.office.office === 'uk_prime_minister' || s.player.office.office === 'us_president')) s.player.office = undefined;
+  if (s.player.office && isNationalLeaderOffice(s.player.office.office)) s.player.office = undefined;
   p.regime = undefined;
   p.standing.approval = clamp(p.standing.approval - 10, 0, 100);
   p.standing.scandal = clamp(p.standing.scandal + 25, 0, 100);

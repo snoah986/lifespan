@@ -27,7 +27,8 @@
             "type": "string",
             "enum": [
               "UK",
-              "US"
+              "US",
+              "DE"
             ]
           },
           "jurisdiction": {
@@ -39,7 +40,9 @@
               "us_federal",
               "new_york_state",
               "new_york_city",
-              "greater_london"
+              "greater_london",
+              "de_federal",
+              "berlin"
             ]
           },
           "title": {

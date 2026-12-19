@@ -10,10 +10,12 @@ import { addMoney, clamp, newId, playerAge, type Sim } from '../engine/sim';
 import { money, neg, type Money } from '../engine/money';
 import type { GameState, LawState, LegalCase, LegalCaseKind, LegalTactic } from '../engine/state';
 import { givenName, surname as randomSurname } from '../data/names';
+import { byRegion, type Region } from '../world/countries';
 
-export const LAW_RANKS: Record<'uk' | 'us', readonly string[]> = {
+export const LAW_RANKS: Record<Region, readonly string[]> = {
   uk: ['Trainee solicitor', 'Associate', 'KC', 'Judge'],
   us: ['Junior associate', 'Associate', 'Senior partner', 'Judge'],
+  de: ['Rechtsreferendar (trainee)', 'Rechtsanwalt', 'Partner', 'Judge'],
 };
 
 export const LAW_RANK_HINTS: readonly string[] = [
@@ -71,7 +73,7 @@ export function lawView(s: GameState): LawState | undefined {
 }
 
 export function lawRankName(s: GameState, rank: number): string {
-  return LAW_RANKS[s.region === 'us' ? 'us' : 'uk'][clamp(rank, 0, 3)]!;
+  return LAW_RANKS[s.region][clamp(rank, 0, 3)]!;
 }
 
 export function startLawCareer(sim: Sim): { ok: boolean; text: string } {
@@ -79,7 +81,7 @@ export function startLawCareer(sim: Sim): { ok: boolean; text: string } {
   if (s.law?.active) return { ok: false, text: 'You are already in practice.' };
   if (playerAge(sim) < 18) return { ok: false, text: 'Law starts at 18.' };
   if (s.player.flags.includes('disbarred')) return { ok: false, text: 'A disbarred lawyer does not practise again.' };
-  const firm = s.region === 'uk' ? 'Fountain Court Chambers' : 'Hudson & Mercer LLP';
+  const firm = byRegion(s.region, { uk: 'Fountain Court Chambers', us: 'Hudson & Mercer LLP', de: 'Kanzlei Brandt & Kessler' });
   s.law = { active: true, rank: 0, firm, reputation: 45, ethics: 80, wins: 0, losses: 0, retainerWeeks: 0.6, disbarred: false, bribeExposure: 0 };
   s.player.flags.push('lawyer');
   log(sim, { kind: 'milestone', title: 'Called to the bar', text: `You join ${firm} as a ${lawRankName(s, 0)}. The first case is a filing cabinet.`, significance: 3, eventId: 'law_start' });

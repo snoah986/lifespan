@@ -1,0 +1,736 @@
+{
+  "kind": "economics",
+  "id": "dem_per_usd",
+  "description": "Deutsche Mark per US dollar, annual averages 1948-1998 (basis points, so DM 4.20 = 42000). From 1999 see usd_per_eur.",
+  "country": "DE",
+  "metric": "dem_per_usd",
+  "unit": "basis_points",
+  "points": [
+    {
+      "year": 1948,
+      "value": 33300,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.33 per US dollar. The table gives 3.33 for 1948/49. The fixed JEIA rate of 3.33 applied from 1 May 1948 to 18 September 1949 and 4.20 from 19 September 1949, so the true 1949 mean lies between."
+        },
+        {
+          "title": "Währungsreform 1948 (Westdeutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/W%C3%A4hrungsreform_1948_(Westdeutschland)",
+          "year": 2026
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1949,
+      "value": 33300,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.33 per US dollar. The table gives 3.33 for 1948/49. The fixed JEIA rate of 3.33 applied from 1 May 1948 to 18 September 1949 and 4.20 from 19 September 1949, so the true 1949 mean lies between."
+        },
+        {
+          "title": "Währungsreform 1948 (Westdeutschland)",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/W%C3%A4hrungsreform_1948_(Westdeutschland)",
+          "year": 2026
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1950,
+      "value": 42000,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.2 per US dollar. The table gives a single 1950/52 value under the Bretton Woods parity."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1951,
+      "value": 42000,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.2 per US dollar. The table gives a single 1950/52 value under the Bretton Woods parity."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1952,
+      "value": 42000,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.2 per US dollar. The table gives a single 1950/52 value under the Bretton Woods parity."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1953,
+      "value": 42000,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.2 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1954,
+      "value": 41993,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.1993 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1955,
+      "value": 42107,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.2107 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1956,
+      "value": 42027,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.2027 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1957,
+      "value": 42012,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.2012 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1958,
+      "value": 41919,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.1919 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1959,
+      "value": 41791,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.1791 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1960,
+      "value": 41704,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.1704 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1961,
+      "value": 40221,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 4.0221 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1962,
+      "value": 39978,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.9978 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1963,
+      "value": 39864,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.9864 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1964,
+      "value": 39748,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.9748 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1965,
+      "value": 39943,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.9943 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1966,
+      "value": 39982,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.9982 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1967,
+      "value": 39866,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.9866 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1968,
+      "value": 39923,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.9923 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1969,
+      "value": 39244,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.9244 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1970,
+      "value": 36463,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.6463 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1971,
+      "value": 34795,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.4795 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1972,
+      "value": 31889,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 3.1889 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1973,
+      "value": 26590,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.659 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1974,
+      "value": 25897,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.5897 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1975,
+      "value": 24631,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.4631 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1976,
+      "value": 25173,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.5173 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1977,
+      "value": 23217,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.3217 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1978,
+      "value": 20084,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.0084 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1979,
+      "value": 18330,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.833 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1980,
+      "value": 18158,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.8158 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1981,
+      "value": 22610,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.261 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1982,
+      "value": 24287,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.4287 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1983,
+      "value": 25552,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.5552 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1984,
+      "value": 28456,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.8456 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1985,
+      "value": 29424,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.9424 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1986,
+      "value": 21708,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 2.1708 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1987,
+      "value": 17982,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.7982 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1988,
+      "value": 17584,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.7584 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1989,
+      "value": 18813,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.8813 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1990,
+      "value": 16161,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.6161 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1991,
+      "value": 16612,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.6612 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1992,
+      "value": 15595,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.5595 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1993,
+      "value": 16544,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.6544 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1994,
+      "value": 16218,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.6218 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1995,
+      "value": 14338,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.4338 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1996,
+      "value": 15037,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.5037 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1997,
+      "value": 17348,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.7348 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1998,
+      "value": 17592,
+      "sources": [
+        {
+          "title": "Deutsche Mark, section 'Außenwert der Deutschen Mark' (annual averages of the Frankfurt fixing, DM per 1 USD)",
+          "publisher": "Wikipedia (de), citing Deutsche Bundesbank time series WJ5009",
+          "url": "https://de.wikipedia.org/wiki/Deutsche_Mark",
+          "year": 2026,
+          "note": "DM 1.7592 per US dollar."
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}

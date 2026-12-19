@@ -16,6 +16,8 @@ import { CLUBS, MAJORS, SPORTS, SPORT_LEVELS, SUBJECT_FOCUS, TRACKS, schooling }
 import { CAREERS, type CareerDef } from '../data/careers';
 import type { PathId } from '../paths/types';
 import type { SchoolLife } from './state';
+import { byRegion } from '../world/countries';
+import { yearOfDay } from './calendar';
 
 export interface CareerDoor {
   career: CareerDef;
@@ -26,7 +28,7 @@ export interface CareerDoor {
   startLevel: 0 | 1;
 }
 
-const GOOD_HONOURS = /First|Upper second|summa|magna/;
+const GOOD_HONOURS = /First|Upper second|summa|magna|sehr gut|^gut /;
 
 /** Jobs that vet applicants and will not take anyone with a conviction. */
 export const RECORD_BARRED = new Set(['lawyer', 'doctor', 'teacher', 'nurse', 'analyst']);
@@ -73,7 +75,7 @@ export function careerDoor(sim: Sim, c: CareerDef): CareerDoor {
   if (open && sc) {
     if (c.qualification === 3 && sc.honours && GOOD_HONOURS.test(sc.honours)) {
       startLevel = 1;
-      reasons.push(`${sc.honours} degree`);
+      reasons.push(sim.state.region === 'de' ? `a degree graded ${sc.honours}` : `${sc.honours} degree`);
     } else if (c.qualification >= 2 && sc.internships >= 2) {
       startLevel = 1;
       reasons.push(`${sc.internships} internships`);
@@ -150,7 +152,7 @@ export function onEducationTransition(sim: Sim, before: { stage: string }): void
     addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Club scout', subject: 'A trial', body: `We have watched you play ${sportName.toLowerCase()}. Our academy would like to offer you a trial. You will find us among the job adverts.` });
   }
   if (ed.stage === 'finished' && ed.level <= 1 && playerAge(sim) <= 18) {
-    const forces = s.region === 'uk' ? 'Armed Forces Careers Office' : 'Armed Forces Recruiting Station';
+    const forces = byRegion(s.region, { uk: 'Armed Forces Careers Office', us: 'Armed Forces Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt (district recruiting office)' : 'Bundeswehr careers centre (Karrierecenter)' });
     addCorrespondence(sim, { kind: correspondenceKind(sim), sender: forces, subject: 'Your future', body: 'Leaving school? A trade, a wage and the world, paid for. Call in at your nearest office (Career tab: Other lives).' });
   }
 }

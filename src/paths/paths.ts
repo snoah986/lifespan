@@ -22,6 +22,7 @@ import { launderingRate } from './crimeScale';
 import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence, resolveArrest, resolveParole, resolveScoreCall, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 import { consumeCareerPathEdge } from '../systems/notableCareers';
+import { byRegion, cityName, type Region } from '../world/countries';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -139,7 +140,7 @@ export function pathExtraIncome(sim: Sim): Money {
 
 type Theatre = { name: string; risk: 'war' | 'insurgency' | 'peace'; from: string; to: string };
 
-const THEATRES: Record<'uk' | 'us', Theatre[]> = {
+const THEATRES: Record<Region, Theatre[]> = {
   uk: [
     { name: 'Korea', risk: 'war', from: '1950-08-01', to: '1953-07-27' },
     { name: 'Malaya', risk: 'insurgency', from: '1948-06-01', to: '1960-07-31' },
@@ -172,6 +173,19 @@ const THEATRES: Record<'uk' | 'us', Theatre[]> = {
     { name: 'South Korea', risk: 'peace', from: '1953-07-28', to: '2100-01-01' },
     { name: 'Okinawa', risk: 'peace', from: '1945-09-02', to: '2100-01-01' },
     { name: 'the Balkans', risk: 'peace', from: '1995-12-20', to: '2004-12-02' },
+  ],
+  // Bundeswehr (founded 12 Nov 1955) foreign deployments, from de.wikipedia "Auslandseinsätze der Bundeswehr".
+  // West Berliners were exempt from conscription until 1990; that rule lives in the draft, not here.
+  de: [
+    { name: 'West Germany', risk: 'peace', from: '1955-11-12', to: '1990-10-02' },
+    { name: 'Germany', risk: 'peace', from: '1990-10-03', to: '2100-01-01' },
+    { name: 'Somalia', risk: 'insurgency', from: '1993-03-01', to: '1994-03-31' },
+    { name: 'Bosnia', risk: 'peace', from: '1995-12-01', to: '2004-12-02' },
+    { name: 'Kosovo', risk: 'peace', from: '1999-06-01', to: '2100-01-01' },
+    { name: 'Afghanistan', risk: 'war', from: '2002-01-01', to: '2014-12-31' },
+    { name: 'Afghanistan', risk: 'insurgency', from: '2015-01-01', to: '2021-06-29' },
+    { name: 'Mali', risk: 'insurgency', from: '2013-06-27', to: '2023-12-12' },
+    { name: 'Lithuania', risk: 'peace', from: '2025-04-01', to: '2100-01-01' },
   ],
 };
 
@@ -304,7 +318,7 @@ const ACTIONS: ActionDef[] = [
   {
     id: 'crime_operation',
     path: 'crime',
-    label: (sim) => (sim.state.region === 'uk' ? 'Run an operation for the firm' : 'Run an operation for the crew'),
+    label: (sim) => (byRegion(sim.state.region, { uk: 'Run an operation for the firm', us: 'Run an operation for the crew', de: 'Run an operation for the ring' })),
     hint: 'Planned, staffed, profitable — and the kind of thing detectives build careers on.',
     show: (sim) => paths(sim).crime.active && paths(sim).crime.rank >= 2,
     run: (sim, perf) => {
@@ -513,7 +527,7 @@ const ACTIONS: ActionDef[] = [
   {
     id: 'military_enlist',
     path: 'military',
-    label: (sim) => (sim.state.region === 'uk' ? 'Join up' : 'Enlist'),
+    label: (sim) => (byRegion(sim.state.region, { uk: 'Join up', us: 'Enlist', de: 'Sign up with the Bundeswehr' })),
     hint: 'Sign on in the ranks. Pay, board, discipline — and wherever they send you.',
     show: notActive('military'),
     blocker: (sim) => joinBlocker(sim, 'military', 'enlisted'),
@@ -530,7 +544,7 @@ const ACTIONS: ActionDef[] = [
       const odds = 0.55 + skill(sim, ['intelligence', 'assertiveness', 'fitness', 'publicSpeaking']) * 0.3 + pathEducationBoost(sim, 'military').bonus;
       if (!roll(sim, odds, perf)) {
         paths(sim).military.setbacks++;
-        return [card(sim, 'path_military', 'Not selected', `Three days of ${sim.state.region === 'uk' ? 'tests at the Regular Commissions Board' : 'interviews and assessments'}, and a thin letter at the end of it. The board thanks you for your interest. The ranks, it notes, are always recruiting.`, { significance: 2 })];
+        return [card(sim, 'path_military', 'Not selected', `Three days of ${byRegion(sim.state.region, { uk: 'tests at the Regular Commissions Board', us: 'interviews and assessments', de: 'officer aptitude tests' })}, and a thin letter at the end of it. The board thanks you for your interest. The ranks, it notes, are always recruiting.`, { significance: 2 })];
       }
       return enlist(sim, 'officer');
     },
@@ -573,7 +587,7 @@ const ACTIONS: ActionDef[] = [
   {
     id: 'intel_apply',
     path: 'intelligence',
-    label: (sim) => (sim.state.region === 'uk' ? 'Apply to the Security Service' : 'Apply to the Agency'),
+    label: (sim) => (byRegion(sim.state.region, { uk: 'Apply to the Security Service', us: 'Apply to the Agency', de: 'Apply to the Verfassungsschutz' })),
     hint: 'A discreet application, a long silence, and some very searching questions about your friends.',
     show: (sim) => !paths(sim).intelligence.active,
     blocker: (sim) => {
@@ -591,8 +605,8 @@ const ACTIONS: ActionDef[] = [
         return [card(sim, 'path_intelligence', 'Thank you for your interest', 'Two interviews in an office with no name on the door, a man who asked about your uncle, and then a letter regretting that there is no suitable vacancy. There was never, you suspect, a vacancy at all.', { significance: 2 })];
       }
       joinPath(sim, 'intelligence');
-      letter(sim, s.region === 'uk' ? 'Ministry of Defence (Civilian Personnel)' : 'Department of State, Personnel', 'Offer of appointment', 'We are pleased to confirm your appointment to a post in the department. You will receive further instructions separately. Please do not discuss this letter.');
-      return [card(sim, 'path_intelligence', 'An appointment', `You sign ${s.region === 'uk' ? 'the Official Secrets Act' : 'a non-disclosure agreement the thickness of a phone directory'} and are shown to a desk. Your family are told you have a job in ${s.region === 'uk' ? 'the civil service' : 'government'}, which is true in the way that the best lies are.`, { significance: 4 })];
+      letter(sim, byRegion(s.region, { uk: 'Ministry of Defence (Civilian Personnel)', us: 'Department of State, Personnel', de: 'Federal Ministry of the Interior, Personnel' }), 'Offer of appointment', 'We are pleased to confirm your appointment to a post in the department. You will receive further instructions separately. Please do not discuss this letter.');
+      return [card(sim, 'path_intelligence', 'An appointment', `You sign ${byRegion(s.region, { uk: 'the Official Secrets Act', us: 'a non-disclosure agreement the thickness of a phone directory', de: 'a secrecy undertaking and the forms for your security vetting' })} and are shown to a desk. Your family are told you have a job in ${byRegion(s.region, { uk: 'the civil service', us: 'government', de: 'the federal civil service' })}, which is true in the way that the best lies are.`, { significance: 4 })];
     },
   },
   {
@@ -661,10 +675,10 @@ function enlist(sim: Sim, track: 'enlisted' | 'officer'): Card[] {
   joinPath(sim, 'military', track);
   const m = paths(sim).military;
   const title = rankTitle('military', m, s.region);
-  letter(sim, s.region === 'uk' ? 'Army Careers Office' : 'Recruiting Station', track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. You will join as ${title}. Bring this letter, and very little else.`);
+  letter(sim, byRegion(s.region, { uk: 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. You will join as ${title}. Bring this letter, and very little else.`);
   const body =
     track === 'officer'
-      ? `You pass selection and go to ${s.region === 'uk' ? 'Sandhurst' : 'officer candidate school'}: forty-four weeks of drill, map-reading and being shouted at in a better accent. You come out as ${title}.`
+      ? `You pass selection and go to ${byRegion(s.region, { uk: 'Sandhurst', us: 'officer candidate school', de: 'the Army Officer School' })}: forty-four weeks of drill, map-reading and being shouted at in a better accent. You come out as ${title}.`
       : `A haircut, a uniform that fits nowhere, and a corporal who learns your name for all the wrong reasons. Basic training is miserable and then, unexpectedly, it isn't. You are ${title} now.`;
   return [card(sim, 'path_military', track === 'officer' ? 'Commissioned' : 'Joined up', body, { significance: 4 })];
 }
@@ -699,7 +713,7 @@ function dischargeMilitary(sim: Sim, why: 'leave' | 'age' | 'medical' | 'conduct
   if ((years >= 12 || why === 'age') && why !== 'conduct') m.pensioned = true;
   if (why === 'medical') m.disability = true;
   const pension = m.pensioned || m.disability;
-  if (pension) letter(sim, s.region === 'uk' ? 'Service Personnel and Veterans Agency' : 'Department of Veterans Affairs', 'Service pension', `Your ${m.disability ? 'disability ' : ''}pension has been awarded and will be paid with effect from your date of discharge.`);
+  if (pension) letter(sim, byRegion(s.region, { uk: 'Service Personnel and Veterans Agency', us: 'Department of Veterans Affairs', de: 'Bundeswehr pensions office' }), 'Service pension', `Your ${m.disability ? 'disability ' : ''}pension has been awarded and will be paid with effect from your date of discharge.`);
   const bodies: Record<typeof why, string> = {
     leave: `After ${years} year${years === 1 ? '' : 's'} you hand in your kit as ${title}. Civilian life turns out to have no one telling you when to get up, which is harder than it sounds.`,
     age: `${years} years, and the service decides you have given it enough. You leave as ${title}, with a pension and a habit of polishing your shoes that will last the rest of your life.`,
@@ -717,7 +731,7 @@ function leaveIntelligence(sim: Sim, why: 'resign' | 'age' | 'burned' | 'convict
   leavePath(sim, 'intelligence');
   if ((years >= 10 || why === 'age') && why !== 'burned' && why !== 'convicted') {
     i.pensioned = true;
-    letter(sim, s.region === 'uk' ? 'Civil Service Pensions' : 'Office of Personnel Management', 'Pension award', 'Your pension has been calculated on the basis of your service in the department. Details of that service are not repeated here.');
+    letter(sim, byRegion(s.region, { uk: 'Civil Service Pensions', us: 'Office of Personnel Management', de: 'Federal civil service pensions' }), 'Pension award', 'Your pension has been calculated on the basis of your service in the department. Details of that service are not repeated here.');
   }
   const bodies: Record<typeof why, string> = {
     resign: `You hand back a pass that never had your real job on it. ${years} year${years === 1 ? '' : 's'} of work nobody will ever thank you for, because nobody will ever know.`,
@@ -822,7 +836,7 @@ function maybePromote(sim: Sim, id: PathId, immediateOnly = false): Card | undef
   s.player.happiness = clamp(s.player.happiness + 6, 0, 100);
   switch (id) {
     case 'crime':
-      if (path.rank === MAX_RANK) breakAnchor(sim, `crime_syndicate_${s.city}`, `${s.city === 'london' ? 'London' : 'New York'} gains an underworld figure the history books did not have.`);
+      if (path.rank === MAX_RANK) breakAnchor(sim, `crime_syndicate_${s.city}`, `${cityName(s.city)} gains an underworld figure the history books did not have.`);
       return card(sim, 'path_promotion', title, path.rank === MAX_RANK ? 'Nobody holds a ceremony. People simply start asking your permission. The organisation is yours now, and so is every problem it has.' : `People who used to give you orders now ask your opinion. In the trade's quiet way, you have gone up: ${title.toLowerCase()}.`, { significance: path.rank >= 4 ? 5 : 3 });
     case 'fame':
       if (path.rank === MAX_RANK) breakAnchor(sim, `public_icon_${s.country.toLowerCase()}`, 'A name enters public life that the history books did not have.');
@@ -830,7 +844,7 @@ function maybePromote(sim: Sim, id: PathId, immediateOnly = false): Card | undef
       return card(sim, 'path_promotion', path.rank === 2 ? 'The breakthrough' : title, path.rank === 2 ? 'Something catches: a song on the radio, a role that gets noticed, a book that people press on their friends. Strangers start to recognise you on the {{uk:tube|us:subway}}.' : `The papers have a new word for you: ${title.toLowerCase()}. It changes how waiters look at you, and how your old friends do.`, { significance: path.rank >= 2 ? 5 : 3, interrupt: 'money' });
     case 'military':
       if (path.rank >= 4) breakAnchor(sim, `military_senior_command_${s.region}`, 'The armed forces gain a senior officer the history books did not have.');
-      letter(sim, s.region === 'uk' ? 'Ministry of Defence' : 'Department of the Army', 'Promotion', `You are promoted to the rank of ${title} with immediate effect.`);
+      letter(sim, byRegion(s.region, { uk: 'Ministry of Defence', us: 'Department of the Army', de: 'Federal Ministry of Defence' }), 'Promotion', `You are promoted to the rank of ${title} with immediate effect.`);
       return card(sim, 'path_promotion', `Promoted: ${title}`, `A new stripe, or a new pip, and a new set of people whose mistakes are now your responsibility. You are ${title}.`, { significance: 3, interrupt: 'money' });
     case 'intelligence':
       if (path.rank === MAX_RANK) breakAnchor(sim, `intel_chief_${s.region}`, 'The intelligence service gains a chief the history books did not have.');
@@ -912,7 +926,7 @@ function arrest(sim: Sim): Card {
   c.charge = Math.round(c.heat);
   c.defence = undefined;
   s.player.stress = clamp(s.player.stress + 15, 0, 100);
-  letter(sim, s.region === 'uk' ? 'Crown Prosecution Service' : 'Office of the District Attorney', 'Notice of charge', `You have been charged and will appear before the court. You are entitled to legal representation.`);
+  letter(sim, byRegion(s.region, { uk: 'Crown Prosecution Service', us: 'Office of the District Attorney', de: 'Staatsanwaltschaft Berlin' }), 'Notice of charge', `You have been charged and will appear before the court. You are entitled to legal representation.`);
   // Two steps (crime.ts): choose a lawyer, then how to plead.
   return arrestCard(sim);
 }
@@ -993,7 +1007,7 @@ function tickMilitary(sim: Sim): Card[] {
       if (hurt >= 20) {
         m.busy = undefined;
         m.busyUntil = undefined;
-        cards.push(card(sim, 'path_military', 'Wounded', `It happens in a second you will replay for years: ${war ? 'a mortar round, a roadside bomb, a burst of fire from a treeline' : 'a vehicle rolling on a bad road'}. You wake up in a field hospital, then a ward in ${s.region === 'uk' ? 'Birmingham' : 'Germany'}, then a long corridor of physiotherapy.`, { significance: 5, interrupt: 'danger' }));
+        cards.push(card(sim, 'path_military', 'Wounded', `It happens in a second you will replay for years: ${war ? 'a mortar round, a roadside bomb, a burst of fire from a treeline' : 'a vehicle rolling on a bad road'}. You wake up in a field hospital, then a ward in ${byRegion(s.region, { uk: 'Birmingham', us: 'Germany', de: 'the Bundeswehr central hospital in Koblenz' })}, then a long corridor of physiotherapy.`, { significance: 5, interrupt: 'danger' }));
         cards.push(dischargeMilitary(sim, 'medical'));
         return cards;
       }
@@ -1110,10 +1124,30 @@ export function yearlyPaths(sim: Sim): Card[] {
       }),
     );
   }
+  // Germany: West Berlin lay outside the Federal Republic's military laws, so its young men were never called up until
+  // reunification (3 Oct 1990; about 50,000 West Germans moved there to escape the draft). Afterwards Berliners were
+  // called up like other Germans until call-ups were suspended on 1 July 2011. Many in a cohort never served — about a
+  // quarter of men born in 1982 did military service — so the call-up chance is modelled. Objectors did civilian service
+  // (Zivildienst) instead; service lengths fell to nine and later six months (9 months used here, modelled).
+  if (s.country === 'DE' && age === 18 && s.day >= dayFromIso('1990-10-03') && s.day < dayFromIso('2011-07-01') && sim.rng.events.chance(0.45)) {
+    p.flags.push('called_up');
+    cards.push(
+      systemCard(sim, 'path_wehrdienst', {
+        title: 'Call-up papers',
+        body: write(sim, 'A letter from the Kreiswehrersatzamt: after your medical you are fit for service and are called up for basic military service with the Bundeswehr. Until the Wall came down, nobody in West Berlin got this letter.'),
+        choices: [
+          { id: 'report', label: 'Report to the barracks', hint: 'Basic military service, then home.' },
+          { id: 'refuse', label: 'Refuse to bear arms', hint: 'A written objection, then civilian service in a hospital or care home.' },
+        ],
+        category: 'path',
+        interrupt: 'danger',
+      }),
+    );
+  }
   return cards;
 }
 
-function conscript(sim: Sim): string {
+function conscript(sim: Sim, days = 730): string {
   const s = sim.state;
   const p = s.player;
   if (!joinPath(sim, 'military', 'enlisted')) {
@@ -1122,9 +1156,9 @@ function conscript(sim: Sim): string {
   }
   const m = p.paths.military;
   m.conscript = true;
-  m.serviceUntil = s.day + 730;
-  letter(sim, s.region === 'uk' ? 'Ministry of Labour and National Service' : 'Selective Service System', 'Enlistment notice', 'You are to report to the training depot on the date shown, with this notice and a travel warrant.');
-  return write(sim, `A haircut, a number, a kitbag. For the next two years you are ${rankTitle('military', m, s.region)} ${p.surname}, and your time belongs to someone else.`);
+  m.serviceUntil = s.day + days;
+  letter(sim, byRegion(s.region, { uk: 'Ministry of Labour and National Service', us: 'Selective Service System', de: 'Kreiswehrersatzamt' }), 'Enlistment notice', 'You are to report to the training depot on the date shown, with this notice and a travel warrant.');
+  return write(sim, `A haircut, a number, a kitbag. For the next ${days >= 700 ? 'two years' : `${Math.round(days / 30)} months`} you are ${rankTitle('military', m, s.region)} ${p.surname}, and your time belongs to someone else.`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1171,6 +1205,11 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
       imprison(sim, sim.rng.events.int(12, 30));
       return 'The board does not believe you. A federal court convicts you of refusing induction. Prison, and a record that will follow you longer than the war does.';
     }
+    case 'path_wehrdienst': {
+      if (choiceId === 'report') return conscript(sim, 270);
+      sim.state.player.flags.push('conscientious_objector', 'zivildienst');
+      return 'You write down why you will not carry a weapon and post it to the Federal Office for Civilian Service. The answer is a placement: nine months on a hospital ward, emptying bedpans and learning the names of the people who will not leave. It is not nothing.';
+    }
     case 'path_reengage': {
       if (choiceId === 'stay') return 'You sign. Somewhere a clerk files the form, and the next few years are spoken for.';
       dischargeMilitary(sim, 'leave');
@@ -1212,7 +1251,7 @@ function tickLicence(sim: Sim): Card | undefined {
   if (licence.monthsRemaining <= 0) {
     c.licence = undefined;
     if (!sim.state.player.flags.includes('licence_completed')) sim.state.player.flags.push('licence_completed');
-    letter(sim, sim.state.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
+    letter(sim, byRegion(sim.state.region, { uk: 'Probation Service', us: 'Division of Parole', de: 'Bewährungshilfe (probation service)' }), 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
     return card(sim, 'path_prison', 'Licence completed', 'The final appointment is shorter than the others. You leave with the conditions discharged and a copy of the record.', { significance: 3 });
   }
   const month = ymdFromDay(sim.state.day); const ordinal = month.year * 12 + month.month - 1;
@@ -1232,7 +1271,7 @@ function tickLicence(sim: Sim): Card | undefined {
   if (licence.monthsRemaining === 0) {
     c.licence = undefined;
     if (!sim.state.player.flags.includes('licence_completed')) sim.state.player.flags.push('licence_completed');
-    letter(sim, sim.state.region === 'uk' ? 'Probation Service' : 'Division of Parole', 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
+    letter(sim, byRegion(sim.state.region, { uk: 'Probation Service', us: 'Division of Parole', de: 'Bewährungshilfe (probation service)' }), 'Licence completed', 'Your supervision period is complete. Keep this notice with your release papers.');
     return card(sim, 'path_prison', 'Licence completed', 'The final appointment is shorter than the others. You leave with the conditions discharged and a copy of the record.', { significance: 3 });
   }
   return undefined;
@@ -1312,14 +1351,14 @@ function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: strin
   if (months <= 4 && (c.convictions ?? 0) === 1) {
     const fine = multiply(awe(sim), 2);
     pay(sim, multiply(fine, -1));
-    letter(sim, s.region === 'uk' ? "Magistrates' Court" : 'Criminal Court of the City of New York', 'Notice of sentence', `You were convicted and fined ${cash(sim, fine)}, with a suspended sentence. Payment is due within 28 days.`);
+    letter(sim, byRegion(s.region, { uk: "Magistrates' Court", us: 'Criminal Court of the City of New York', de: 'Amtsgericht Tiergarten' }), 'Notice of sentence', `You were convicted and fined ${cash(sim, fine)}, with a suspended sentence. Payment is due within 28 days.`);
     return `${note} A fine of ${cash(sim, fine)} and a suspended sentence: no cell, but a record.${seizedText}`;
   }
   const whole = Math.max(3, Math.round(months));
   imprison(sim, whole);
   nudge(c, { standing: 8 }); // inside, you meet people
   const term = whole >= 24 ? `${Math.round(whole / 12)} years` : `${whole} months`;
-  letter(sim, s.region === 'uk' ? 'Crown Court' : 'Supreme Court of the State of New York', 'Notice of sentence', `You were convicted and sentenced to ${term} imprisonment.`);
+  letter(sim, byRegion(s.region, { uk: 'Crown Court', us: 'Supreme Court of the State of New York', de: 'Landgericht Berlin' }), 'Notice of sentence', `You were convicted and sentenced to ${term} imprisonment.`);
   return `${note} The sentence is ${term}.${seizedText} The door of the van closes with a sound you will hear in your sleep.`;
 }
 

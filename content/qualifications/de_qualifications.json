@@ -1,0 +1,211 @@
+{
+  "kind": "qualifications",
+  "id": "de_qualifications",
+  "country": "DE",
+  "mappings": [
+    {
+      "credential": "hauptschulabschluss",
+      "label": "Hauptschulabschluss",
+      "level": "school",
+      "careers": [
+        "factory_worker",
+        "shop_assistant",
+        "bus_driver"
+      ],
+      "sources": [
+        {
+          "title": "Bildungssystem in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bildungssystem_in_Deutschland",
+          "year": 2026,
+          "note": "Sekundarstufe I ends with the Hauptschulabschluss or the middle certificate."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "msa",
+      "label": "Mittlerer Schulabschluss (Realschulabschluss)",
+      "level": "school",
+      "careers": [
+        "office_clerk",
+        "shop_assistant",
+        "nurse"
+      ],
+      "note": "The middle school certificate; Berlin calls it the Mittlerer Schulabschluss (MSA). One credential id covers both names.",
+      "sources": [
+        {
+          "title": "Bildungssystem in Deutschland",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Bildungssystem_in_Deutschland",
+          "year": 2026,
+          "note": "Sekundarstufe I ends with the Hauptschulabschluss or the middle certificate."
+        },
+        {
+          "title": "Mittlerer Schulabschluss",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Mittlerer_Schulabschluss",
+          "year": 2026,
+          "note": "Term used in Berlin among other Länder."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "abitur",
+      "label": "Abitur",
+      "level": "post16",
+      "careers": [
+        "office_clerk",
+        "nurse"
+      ],
+      "sources": [
+        {
+          "title": "Abitur",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Abitur",
+          "year": 2026,
+          "note": "Allgemeine Hochschulreife after 12 or 13 years of school."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "gesellenbrief",
+      "label": "Journeyman's or skilled-worker certificate (Gesellen-, Facharbeiter- or Kaufmannsgehilfenbrief)",
+      "note": "Crafts end in the Gesellenprüfung; industrial and commercial apprenticeships in a chamber (IHK) final examination.",
+      "level": "trade",
+      "careers": [
+        "factory_worker"
+      ],
+      "sources": [
+        {
+          "title": "Gesellenprüfung",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Gesellenpr%C3%BCfung",
+          "year": 2026,
+          "note": "The Gesellenprüfungszeugnis is a prerequisite for many trades."
+        },
+        {
+          "title": "Duale Ausbildung",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Duale_Ausbildung",
+          "year": 2026,
+          "note": "Dual training in firm and vocational school."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "krankenpflege_examen",
+      "label": "State-registered nurse (Krankenschwester/Krankenpfleger; from 2004 Gesundheits- und Krankenpfleger)",
+      "level": "professional",
+      "careers": [
+        "nurse"
+      ],
+      "validTo": "2022",
+      "note": "Trainees who began by the end of 2019 finished under the old law; with a three-year training the last of them qualify around 2022 (modelled end date).",
+      "sources": [
+        {
+          "title": "Krankenpflege",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Krankenpflege",
+          "year": 2026,
+          "note": "Job titles: until 2003 Krankenpfleger and Krankenschwester, 2004 to 2019 Gesundheits- und Krankenpflegerin."
+        },
+        {
+          "title": "Pflegeberufegesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Pflegeberufegesetz",
+          "year": 2026,
+          "note": "Replaced the Krankenpflegegesetz from 2020."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "pflegefachkraft",
+      "label": "State-registered nurse (Pflegefachfrau/Pflegefachmann)",
+      "level": "professional",
+      "careers": [
+        "nurse"
+      ],
+      "validFrom": "2023",
+      "sources": [
+        {
+          "title": "Pflegeberufegesetz",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Pflegeberufegesetz",
+          "year": 2026,
+          "note": "Training under the new law from 2020; the title Pflegefachfrau/Pflegefachmann applies from 2023."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "staatsexamen_lehramt",
+      "label": "Teaching qualification (Lehramt: state examination, in Berlin now Master of Education)",
+      "level": "professional",
+      "careers": [
+        "teacher"
+      ],
+      "sources": [
+        {
+          "title": "Staatsexamen",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Staatsexamen",
+          "year": 2026,
+          "note": "Lehramt concluded by Staatsexamen."
+        },
+        {
+          "title": "Lehramtsstudium",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Lehramtsstudium",
+          "year": 2026,
+          "note": "Followed by the Vorbereitungsdienst; most Länder replaced the first state examination with a Master of Education."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "credential": "diplom",
+      "label": "Diplom",
+      "level": "undergraduate",
+      "careers": [
+        "office_clerk"
+      ],
+      "note": "A university Diplom corresponds in level to today's Master's degree, a Fachhochschule Diplom to a Bachelor; the schema has no postgraduate level, so both are filed as undergraduate. Diplom courses were mostly phased out from 2010.",
+      "sources": [
+        {
+          "title": "Diplom",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Diplom",
+          "year": 2026,
+          "note": "University Diplom degrees correspond to Master's degrees, Fachhochschule Diplom degrees to Bachelor's; Diplom courses largely ran out from 2010."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "credential": "bachelor",
+      "label": "Bachelor",
+      "level": "undergraduate",
+      "careers": [
+        "office_clerk",
+        "nurse"
+      ],
+      "validFrom": "1999",
+      "note": "The Bologna process began with the 1999 declaration; the game opens the Bachelor from then.",
+      "sources": [
+        {
+          "title": "Diplom",
+          "publisher": "Wikipedia (de)",
+          "url": "https://de.wikipedia.org/wiki/Diplom",
+          "year": 2026,
+          "note": "The Bologna process was started by the declaration signed in 1999; Diplom replaced by Bachelor and Master."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}

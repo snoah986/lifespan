@@ -4,6 +4,7 @@
  *   npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo
  *   npm run observe -- --lives 1 --chronicle        # print one full Chronicle
  */
+import type { City } from '../src/world/historyTypes';
 import { loadContentDir } from '../src/content/loader';
 import { dayFromYmd, ymdFromDay } from '../src/engine/calendar';
 import { createLifeState } from '../src/engine/creation';
@@ -40,6 +41,8 @@ const from = Number(arg('from', '1945'));
 const to = Number(arg('to', '2010'));
 const seed = arg('seed', 'observer');
 const contentDir = arg('content', 'content');
+/** Optional: run every life in one city (e.g. --city berlin) instead of alternating London and New York. */
+const onlyCity = arg('city', '');
 const showChronicle = process.argv.includes('--chronicle');
 
 const content = loadContentDir(contentDir);
@@ -299,7 +302,7 @@ const youthTracks = new Set<string>();
 const footy = { joined: 0, apps: 0, trials: 0, missed: 0, releases: 0, nonLeague: 0, academy: 0, pro: 0 };
 
 for (let i = 0; i < lives; i++) {
-  const city = i % 2 === 0 ? 'london' : 'new_york';
+  const city = (onlyCity || (i % 2 === 0 ? 'london' : 'new_york')) as City;
   const year = from + ((i - (city === 'new_york' ? 1 : 0) + (to - from + 1)) % (to - from + 1));
   const state = createLifeState(`${seed}:${i}`, { year, city }, content, economy);
   cityCounts.set(city, (cityCounts.get(city) ?? 0) + 1);
@@ -424,7 +427,7 @@ const mean = ages.reduce((a, b) => a + b, 0) / ages.length;
 const pct = (n: number) => `${((n / lives) * 100).toFixed(1)}%`;
 
 console.log(`LIFESPAN observer — ${lives} lives, born ${from}–${to}, seed "${seed}"`);
-console.log(`Cities:           ${cityCounts.get('london') ?? 0} London / ${cityCounts.get('new_york') ?? 0} New York`);
+console.log(`Cities:           ${[...cityCounts].map(([c, n]) => `${n} ${c}`).join(' / ')}`);
 console.log(`Life-era coverage:${[...eraCoverage].map(([era, n]) => `${era} ${n}/${lives}`).join(' · ')}`);
 console.log(`Speed:            ${(ms / lives).toFixed(1)} ms per life (${(ms / 1000).toFixed(1)} s total)`);
 console.log(`Lifespan:         mean ${mean.toFixed(1)}, median ${ages[Math.floor(ages.length / 2)]}, min ${ages[0]}, max ${ages.at(-1)}`);

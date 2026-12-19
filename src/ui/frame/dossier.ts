@@ -5,6 +5,7 @@
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../../engine/attributes';
 import type { Day } from '../../engine/calendar';
 import { yearOfDay } from '../../engine/calendar';
+import { wholeMajor, type Money } from '../../engine/money';
 import { ageOf, isAlive } from '../../engine/sim';
 import type { GameState, LogEntry, MemoryEntry, Npc } from '../../engine/state';
 import { bandsFor as bandsForScale, statWord, type Scale } from './words';
@@ -146,9 +147,9 @@ export interface StatDrill {
 const STAT_LABEL: Record<StatKey, string> = { health: 'Health', happiness: 'Mood', stress: 'Stress', money: 'Cash in hand', estate: 'Worth', allies: 'Allies', rivals: 'Rivals', heat: 'Police heat', reputation: 'Reputation' };
 const STAT_SCALE: Partial<Record<StatKey, Scale>> = { health: 'health', happiness: 'happiness', stress: 'stress', heat: 'heat', reputation: 'level' };
 
-/** Money as a plain number of whole pounds or dollars, for the chart only (never displayed as money). */
-function wholeUnits(m: { currency: string; units: bigint }): number {
-  return Number(m.currency === 'GBP' ? m.units / 4800n : m.units / 100n);
+/** Money as a plain number of whole major units (pounds, dollars, marks), for the chart only (never displayed as money). */
+function wholeUnits(m: Money): number {
+  return Number(wholeMajor(m));
 }
 
 export function statDrill(s: GameState, key: StatKey, current: number, nowText?: string): StatDrill {

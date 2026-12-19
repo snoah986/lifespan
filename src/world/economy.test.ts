@@ -9,7 +9,7 @@ const d = dayFromIso;
 
 describe('Economy (UK data from content/economics)', () => {
   it('interpolates average earnings between data points and formats them in the right era', () => {
-    const pack = loadContentDir('content').economics.find((p) => p.metric === 'average_weekly_earnings')!;
+    const pack = loadContentDir('content').economics.find((p) => p.country === 'UK' && p.metric === 'average_weekly_earnings')!;
     const point = (y: number) => pack.points.find((p) => p.year === y)!.value / 240; // old pence → £ (pre-1971)
     // Data points sit mid-year, so 1 July lands on the point itself.
     expect(toMajor(economy.averageWeeklyEarnings('UK', d('1960-07-01')))).toBeCloseTo(point(1960), 1);
@@ -20,7 +20,7 @@ describe('Economy (UK data from content/economics)', () => {
   });
 
   it('inflates prices between eras and projects into the future', () => {
-    const pack = loadContentDir('content').economics.find((p) => p.metric === 'consumer_price_index')!;
+    const pack = loadContentDir('content').economics.find((p) => p.country === 'UK' && p.metric === 'consumer_price_index')!;
     const cpi = (y: number) => pack.points.find((p) => p.year === y)!.value;
     const now = toMajor(economy.inflate(pounds(1), d('1950-07-01'), d('2023-07-01')));
     expect(now).toBeCloseTo(cpi(2023) / cpi(1950), 1);

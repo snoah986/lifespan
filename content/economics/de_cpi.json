@@ -1,0 +1,1116 @@
+{
+  "kind": "economics",
+  "id": "de_cpi",
+  "description": "Consumer price index for (West) Germany, annual averages 1948-2026, rebased to 2023 = 100 and expressed as index_x1000. Series construction: 1948-1961 the Destatis cost-of-living index for 4-person employee households with middle income (former federal territory; 1948 covers only the second half of the year, after the currency reform); 1962-1990 the CPI for all private households in the former federal territory (Destatis groups East Berlin with the new Länder, so West Berlin falls on this side); 1991 onwards the CPI for Germany. The series are spliced at 1962 and 1991. There is no index for the Reichsmark years 1945 to mid-1948 in this source; before 1948 the economy model extrapolates the flat 1948-49 segment backwards.",
+  "country": "DE",
+  "metric": "consumer_price_index",
+  "unit": "index_x1000",
+  "points": [
+    {
+      "year": 1948,
+      "value": 16732,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 28.5 (second half of 1948 only, after the currency reform). Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1949,
+      "value": 16556,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 28.2. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1950,
+      "value": 15499,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 26.4. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1951,
+      "value": 16673,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 28.4. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1952,
+      "value": 17025,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 29. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1953,
+      "value": 16732,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 28.5. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1954,
+      "value": 16791,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 28.6. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1955,
+      "value": 17025,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 29. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1956,
+      "value": 17495,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 29.8. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1957,
+      "value": 17847,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 30.4. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1958,
+      "value": 18258,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 31.1. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1959,
+      "value": 18376,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 31.3. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1960,
+      "value": 18669,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 31.8. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1961,
+      "value": 19139,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory, cost-of-living index for 4-person employee households with middle income (1995 = 100): 32.6. Spliced at 1962 onto the all-households index (x 33/33.5) and at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 1962,
+      "value": 19667,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 33. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1963,
+      "value": 20263,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 34. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1964,
+      "value": 20740,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 34.8. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1965,
+      "value": 21396,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 35.9. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1966,
+      "value": 22111,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 37.1. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1967,
+      "value": 22528,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 37.8. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1968,
+      "value": 22886,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 38.4. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1969,
+      "value": 23303,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 39.1. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1970,
+      "value": 24137,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 40.5. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1971,
+      "value": 25389,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 42.6. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1972,
+      "value": 26759,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 44.9. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1973,
+      "value": 28667,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 48.1. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1974,
+      "value": 30633,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 51.4. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1975,
+      "value": 32481,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 54.5. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1976,
+      "value": 33852,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 56.8. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1977,
+      "value": 35103,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 58.9. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1978,
+      "value": 36057,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 60.5. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1979,
+      "value": 37547,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 63. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1980,
+      "value": 39573,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 66.4. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1981,
+      "value": 42076,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 70.6. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1982,
+      "value": 44281,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 74.3. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1983,
+      "value": 45711,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 76.7. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1984,
+      "value": 46844,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 78.6. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1985,
+      "value": 47797,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 80.2. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1986,
+      "value": 47738,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 80.1. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1987,
+      "value": 47857,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 80.3. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1988,
+      "value": 48453,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 81.3. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1989,
+      "value": 49824,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 83.6. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1990,
+      "value": 51135,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Former federal territory (West Germany; Destatis groups East Berlin with the new Länder), CPI all private households (1995 = 100): 85.8. Spliced at 1991 onto the all-Germany CPI (x 61.9/89), then rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1991,
+      "value": 53042,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 61.9; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1992,
+      "value": 55698,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 65; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1993,
+      "value": 58183,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 67.9; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1994,
+      "value": 59726,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 69.7; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1995,
+      "value": 60840,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 71; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1996,
+      "value": 61697,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 72; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1997,
+      "value": 62896,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 73.4; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1998,
+      "value": 63410,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 74; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 1999,
+      "value": 63839,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 74.5; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2000,
+      "value": 64696,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 75.5; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2001,
+      "value": 65981,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 77; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2002,
+      "value": 66924,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 78.1; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2003,
+      "value": 67609,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 78.9; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2004,
+      "value": 68723,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 80.2; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2005,
+      "value": 69837,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 81.5; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2006,
+      "value": 70951,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 82.8; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2007,
+      "value": 72579,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 84.7; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2008,
+      "value": 74464,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 86.9; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2009,
+      "value": 74722,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 87.2; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2010,
+      "value": 75493,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 88.1; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2011,
+      "value": 77121,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 90; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2012,
+      "value": 78578,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 91.7; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2013,
+      "value": 79777,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 93.1; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2014,
+      "value": 80548,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 94; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2015,
+      "value": 80977,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 94.5; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2016,
+      "value": 81405,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 95; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2017,
+      "value": 82605,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 96.4; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2018,
+      "value": 84062,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 98.1; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2019,
+      "value": 85261,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 99.5; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2020,
+      "value": 85690,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 100; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2021,
+      "value": 88346,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 103.1; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2022,
+      "value": 94430,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 110.2; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2023,
+      "value": 100000,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 116.7; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2024,
+      "value": 102228,
+      "sources": [
+        {
+          "title": "Statistischer Bericht: Verbraucherpreisindex - lange Reihen (table 611xx-01)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Publikationen/Downloads-Verbraucherpreise/statistischer-bericht-verbraucherpreisindex-lange-reihen-5611103.xlsx",
+          "year": 2026,
+          "note": "Germany CPI (2020 = 100): 119.3; rebased to 2023 = 100 (116.7)."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2025,
+      "value": 104456,
+      "sources": [
+        {
+          "title": "Verbraucherpreisindex (VPI) nach 12 Kategorien, monthly and annual values, 2020 = 100",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Tabellen/Verbraucherpreise-12Kategorien.html",
+          "year": 2026,
+          "note": "Germany CPI annual average 2025 (2020 = 100): 121.9; rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "year": 2026,
+      "value": 107159,
+      "sources": [
+        {
+          "title": "Verbraucherpreisindex (VPI) nach 12 Kategorien, monthly and annual values, 2020 = 100",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/Tabellen/Verbraucherpreise-12Kategorien.html",
+          "year": 2026,
+          "note": "Mean of the published January-November 2026 monthly values (2020 = 100): 122.8, 123.1, 124.5, 125.2, 125.0, 124.6, 125.6, 125.8, 126.6, 126.5, 125.9 = 125.05; December not yet published, so this is a partial-year average. Rebased to 2023 = 100."
+        }
+      ],
+      "confidence": "medium"
+    }
+  ]
+}

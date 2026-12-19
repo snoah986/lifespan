@@ -9,6 +9,7 @@ import { crackdownActive } from '../engine/worldView';
 import { CYCLE_LABELS, CYCLE_NOTES, macroState, policyRateBp } from '../world/cycles';
 import { Group, PanelHead, Pill, Pills } from './kit';
 import { DivergenceTimeline } from './Analytics';
+import { cityName } from '../world/countries';
 
 const DOMAIN_LABEL: Record<string, string> = { politics: 'Politics', crime: 'Underworld', fame: 'Public life', military: 'Armed forces', intelligence: 'Secret world', history: 'History' };
 
@@ -24,7 +25,7 @@ export function WorldPanel({ game }: { game: Game }) {
   const macro = macroState(s);
   return (
     <div className="world-panel">
-      <PanelHead kicker="The world" title={s.city === 'london' ? 'London' : 'New York'}>
+      <PanelHead kicker="The world" title={cityName(s.city)}>
         <Pills>
           <Pill label="Street mood" value={mood} tone={mood === 'Angry' ? 'bad' : mood === 'Restless' || mood === 'Uneasy' ? 'warn' : 'neutral'} />
           {crackdownActive(s) && <Pill value="Police crackdown" tone="bad" />}

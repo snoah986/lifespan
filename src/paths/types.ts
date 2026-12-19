@@ -6,6 +6,7 @@
  */
 import type { Day } from '../engine/calendar';
 import type { Money } from '../engine/money';
+import { type Region } from '../world/countries';
 
 export const PATH_IDS = ['crime', 'fame', 'military', 'intelligence'] as const;
 export type PathId = (typeof PATH_IDS)[number];
@@ -303,11 +304,11 @@ export function migratePaths(raw: unknown): PathsState {
 // ---------------------------------------------------------------------------------------------------------------------
 // Rank tables
 
-type Region = 'uk' | 'us';
 
 const CRIME_RANKS: Record<Region, readonly string[]> = {
   uk: ['Small-time', 'Runner', 'In the firm', "The firm's fixer", 'Lieutenant', 'Head of the firm'],
   us: ['Small-time', 'Runner', 'Crew member', 'Crew chief', 'Lieutenant', 'Boss'],
+  de: ['Small-time', 'Runner', 'In the ring', "The ring's fixer", 'Lieutenant', 'Head of the ring'],
 };
 const FAME_RANKS: readonly string[] = ['Unknown', 'Local name', 'Rising', 'Star', 'Household name', 'Icon'];
 const MILITARY_RANKS: Record<Region, Record<'enlisted' | 'officer', readonly string[]>> = {
@@ -319,10 +320,15 @@ const MILITARY_RANKS: Record<Region, Record<'enlisted' | 'officer', readonly str
     enlisted: ['Private', 'Private First Class', 'Corporal', 'Sergeant', 'Staff Sergeant', 'Sergeant Major'],
     officer: ['Second Lieutenant', 'First Lieutenant', 'Captain', 'Major', 'Lieutenant Colonel', 'Colonel'],
   },
+  de: {
+    enlisted: ['Soldat', 'Gefreiter', 'Obergefreiter', 'Unteroffizier', 'Feldwebel', 'Hauptfeldwebel'],
+    officer: ['Leutnant', 'Oberleutnant', 'Hauptmann', 'Major', 'Oberstleutnant', 'Oberst'],
+  },
 };
 const INTELLIGENCE_RANKS: Record<Region, readonly string[]> = {
   uk: ['Probationer', 'Officer', 'Senior officer', 'Head of section', 'Director', 'Chief'],
   us: ['Trainee', 'Case officer', 'Senior case officer', 'Station chief', 'Division chief', 'Deputy Director'],
+  de: ['Trainee', 'Officer', 'Senior officer', 'Head of section', 'Head of department', 'Vice President'],
 };
 
 export const MAX_RANK = 5;

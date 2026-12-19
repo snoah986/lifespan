@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Game } from '../../engine/game';
 import type { Card } from '../../engine/state';
-import { formatMoney, toMajor } from '../../engine/money';
+import { currencySymbol, formatMoney, toMajor } from '../../engine/money';
 import { estateValue } from '../../engine/annals';
 import { careerById } from '../../data/careers';
 import { weeklyWage } from '../../engine/sim';
@@ -116,8 +116,8 @@ export function WorkspaceHeader({
 }) {
   const s = game.state;
   const def = domainById(domain);
-  const estate = toMajor(estateValue(s));
-  const currency = s.player.money.currency === 'USD' ? '$' : '£';
+  const estate = toMajor(estateValue(s), s.day);
+  const currency = currencySymbol(s.player.money.currency, s.day);
   const netWorth = estate >= 1e6 ? `${currency}${(estate / 1e6).toFixed(2)}m` : estate >= 1e4 ? `${currency}${Math.round(estate / 1e3)}k` : `${currency}${Math.round(estate).toLocaleString('en-GB')}`;
   const fame = s.player.paths.fame;
   const liveDeals = (fame.contracts ?? []).filter((deal) => deal.until >= s.day).length + (fame.merchUntil && fame.merchUntil >= s.day ? 1 : 0);

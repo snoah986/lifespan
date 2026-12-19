@@ -4,7 +4,7 @@ import { createLifeState } from '../../engine/creation';
 import { Game } from '../../engine/game';
 import { laterInLife } from '../../engine/earlyLife';
 import { SECTIONS, sectionOf, visiblePages, visibleSections, type PageId } from './sections';
-import { buildFeed, sinceLabel } from './feed';
+import { buildFeed, sinceLabel } from './feedModel';
 
 const content = loadContentDir('content');
 

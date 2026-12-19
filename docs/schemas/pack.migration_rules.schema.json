@@ -24,7 +24,8 @@
             "type": "string",
             "enum": [
               "UK",
-              "US"
+              "US",
+              "DE"
             ]
           },
           "fromYear": {
@@ -158,14 +159,16 @@
             "type": "string",
             "enum": [
               "UK",
-              "US"
+              "US",
+              "DE"
             ]
           },
           "destination": {
             "type": "string",
             "enum": [
               "UK",
-              "US"
+              "US",
+              "DE"
             ]
           },
           "credential": {

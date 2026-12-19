@@ -11,6 +11,7 @@ import { subjectOf } from '../frame/YouPanel';
 import { useProfiles } from '../frame/Profiles';
 import type { PageId } from '../frame/sections';
 import { LAYERS, cityMap, districtGrid, type District, type LayerId } from './cityMap';
+import { cityName } from '../../world/countries';
 
 const RAMP: Record<LayerId, [string, string]> = {
   live: ['#1f3a2c', '#c9e08a'],
@@ -98,7 +99,7 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
   return (
     <div className="map-mode">
       <aside className="map-layers" aria-label="Map layers">
-        <p className="eyebrow">{s.city === 'london' ? 'London' : 'New York'}</p>
+        <p className="eyebrow">{cityName(s.city)}</p>
         <h2>The map</h2>
         {LAYERS.map((l) => (
           <button key={l.id} data-nav className={`map-layer${layer === l.id ? ' on' : ''}`} aria-pressed={layer === l.id} onClick={() => setLayer(l.id)}>

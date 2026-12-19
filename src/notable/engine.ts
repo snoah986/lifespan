@@ -28,6 +28,7 @@ import {
   type ScenarioDef,
   type TrainingModule,
 } from './types';
+import { byRegion } from '../world/countries';
 
 export const LOAD_RED = 75;
 export const LOAD_MAX = 100;
@@ -207,7 +208,7 @@ export function completeEntry(sim: Sim, id: NotableCareerId, choiceId: string): 
 function activateExistingSystem(sim: Sim, id: NotableCareerId, tier: number): void {
   const s = sim.state;
   if (id === 'lawyer' && !s.law?.active) {
-    s.law = { active: true, rank: Math.min(2, tier), firm: s.region === 'uk' ? 'Fountain Court Chambers' : 'Hudson & Mercer LLP', reputation: 45 + tier * 6, ethics: 80, wins: 0, losses: 0, retainerWeeks: 0.6, disbarred: false, bribeExposure: 0 };
+    s.law = { active: true, rank: Math.min(2, tier), firm: byRegion(s.region, { uk: 'Fountain Court Chambers', us: 'Hudson & Mercer LLP', de: 'Kanzlei Brandt & Kessler' }), reputation: 45 + tier * 6, ethics: 80, wins: 0, losses: 0, retainerWeeks: 0.6, disbarred: false, bribeExposure: 0 };
     s.player.flags.push('lawyer');
   }
   if (id === 'studio' && !s.player.paths.fame.active) {

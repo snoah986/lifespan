@@ -18,6 +18,7 @@ import { ensureScale, FACTIONS } from './crimeScale';
 import { joinBlocker, joinPath } from './effects';
 import { inPrison, paths } from './paths';
 import { addInto, bribedJudgeDismisses, cashText, cooledFor, enforcement, markUsed, ventureRoll, ventureState } from './ventures';
+import { byCountry } from '../world/countries';
 
 export const SYNDICATE_GAP_DAYS = 28;
 
@@ -73,7 +74,7 @@ export function startSyndicate(sim: Sim, id: SyndicateStart['id']): string {
   const crime = paths(sim).crime;
   addMoney(sim, neg(start.cost));
   const takeover = id === 'takeover';
-  const name = sim.rng.text.pick(s.country === 'UK' ? ['the Thameside Company', 'the Harrow Road Firm', 'the Estuary Syndicate'] : ['the Hudson Combination', 'the Ferry Street Outfit', 'the Atlantic Syndicate']);
+  const name = sim.rng.text.pick(byCountry(s.country, { UK: ['the Thameside Company', 'the Harrow Road Firm', 'the Estuary Syndicate'], US: ['the Hudson Combination', 'the Ferry Street Outfit', 'the Atlantic Syndicate'], DE: ['the Spree Combine', 'the Hermannstraße Ring', 'the Havel Syndicate'] }));
   const syndicate: SyndicateState = {
     name,
     founded: s.day,
