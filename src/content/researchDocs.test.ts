@@ -18,19 +18,43 @@ const crimeFiles = [
   'germany_justice_extensions.md',
 ];
 
+const sportFiles = ['sport_packs.md'];
+
+const fameFiles = ['phones_platforms.md', 'press_by_era.md', 'item_prices_by_era.md'];
+
 const forbidden = /Kray|Peaky Blinders|Gambino|Genovese|Lucchese|Bonanno|Colombo|Hells Angels|Bandidos|Cosa Nostra/i;
+
+function checkResearchDoc(folder: string, name: string, minSources: number) {
+  const path = resolve(process.cwd(), 'docs/research', folder, name);
+  expect(existsSync(path), `missing ${folder}/${name}`).toBe(true);
+  const text = readFileSync(path, 'utf8');
+  expect(text).toMatch(/confidence/i);
+  expect(text).toMatch(/^## .*sources/im);
+  expect(text.match(/^\| S\d+ \|/gm)?.length ?? 0).toBeGreaterThanOrEqual(minSources);
+  expect(text).not.toMatch(/placeholder|TODO|TBD/i);
+  expect(text).not.toMatch(forbidden);
+}
 
 describe('crime research docs (C-CR-01/02/03)', () => {
   for (const name of crimeFiles) {
     it(`${name} exists with sources, confidence and no placeholders`, () => {
-      const path = resolve(process.cwd(), 'docs/research/crime', name);
-      expect(existsSync(path), `missing ${name}`).toBe(true);
-      const text = readFileSync(path, 'utf8');
-      expect(text).toMatch(/confidence/i);
-      expect(text).toMatch(/^## .*sources/im);
-      expect(text.match(/^\| S\d+ \|/gm)?.length ?? 0).toBeGreaterThanOrEqual(5);
-      expect(text).not.toMatch(/placeholder|TODO|TBD/i);
-      expect(text).not.toMatch(forbidden);
+      checkResearchDoc('crime', name, 5);
+    });
+  }
+});
+
+describe('sport research docs (C-SP-01)', () => {
+  for (const name of sportFiles) {
+    it(`${name} exists with sources, confidence and no placeholders`, () => {
+      checkResearchDoc('sport', name, 20);
+    });
+  }
+});
+
+describe('fame research docs (C-FM-01)', () => {
+  for (const name of fameFiles) {
+    it(`${name} exists with sources, confidence and no placeholders`, () => {
+      checkResearchDoc('fame', name, 15);
     });
   }
 });

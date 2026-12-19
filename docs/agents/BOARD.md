@@ -112,7 +112,7 @@ Claude Code's contracts. Social app and fame overlay wait for the fame rework su
 | B-SP-02 | Sports | B | Swipe key-moment minigame module (mouse, touch, gamepad), football setups, chained moments, skippable | BLOCKED(X-SP-01) | |
 | B-SP-03 | Sports | B | Swipe setups for rugby, basketball, handball; athletics timing; boxing openings | BLOCKED(X-SP-01) | |
 | B-SP-04 | Sports | B | Transfer flow screens; manager view (squad, tactics, board) | BLOCKED(X-SP-01) | |
-| C-SP-01 | Sports | C | Sport packs: skills, age curves and competition structure by era for every sport and country (sourced; research now) | TODO | |
+| C-SP-01 | Sports | C | Sport packs: skills, age curves and competition structure by era for every sport and country (sourced; research now) | REVIEW | content/c-round2 |
 | C-SP-02 | Sports | C | Invented clubs and crests per tier and city; very specific skill words per sport | BLOCKED(X-SP-01) | |
 | C-SP-03 | Sports | C | Key-moment, transfer, agent, dressing-room, life-around-the-game and manager event text per sport | BLOCKED(X-SP-01) | |
 
@@ -136,7 +136,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | BLOCKED(X-FM-01) | |
 | B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | BLOCKED(X-FM-01) | |
 | B-FM-05 | Fame | B | Chronicle legacy page | BLOCKED(X-FM-01) | |
-| C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | TODO | |
+| C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | REVIEW | content/c-round2 |
 | C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | BLOCKED(X-FM-01) | |
 | C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | BLOCKED(X-FM-01) | |
 
@@ -152,4 +152,4 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness â€” all in words | TODO | |
 | B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | BLOCKED(X-LP-01) | |
 | B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | TODO | |
-| C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | TODO | |
+| C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | REVIEW | content/c-round2 |

@@ -1,0 +1,98 @@
+# Life story chapter titles and summaries (C-LP-01). A-LP-02 splits the life log into chapters and calls these rules.
+# Keep titles short, summaries dry and specific. Use only universal data paths: neighbourhood.name, year, age.
+kind: grammar
+id: life_pages_chapters
+description: Chapter titles and short written summaries for the Life story page.
+rules:
+  chapter_title_childhood:
+    - "The early years"
+    - "Before school"
+    - "Small years, long days"
+    - { text: "A childhood in {{neighbourhood.name}}", years: { from: 1960 } }
+
+  chapter_summary_childhood:
+    - { text: "You grew up in {{neighbourhood.name}}, where the street knew your business before you did. The days were long and mostly outside.", years: { to: 1959 } }
+    - { text: "Childhood in {{neighbourhood.name}} passed in scraped knees, hand-me-down coats and the smell of the stairs. You learned the rules of the street early.", years: { from: 1960, to: 1989 } }
+    - { text: "You grew up in {{neighbourhood.name}} with the television on and the front door unlocked for friends. Some memories are sharper than others.", years: { from: 1990, to: 2009 } }
+    - { text: "Your early years in {{neighbourhood.name}} were a blur of screens, school runs and the sound of the ice-cream van. You were in a hurry to be older.", years: { from: 2010 } }
+
+  chapter_title_school:
+    - "School days"
+    - "The school years"
+    - "Uniform and corridors"
+    - "Lessons and exits"
+
+  chapter_summary_school:
+    - { text: "School was a place of bells, chalk and corridors you learned to avoid. You left at the first legal chance, or stayed to see what else was on offer.", years: { to: 1972 } }
+    - { text: "You wore the uniform, sat the exams and found the teachers who saw something in you. The rest of school was a long waiting room.", years: { from: 1973, to: 1999 } }
+    - { text: "School in the 2000s meant coursework, tests and a sixth form that felt like a stepping stone. You left with a bag of books and a rough idea.", years: { from: 2000 } }
+
+  chapter_title_first_job:
+    - "The first pay packet"
+    - "Starting work"
+    - "The first proper job"
+    - "Earning your keep"
+
+  chapter_summary_first_job:
+    - { text: "Your first job taught you what a shift felt like and what a wage could buy. The work was hard, the people were memorable, and you learned when to keep your head down.", years: { to: 1989 } }
+    - { text: "The first job came with a desk or a counter, a routine and the slow discovery that adults were making it up as they went along. You got good at some of it.", years: { from: 1990, to: 2009 } }
+    - { text: "Your first proper job was a probation period, a password and a lot of listening. You learned more in three months than the induction promised.", years: { from: 2010 } }
+
+  chapter_title_family:
+    - "The people at home"
+    - "Marriage and children"
+    - "A house full"
+    - "The family years"
+
+  chapter_summary_family:
+    - { text: "Family life took over the centre of the story for a while: school runs, birthdays, arguments about the washing-up and the quiet after everyone else was asleep.", years: { to: 1979 } }
+    - { text: "The family years were a long negotiation between money, time and love. You kept the show on the road, mostly, and some of it still makes you smile.", years: { from: 1980, to: 2009 } }
+    - { text: "Family life arrived in a series of practical decisions: childcare, work, a bigger flat or a longer commute. You did your best with what was in front of you.", years: { from: 2010 } }
+
+  chapter_title_football:
+    - "The football years"
+    - "Boots and touchlines"
+    - "The game"
+
+  chapter_summary_football:
+    - { text: "Football gave you a changing room, a fixture list and a reason to be out of the house. The game asked for your Saturdays and gave back a sense of who you were.", years: { to: 1989 } }
+    - { text: "The football years were measured in form, injuries and long trips home. You learned what a dressing room remembers and what it forgets.", years: { from: 1990, to: 2009 } }
+    - { text: "Your football years were a blur of training, data and club moves. The game gave you a stage and a short window in which to use it.", years: { from: 2010 } }
+
+  chapter_title_fame:
+    - "Known in the street"
+    - "The public years"
+    - "Lights and headlines"
+
+  chapter_summary_fame:
+    - { text: "For a while people knew your name in the street. You learned that attention is easy to lose and that strangers always want a piece of the story.", years: { to: 1979 } }
+    - { text: "The public years brought recognition, a few rooms you would never otherwise have entered and a private life that needed a thicker skin.", years: { from: 1980, to: 2009 } }
+    - { text: "The public years arrived faster than expected: notifications, comments and a version of you that other people made up. Some of it was fun; some of it stayed on the internet.", years: { from: 2010 } }
+
+  chapter_title_crime:
+    - "The wrong turns"
+    - "The street years"
+    - "Borrowed money"
+
+  chapter_summary_crime:
+    - { text: "There were months when the money was quick and the company was wrong for you. You learned what a door closing sounds like and who was still standing when the heat came down.", years: { to: 1989 } }
+    - { text: "The wrong turns did not feel like a chapter while you were in them. Later, looking back, you could see the edges: a debt, a favour, a decision you took because it was easier.", years: { from: 1990 } }
+
+  chapter_title_later:
+    - "The quieter years"
+    - "Later"
+    - "After the main event"
+
+  chapter_summary_later:
+    - { text: "Later, the days settled into a rhythm that would have looked dull to you at twenty. You found you did not mind it as much as you expected.", years: { to: 1989 } }
+    - { text: "The later years were a mix of old routines and unexpected callers. You learned to keep the good people close and the phone answerable.", years: { from: 1990 } }
+
+  chapter_title_closing:
+    - "The last page"
+    - "Where the story ends"
+    - "Closing the file"
+
+  chapter_summary_closing:
+    - "The details that mattered were small: a kitchen window, a voice in the hall, a hand on the arm. The rest, as always, was weather."
+    - "You were not always the person you meant to be. Looking back, you can see the places where the story could have gone another way."
+    - "What remains is not the balance in the bank but the people who remember you, and the few things you said that they still repeat."

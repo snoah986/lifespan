@@ -64,3 +64,27 @@ Files: `docs/research/crime/uk_justice_extensions.md`, `docs/research/crime/us_n
 Checks: same batch.
 Assumed: no edits to `content/justice/` until the X-CR-01 schema lands.
 Next: C-SP-01.
+
+### 2026-12-19 — C-SP-01 — REVIEW
+
+Did: Wrote `docs/research/sport/sport_packs.md` (319 lines, 34 opened sources): UK football, rugby union, athletics and boxing; German football and handball; US basketball. Each sport has skill-word vocabulary, age-curve anchors, era-by-era competition structure, transfer/contract rules, confidence tags and a source table with exact quotes/cells. Real leagues/institutions may be used; game clubs stay invented. Added the sport docs to `src/content/researchDocs.test.ts`.
+Files: `docs/research/sport/sport_packs.md`, `src/content/researchDocs.test.ts`, docs.
+Checks: `npx vitest run src/content/researchDocs.test.ts src/content/lifePagesGrammar.test.ts src/content/loader.test.ts` → 26 passed; `npm run validate:content` → Content OK — 91 file(s), 86 grammar rules.
+Assumed: rugby senior peak age stays low (no study opened); handball transfer-window dates and reunification-era East German club integration marked low; US track/baseball/American football were outside the brief even though they exist in `content/sports/us_sports_pathways.json` and need a follow-up.
+Next: C-FM-01.
+
+### 2026-12-19 — C-FM-01 — REVIEW
+
+Did: Wrote three sourced fame research briefs: `phones_platforms.md` (136 lines, 20 sources; device eras 1945–2026, platform launch/fade/feature anchors with UK/US/Germany notes and parody-name reminder), `press_by_era.md` (200 lines, 21 sources; press era map, real outlet list for parody mapping, media-law timeline) and `item_prices_by_era.md` (184 lines, 24 sources; UK ONS staples 1950–2024, UK retail anchors, US BLS 1980–2024, German DM-era anchors and Destatis context, CPI trends). Added the three docs to `src/content/researchDocs.test.ts`.
+Files: `docs/research/fame/phones_platforms.md`, `docs/research/fame/press_by_era.md`, `docs/research/fame/item_prices_by_era.md`, `src/content/researchDocs.test.ts`, docs.
+Checks: same batch.
+Assumed: German C-Netz exact start year (1985 vs 1986) is medium; undated outlet lists are medium for era existence only; no official German 2020s nominal item prices or UK album/laptop nominal prices were sourced, so those use Destatis/ONS index trends; real platform/outlet names are research facts only and packs must use parody names (C-FM-02/03).
+Next: C-LP-01.
+
+### 2026-12-19 — C-LP-01 — REVIEW
+
+Did: Wrote `content/grammar/life_pages_doors.yaml` (26 rules, one per starter + notable career, with era and region variants), `life_pages_chapters.yaml` (9 chapter title + summary pairs: childhood, school, first job, family, football, fame, crime, later, closing) and `life_pages_health.yaml` (12 word/line rules for body, mind, stress, sleep, appetite, paranoia, addiction, vices, doctor, therapy, fitness and recovery; no numbers). Added `src/content/lifePagesGrammar.test.ts` (5 tests). Registered the 56 future runtime rules in `RUNTIME_GRAMMAR_ROOTS` in `src/content/parse.ts` because validator flags unreferenced rules until A-LP-01/B-LP wire them.
+Files: `content/grammar/life_pages_doors.yaml`, `content/grammar/life_pages_chapters.yaml`, `content/grammar/life_pages_health.yaml`, `src/content/lifePagesGrammar.test.ts`, `src/content/parse.ts`, docs.
+Checks: 26 focused tests passed; `npm run validate:content` → Content OK — 91 file(s), 86 grammar rules; typecheck passed.
+Assumed: rule names are the proposed interface (`door_offer_<career>`, `chapter_title_<stage>`, `chapter_summary_<stage>`, `health_*`) until X-LP-01 lands; door texts avoid opener names so A-LP-01/B-LP supply the NPC, cost and expiry; `src/content/parse.ts` allowlist is a minimal lane crossing to be removed once runtime calls exist.
+Next: write HANDOFF and stop; remaining C rows are blocked on X-contracts or handoffs to A.
