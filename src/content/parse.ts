@@ -80,6 +80,23 @@ const RUNTIME_GRAMMAR_ROOTS = new Set([
   'birth_line', 'new_school_feeling', 'parent_pride', 'eleven_plus_fail_reaction', 'leaving_school_mood',
   'job_search_intro', 'first_day_at_work', 'keep_looking_line', 'promotion_line', 'dismissal_line',
   'retirement_line', 'grief_line', 'death_line',
+  // Life pages (C-LP-01): consumed by A-LP-01/B-LP once doors, chapters and health pages land.
+  // Remove this block once those runtime callers reference the rules directly.
+  'door_offer_footballer', 'door_offer_service', 'door_offer_politician', 'door_offer_lawyer',
+  'door_offer_founder', 'door_offer_studio', 'door_offer_royalty', 'door_offer_syndicate',
+  'door_offer_finance', 'door_offer_factory_worker', 'door_offer_shop_assistant', 'door_offer_office_clerk',
+  'door_offer_bus_driver', 'door_offer_nurse', 'door_offer_teacher', 'door_offer_doctor',
+  'door_offer_engineer', 'door_offer_analyst', 'door_offer_programmer', 'door_offer_journalist',
+  'door_offer_producer', 'door_offer_athlete', 'door_offer_coach', 'door_offer_electrician',
+  'door_offer_mechanic', 'door_offer_estate_agent',
+  'chapter_title_childhood', 'chapter_summary_childhood', 'chapter_title_school', 'chapter_summary_school',
+  'chapter_title_first_job', 'chapter_summary_first_job', 'chapter_title_family', 'chapter_summary_family',
+  'chapter_title_football', 'chapter_summary_football', 'chapter_title_fame', 'chapter_summary_fame',
+  'chapter_title_crime', 'chapter_summary_crime', 'chapter_title_later', 'chapter_summary_later',
+  'chapter_title_closing', 'chapter_summary_closing',
+  'health_body_word', 'health_mind_word', 'health_stress_line', 'health_sleep_line', 'health_appetite_line',
+  'health_paranoia_word', 'health_addiction_word', 'health_vice_line', 'health_doctor_line',
+  'health_therapy_line', 'health_fitness_line', 'health_recovery_line',
 ]);
 
 /** Find the closest YAML node for a path and return its 1-based line/column. */

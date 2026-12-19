@@ -1,0 +1,1352 @@
+{
+  "kind": "events",
+  "id": "early_years_4",
+  "description": "42 era-neutral early-childhood events for ages 1-5 in London, New York and Berlin, 1945-2100: everyday small moments at home, in the street and at nursery so no childhood year is empty.",
+  "events": [
+    {
+      "id": "ey4_lost_mitten_by_the_bench",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "One mitten gone",
+      "body": "You kick through the leaves by the park bench and only then notice your left hand is bare. {{role.parent.firstName}} turns out both pockets, sighs at the sky, and walks you back along the path with your fingers tucked into {{role.parent:his}} coat.",
+      "choices": [
+        {
+          "id": "retrace_every_step",
+          "label": "Help search under the bushes",
+          "outcomes": [
+            { "text": "The mitten is hanging from a low twig, damp and slightly chewed. You carry it home like a rescued animal.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 4 },
+              { "type": "relationship", "role": "parent", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "let_it_go",
+          "label": "Wave goodbye to the park",
+          "outcomes": [
+            { "text": "{{role.parent.firstName}} says the mitten might have found a new home. You spend the walk back wondering whether mittens have families.", "effects": [
+              { "type": "attribute", "attribute": "creativity", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_ice_cream_down_the_chin",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "title": "Melting faster than you can eat",
+      "body": "The ice cream arrives in a paper cone and begins to lose its nerve immediately. A cold drip runs down your wrist and another lands on your shoe while the rest of the street walks past.",
+      "choices": [
+        {
+          "id": "attack_from_the_top",
+          "label": "Eat as fast as you can",
+          "outcomes": [
+            { "text": "You finish the cone with a ringing headache and a sticky face, deeply satisfied.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        },
+        {
+          "id": "lick_the_drip",
+          "label": "Catch the drips with a finger",
+          "outcomes": [
+            { "text": "By the time the good part is gone, both hands are sticky and your shirt has a new pattern.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 4 },
+              { "type": "attribute", "attribute": "coordination", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_scooter_down_the_slope",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "cooldownYears": 5,
+      "title": "The long slope by the fence",
+      "body": "The pavement slopes downhill past the fence and you are standing at the top with three wheels under you and your hands tight on the handlebar. Somebody calls from the gate behind you to be careful.",
+      "choices": [
+        {
+          "id": "let_go",
+          "label": "Push off and coast",
+          "outcomes": [
+            { "text": "The wheels rattle, the fence blurs, and you stop just short of the corner with your heart going like a drum.", "effects": [
+              { "type": "attribute", "attribute": "courage", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        },
+        {
+          "id": "walk_it_down",
+          "label": "Step off and push it down",
+          "outcomes": [
+            { "text": "You walk the scooter down beside you, one foot on the deck, and arrive at the bottom in one piece.", "effects": [
+              { "type": "attribute", "attribute": "impulseControl", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_sandpit_castle_flattened",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "title": "The castle and the boot",
+      "body": "You have spent most of the morning on a castle with four towers and a moat filled from a jam jar. A bigger child runs straight through the middle of it, boots and all, and does not look back.",
+      "choices": [
+        {
+          "id": "rebuild_the_ruin",
+          "label": "Start again with a wider moat",
+          "outcomes": [
+            { "text": "The second castle is lower and sturdier, and you dig the moat twice as deep. It survives until home time.", "effects": [
+              { "type": "attribute", "attribute": "resilience", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "shout_after_them",
+          "label": "Shout after the bigger child",
+          "outcomes": [
+            { "text": "Your voice comes out smaller than you meant it to. A grown-up nearby asks what happened, and the child is made to say sorry.", "effects": [
+              { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+              { "type": "life_stat", "stat": "stress", "delta": 3 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_hiding_in_a_box",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "cooldownYears": 3,
+      "title": "A new house with a door",
+      "body": "The box is tall enough to stand up in and smells of cardboard and tape. You pull the flaps shut and sit in the dark, listening to somebody walk past twice without finding you.",
+      "choices": [
+        {
+          "id": "stay_hidden",
+          "label": "Stay perfectly still",
+          "outcomes": [
+            { "text": "You stay so quiet that you begin to wonder if you have become invisible. When you push the flaps open, the room is empty and you are very pleased with yourself.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        },
+        {
+          "id": "jump_out",
+          "label": "Jump out at the next footstep",
+          "outcomes": [
+            { "text": "There is a yelp and then a lot of laughing. The box is the best thing in the house for a fortnight.", "effects": [
+              { "type": "attribute", "attribute": "humour", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_shadows_on_the_ceiling",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "title": "The shape on the ceiling",
+      "body": "A small light by the hall door throws a long shadow across your ceiling. It looks like an arm reaching down, then like a branch, then like both at once. You lie very still under the blanket.",
+      "choices": [
+        {
+          "id": "stare_it_out",
+          "label": "Watch until it looks ordinary",
+          "outcomes": [
+            { "text": "After a while it is clearly only the coat on the hook. You can explain this to yourself quite calmly, almost.", "effects": [
+              { "type": "attribute", "attribute": "resilience", "delta": 1 }
+            ] }
+          ]
+        },
+        {
+          "id": "call_out",
+          "label": "Call out for a grown-up",
+          "outcomes": [
+            { "text": "{{walked|padded}} feet come down the hall and the light moves, and the shadow is just a coat again. You fall asleep with the door a little open.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": -3 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_grazed_knee_on_the_step",
+      "category": "health",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Down on the bottom step",
+      "body": "One foot misses the last step and your knee meets the edge with a crack that sounds much worse than it is. A red scrape blooms under the dust. {{role.parent.firstName}} is already crouching beside you.",
+      "choices": [
+        {
+          "id": "let_them_clean_it",
+          "label": "Hold still for the cloth",
+          "outcomes": [
+            { "text": "It stings, and then it is done. {{role.parent.firstName}} puts a plaster on it and blows it dry like a spell.", "effects": [
+              { "type": "life_stat", "stat": "health", "delta": -1 },
+              { "type": "relationship", "role": "parent", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "run_it_off",
+          "label": "Stand up and carry on",
+          "outcomes": [
+            { "text": "You limp twice, then forget about it until bath time. The scraped knee stays a scab for a week.", "effects": [
+              { "type": "attribute", "attribute": "resilience", "delta": 1 },
+              { "type": "life_stat", "stat": "health", "delta": -1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_saying_sorry_after_a_slap",
+      "category": "friendship",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "classmate", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "The toy you both wanted",
+      "body": "You hit out before you thought about it and now {{role.classmate.firstName}} is crying beside the toy car, holding their arm. A grown-up is coming across the room, and everybody is looking at you.",
+      "choices": [
+        {
+          "id": "say_sorry",
+          "label": "Say sorry and hand back the car",
+          "outcomes": [
+            { "text": "The word comes out difficult and small. The other child sniffs, takes the car, and lets you push it next.", "effects": [
+              { "type": "attribute", "attribute": "empathy", "delta": 1 },
+              { "type": "relationship", "role": "classmate", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "stand_your_ground",
+          "label": "Say the car was yours",
+          "outcomes": [
+            { "text": "Nobody agrees with you out loud. You sit on the step by yourself for five minutes with the car and no interest in it.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": 4 },
+              { "type": "attribute", "attribute": "assertiveness", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_green_vegetables_on_the_plate",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The green pile",
+      "body": "The rest of the plate is finished and only the green pile remains, steaming gently in the middle. {{role.parent.firstName}} has folded {{role.parent:his}} arms and is looking at the clock.",
+      "choices": [
+        {
+          "id": "eat_one_forkful",
+          "label": "Eat one forkful to be allowed down",
+          "outcomes": [
+            { "text": "It is not as bad as it looks. You eat a second one to show them, and then a third to show yourself.", "effects": [
+              { "type": "life_stat", "stat": "health", "delta": 1 },
+              { "type": "relationship", "role": "parent", "delta": 2 }
+            ] }
+          ]
+        },
+        {
+          "id": "negotiate",
+          "label": "Offer to eat it if there is pudding",
+          "outcomes": [
+            { "text": "A deal is struck with the seriousness of a treaty. You eat exactly three pieces and ask about the pudding.", "effects": [
+              { "type": "attribute", "attribute": "manipulation", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_bus_ride_to_town",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Upstairs at the front",
+      "body": "The bus is taller than the houses and the windows rattle in their frames. {{role.parent.firstName}} lifts you onto the front seat where you can see the whole road coming towards you and the other cars far below.",
+      "choices": [
+        {
+          "id": "call_out_everything",
+          "label": "Point out every dog and lorry",
+          "outcomes": [
+            { "text": "You count fourteen dogs and one very tall crane. A woman two seats back joins in and finds an extra dog you missed.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 5 },
+              { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+            ] }
+          ]
+        },
+        {
+          "id": "watch_quietly",
+          "label": "Watch the streets slide past",
+          "outcomes": [
+            { "text": "Shopfronts, lamp posts, a cat on a wall: the whole town passes by your window like a slow film.", "effects": [
+              { "type": "attribute", "attribute": "analytical", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 3 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_counting_the_stairs",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "cooldownYears": 3,
+      "title": "Eleven steps to the landing",
+      "body": "You climb the stairs one hand on the banister, saying each number out loud. Near the top you lose the count and have to start the whole thing again from the bottom.",
+      "choices": [
+        {
+          "id": "start_over",
+          "label": "Go back down and count properly",
+          "outcomes": [
+            { "text": "Eleven, every time, with a proud jump on the landing. You do it twice more for practice.", "effects": [
+              { "type": "attribute", "attribute": "mathAptitude", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        },
+        {
+          "id": "make_it_up",
+          "label": "Make up the last numbers",
+          "outcomes": [
+            { "text": "The house now has stairs ending in eleven, twelve, dinosaur. It feels like a private discovery.", "effects": [
+              { "type": "attribute", "attribute": "creativity", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_drawing_on_the_wall",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A mural at skirting height",
+      "body": "The new pack of crayons was too tempting and the wall by the stairs was too blank. By the time you finish, there is a long parade of animals and several suns in green and purple. Footsteps sound in the hall.",
+      "choices": [
+        {
+          "id": "present_your_work",
+          "label": "Step back and show it off",
+          "outcomes": [
+            { "text": "{{role.parent.firstName}} takes a long breath, then asks what each animal is. The picture stays up for a month before the wall is washed.", "effects": [
+              { "type": "attribute", "attribute": "creativity", "delta": 1 },
+              { "type": "relationship", "role": "parent", "delta": 2 }
+            ] }
+          ]
+        },
+        {
+          "id": "blame_the_crayons",
+          "label": "Hide the crayons behind the sofa",
+          "outcomes": [
+            { "text": "The crayons are found within a minute. {{role.parent.firstName}} hands you a sponge and watches you help clean the bottom half.", "effects": [
+              { "type": "attribute", "attribute": "integrity", "delta": -1 },
+              { "type": "life_stat", "stat": "stress", "delta": 3 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_balloon_escapes",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "title": "The red balloon leaves",
+      "body": "A gust takes the string out of your fingers and the red balloon climbs straight up past the rooftops. It gets smaller and smaller, and a small crowd on the pavement watches it go with you.",
+      "choices": [
+        {
+          "id": "wave_until_it_vanishes",
+          "label": "Wave until it is gone",
+          "outcomes": [
+            { "text": "You wave and wave, and it becomes a dot, and then the sky is only sky. Somehow it feels like a proper send-off.", "effects": [
+              { "type": "attribute", "attribute": "emotionalStability", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        },
+        {
+          "id": "cry_hot_tears",
+          "label": "Cry and stamp your foot",
+          "outcomes": [
+            { "text": "You cry until your face is hot. A kind stranger buys you nothing and says nothing useful, and you feel better by supper anyway.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": 4 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_goldfish_at_the_top",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "oncePerLife": true,
+      "title": "The bowl is very still",
+      "body": "The goldfish has stopped swimming and lies near the top of the bowl. You tap the glass once, then again, and a grown-up comes to look and quietly lifts the bowl away.",
+      "choices": [
+        {
+          "id": "ask_where_it_goes",
+          "label": "Ask where the fish goes now",
+          "outcomes": [
+            { "text": "You are told it has gone somewhere quiet. You think about the fish at odd moments for weeks, in a way that is not quite sad and not quite happy.", "effects": [
+              { "type": "attribute", "attribute": "empathy", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": -2 }
+            ] }
+          ]
+        },
+        {
+          "id": "find_a_pebble",
+          "label": "Choose a pebble for the garden",
+          "outcomes": [
+            { "text": "You put a smooth white pebble under the apple tree and pat the soil flat. It becomes a small place you check every morning.", "effects": [
+              { "type": "attribute", "attribute": "emotionalStability", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_thunder_under_the_blanket",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "title": "The sky bangs the door",
+      "body": "The room lights up white, then comes a long rumble that rolls right over the roof. You are already under the blanket with your hands over your ears, counting the seconds.",
+      "choices": [
+        {
+          "id": "count_between_bangs",
+          "label": "Count the gap between flash and bang",
+          "outcomes": [
+            { "text": "Each gap is longer than the last. A grown-up tells you the storm is walking away, and the counting proves it.", "effects": [
+              { "type": "attribute", "attribute": "analytical", "delta": 1 },
+              { "type": "life_stat", "stat": "stress", "delta": -2 }
+            ] }
+          ]
+        },
+        {
+          "id": "keep_blanket_over_head",
+          "label": "Stay under the blanket until it stops",
+          "outcomes": [
+            { "text": "You fall asleep in the warm dark and wake to a clean-washed morning and birds on the sill.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": -1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_ducks_at_the_pond",
+      "category": "leisure",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "createIfMissing": true }
+      ],
+      "title": "Bread for the pond",
+      "body": "{{role.parent.firstName}} has brought a paper bag of crusts and the ducks have already spotted it from across the water. They arrive fast, all at once, and one of them is much louder than the rest.",
+      "choices": [
+        {
+          "id": "throw_small_pieces",
+          "label": "Throw small pieces, one at a time",
+          "outcomes": [
+            { "text": "The greedy one gets half and the quiet one gets a fair share. You feel that this has been managed correctly.", "effects": [
+              { "type": "attribute", "attribute": "empathy", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "dump_the_bag",
+          "label": "Tip out the whole bag",
+          "outcomes": [
+            { "text": "A brief riot follows. Two ducks climb over each other, a goose arrives late from nowhere, and {{role.parent.firstName}} says that is quite enough.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_rhyme_hour_at_the_library",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "title": "Songs in the children's corner",
+      "body": "The children's corner has a carpet and a low shelf of board books, and a grown-up with a guitar starts a song about a spider and a spout. Several smaller children are already dancing badly. You hang back by the shelf.",
+      "choices": [
+        {
+          "id": "join_in",
+          "label": "Do the actions with everyone else",
+          "outcomes": [
+            { "text": "By the second verse you know the hand movements and you do them with great seriousness, grinning at the ceiling.", "effects": [
+              { "type": "attribute", "attribute": "languageAptitude", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "pick_a_book",
+          "label": "Sit by the shelf and read instead",
+          "outcomes": [
+            { "text": "You look at a book about a bear with a hat for the whole song, and take it to the desk to be stamped at the end.", "effects": [
+              { "type": "attribute", "attribute": "languageAptitude", "delta": 1 },
+              { "type": "attribute", "attribute": "memory", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_paddling_pool_in_the_yard",
+      "category": "leisure",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "title": "Two inches of summer",
+      "body": "The paddling pool is filled from the tap and sits in the sun until the water is almost warm. You step in carefully, then sit down with a splash that soaks the concrete all around it.",
+      "choices": [
+        {
+          "id": "march_around",
+          "label": "March round the edge in circles",
+          "outcomes": [
+            { "text": "You make a whirlpool, then a wave, then a tidal wave that goes over the rim. Nobody seems to mind.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 5 },
+              { "type": "attribute", "attribute": "coordination", "delta": 1 }
+            ] }
+          ]
+        },
+        {
+          "id": "sit_and_soak",
+          "label": "Sit and soak your feet",
+          "outcomes": [
+            { "text": "You sit with your toes wiggling in the cool water while the afternoon goes slow and blue around you.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": -3 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_hide_and_seek_behind_the_curtain",
+      "category": "friendship",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "friend", "select": "friend", "createIfMissing": true }
+      ],
+      "title": "The curtain hides your feet",
+      "body": "You count to ten loudly with your eyes shut while {{role.friend.firstName}} clatters off down the hallway. The only place left is behind the long curtain in the front room, where your feet show underneath.",
+      "choices": [
+        {
+          "id": "hold_very_still",
+          "label": "Hold your breath and stay put",
+          "outcomes": [
+            { "text": "{{role.friend.firstName}} walks straight past twice before spotting your shoes. The squeal from both of you brings a grown-up in from the kitchen.", "effects": [
+              { "type": "relationship", "role": "friend", "delta": 5 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "jump_out_early",
+          "label": "Jump out before being found",
+          "outcomes": [
+            { "text": "{{role.friend.firstName}} shrieks with delight and says that is cheating, then wants to hide there next.", "effects": [
+              { "type": "relationship", "role": "friend", "delta": 3 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_sharing_the_one_truck",
+      "category": "friendship",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "classmate", "select": "classmate", "createIfMissing": true }
+      ],
+      "title": "One yellow truck",
+      "body": "There is only one yellow truck in the room and {{role.classmate.firstName}} is holding it. You have been hovering for a while. {{role.classmate.firstName}} watches you hover and holds the truck a little tighter.",
+      "choices": [
+        {
+          "id": "ask_for_a_turn",
+          "label": "Ask for a turn when they finish",
+          "outcomes": [
+            { "text": "{{role.classmate.firstName}} thinks about it and says 'after this'. You wait on the mat, and a minute later the truck rolls over to you.", "effects": [
+              { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+              { "type": "relationship", "role": "classmate", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "find_something_else",
+          "label": "Go and build with the blocks",
+          "outcomes": [
+            { "text": "You build a tall tower that falls down twice and a shorter one that stays. By then the truck is free and nobody is guarding it.", "effects": [
+              { "type": "attribute", "attribute": "adaptability", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_muddy_boots_at_the_door",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A trail across the hall",
+      "body": "The garden path was soft and the boots were brand new and now there is a line of dark muddy prints from the front door to the kitchen. {{role.parent.firstName}} appears from the front room and follows the trail with {{role.parent:his}} eyes.",
+      "choices": [
+        {
+          "id": "take_them_off_now",
+          "label": "Sit down and pull the boots off",
+          "outcomes": [
+            { "text": "You get one boot off and the other stuck on your heel. {{role.parent.firstName}} sighs and helps, then hands you a cloth for the floor.", "effects": [
+              { "type": "relationship", "role": "parent", "delta": 2 },
+              { "type": "attribute", "attribute": "adaptability", "delta": 1 }
+            ] }
+          ]
+        },
+        {
+          "id": "blame_the_cat",
+          "label": "Point at the cat",
+          "outcomes": [
+            { "text": "The cat is asleep on the chair with clean paws. {{role.parent.firstName}} is not persuaded.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": 3 },
+              { "type": "attribute", "attribute": "humour", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_biscuits_with_the_bowl",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "createIfMissing": true }
+      ],
+      "title": "Flour up to the elbows",
+      "body": "{{role.parent.firstName}} stands you on a chair at the kitchen table with a bowl of dough and a wooden spoon. You are allowed to stir and to flour the table. You are not allowed near the oven.",
+      "choices": [
+        {
+          "id": "stir_like_a_professional",
+          "label": "Stir in slow careful circles",
+          "outcomes": [
+            { "text": "The dough comes together into a soft warm lump. When the biscuits come out, you eat the one you shaped yourself before anybody else can.", "effects": [
+              { "type": "attribute", "attribute": "coordination", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "flour_everywhere",
+          "label": "Clap the flour off your hands",
+          "outcomes": [
+            { "text": "A white cloud settles on the table, the floor and {{role.parent.firstName}}'s cheek. It is half a scolding and half a laugh.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_ants_on_the_path",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "title": "A column of ants",
+      "body": "A thin dark line of ants is crossing the path toward a dropped bit of cake. You crouch beside it to watch. One ant goes back and forth past all the others, as if it has lost something.",
+      "choices": [
+        {
+          "id": "watch_and_let_them_work",
+          "label": "Watch and leave them to it",
+          "outcomes": [
+            { "text": "You sit there so long that your knees print the path. The cake disappears in pieces much larger than the ants.", "effects": [
+              { "type": "attribute", "attribute": "analytical", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "move_the_crumb",
+          "label": "Move the crumb to help them",
+          "outcomes": [
+            { "text": "The column gets confused, finds the crumb in its new place, and carries on. You are not sure whether you helped.", "effects": [
+              { "type": "attribute", "attribute": "empathy", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_shy_at_the_birthday_party",
+      "category": "friendship",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Too many people in one room",
+      "body": "The room is loud with paper hats and chairs pushed back, and every child seems to know what to do. You stay by {{role.parent.firstName}}'s leg with your hands in your pockets while the games start.",
+      "choices": [
+        {
+          "id": "watch_one_game",
+          "label": "Watch one game from the edge",
+          "outcomes": [
+            { "text": "By the second game you know the rules and sit a little closer. You join in for the last one, just in time for the cake.", "effects": [
+              { "type": "attribute", "attribute": "socialAwareness", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "stay_with_parent",
+          "label": "Stay by {{role.parent.firstName}}",
+          "outcomes": [
+            { "text": "You stay where you are and {{role.parent.firstName}} does not make you move. You get a slice of cake and a quiet corner, which suits you.", "effects": [
+              { "type": "relationship", "role": "parent", "delta": 3 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_coat_standoff",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The coat argument",
+      "body": "It is cold enough for a coat and you have decided that today it is not. {{role.parent.firstName}} holds it open at the front door while you stand with your arms crossed, both of you digging in.",
+      "choices": [
+        {
+          "id": "put_it_on",
+          "label": "Put your arms in",
+          "outcomes": [
+            { "text": "The coat goes on and the front door opens. Outside, it is colder than you expected, and you are quietly glad.", "effects": [
+              { "type": "relationship", "role": "parent", "delta": 2 },
+              { "type": "life_stat", "stat": "health", "delta": 1 }
+            ] }
+          ]
+        },
+        {
+          "id": "carry_it_instead",
+          "label": "Carry it over your arm instead",
+          "outcomes": [
+            { "text": "A compromise is reached. Five minutes outside, your shivery arms ask for the coat, and {{role.parent.firstName}} says nothing at all.", "effects": [
+              { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+              { "type": "life_stat", "stat": "stress", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_asleep_in_the_pushchair",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 1, "max": 4 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "createIfMissing": true }
+      ],
+      "title": "Heavy head on the strap",
+      "body": "You were only going to rest your eyes for a moment while the wheels bumped over the paving stones. Now your head is nodding forward on the strap and {{role.parent.firstName}} is walking slower so as not to wake you.",
+      "choices": [
+        {
+          "id": "let_sleep_take_over",
+          "label": "Let your eyes close",
+          "outcomes": [
+            { "text": "You wake at the front door with a warm face and a mark on your cheek from the strap, with no memory of the way home.", "effects": [
+              { "type": "life_stat", "stat": "health", "delta": 1 },
+              { "type": "relationship", "role": "parent", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "fight_to_stay_awake",
+          "label": "Force your eyes open",
+          "outcomes": [
+            { "text": "You make it three more streets before losing the battle completely, slumped sideways against the bar.", "effects": [
+              { "type": "attribute", "attribute": "resilience", "delta": 1 },
+              { "type": "life_stat", "stat": "stress", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_copying_the_sweeping",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "createIfMissing": true }
+      ],
+      "title": "A broom much too tall",
+      "body": "{{role.parent.firstName}} is sweeping the kitchen and you want a broom too. A small one is found, or a stick is borrowed, and you follow behind, pushing at dust that has already been dealt with.",
+      "choices": [
+        {
+          "id": "sweep_the_same_spot",
+          "label": "Sweep the same square of floor",
+          "outcomes": [
+            { "text": "You sweep one patch until it shines, then look up for approval. {{role.parent.firstName}} inspects it and says it will do.", "effects": [
+              { "type": "relationship", "role": "parent", "delta": 4 },
+              { "type": "attribute", "attribute": "ambition", "delta": 1 }
+            ] }
+          ]
+        },
+        {
+          "id": "sweep_the_dog",
+          "label": "Sweep the family pet instead",
+          "outcomes": [
+            { "text": "The pet tolerates two strokes and leaves in disgust. You sweep the doormat instead, with great ceremony.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 4 },
+              { "type": "attribute", "attribute": "humour", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_the_barking_dog_on_the_corner",
+      "category": "neighbourhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "title": "A sudden bark",
+      "body": "You turn the corner and a dog jumps up at a garden gate, barking loud enough to echo down the street. Your feet stop on their own and your heart hammers before you have decided anything.",
+      "choices": [
+        {
+          "id": "cross_the_road",
+          "label": "Cross to the other side",
+          "outcomes": [
+            { "text": "The other {{uk:pavement|us:sidewalk}} is quieter and the gate is far away. The dog watches you go with its nose through the railings.", "effects": [
+              { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+              { "type": "life_stat", "stat": "stress", "delta": -2 }
+            ] }
+          ]
+        },
+        {
+          "id": "stand_and_look",
+          "label": "Stand still and look at it",
+          "outcomes": [
+            { "text": "The dog stops barking after a moment, wags its tail, and sits down. You walk past with your chin up, still a little shaky.", "effects": [
+              { "type": "attribute", "attribute": "courage", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_mud_pies_after_rain",
+      "category": "neighbourhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "title": "A bakery of mud",
+      "body": "After two days of rain the patch by the fence is thick, dark mud. You flatten it into rounds on a flat stone and line them up, each one topped with a leaf, while your hands go completely brown.",
+      "choices": [
+        {
+          "id": "make_a_whole_display",
+          "label": "Build a shop display",
+          "outcomes": [
+            { "text": "Six pies, two loaves and a cake, all carefully labelled with sticks. You are very sorry to leave when it is time to go in.", "effects": [
+              { "type": "attribute", "attribute": "creativity", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        },
+        {
+          "id": "make_one_giant_pie",
+          "label": "Make one enormous pie",
+          "outcomes": [
+            { "text": "It takes every handful of mud and both hands to press it flat. A passer-by laughs and tells you it would feed a whole street.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_nightmare_and_the_big_bed",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "Too dark to see the door",
+      "body": "You wake from a bad dream with your heart going fast and the room too dark to find the door. At the end of the bed there is a lump and a breathing shape that you cannot quite name yet.",
+      "choices": [
+        {
+          "id": "call_out",
+          "label": "Call out for {{role.parent.firstName}}",
+          "outcomes": [
+            { "text": "{{role.parent.firstName}} comes in without turning on the big light, sits on the edge of the bed, and stays until your breathing slows back down.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": -4 },
+              { "type": "relationship", "role": "parent", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "pull_covers_up",
+          "label": "Pull the covers right up to your chin",
+          "outcomes": [
+            { "text": "Under the blanket the dream shrinks to something manageable. You lie awake a few minutes and then sleep through until morning.", "effects": [
+              { "type": "attribute", "attribute": "resilience", "delta": 1 },
+              { "type": "life_stat", "stat": "stress", "delta": -2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_first_jigsaw_finished",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "cooldownYears": 4,
+      "title": "One piece left",
+      "body": "The jigsaw has been out on the floor for an hour and all but one piece is in place. The gap is the exact shape of the sky. You have searched the cushion twice.",
+      "choices": [
+        {
+          "id": "look_until_found",
+          "label": "Look behind the sofa cushion",
+          "outcomes": [
+            { "text": "There it is, wedged against the arm, dusty but whole. You press it in and sit back to admire the finished picture.", "effects": [
+              { "type": "attribute", "attribute": "memory", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "invent_a_piece",
+          "label": "Cut a piece of paper for the gap",
+          "outcomes": [
+            { "text": "It does not fit properly and it is the wrong colour, but it holds the picture together until somebody knocks the table.", "effects": [
+              { "type": "attribute", "attribute": "creativity", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_favourite_toy_left_at_the_shops",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "A quieter walk home",
+      "body": "You are halfway home before you notice you have left the soft rabbit behind, and the shops are already closing. {{role.parent.firstName}} looks down at your face and then back down the street.",
+      "choices": [
+        {
+          "id": "go_back_together",
+          "label": "Walk back together",
+          "outcomes": [
+            { "text": "The shopkeeper has found the rabbit and kept it behind the counter. It smells faintly of the shop, and you hold it the whole way home.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 5 },
+              { "type": "relationship", "role": "parent", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "go_home_without_it",
+          "label": "Go home and wait for tomorrow",
+          "outcomes": [
+            { "text": "Tonight the bed feels too wide. Tomorrow the rabbit comes back, and you are more careful about where it sits when you go out.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": 3 },
+              { "type": "attribute", "attribute": "adaptability", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_washing_hands_by_yourself",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "cooldownYears": 3,
+      "title": "The soap keeps slipping",
+      "body": "You are old enough to wash your own hands now, which means standing on the step and reaching the taps by yourself. The soap is slippery, the water is either too hot or too cold, and your sleeves are in danger.",
+      "choices": [
+        {
+          "id": "do_it_properly",
+          "label": "Push your sleeves up and take your time",
+          "outcomes": [
+            { "text": "It takes a while and a lot of water ends up on the step, but both hands come out clean and your sleeves stay dry.", "effects": [
+              { "type": "attribute", "attribute": "coordination", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        },
+        {
+          "id": "skip_the_soap",
+          "label": "Just rinse your hands quickly",
+          "outcomes": [
+            { "text": "A grown-up catches you at the door and sends you back for the soap. The second attempt takes twice as long.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_bean_in_a_flowerpot",
+      "category": "school",
+      "stages": ["early_childhood"],
+      "age": { "min": 3, "max": 5 },
+      "cooldownYears": 4,
+      "title": "A bean in a pot",
+      "body": "You press a bean into a pot of soil, give it water from a small jug, and put it on the windowsill. For three days nothing at all happens and you are sure it is dead.",
+      "choices": [
+        {
+          "id": "keep_watering",
+          "label": "Keep watering it every morning",
+          "outcomes": [
+            { "text": "On the fourth morning a pale green loop pushes up through the soil. By the end of the week it has two leaves and you have told everybody.", "effects": [
+              { "type": "attribute", "attribute": "resilience", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        },
+        {
+          "id": "dig_it_up",
+          "label": "Dig it up to check",
+          "outcomes": [
+            { "text": "The bean has a little white root. You put it back very carefully and promise not to look again.", "effects": [
+              { "type": "attribute", "attribute": "analytical", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_spider_in_the_sink",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "title": "Eight legs by the drain",
+      "body": "There is a spider in the sink, all legs and stillness. It has come up over the edge and stopped on the white enamel. You are sent to fetch a glass and a piece of card.",
+      "choices": [
+        {
+          "id": "help_release_it",
+          "label": "Hold the card steady",
+          "outcomes": [
+            { "text": "The spider is trapped under the glass and carried out to the garden. It sits on the step for a second as if checking the weather, then hurries under a bush.", "effects": [
+              { "type": "attribute", "attribute": "empathy", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "wash_it_away",
+          "label": "Turn the tap on instead",
+          "outcomes": [
+            { "text": "The water swirls and the spider goes down the drain in a rush. You watch the plug for a while afterwards, feeling odd.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": 2 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_tongue_at_the_mirror",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "cooldownYears": 3,
+      "title": "The face in the hall mirror",
+      "body": "The hall mirror is low enough now that you can see your whole face in it. You pull a face. The face in the mirror pulls one back, exactly the same, and it makes you laugh every time.",
+      "choices": [
+        {
+          "id": "try_every_face",
+          "label": "Try out a whole collection of faces",
+          "outcomes": [
+            { "text": "Cross eyes, puffed cheeks, tongue out, a horrible frown. You are interrupted by the front door opening and are caught mid-snarl.", "effects": [
+              { "type": "attribute", "attribute": "humour", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "talk_to_it",
+          "label": "Ask the other child what they are doing",
+          "outcomes": [
+            { "text": "You hold a long conversation with your reflection about the weather and a missing sock. It agrees with everything you say.", "effects": [
+              { "type": "attribute", "attribute": "creativity", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 3 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_running_to_the_front_door",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 1, "max": 4 },
+      "cooldownYears": 4,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The key in the lock",
+      "body": "You know the sound of that key. Your feet are moving before the door is even open, down the hall and into the front room, shouting a name at the top of your lungs.",
+      "choices": [
+        {
+          "id": "jump_into_arms",
+          "label": "Jump up for a hug",
+          "outcomes": [
+            { "text": "{{role.parent.firstName}} catches you and swings you up, bag still hanging from one arm. The whole day is suddenly much better.", "effects": [
+              { "type": "relationship", "role": "parent", "delta": 6 },
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        },
+        {
+          "id": "show_something_first",
+          "label": "Drag them to see what you made",
+          "outcomes": [
+            { "text": "You pull {{role.parent.firstName}} by the hand to the table before the coat is even off to show them a tower of blocks, a drawing, and a worm in a jar.", "effects": [
+              { "type": "relationship", "role": "parent", "delta": 4 },
+              { "type": "attribute", "attribute": "creativity", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_the_big_bed",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 4 },
+      "oncePerLife": true,
+      "title": "The new bed has no bars",
+      "body": "The cot has gone and there is a proper bed with a pillow and a duvet and a long drop to the floor. It feels enormous tonight, and you lie on your back looking at the ceiling from a new height.",
+      "choices": [
+        {
+          "id": "sleep_right_through",
+          "label": "Close your eyes and stay in it",
+          "outcomes": [
+            { "text": "You wake up in exactly the same place, which is a small surprise and a large triumph. The bed is declared to be better than the cot.", "effects": [
+              { "type": "attribute", "attribute": "adaptability", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "slide_out_once",
+          "label": "Slide out and sit by the door",
+          "outcomes": [
+            { "text": "You slip off the edge and sit in the dark by the door for a minute or two. Then you climb back in and pull the duvet up properly.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": 2 },
+              { "type": "attribute", "attribute": "courage", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_leaving_the_playground",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
+      ],
+      "title": "The swing is still moving",
+      "body": "Five more minutes was really only two, and now {{role.parent.firstName}} is standing by the gate with the bag on one shoulder. You are on the swing and the swing is still moving and you do not want to stop.",
+      "choices": [
+        {
+          "id": "jump_off_and_go",
+          "label": "Jump off on the next swing",
+          "outcomes": [
+            { "text": "You land on both feet, a bit heavy on one ankle, and walk to the gate with only one look back.", "effects": [
+              { "type": "attribute", "attribute": "impulseControl", "delta": 1 },
+              { "type": "relationship", "role": "parent", "delta": 2 }
+            ] }
+          ]
+        },
+        {
+          "id": "drag_your_feet",
+          "label": "Slow the swing right down and drag your feet",
+          "outcomes": [
+            { "text": "You come off the swing at a crawl, walking backwards for the first few steps. {{role.parent.firstName}} waits without saying a word, which is somehow effective.", "effects": [
+              { "type": "life_stat", "stat": "stress", "delta": 2 },
+              { "type": "attribute", "attribute": "assertiveness", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_sour_lemon_slice",
+      "category": "family",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 4,
+      "title": "A yellow slice",
+      "body": "Somebody is slicing a lemon on the board and you ask for a piece. It looks like an orange and smells sharp. You put the whole slice in your mouth before anyone can warn you.",
+      "choices": [
+        {
+          "id": "spit_it_out",
+          "label": "Spit it straight into your hand",
+          "outcomes": [
+            { "text": "Your whole face folds up like a paper bag. A grown-up laughs and hands you a glass of water while your mouth slowly forgets.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 3 }
+            ] }
+          ]
+        },
+        {
+          "id": "chew_it_all",
+          "label": "Eat the whole thing to prove a point",
+          "outcomes": [
+            { "text": "You chew and swallow with watering eyes. You do not ask for another slice for some time.", "effects": [
+              { "type": "attribute", "attribute": "resilience", "delta": 1 },
+              { "type": "life_stat", "stat": "health", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_mismatched_shoes",
+      "category": "childhood",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "title": "One red and one blue",
+      "body": "There are two shoes by the door and neither of them matches the other. You put both on yourself and they are on the right feet, technically, if you ignore the colours. A grown-up is coming down the hall.",
+      "choices": [
+        {
+          "id": "wear_them_out",
+          "label": "Wear them out exactly like that",
+          "outcomes": [
+            { "text": "You walk to the shops with one red shoe and one blue shoe and a very determined expression. Several people smile at you, and you think it is because you look fine.", "effects": [
+              { "type": "attribute", "attribute": "assertiveness", "delta": 1 },
+              { "type": "life_stat", "stat": "happiness", "delta": 4 }
+            ] }
+          ]
+        },
+        {
+          "id": "find_the_match",
+          "label": "Go and find the matching one",
+          "outcomes": [
+            { "text": "It takes a search under the bed and behind the door, but the pair is reunited and you put the right ones on yourself.", "effects": [
+              { "type": "attribute", "attribute": "coordination", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ey4_blowing_bubbles",
+      "category": "leisure",
+      "stages": ["early_childhood"],
+      "age": { "min": 2, "max": 5 },
+      "cooldownYears": 3,
+      "roles": [
+        { "id": "parent", "select": "parent", "createIfMissing": true }
+      ],
+      "title": "A wand and a pot of soap",
+      "body": "{{role.parent.firstName}} finds the bubble wand at the back of the cupboard. One slow breath and a bubble the size of a football drifts out across the yard, wobbling, catching the light, refusing to pop.",
+      "choices": [
+        {
+          "id": "chase_and_pop_it",
+          "label": "Chase it and pop it",
+          "outcomes": [
+            { "text": "It bursts on the end of your finger with a tiny wet tickle. You want the next one to be even bigger.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 5 }
+            ] }
+          ]
+        },
+        {
+          "id": "make_a_hundred",
+          "label": "Blow lots of little ones instead",
+          "outcomes": [
+            { "text": "Dozens of small bubbles rise over the fence and into the street. A neighbour stops to catch a few with her hands.", "effects": [
+              { "type": "life_stat", "stat": "happiness", "delta": 4 },
+              { "type": "attribute", "attribute": "socialAwareness", "delta": 1 }
+            ] }
+          ]
+        }
+      ]
+    }
+  ]
+}

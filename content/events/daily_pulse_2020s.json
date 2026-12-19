@@ -706,7 +706,7 @@
       "id": "daily_bad_night",
       "category": "daily",
       "title": "3:47 am",
-      "body": "Awake at 3:47 for no reason, reviewing a conversation from {{2014|school|last Tuesday}}. By the time you have rewritten your side of it, the birds are up.",
+      "body": "Awake at 3:47 for no reason, going over {{a conversation from school|something you said last Tuesday|an argument from years ago}}. By the time you have rewritten your side of it, the birds are up.",
       "stages": [
         "adolescence",
         "adulthood",
@@ -1803,7 +1803,7 @@
             },
             {
               "weight": 2,
-              "text": "Three hours later you are arguing with an account called \"Patriot_Eagle_88\" about something you never said.",
+              "text": "Three hours later you are arguing with an account called \"Civic_Badger_52\" about something you never said.",
               "effects": [
                 {
                   "type": "life_stat",
@@ -2996,7 +2996,7 @@
     {
       "id": "daily_d_four_day_week",
       "category": "daily",
-      "title": "A request in Huddle",
+      "title": "A request in huddle",
       "body": "A thread in the company's Huddle channel, politely worded and signed by most of the staff: could the company trial a four-day week over the summer?",
       "stages": [
         "adulthood",

@@ -207,16 +207,18 @@ Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: s
 
 ### C-PT-01 Childhood is thin
 Ages 2–4 have almost no events; most years have one. Raise childhood coverage (see C-S-01) so no year is empty.
+Fixed in PR #8 — test: `src/content/childhoodCoverage.test.ts:27` (42 new early-years cards in `content/events/early_years_4.json`).
 
 ### C-PT-02 Football writing for children and repetition
 Under-6 football written like the pro game (scouts, "Derby v Ealing Villa", away fans "singing about you all week").
 Repeated lines: "Cold morning, half-time oranges, parents shouting" (×3, once in June), "Someone with a notebook is on
 the touchline", "One up with fifteen to go". Age-banded match text and more variants; no "Derby v" naming.
+Moved to HANDOFF For A: the lines are hard-coded in `src/systems/football.ts:405-415` (and `src/systems/footballCareer.test.ts:66` pins "Derby v"); C lane cannot edit `src/`.
 
 ### C-PT-03 Era voice
 2030s–2040s scenes written in 1950s voice (torch under the eiderdown, wet macintoshes, a flask on the coach,
-"a Black Maria" in 2041). The 3:47 am card mentions "a conversation from 2014" for someone born in 2026 — templates
-must use dates relative to the player. Add era conditions or future-era variants.
+"a Black Maria" in 2041). The 3:47 am card mentions "a conversation from 2014" for someone born in 2026 — templates must use dates relative to the player. Add era conditions or future-era variants.
+Fixed content parts in PR #8 — test: `src/content/playtestTextFixes.test.ts:38` (removed macintoshes/eiderdown/flask from ungated cards; 3:47 am now relative). "Black Maria" in `src/paths/crime.ts:1433` is in HANDOFF For A.
 
 ### C-PT-04 Text fixes
 - First-day-at-school card has two smell sentences in one scene (paint/cabbage, then boiled milk/coffee/street food
@@ -225,11 +227,13 @@ must use dates relative to the player. Add era conditions or future-era variants
 - Armed Forces letter says "Career tab: Other lives" — no such tab; point to the real place.
 - GCSE "Choose subjects: Maths" — a real GCSE set, not one subject.
 - Title case vs sentence case across event titles: sentence case.
+Content fixes (two smell sentences, "Patriot_Eagle_88", sentence-case event titles) fixed in PR #8 — test: `src/content/playtestTextFixes.test.ts:27`. Engine-side items (GCSE options label `src/engine/schooling.ts:449`; Armed Forces letter `src/engine/pipelines.ts:156`) are in HANDOFF For A.
 
 ### C-PT-05 Sourced data A and B need
 Per-district London / New York / Berlin rents and characteristics by era (for A-PT-09), youth and apprentice wage
-rates by era (A-PT-06), youth justice disposals by era for the UK, US and Germany (A-PT-03), and the raising of the
-participation age (A-PT-02). Researcher + verifier pass, `sources` and `confidence` on every figure.
+rates by era (A-PT-06), youth justice disposals by era for the UK, US and Germany (A-PT-03), and the raising of
+the participation age (A-PT-02). Researcher + verifier pass, `sources` and `confidence` on every figure.
+Fixed in PR #8 — test: `src/content/sourcedData.test.ts:12`; data and sources in `docs/agents/SOURCES_c_pt_05.md`.
 
 ---
 

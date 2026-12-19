@@ -15,7 +15,7 @@
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "The Envelope on the Mat",
+      "title": "The envelope on the mat",
       "body": "The results come in a brown envelope with your candidate number on it and the post has never been later. {{role.friend.firstName}} has already been round twice and {{role.parent.firstName}} is pretending to read the paper in the hall.",
       "sources": [
         { "title": "The first GCSE examinations, summer 1988", "publisher": "Ofqual" }
@@ -83,7 +83,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Six Subjects, Three Passes",
+      "title": "Six subjects, three passes",
       "body": "The certificate is a single sheet with subjects down the left and grades down the right, and it costs nothing to look at and everything to read. {{role.parent.firstName}} holds it at arm's length without glasses.",
       "sources": [
         { "title": "GCE O-level grading and passes, 1951-1987", "publisher": "Cambridge Assessment Archives" }
@@ -129,7 +129,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Last Friday",
+      "title": "The last Friday",
       "body": "There is no ceremony, just a last bell and a walk out of a gate you have used four thousand times. {{role.parent.firstName}} has asked twice what the plan is and has not been given a proper answer yet.",
       "choices": [
         {
@@ -172,7 +172,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Three A-Levels and a Common Room",
+      "title": "Three a-levels and a common room",
       "body": "A study room with a kettle in it, four free periods a week and nobody making you do anything. {{role.teacher.firstName}} says the first term is where people discover who they are; {{role.friend.firstName}} has discovered the common room.",
       "sources": [
         { "title": "The first A-level examinations, 1951", "publisher": "Cambridge Assessment Archives" }
@@ -218,7 +218,7 @@
       "roles": [
         { "id": "crush", "select": "new_person", "createIfMissing": true }
       ],
-      "title": "Two Buses and a Decision",
+      "title": "Two buses and a decision",
       "body": "{{role.crush.firstName}} gets the 73 and you get the 38, and for three weeks you have both been waiting for the wrong bus. Tonight the 73 comes first and {{role.crush.firstName}} does not get on it.",
       "choices": [
         {
@@ -262,7 +262,7 @@
         { "id": "friend", "select": "friend", "createIfMissing": true },
         { "id": "stranger", "select": "new_person", "createIfMissing": true }
       ],
-      "title": "Words Outside the Saloon Bar",
+      "title": "Words outside the saloon bar",
       "body": "Somebody's brother has said something about {{role.friend.firstName}}'s mother and it has been carried out into the car park. There are seven people standing in a loose ring and {{role.stranger.firstName}} is the one who said it.",
       "choices": [
         {
@@ -304,7 +304,7 @@
       "roles": [
         { "id": "boss", "select": "boss", "createIfMissing": true }
       ],
-      "title": "A Chair That Is Too Low",
+      "title": "A chair that is too low",
       "body": "The interview is in a portacabin with a fan and a chair set lower than the interviewer's. {{role.boss.firstName}} asks what you would bring to the firm, and the answer you practised in the mirror has gone entirely.",
       "choices": [
         {
@@ -346,7 +346,7 @@
       "cities": ["london"],
       "when": { "path": "player.sex", "op": "==", "value": "male" },
       "oncePerLife": true,
-      "title": "A Brown Envelope From the Ministry",
+      "title": "A brown envelope from the ministry",
       "body": "National Service papers arrive for every young man of eighteen, and the letter gives a date, a depot and a medical. There is no question in the letter, only a place to report to.",
       "sources": [
         { "title": "National Service: conscription in Britain, 1949-1963", "publisher": "National Army Museum" },
@@ -397,7 +397,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Five Choices and a Personal Statement",
+      "title": "Five choices and a personal statement",
       "body": "Five choices on one form, one personal statement for all of them, and a deadline in January. {{role.teacher.firstName}} has read four hundred of these and says to be specific; {{role.parent.firstName}} says to stay near home.",
       "sources": [
         { "title": "UCAS formed from UCCA and PCAS in 1993", "publisher": "UCAS" }
@@ -447,7 +447,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Six Hundred Words About Yourself",
+      "title": "Six hundred words about yourself",
       "body": "The essay has to say who you are in six hundred words, and the guidance counsellor has crossed out the first two attempts. {{role.teacher.firstName}} says the third one is honest but dull; {{role.parent.firstName}} says it is fine but not the money.",
       "choices": [
         {
@@ -491,7 +491,7 @@
       "roles": [
         { "id": "instructor", "select": "new_person", "createIfMissing": true }
       ],
-      "title": "Mirror, Signal, Manoeuvre",
+      "title": "Mirror, signal, manoeuvre",
       "body": "Third lesson, a dual-control car with a smell of its own, and {{role.instructor.firstName}} has a plastic steering wheel and limitless patience. The hill start is the part you cannot do.",
       "choices": [
         {
@@ -543,7 +543,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "One Amp and a Borrowed Bass",
+      "title": "One amp and a borrowed bass",
       "body": "There are four of you, one amplifier, and a garage belonging to somebody's uncle. {{role.friend.firstName}} has written five songs, two of which are about the same girl, and the first gig is in three weeks.",
       "choices": [
         {
@@ -586,7 +586,7 @@
       "roles": [
         { "id": "partner", "select": "partner", "createIfMissing": true }
       ],
-      "title": "Two Minutes on the Landing",
+      "title": "Two minutes on the landing",
       "body": "{{role.partner.firstName}} is late, and the two of you have been sitting on the stairs not saying anything for a while now. The chemist is a fifteen-minute walk and opens at nine.",
       "choices": [
         {
@@ -638,7 +638,7 @@
       "roles": [
         { "id": "partner", "select": "partner", "createIfMissing": true }
       ],
-      "title": "Outside the Record Shop",
+      "title": "Outside the record shop",
       "body": "{{role.partner.firstName}} has something to say and has chosen a Saturday high street to say it on. You have known for a fortnight, which does not help at all.",
       "choices": [
         {
@@ -683,7 +683,7 @@
         { "id": "boss", "select": "boss", "createIfMissing": true },
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Ten Till Six, on the Line",
+      "title": "Ten till six, on the line",
       "body": "The factory takes on lads of seventeen for the night shift because the money is better and nobody asks why you want it. {{role.boss.firstName}} shows you once; {{role.friend.firstName}} has been doing it for a month and looks like a different person.",
       "choices": [
         {
@@ -728,7 +728,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Directions in a Service Station",
+      "title": "Directions in a service station",
       "body": "The directions come by word of mouth and a hand-drawn map: a field past the motorway, the postcode of a service station, and a number to ring after ten. {{role.friend.firstName}} has borrowed a car.",
       "choices": [
         {
@@ -771,7 +771,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Insurance in Your Own Name",
+      "title": "Insurance in your own name",
       "body": "The car costs six hundred and the insurance costs eleven hundred, and the man on the phone does not laugh at you but his voice does. {{role.parent.firstName}} has offered to go halves and has also offered an opinion.",
       "choices": [
         {
@@ -815,7 +815,7 @@
         { "id": "friend", "select": "friend", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Fourteen People Became Forty",
+      "title": "Fourteen people became forty",
       "body": "They are away for the weekend and the invitation went to fourteen people who each told two more. By half past ten there are forty in the front room and somebody's drink is on the carpet: {{role.friend.firstName}} says it will come out with salt.",
       "choices": [
         {
@@ -867,7 +867,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Year Out, Announced at Dinner",
+      "title": "A year out, announced at dinner",
       "body": "You have decided to defer for a year, and have chosen the middle of dinner to say so. {{role.parent.firstName}} puts the fork down and asks two questions, the second of which is about money.",
       "choices": [
         {
@@ -909,7 +909,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "Visiting Hours, Ward Six",
+      "title": "Visiting hours, ward six",
       "body": "{{role.friend.firstName}} came off a motorbike on the ring road on Friday and is in ward six with a leg in traction and a face you have to get used to. The nurse says fifteen minutes and no presents.",
       "choices": [
         {
@@ -951,7 +951,7 @@
       "roles": [
         { "id": "friend", "select": "friend", "createIfMissing": true }
       ],
-      "title": "The Summer Everyone Was Still Here",
+      "title": "The summer everyone was still here",
       "body": "Six of you, one park, and the knowledge that in September three are going away. Nobody says it out loud, and everybody is being slightly nicer to each other than usual because of it.",
       "choices": [
         {
@@ -994,7 +994,7 @@
       "roles": [
         { "id": "teacher", "select": "teacher", "createIfMissing": true }
       ],
-      "title": "The Wrong Trousers",
+      "title": "The wrong trousers",
       "body": "The uniform policy has been reissued with a paragraph about trouser width, and half the year group has decided this is the hill. {{role.teacher.firstName}} is on the gate at eight with a clipboard and has clearly been told to hold the line.",
       "choices": [
         {
@@ -1038,7 +1038,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Room of Your Own, Priced",
+      "title": "A room of your own, priced",
       "body": "The advert is on a card in a newsagent's window: a room in a shared flat, deposit and a month in advance. {{role.parent.firstName}} has offered the deposit and has made the offer sound like a loan and a judgement at once.",
       "choices": [
         {
@@ -1083,7 +1083,7 @@
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
         { "id": "teacher", "select": "teacher", "createIfMissing": true }
       ],
-      "title": "One Grade Short",
+      "title": "One grade short",
       "body": "The offer was three Bs and the envelope says two Bs and a C. {{role.teacher.firstName}} is already on the telephone to the admissions office and {{role.parent.firstName}} is standing in the kitchen not saying anything at all.",
       "choices": [
         {
@@ -1128,7 +1128,7 @@
         { "id": "boss", "select": "new_person", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Six Months Somewhere Else",
+      "title": "Six months somewhere else",
       "body": "{{role.boss.firstName}} has a cousin with a hotel on the coast who needs staff who speak English, and there is a job in it for you if you can be on a coach on Sunday. {{role.parent.firstName}} has gone very still.",
       "choices": [
         {

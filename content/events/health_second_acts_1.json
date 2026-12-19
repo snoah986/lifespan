@@ -71,7 +71,7 @@
     },
     {
       "id": "nyc_scaffold_law_verdict", "category": "history", "stages": ["adulthood"], "age": {"min": 18, "max": 80}, "oncePerLife": true, "weight": 1,
-      "title": "The Site Safety Decision", "body": "The investigation concludes that the contractor failed to maintain adequate fall protection. The ruling prompts a new inspection drive across the district.",
+      "title": "The site safety decision", "body": "The investigation concludes that the contractor failed to maintain adequate fall protection. The ruling prompts a new inspection drive across the district.",
       "choices": [
         {"id":"accept","label":"Accept the finding and use the compensation process","outcomes":[{"text":"Your records become part of the enforcement file, and the company must correct the hazards.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":-6},{"type":"correspondence","kind":"letter","sender":"Workplace Safety Office","subject":"Inspection finding issued","body":"The contractor has been cited and must correct the fall-protection failures."}]}]},
         {"id":"appeal","label":"Appeal the settlement terms","outcomes":[{"text":"The case remains open while both sides submit further evidence.","effects":[{"type":"life_stat","target":"player","stat":"stress","delta":5},{"type":"correspondence","kind":"letter","sender":"Claims tribunal","subject":"Further evidence requested","body":"The hearing will be rescheduled after both parties submit supporting documents."}]}]}

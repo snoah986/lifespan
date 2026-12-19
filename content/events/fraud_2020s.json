@@ -42,7 +42,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Letter With No Return Address",
+      "title": "A letter with no return address",
       "body": "It arrives at home, not the office, which is the first thing that frightens you. Two pages, typed, no signature. Whoever wrote it knows the names of the companies, the dates of the transfers and the colour of the folder they were kept in. The last line asks for a sum and a phone number to text when you have it. It is signed, in a sense, by a careful silence. You think you recognise the turn of phrase. {{role.writer.firstName}} used to write minutes like that.",
       "choices": [
         {
@@ -283,7 +283,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Full Stop, Again",
+      "title": "The full stop, again",
       "body": "A text from the same number, months later. No greeting. A new figure, larger than the last, and a photograph of a page you thought had been shredded. {{role.writer.firstName}} has discovered what every blackmailer discovers, which is that the first payment is merely a price list.",
       "choices": [
         {
@@ -493,7 +493,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Dossier",
+      "title": "The dossier",
       "body": "A journalist rings your mobile at ten past seven in the morning, which is how you learn that {{role.writer.firstName}} has sent a dossier to {{uk:the Serious Fraud Office|us:the SEC}} and a copy, for insurance, to a newspaper. The journalist is very polite. She has eleven questions and a deadline.",
       "choices": [
         {
@@ -702,7 +702,7 @@
       "cooldownYears": 6,
       "interrupt": "money",
       "roles": [],
-      "title": "The Account in the Sun",
+      "title": "The account in the sun",
       "body": "The bank in {{the Caymans|Jersey|Guernsey|the British Virgin Islands}} sends an email in the tone banks use when they have already decided. Owing to an enquiry from a foreign authority, the account is restricted pending review. The review has no end date. The account has most of last year in it.",
       "choices": [
         {
@@ -895,7 +895,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Withdrawals Exceed Deposits",
+      "title": "Withdrawals exceed deposits",
       "body": "A large holder on the other side of the world sold, and then another, and then the Discord found out. By lunchtime the withdrawal queue is longer than the reserves, a fact known to exactly three people, one of whom is you. {{role.dev.firstName}}, your developer, has stopped using full sentences.",
       "choices": [
         {
@@ -1114,7 +1114,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Influencer Wants Equity",
+      "title": "The influencer wants equity",
       "body": "{{role.face.firstName}}, whose face is on every promotional video the fund has made, sends a voice note from a pool. {{role.face:he:cap}} would like more tokens, a title, and an assurance that {{role.face:he}} will never be the one in the dock. The voice note is four minutes long. The pool is audible throughout.",
       "choices": [
         {
@@ -1300,7 +1300,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Developer Wants Out",
+      "title": "The developer wants out",
       "body": "{{role.dev.firstName}} wrote the smart contract, and is the only person who fully understands it, and has started saying things like 'in my personal capacity'. {{role.dev:he:cap}} would like to leave. {{role.dev:he:cap}} would also like to keep the admin keys, 'as a precaution'.",
       "choices": [
         {
@@ -1477,7 +1477,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Any Other Business",
+      "title": "Any other business",
       "body": "The agenda for the board meeting has one item you did not put there: 'Governance'. {{role.chair.firstName}}, whom you appointed to the board because {{role.chair:he}} was dull and well connected, has been having breakfasts. The institutional shareholders have been having breakfasts too.",
       "choices": [
         {
@@ -1675,7 +1675,7 @@
       "cooldownYears": 5,
       "interrupt": "danger",
       "roles": [],
-      "title": "Six in the Morning",
+      "title": "Six in the morning",
       "body": "The knock is polite, loud and repeated. On the doorstep: eleven people in lanyards, a warrant, two empty archive boxes for every room in the house and {{uk:an investigator from the Serious Fraud Office who calls you by your first name|us:FBI agents executing a warrant for the SEC and the U.S. Attorney, who call you by your surname}}. Someone has already started on the downstairs study.",
       "choices": [
         {
@@ -1879,7 +1879,7 @@
       "cooldownYears": 4,
       "interrupt": "danger",
       "roles": [],
-      "title": "A Request for Documents",
+      "title": "A request for documents",
       "body": "The envelope is thick and the language is thicker. {{uk:The Serious Fraud Office|us:The SEC}} requires the production of all documents, communications and records relating to a list of entities, three of which you set up and one of which you had forgotten. There are twenty-eight days. Your {{uk:solicitor|us:lawyer}}'s first question is whether anybody uses a messaging app with disappearing messages.",
       "choices": [
         {
@@ -2068,7 +2068,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Someone Has Been Offered a Deal",
+      "title": "Someone has been offered a deal",
       "body": "{{role.partner.firstName}} has stopped taking your calls, then starts again, sounding chatty. You know from television, and now from life, what chatty means. A friend of a friend says prosecutors have offered one of your partners a reduced charge in exchange for 'context'. They did not say which partner. They did not need to.",
       "choices": [
         {
@@ -2313,7 +2313,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Question of Percentages",
+      "title": "A question of percentages",
       "body": "{{role.partner.firstName}} asks for a drink in a hotel bar with very soft chairs. {{role.partner:he:cap}} has done some maths. On {{role.partner:his}} maths, {{role.partner:he}} is taking the risk and you are taking the money. {{role.partner:he:cap}} would like the maths to change.",
       "choices": [
         {
@@ -2457,7 +2457,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Cold Feet",
+      "title": "Cold feet",
       "body": "{{role.partner.firstName}} is going to be a parent, and has started reading the sentencing section of the newspaper. {{role.partner:he:cap}} wants out. Not out out, {{role.partner:he}} says. Just out of the parts with {{role.partner:his}} name on them.",
       "choices": [
         {
@@ -2617,7 +2617,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Auditors Resign",
+      "title": "The auditors resign",
       "body": "The audit partner, a man called {{role.auditor.firstName}} who has never in four years expressed an opinion about anything, expresses one. His firm will not be seeking reappointment. Under the rules, his letter must say whether there are circumstances the shareholders ought to know about. He has not yet decided what it says.",
       "choices": [
         {
@@ -2790,7 +2790,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Junior Who Noticed",
+      "title": "The junior who noticed",
       "body": "{{role.analyst.firstName}} is twenty-four and has been with the company eight months. {{role.analyst:he:cap}} knocks on your door holding a spreadsheet, the way a cat brings in a bird. Some invoices, {{role.analyst:he}} says, don't seem to match any work. {{role.analyst:he:cap}} has probably made a mistake. {{role.analyst:he:cap}} wanted to check before telling anyone else.",
       "choices": [
         {
@@ -2970,7 +2970,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Junior Asks Again",
+      "title": "The junior asks again",
       "body": "{{role.analyst.firstName}} is back, with a second spreadsheet and a different expression. {{role.analyst:he:cap}} has been reading about whistleblower protections. {{role.analyst:he:cap}} would rather not use them. {{role.analyst:he:cap}} would rather you told {{role.analyst:him}} {{role.analyst:he}} is wrong, convincingly.",
       "choices": [
         {
@@ -3165,7 +3165,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Friendly Lunch",
+      "title": "A friendly lunch",
       "body": "Somebody senior at {{uk:the FCA|us:the SEC}} suggests lunch. Nothing formal, {{role.reg:he}} says; {{role.reg:he}} likes to know the people in the sector. {{role.reg.firstName}} orders the fish, asks about your children and then, between courses, mentions a name you had hoped never to hear in a public building.",
       "choices": [
         {
@@ -3345,7 +3345,7 @@
       "cooldownYears": 6,
       "interrupt": "money",
       "roles": [],
-      "title": "Sixty-Four Pages",
+      "title": "Sixty-four pages",
       "body": "At 6.58 a.m. a research outfit called {{Halberd Lane Research|Corvid Street Capital|Ninefold Research}} publishes a sixty-four-page report on your company, with diagrams. It is titled, with some wit, after your own corporate motto. It says your revenue is partly imaginary and your related parties are partly you. The shares open eighteen per cent down.",
       "choices": [
         {
@@ -3504,7 +3504,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Clerical Error",
+      "title": "A clerical error",
       "body": "A filing on {{uk:Companies House|us:EDGAR}} has gone in with the wrong name in the wrong box. For one afternoon, anybody curious enough to look could see that the company that invoices yours and the company you own share a director, an address and, it turns out, a cat-sitter. The filing is public. Some people are curious for a living.",
       "choices": [
         {
@@ -3667,7 +3667,7 @@
       "cooldownYears": 5,
       "interrupt": "money",
       "roles": [],
-      "title": "Reputation Management",
+      "title": "Reputation management",
       "body": "A firm called {{Halvard Croft Associates|Ostrander Pike|Fennimore & Vail}} sends a partner in a navy jumper who never once uses the word 'fraud'. They manage narratives, she says. They have managed narratives for two football clubs, a royal charity and a man who briefly owned an island. They are not cheap. They are, she implies, cheaper than prison.",
       "choices": [
         {
@@ -3817,7 +3817,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Pillow Talk",
+      "title": "Pillow talk",
       "body": "It began, as these things do, with a late meeting that was not about anything. {{role.lover.firstName}} is clever, amused and unhurried, and has a habit of asking the right question at the wrong time. Lately the questions have been about the companies with the island addresses, and why you take some calls on the balcony.",
       "choices": [
         {
@@ -3984,7 +3984,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "An Old Friend Has a New Friend",
+      "title": "An old friend has a new friend",
       "body": "A mutual acquaintance mentions, the way people mention weather they are enjoying, that {{role.lover.firstName}} has been seen having long lunches with an investigative reporter. They were laughing, apparently. The reporter was taking notes.",
       "choices": [
         {
@@ -4174,7 +4174,7 @@
           "createIfMissing": false
         }
       ],
-      "title": "Director, Unaware",
+      "title": "Director, unaware",
       "body": "{{role.spouse.firstName}} opens a letter addressed to {{role.spouse:him}} as a director of a company {{role.spouse:he}} has never heard of. It asks why the accounts are overdue. {{role.spouse:he:cap}} reads it at the breakfast table and then holds it up, the way one holds up something found under the sofa.",
       "choices": [
         {
@@ -4344,7 +4344,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Sealed Bid",
+      "title": "The sealed bid",
       "body": "{{role.officer.firstName}} works in procurement for {{uk:a London borough|us:a city agency}} and has a tender coming up for a contract your company could do in its sleep. Over a drink {{role.officer:he}} explains that the bids are sealed, and that seals are a matter of opinion. For a consideration, yours could be the one that wins.",
       "choices": [
         {
@@ -4504,7 +4504,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Renewal",
+      "title": "The renewal",
       "body": "The contract is up for renewal. {{role.officer.firstName}} rings to say how pleased everyone is with the work. {{role.officer:he:cap}} mentions that {{role.officer:his}} circumstances have changed: a divorce, a second mortgage. The consideration would need to change too.",
       "choices": [
         {
@@ -4688,7 +4688,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Consultancy in the Isle of Man",
+      "title": "A consultancy in the isle of man",
       "body": "Your accountant, {{role.acct.firstName}}, has an idea. He calls it 'tax efficiency', in the way that some people call a shove 'a nudge'. A consultancy, registered offshore, invoices your company for strategic advice. The advice is that you should pay the invoices. The money goes somewhere sunny, and some of it comes back.",
       "choices": [
         {
@@ -4842,7 +4842,7 @@
       "oncePerLife": true,
       "interrupt": "none",
       "roles": [],
-      "title": "Creative Accounting for Research",
+      "title": "Creative accounting for research",
       "body": "A specialist firm cold-calls to say your company is probably entitled to a large {{uk:R&D tax credit|us:research tax credit}}. The firm takes a percentage. Their adviser, who is very young and very confident, explains that 'research' is a broad church, and that a new spreadsheet template can, with the right description, be innovation.",
       "choices": [
         {
@@ -4971,7 +4971,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Overheard at a Wedding",
+      "title": "Overheard at a wedding",
       "body": "At a wedding in {{uk:the Cotswolds|us:the Hudson Valley}}, {{role.banker.firstName}}, who works in mergers and is two glasses past discretion, tells you that a certain listed company will not be listed for much longer, and that the buyer is paying a lot. {{role.banker:he:cap}} winks. It is the wink, more than the words, that will be hard to explain.",
       "choices": [
         {
@@ -5129,7 +5129,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Judge Retires",
+      "title": "A judge retires",
       "body": "A judge who has been, for some years, unusually understanding of your affairs announces retirement. There is a party in a {{uk:Middle Temple|us:Midtown}} dining room. {{role.judge.firstName}} takes you aside by the cheese and says, with great warmth, that {{role.judge:he}} has always admired your sense of discretion, and that the villa in {{Umbria|the Algarve|Provence}} has a leaking roof.",
       "choices": [
         {
@@ -5250,7 +5250,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Judge Wants to Talk",
+      "title": "The judge wants to talk",
       "body": "A judge you have an understanding with asks to meet, not at the club but on a bench in a park, which is how you know it is bad news. {{role.judge.firstName}} says the judicial conduct people have been asking about allocation of cases. {{role.judge:he:cap}} would like to be less understanding for a while. {{role.judge:he:cap}} would like, possibly, to be understood in return.",
       "choices": [
         {
@@ -5465,7 +5465,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Nominee Director",
+      "title": "The nominee director",
       "body": "The man whose name is on the paperwork of three of your companies, a retired {{bookkeeper|ship's purser|dentist}} in {{Larnaca|Gibraltar|Douglas}}, has died, peacefully and very inconveniently. His daughter has found a drawer of documents she does not understand, and a phone number she does.",
       "choices": [
         {
@@ -5603,7 +5603,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Ghosts on the Payroll",
+      "title": "Ghosts on the payroll",
       "body": "{{uk:HMRC|us:The IRS}} sends a routine letter asking for details of employees who have been paid but who appear in no other government record of any kind. There are fourteen of them. Several have very memorable names, because you were in a playful mood when you invented them.",
       "choices": [
         {
@@ -5748,7 +5748,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Losing Bidder",
+      "title": "The losing bidder",
       "body": "{{role.rival.firstName}}, whose firm has lost three public tenders to yours in a row by improbably small margins, has hired a lawyer and made a freedom of information request. {{role.rival:he:cap}} sends you a Christmas card that says only: 'Congratulations, again.'",
       "choices": [
         {
@@ -5896,7 +5896,7 @@
       "cooldownYears": 4,
       "interrupt": "danger",
       "roles": [],
-      "title": "Suspicious Activity",
+      "title": "Suspicious activity",
       "body": "The broker who handles the options trades rings, which he is not meant to do. Compliance at his bank has filed a suspicious activity report about a pattern of trades ahead of announcements. He does not know yet whether it names you. He would like to know, he says, whether you know anything he doesn't.",
       "choices": [
         {
@@ -6037,7 +6037,7 @@
       "cooldownYears": 4,
       "interrupt": "none",
       "roles": [],
-      "title": "The Good Year",
+      "title": "The good year",
       "body": "A year with no letters. The money comes in like a tide, regular and indifferent. You buy something you didn't need and find you don't want it. At a dinner, somebody asks what you do, and you hear yourself give an answer so smooth it sounds rehearsed. Because it is.",
       "choices": [
         {
@@ -6156,7 +6156,7 @@
       "cooldownYears": 5,
       "interrupt": "danger",
       "roles": [],
-      "title": "Interview Under Caution",
+      "title": "Interview under caution",
       "body": "{{uk:A room in a building near Fetter Lane|us:A conference room in a federal building in Lower Manhattan}}. A recorder. Two investigators, one friendly, one taking notes. {{uk:'You do not have to say anything,' the friendly one begins, 'but it may harm your defence...'|us:The friendly one explains that this is voluntary, and that lying to a federal agent is a crime in itself.}} Your {{uk:solicitor|us:attorney}} has a fresh legal pad and a very fine pen.",
       "choices": [
         {
@@ -6307,7 +6307,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Restraint Order",
+      "title": "Restraint order",
       "body": "A court has granted a {{uk:restraint order|us:freezing order}} over your assets pending trial. You may spend a reasonable sum on living expenses and legal fees. 'Reasonable' is defined in a schedule. The schedule has views about your wine.",
       "choices": [
         {
@@ -6461,7 +6461,7 @@
       "oncePerLife": true,
       "interrupt": "money",
       "roles": [],
-      "title": "The Leveraged Buyout",
+      "title": "The leveraged buyout",
       "body": "Two men from a private-equity house called {{Greyhaven Partners|Thornbury Capital|Aldgate Ridge}} want to buy a struggling business using your money as the deposit and a bank's money for the rest. They have a deck. The deck has a slide titled 'Synergies', which is the most frightening word in finance.",
       "choices": [
         {
@@ -6622,7 +6622,7 @@
       "oncePerLife": true,
       "interrupt": "money",
       "roles": [],
-      "title": "Patient Money",
+      "title": "Patient money",
       "body": "A sovereign wealth fund wants to co-invest in your company. The money is enormous and patient. The man who brings the term sheet is charming and patient too. The term sheet has a side letter. The side letter asks for a consultancy fee to be paid to a company in a free zone, for 'facilitation'.",
       "choices": [
         {
@@ -6752,7 +6752,7 @@
       "cooldownYears": 5,
       "interrupt": "money",
       "roles": [],
-      "title": "An Enquiry Has Been Opened",
+      "title": "An enquiry has been opened",
       "body": "{{uk:HMRC|us:The IRS}} writes to say that it has opened an enquiry into your company's returns for the past three years. The letter is courteous. It lists the documents required, and a name to send them to, and a phrase about 'careless or deliberate behaviour' that someone has put in bold.",
       "choices": [
         {

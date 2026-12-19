@@ -1,0 +1,87 @@
+# Health and mind words (C-LP-01). No numbers: B-LP-03 and the Health and mind page use these instead of raw stats.
+# Rules are state-neutral phrases; the UI picks a rule for a state, never a number.
+kind: grammar
+id: life_pages_health
+description: Plain words for body, mind, stress, sleep, vices and recovery (never numbers).
+rules:
+  health_body_word:
+    - "in good nick"
+    - "carrying a few aches"
+    - "run down"
+    - "held together by stubbornness"
+    - "worn out"
+    - "on the mend"
+
+  health_mind_word:
+    - "steady"
+    - "quiet"
+    - "wound tight"
+    - "low"
+    - "fraying at the edges"
+    - "clear-headed"
+
+  health_stress_line:
+    - "You sleep badly and wake with your jaw tight."
+    - "Your shoulders sit up near your ears and will not come down."
+    - "Small things get under your skin: a dirty plate, a late bus, a neighbour's door."
+    - "You catch yourself holding your breath between tasks."
+    - "The week feels like a list you are always a day behind on."
+    - "Things feel manageable again, most days."
+
+  health_sleep_line:
+    - "You are awake before the alarm and cannot explain why."
+    - "You sleep in chunks and dream of being late."
+    - "You go to bed early and still wake tired."
+    - "You sleep well enough to notice the difference."
+
+  health_appetite_line:
+    - "You are not eating properly, and you know it."
+    - "You eat on your feet and call it dinner."
+    - "You have a proper meal and feel better for it."
+    - "Your appetite has come back, along with the taste of things."
+
+  health_paranoia_word:
+    - "watchful"
+    - "jumpy"
+    - "checking the door twice"
+    - "keeping off the main road"
+    - "reading too much into a quiet street"
+
+  health_addiction_word:
+    - "drinking most nights"
+    - "a drink to take the edge off"
+    - "reaching for the packet without thinking"
+    - "one too many to sleep"
+    - "managing it for now"
+    - "pushing it down the list"
+
+  health_vice_line:
+    - "The habit has moved into the middle of your days."
+    - "You keep saying this is the last week of it."
+    - "You are careful about who sees how much you take."
+    - "It is easier to go along with it than to explain why you do not."
+    - "You have cut back, and the evenings feel longer for it."
+
+  health_doctor_line:
+    - "The doctor writes something down and hands you a leaflet."
+    - "The waiting room radio is on, and nobody looks at anybody else."
+    - "You are told to come back if it gets worse, and to keep taking the tablets."
+    - "The appointment is short and the advice is plain."
+
+  health_therapy_line:
+    - "You talk for fifty minutes and leave lighter than you came in."
+    - "The counsellor asks the question you had been avoiding."
+    - "You are on a waiting list, and the wait is part of the problem."
+    - "Saying it out loud makes it smaller, which is not the same as gone."
+
+  health_fitness_line:
+    - "You walk more now, and take the stairs without thinking."
+    - "The gym is a habit, not a punishment, on the good weeks."
+    - "You are out of breath sooner than you used to be."
+    - "You keep the trainers by the door so you cannot make excuses."
+
+  health_recovery_line:
+    - "You are not back to where you were, but you are moving in the right direction."
+    - "The bad weeks are shorter than they were."
+    - "You take it slowly and try not to undo the good with impatience."
+    - "You notice the first ordinary morning in a long time."

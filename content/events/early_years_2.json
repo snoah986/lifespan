@@ -12,7 +12,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Two Sizes Too Big",
+      "title": "Two sizes too big",
       "body": "The school outfitters keeps the jumpers in stacks tied with string, and the assistant measures your shoulders with a practised arm. {{role.parent.firstName}} buys one size up so it will last, which means the cuffs come down over your hands until Easter.",
       "choices": [
         {
@@ -54,7 +54,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Monday's Coins",
+      "title": "Monday's coins",
       "body": "The dinner money goes in a little snap purse in the coat pocket on Monday and has to last the week. On Wednesday you find a hole in the lining and two coins gone, and the dinner lady is already asking your name.",
       "choices": [
         {
@@ -96,7 +96,7 @@
       "roles": [
         { "id": "friend", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "The Walk to the Gate",
+      "title": "The walk to the gate",
       "body": "{{role.friend.firstName}} waits at the corner every morning, even though it is out of the way, and takes your hand for the last stretch to the school gate. This has been going on for eleven weeks and neither of you has ever mentioned it.",
       "choices": [
         {
@@ -138,7 +138,7 @@
       "roles": [
         { "id": "classmate", "select": "classmate", "createIfMissing": true }
       ],
-      "title": "Not On Our Team",
+      "title": "Not on our team",
       "body": "The teams are being picked against the wall and you are standing in the last three, which is where the argument happens. {{role.classmate.firstName}} says, loudly enough for the wall to hear, that you are not playing.",
       "choices": [
         {
@@ -180,7 +180,7 @@
       "roles": [
         { "id": "father", "select": "father", "when": { "path": "role.father.alive", "op": "==", "value": true } }
       ],
-      "title": "Boots by the Door at Noon",
+      "title": "Boots by the door at noon",
       "body": "{{role.father.firstName}} works nights, so the house has to be quiet at ten in the morning and the whole family eats at odd hours. His boots stand by the door all day like a warning.",
       "choices": [
         {
@@ -222,7 +222,7 @@
         { "id": "grandparent", "select": "grandparent", "when": { "path": "role.grandparent.alive", "op": "==", "value": true } },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Good Black Coat",
+      "title": "The good black coat",
       "body": "{{role.grandparent.firstName}} has died and the family is in the front room in dark clothes you have never seen. You are told to be good, and nobody tells you what actually happens at the church.",
       "choices": [
         {
@@ -263,7 +263,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Stiff in the Sawdust",
+      "title": "Stiff in the sawdust",
       "body": "The hamster is cold and stiff and definitely not asleep. {{role.parent.firstName}} finds you holding it and has to decide, in that moment, what kind of household this is going to be about death.",
       "choices": [
         {
@@ -304,7 +304,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Pieces on the Lino",
+      "title": "Pieces on the lino",
       "body": "The vase is in three pieces on the kitchen floor, and it was the one from {{role.parent.firstName}}'s own mother's house. Nobody saw it happen. The question is already being asked in the next room.",
       "choices": [
         {
@@ -347,7 +347,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "A Shilling a Week",
+      "title": "A shilling a week",
       "body": "The new arrangement is pocket money on Saturday morning, in exchange for the washing-up on weeknights and your bed made without being asked. {{role.parent.firstName}} sets out the terms like a small treaty.",
       "choices": [
         {
@@ -389,7 +389,7 @@
         { "id": "classmate", "select": "classmate", "createIfMissing": true },
         { "id": "teacher", "select": "teacher", "createIfMissing": true }
       ],
-      "title": "Behind the Bike Sheds",
+      "title": "Behind the bike sheds",
       "body": "It starts as a shove over a football and becomes a proper scuffle with a split lip and two torn collars. {{role.classmate.firstName}} is bigger and {{role.teacher.firstName}} is already walking over with the face of a person who has seen this before.",
       "choices": [
         {
@@ -432,7 +432,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Letter by the Telephone",
+      "title": "The letter by the telephone",
       "body": "There is a letter on the hall table with the firm's name on it, and {{role.parent.firstName}} reads it twice and then stands in the kitchen with the tap running for no reason. Tea that night is very quiet.",
       "choices": [
         {
@@ -474,7 +474,7 @@
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } },
         { "id": "sibling", "select": "sibling", "createIfMissing": true }
       ],
-      "title": "One Present Before Bed",
+      "title": "One present before bed",
       "body": "One present is allowed on Christmas Eve, chosen by {{role.parent.firstName}}, who is enjoying this far too much. {{role.sibling.firstName}} is already shaking every parcel under the tree with the labels turned over.",
       "choices": [
         {
@@ -515,7 +515,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Fifty-Two Weeks",
+      "title": "Fifty-two weeks",
       "body": "The bicycle in the catalogue is blue with a white saddle, and it can be had for a deposit and a shilling a week for a year. {{role.parent.firstName}} does the arithmetic on the back of an envelope and looks at you.",
       "choices": [
         {
@@ -557,7 +557,7 @@
         { "id": "sibling", "select": "sibling", "when": { "path": "role.sibling.alive", "op": "==", "value": true } },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Kitchen Scissors",
+      "title": "The kitchen scissors",
       "body": "{{role.sibling.firstName}} has taken the kitchen scissors to {{role.sibling:his}} own fringe and got it badly wrong. You are the only witness and the evidence is all over the lino.",
       "choices": [
         {
@@ -600,7 +600,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Kept Back After the Bell",
+      "title": "Kept back after the bell",
       "body": "{{role.teacher.firstName}} keeps you behind, which usually means trouble, and instead says you have a knack for it and should be given harder work. Then {{role.teacher.firstName}} says the same thing to {{role.parent.firstName}} at the gate.",
       "choices": [
         {
@@ -644,7 +644,7 @@
         { "id": "teacher", "select": "teacher", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Could Do Better",
+      "title": "Could do better",
       "body": "The report card comes home in an envelope and says, in careful handwriting, that you are intelligent but idle. {{role.parent.firstName}} reads it at the kitchen table and then reads it again, more slowly.",
       "choices": [
         {
@@ -688,7 +688,7 @@
         { "id": "mother", "select": "mother", "when": { "path": "role.mother.alive", "op": "==", "value": true } },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Visiting Hours Are Four to Five",
+      "title": "Visiting hours are four to five",
       "body": "{{role.mother.firstName}} has gone into hospital for an operation and will be in for a week. The house runs on a schedule nobody has agreed to, and visiting is four to five with a strict nurse on the door.",
       "immediate": [
         { "type": "life_stat", "stat": "stress", "delta": 5 }
@@ -733,7 +733,7 @@
       "roles": [
         { "id": "neighbour", "select": "neighbour", "createIfMissing": true }
       ],
-      "title": "Standpipes at the End of the Road",
+      "title": "Standpipes at the end of the road",
       "body": "The grass is yellow and the reservoirs are low. A standpipe has appeared at the end of the road with a queue of buckets, and a man from the council has been round to say what nobody may do with a hose.",
       "sources": [
         { "title": "The 1976 drought and standpipes", "publisher": "Met Office" },
@@ -780,7 +780,7 @@
         { "id": "neighbour", "select": "neighbour", "createIfMissing": true },
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Wall Between Two Gardens",
+      "title": "The Wall between two gardens",
       "body": "Something has happened about a tree, or a fence, or a bin, and {{role.parent.firstName}} and {{role.neighbour.firstName}} have stopped speaking. You are still expected to play with their child, which is now a diplomatic posting.",
       "choices": [
         {
@@ -824,7 +824,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "Picture Day",
+      "title": "Picture day",
       "body": "Everyone has been told to wear something nice and half of the class has not. The photographer arranges you on a folding stool with a blue backdrop and says a word you do not understand instead of smiling.",
       "choices": [
         {
@@ -864,7 +864,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The First Solo Journey",
+      "title": "The first solo journey",
       "body": "Today you are to come home on the bus by yourself, and {{role.parent.firstName}} has written the number on the back of your hand in biro in case you forget it. The bus door opens with a hiss.",
       "choices": [
         {
@@ -906,7 +906,7 @@
       "roles": [
         { "id": "parent", "select": "parent", "when": { "path": "role.parent.alive", "op": "==", "value": true } }
       ],
-      "title": "The Meter in the Cupboard",
+      "title": "The meter in the cupboard",
       "body": "The gas meter lives in the cupboard under the stairs and eats shillings. When it runs out, the cooker goes out, and {{role.parent.firstName}} has been to the neighbours twice this month already.",
       "choices": [
         {

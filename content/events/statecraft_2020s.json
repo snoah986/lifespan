@@ -6,7 +6,7 @@
     {
       "id": "pol_chat_leak",
       "category": "politics",
-      "title": "The Group Chat",
+      "title": "The group chat",
       "body": "Someone has screenshotted eighteen months of a Natter group called {{uk:'Grown-Ups Only'|us:'Adults In The Room'}} and sent it to a {{uk:Sunday paper|us:Washington newsletter}}. Most of it is logistics. Some of it is you, at one in the morning, describing a colleague's {{speech|press conference|haircut}} in terms that read worse in a serif font. {{role.aide.firstName}}, who ran the group, has gone very quiet.",
       "stages": [
         "adulthood",
@@ -283,7 +283,7 @@
     {
       "id": "pol_chat_leak_inquiry",
       "category": "politics",
-      "title": "The Inquiry Wants Your Phone",
+      "title": "The inquiry wants your phone",
       "body": "The inquiry into the group chat has reached the part where it asks for devices. The letter is polite and uses the word 'all' three times. Your phone holds the chat, and also every other conversation you have had since {{2019|the last election|you took the seat}}.",
       "stages": [
         "adulthood",
@@ -442,7 +442,7 @@
     {
       "id": "pol_strike_nurses",
       "category": "politics",
-      "title": "The Nurses Walk Out",
+      "title": "The nurses walk out",
       "body": "The {{uk:nurses' union|us:nurses' union at the city hospitals}} has voted to strike for the first time in {{a generation|living memory|its history}}. On the picket line at {{uk:St Ermin's|us:Mercy General}}, a ward sister holds a placard reading I CLAPPED FOR YOU TOO. The cameras like her. The {{uk:Treasury|us:budget office}} has sent you a spreadsheet instead.",
       "stages": [
         "adulthood",
@@ -619,7 +619,7 @@
     {
       "id": "pol_strike_rail",
       "category": "politics",
-      "title": "Signal Failure",
+      "title": "Signal failure",
       "body": "The {{uk:rail unions|us:transit workers}} have called a week of strikes over {{uk:ticket-office closures|us:a contract three years overdue}}. Commuters are sleeping on office floors. A {{uk:tabloid|us:tabloid}} has worked out where the union general secretary goes on holiday. Your side wants a fight. Your diary wants a train.",
       "stages": [
         "adulthood",
@@ -779,7 +779,7 @@
     {
       "id": "pol_strike_teachers",
       "category": "politics",
-      "title": "Schools Out",
+      "title": "Schools out",
       "body": "Teachers are out across the {{uk:country|us:city}} over pay and {{uk:crumbling concrete|us:class sizes}}. Parents are working from kitchen tables with a nine-year-old reading the news aloud. A head teacher you met at a hustings writes to say she still votes for you, 'but not by much'.",
       "stages": [
         "adulthood",
@@ -918,7 +918,7 @@
     {
       "id": "pol_energy_bailout",
       "category": "politics",
-      "title": "The Bills Arrive",
+      "title": "The bills arrive",
       "body": "Wholesale gas has trebled since the trouble in the east. The {{uk:price cap|us:utility}} letters land in October and pensioners begin to ring your office to ask whether they should heat the front room or the bedroom. {{uk:Brightwell Power|us:Consolidated Northern Gas}} has just reported its best year ever.",
       "stages": [
         "adulthood",
@@ -1111,7 +1111,7 @@
     {
       "id": "pol_backbench_rebellion",
       "category": "politics",
-      "title": "{{uk:The Tea Room Plot|us:The Caucus Revolt}}",
+      "title": "{{uk:The tea room plot|us:The caucus revolt}}",
       "body": "{{role.ringleader.firstName}} {{role.ringleader.surname}} catches you {{uk:by the Commons tea urn|us:in the Rayburn basement}}. There are thirty names on a list against the leadership's {{welfare|planning|housing}} bill, and they would like yours. 'It's the right thing,' {{role.ringleader:he}} says, 'and it's also the moment.'",
       "stages": [
         "adulthood",
@@ -1322,7 +1322,7 @@
     {
       "id": "pol_rebels_at_gates",
       "category": "politics",
-      "title": "Counting Heads",
+      "title": "Counting heads",
       "body": "The {{uk:Chief Whip|us:Majority Whip}} brings you the count on your flagship bill. It's a sheet of paper with forty names and a different symbol beside each. 'The crosses are against,' {{role.whip:he}} says. 'The question marks want something. The little faces are mine.'",
       "stages": [
         "adulthood",
@@ -1490,7 +1490,7 @@
     {
       "id": "pol_whip_deal",
       "category": "politics",
-      "title": "{{uk:A Word From the Whips|us:A Call From Leadership}}",
+      "title": "{{uk:A word from the whips|us:A call from leadership}}",
       "body": "{{role.whip.firstName}} {{role.whip.surname}} finds you in the corridor. There's a vote on Thursday you have publicly doubted. There's also a {{uk:maternity unit|us:veterans' clinic}} in your {{uk:constituency|us:district}} that's due to close. 'Funny,' {{role.whip:he}} says, 'how those two things are on my desk on the same day.'",
       "stages": [
         "adulthood",
@@ -1648,7 +1648,7 @@
     {
       "id": "pol_filibuster",
       "category": "politics",
-      "title": "The Long Speech",
+      "title": "The long speech",
       "body": "A bill you think will gut {{veterans' care|food stamps|voting access}} reaches the floor. Your staff have found a loophole: if you hold the floor long enough, the session ends before the vote. Your chief of staff has brought comfortable shoes and a stack of reading. 'The phone book is traditional,' she says. 'I'd go for something with a narrative.'",
       "stages": [
         "adulthood",
@@ -1807,7 +1807,7 @@
     {
       "id": "pol_sanctions_standoff",
       "category": "politics",
-      "title": "The Standoff",
+      "title": "The standoff",
       "body": "Troops have massed on a border to the east, and Moscow is denying they're there with the confidence of a man standing in front of a tank. The allies want sanctions with teeth: frozen assets, banks cut off, no more gas. The {{uk:City|us:Street}} wants you to remember who pays for the {{uk:party conference|us:convention}}.",
       "stages": [
         "adulthood",
@@ -2020,7 +2020,7 @@
     {
       "id": "pol_sanctions_squeeze",
       "category": "politics",
-      "title": "The Squeeze",
+      "title": "The squeeze",
       "body": "Six months into the sanctions, the other side has turned off a pipeline and the Gulf has raised its prices. Factories in the {{uk:Midlands|us:Rust Belt}} are on short time. A delegation of manufacturers would like to discuss 'flexibility'. The allies would like to discuss resolve.",
       "stages": [
         "adulthood",
@@ -2161,7 +2161,7 @@
     {
       "id": "pol_vip_lane",
       "category": "politics",
-      "title": "The VIP Lane",
+      "title": "The VIP lane",
       "body": "The pandemic has turned procurement into a gold rush. {{role.pal.firstName}} {{role.pal.surname}}, who you knew from {{uk:a Henley weekend|us:a Hamptons summer}} and who has never sold anything medical, texts you: Halcyon Medical Supplies, can get 50 million gowns, just need the right inbox. There's a fast-track route for referrals from people like you. Everyone calls it the VIP lane.",
       "stages": [
         "adulthood",
@@ -2337,7 +2337,7 @@
     {
       "id": "pol_vip_reckoning",
       "category": "politics",
-      "title": "The Gowns Come Home",
+      "title": "The gowns come home",
       "body": "The {{uk:National Audit Office|us:Government Accountability Office}} has published its report on emergency procurement. Halcyon Medical Supplies gets eleven pages. You get a footnote, which is in some ways worse: footnotes are where journalists start. A reporter has messaged {{role.pal.firstName}}, who has messaged you three times.",
       "stages": [
         "adulthood",
@@ -2524,7 +2524,7 @@
     {
       "id": "pol_lobby_dinner",
       "category": "politics",
-      "title": "Dinner at Carrow & Finch",
+      "title": "Dinner at carrow & finch",
       "body": "Carrow & Finch Strategic, a firm whose website consists entirely of photographs of handshakes, has invited you to dinner in a private room {{uk:in Mayfair|us:off K Street}}. The wine list has no prices. Around the table: a defence contractor, a {{gambling|fast-food|vaping}} firm and {{role.lobbyist.firstName}} {{role.lobbyist.surname}}, who mentions a well-paid 'advisory role' 'for after politics' before the starters arrive.",
       "stages": [
         "adulthood",
@@ -2691,7 +2691,7 @@
     {
       "id": "pol_rival_dossier",
       "category": "politics",
-      "title": "The Dossier",
+      "title": "The dossier",
       "body": "A researcher who used to work for {{role.rival.firstName}} {{role.rival.surname}} meets you in a chain café near {{uk:Westminster tube|us:Union Station}} and slides across a document: forty pages on you, compiled by your rival's team. Old tweets, a {{uni|college}} friend's account of a party, a loan you forgot to declare. It's due to go to the papers next week.",
       "stages": [
         "adulthood",
@@ -2888,7 +2888,7 @@
     {
       "id": "pol_donor_demand",
       "category": "politics",
-      "title": "What the Donor Wants",
+      "title": "What the donor wants",
       "body": "{{role.donor.firstName}} {{role.donor.surname}} has given more to your campaigns than anyone outside your family. Today {{role.donor:he}} rings about a {{planning appeal|tax amendment|licence renewal}} that would be worth a great deal to {{role.donor:his}} company. 'I'd never ask you to do anything wrong,' {{role.donor:he}} says, which is the sentence people use just before they ask.",
       "stages": [
         "adulthood",
@@ -3075,7 +3075,7 @@
     {
       "id": "pol_by_election",
       "category": "politics",
-      "title": "{{uk:The By-Election|us:The Special Election}}",
+      "title": "{{uk:The by-election|us:The special election}}",
       "body": "A seat your party has held since {{the war|the seventies|before anyone can remember}} is up for grabs after a colleague's sudden {{uk:resignation|us:resignation}}. Internal polling has it on a knife-edge. Party HQ wants every big name on the doorsteps. Your own diary is full, and a loss would be a story about leadership, which is to say about people like you.",
       "stages": [
         "adulthood",
@@ -3233,7 +3233,7 @@
     {
       "id": "pol_hearing",
       "category": "politics",
-      "title": "{{uk:Before the Select Committee|us:The Congressional Hearing}}",
+      "title": "{{uk:Before the select committee|us:The congressional hearing}}",
       "body": "You've been called before {{uk:the select committee|us:a House oversight committee}} to explain a decision your department made that went badly. The chair has a reputation for asking one question nobody has prepared for. Your officials have prepared a briefing pack of three hundred pages, the most useful of which says 'stay calm'.",
       "stages": [
         "adulthood",
@@ -3421,7 +3421,7 @@
     {
       "id": "pol_deepfake",
       "category": "politics",
-      "title": "That Isn't You",
+      "title": "That isn't you",
       "body": "A video is spreading on Scrollr: you, in what looks like your own kitchen, telling a donor that {{uk:pensioners|us:seniors}} 'won't live long enough to notice' a cut. It's your voice. It's your face, a little too smooth around the ears. It was never said. Four million people have watched it since breakfast, and your mother has rung twice.",
       "stages": [
         "adulthood",
@@ -3790,7 +3790,7 @@
     {
       "id": "pol_bought_cold_feet",
       "category": "politics",
-      "title": "Cold Feet",
+      "title": "Cold feet",
       "body": "One of the officials on your private payroll, {{role.official.firstName}} {{role.official.surname}}, asks to meet in a multi-storey car park, which is never a good sign. {{role.official:he:cap}} has been interviewed by {{uk:the anti-corruption unit|us:the FBI's public-corruption squad}}, as a 'witness'. {{role.official:he:cap}} would like more money, or reassurance, or both.",
       "stages": [
         "adulthood",
@@ -3967,7 +3967,7 @@
     {
       "id": "pol_conscience_vote",
       "category": "politics",
-      "title": "A Conscience Vote",
+      "title": "A conscience vote",
       "body": "The {{uk:House|us:chamber}} is to have a free vote on assisted dying. No whip, no line, no cover. Your inbox has split almost exactly in half, and both halves are written with real pain. {{role.relative.firstName}}, who nursed {{role.relative:his}} own father through his last year, asks you over dinner which way you'll go.",
       "stages": [
         "adulthood",
@@ -4105,7 +4105,7 @@
     {
       "id": "pol_doorstep",
       "category": "politics",
-      "title": "The Doorstep",
+      "title": "The doorstep",
       "body": "Canvassing on a wet {{Tuesday|Thursday|Saturday}}, you knock on a door and a {{retired electrician|nurse just off nights|young father with a baby on his arm}} answers. Your leaflet is in his hand. He reads your slogan back to you, slowly, and then asks what it actually means.",
       "stages": [
         "adulthood",
@@ -4202,7 +4202,7 @@
     {
       "id": "pol_debate_gaffe",
       "category": "politics",
-      "title": "The Hot Mic",
+      "title": "The hot mic",
       "body": "After a hustings in a {{school hall|church basement|community centre}}, you're still wearing a lapel mic when you tell an aide that one of the questioners was 'exactly the kind of voter we can do without'. A local reporter's recorder was still on. The clip is short. Short clips travel far.",
       "stages": [
         "adulthood",
@@ -4314,7 +4314,7 @@
     {
       "id": "pol_time_to_go",
       "category": "politics",
-      "title": "The Quiet Word",
+      "title": "The quiet word",
       "body": "A senior figure in your party, {{role.grandee.firstName}} {{role.grandee.surname}}, takes you for lunch at {{uk:a club with portraits|us:a steakhouse with booths}}. Halfway through the fish {{role.grandee:he}} mentions that you have served {{player.politics.termsServed}} terms and that the party 'needs fresh faces'. There's a seat on a {{uk:quango|us:federal commission}} available, and a peerage is not out of the question.",
       "stages": [
         "adulthood",
@@ -4469,7 +4469,7 @@
     {
       "id": "pol_bad_polling",
       "category": "politics",
-      "title": "The Internal Numbers",
+      "title": "The internal numbers",
       "body": "Your pollster sends the internal numbers with no covering note, which is a covering note. Your approval is in the {{twenties|low thirties}}. The focus groups use the words 'out of touch' and 'who?' in roughly equal measure. Your rivals have seen the numbers too, somehow.",
       "stages": [
         "adulthood",
@@ -4739,7 +4739,7 @@
     {
       "id": "pol_frigate_overrun",
       "category": "military",
-      "title": "The Frigate Programme",
+      "title": "The frigate programme",
       "body": "The new frigate programme from Albion Marine Systems is four years late and twice the budget. The yard employs eleven thousand people in a {{uk:Clydeside|us:Gulf Coast}} town that votes the way you'd expect. The admirals want the ships. The {{uk:Treasury|us:Budget Office}} want to cancel. The yard's chief executive wants a photograph with you.",
       "stages": [
         "adulthood",
@@ -4892,7 +4892,7 @@
     {
       "id": "pol_forces_housing",
       "category": "military",
-      "title": "Mould in the Married Quarters",
+      "title": "Mould in the married quarters",
       "body": "A sergeant's wife has posted photographs of the service housing at a {{uk:garrison in Wiltshire|us:base in Texas}}: black mould, a ceiling held up by a broom, a child's inhaler on the sill. The comments are full of veterans. The {{uk:Defence Infrastructure Organisation|us:base contractor}} says the repair is 'scheduled'.",
       "stages": [
         "adulthood",
@@ -5042,7 +5042,7 @@
     {
       "id": "pol_strike_decision",
       "category": "military",
-      "title": "The Target Package",
+      "title": "The target package",
       "body": "At two in the morning an aide wakes you with a target package: a weapons store run by a militia that attacked an allied convoy. The intelligence is good, but not perfect. A school lies four hundred metres from the target. The chiefs think the window will close by dawn.",
       "stages": [
         "adulthood",
@@ -5222,7 +5222,7 @@
     {
       "id": "pol_loyalty_dinner",
       "category": "military",
-      "title": "A Dinner With the General",
+      "title": "A dinner with the general",
       "body": "General {{role.general.surname}} has invited you to a regimental dinner: silver, candlelight, portraits of men who won battles before the invention of the press office. Over the port {{role.general:he}} talks about 'the drift' in national life, and how the army 'has always been the country's spine'. Then {{role.general:he}} asks, lightly, what you would do 'if the politicians ever truly failed'.",
       "stages": [
         "adulthood",
@@ -5411,7 +5411,7 @@
     {
       "id": "pol_loyalty_order",
       "category": "military",
-      "title": "The Order That Wasn't Followed",
+      "title": "The order that wasn't followed",
       "body": "You signed an order to redeploy a {{brigade|regiment|battle group}} away from the capital for exercises. Three weeks later it's still in barracks. The paperwork has been 'delayed in staffing'. The units are General {{role.general.surname}}'s. Your private secretary, who has seen this sort of thing in other countries' files, has gone pale.",
       "stages": [
         "adulthood",
@@ -5649,7 +5649,7 @@
     {
       "id": "pol_loyalty_reckoning",
       "category": "military",
-      "title": "The General's Retirement",
+      "title": "The general's retirement",
       "body": "It's come to a head. General {{role.general.surname}} has given a speech at a defence think-tank about 'politicians who have never smelt cordite', and everyone in the room knew who {{role.general:he}} meant. The chiefs are waiting to see what you do. So, quietly, are several of the colonels.",
       "stages": [
         "adulthood",
@@ -5896,7 +5896,7 @@
     {
       "id": "pol_regime_guard_pay",
       "category": "military",
-      "title": "The Palace Guard Wants Paying",
+      "title": "The palace guard wants paying",
       "body": "The commander of your guard, {{role.commander.firstName}} {{role.commander.surname}}, reminds you that {{role.commander:his}} men have not had a pay rise since you took power, and that 'loyalty is a renewable resource, but it needs renewing'. {{role.commander:he:cap}} says it smiling. The men at the gate are not smiling.",
       "stages": [
         "adulthood",
@@ -6055,7 +6055,7 @@
     {
       "id": "pol_regime_square",
       "category": "politics",
-      "title": "The Square",
+      "title": "The square",
       "body": "Crowds have filled the main square for the third night running. They began with bread prices and now have a song about you. State television is showing a nature documentary. The interior minister is waiting outside your door with two folders: one is labelled 'dialogue', the other has no label.",
       "stages": [
         "adulthood",
@@ -6188,7 +6188,7 @@
     {
       "id": "pol_regime_journalist",
       "category": "politics",
-      "title": "The Foreign Correspondent",
+      "title": "The foreign correspondent",
       "body": "A correspondent from a respected {{uk:London|us:New York}} paper has been in the capital for a month, interviewing people your ministers would prefer stayed uninterviewed. {{role.reporter.firstName}} {{role.reporter.surname}} has asked for an interview with you. Your security chief has a different suggestion, in a sealed envelope.",
       "stages": [
         "adulthood",
@@ -6325,7 +6325,7 @@
     {
       "id": "pol_regime_succession",
       "category": "politics",
-      "title": "After You",
+      "title": "After you",
       "body": "A minister asks — carefully, in a corridor, with the air of a man stepping on ice — whether you have given any thought to 'continuity'. Everyone in the government has given it thought. Most of them have given it a name, and the name is usually their own.",
       "stages": [
         "adulthood",
@@ -6437,7 +6437,7 @@
     {
       "id": "pol_second_job",
       "category": "politics",
-      "title": "The Second Job",
+      "title": "The second job",
       "body": "A {{uk:law firm|us:private-equity firm}} offers you a 'consultancy' of twelve hours a month at a rate that would embarrass your {{uk:parliamentary|us:congressional}} salary. It's entirely legal and must be declared. A {{uk:standards commissioner|us:ethics watchdog}} has just published a report on second jobs, and your name isn't in it yet.",
       "stages": [
         "adulthood",
@@ -6560,7 +6560,7 @@
     {
       "id": "pol_threat_letter",
       "category": "politics",
-      "title": "The Letter in the Post",
+      "title": "The letter in the post",
       "body": "Your caseworker opens a letter at the office and calls the police before she finishes reading it. It mentions your home address, the school run and a date. The {{uk:Met|us:Capitol Police}} take it seriously, which is itself frightening. Your partner asks if this is the job now.",
       "stages": [
         "adulthood",

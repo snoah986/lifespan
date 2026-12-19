@@ -31,7 +31,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Annual Review",
+      "title": "The annual review",
       "body": "The letter from the letting agent is two paragraphs long and uses the word 'market' four times. From next quarter the rent on the flat in {{neighbourhood.name}} goes up by nearly a fifth. {{role.landlord.firstName}} {{role.landlord.surname}}, whom you have met once, is 'confident you will understand'.",
       "immediate": [
         {
@@ -553,7 +553,7 @@
       "cooldownYears": 5,
       "interrupt": "money",
       "roles": [],
-      "title": "Your Fixed Rate Is Ending",
+      "title": "Your fixed rate is ending",
       "body": "An email from the lender, subject line cheerful. The fixed rate you took when money was nearly free ends in ninety days. The new deals they are 'pleased to offer' would add something like a week's pay to every monthly payment.",
       "immediate": [
         {
@@ -723,7 +723,7 @@
       "cooldownYears": 4,
       "interrupt": "money",
       "roles": [],
-      "title": "The Standard Variable Rate",
+      "title": "The standard variable rate",
       "body": "The direct debit has changed again. You are on the lender's standard variable rate, which is variable in the sense that it only ever seems to vary upwards. Somewhere a committee you have never met has made your kitchen table smaller.",
       "choices": [
         {
@@ -832,7 +832,7 @@
       "oncePerLife": true,
       "interrupt": "none",
       "roles": [],
-      "title": "Flat Whites at Last",
+      "title": "Flat whites at last",
       "body": "The launderette on the corner of your street has become {{Grind & Provenance|The Sourdough Collective|Kiln}}, which sells coffee in glass jars and toast at a price that would once have bought a meal. The estate agents' boards are multiplying. Someone has painted the old pub black and called it a 'kitchen'.",
       "choices": [
         {
@@ -1018,7 +1018,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Camera on Next Door's Porch",
+      "title": "The camera on next door's porch",
       "body": "{{role.neighbour.firstName}} {{role.neighbour.surname}} has installed a {{Peephole|DoorSentry|PorchEye}} doorbell camera. It points, with an accuracy that feels personal, straight at your front door. Last week a clip of you putting the bins out in a dressing gown appeared on the street's group chat with a laughing face.",
       "choices": [
         {
@@ -1688,7 +1688,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Left on Read",
+      "title": "Left on read",
       "body": "{{role.crush.firstName}} has stopped replying. The last message, yours, sits there with its two little ticks, read at 23:41 and never answered. Everyone at school seems to know before you do.",
       "choices": [
         {
@@ -2042,7 +2042,7 @@
           "select": "partner"
         }
       ],
-      "title": "The Hotel Bar",
+      "title": "The hotel bar",
       "body": "The conference finished at five. The hotel bar has the lighting of a decision nobody will admit to making. {{role.colleague.firstName}} from the {{Leeds|Boston|Manchester|Chicago}} office has been laughing at your jokes since lunchtime, and has just suggested another round, 'or there's a minibar upstairs that'll be cheaper'.",
       "choices": [
         {
@@ -2197,7 +2197,7 @@
           "select": "partner"
         }
       ],
-      "title": "What Happens at Conferences",
+      "title": "What happens at conferences",
       "body": "The message from {{role.colleague.firstName}} says 'about the other night' and then three dots that never resolve. At home, {{role.partner.firstName}} has asked twice how the conference was, and both times you said 'boring' slightly too quickly.",
       "choices": [
         {
@@ -2404,7 +2404,7 @@
           "select": "partner"
         }
       ],
-      "title": "The Offer from Abroad",
+      "title": "The offer from abroad",
       "body": "The email from {{role.boss.firstName}} uses the word 'opportunity' in the subject line, which is how you know it will cost something. A posting in {{Singapore|Dubai|Frankfurt|San Francisco|Hong Kong}}: two years, a title, nearly double the pay. {{role.partner.firstName}} reads it over your shoulder and says, 'Well. That's that, then,' and leaves you to work out what 'that' is.",
       "choices": [
         {
@@ -2625,7 +2625,7 @@
           "select": "partner"
         }
       ],
-      "title": "Time Zones",
+      "title": "Time zones",
       "body": "Seven hours apart, or eight in winter. Your calls with {{role.partner.firstName}} have shrunk to a quarter of an hour at the edge of someone's day. Tonight {{role.partner:he}} says it plainly: '{{I can't do another year of this|I need to know you're coming home|I'm not waiting forever}}.' Your contract has a year left. Your manager has hinted at an extension.",
       "choices": [
         {
@@ -2842,7 +2842,7 @@
           "select": "partner"
         }
       ],
-      "title": "The Long Way Round",
+      "title": "The long way round",
       "body": "Months after the question was first asked, the answer is arriving on its own. {{role.partner.firstName}} has been quiet at dinner, the kind of quiet with a draft in it. Tonight {{role.partner:he}} puts down {{role.partner:his}} fork and says, 'We need to talk about whether this is still working.'",
       "choices": [
         {
@@ -3015,7 +3015,7 @@
           }
         }
       ],
-      "title": "The Agreement",
+      "title": "The agreement",
       "body": "{{role.partner.firstName}} has the wedding venue booked and a lawyer's draft in a brown envelope. 'It's {{my mother's idea|my accountant's idea|just sensible}},' {{role.partner:he}} says, sliding it across the table. Forty pages on what happens to everything if the next forty years go wrong.",
       "choices": [
         {
@@ -3184,7 +3184,7 @@
           }
         }
       ],
-      "title": "The Spreadsheet",
+      "title": "The spreadsheet",
       "body": "{{role.partner.firstName}} has made a spreadsheet. It has tabs. One tab is called 'Venues' and one is called 'Realistic Venues' and the gap between them is roughly a year's rent. Somewhere in the comments, a cousin you have never met has requested a vegan option and a plus-one.",
       "choices": [
         {
@@ -3365,7 +3365,7 @@
           "select": "partner"
         }
       ],
-      "title": "The List on the Fridge",
+      "title": "The list on the fridge",
       "body": "{{role.partner.firstName}} has written a list on the back of an envelope and stuck it to the fridge. It is titled 'Things I Remember So You Don't Have To'. It runs to two columns. Your name appears only once, next to 'bins (sometimes)'.",
       "choices": [
         {
@@ -3484,7 +3484,7 @@
           "select": "partner"
         }
       ],
-      "title": "The Restructure",
+      "title": "The restructure",
       "body": "{{role.partner.firstName}} comes home at eleven in the morning, which is never good. {{role.partner:his:cap}} job has been 'restructured' into a laptop being handed back and a box of desk things. {{role.partner:he:cap}} is trying very hard to look as if it is fine.",
       "choices": [
         {
@@ -3636,7 +3636,7 @@
           }
         }
       ],
-      "title": "Couples Counselling",
+      "title": "Couples counselling",
       "body": "The counsellor's room has a box of tissues on every surface, which you take as a statement of intent. {{role.partner.firstName}} sits at one end of the sofa and you sit at the other, and the cushion in the middle has a lot to say.",
       "choices": [
         {
@@ -3801,7 +3801,7 @@
           "select": "partner"
         }
       ],
-      "title": "The Holiday Photos",
+      "title": "The holiday photos",
       "body": "{{role.partner.firstName}} has posted twenty-eight photographs of your holiday on {{Snapgram|Glimpse|Lookbook}}, including one of you asleep on a lounger with your mouth open and the name of a very expensive hotel clearly visible on the towel. It has been shared. Some of the people sharing it are not friends.",
       "choices": [
         {
@@ -4139,7 +4139,7 @@
       "weight": 0.05,
       "interrupt": "people",
       "roles": [],
-      "title": "The Panel",
+      "title": "The panel",
       "body": "A year of home visits, references, a social worker who looked inside the fridge without apology. Today is the panel: eleven people round a long table, one jug of water, and a question about your own childhood you did not see coming.",
       "choices": [
         {
@@ -4296,7 +4296,7 @@
           "select": "partner"
         }
       ],
-      "title": "One More?",
+      "title": "One more?",
       "body": "{{role.kid.firstName}} is sleeping through the night at last, and so, almost, are you. Which is precisely when {{role.partner.firstName}} says, half-joking, 'Should we do it all again?' Nobody laughs quite enough for it to be a joke.",
       "choices": [
         {
@@ -4554,7 +4554,7 @@
           }
         }
       ],
-      "title": "The Phone",
+      "title": "The phone",
       "body": "{{role.kid.firstName}} has not looked up from {{role.kid:his}} phone since 2019. Tonight you caught sight of a group chat called '{{the real ones|NO PARENTS|year 10 chaos}}' and a message that ended with a word you had to look up. {{role.kid.firstName}} has noticed you noticing.",
       "choices": [
         {
@@ -4724,7 +4724,7 @@
           }
         }
       ],
-      "title": "Back in the Box Room",
+      "title": "Back in the box room",
       "body": "{{role.kid.firstName}} rings on a Sunday and asks, very casually, how you would feel about a houseguest. For a year. Maybe two. Rent in {{city.name}} has outrun {{role.kid:his}} wages, and the flatshare has collapsed in a row about a cheese.",
       "choices": [
         {
@@ -4870,7 +4870,7 @@
           "select": "parent"
         }
       ],
-      "title": "The Spare Key",
+      "title": "The spare key",
       "body": "You are old enough now to leave, and everyone seems to have an opinion about it. {{role.parent.firstName}} says there is no rush, in the voice of someone who has already measured your bedroom for a home gym.",
       "choices": [
         {
@@ -5032,7 +5032,7 @@
           }
         }
       ],
-      "title": "The Phone Call",
+      "title": "The phone call",
       "body": "A number you do not recognise, at a quarter to eight in the morning. It is {{role.parent:his}} neighbour: {{role.parent.firstName}} has had a fall. The ambulance took two hours. The word 'hip' is used, and then the word 'frail', which nobody has ever used about {{role.parent.firstName}} before.",
       "choices": [
         {
@@ -5392,7 +5392,7 @@
           }
         }
       ],
-      "title": "A Favour, Between Us",
+      "title": "A favour, between us",
       "body": "{{role.sibling.firstName}} asks to meet you somewhere neutral, which is never a good sign. Over a coffee {{role.sibling:he}} does not drink, it comes out: credit cards, a {{buy-now-pay-later|payday loan|car finance}} app that has stopped being polite, and a letter that uses the word 'enforcement'. {{role.sibling:he:cap}} needs about two months' pay. {{role.sibling:he:cap}} does not want {{uk:Mum and Dad|us:Mom and Dad}} to know.",
       "choices": [
         {
@@ -5604,7 +5604,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Running on Fumes",
+      "title": "Running on fumes",
       "body": "You have read the same email four times and still do not know what it says. You cry in the {{uk:loo|us:restroom}} on a Tuesday for no reason you could explain to a doctor. {{role.boss.firstName}} has just asked if you could 'take a quick look' at something before the weekend.",
       "choices": [
         {
@@ -5789,7 +5789,7 @@
       "cooldownYears": 5,
       "interrupt": "none",
       "roles": [],
-      "title": "The Waiting List",
+      "title": "The waiting list",
       "body": "The self-referral form for talking therapy asks you to rate your low mood from one to ten. You put a five because putting an eight felt like making a fuss. The automatic reply says the wait is 'currently around' eighteen weeks.",
       "choices": [
         {
@@ -5939,7 +5939,7 @@
       "cooldownYears": 3,
       "interrupt": "money",
       "roles": [],
-      "title": "The Bill",
+      "title": "The bill",
       "body": "The {{uk:energy|us:utility}} bill arrives with a little graph showing your usage against 'similar homes'. Your bar is red. The figure at the bottom is roughly what you used to spend on a holiday. A leaflet suggests you 'try wearing an extra layer'.",
       "immediate": [
         {
@@ -6061,7 +6061,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Last Orders at the Corner Shop",
+      "title": "Last orders at the corner shop",
       "body": "{{role.shopkeeper.firstName}} {{role.shopkeeper.surname}} has run the corner shop since before the street had parking meters. There is a {{FreshWay Local|Scrimpco Express|QuickBasket}} opening on the high road, and {{role.shopkeeper.firstName}}'s rent has just doubled. {{role.shopkeeper:he:cap}} has put a handwritten sign in the window: 'Closing end of month. Thank you for everything.'",
       "choices": [
         {
@@ -6340,7 +6340,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Good Word",
+      "title": "A good word",
       "body": "{{role.neighbour.firstName}} {{role.neighbour.surname}} stops you on the stairs, clutching a form. {{role.neighbour:he:cap}} needs a character reference: {{for a hearing at the magistrates'|for a housing application|for an immigration appeal}}, and you are 'the only one round here with a proper job'. You have known {{role.neighbour:him}} to say hello to for years. You have also heard things.",
       "choices": [
         {
@@ -6505,7 +6505,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Just a Bag",
+      "title": "Just a bag",
       "body": "{{role.lad.firstName}} from round the corner is at your door with a sports bag and a smile he has practised. 'Just for a week,' he says. 'Nobody's going to come looking. And it's appreciated, yeah? People notice who looks after who.' The bag is heavier than clothes.",
       "choices": [
         {
@@ -6882,7 +6882,7 @@
           "select": "parent"
         }
       ],
-      "title": "What People Are Saying",
+      "title": "What people are saying",
       "body": "{{role.parent.firstName}} asks you round for tea and does not put the kettle on. {{role.parent:he:cap}} has heard things at the {{uk:bus stop|us:laundromat}}, at church, from a cousin's friend. {{role.parent:he:cap}} doesn't want to know if they are true. {{role.parent:he:cap}} wants to know whether {{role.parent:he}} should stop going to church.",
       "choices": [
         {
@@ -7052,7 +7052,7 @@
           "select": "partner"
         }
       ],
-      "title": "Where the Money Comes From",
+      "title": "Where the money comes from",
       "body": "{{role.partner.firstName}} found the envelope. Not the money in it, which was a lot, but the rubber band round it, which {{role.partner:he}} says is 'the most criminal thing I have ever seen'. {{role.partner:he:cap}} is not laughing as {{role.partner:he}} says it.",
       "choices": [
         {
@@ -7221,7 +7221,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Funeral Collection",
+      "title": "The funeral collection",
       "body": "There is a collection going round the estate for {{role.neighbour.firstName}}'s funeral costs: a lad of nineteen, a stupid accident, a mum who cleans offices at night. The envelope reaches your door. People are watching to see what goes in.",
       "choices": [
         {
@@ -7344,7 +7344,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Moving Day Next Door",
+      "title": "Moving day next door",
       "body": "A removal van has blocked the street for six hours, and the people unpacking next door look like they have come from somewhere with better coffee. {{role.neighbour.firstName}} knocks to apologise for the van and stays for forty minutes asking about schools, bin days and whether the pub on the corner is 'actually safe'.",
       "choices": [
         {
