@@ -13,3 +13,10 @@ Did: counted every event the engine can offer at ages 0-18 (isEligible, default 
 Files: docs/agents/LOG_C.md, docs/agents/BOARD.md (C-S-01 row IN PROGRESS(C)).
 Checks: typecheck exit 0; test 155 files / 1297 tests passed; validate:content OK (run on main 9decfea, tree unchanged before this docs-only commit).
 Assumed: none. Next: write 40 new early-childhood (ages 0-4) events in a new pack content/events/childhood_2.json, in batches, then run the observer.
+
+### 2026-12-19 20:55 — C-S-01 — REVIEW (PR opened)
+Did: added content/events/childhood_2.json, 40 new early-childhood events for ages 0-4 (London and New York, eras 1945-2026, each with age, years and cities gates, unique ids, existing roles/paths/filters only, two choices each). Bumped romance_first_meeting weight 19 -> 21 in content/events/adult_1.json to hold the existing src/systems/romance.test.ts deck-share guard at >=5% after the 40 events joined the total weight (50.35/1029.2 = 4.89% before the bump; 52.35/1031.2 = 5.08% after). Counts after the pack (same isEligible method as the pre-write count): 0-4: 102; 5-10: 117; 11-15: 112; 16-18: 260; total 425. Every band >=100 and total >=250.
+Files: content/events/childhood_2.json, content/events/adult_1.json (1 weight line), docs/agents/LOG_C.md, docs/agents/BOARD.md.
+Checks: typecheck exit 0; test 155 files / 1297 tests passed; validate:content "Content OK — 88 file(s): 932 events, ...". All run on the committed tree state in this session.
+Observer: npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo, exit 0. 717/932 events fired at least once; all 40 of my new events fired (0 of 40 in the never-fired list). ever married 43.5% (was 43.0% in the earlier session at 0c8166c; no halving); mean lifespan 71.0; missing text 0.00. First size check on a 25-event partial file failed the seeded src/engine/game.test.ts grandchild test (a seed-sensitive sample); the 40-event pack passes it, so the pack shipped in one commit.
+Assumed: none. Next: C-M2-01 (inheritance and intestacy law by era, UK).

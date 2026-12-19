@@ -29,7 +29,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | B-S-04 | Standing | B | Dead-end sweep | TODO | |
 | B-S-05 | Standing | B | Tappable street (6–10 places) | TODO | |
 | B-M2-01 | M2 | B | Screens for each finished A-M2 system (split as A delivers) | TODO | |
-| C-S-01 | Standing | C | Childhood events to 250+, no age band under 100 | IN PROGRESS(C) | feat/c-c-s-01-childhood-events |
+| C-S-01 | Standing | C | Childhood events to 250+, no age band under 100 | REVIEW | feat/c-c-s-01-childhood-events |
 | C-S-02 | Standing | C | Fix or flag never-firing events (after A-S-01) | TODO | |
 | C-S-03 | Standing | C | Sourced UK death rates by cause and decade | TODO | |
 | C-M2-01 | M2 | C | Inheritance and intestacy law by era (UK) | TODO | |
