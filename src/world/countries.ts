@@ -108,7 +108,7 @@ export const COUNTRY_PROFILES: Readonly<Record<Country, CountryProfile>> = {
 export const CITY_PROFILES: Readonly<Record<City, CityProfile>> = {
   london: { id: 'london', name: 'London', country: 'UK', hub: 'london', eventHub: 'LONDON', neighbourhoods: LONDON_NEIGHBOURHOODS, tagline: 'Terraces, estates and the Thames', playable: true },
   new_york: { id: 'new_york', name: 'New York', country: 'US', hub: 'new_york', eventHub: 'US_METRO', neighbourhoods: NEW_YORK_NEIGHBOURHOODS, tagline: 'Brownstones, walk-ups and five boroughs', leader: { office: 'nyc_mayor', title: 'Mayor of New York City' }, playable: true },
-  berlin: { id: 'berlin', name: 'Berlin', country: 'DE', hub: 'berlin', eventHub: 'BERLIN', neighbourhoods: BERLIN_NEIGHBOURHOODS, neighbourhoodsFrom: BERLIN_NEIGHBOURHOODS_FROM, tagline: 'Courtyards, the Wall and the Spree', leader: { office: 'berlin_mayor', title: 'Governing Mayor of Berlin' }, playable: false },
+  berlin: { id: 'berlin', name: 'Berlin', country: 'DE', hub: 'berlin', eventHub: 'BERLIN', neighbourhoods: BERLIN_NEIGHBOURHOODS, neighbourhoodsFrom: BERLIN_NEIGHBOURHOODS_FROM, tagline: 'Courtyards, the Wall and the Spree', leader: { office: 'berlin_mayor', title: 'Governing Mayor of Berlin' }, playable: true },
 };
 
 export const countryProfile = (country: Country): CountryProfile => COUNTRY_PROFILES[country];

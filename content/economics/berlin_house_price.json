@@ -1,0 +1,491 @@
+{
+  "kind": "economics",
+  "id": "berlin_house_price",
+  "description": "Price of a modelled 70 m2 owner-occupied flat in Berlin, priced at the Gutachterausschuss mean for converted pre-1919 (Altbau) flats, 2015-2024 (IBB Tabellenband 2025, Tab. 28). Earlier years are scaled back with German average earnings and are model estimates. Before 1990 this stands for West Berlin.",
+  "country": "DE",
+  "city": "berlin",
+  "metric": "average_house_price",
+  "unit": "euro_cents",
+  "points": [
+    {
+      "year": 1945,
+      "value": 1322218,
+      "unit": "reichspfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1948. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured. 1945-1947 held at the 1948 level, in Reichsmark."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1948,
+      "value": 1322218,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1948. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1950,
+      "value": 1883376,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1950. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1955,
+      "value": 2709724,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1955. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1960,
+      "value": 3635246,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1960. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1965,
+      "value": 5498725,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1965. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1970,
+      "value": 7950099,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1970. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1975,
+      "value": 12993680,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1975. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1980,
+      "value": 17567816,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1980. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1985,
+      "value": 21023988,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1985. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1990,
+      "value": 24992198,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1990. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1995,
+      "value": 30187183,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 1995. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2000,
+      "value": 32326733,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 2000. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2005,
+      "value": 17399313,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 2005. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2010,
+      "value": 18556137,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2015 mean 3,010 EUR/m2 for converted flats built before 1919."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2015 price of a 70 m2 converted Altbau flat scaled by the de_average_weekly_earnings pack to 2010. No sourced Berlin price series before 2015 is used; the real 1990s-2000s Berlin slump and the 2010s boom are not captured."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2015,
+      "value": 21070000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 3,010 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2016,
+      "value": 23576000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 3,368 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2017,
+      "value": 26985000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 3,855 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2018,
+      "value": 30443000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 4,349 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2019,
+      "value": 33068000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 4,724 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2020,
+      "value": 35819000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 5,117 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2021,
+      "value": 39984000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 5,712 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2022,
+      "value": 44205000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 6,315 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2023,
+      "value": 41692000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 5,956 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2024,
+      "value": 41503000,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 28 (Gutachterausschuss fuer Grundstueckswerte in Berlin): converted flats built before 1919, mean 5,929 EUR/m2 living space, 10% outliers removed. Value is a modelled 70 m2 flat."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2025,
+      "value": 42407534,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2024 mean 5,929 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_cpi (Destatis consumer price index, rebased 2023 = 100)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www-genesis.destatis.de/genesis/online?operation=table&code=61111-0001",
+          "note": "Model estimate: 2024 anchor carried forward with the de_cpi pack."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2026,
+      "value": 43504910,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 28, 2024 mean 5,929 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_cpi (Destatis consumer price index, rebased 2023 = 100)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www-genesis.destatis.de/genesis/online?operation=table&code=61111-0001",
+          "note": "Model estimate: 2024 anchor carried forward with the de_cpi pack."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}
