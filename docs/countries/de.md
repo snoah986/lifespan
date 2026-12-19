@@ -15,8 +15,9 @@ Country: DE   Main city: berlin   PR: #2 (snoah986/lifespan)
 [x] Timeline: 94 / 88 events · decades 9/9 (8–14 each) · all sourced · verified (corrections applied)
 [x] Leaders: national 11 · city 21 · verified
 [x] Laws: 29 / 20 (federal + Berlin, 1948–2024) · verified; conditional laws anchored to chancellors
-[~] CPI 79/82 (from 1948) · earnings 82/82 · FX DM/$ 1948–98, $/€ 1999–2026 · verified
-    house price 0/11 · rent 0/11 — blocked: the IBB Wohnungsmarktbericht tables are on www.ibb.de (not yet allowed)
+[x] CPI 79/82 (from 1948) · earnings 82/82 · FX DM/$ 1948–98, $/€ 1999–2026 · verified
+    rent 23 points (Mietspiegel 2014–2023 sourced, rest modelled) · house price 27 points (Gutachterausschuss
+    2015–2024 sourced, rest modelled) · source IBB Wohnungsmarktbericht 2025 Tabellenband
 [x] Migration in rules 7 eras (1955–2026) · verified · illegal-entry rules: none yet
 [x] Education stages 7 · finance 7 points (Hörergeld, Honnef, BAföG eras) · qualifications 10 · verified
 [x] Justice systems 4 · media regimes 8, hooks 9 · sports 2 (football, handball) · verified
@@ -24,7 +25,7 @@ Country: DE   Main city: berlin   PR: #2 (snoah986/lifespan)
 [x] Shared events checked for UK/US-only wording (one fixed) · country events 40/40
 [x] Fidelity: verification pass per pack · low-confidence share 2.0% of sourced items · unknowns listed below
 [x] npm run validate:content clean · npm test clean · observer: 30 Berlin lives, 0 unresolved placeholders
-[ ] playable = true — waits for the Berlin rent and house-price packs
+[x] playable = true
 ```
 
 ## Done so far
@@ -92,9 +93,13 @@ Allied status of Berlin; the 1948–49 airlift; transit to West Germany; the Wal
 
 ## Open items and known unknowns
 
-- **Rent and house prices:** IBB Wohnungsmarktbericht (www.ibb.de) is the source. Anchors found so far: Zensus 2022
-  median net cold rent €7.67/m² (berlin.de); weighted new-let rents €12.99–13.19/m² for 2024/25. Until the packs land,
-  rent and prices fall back to shares of average earnings.
+- **Rent and house prices:** sourced only from 2014 (rent, Berliner Mietspiegel city average) and 2015 (price, the
+  Gutachterausschuss mean for converted flats built up to 1919), both from the IBB Wohnungsmarktbericht 2025 Tabellenband.
+  The flat sizes (60 m² rented, 70 m² bought) are modelled. Earlier years hold rent and prices at their 2014/2015
+  share of average earnings, so West Berlin's rent control on older flats (into the late 1980s), the 1990s–2000s slump and
+  the 2010s boom are not in the curve. The independent check judged 2000–2010 flat prices likely 1.3–1.8× too high;
+  no sourced series was found to correct them. Owner-occupied flats exist only from the WEG (in Berlin 10 Aug 1951). Rent is what a sitting tenant pays: new lets cost about twice as much (IBB median asking rent
+  2025: €15.78/m²), which the game does not yet separate.
 - **Bank rate:** no DE series (nor UK/US); mortgages use the shared 5% fallback plus the macro cycle.
 - **Not sourced yet:** Berlin's switch-over year from the teaching Staatsexamen to the Master of Education; the year of
   BAföG's 1970s grant-plus-loan change (modelled at 1976); pre-1991 naturalisation periods (discretionary; 15 years used
