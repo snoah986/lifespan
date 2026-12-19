@@ -1,0 +1,292 @@
+{
+  "kind": "laws",
+  "id": "uk_inheritance_laws_1",
+  "description": "England and Wales intestacy and family-provision law by era, 1925 to 2023: the statutory legacy and the surviving spouse's share on intestacy, the age of majority for wills and intestacy, and a court's power to vary an estate.",
+  "laws": [
+    {
+      "id": "uk_family_provision_intestate_succession_order_1993",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Family Provision (Intestate Succession) Order 1993",
+      "enacted": "1993-11-29",
+      "inForce": "1993-12-01",
+      "summary": "Raised the statutory legacy in s.46 of the Administration of Estates Act 1925 for deaths from 1 December 1993 to £125,000 where the intestate leaves issue, and £200,000 where there is no issue but certain close relatives survive.",
+      "tags": [
+        "inheritance",
+        "intestacy",
+        "statutory_legacy",
+        "spouse_inherits"
+      ],
+      "sources": [
+        {
+          "title": "The Family Provision (Intestate Succession) Order 1993 (S.I. 1993/2906)",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 1993,
+          "url": "https://www.legislation.gov.uk/uksi/1993/2906/made"
+        },
+        {
+          "title": "IHTM12122 — Succession: intestacy: distributions (England & Wales): statutory legacy",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12122"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_administration_of_estates_act_1925",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Administration of Estates Act 1925",
+      "enacted": "1925-04-09",
+      "inForce": "1926-01-01",
+      "summary": "Consolidated the administration of estates in England and Wales. Part IV abolished descent to the heir, curtesy and dower (s.45), and s.46 set one table for distributing an intestate's residuary estate: the surviving spouse took the personal chattels and a statutory legacy (originally £1,000) beside the shares of issue and other relatives.",
+      "tags": [
+        "inheritance",
+        "intestacy",
+        "spouse_inherits"
+      ],
+      "sources": [
+        {
+          "title": "Administration of Estates Act 1925",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 1925,
+          "url": "https://www.legislation.gov.uk/ukpga/Geo5/15-16/23"
+        },
+        {
+          "title": "IHTM12122 — Succession: intestacy: distributions (England & Wales): statutory legacy",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12122"
+        },
+        {
+          "title": "IHTM12121 — Succession: intestacy: distributions (England & Wales): surviving spouse or civil partner",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12121"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_intestates_estates_act_1952",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Intestates' Estates Act 1952",
+      "enacted": "1952-10-30",
+      "inForce": "1953-01-01",
+      "summary": "Amended the intestacy table for deaths after 1 January 1953. A surviving spouse leaving issue took the personal chattels, a net sum of £5,000 and a life interest in half the residue (s.1); without issue but with a parent or sibling surviving, the spouse took the chattels, £20,000 and half the residue absolutely. It also gave the surviving spouse a right to buy the matrimonial home from the estate (s.5).",
+      "tags": [
+        "inheritance",
+        "intestacy",
+        "spouse_inherits",
+        "matrimonial_home"
+      ],
+      "sources": [
+        {
+          "title": "Intestates' Estates Act 1952",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 1952,
+          "url": "https://www.legislation.gov.uk/ukpga/Geo6and1Eliz2/15-16/64"
+        },
+        {
+          "title": "IHTM12122 — Succession: intestacy: distributions (England & Wales): statutory legacy",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12122"
+        },
+        {
+          "title": "IHTM12121 — Succession: intestacy: distributions (England & Wales): surviving spouse or civil partner",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12121"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_family_law_reform_act_1969",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Family Law Reform Act 1969",
+      "enacted": "1969-07-25",
+      "inForce": "1970-01-01",
+      "summary": "Reduced the age of majority from 21 to 18 in England and Wales from 1 January 1970 (s.1), and changed the age at which a person may make a will, and the age in the statutory trusts on intestacy, from 21 to 18 (s.3).",
+      "tags": [
+        "wills",
+        "intestacy",
+        "age_of_majority"
+      ],
+      "sources": [
+        {
+          "title": "Family Law Reform Act 1969, section 1 (reduction of age of majority from 21 to 18)",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 1969,
+          "url": "https://www.legislation.gov.uk/ukpga/1969/46/section/1"
+        },
+        {
+          "title": "Family Law Reform Act 1969, section 3 (provisions relating to wills and intestacy)",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 1969,
+          "url": "https://www.legislation.gov.uk/ukpga/1969/46/section/3"
+        },
+        {
+          "title": "The Family Law Reform Act 1969 (Commencement No. 1) Order 1969 (S.I. 1969/1140)",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 1969,
+          "url": "https://www.legislation.gov.uk/uksi/1969/1140/made"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_inheritance_provision_family_dependants_act_1975",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Inheritance (Provision for Family and Dependants) Act 1975",
+      "enacted": "1975-11-12",
+      "inForce": "1976-04-01",
+      "summary": "Let a spouse, former spouse, child or dependant apply to the court for reasonable financial provision from a deceased person's estate where the will or the intestacy rules fail to make such provision (ss.1-2). It came into force on 1 April 1976 (s.27(3)).",
+      "tags": [
+        "inheritance",
+        "family_provision",
+        "wills"
+      ],
+      "sources": [
+        {
+          "title": "Inheritance (Provision for Family and Dependants) Act 1975",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 1975,
+          "url": "https://www.legislation.gov.uk/ukpga/1975/63"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_family_provision_intestate_succession_order_2009",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Family Provision (Intestate Succession) Order 2009",
+      "enacted": "2009-01-28",
+      "inForce": "2009-02-01",
+      "summary": "Raised the statutory legacy in s.46 of the Administration of Estates Act 1925 for deaths from 1 February 2009 to £250,000 where the intestate leaves issue, and £450,000 where there is no issue but certain close relatives survive.",
+      "tags": [
+        "inheritance",
+        "intestacy",
+        "statutory_legacy",
+        "spouse_inherits"
+      ],
+      "sources": [
+        {
+          "title": "The Family Provision (Intestate Succession) Order 2009 (S.I. 2009/135)",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 2009,
+          "url": "https://www.legislation.gov.uk/uksi/2009/135/made"
+        },
+        {
+          "title": "IHTM12122 — Succession: intestacy: distributions (England & Wales): statutory legacy",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12122"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_inheritance_trustees_powers_act_2014",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Inheritance and Trustees' Powers Act 2014",
+      "enacted": "2014-05-14",
+      "inForce": "2014-10-01",
+      "summary": "Rewrote the intestacy table for deaths on or after 1 October 2014: a surviving spouse or civil partner takes the whole estate where there is no issue; where there is issue, the spouse takes the personal chattels, a fixed net sum (statutory legacy, set by order under Schedule 1A) and half the residue absolutely, with the other half held for the issue.",
+      "tags": [
+        "inheritance",
+        "intestacy",
+        "statutory_legacy",
+        "spouse_inherits"
+      ],
+      "sources": [
+        {
+          "title": "Inheritance and Trustees' Powers Act 2014",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 2014,
+          "url": "https://www.legislation.gov.uk/ukpga/2014/16"
+        },
+        {
+          "title": "IHTM12121 — Succession: intestacy: distributions (England & Wales): surviving spouse or civil partner",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12121"
+        },
+        {
+          "title": "IHTM12122 — Succession: intestacy: distributions (England & Wales): statutory legacy",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12122"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_fixed_net_sum_order_2020",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Administration of Estates Act 1925 (Fixed Net Sum) Order 2020",
+      "enacted": "2020-01-14",
+      "inForce": "2020-02-06",
+      "summary": "Set the fixed net sum (statutory legacy) payable to a surviving spouse or civil partner leaving issue at £270,000 for deaths from 6 February 2020.",
+      "tags": [
+        "inheritance",
+        "intestacy",
+        "statutory_legacy",
+        "spouse_inherits"
+      ],
+      "sources": [
+        {
+          "title": "The Administration of Estates Act 1925 (Fixed Net Sum) Order 2020 (S.I. 2020/33)",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 2020,
+          "url": "https://www.legislation.gov.uk/uksi/2020/33/made"
+        },
+        {
+          "title": "IHTM12122 — Succession: intestacy: distributions (England & Wales): statutory legacy",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12122"
+        }
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "uk_fixed_net_sum_order_2023",
+      "country": "UK",
+      "jurisdiction": "england_wales",
+      "title": "Administration of Estates Act 1925 (Fixed Net Sum) Order 2023",
+      "enacted": "2023-07-05",
+      "inForce": "2023-07-26",
+      "summary": "Set the fixed net sum (statutory legacy) payable to a surviving spouse or civil partner leaving issue at £322,000 for deaths from 26 July 2023.",
+      "tags": [
+        "inheritance",
+        "intestacy",
+        "statutory_legacy",
+        "spouse_inherits"
+      ],
+      "sources": [
+        {
+          "title": "The Administration of Estates Act 1925 (Fixed Net Sum) Order 2023 (S.I. 2023/758)",
+          "publisher": "UK Parliament / legislation.gov.uk",
+          "year": 2023,
+          "url": "https://www.legislation.gov.uk/uksi/2023/758/made"
+        },
+        {
+          "title": "IHTM12122 — Succession: intestacy: distributions (England & Wales): statutory legacy",
+          "publisher": "HM Revenue & Customs",
+          "year": 2026,
+          "url": "https://www.gov.uk/hmrc-internal-manuals/inheritance-tax-manual/ihtm12122"
+        }
+      ],
+      "confidence": "high"
+    }
+  ]
+}
