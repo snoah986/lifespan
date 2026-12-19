@@ -27,6 +27,7 @@ import { addCorrespondence, correspondenceKind } from './desk';
 import { applyLegacyLifePath, applyPathEffect } from '../paths/effects';
 import { ATTRIBUTES } from './attributes';
 import { breakAnchor } from './anchors';
+import { ensureWill, makeWill } from '../systems/estate';
 import { anchorWeightBoost } from './worldView';
 import { cityName, countryOfCity, countryProfile, currencyOfCountry, lawAppliesIn, neighbourhoodsOf, regionOfCountry } from '../world/countries';
 import { assessMigration, establishMigration } from '../world/migration';
@@ -475,6 +476,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           npc.birthDay = s.day;
           npc.surname = npc.surname || s.player.surname;
           if (!s.legacy.some((member) => member.id === npc.id)) s.legacy.push({ id: npc.id, name: fullName(npc), relation: 'child', generation: 1, birthDay: npc.birthDay, parentId: s.player.id });
+          ensureWill(sim);
           log(sim, { kind: 'milestone', title: 'A child is born', text: `${npc.firstName} ${npc.surname} joined the family.`, significance: 5, npcIds: [npc.id] });
           addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${npc.firstName} ${npc.surname} has been entered in the family record.` });
           break;
@@ -505,6 +507,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
         addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${child.firstName} ${child.surname} has been entered in the family record.` });
         s.legacy.push({ id: child.id, name: fullName(child), relation: 'child', generation: 1, birthDay: child.birthDay, parentId: s.player.id });
+        ensureWill(sim);
         break;
       }
       case 'correspondence':
@@ -631,9 +634,9 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         applyStat(s, fx.target, fx.delta);
         break;
       case 'sign_will': {
-        const beneficiaries = fx.beneficiaries.map((role) => roles[role]).filter((id): id is string => Boolean(id));
-        s.player.will = { beneficiaries: [...new Set(beneficiaries)], signedDay: s.day };
-        addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Solicitor', subject: 'Signed will and estate instructions', body: `Your instructions have been recorded for ${beneficiaries.length} named beneficiary${beneficiaries.length === 1 ? '' : 'ies'}. You can revisit them as your family changes.` });
+        const beneficiaries = [...new Set(fx.beneficiaries.map((role) => roles[role]).filter((id): id is string => Boolean(id)))];
+        if (beneficiaries.length === 0) break;
+        makeWill(sim, beneficiaries);
         break;
       }
     }
