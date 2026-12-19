@@ -54,7 +54,7 @@ import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInpu
 import { inPrison } from '../paths/paths';
 import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
-import { settleEstate as settleEstateOf } from '../systems/estate';
+import { ensureWill as ensureWillOf, settleEstate as settleEstateOf } from '../systems/estate';
 import { tickVices } from '../systems/vices';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
@@ -885,6 +885,7 @@ export class Game {
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
+    ensureWillOf(sim);
     recordAnnal(sim, age);
   }
 
