@@ -187,6 +187,7 @@ relationship words near-invisible.
 
 ### C-PT-01 Childhood is thin
 Ages 2–4 have almost no events; most years have one. Raise childhood coverage (see C-S-01) so no year is empty.
+Fixed in PR pending (branch content/c-round2) — test: `src/content/childhoodCoverage.test.ts:27` (42 new early-years cards in `content/events/early_years_4.json`).
 
 ### C-PT-02 Football writing for children and repetition
 Under-6 football written like the pro game (scouts, "Derby v Ealing Villa", away fans "singing about you all week").
