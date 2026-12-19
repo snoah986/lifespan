@@ -3,6 +3,7 @@
  * four on-the-job power plays. Pure (except for the moves, which change the job and write to the log), so the UI reads
  * the same numbers the tests do.
  */
+import { minimumAge, type AgeRuleId } from '../engine/ageRules';
 import { yearOfDay, yearsBetween } from '../engine/calendar';
 import { log } from '../engine/events';
 import { multiply } from '../engine/money';
@@ -209,28 +210,52 @@ export function careerPowerMove(sim: Sim, move: CareerMove): string {
   return text;
 }
 
-/** Quick gigs for the Job Market sub-tab: short, cash-in-hand work that is always there. */
+/** Quick gigs for the Job Market sub-tab: short, cash-in-hand work. Age-gated from the one age table. */
 export interface QuickGig {
-  id: 'shift' | 'labour' | 'delivery';
+  id: 'shift' | 'labour' | 'delivery' | 'paper_round' | 'saturday_job';
   label: string;
   hint: string;
   /** As a multiple of average weekly earnings. */
   pay: number;
   energyCost: number;
+  /** Which age rule gates it: youth gigs run below 16, adult gigs from 16. */
+  ageRule: AgeRuleId;
 }
 
 export const QUICK_GIGS: readonly QuickGig[] = [
-  { id: 'shift', label: 'Pick up an extra shift', hint: 'The same work, extra hours, paid at the normal rate.', pay: 0.35, energyCost: 3 },
-  { id: 'labour', label: 'One day of labouring', hint: 'Cash at the end of the day. Hard on the back.', pay: 0.45, energyCost: 5 },
-  { id: 'delivery', label: 'Deliveries on a bike', hint: 'Evening work, weather included.', pay: 0.3, energyCost: 3 },
+  { id: 'shift', label: 'Pick up an extra shift', hint: 'The same work, extra hours, paid at the normal rate.', pay: 0.35, energyCost: 3, ageRule: 'gig' },
+  { id: 'labour', label: 'One day of labouring', hint: 'Cash at the end of the day. Hard on the back.', pay: 0.45, energyCost: 5, ageRule: 'gig' },
+  { id: 'delivery', label: 'Deliveries on a bike', hint: 'Evening work, weather included.', pay: 0.3, energyCost: 3, ageRule: 'gig' },
+  { id: 'paper_round', label: 'A paper round', hint: 'Up before school with a heavy bag. Pocket money, not a wage.', pay: 0.08, energyCost: 1, ageRule: 'youthGig' },
+  { id: 'saturday_job', label: 'A Saturday job', hint: 'A few hours in a shop or a café. Saturday gone, cash in hand.', pay: 0.12, energyCost: 2, ageRule: 'youthGig' },
 ];
+
+/** The gigs on offer now: youth gigs before 16, adult gigs from 16. The extra shift belongs to a job, not the market. */
+export function quickGigsFor(sim: Sim): QuickGig[] {
+  const age = playerAge(sim);
+  return QUICK_GIGS.filter((g) => {
+    if (g.id === 'shift') return false;
+    const gate = minimumAge(sim, g.ageRule);
+    if (age < gate) return false;
+    return g.ageRule === 'youthGig' ? age < minimumAge(sim, 'gig') : true;
+  });
+}
+
+/** Days between quick gigs: one day's cash-in-hand work a week. */
+const GIG_COOLDOWN_DAYS = 7;
 
 /** A quick gig between jobs (Job Market): cash now, stress and a thin line on the record. */
 export function takeQuickGig(sim: Sim, id: QuickGig['id']): string {
   const gig = QUICK_GIGS.find((g) => g.id === id)!;
   const p = sim.state.player;
-  if (playerAge(sim) < 15) return 'You are too young for paid work. School first.';
+  const age = playerAge(sim);
+  if (id === 'shift' && !p.job) return 'Extra shifts come with a job. Try a day of labouring instead.';
   if (p.job) return 'You already have a job. Extra hours happen through the career, not the market.';
+  if (age < minimumAge(sim, 'youthGig')) return 'You are too young for paid work. School first.';
+  if (age < minimumAge(sim, gig.ageRule)) return `That work opens at ${minimumAge(sim, gig.ageRule)}.`;
+  if (gig.ageRule === 'youthGig' && age >= minimumAge(sim, 'gig')) return 'A paper round was a school thing. Adult work pays better.';
+  const last = [...sim.state.log].reverse().find((entry) => entry.eventId === 'career_gig');
+  if (last && sim.state.day - last.day < GIG_COOLDOWN_DAYS) return 'One day of cash-in-hand work a week. You have already done yours.';
   pay(sim, multiply(awe(sim), gig.pay));
   p.stress = clamp(p.stress + gig.energyCost, 0, 100);
   p.health = clamp(p.health - 1, 0, 100);

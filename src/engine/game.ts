@@ -14,7 +14,7 @@ import type { Intensity, MinigameInput } from '../minigames/types';
 import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
 import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
-import { onBirthdayEducation, resolveEducationChoice } from '../systems/education';
+import { leavingSchoolCheck, onBirthdayEducation, resolveEducationChoice } from '../systems/education';
 import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
@@ -56,6 +56,7 @@ import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { settleEstate as settleEstateOf } from '../systems/estate';
 import { tickVices } from '../systems/vices';
+import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
 import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
@@ -741,6 +742,8 @@ export class Game {
     // 2. Birthdays
     const ageNow = playerAge(sim);
     for (let a = ageBefore + 1; a <= ageNow; a++) this.birthday();
+    // School leaving fires after the summer exams, not on the birthday before them.
+    this.push(...leavingSchoolCheck(sim));
 
     // 3. History
     this.history(from, to);
@@ -764,6 +767,7 @@ export class Game {
       studioMonthly(sim);
       this.push(...monthlyDepth(sim));
       this.push(...monthlyPower(sim));
+      this.push(...tickFines(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
       this.push(tickNotableCareer(sim));
     }

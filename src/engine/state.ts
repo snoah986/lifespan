@@ -712,6 +712,8 @@ export interface GameState {
   ventures?: VenturesState;
   /** Shared cases involving the player, crew, and named NPCs. */
   justiceLedger?: JusticeCase[];
+  /** Court fines waiting to be paid or missed (systems/fines.ts). */
+  fines?: FineRecord[];
   /** The crown: birth, marriage, coronation and the autocratic path (systems/royalty.ts). */
   royalty?: RoyaltyState;
   /** Legal career and the case on the desk (systems/law.ts). */
@@ -1079,7 +1081,9 @@ export interface VenturesState {
   last: Record<string, Day>;
   seq: number;
 }
-export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; }
+export interface JusticeCase { caseId: string; crimeType: string; city: City; year: number; perpetratorIds: string[]; stolenAmount: Money; forensicClues: string[]; witnessIds: string[]; status: 'unsolved' | 'investigating' | 'charged' | 'acquitted' | 'convicted' | 'settled' | 'paroled'; sentenceYears?: number; /** Fine or settlement paid (engine/bridges.ts). */ settlement?: Money; recordIds?: string[]; /** Convicted as a minor: youth court, youth disposal, shorter record-spending period. */ youth?: boolean; }
+/** A court fine with a due date (systems/fines.ts). */
+export interface FineRecord { id: string; amount: Money; dueDay: Day; reason: string; status: 'due' | 'paid' | 'missed'; resolvedDay?: Day; youth?: boolean; }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Serialisation (bigint-safe)
@@ -1129,6 +1133,7 @@ export function deserialiseState(json: string): GameState {
   delete legacy.fraud;
   delete legacy.fraudContacts;
   state.justiceLedger ??= [];
+  state.fines ??= [];
   state.world ??= {};
   state.activeLaws ??= [];
   state.policyModifiers ??= {

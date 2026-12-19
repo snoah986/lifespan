@@ -3,6 +3,7 @@
  * log lines here (the caller tells the story), so the content resolver can use it without an import cycle.
  */
 import { money } from '../engine/money';
+import { ageRuleReason } from '../engine/ageRules';
 import { clamp, playerAge, type Sim } from '../engine/sim';
 import { MAX_RANK, emptyPath, type PathId, type PathState } from './types';
 
@@ -17,7 +18,7 @@ export function joinBlocker(sim: Sim, id: PathId, track: 'enlisted' | 'officer' 
   const convicted = (paths.crime.convictions ?? 0) > 0;
   switch (id) {
     case 'crime':
-      if (age < 14) return 'Too young, even for this.';
+      if (ageRuleReason(sim, 'crime')) return 'Too young, even for this.';
       if (paths.intelligence.active) return 'Not while holding a security clearance.';
       return undefined;
     case 'fame':

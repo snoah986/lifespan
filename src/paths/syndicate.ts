@@ -10,6 +10,7 @@
  */
 import { log, systemCard } from '../engine/events';
 import { add, multiply, neg, zero, type Money } from '../engine/money';
+import { minimumAge } from '../engine/ageRules';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from '../engine/sim';
 import type { Card, SyndicateState } from '../engine/state';
 import { week } from '../engine/depthState';
@@ -49,7 +50,7 @@ export interface SyndicateStart {
 
 export function syndicateStarts(sim: Sim): SyndicateStart[] {
   const s = sim.state;
-  const base = playerAge(sim) < 21 ? 'Over 21s only.' : syndicateOf(sim) ? 'You already run one.' : inPrison(sim) ? 'Not from a cell.' : paths(sim).crime.active ? undefined : joinBlocker(sim, 'crime');
+  const base = playerAge(sim) < minimumAge(sim, 'crimeSyndicate') ? `Over ${minimumAge(sim, 'crimeSyndicate')}s only.` : syndicateOf(sim) ? 'You already run one.' : inPrison(sim) ? 'Not from a cell.' : paths(sim).crime.active ? undefined : joinBlocker(sim, 'crime');
   const gate = (cost: Money) => base ?? (s.player.money.units < cost.units ? `Needs ${cashText(sim, cost)} of your own money.` : undefined);
   const found = weeks(sim, FOUND_WEEKS);
   const takeover = weeks(sim, TAKEOVER_WEEKS);

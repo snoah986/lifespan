@@ -11,3 +11,5 @@ Question: … · What I assumed meanwhile: … · Status: OPEN
 - **ASSUMED:** B-S-02 puts Load / Delete (two-step confirm) / Ironman marker in Start → Settings. Loading an ended save opens the Chronicle.
 - **ASSUMED:** B-S-03 adds a `help` page ("Help & glossary") under World. Terms are static plain-words entries in `src/ui/frame/glossary.ts`.
 - **FOR A / B-M2-01:** A-M2 systems are not listed in HANDOFF.md; B-M2-01 is marked BLOCKED(A-M2 not delivered) and no A-M2 screens were built.
+### 2026-12-19 — Agent A — A-PT-03
+Question: which sourced youth record-spending periods and youth disposal names/dates should the justice packs carry? · What I assumed meanwhile: a 12-month default youth record-spending period when the active pack has no rule with `youth` in its id, and generic region wording for youth court and disposals (referral order, youth rehabilitation order, detention and training order; US and DE equivalents); sourced entries requested from Agent C in HANDOFF.md. · Status: OPEN
