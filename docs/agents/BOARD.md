@@ -33,5 +33,5 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | C-S-02 | Standing | C | Fix or flag never-firing events (after A-S-01) | TODO | |
 | C-S-03 | Standing | C | Sourced UK death rates by cause and decade | TODO | |
 | C-M2-01 | M2 | C | Inheritance and intestacy law by era (UK) | TODO | |
-| C-M2-02 | M2 | C | Fertility by decade (UK) | TODO | |
+| C-M2-02 | M2 | C | Fertility by decade (UK) | BLOCKED(proposal) | feat/c-c-m2-02-proposal |
 | C-M2-03 | M2 | C | Will, funeral and heirloom events and text | TODO | |
