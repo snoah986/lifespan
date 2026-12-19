@@ -47,7 +47,7 @@ SERIOUS rows first.
 | A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | REVIEW | feat/a-round2 PR #9 |
 | A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | REVIEW | feat/a-pt-03 PR #10 |
 | A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | REVIEW | feat/a-pt-04 PR #11 |
-| A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | REVIEW | feat/a-pt-05 PR pending |
+| A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | REVIEW | feat/a-pt-05 PR #12 |
 | A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | TODO | |
 | A-PT-07 | Playtest | A | Football realism by age band; injuries; labels — done inside A-SP-02 | BLOCKED(X-SP-01) | |
 | A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | TODO | |

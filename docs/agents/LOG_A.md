@@ -33,7 +33,7 @@ Observer: 200 lives, 1945–2010, seed demo, exit 0: mean lifespan 72.5, median 
 Assumed: early childhood now steps by season (3 months) instead of a year so seasonal cards can fire for every birthday and the clock says what it covers; seasonal detection uses the words in the event id/title (Christmas, New Year, Bonfire, Halloween, Valentine); no content schema change.
 Next: A-PT-05.
 
-### 2026-12-19 23:30 — A-PT-05 family and people — REVIEW (PR pending)
+### 2026-12-19 23:30 — A-PT-05 family and people — REVIEW (PR #12)
 Did: Sibling role casting now only uses siblings within 5 years of the player's age and creates a peer-age sibling when missing (older siblings are never cast as small children); `new_arrival_in_the_next_room` creates a real age-0 sibling NPC with the family surname instead of recasting an older sibling; `cardboard_boxes_on_moving_day` moves the household to a different neighbourhood of the same class in the same city, increments housing history moves and sets `moved_house`; parents, siblings and grandparents now all share the player's surname; given names fit South Asian / Hispanic / Vietnamese surnames from the name tables (`src/data/names.ts`, `createPerson` picks given name after surname). HANDOFF For B for the UI-only items: duplicate people/count on a screen, one relation label per relative, siblings under "Your people", friend label thresholds, date/age labels.
 Files: src/engine/events.ts, src/engine/creation.ts, src/engine/sim.ts, src/data/names.ts, src/engine/familyPeople.test.ts, docs/agents/HANDOFF.md, docs/agents/BOARD.md, docs/agents/PLAYTEST_BUGS.md, docs/agents/LOG_A.md.
 Checks: typecheck exit 0; `npm test` 160 files / 1318 tests passed; `npm run validate:content` exit 0 (87 files, 892 events, 69 laws).
