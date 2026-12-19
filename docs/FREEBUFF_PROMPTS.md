@@ -316,14 +316,14 @@ DESIGN RULES — the owner chose these; do not drift:
 - Cinematic, full-screen, dark, colour by section, serif (Newsreader) for story and sans (Inter) for data.
 - Words, not raw numbers: every number the player sees has a specific word next to it ("Comfortable — £1,240 in
   the bank"). Reuse the existing word helpers in src/ui/frame/ before writing a new one.
-- Feed is home. Left rail grouped. Each page opens with its PageHero (src/ui/frame/pageHero.ts). No page may be an
+- Feed is home. Left rail grouped. Each page opens with its PageHero (src/ui/frame/pageHeroModel.ts). No page may be an
   empty box: if there is nothing yet, say in one sentence what will fill it and how.
 - No dead ends: every panel has a way forward or back, with the keyboard, the mouse and the gamepad.
 - Full gamepad navigation and keyboard navigation for everything you add. Test focus order.
 - Must look right at 1920×1080 and 2560×1440, and scale to 4K.
 - The UI reads game state; it never changes it except through the Game API (advance, choose, acknowledge, and the
   action functions Agent A lists in HANDOFF.md). No gameplay logic in React components: put pure helpers in a .ts
-  file next to the component and test them there (the pattern of src/ui/frame/pageHero.ts).
+  file next to the component and test them there (the pattern of src/ui/frame/pageHeroModel.ts).
 - Hidden traits: never read them in any live-play component. Only ChronicleView may show them, after death.
 - Minigames implement MinigameModule from src/minigames/types.ts, take only the contract's input, use the
   `minigame` RNG stream passed in, and have a preview page in src/minigames/index.html. Follow the folder layout of

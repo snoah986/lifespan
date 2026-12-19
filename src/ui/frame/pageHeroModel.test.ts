@@ -3,7 +3,7 @@ import { loadContentDir } from '../../content/loader';
 import { createLifeState } from '../../engine/creation';
 import { Game } from '../../engine/game';
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from '../../engine/attributes';
-import { pageHero } from './pageHero';
+import { pageHero } from './pageHeroModel';
 import type { PageId } from './sections';
 
 const content = loadContentDir('content');

@@ -6,7 +6,7 @@ import type { Game } from '../../engine/game';
 import { Portrait } from './Portrait';
 import { useProfiles } from './Profiles';
 import { subjectOf } from './YouPanel';
-import { faceCaption, pageHero } from './pageHero';
+import { faceCaption, pageHero } from './pageHeroModel';
 import type { PageId } from './sections';
 
 export function PageHero({ game, page }: { game: Game; page: PageId }) {
