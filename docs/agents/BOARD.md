@@ -43,13 +43,13 @@ SERIOUS rows first.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| A-PT-01 | Playtest | A | SERIOUS: football is the career; wire the notable track into football.ts; block full-time jobs | TODO | |
+| A-PT-01 | Playtest | A | SERIOUS: football is the career — now done as A-SP-02 (Sports redesign); no separate patch | BLOCKED(X-SP-01) | |
 | A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | TODO | |
 | A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | TODO | |
 | A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | TODO | |
 | A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | TODO | |
 | A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | TODO | |
-| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels | TODO | |
+| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels — done inside A-SP-02 | BLOCKED(X-SP-01) | |
 | A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | TODO | |
 | A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | TODO | |
 | A-PT-10 | Playtest | A | Minigame era skin for future decades | TODO | |
@@ -92,3 +92,26 @@ Start these only after your lane's SERIOUS playtest rows are in REVIEW.
 | C-CR-05 | Crime | C | Event cards: street, knife, grooming, community and families, five crime types, three cities | BLOCKED(X-CR-01) | |
 | C-CR-06 | Crime | C | Slang and voice grammar packs per city and era; music scene packs | BLOCKED(X-CR-01) | |
 | B-CR-01 | Crime | B | Screens: crew, belonging, Map turf layer, court, release studio | BLOCKED(X-CR-01) | |
+
+## Sports redesign
+
+Plan: `docs/SPORTS_REDESIGN.md` (owner survey 19 Dec 2026). One sport engine and one Sport screen for every sport;
+football first. Replaces the football playtest patches A-PT-01 and A-PT-07. Rows marked BLOCKED(X-SP-01) wait for
+Claude Code's contracts. Social app and fame overlay wait for the fame rework survey.
+
+| Id | Milestone | Lane | Title | Status | Branch / PR |
+|----|-----------|------|-------|--------|-------------|
+| X-SP-01 | Sports | X | Contracts: sport skills, sport pack schema (skills, age curve, fixtures, transfer rules, key moments), swipe minigame archetype, sport event stream | TODO | |
+| A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | BLOCKED(X-SP-01) | |
+| A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | BLOCKED(X-SP-01) | |
+| A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | BLOCKED(X-SP-01) | |
+| A-SP-05 | Sports | A | Transfers full flow: rumour → bid → negotiation → agent and terms → medical → signing; agent NPC; push / block; loans, free agency | BLOCKED(X-SP-01) | |
+| A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | BLOCKED(X-SP-01) | |
+| A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | BLOCKED(X-SP-01) | |
+| B-SP-01 | Sports | B | Sport screen, matchday-programme look, player view (Me, Club, Training, Contract, Media, Life, Pathway); replaces FootballPanel / FootballWorkspace / Pitch & Locker Room | BLOCKED(X-SP-01) | |
+| B-SP-02 | Sports | B | Swipe key-moment minigame module (mouse, touch, gamepad), football setups, chained moments, skippable | BLOCKED(X-SP-01) | |
+| B-SP-03 | Sports | B | Swipe setups for rugby, basketball, handball; athletics timing; boxing openings | BLOCKED(X-SP-01) | |
+| B-SP-04 | Sports | B | Transfer flow screens; manager view (squad, tactics, board) | BLOCKED(X-SP-01) | |
+| C-SP-01 | Sports | C | Sport packs: skills, age curves and competition structure by era for every sport and country (sourced; research now) | TODO | |
+| C-SP-02 | Sports | C | Invented clubs and crests per tier and city; very specific skill words per sport | BLOCKED(X-SP-01) | |
+| C-SP-03 | Sports | C | Key-moment, transfer, agent, dressing-room, life-around-the-game and manager event text per sport | BLOCKED(X-SP-01) | |

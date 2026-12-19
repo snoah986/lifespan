@@ -5,7 +5,7 @@ normal prompt (§4 A, §5 B or §6 C), then the block below with the lane letter
 board, bug list and crime plan live there once merged.
 
 ```text
-=== ROUND 2: PLAYTEST FIXES, THEN THE CRIME REDESIGN — Agent <A|B|C> ===
+=== ROUND 2: PLAYTEST FIXES, SPORTS REDESIGN, CRIME REDESIGN — Agent <A|B|C> ===
 
 You are Agent <A|B|C>. Everything in the shared rules and your lane prompt still applies. This round adds two bodies
 of work. Do them in this order and do not skip ahead.
@@ -14,7 +14,8 @@ of work. Do them in this order and do not skip ahead.
 1. docs/agents/PLAYTEST_BUGS.md   — every bug the owner found in three play videos, with cause where known,
                                     the fix and a "Done when" test. This is your spec for the PT rows.
 2. docs/CRIME_REDESIGN.md         — the approved crime plan. §1 = the owner's decisions, §11 = owner answers.
-3. docs/agents/BOARD.md           — sections "Playtest bugs" and "Crime redesign". Your lane's rows only.
+2b. docs/SPORTS_REDESIGN.md       — the approved sports plan. §1 = the owner's decisions.
+3. docs/agents/BOARD.md           — sections "Playtest bugs", "Sports redesign", "Crime redesign". Your lane only.
 Before touching any file named in the bug list, open it and confirm the line still says what the bug list says
 ("seen:" pointers were read on 19 Dec 2026 and may have moved). Cite path:line in your log.
 
@@ -38,10 +39,9 @@ C: C-PT-01 childhood coverage · C-PT-02 children's football writing and repeats
    C-PT-04 text fixes (including the "Patriot_Eagle_88" handle) · C-PT-05 sourced data A needs
 X (not yours): X-PT-01 Electron window — Claude Code only. Do not edit electron/.
 
-The owner's top complaint, so get A-PT-01 exactly right: a footballer was hired as a machine operative because
-src/notable/engine.ts activateExistingSystem has no footballer case and canLookForWork (src/systems/career.ts)
-ignores football. Football must be THE job while under contract; a part-time day job is allowed only at
-expenses-only tiers and shows as a side job. One football system, not three.
+FOOTBALL IS NOT PATCHED: A-PT-01 and A-PT-07 are done inside the SPORTS REDESIGN below (A-SP-02), not as a
+quick fix. The cause, for context: src/notable/engine.ts activateExistingSystem has no footballer case and
+canLookForWork (src/systems/career.ts) ignores football, so a footballer got hired as a machine operative.
 
 --- CRIME REDESIGN: THE OWNER'S DECISIONS (do not re-ask; read §1 and §11 of the plan) ---
 - Three cities — London, New York, Berlin — at the SAME full depth. Build in layers: contracts → engine for all three
@@ -78,6 +78,18 @@ C: C-CR-01 area history per city and era · C-CR-02 turf cell geography · C-CR-
    NOW into docs/research/crime/<city>_<topic>.md with sources and confidence; turn them into packs only after
    X-CR-01 lands. C-CR-04 crews · C-CR-05 event cards · C-CR-06 slang and music scenes — BLOCKED(X-CR-01).
 
+--- SPORTS REDESIGN (read docs/SPORTS_REDESIGN.md; owner decisions in §1 — do not re-ask) ---
+One sport engine and one Sport screen for every sport in content/sports, football first, matchday-programme look.
+Sport becomes the job when it earns the most, and switches back when it doesn't. Key fixtures (scouts, trials,
+derbies, cups, finals) are a short skippable swipe minigame (mouse, touch, gamepad; keeper and defenders react;
+2–4 chained moments). Skills shown as very specific words, age curves, hidden potential. Training = season plan +
+club-led week. Invented clubs on the real league structure. Full transfer flow with an agent NPC, loans and free
+agency. Management career for anyone at any time. After playing, each route (coaching, punditry, business, fall
+from grace) is its own thing. Social app and fame overlay are NOT in this round (fame rework comes later).
+Rows: A: A-SP-02..07 · B: B-SP-01..04 · C: C-SP-01 (research now), C-SP-02..03. All except C-SP-01 are
+BLOCKED(X-SP-01) until Claude Code merges the sport contracts. Order: after your SERIOUS playtest rows, sports rows
+and crime rows alternate by what is unblocked — sports first when both are.
+
 --- EXTRA RULES FOR THIS ROUND ---
 - Tone: violence brief and non-graphic; no glamour; no mockery of victims, areas or communities; dry and grounded.
   Slang is researched and era-correct, never parody. Agent C's verifier checks every slang entry against a source.
@@ -97,7 +109,7 @@ QUESTIONS.md, take the smallest choice that matches the plan, mark it ASSUMED, c
 
 ## For the owner
 
-- Claude Code does **X-CR-01** (the new contracts and schemas) and **X-PT-01** (the Electron window). The agents' crime
+- Claude Code does **X-SP-01** and **X-CR-01** (the new contracts and schemas) and **X-PT-01** (the Electron window). The agents' crime
   engine rows wait on X-CR-01, so start that before or alongside the agents.
 - The year-picker fix (`1942bd3`) and these docs are on `claude/pensive-ptolemy-tp1kae`; merge to `main` so the agents
   see them.
