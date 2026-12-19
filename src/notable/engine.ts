@@ -8,6 +8,7 @@
  */
 import { log } from '../engine/events';
 import { money, neg, type Money } from '../engine/money';
+import { minimumAge } from '../engine/ageRules';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import type { AttributeId } from '../engine/attributes';
 import type { Day } from '../engine/calendar';
@@ -104,7 +105,8 @@ export function entryBlocked(sim: Sim, id: NotableCareerId): string | undefined 
   const state = sim.state;
   const track = trackOf(sim, id);
   if (track?.active) return 'You are already on this track.';
-  if (playerAge(sim) < def.minAge) return `Opens at ${def.minAge}.`;
+  const minAge = id === 'syndicate' ? minimumAge(sim, 'crimeOrganised') : def.minAge;
+  if (playerAge(sim) < minAge) return `Opens at ${minAge}.`;
   if (id === 'royalty' && !state.royalty?.active) return 'This track belongs to a royal birth or marriage.';
   if (track?.cooldownUntil && state.day < track.cooldownUntil) return `They will see you again from ${track.cooldownUntil - state.day} days.`;
   if (state.law?.disbarred && id === 'lawyer') return 'A disbarred lawyer does not practise again.';
@@ -756,7 +758,8 @@ export function notableSummary(sim: Sim, id: NotableCareerId) {
 
 export function notableAgeBlock(sim: Sim, id: NotableCareerId): string | undefined {
   const def = NOTABLE_CAREERS[id];
-  if (playerAge(sim) < def.minAge) return `Opens at ${def.minAge}.`;
+  const minAge = id === 'syndicate' ? minimumAge(sim, 'crimeOrganised') : def.minAge;
+  if (playerAge(sim) < minAge) return `Opens at ${minAge}.`;
   if (id === 'royalty' && !sim.state.royalty?.active) return 'Royal only.';
   return undefined;
 }

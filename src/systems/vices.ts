@@ -3,6 +3,7 @@
  * charges for it later in addiction, health, failed tests and leaks. Paranoia is computed from the life being lived:
  * police heat, public heat, open cases, overwork and the things already leaked about you.
  */
+import { ageRuleReason } from '../engine/ageRules';
 import { log } from '../engine/events';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { multiply, neg, type Money } from '../engine/money';
@@ -62,7 +63,7 @@ export function addictionLabel(value: number): string {
 export function useVice(sim: Sim, id: ViceId): string {
   const s = sim.state;
   const def = VICE_DEFS[id];
-  if (playerAge(sim) < 18) return 'Not yet. The door staff are not stupid.';
+  if (ageRuleReason(sim, 'vices')) return 'Not yet. The door staff are not stupid.';
   if (s.player.health < 20) return 'You are too ill for that tonight. A doctor would say the same, louder.';
   const cost = multiply(awe(sim), def.costWeeks);
   if (s.player.money.units < cost.units) return 'You cannot cover it this week.';

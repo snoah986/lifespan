@@ -11,6 +11,7 @@
 import { yearOfDay } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { add, multiply, neg, zero, type Money } from '../engine/money';
+import { minimumAge } from '../engine/ageRules';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from '../engine/sim';
 import type { Card, FraudScheme } from '../engine/state';
 import { week } from '../engine/depthState';
@@ -52,7 +53,7 @@ function hasCompany(sim: Sim): boolean {
 
 export function schemeBlocker(sim: Sim, def: SchemeDef): string | undefined {
   const s = sim.state;
-  if (playerAge(sim) < 21) return 'Over 21s only.';
+  if (playerAge(sim) < minimumAge(sim, 'crimeSyndicate')) return `Over ${minimumAge(sim, 'crimeSyndicate')}s only.`;
   if (inPrison(sim)) return 'Not from a cell.';
   if ((s.schemes ?? []).filter((x) => x.status === 'running').length >= 3) return 'Three schemes is as many as anyone can keep straight.';
   if ((s.schemes ?? []).some((x) => x.kind === def.kind && x.status === 'running')) return 'Already running.';

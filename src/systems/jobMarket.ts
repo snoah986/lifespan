@@ -13,6 +13,7 @@ import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log } from '../engine/events';
 import { multiply, type Money } from '../engine/money';
 import { RECORD_BARRED, careerDoor } from '../engine/pipelines';
+import { minimumAge } from '../engine/ageRules';
 import { clamp, playerAge, type Sim } from '../engine/sim';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { pathOccupied } from '../paths/paths';
@@ -94,6 +95,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   const reqs: VacancyRequirement[] = [];
   const age = playerAge(sim);
   if (age < c.minAge) reqs.push({ label: 'Minimum age', detail: `${c.minAge}`, met: false, hard: true });
+  if (p.education.stage !== 'finished') reqs.push({ label: 'Education', detail: 'Finish school first', met: false, hard: true });
   reqs.push({ label: 'Qualification', detail: qualificationName(sim, c.qualification), met: p.education.level >= c.qualification, hard: true });
   if (c.opens) reqs.push({ label: 'Route in', detail: door.reasons.join('; '), met: door.open, hard: true });
   const months = experienceMonths(sim, c.id);
@@ -152,7 +154,7 @@ function marketClosed(sim: Sim): string | undefined {
   if (pathOccupied(sim)) return 'Your other life takes all your time.';
   if (p.education.stage !== 'finished') return 'Finish your education first.';
   const age = playerAge(sim);
-  if (age < 15) return 'Too young to work.';
+  if (age < minimumAge(sim, 'jobs')) return 'Too young to work.';
   if (age >= retirementAge(sim)) return 'Past retirement age.';
   return undefined;
 }
