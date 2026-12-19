@@ -41,7 +41,7 @@ Observer: 200 lives, 1945–2010, seed demo, exit 0: mean lifespan 72.4, median 
 Assumed: siblings more than 5 years apart are not cast in child sibling roles; named cultural pools for given names are small generic lists (not sourced); moving-day card always moves the household when it fires.
 Next: A-PT-06.
 
-### 2026-12-19 23:40 — A-PT-06 money, wages and prices — REVIEW (PR pending)
+### 2026-12-19 23:40 — A-PT-06 money, wages and prices — REVIEW (PR #13)
 Did: Youth pay now uses `youthWageMultiplier(age)` (`src/engine/sim.ts`): under 18 = 0.6 of adult, 18–20 = 0.8, 21+ = 1.0; applied in `weeklyWage` and in job-market advertised pay (`src/systems/jobMarket.ts`). `homePrice` (`src/systems/finance.ts`) now values the typical home once a year (1 January), so it no longer changes each month. Added `roundForDisplay(money, date)` in `src/engine/money.ts` (nearest £1 for £100–£999, £10 for £1,000–£9,999, £100 for £10,000+, small sums exact) as the display rule for B. `netWorth` (engine) already counts cash, savings, index fund, pension, home equity and car equity; tests lock that. HANDOFF For B: apply the rounding rule, use `netWorth` on Business/Shell, fix "need £ more" shortfall text. HANDOFF For C + QUESTIONS: sourced youth/apprentice wage rates by era (ASSUMED 0.6/0.8 until then).
 Files: src/engine/sim.ts, src/engine/money.ts, src/systems/jobMarket.ts, src/systems/finance.ts, src/systems/moneyWages.test.ts, docs/agents/HANDOFF.md, docs/agents/QUESTIONS.md, docs/agents/BOARD.md, docs/agents/PLAYTEST_BUGS.md, docs/agents/LOG_A.md.
 Checks: typecheck exit 0; `npm test` 160 files / 1322 tests passed; `npm run validate:content` exit 0 (87 files, 892 events, 69 laws).

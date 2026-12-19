@@ -102,7 +102,7 @@ Fixed in PR #12 — test: `src/engine/familyPeople.test.ts` (4 tests).
 - "Need £2,986.57 more" doesn't match the price minus cash.
 - Net worth differs by page (£3,974.70 vs £3,030.60 on Business — car left out). One function for net worth.
 Done when: tests for youth wage < adult wage, one net-worth function used everywhere.
-Fixed in PR pending — test: `src/systems/moneyWages.test.ts` (4 tests).
+Fixed in PR #13 — test: `src/systems/moneyWages.test.ts` (4 tests).
 
 ### A-PT-07 Football realism (until A-PT-01 unifies it)
 - Kids football written as the pro game: "not picked" at under-6, scout bar at 5, rating 5.7 at 7.
