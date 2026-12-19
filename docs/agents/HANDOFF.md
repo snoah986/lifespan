@@ -55,4 +55,13 @@ For B (`src/ui/`):
 - Age labels: "Infancy" at 4, "first steps" at 2, "Fetch things and be useful" at 1 come from UI copy; align them with `stageForAge` (early childhood 0–5, childhood 6–12, adolescence 13–17).
 - "The Pile-on" (`daily_d_pile_on` in `content/events/daily_pulse_2020s.json`): verify the choice label shown matches the outcome text; the content pairing is C's lane, send C the mismatch if the content itself is off.
 
+### 2026-12-19 — Engine side of A-PT-08 completed; partial-row engine helpers (PR #14)
+- Letters: use `markInboxRead(sim, read, id?)` and `unreadMailCount(sim)` from `src/engine/desk.ts` for Desk toggles and every badge. `log()` now writes one entry per headline per day, so "A record follows you" cannot appear twice.
+- Mood/age words: use `moodWord(player)` and `ageWord(age)` from `src/engine/stateWords.ts`. `moodWord` never returns thriving when stress is 80+; `ageWord(4)` is Child, `ageWord(2)` is Toddler, `ageWord(1)` is Baby. B replaces the local word tables with these.
+- A-PT-05 helpers: `dedupePeople`, `relationLabel`, `friendStanding` in `src/systems/people.ts`; use them for the People list and friend rows.
+- A-PT-06 helpers: `householdNetWorth(sim)` in `src/systems/estate.ts` (one total including the portfolio) and `shortfall(target, money)` in `src/engine/money.ts`; use them for the Money page and Business shortfall text.
+- A-PT-09: `neighbourhoodProfile` now gives each named district its own rent, transport, opportunity, crime and housing-access values (`src/world/neighbourhoods.ts`); the map UI should show those values instead of one shared description. Sourced district data still comes from C-PT-05.
+- A-PT-10: `eraLabel` in `src/minigames/factory_conveyor/skins.ts` shows the real decade for 2030 and later (2042 → 2040s) while keeping the newest scanner skin; `eraPalette(year)` gives the fallback palette.
+- For C: the early-years choice label "Fetch things and be useful" still appears at age 1 in content; move it to age 2+ or change the wording. Check "The Pile-on" choice/outcome copy in `daily_d_pulse_2020s.json` as well (engine mapping now tested).
+
 ## For the owner

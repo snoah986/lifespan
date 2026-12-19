@@ -56,3 +56,16 @@ Checks: typecheck exit 0; `npm test` 162 files / 1324 tests passed; `npm run val
 Observer: not run — no simulation behaviour changed (log/turning-point query and tests only).
 Assumed: turning-point prefixes career_, path_arrest, path_trial, justice_, crime_, fine_ plus the two record/sentence titles.
 Next: none completed after this; A-PT-09, A-PT-10, M2, BUG and S rows remain TODO on the board (see handoff).
+
+### 2026-12-19 23:55 — A-PT-08 engine side completed; partial-row engine helpers — REVIEW (PR #14)
+Did: `log()` dedupe per day+title; `markInboxRead`/`unreadMailCount` in desk.ts; `src/engine/stateWords.ts` (`moodWord`, `ageWord`); `src/systems/people.ts` (`dedupePeople`, `relationLabel`, `friendStanding`); `householdNetWorth` in estate.ts; `shortfall` in money.ts. Tests: `src/systems/stateSticks.test.ts` now 7 tests covering every A-PT-08 engine bullet plus the helper rules.
+Checks: typecheck exit 0; `npm test` 164 files / 1334 tests passed; `npm run validate:content` exit 0. Observer result recorded in next entry.
+For B/C: see HANDOFF.md entry (use the engine helpers; age-1 content label for C).
+
+### 2026-12-19 23:56 — A-PT-09 map districts engine plumbing — REVIEW (PR pending)
+Did: `src/world/neighbourhoods.ts` now gives every district a distinct profile: hand-set baselines for named London, New York and Berlin districts, plus a stable name-based offset for other districts (housing access kept at base for unnamed districts so the deposit rule stays unchanged). `src/world/districts.test.ts` (2 tests): London named districts have distinct profiles and expected rent order; unnamed London and New York districts differ.
+Checks: as above (same tree). Observer run after full tree; result to follow. Assumed: modelled baselines until C-PT-05 sourced data lands; flagged in HANDOFF.
+
+### 2026-12-19 23:57 — A-PT-10 minigame era skin for future decades — REVIEW (PR pending)
+Did: `src/minigames/factory_conveyor/skins.ts` `eraLabel` returns the real decade for 2030+ (2042 → 2040s) instead of 2010s–20s; latest scanner skin still used for future dates; added `eraPalette(year)`. `src/minigames/factory_conveyor/eraLabel.test.ts` (3 tests): latest skin fallback for 2040s, future labels, past labels unchanged.
+Checks: as above. No simulation change.

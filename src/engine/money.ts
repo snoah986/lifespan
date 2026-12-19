@@ -413,3 +413,9 @@ export interface MoneyJson {
 
 export const moneyToJson = (a: Money): MoneyJson => ({ currency: a.currency, units: a.units.toString() });
 export const moneyFromJson = (j: MoneyJson): Money => money(j.currency, BigInt(j.units));
+
+/** How much is missing to reach a target; zero when the money is enough. Same currency only. */
+export function shortfall(target: Money, money: Money): Money {
+  if (target.currency !== money.currency) throw new Error(`Currency mismatch: ${target.currency} vs ${money.currency}`);
+  return { currency: target.currency, units: target.units > money.units ? target.units - money.units : 0n };
+}

@@ -113,6 +113,8 @@ export const MAX_NEMESES_PER_LIFE = 2;
 // Logging
 
 export function log(sim: Sim, entry: Omit<LogEntry, 'day' | 'age'>): void {
+  // One life entry per title per day: a milestone and its knock-on must not both write the same headline.
+  if (sim.state.log.some((e) => e.day === sim.state.day && e.title === entry.title)) return;
   sim.state.log.push({ day: sim.state.day, age: playerAge(sim), ...entry });
 }
 

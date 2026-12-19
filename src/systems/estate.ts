@@ -9,6 +9,7 @@ import { log } from '../engine/events';
 import { isAlive, netWorth, type Sim } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
 
+
 export const CHARITY_ID = 'charity';
 
 export interface BeneficiaryOption {
@@ -31,6 +32,13 @@ export interface WillPreview {
   estate: Money;
   rows: WillPreviewRow[];
   problem?: string;
+}
+
+/** One household total: cash, home, car, savings, funds and pension plus the investment portfolio. */
+export function householdNetWorth(sim: Sim): Money {
+  const base = netWorth(sim.state.player);
+  const portfolio = portfolioNetWorth(sim);
+  return portfolio.currency === base.currency ? add(base, portfolio) : base;
 }
 
 export function beneficiaryOptions(sim: Sim): BeneficiaryOption[] {
