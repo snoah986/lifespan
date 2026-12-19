@@ -31,7 +31,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | B-M2-01 | M2 | B | Screens for each finished A-M2 system (split as A delivers) | TODO | |
 | C-S-01 | Standing | C | Childhood events to 250+, no age band under 100 | TODO | |
 | C-S-02 | Standing | C | Fix or flag never-firing events (after A-S-01) | TODO | |
-| C-S-03 | Standing | C | Sourced UK death rates by cause and decade | TODO | |
+| C-S-03 | Standing | C | Sourced UK death rates by cause and decade | BLOCKED(proposal) | feat/c-c-s-03-proposal |
 | C-M2-01 | M2 | C | Inheritance and intestacy law by era (UK) | TODO | |
 | C-M2-02 | M2 | C | Fertility by decade (UK) | TODO | |
 | C-M2-03 | M2 | C | Will, funeral and heirloom events and text | TODO | |
