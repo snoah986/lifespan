@@ -418,7 +418,7 @@ const CRISIS_TEXT = /raid|dawn|sfo|sec |subpoena|indict|impeach|coup|betray|ambu
  * Routine cards keep the standard centred holo modal.
  */
 export function isPriorityTransmission(card: Card | undefined): boolean {
-  if (!card || card.outcome) return false;
+  if (!card) return false;
   if (card.interrupt === 'danger' || card.wildcard) return true;
   return CRISIS_CATEGORIES.has(card.category) || CRISIS_TEXT.test(card.eventId) || CRISIS_TEXT.test(card.title);
 }

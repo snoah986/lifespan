@@ -47,7 +47,15 @@ export function App() {
         />
       );
     case 'settings':
-      return <AppSettings onBack={() => setScreen({ name: 'title' })} />;
+      return (
+        <AppSettings
+          onBack={() => setScreen({ name: 'title' })}
+          onLoad={async (id) => {
+            const game = Game.load(await saves.read(id), content);
+            setScreen(game.state.ended ? { name: 'chronicle', game } : { name: 'play', game });
+          }}
+        />
+      );
     case 'create':
       return (
         <Descent

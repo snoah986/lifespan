@@ -11,13 +11,14 @@ import { PublicLifePanel } from './PublicLifePanel';
 import { PropertyPanel } from './PropertyPanel';
 import { FamilyPanel } from './FamilyPanel';
 import { LifestylePanel } from './LifestylePanel';
-import { VICE_DEFS, activeInjuries, addictionLabel, computeParanoia, recoveryOptions, seekRecovery, useVice } from '../systems/vices';
-import { MEMOIR_KINDS, groomHeir, heirPreview, heirSummary, legacyTitleFor, memoirEligible, releaseWork, worksOf } from '../systems/memoir';
+import { ProfilePage } from './ProfilePage';
+import { GlossaryPage } from './GlossaryPage';
+import { HealthMindPage } from './HealthMindPage';
 import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } from '../systems/npcMemory';
 import { useCallback, useEffect, useState } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
-import { lifeEventTitle, reputationTagLabel } from '../engine/lifeEvents';
+import { lifeEventTitle } from '../engine/lifeEvents';
 import type { Game, AdvanceMode, AdvanceResult } from '../engine/game';
 import { laterInLife, type DrawerTab, type TabAccess } from '../engine/earlyLife';
 import { formatMoney } from '../engine/money';
@@ -28,6 +29,7 @@ import type { RandomStream } from '../engine/rng';
 import type { MinigameInput, MinigameModule } from '../minigames/types';
 import { findMinigame, findPlayable } from './minigames';
 import { MinigameHost } from './MinigameHost';
+import { advanceSummary } from './frame/advanceNote';
 import { MinigameErrorBoundary } from './MinigameErrorBoundary';
 import { Desk } from './Desk';
 import { PathSummary } from './PathsPanel';
@@ -61,9 +63,11 @@ import { StreetBackdrop } from './frame/StreetBackdrop';
 import { PageHero } from './frame/PageHero';
 import { Portrait } from './frame/Portrait';
 import { StatWordView, YouPanel, subjectOf } from './frame/YouPanel';
-import { AppSettings } from './frame/StartPage';
+import { AudioSettings } from '../audio/AudioSettings';
+import { playSfx, startMusicBed, stopMusicBed } from '../audio/audio';
 import { SECTIONS, sectionOf, visiblePages, visibleSections, type PageId } from './frame/sections';
 import { statWord } from './frame/words';
+import { youPageAccess } from './lifeGates';
 import { MapMode } from './map/MapMode';
 import { PathTakeover, TAKEOVER_PAGES } from './frame/PathTakeover';
 import { PersonLink, ProfilesProvider, useProfiles } from './frame/Profiles';
@@ -105,6 +109,13 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     if (game.checkNotableOutreach()) setTick((t) => t + 1);
   }, [game]);
 
+  // Sound (B-S-01): a quiet era bed while playing, cues on cards and choices.
+  useEffect(() => {
+    startMusicBed(yearOfDay(game.state.player.birthDay));
+    return () => stopMusicBed();
+  }, [game]);
+
+
   const s = game.state;
   const imprisoned = inPrison(game.sim);
   // Early life: adult systems wait under "Later in life" until the life reaches them (engine/earlyLife.ts).
@@ -121,6 +132,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     requestAnimationFrame(() => document.querySelector('.frame-page')?.scrollTo({ top: 0 }));
   };
   const card = game.currentCard;
+  useEffect(() => { if (card?.id) playSfx('card'); }, [card?.id]);
   const activeNotable = activeCareerForTab(game.sim, activePage);
   // Keep the normal layout while an entry scene is open, so its result (rank, tier, rejection) is actually seen.
   const notableMode = Boolean(activeNotable) && !card && !entryCareer;
@@ -217,12 +229,14 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   };
   /** Answer the card and stay on it: the aftermath beat shows what the choice did before Continue. */
   const choose = (id: string) => {
+    playSfx('choice');
     setSnapshot(snapshotFor(game));
     game.choose(id);
     refresh();
   };
   const acknowledge = () => {
     const wasDeath = card?.eventId === 'death';
+    playSfx(wasDeath ? 'death' : 'choice');
     game.acknowledge();
     setSnapshot(undefined);
     refresh();
@@ -304,7 +318,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                   }
                 />
               )}
-              {activePage === 'you' && <YouPage game={game} onChange={refresh} />}
+              {activePage === 'you' && <ProfilePage game={game} onPage={changePage} onChange={refresh} />}
+              {activePage === 'health' && <HealthMindPage game={game} onChange={refresh} />}
               {activePage === 'custody' && (
                 <>
                   <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />
@@ -331,6 +346,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <Desk game={game} onChange={refresh} />}
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
+              {activePage === 'help' && <GlossaryPage />}
               {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
               {(activePage === 'service' || activePage === 'founder' || activePage === 'finance') && !activeNotable && <p className="empty">Nothing here yet.</p>}
             </>
@@ -353,7 +369,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               <Portrait who={subjectOf(s.player, s.day)} size={40} />
               <span>
                 <strong>{s.player.firstName}</strong>
-                <small className={s.player.money.units < 0n ? 'tone-bad' : ''}>{formatMoney(s.player.money, { date: s.day })}</small>
+                {youPageAccess(game.age).showMoney && (
+                  <small className={s.player.money.units < 0n ? 'tone-bad' : ''}>{formatMoney(s.player.money, { date: s.day })}</small>
+                )}
               </span>
             </button>
           </div>
@@ -433,46 +451,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     </div>
     </ProfilesProvider>
   );
-}
-
-/** You, in full: the face, how you are in words, every visible attribute, and the body, the vices and the legacy. */
-function YouPage({ game, onChange }: { game: Game; onChange: () => void }) {
-  const p = game.state.player;
-  return (
-    <div className="you-page">
-      <div className="you-page-top">
-        <YouPanel game={game} onProfile={() => undefined} />
-        <section className="you-attrs">
-          <h2>What you are made of</h2>
-          <p className="meta">Words first; hover for the number. What stays hidden about you only shows in the Chronicle.</p>
-          <div className="you-attr-grid">
-            {VISIBLE_ATTRIBUTE_IDS.map((id) => (
-              <StatWordView key={id} scale="attribute" value={p.attributes[id]} label={attributeLabel(id)} />
-            ))}
-          </div>
-          <ReputationTags game={game} />
-        </section>
-      </div>
-      {Object.values(p.paths).some((path) => path.active || path.busy || path.heat >= 15) && (
-        <Group title="Other lives">
-          <PathSummary game={game} />
-        </Group>
-      )}
-      <StageColumns>
-        <ObjectivesBox game={game} />
-        <RivalWatch game={game} />
-      </StageColumns>
-      <Vitals game={game} onChange={onChange} />
-      <LifeEvents game={game} onChange={onChange} />
-      <LegacyDesk game={game} onChange={onChange} />
-    </div>
-  );
-}
-/** One line on what a fast-forward did: routine games played on the way, and why it stopped. */
-function advanceSummary(result: AdvanceResult): string | undefined {
-  const played = result.breezed ? `${result.breezed} routine matchday${result.breezed > 1 ? 's' : ''} played on the way` : '';
-  if (result.turningPoint) return played ? `${played}. Stopped for: ${result.turningPoint}.` : undefined;
-  return played ? `${played}.` : undefined;
 }
 
 /** What waits for later: the adult tabs, when they open and what lives there. */
@@ -622,28 +600,14 @@ function InnerCircle({ game, onChange }: { game: Game; onChange: () => void }) {
   );
 }
 
-function ReputationTags({ game }: { game: Game }) {
-  const tags = game.state.player.reputationTags ?? [];
-  if (tags.length === 0) return null;
-  return (
-    <section className="reputation-block">
-      <h3 className="drawer-sub">Reputation</h3>
-      <div className="reputation-tags">
-        {tags.map((tag) => (
-          <span className="tag-chip" key={tag}>{reputationTagLabel(tag)}</span>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function LifeLog({ game }: { game: Game }) {
   const s = game.state;
   const entries = s.log.slice(-60).reverse();
+  const access = youPageAccess(game.age);
   return (
     <>
     <PanelHead kicker="Life" title="The story so far" />
-    <LifeArc state={s} />
+    {access.showCharts && <LifeArc state={s} />}
     <h3 className="drawer-sub">Log</h3>
     <p className="meta">The latest {entries.length} entries; the whole life is in the Chronicle at the end.</p>
     <ol className="log">
@@ -658,103 +622,6 @@ function LifeLog({ game }: { game: Game }) {
       ))}
     </ol>
     </>
-  );
-}
-
-/** Context-filtered life events on offer, and the consequences already in the post. */
-function Vitals({ game, onChange }: { game: Game; onChange: () => void }) {
-  const s = game.state;
-  const [note, setNote] = useState<string>();
-  const vice = s.vice;
-  const paranoia = computeParanoia(game.sim);
-  const injuries = activeInjuries(game.sim);
-  const act = (text: string) => {
-    setNote(text);
-    onChange();
-  };
-  return (
-    <Group title="Body, vices & paranoia" meta={addictionLabel(vice?.addiction ?? 0)} collapsible open={paranoia >= 40 || (vice?.addiction ?? 0) >= 40}>
-      <Pills>
-        <Pill label="Health" value={String(s.player.health)} tone={s.player.health < 35 ? 'bad' : s.player.health > 70 ? 'good' : undefined} />
-        <Pill label="Stress" value={String(s.player.stress)} tone={s.player.stress > 75 ? 'bad' : undefined} />
-        <Pill label="Paranoia" value={String(paranoia)} tone={paranoia > 55 ? 'bad' : paranoia > 30 ? undefined : 'good'} />
-        <Pill label="Addiction" value={String(vice?.addiction ?? 0)} tone={(vice?.addiction ?? 0) > 50 ? 'bad' : undefined} />
-      </Pills>
-      {paranoia >= 55 && <p className="meta bad">High paranoia: snapped answers, ruined interviews and people deciding you have changed.</p>}
-      {injuries.map((injury) => <p className="meta" key={injury.id}>{injury.label} · out until {formatDate(injury.untilDay, s.region)}</p>)}
-      {note && <p className="shift-note">{note}</p>}
-      <p className="meta">A vice buys a few good hours and sends the bill later. PEDs raise fitness; a failed test can take the career.</p>
-      {Object.entries(VICE_DEFS).map(([id, def]) => (
-        <Action key={id} label={def.label} hint={`${def.hint} ${def.costWeeks} weeks · risk ${Math.round(def.risk * 100)}%`} onClick={() => act(useVice(game.sim, id as keyof typeof VICE_DEFS))} />
-      ))}
-      {Object.entries(recoveryOptions()).map(([id, option]) => (
-        <Action key={id} label={option.label} hint={`${option.hint} ${option.weeks} weeks.`} onClick={() => act(seekRecovery(game.sim, id as keyof ReturnType<typeof recoveryOptions>))} />
-      ))}
-    </Group>
-  );
-}
-
-function LegacyDesk({ game, onChange }: { game: Game; onChange: () => void }) {
-  const [note, setNote] = useState<string>();
-  const blocker = memoirEligible(game.sim);
-  const works = worksOf(game.sim);
-  const heir = heirSummary(game.sim);
-  const packet = heirPreview(game.sim);
-  const day = game.state.day;
-  const act = (text: string) => {
-    setNote(text);
-    onChange();
-  };
-  return (
-    <Group title="The story, sold" meta={legacyTitleFor(game.sim)} collapsible open={Boolean(blocker) && works.length > 0}>
-      <p className="meta">A memoir or docuseries cashes in the life. Defamation suits and cold-case units come with the same contract.</p>
-      {works.map((work) => <p className="meta" key={`${work.kind}-${work.day}`}>{work.title} · {MEMOIR_KINDS[work.kind].label.toLowerCase()} · {yearOfDay(work.day)}</p>)}
-      {blocker && <p className="meta">{blocker}</p>}
-      {note && <p className="shift-note">{note}</p>}
-      <div className="parenting-actions">
-        {Object.entries(MEMOIR_KINDS).map(([kind, def]) => (
-          <button key={kind} data-nav type="button" className="opening-apply" disabled={Boolean(blocker)} onClick={() => act(releaseWork(game.sim, kind as keyof typeof MEMOIR_KINDS))}>
-            {def.label}
-          </button>
-        ))}
-      </div>
-      <p className="meta">{heir.note}</p>
-      {heir.child && (
-        <button data-nav type="button" className="link" disabled={!heir.ready} onClick={() => act(groomHeir(game.sim, heir.child!.id))}>
-          Groom {heir.name} as the heir
-        </button>
-      )}
-      {heir.groomed && (
-        <p className="meta">
-          The hand-off: {formatMoney(packet.cash, { date: day })} from the will · {formatMoney(packet.stash, { date: day })} hidden ·{' '}
-          {packet.properties.length} propert{packet.properties.length === 1 ? 'y' : 'ies'} · {packet.rivals.length} enem{packet.rivals.length === 1 ? 'y' : 'ies'}.
-        </p>
-      )}
-    </Group>
-  );
-}
-
-/** Context-filtered life events on offer, and the consequences already in the post. */
-function LifeEvents({ game, onChange }: { game: Game; onChange: () => void }) {
-  const offers = game.lifeEventOffers(3);
-  const pending = game.pendingLifeCallbacks();
-  if (offers.length === 0 && pending.length === 0) return null;
-  const take = (id: string) => {
-    if (game.takeLifeEvent(id)) onChange();
-  };
-  return (
-    <Group title="What's coming" meta={offers.length ? `${offers.length} moment${offers.length === 1 ? '' : 's'} on offer` : 'Waiting'} collapsible open={pending.length > 0}>
-      <p className="meta">Small moments this life has earned. They are shaped by who you are and what you have; taking one closes the others for now.</p>
-      {pending.map((callback) => (
-        <p className="shift-note" key={callback.id}>
-          <strong>{callback.title}</strong> · {Math.max(0, callback.dueDay - game.state.day)} day{callback.dueDay - game.state.day === 1 ? '' : 's'} away
-          {callback.sourceTitle && <> · from “{callback.sourceTitle}”{callback.choiceLabel ? ` (${callback.choiceLabel})` : ''}</>}
-        </p>
-      ))}
-      {offers.map((def) => (
-        <Action key={def.id} label={lifeEventTitle(def)} hint={def.isWildcardShock ? 'Wildcard shock' : `A ${def.category} moment.`} onClick={() => take(def.id)} />
-      ))}
-    </Group>
   );
 }
 
@@ -801,6 +668,7 @@ function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void
           </div>
         </>
       )}
+      <AudioSettings />
       <h3>Game</h3>
       <p className="meta">{s.mode === 'ironman' ? 'Ironman — saved after every move.' : 'Free save.'}</p>
       <button data-nav onClick={onQuit}>

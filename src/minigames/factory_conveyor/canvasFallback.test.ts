@@ -231,7 +231,7 @@ describe('factory conveyor Canvas 2D fallback', () => {
       dtMs: 0,
     });
     expect(finished.texts.some((text) => text.text === 'SHIFT OVER')).toBe(true);
-    expect(finished.texts.some((text) => text.text === '0.82')).toBe(true);
+    expect(finished.texts.some((text) => text.text === '82%')).toBe(true);
     for (const text of finished.texts) {
       expect(text.text).not.toContain('undefined');
       expect(text.text).not.toContain('NaN');

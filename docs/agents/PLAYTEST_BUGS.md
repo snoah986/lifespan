@@ -137,10 +137,14 @@ fall back to the latest skin for future decades and label it by the real year.
 - Events cross-fade over the old page, so both are readable at once (Matchday, Leaving Age, Pile-on).
 Done when: a Playwright check at 1920×1080 screenshots each page 100 ms after navigation and finds content, not blank.
 
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/ui/frame/renderImmediacy.test.ts:18
+
 ### B-PT-02 Money display
 Negative money green in the rail and side panel, red in heroes; "Estate now £−2.0k" (sign in the wrong place); the
 Life story wealth chart line runs off the bottom (axis £271 / £−954 while "Peak estate £140"; later a vertical
 spike). Use formatMoney everywhere and apply A's large-figure rounding rule.
+
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/ui/moneyDisplay.test.ts:32
 
 ### B-PT-03 Rail and navigation
 Two rail items highlighted at once; path takeover folds the rail to unlabelled dots; the whole rail can be
@@ -148,21 +152,29 @@ text-selected (blue) — add `user-select: none` as done for the year picker; "L
 "School" sits under "Work" (move it, or rename the group); the clock says "Something needs you" with a no-entry cursor
 and doesn't say where to go.
 
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/ui/frame/railNav.test.tsx:15
+
 ### B-PT-04 Pop-ups and transmissions
 "The case against you" shown twice: a see-through "PRIORITY TRANSMISSION · DANGER" pop-up (page text bleeds through
 its options) and then the full-screen event. One presentation, opaque panel, explain or drop the "PLAYED" tag.
 Scout showcase and football board show raw numbers ("Projected 85 · pass 62 · fast track 74 · elite 88",
 "(Score 88.)") — show words, keep numbers in a tooltip if at all.
 
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/ui/popups.test.tsx:15
+
 ### B-PT-05 Child-appropriate screens
 You page for a child shows a wealth chart "£1 … £1", "Convictions 0", a tabloid "The story, sold" panel, money boxes
 "0p" from birth, a baby's "Looks: below average", vices with raw numbers (Health 90, Stress 29, risk 6%). Hide adult
 panels by life stage (read the stage from the engine, don't compute it in the UI).
 
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/ui/childScreens.test.tsx:21
+
 ### B-PT-06 School screen
 The sticky "Study Hub / Life & Money / Next Step" bar floats over content when scrolling and doesn't look clickable;
 club and sport selectors are plain browser dropdowns; "Last matches" mixes match lines with stray summary lines
 ("4 games · best 10.0").
+
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/ui/schoolScreen.test.tsx:14
 
 ### B-PT-07 Start screen and family picker
 Clicking "Present" selects its text; stars and lights show through the option chips; FAMILY / CHILD labels almost
@@ -170,16 +182,22 @@ invisible; "Find them" button shifts sideways; a fully black screen before the b
 gives "Upper Family" on every card; the four babies have the same face; card text at different heights; windows show
 through see-through cards.
 
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/ui/frame/startScreen.test.tsx:20
+
 ### B-PT-08 Factory minigame (machine operative)
 Black screen before it loads; score shown as 0.73 (use a percentage or grade); tiny low-contrast labels (score,
 combo, best, energy, focus); item codes CEL / MOD / SEN / BOA with no key; faulty items hard to tell apart until the
 gate; "PERFECT" / "NOTHING IN THE GATE" drawn twice (centre and on the belt); "Shift over" stats unreadable; the
 "Machine operative · Hold Esc" bar drawn twice. Keep to `src/minigames/<name>/` and the `MinigameModule` contract.
 
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/minigames/factory_conveyor/readability.test.ts:16
+
 ### B-PT-09 Small text and status lines
 "1 routine matchday played on the way" shows on unrelated event cards and the feed header; title case vs sentence
 case ("Something Has Been Brought Home"); Map labels "Upper district" / "Working district" unexplained; coworker
 relationship words near-invisible.
+
+Fixed in https://github.com/snoah986/lifespan/pull/new/feat/b-round2 — test: src/ui/smallText.test.ts:11
 
 ---
 

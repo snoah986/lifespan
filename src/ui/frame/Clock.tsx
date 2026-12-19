@@ -100,14 +100,15 @@ export function Clock({
             window.setTimeout(() => (suppressClick.current = false), 0);
           }
         }}
-        aria-label={blocked ? 'Something needs you first' : 'Tap for the next event, hold to run time on'}
+        title={blocked ? 'Answer the card on screen to carry on' : undefined}
+        aria-label={blocked ? 'A card is waiting for your answer' : 'Tap for the next event, hold to run time on'}
       >
         <span className="clock-dial" aria-hidden>
           <span className="clock-hand" />
         </span>
         <span className="clock-text">
           <strong>{date}</strong>
-          <small>{blocked ? 'Something needs you' : running ? 'Time running… let go to stop' : `Age ${age} · tap or hold`}</small>
+          <small>{blocked ? 'Answer the card on screen' : running ? 'Time running… let go to stop' : `Age ${age} · tap or hold`}</small>
         </span>
       </button>
       <button data-nav className="clock-more" aria-expanded={menu} aria-label="More time options" onClick={() => setMenu((m) => !m)} disabled={blocked}>

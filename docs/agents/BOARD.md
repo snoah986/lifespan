@@ -23,12 +23,12 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | TODO | |
 | A-BUG-02 | Standing | A | Save migration resets inflated snitch risk | TODO | |
 | A-S-01 | Standing | A | Post the list of events that never fire (500 lives) in HANDOFF for C | TODO | |
-| B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | TODO | |
-| B-S-02 | Standing | B | Saves screen | TODO | |
-| B-S-03 | Standing | B | Help glossary | TODO | |
-| B-S-04 | Standing | B | Dead-end sweep | TODO | |
-| B-S-05 | Standing | B | Tappable street (6–10 places) | TODO | |
-| B-M2-01 | M2 | B | Screens for each finished A-M2 system (split as A delivers) | TODO | |
+| B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | REVIEW | feat/b-round2 |
+| B-S-02 | Standing | B | Saves screen | REVIEW | feat/b-round2 |
+| B-S-03 | Standing | B | Help glossary | REVIEW | feat/b-round2 |
+| B-S-04 | Standing | B | Dead-end sweep | REVIEW | feat/b-round2 |
+| B-S-05 | Standing | B | Tappable street (6–10 places) | REVIEW | feat/b-round2 |
+| B-M2-01 | M2 | B | Screens for each finished A-M2 system (split as A delivers) | BLOCKED(A-M2 not delivered) | |
 | C-S-01 | Standing | C | Childhood events to 250+, no age band under 100 | TODO | |
 | C-S-02 | Standing | C | Fix or flag never-firing events (after A-S-01) | TODO | |
 | C-S-03 | Standing | C | Sourced UK death rates by cause and decade | TODO | |
@@ -55,13 +55,13 @@ SERIOUS rows first.
 | A-PT-10 | Playtest | A | Minigame era skin for future decades | TODO | |
 | B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | REVIEW | feat/b-round2 |
 | B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | REVIEW | feat/b-round2 |
-| B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | IN PROGRESS(B) | feat/b-round2 |
-| B-PT-04 | Playtest | B | Pop-ups: one opaque transmission, no raw numbers | TODO | |
-| B-PT-05 | Playtest | B | Child-appropriate You page and vices panel | TODO | |
-| B-PT-06 | Playtest | B | School screen: sticky bar, dropdowns, last matches list | TODO | |
-| B-PT-07 | Playtest | B | Start screen and family picker polish | TODO | |
-| B-PT-08 | Playtest | B | Factory minigame readability | TODO | |
-| B-PT-09 | Playtest | B | Small text and status lines | TODO | |
+| B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | REVIEW | feat/b-round2 |
+| B-PT-04 | Playtest | B | Pop-ups: one opaque transmission, no raw numbers | REVIEW | feat/b-round2 |
+| B-PT-05 | Playtest | B | Child-appropriate You page and vices panel | REVIEW | feat/b-round2 |
+| B-PT-06 | Playtest | B | School screen: sticky bar, dropdowns, last matches list | REVIEW | feat/b-round2 |
+| B-PT-07 | Playtest | B | Start screen and family picker polish | REVIEW | feat/b-round2 |
+| B-PT-08 | Playtest | B | Factory minigame readability | REVIEW | feat/b-round2 |
+| B-PT-09 | Playtest | B | Small text and status lines | REVIEW | feat/b-round2 |
 | C-PT-01 | Playtest | C | Childhood events: no empty year | TODO | |
 | C-PT-02 | Playtest | C | Children's football writing; repeated match lines | TODO | |
 | C-PT-03 | Playtest | C | Era voice for 2030s+; dates relative to the player | TODO | |
@@ -148,8 +148,8 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | BLOCKED(X-LP-01) | |
 | A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | BLOCKED(X-LP-01) | |
 | B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | BLOCKED(X-LP-01) | |
-| B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | TODO | |
-| B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | TODO | |
+| B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | REVIEW | feat/b-round2 |
+| B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | REVIEW | feat/b-round2 |
 | B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | BLOCKED(X-LP-01) | |
-| B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | TODO | |
+| B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | REVIEW | feat/b-round2 |
 | C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | TODO | |

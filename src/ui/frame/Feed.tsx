@@ -18,6 +18,8 @@ import { PersonLink, useProfiles } from './Profiles';
 import { FeedGlyph, glyphFor, glyphLabel, glyphSection, type GlyphId } from './FeedGlyph';
 import { statWord } from './words';
 import { relationLabel } from './dossier';
+import { sentenceCaseTitle } from './textCase';
+import { StreetPlaces } from '../StreetPlaces';
 
 const FILTERS: { id: 'all' | FeedItem['kind']; label: string }[] = [
   { id: 'all', label: 'Everything' },
@@ -60,6 +62,7 @@ export function Feed({ game, onPage, note, extra }: { game: Game; onPage: (p: Pa
           </ul>
         )}
         {extra}
+        <StreetPlaces game={game} onPage={onPage} />
         <div className="feed-filters seg" role="group" aria-label="Show">
           {FILTERS.map((f) => (
             <button key={f.id} data-nav aria-pressed={filter === f.id} className={filter === f.id ? 'on' : ''} onClick={() => setFilter(f.id)}>
@@ -130,7 +133,7 @@ function FeedCard({ game, item, index, expanded, onToggle, onPage }: { game: Gam
               {sinceLabel(item.day, s.day)}
             </span>
           </span>
-          <strong className="feed-item-title">{item.title}</strong>
+          <strong className="feed-item-title">{sentenceCaseTitle(item.title)}</strong>
           <span className="feed-item-text">{parts.setup}</span>
         </button>
         {parts.choice && (

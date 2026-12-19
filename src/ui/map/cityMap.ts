@@ -105,6 +105,10 @@ export interface CityMap {
   project: (lat: number, lon: number) => { x: number; y: number };
 }
 
+export function classAreaLabel(cls: SocialClass): string {
+  return cls === 'working' ? 'Working-class area' : cls === 'middle' ? 'Middle-class area' : 'Upper-class area';
+}
+
 function word(bp: number, words: [string, string, string, string]): string {
   return bp >= 1500 ? words[3] : bp >= 600 ? words[2] : bp >= 0 ? words[1] : words[0];
 }

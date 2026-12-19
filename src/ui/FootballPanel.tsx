@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { TRAINING, type TrainingFocus } from '../systems/football';
 import { Action, Group, Meter, Pill, Pills } from './kit';
+import { matchLines } from './footballLines';
 
 const FOCUSES = Object.keys(TRAINING) as TrainingFocus[];
 
@@ -70,10 +71,10 @@ export function FootballGroup({ game, onChange }: { game: Game; onChange: () => 
       <p className="meta">
         {v.apps} games · {v.goals} goals · {v.standouts} standouts
       </p>
-      {v.recent.length > 0 && (
+      {matchLines(v.recent).length > 0 && (
         <ul className="path-facts">
-          {v.recent.slice(-4).reverse().map((line, i) => (
-            <li key={i}>{line}</li>
+          {matchLines(v.recent).map((line, i) => (
+            <li key={`${i}-${line}`}>{line}</li>
           ))}
         </ul>
       )}

@@ -4,8 +4,8 @@ import { PUBLIC_LIFE_TABS } from './PublicLifePanel';
 
 describe('career and crime sub-tab navigation', () => {
   it('keeps Public Life in four focused rooms and routes all its action groups', () => {
-    expect(PUBLIC_LIFE_TABS.map((t) => t.id)).toEqual(['spotlight', 'deals', 'beefs', 'circle']);
-    expect(PUBLIC_LIFE_TABS.map((t) => t.label)).toEqual(['Spotlight & PR', 'Deals & Empire', 'Beefs & Scandals', 'Inner Circle']);
+    expect(PUBLIC_LIFE_TABS.map((t) => t.id)).toEqual(['spotlight', 'deals', 'beefs', 'circle', 'nights']);
+    expect(PUBLIC_LIFE_TABS.map((t) => t.label)).toEqual(['Spotlight & PR', 'Deals & Empire', 'Beefs & Scandals', 'Inner Circle', 'Nights out']);
     const groups = PUBLIC_LIFE_TABS.flatMap((t) => t.groups);
     expect(groups).toContain('Beefs and scandals');
     expect(groups).toContain('Inner circle');
@@ -26,7 +26,7 @@ describe('career and crime sub-tab navigation', () => {
   });
 
   it('routes every crime action group into one of the four crime sub-tabs', () => {
-    expect(CRIME_TABS.map((t) => t.id)).toEqual(['scores', 'crew', 'supply', 'heat']);
+    expect(CRIME_TABS.map((t) => t.id)).toEqual(['scores', 'crew', 'supply', 'heat', 'laundry']);
     expect(crimeTabForGroup(undefined)).toBe('scores');
     expect(crimeTabForGroup('Jobs')).toBe('scores');
     expect(crimeTabForGroup('Scores and ops')).toBe('scores');
