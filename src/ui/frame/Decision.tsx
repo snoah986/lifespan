@@ -16,6 +16,7 @@ import { Portrait } from './Portrait';
 import { subjectOf } from './YouPanel';
 import { statWord } from './words';
 import { useProfiles } from './Profiles';
+import { sentenceCaseTitle } from './textCase';
 
 /** What the life looked like the moment before a choice, so the aftermath can say what changed. */
 export interface Snapshot {
@@ -127,7 +128,7 @@ export function Decision({
           {turn && !card.outcome && <em> · turning point: {turn}</em>}
         </p>
         <h1 id="decision-title" className="decision-title">
-          {card.title}
+          {sentenceCaseTitle(card.title)}
         </h1>
         {note && !card.outcome && <p className="decision-note">{note}</p>}
         {people.length > 0 && (
@@ -152,7 +153,7 @@ export function Decision({
             {deltas.length > 0 && (
               <ul className="decision-deltas">
                 {deltas.map((d, i) => (
-                  <li key={d.key} className={`tone-${d.tone}`} style={{ animationDelay: `${200 + i * 120}ms` }}>
+                  <li key={d.key} className={`tone-${d.tone}`}>
                     <span>{d.label}</span>
                     <strong>{d.text}</strong>
                   </li>
@@ -166,7 +167,7 @@ export function Decision({
         ) : deciding ? (
           <ol className="decision-choices">
             {card.choices.map((c, i) => (
-              <li key={c.id} style={{ animationDelay: `${120 + i * 70}ms` }}>
+              <li key={c.id}>
                 <button data-nav data-autofocus={i === 0 ? true : undefined} disabled={c.disabled} title={c.disabled ? c.hint : undefined} onClick={() => onChoose(c.id)}>
                   <span className="choice-key">{i + 1}</span>
                   <span className="choice-main">

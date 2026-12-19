@@ -24,7 +24,7 @@ function word(g: number, words: [string, string, string, string]): string {
   return g >= 75 ? words[0] : g >= 55 ? words[1] : g >= 35 ? words[2] : words[3];
 }
 
-function ActionRow({ action, onTake }: { action: SchoolActionView; onTake: (id: string, option?: string) => void }) {
+export function ActionRow({ action, onTake }: { action: SchoolActionView; onTake: (id: string, option?: string) => void }) {
   const [option, setOption] = useState<string>(action.chosen ?? action.options?.find((o) => !o.reason)?.id ?? action.options?.[0]?.id ?? '');
   const picked = action.options?.find((o) => o.id === option);
   const reason = action.available ? picked?.reason : action.reason ?? 'Not available now.';
@@ -32,14 +32,23 @@ function ActionRow({ action, onTake }: { action: SchoolActionView; onTake: (id: 
     <div className="school-action">
       <Action label={action.label} hint={action.hint} reason={reason} tags={picked?.tags ?? action.tags} tag={action.chosen ? 'Chosen' : undefined} onClick={() => onTake(action.id, action.options ? option : undefined)} />
       {action.options && action.available && (
-        <select data-nav aria-label={`${action.label}: choose`} value={option} onChange={(e) => setOption(e.target.value)}>
+        <div className="school-options seg" role="group" aria-label={`${action.label}: choose`}>
           {action.options.map((o) => (
-            <option key={o.id} value={o.id}>
+            <button
+              key={o.id}
+              data-nav
+              type="button"
+              aria-pressed={option === o.id}
+              className={option === o.id ? 'on' : ''}
+              disabled={Boolean(o.reason)}
+              title={o.reason ?? undefined}
+              onClick={() => setOption(o.id)}
+            >
               {o.label}
               {o.reason ? ' (closed)' : ''}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
       )}
     </div>
   );

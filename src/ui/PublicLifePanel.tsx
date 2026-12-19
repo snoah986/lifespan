@@ -11,12 +11,15 @@ import { openCases } from '../engine/justiceLedger';
 import { PathsPanel } from './PathsPanel';
 import { ProjectStudio } from './ProjectStudio';
 import { PanelHead, Pill, Pills } from './kit';
+import { LegacyDesk } from './LegacyDesk';
+import { Parties } from './LifestylePanel';
 
 export const PUBLIC_LIFE_TABS = [
   { id: 'spotlight', label: 'Spotlight & PR', groups: ['', 'Choose a lane', 'Work', 'Press and PR', 'Public life', 'Redemption'] },
   { id: 'deals', label: 'Deals & Empire', groups: ['Deals', 'Shows and merch', 'Deals and empire', 'Politics and causes', 'Brand image'] },
   { id: 'beefs', label: 'Beefs & Scandals', groups: ['Beefs and scandals'] },
   { id: 'circle', label: 'Inner Circle', groups: ['Inner circle'] },
+  { id: 'nights', label: 'Nights out', groups: ['__nights__'] },
 ] as const;
 type TabId = (typeof PUBLIC_LIFE_TABS)[number]['id'];
 
@@ -82,6 +85,8 @@ export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChan
       <div className="sub-tab-body" role="tabpanel" aria-label={PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)?.label}>
         <PathsPanel game={game} onChange={onChange} onPlay={onPlay} paths={['fame']} heading={tab === 'spotlight' ? 'Your spotlight' : PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)!.label} actionGroups={PUBLIC_LIFE_TABS.find((entry) => entry.id === tab)!.groups} />
         {tab === 'spotlight' && <ProjectStudio game={game} onChange={onChange} />}
+        {tab === 'nights' && <Parties game={game} onChange={onChange} />}
+        {tab === 'spotlight' && <LegacyDesk game={game} onChange={onChange} />}
         {tab === 'deals' && path.sportsClub && <section className="fame-deals"><h3>Club stake</h3><p>{path.sportsClub.name} · {path.sportsClub.stakePct}% owned · put in {formatMoney(path.sportsClub.investment, { date: s.day })}</p><p>Your sports profile brings fans, but club bills and poor seasons can still bite.</p></section>}
         {tab === 'deals' && deals.length > 0 && <section className="fame-deals"><h3>Deals running now</h3><ul>{deals.map((deal, index) => <li key={`${deal.kind}-${index}`}>{deal.label} · {deal.kind.replace(/_/g, ' ')}</li>)}</ul></section>}
         {tab === 'circle' && path.fameCircle?.length ? <section className="fame-deals"><h3>Your team</h3><ul>{path.fameCircle.map((member) => <li key={member.npcId}>{s.npcs[member.npcId] ? `${s.npcs[member.npcId]!.firstName} ${s.npcs[member.npcId]!.surname}` : 'A day-one friend'} · {member.role === 'day_one' ? 'day-one friend' : 'manager'} · loyalty {member.loyalty}/100</li>)}</ul></section> : null}

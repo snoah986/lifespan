@@ -10,7 +10,7 @@ import { Portrait } from '../frame/Portrait';
 import { subjectOf } from '../frame/YouPanel';
 import { useProfiles } from '../frame/Profiles';
 import type { PageId } from '../frame/sections';
-import { LAYERS, cityMap, districtGrid, type District, type LayerId } from './cityMap';
+import { LAYERS, cityMap, classAreaLabel, districtGrid, type District, type LayerId } from './cityMap';
 import { cityName } from '../../world/countries';
 
 const RAMP: Record<LayerId, [string, string]> = {
@@ -177,8 +177,9 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
         <p className="map-hint">Scroll to zoom · drag to move · click a district</p>
       </div>
       <aside className="map-card" key={sel.name}>
-        <p className="eyebrow">{sel.cls} district{sel.home ? ' · your home' : ''}</p>
+        <p className="eyebrow">{classAreaLabel(sel.cls)}{sel.home ? ' · your home' : ''}</p>
         <h2>{sel.name}</h2>
+        <p className="meta map-class-note">Areas are classed by average household income: working-class, middle-class or upper-class.</p>
         <dl className="map-facts">
           {sel.words.map((w) => (
             <div key={w.label}>

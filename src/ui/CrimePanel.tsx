@@ -30,6 +30,7 @@ import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
 import { formatDate } from '../engine/calendar';
 import { crimeBrief, sortMoves } from '../paths/crimeBrief';
 import { VenturesRoom } from './VenturesPanel';
+import { Exile, Stash } from './LifestylePanel';
 
 const HIDDEN_GROUPS = new Set(['Prison', 'Routine & rehabilitation', 'Licence conditions']);
 
@@ -391,6 +392,12 @@ export function CrimePanel({ game, onChange, onPlay }: { game: Game; onChange: (
         {tab === 'crew' && <Crew {...common} actions={byTab('crew')} />}
         {tab === 'supply' && <Supply {...common} actions={byTab('supply')} />}
         {tab === 'heat' && <Heat {...common} actions={byTab('heat')} />}
+        {tab === 'laundry' && (
+          <div className="crime-laundry">
+            <Stash game={game} onChange={onChange} />
+            <Exile game={game} onChange={onChange} />
+          </div>
+        )}
       </div>
       <VenturesRoom game={game} onChange={onChange} />
       {locked && <p className="meta">Answer the card in front of you first.</p>}

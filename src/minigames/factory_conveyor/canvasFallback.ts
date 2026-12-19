@@ -10,6 +10,7 @@ import type { ConveyorLayout, Rect } from './layout';
 import type { ConveyorAction, ConveyorState, ItemKind, Judgement } from './logic';
 import { computeScore, summarize, windowProgress } from './logic';
 import type { EraTheme } from './skins';
+import { codeKey, formatScore } from './format';
 
 export type RendererBackend = 'pixi' | 'canvas' | 'none';
 
@@ -60,7 +61,6 @@ export class CanvasConveyorRenderer {
   private beltOffset = 0;
   private pressed: Record<ConveyorAction, number> = { accept: 0, reject: 0, pass: 0 };
   private popups: Popup[] = [];
-  private flash: { text: string; color: number; life: number } | null = null;
 
   constructor(private readonly theme: EraTheme) {}
 
@@ -72,8 +72,7 @@ export class CanvasConveyorRenderer {
       : judgement.kind === 'deferred'
         ? this.theme.textDim
         : this.theme.bad;
-    this.flash = { text: JUDGEMENT_COPY[judgement.kind], color, life: 0.55 };
-    const copy = judgement.kind === 'perfect' ? 'PERFECT' : JUDGEMENT_COPY[judgement.kind];
+    const copy = JUDGEMENT_COPY[judgement.kind];
     // Keep the floating copy inside the surface even when the crate is at the infeed.
     const half = (copy.length * layout.fonts.small * 0.6) / 2 + 4;
     const rawX = layout.belt.x + layout.belt.w * Math.max(0.04, judgement.progress);
@@ -116,10 +115,6 @@ export class CanvasConveyorRenderer {
     this.beltOffset = (this.beltOffset + (beltSpeed * dt) / 1000) % gap;
     for (const key of ['accept', 'reject', 'pass'] as const) {
       this.pressed[key] = Math.max(0, this.pressed[key] - dt / 180);
-    }
-    if (this.flash) {
-      this.flash.life -= dt / 1000;
-      if (this.flash.life <= 0) this.flash = null;
     }
     for (let i = this.popups.length - 1; i >= 0; i -= 1) {
       const popup = this.popups[i]!;
@@ -182,7 +177,7 @@ export class CanvasConveyorRenderer {
       ctx.fillRect(x, houseY + houseH - 6 * scale, 26 * scale, h * 0.76 - (houseY + houseH) + 6 * scale);
     }
 
-    // Sign above the line.
+    // Sign above the line, with the crate-code key on its own dark plate underneath.
     const sign = layout.sign;
     ctx.fillStyle = css(th.signBg);
     ctx.fillRect(sign.x, sign.y, sign.w, sign.h);
@@ -194,10 +189,22 @@ export class CanvasConveyorRenderer {
     ctx.textBaseline = 'alphabetic';
     ctx.font = `800 ${layout.fonts.small}px ${th.headingFont}`;
     ctx.fillText(truncate(ctx, th.lineName, sign.w - 20), sign.x + 10, sign.y + sign.h * 0.46);
-    ctx.font = `600 ${layout.fonts.tiny}px ${th.bodyFont}`;
-    ctx.globalAlpha = 0.85;
+    ctx.font = `700 ${layout.fonts.tiny}px ${th.bodyFont}`;
     ctx.fillText(truncate(ctx, th.hint, sign.w - 20), sign.x + 10, sign.y + sign.h * 0.82);
-    ctx.globalAlpha = 1;
+    const key = codeKey(th);
+    const keyH = Math.max(26, layout.fonts.tiny * 2.2);
+    const keyY = sign.y + sign.h + keyH * 0.65;
+    const keyW = Math.min(layout.width * 0.92, Math.max(key.length * layout.fonts.tiny * 0.6, sign.w) + 20);
+    ctx.fillStyle = css(th.signBg);
+    ctx.fillRect(sign.x, keyY, keyW, keyH);
+    ctx.strokeStyle = css(th.ink);
+    ctx.lineWidth = Math.max(1, 2 * scale);
+    ctx.strokeRect(sign.x, keyY, keyW, keyH);
+    ctx.fillStyle = css(th.signText);
+    ctx.textAlign = 'center';
+    ctx.font = `800 ${layout.fonts.tiny}px ${th.monoFont}`;
+    ctx.fillText(truncate(ctx, key, keyW - 16), sign.x + keyW / 2, keyY + keyH * 0.68);
+    ctx.textAlign = 'left';
 
     // Warning beacons while the line is under pressure.
     const pressure = 1 - Math.min(state.energy, state.composure);
@@ -288,23 +295,30 @@ export class CanvasConveyorRenderer {
     ctx.strokeStyle = css(th.ink);
     ctx.lineWidth = Math.max(1, size * 0.06);
     ctx.strokeRect(-size / 2, -size / 2, size, size);
-    ctx.fillStyle = css(th.accentSoft);
-    ctx.fillRect(-size * 0.32, -size * 0.08, size * 0.64, size * 0.12);
-    if (kind === 'faulty') {
-      ctx.strokeStyle = css(th.glow);
-      ctx.lineWidth = Math.max(1, size * 0.05);
-      ctx.beginPath();
-      ctx.moveTo(-size * 0.28, -size * 0.28);
-      ctx.lineTo(size * 0.28, size * 0.28);
-      ctx.moveTo(size * 0.28, -size * 0.28);
-      ctx.lineTo(-size * 0.28, size * 0.28);
-      ctx.stroke();
-    }
     const product = th.productNames[id % Math.max(1, th.productNames.length)] ?? 'UNIT';
-    ctx.fillStyle = css(th.ink);
-    ctx.font = `800 ${Math.max(7, Math.round(size * 0.2))}px ${th.headingFont}`;
     ctx.textAlign = 'center';
-    ctx.fillText(truncate(ctx, product, size * 0.86), 0, size * 0.34);
+    if (kind === 'faulty') {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(2, size * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.26, size * 0.02);
+      ctx.lineTo(-size * 0.08, size * 0.2);
+      ctx.lineTo(size * 0.04, size * 0.08);
+      ctx.lineTo(size * 0.22, size * 0.22);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.max(9, Math.round(size * 0.17))}px ${th.headingFont}`;
+      ctx.fillText(truncate(ctx, 'FAULTY', size * 0.86), 0, size * 0.36);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.max(9, Math.round(size * 0.16))}px ${th.monoFont}`;
+      ctx.fillText(truncate(ctx, product.slice(0, 3), size * 0.5), 0, -size * 0.16);
+    } else {
+      ctx.fillStyle = css(th.accentSoft);
+      ctx.fillRect(-size * 0.32, -size * 0.08, size * 0.64, size * 0.12);
+      ctx.fillStyle = css(th.ink);
+      ctx.font = `800 ${Math.max(8, Math.round(size * 0.2))}px ${th.headingFont}`;
+      ctx.fillText(truncate(ctx, product.slice(0, 3), size * 0.86), 0, size * 0.34);
+    }
   }
 
   private drawButtons(ctx: CanvasRenderingContext2D, layout: ConveyorLayout): void {
@@ -320,8 +334,9 @@ export class CanvasConveyorRenderer {
       ctx.strokeRect(rect.x, rect.y + offset, rect.w, rect.h - offset);
       ctx.fillStyle = css(th.text);
       ctx.textAlign = 'center';
-      ctx.font = `900 ${layout.fonts.heading}px ${th.headingFont}`;
-      ctx.fillText(truncate(ctx, label, rect.w - 16), rect.x + rect.w / 2, rect.y + rect.h * 0.52);
+      const labelSize = Math.max(layout.fonts.small, Math.min(layout.fonts.heading, (rect.w - 20) / (label.length * 0.68)));
+      ctx.font = `900 ${labelSize}px ${th.headingFont}`;
+      ctx.fillText(label, rect.x + rect.w / 2, rect.y + rect.h * 0.52);
       ctx.font = `700 ${layout.fonts.tiny}px ${th.monoFont}`;
       ctx.globalAlpha = 0.8;
       ctx.fillText(truncate(ctx, hint, rect.w - 16), rect.x + rect.w / 2, rect.y + rect.h * 0.82);
@@ -363,22 +378,17 @@ export class CanvasConveyorRenderer {
     ctx.textAlign = 'left';
     ctx.fillStyle = css(th.text);
     ctx.font = `800 ${fonts.small}px ${th.headingFont}`;
-    ctx.fillText(truncate(ctx, th.lineName, hud.w * 0.3 - p), hud.x + p, hud.y + fonts.small + 6);
-    ctx.fillStyle = css(th.textDim);
-    ctx.font = `700 ${fonts.tiny}px ${th.bodyFont}`;
-    ctx.fillText(truncate(ctx, th.decadeLabel, hud.w * 0.3 - p), hud.x + p, hud.y + fonts.small + fonts.tiny + 10);
-    ctx.fillStyle = css(th.textDim);
-    ctx.fillText(truncate(ctx, th.hint, hud.w * 0.3 - p), hud.x + p, hud.y + fonts.small + fonts.tiny * 2 + 14);
+    ctx.fillText('SCORE %', hud.x + p, hud.y + fonts.small + 8);
 
     // Centre score block.
     const centreX = hud.x + hud.w * 0.5;
     ctx.textAlign = 'center';
-    ctx.fillStyle = css(th.accentSoft);
+    ctx.fillStyle = css(th.text);
     ctx.font = `900 ${fonts.heading}px ${th.monoFont}`;
-    ctx.fillText(computeScore(summarize(state)).toFixed(2), centreX, hud.y + fonts.heading + 4);
-    ctx.fillStyle = css(th.textDim);
-    ctx.font = `700 ${fonts.tiny}px ${th.monoFont}`;
-    ctx.fillText(`COMBO ×${state.combo} · BEST ×${state.bestCombo}`, centreX, hud.y + fonts.heading + fonts.tiny + 10);
+    ctx.fillText(formatScore(computeScore(summarize(state))), centreX, hud.y + fonts.heading + 4);
+    ctx.fillStyle = css(th.text);
+    ctx.font = `800 ${fonts.small}px ${th.monoFont}`;
+    ctx.fillText(`COMBO ×${state.combo} · BEST ×${state.bestCombo}`, centreX, hud.y + fonts.heading + fonts.tiny + 14);
 
     // Timer.
     const remaining = Math.max(0, 1 - state.elapsedMs / (state.config.sessionSeconds * 1000));
@@ -439,19 +449,6 @@ export class CanvasConveyorRenderer {
       ctx.fillText(truncate(ctx, popup.text, layout.belt.w * 0.4), popup.x, popup.y);
     }
     ctx.globalAlpha = 1;
-    if (this.flash) {
-      const alpha = Math.min(1, this.flash.life * 2.2);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = css(this.flash.color);
-      ctx.textAlign = 'center';
-      ctx.font = `900 ${layout.fonts.body}px ${this.theme.headingFont}`;
-      ctx.fillText(
-        truncate(ctx, this.flash.text, layout.width * 0.5),
-        layout.width / 2,
-        layout.belt.y - layout.belt.h * 0.62,
-      );
-      ctx.globalAlpha = 1;
-    }
   }
 
   private drawOverlay(
@@ -490,16 +487,20 @@ export class CanvasConveyorRenderer {
     if (finished) {
       ctx.fillStyle = css(th.accentSoft);
       ctx.font = `900 ${fonts.huge}px ${th.monoFont}`;
-      ctx.fillText(finalScore.toFixed(2), w / 2, py + panelH * 0.45);
+      ctx.fillText(formatScore(finalScore), w / 2, py + panelH * 0.45);
       const stats = state.stats;
-      const line = `UNITS ${stats.perfect + stats.good + stats.wrong + stats.deferred} · MISTAKES ${stats.wrong + stats.escaped} · MISFIRES ${stats.misfires} · BEST ×${state.bestCombo}`;
-      ctx.fillStyle = css(th.textDim);
-      ctx.font = `700 ${fonts.small}px ${th.monoFont}`;
-      ctx.fillText(truncate(ctx, line, panelW - 40), w / 2, py + panelH * 0.66);
+      const rows = [
+        `Units sorted: ${stats.perfect + stats.good + stats.wrong + stats.deferred}     Mistakes: ${stats.wrong + stats.escaped}`,
+        `Misfires: ${stats.misfires}     Best run: ×${state.bestCombo}`,
+      ];
+      ctx.fillStyle = css(th.text);
+      ctx.font = `800 ${fonts.small}px ${th.monoFont}`;
+      rows.forEach((row, i) => ctx.fillText(truncate(ctx, row, panelW - 40), w / 2, py + panelH * (0.6 + i * 0.12)));
       ctx.font = `600 ${fonts.small}px ${th.bodyFont}`;
-      ctx.fillText('Handing back to the floor…', w / 2, py + panelH * 0.82);
+      ctx.fillStyle = css(th.text);
+      ctx.fillText('Handing back to the floor…', w / 2, py + panelH * 0.86);
     } else {
-      ctx.fillStyle = css(th.textDim);
+      ctx.fillStyle = css(th.text);
       ctx.font = `600 ${fonts.body}px ${th.monoFont}`;
       ctx.fillText(
         truncate(ctx, 'BACK / ESC / START resumes the line', panelW - 40),

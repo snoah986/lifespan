@@ -8,6 +8,7 @@ import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { PanelHead, Pill, Pills } from './kit';
 import { FootballGroup } from './FootballPanel';
+import { matchLines } from './footballLines';
 
 function Dial({ label, value, tone = 'cyan' }: { label: string; value: number; tone?: 'cyan' | 'emerald' | 'crimson' }) {
   const v = Math.max(0, Math.min(100, value));
@@ -75,11 +76,11 @@ export function FootballWorkspace({ game, onChange }: { game: Game; onChange: ()
       {note && <p className="shift-note" role="status">{note}</p>}
       <FootballGroup game={game} onChange={() => { setNote(undefined); onChange(); }} />
 
-      {f.recent.length > 0 && (
+      {matchLines(f.recent, 5).length > 0 && (
         <section className="locker-form">
           <h3>Last matches</h3>
           <ol>
-            {f.recent.slice(-5).reverse().map((line, i) => (
+            {matchLines(f.recent, 5).map((line, i) => (
               <li key={`${i}-${line}`}>{line}</li>
             ))}
           </ol>

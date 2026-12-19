@@ -345,7 +345,7 @@ export function PriorityTransmission({
               <span>
                 <strong>{c.label}</strong>
                 {c.hint && <small>{c.hint}</small>}
-                {playable(c.id) && <span className="choice-tag">Played</span>}
+                {playable(c.id) && <span className="choice-tag" title="Opens a short game to decide the outcome">You play this</span>}
               </span>
             </button>
           ))}

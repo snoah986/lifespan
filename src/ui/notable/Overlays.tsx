@@ -13,6 +13,21 @@ function attrIds(def: { choices: { skills?: string[] }[] }): string[] {
   return [...new Set(def.choices.flatMap((choice) => choice.skills ?? []))];
 }
 
+/** Words for a stat-only entry projection; the exact figures stay in the tooltip (B-PT-04). */
+export function entryOutlook(projection: number, pass: number, tier2: number, tier3: number): { word: string; exact: string } {
+  const word =
+    projection >= tier3 ? 'a real chance at the top rung'
+      : projection >= tier2 ? 'a strong case for the fast track'
+        : projection >= pass ? 'likely to get through the door'
+          : 'a long shot this time';
+  return { word, exact: `Projected ${projection} · pass ${pass} · fast track ${tier2} · elite ${tier3}` };
+}
+
+/** Entry and audition results read as words; an engine "(Score 88.)" tail goes in the tooltip. */
+export function resultText(text: string): string {
+  return text.replace(/\s*\(Score\s+\d+\.?\)/g, '').trim();
+}
+
 export function NotableEntryScene({ game, id, onClose, onChange }: { game: Game; id: NotableCareerId; onClose: () => void; onChange: () => void }) {
   const def = game.notableDefinition(id);
   const [result, setResult] = useState<{ ok: boolean; accepted: boolean; tier: number; score: number; text: string; cooldownUntil?: number }>();
@@ -50,9 +65,14 @@ export function NotableEntryScene({ game, id, onClose, onChange }: { game: Game;
                   <button key={choice.id} data-nav className="nw-choice" onClick={() => choose(choice.id)}>
                     <strong>{choice.label}</strong>
                     <span>{choice.hint}</span>
-                    <span className="nw-hint">
-                      Projected {game.notableEntryProjection(id, choice.id)} · pass {def.entry.pass} · fast track {def.entry.tier2} · elite {def.entry.tier3}
-                    </span>
+                    {(() => {
+                      const outlook = entryOutlook(game.notableEntryProjection(id, choice.id), def.entry.pass, def.entry.tier2, def.entry.tier3);
+                      return (
+                        <span className="nw-hint" title={outlook.exact}>
+                          Projected: {outlook.word}
+                        </span>
+                      );
+                    })()}
                   </button>
                 ))}
               </div>
@@ -62,9 +82,9 @@ export function NotableEntryScene({ game, id, onClose, onChange }: { game: Game;
 
         {result && (
           <div className="nw-entry-result">
-            <p className={`nw-result ${result.accepted ? 'nw-good' : 'nw-bad'}`} role="status">{result.text}</p>
+            <p className={`nw-result ${result.accepted ? 'nw-good' : 'nw-bad'}`} role="status" title={result.text}>{resultText(result.text)}</p>
             {result.accepted ? (
-              <p className="nw-hint">Starting rung: <strong>{rankLabelFor(id, result.tier)}</strong> · entry score {result.score}.</p>
+              <p className="nw-hint" title={`Entry score ${result.score}`}>Starting rung: <strong>{rankLabelFor(id, result.tier)}</strong> · entry score {result.score >= 80 ? 'strong' : result.score >= 60 ? 'fair' : 'slim'}.</p>
             ) : (
               <p className="nw-hint">{result.cooldownUntil ? `The door reopens in about ${result.cooldownUntil - game.state.day} days.` : 'You can try again when the next window opens.'}</p>
             )}
@@ -93,7 +113,7 @@ export function NotableOutreachTransmission({ game, onChange, onClose }: { game:
         <header>
           <p className="nw-kicker">Priority transmission · Inbound offer</p>
           <h2>{offer?.title ?? 'The call is over'}</h2>
-          <p className="nw-blurb">{offer?.body ?? result?.text}</p>
+          <p className="nw-blurb">{offer?.body ?? (result ? resultText(result.text) : '')}</p>
           {offer && <p className="nw-hint">From <strong>{offer.source}</strong> · starting rung {offer.tier + 1} of 5.</p>}
         </header>
         {!result && offer && (
@@ -110,7 +130,7 @@ export function NotableOutreachTransmission({ game, onChange, onClose }: { game:
         )}
         {result && (
           <div className="nw-entry-result">
-            <p className={`nw-result ${toneClass(result.tone)}`} role="status">{result.text}</p>
+            <p className={`nw-result ${toneClass(result.tone)}`} role="status" title={result.text}>{resultText(result.text)}</p>
             <button data-nav className="nw-btn nw-primary" onClick={onClose}>Return to the desk</button>
           </div>
         )}
@@ -160,7 +180,7 @@ export function NotableScenarioOverlay({ game, id, onChange, onClose }: { game: 
         )}
         {result && (
           <div className="nw-entry-result">
-            <p className={`nw-result ${toneClass(result.tone)}`} role="status">{result.text}</p>
+            <p className={`nw-result ${toneClass(result.tone)}`} role="status" title={result.text}>{resultText(result.text)}</p>
             <button data-nav className="nw-btn nw-primary" onClick={onClose}>Back to the board</button>
           </div>
         )}

@@ -7,12 +7,12 @@ import type { GameState } from '../../engine/state';
 export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'paths' | 'map' | 'world';
 
 export type PageId =
-  | 'feed' | 'you' | 'log' | 'lifestyle'
+  | 'feed' | 'you' | 'log' | 'lifestyle' | 'health'
   | 'people' | 'family'
   | 'career' | 'school' | 'fame'
   | 'desk' | 'property' | 'business'
   | 'crime' | 'politics' | 'crown' | 'law' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
-  | 'map' | 'world' | 'settings' | 'later' | 'custody';
+  | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
 
 export interface PageDef {
   id: PageId;
@@ -29,9 +29,9 @@ export interface SectionDef {
 
 export const SECTIONS: readonly SectionDef[] = [
   { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }] },
-  { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }] },
+  { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
-  { id: 'work', label: 'Work', glyph: '▤', pages: [{ id: 'career', label: 'Career' }, { id: 'school', label: 'School' }, { id: 'fame', label: 'Public life' }] },
+  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'career', label: 'Career' }, { id: 'school', label: 'School' }, { id: 'fame', label: 'Public life' }] },
   { id: 'money', label: 'Money & Home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }] },
   {
     id: 'paths',
@@ -51,7 +51,7 @@ export const SECTIONS: readonly SectionDef[] = [
     ],
   },
   { id: 'map', label: 'Map', glyph: '◇', pages: [{ id: 'map', label: 'The city' }] },
-  { id: 'world', label: 'World', glyph: '◍', pages: [{ id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }] },
+  { id: 'world', label: 'World', glyph: '◍', pages: [{ id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
 ];
 
 export function sectionOf(page: PageId): SectionId {
