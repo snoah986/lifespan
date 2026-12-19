@@ -55,6 +55,7 @@ transfer changes `football.club`.
   (raising of the participation age — read the date from the laws/education packs, don't hard-code).
 - "Royalty · Age 0+" in the careers grid for a commoner: hide tracks you can never enter.
 Done when: one test per gate (vices at 7, car at 15, gigs repeat, leaving-age date, crime tier at 14).
+Fixed in #9 — test: `src/engine/ageGates.test.ts` (6 tests; age table `src/engine/ageRules.ts`).
 
 ### A-PT-03 Youth justice  (SERIOUS)
 A 15-year-old was arrested (with 0 dirty money and 0% raid risk), tried in a Magistrates' Court, fined £2,331.76 with

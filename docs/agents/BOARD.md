@@ -44,7 +44,7 @@ SERIOUS rows first.
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
 | A-PT-01 | Playtest | A | SERIOUS: football is the career — now done as A-SP-02 (Sports redesign); no separate patch | BLOCKED(X-SP-01) | |
-| A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | IN PROGRESS(A) | feat/a-round2 |
+| A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | REVIEW | feat/a-round2 PR #9 |
 | A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | TODO | |
 | A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | TODO | |
 | A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | TODO | |
