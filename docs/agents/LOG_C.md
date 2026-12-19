@@ -40,3 +40,27 @@ Files: `docs/agents/SOURCES_c_pt_05.md`, `src/content/sourcedData.test.ts`, `doc
 Checks: `npx vitest run src/content/sourcedData.test.ts src/content/playtestTextFixes.test.ts src/content/childhoodCoverage.test.ts src/content/eraPacks.test.ts` → 23 passed; `npm run validate:content` → Content OK — 88 file(s), 934 events; `npm run typecheck` → exit 0.
 Assumed: older-era per-district rents are low-confidence backcasts from 2024/25 district anchors and citywide curves because official district rent data only starts in the 2020s; content test lives in `src/content/` for the same vitest reason as C-PT-01.
 Next: C-CR-01.
+
+### 2026-12-19 — C-CR-01 — REVIEW
+
+Did: Wrote three sourced area-history briefs for 1945–2026 in `docs/research/crime/`: `london_area_history.md` (8 eras, dock closures/estates/1980s unemployment/knife and county-lines eras), `new_york_area_history.md` (8 eras, urban renewal/fiscal crisis/South Bronx fires/crack/Rockefeller/stop-and-frisk/gentrification) and `berlin_area_history.md` (9 eras, division/guest workers/squats/reunification/Neukölln/gentrification). Every figure carries a source id, URL and confidence; no real gangs or criminals named. Removed two unsupported NY placeholder claims and unused source rows.
+Files: `docs/research/crime/london_area_history.md`, `docs/research/crime/new_york_area_history.md`, `docs/research/crime/berlin_area_history.md`, `src/content/researchDocs.test.ts`, docs.
+Checks: `npx vitest run src/content/researchDocs.test.ts` → 9 passed; `npm run validate:content` → Content OK — 88 file(s), 934 events.
+Assumed: 1945–79 district rent/crime detail stays low confidence where no district series was opened; qualitative 1950s–60s crew patterns stay design assumptions.
+Next: C-CR-02.
+
+### 2026-12-19 — C-CR-02 — REVIEW
+
+Did: Wrote `london_turf_cells.md` (20 postcode-district cells), `new_york_turf_cells.md` (20 NYPD precinct cells) and `berlin_turf_cells.md` (20 Ortsteil/Kiez cells), each mapped to the game's 30/24/26 neighbourhoods with sources and confidence. Flagged that London outer cells rely on game class tags and Berlin locality details are medium/low until boundary files are checked.
+Files: `docs/research/crime/london_turf_cells.md`, `docs/research/crime/new_york_turf_cells.md`, `docs/research/crime/berlin_turf_cells.md`, docs.
+Checks: same batch.
+Assumed: precinct-sector and postcode-boundary edge cases can be refined when X-CR-01 defines the cell schema.
+Next: C-CR-03.
+
+### 2026-12-19 — C-CR-03 — REVIEW
+
+Did: Wrote `uk_justice_extensions.md` (12 suggested entries), `us_ny_justice_extensions.md` (14) and `germany_justice_extensions.md` (12) with effective dates, nearest existing rule enum, suggested game-tuning effects and confidence. Noted that `rule` values are provisional until X-CR-01 adds youth/weapons/enterprise fields; `mandatoryMinimumMonths` for life/three-strikes/Rockefeller are game abstractions.
+Files: `docs/research/crime/uk_justice_extensions.md`, `docs/research/crime/us_ny_justice_extensions.md`, `docs/research/crime/germany_justice_extensions.md`, docs.
+Checks: same batch.
+Assumed: no edits to `content/justice/` until the X-CR-01 schema lands.
+Next: C-SP-01.
