@@ -35,3 +35,26 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | C-M2-01 | M2 | C | Inheritance and intestacy law by era (UK) | TODO | |
 | C-M2-02 | M2 | C | Fertility by decade (UK) | TODO | |
 | C-M2-03 | M2 | C | Will, funeral and heirloom events and text | TODO | |
+
+## Proposed: crime redesign (do not start)
+
+Plan: `docs/CRIME_REDESIGN.md`. Status **PROPOSED** means waiting for the owner to approve the plan and answer its §11.
+No agent works on these rows until the owner changes them to TODO. Lane X = Claude Code (contracts and engine).
+
+| Id | Milestone | Lane | Title | Status | Branch / PR |
+|----|-----------|------|-------|--------|-------------|
+| X-CR-01 | Crime | X | Contracts: area economy, turf cells, crews, era crime profiles, music scenes, justice fields + schemas | PROPOSED | |
+| X-CR-02 | Crime | X | Neighbourhood economy sim (deprivation, gentrification) replacing hard-coded sets in `src/world/neighbourhoods.ts` | PROPOSED | |
+| X-CR-03 | Crime | X | Crews as living NPC groups: form, grow, split, move, beef, rank ladders by era | PROPOSED | |
+| X-CR-04 | Crime | X | Belonging score from roots and ties; one age rule for crime; youth grooming with exits | PROPOSED | |
+| X-CR-05 | Crime | X | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street → supply → organised; Kensington route) | PROPOSED | |
+| X-CR-06 | Crime | X | Knife carrying, incidents, victims who persist, fear for non-offenders | PROPOSED | |
+| X-CR-07 | Crime | X | Local justice engine: youth court, joint enterprise, knife minimums, RICO, Jugendstrafrecht (pack-driven) | PROPOSED | |
+| X-CR-08 | Crime | X | Drill / rap exit on the fame path: scene ladder, release studio cards, the street pulls back | PROPOSED | |
+| C-CR-01 | Crime | C | Sourced area history per city and era: London, New York, Berlin, 1945–2026 (verifier pass) | PROPOSED | |
+| C-CR-02 | Crime | C | Turf cell geography: London postcodes, NYC precinct blocks, Berlin Kieze | PROPOSED | |
+| C-CR-03 | Crime | C | Justice pack extensions, all three countries, sourced | PROPOSED | |
+| C-CR-04 | Crime | C | Era crime profiles and fictional crews per city and era | PROPOSED | |
+| C-CR-05 | Crime | C | Event cards: street, knife, grooming, community and families, all five crime types, three cities | PROPOSED | |
+| C-CR-06 | Crime | C | Slang and voice grammar packs per city and era; music scene packs | PROPOSED | |
+| B-CR-01 | Crime | B | Screens: crew, belonging, turf (if approved), court, release studio | PROPOSED | |
