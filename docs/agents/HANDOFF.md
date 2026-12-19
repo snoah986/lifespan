@@ -46,7 +46,7 @@ Until these land, engine text uses `byRegion` wording in `src/systems/youthJusti
 ### 2026-12-19 — A-PT-06 needs sourced youth wage rates in the economics pack (by A-PT-06, PR #13)
 Need in `content/economics/` (C): a sourced youth/apprentice rate series by era for the UK, US and Germany (e.g. a `youth_wage_rates` pack or fields on the earnings packs) with the age bands and their share of the adult rate. `src/engine/sim.ts` `youthWageMultiplier` currently uses ASSUMED 0.6 (under 18) and 0.8 (18–20); when the pack lands, read the bands from it and keep the multiplier as fallback. Also asked in QUESTIONS.md.
 
-### 2026-12-19 — A-PT-08 state that sticks: remaining UI items (by A-PT-08, PR pending)
+### 2026-12-19 — A-PT-08 state that sticks: remaining UI items (by A-PT-08, PR #14)
 Engine fixed: `careerReceipts.turningPoints` now includes arrests, trials, justice record entries, crime and fine events, so an arrest/conviction is no longer "0 turning points"; a read letter keeps `read: true` across a clock step and a save/load (test in `src/systems/stateSticks.test.ts`).
 For B (`src/ui/`):
 - Letter read flag: Desk marks `item.read` on the live state object; make read/unread go through one helper and make the Desk badge count (`Desk.tsx:19-21`) and the header badge use the same unread list. A marked-read letter must not flip back after `advance`.

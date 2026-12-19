@@ -49,7 +49,7 @@ Observer: 200 lives, 1945–2010, seed demo, exit 0: mean lifespan 72.4, median 
 Assumed: youth pay shares 0.6 (under 18) and 0.8 (18–20) until C supplies sourced rates; price rounding bands as above; typical home price at 1 January of the current year.
 Next: A-PT-08 (A-PT-07 is BLOCKED(X-SP-01)).
 
-### 2026-12-19 23:45 — A-PT-08 state that sticks — REVIEW (PR pending, UI items handed to B)
+### 2026-12-19 23:45 — A-PT-08 state that sticks — REVIEW (PR #14, UI items handed to B)
 Did: `careerReceipts.turningPoints` (`src/systems/careerOverview.ts`) now counts arrests, trials, justice record entries, crime and fine events, so an arrest and conviction no longer show "0 turning points". Added `src/systems/stateSticks.test.ts` (2 tests): turning points include arrest and conviction; a letter marked read stays read across a clock step and a save/load. Remaining bullets are UI/content side and handed to B in HANDOFF.md: Desk read/unread and unread badge in one place; de-duplicate "A record follows you" in the feed by (eventId, day, title); one mood word from happiness + stress; age labels aligned with `stageForAge`; check "The Pile-on" choice/outcome text with C.
 Files: src/systems/careerOverview.ts, src/systems/stateSticks.test.ts, docs/agents/HANDOFF.md, docs/agents/BOARD.md, docs/agents/PLAYTEST_BUGS.md, docs/agents/LOG_A.md.
 Checks: typecheck exit 0; `npm test` 162 files / 1324 tests passed; `npm run validate:content` exit 0 (87 files, 892 events, 69 laws).
