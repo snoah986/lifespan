@@ -117,8 +117,12 @@ export function careerReceipts(sim: Sim): CareerReceipts {
     .slice(-24)
     .reverse()
     .map((entry) => ({ day: entry.day, age: entry.age, title: entry.title, text: entry.text }));
+  const TURNING = ['career_', 'path_arrest', 'path_trial', 'justice_', 'crime_', 'fine_'];
   const turningPoints = logEntries
-    .filter((entry) => (entry.eventId ?? '').startsWith('career_'))
+    .filter((entry) => {
+      const id = entry.eventId ?? '';
+      return TURNING.some((prefix) => id.startsWith(prefix)) || entry.title === 'A record follows you' || entry.title === 'Notice of sentence';
+    })
     .slice(-14)
     .reverse()
     .map((entry) => ({ day: entry.day, age: entry.age, title: entry.title, text: entry.text, eventId: entry.eventId }));

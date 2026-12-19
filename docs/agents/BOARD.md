@@ -50,7 +50,7 @@ SERIOUS rows first.
 | A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | REVIEW | feat/a-pt-05 PR #12 |
 | A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | REVIEW | feat/a-pt-06 PR #13 |
 | A-PT-07 | Playtest | A | Football realism by age band; injuries; labels — done inside A-SP-02 | BLOCKED(X-SP-01) | |
-| A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | TODO | |
+| A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | REVIEW | feat/a-pt-08 PR pending |
 | A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | TODO | |
 | A-PT-10 | Playtest | A | Minigame era skin for future decades | TODO | |
 | B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | IN PROGRESS(B) | feat/b-round2 |

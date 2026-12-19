@@ -119,6 +119,7 @@ Done when: tests: games per season capped by age band; injured players miss fixt
   Verify choice → outcome mapping with a test.
 - Age labels: "Infancy" at 4; first steps at 2; "Fetch things and be useful" at 1.
 Done when: tests for each.
+Fixed in PR pending — test: `src/systems/stateSticks.test.ts` (2 tests: turning points, letter read persistence); UI-side items handed to B in HANDOFF.md.
 
 ### A-PT-09 Map districts all identical
 Blackheath, Battersea, Barnes and Kensington all show rent £149.74/wk, transport good, streets quiet, housing hard to

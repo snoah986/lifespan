@@ -46,4 +46,13 @@ Until these land, engine text uses `byRegion` wording in `src/systems/youthJusti
 ### 2026-12-19 — A-PT-06 needs sourced youth wage rates in the economics pack (by A-PT-06, PR #13)
 Need in `content/economics/` (C): a sourced youth/apprentice rate series by era for the UK, US and Germany (e.g. a `youth_wage_rates` pack or fields on the earnings packs) with the age bands and their share of the adult rate. `src/engine/sim.ts` `youthWageMultiplier` currently uses ASSUMED 0.6 (under 18) and 0.8 (18–20); when the pack lands, read the bands from it and keep the multiplier as fallback. Also asked in QUESTIONS.md.
 
+### 2026-12-19 — A-PT-08 state that sticks: remaining UI items (by A-PT-08, PR pending)
+Engine fixed: `careerReceipts.turningPoints` now includes arrests, trials, justice record entries, crime and fine events, so an arrest/conviction is no longer "0 turning points"; a read letter keeps `read: true` across a clock step and a save/load (test in `src/systems/stateSticks.test.ts`).
+For B (`src/ui/`):
+- Letter read flag: Desk marks `item.read` on the live state object; make read/unread go through one helper and make the Desk badge count (`Desk.tsx:19-21`) and the header badge use the same unread list. A marked-read letter must not flip back after `advance`.
+- Duplicate "A record follows you" in the feed (one from the Milestone entry and one from the Knocking-on entry): de-duplicate the feed by `(eventId, day, title)` in `feedModel.ts` (the engine `ripples` note fires once per conviction; the log copy comes from the milestone side).
+- Mood vs stress: `src/ui/frame/words.ts` labels happiness "thriving" at 85+ and stress "in crisis" separately. Show one mood word from both (e.g. thriving only when happiness >= 85 and stress < 40; "in crisis" when stress >= 80), or ask A to add an engine `moodWord(happiness, stress)`.
+- Age labels: "Infancy" at 4, "first steps" at 2, "Fetch things and be useful" at 1 come from UI copy; align them with `stageForAge` (early childhood 0–5, childhood 6–12, adolescence 13–17).
+- "The Pile-on" (`daily_d_pile_on` in `content/events/daily_pulse_2020s.json`): verify the choice label shown matches the outcome text; the content pairing is C's lane, send C the mismatch if the content itself is off.
+
 ## For the owner
