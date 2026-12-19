@@ -353,7 +353,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               <Portrait who={subjectOf(s.player, s.day)} size={40} />
               <span>
                 <strong>{s.player.firstName}</strong>
-                <small>{formatMoney(s.player.money, { date: s.day })}</small>
+                <small className={s.player.money.units < 0n ? 'tone-bad' : ''}>{formatMoney(s.player.money, { date: s.day })}</small>
               </span>
             </button>
           </div>

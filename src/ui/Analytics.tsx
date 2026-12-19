@@ -5,11 +5,11 @@
  */
 import { yearOfDay } from '../engine/calendar';
 import { snapshotOf, type AnnalSnapshot } from '../engine/annals';
-import { currencySymbol, toMajor } from '../engine/money';
+import { formatMoney, toMajor, type Money } from '../engine/money';
 import { ageOf, isAlive } from '../engine/sim';
 import type { GameState } from '../engine/state';
 import { PATH_IDS, PATH_LABELS, rankTitle } from '../paths/types';
-import { Gauge, LineChart, Network, Sparkline, Timeline, compact, type NetNode } from './charts';
+import { Gauge, LineChart, Network, Sparkline, Timeline, type NetNode } from './charts';
 import { Group } from './kit';
 
 /** Every recorded year plus today, oldest first. */
@@ -20,7 +20,8 @@ export function lifeSeries(state: GameState): AnnalSnapshot[] {
   return annals.at(-1)?.age === age ? [...annals.slice(0, -1), now] : [...annals, now];
 }
 
-const sym = (s: GameState) => currencySymbol(s.player.money.currency, s.day);
+const sym = (s: GameState) => s.player.money.currency === 'USD' ? '$' : s.player.money.currency === 'DEM' ? 'DM' : '£';
+const moneyText = (state: GameState, m: Money) => formatMoney(m, { date: state.day, style: 'compact' });
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -40,8 +41,8 @@ export function LifeArc({ state }: { state: GameState }) {
   const estate = series.map((a) => toMajor(a.estate, state.day));
   const household = series.map((a) => toMajor(a.household, state.day));
   const business = series.map((a) => toMajor(a.business, state.day));
-  const peak = Math.max(...estate);
-  const now = estate.at(-1) ?? 0;
+  const peakSnap = series.reduce((best, a) => (a.estate.units > best.estate.units ? a : best), series[0]!);
+  const nowMoney = series.at(-1)!.estate;
   const fameOn = series.some((a) => a.clout > 0 || a.fanbase > 0);
   const politicsOn = series.some((a) => a.influence > 0);
   const career = series.map((a) => a.careerLevel * 33);
@@ -50,12 +51,12 @@ export function LifeArc({ state }: { state: GameState }) {
   return (
     <section className="analytics">
       <div className="stat-grid">
-        <Stat label="Estate now" value={`${sym(state)}${compact(now)}`} />
-        <Stat label="Peak estate" value={`${sym(state)}${compact(peak)}`} />
+        <Stat label="Estate now" value={moneyText(state, nowMoney)} />
+        <Stat label="Peak estate" value={moneyText(state, peakSnap.estate)} />
         <Stat label="Years in work" value={worked} />
         <Stat label="Convictions" value={p.paths.crime.convictions ?? 0} />
       </div>
-      <Group title="Wealth" meta={`${sym(state)}${compact(now)}`}>
+      <Group title="Wealth" meta={moneyText(state, nowMoney)}>
         <LineChart
           label="Wealth by age"
           ages={ages}
@@ -193,7 +194,7 @@ export function LegacyRecap({ state }: { state: GameState }) {
   const series = lifeSeries(state);
   const p = state.player;
   const estate = series.map((a) => toMajor(a.estate, state.day));
-  const peakIdx = estate.indexOf(Math.max(...estate));
+  const peakIdx = series.reduce((best, a, i) => (a.estate.units > series[best]!.estate.units ? i : best), 0);
   const fame = p.paths.fame;
   const honours: string[] = [];
   for (const id of PATH_IDS) {
@@ -214,8 +215,8 @@ export function LegacyRecap({ state }: { state: GameState }) {
     <section className="legacy-recap">
       <h2>Legacy</h2>
       <div className="stat-grid">
-        <Stat label="Peak estate" value={`${sym(state)}${compact(estate[peakIdx] ?? 0)}${series[peakIdx] ? ` at ${series[peakIdx]!.age}` : ''}`} />
-        <Stat label="Left behind" value={`${sym(state)}${compact(estate.at(-1) ?? 0)}`} />
+        <Stat label="Peak estate" value={`${moneyText(state, series[peakIdx]!.estate)}${series[peakIdx] ? ` at ${series[peakIdx]!.age}` : ''}`} />
+        <Stat label="Left behind" value={moneyText(state, series.at(-1)!.estate)} />
         <Stat label="Lifetime happiness" value={`${happiness}/100`} />
         <Stat label="Who cared" value={mourners} />
         <Stat label="Who didn't" value={enemies} />

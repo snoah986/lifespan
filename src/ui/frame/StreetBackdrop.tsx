@@ -2,7 +2,7 @@
  * The living street as a full-bleed backdrop: behind the feed, behind a cinematic decision, behind the babies at the
  * end of the descent. Wraps the canvas street renderer (src/render/streetView) on a private cosmetic stream.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { Day } from '../../engine/calendar';
 import { createRng } from '../../engine/rng';
 import type { StreetViewHandle } from '../../contracts/render';
@@ -24,7 +24,6 @@ export interface StreetBackdropProps {
 export function StreetBackdrop({ seed, day, socialClass, neighbourhood, happiness, health, city, className }: StreetBackdropProps) {
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<StreetViewHandle | undefined>(undefined);
-  const [failed, setFailed] = useState(false);
   const props = useMemo(
     () => streetPropsFor({ seed, day, socialClass, neighbourhood, happiness, health, city }),
     // Rebuild only when the month, place or mood bracket changes: the renderer redraws its static art on update.
@@ -43,7 +42,6 @@ export function StreetBackdrop({ seed, day, socialClass, neighbourhood, happines
       })
       .catch((error: unknown) => {
         console.warn('street view unavailable', error);
-        if (live) setFailed(true);
       });
     return () => {
       live = false;
@@ -63,8 +61,8 @@ export function StreetBackdrop({ seed, day, socialClass, neighbourhood, happines
 
   return (
     <div className={`street-backdrop ${className ?? ''}`} aria-hidden>
+      <div className="street-backdrop-fallback" />
       <div className="street-backdrop-canvas" ref={host} />
-      {failed && <div className="street-backdrop-fallback" />}
       <div className="street-backdrop-shade" />
     </div>
   );

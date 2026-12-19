@@ -116,7 +116,7 @@ function FeedCard({ game, item, index, expanded, onToggle, onPage }: { game: Gam
   const people = (item.npcIds ?? []).filter((id, i, all) => s.npcs[id] && all.indexOf(id) === i);
   const chips = shiftChips(s, item);
   return (
-    <li className={`feed-item sec-${section} kind-${item.kind}${item.unread ? ' unread' : ''}${expanded ? ' expanded' : ''}${parts.choice ? ' has-choice' : ''}`} style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}>
+    <li className={`feed-item sec-${section} kind-${item.kind}${item.unread ? ' unread' : ''}${expanded ? ' expanded' : ''}${parts.choice ? ' has-choice' : ''}`}>
       <div className="feed-glyph" aria-hidden>
         <FeedGlyph glyph={glyph} />
       </div>

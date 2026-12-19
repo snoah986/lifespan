@@ -46,15 +46,15 @@ export function StatWordView({ scale, value, label, showLabel = true, drill }: {
 }
 
 /** A money figure that opens its history. */
-function MoneyDrill({ label, text, drill, value }: { label: string; text: string; drill?: StatKey; value: number }) {
+function MoneyDrill({ label, text, drill, value, negative }: { label: string; text: string; drill?: StatKey; value: number; negative?: boolean }) {
   const { openStat } = useProfiles();
   return drill ? (
-    <button type="button" data-nav className="money-drill" onClick={() => openStat(drill, value, text)} title="Open the history">
+    <button type="button" data-nav className={`money-drill${negative ? ' tone-bad' : ''}`} onClick={() => openStat(drill, value, text)} title="Open the history">
       <dt>{label}</dt>
       <dd>{text}</dd>
     </button>
   ) : (
-    <div>
+    <div className={negative ? 'tone-bad' : ''}>
       <dt>{label}</dt>
       <dd>{text}</dd>
     </div>
@@ -82,9 +82,9 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
         </div>
       </div>
       <dl className="you-money">
-        <MoneyDrill label="In hand" text={formatMoney(p.money, { date: s.day })} drill="money" value={whole(p.money)} />
-        <MoneyDrill label="Worth" text={formatMoney(estateValue(s), { date: s.day })} drill="estate" value={whole(estateValue(s))} />
-        {job && <MoneyDrill label="A week" text={formatMoney(weeklyWage(game.sim), { date: s.day })} value={0} />}
+        <MoneyDrill label="In hand" text={formatMoney(p.money, { date: s.day })} drill="money" value={whole(p.money)} negative={p.money.units < 0n} />
+        <MoneyDrill label="Worth" text={formatMoney(estateValue(s), { date: s.day })} drill="estate" value={whole(estateValue(s))} negative={estateValue(s).units < 0n} />
+        {job && <MoneyDrill label="A week" text={formatMoney(weeklyWage(game.sim), { date: s.day })} value={0} negative={weeklyWage(game.sim).units < 0n} />}
       </dl>
       <div className="you-stats">
         <StatWordView scale="health" value={p.health} label="Health" drill="health" />

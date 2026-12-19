@@ -53,9 +53,9 @@ SERIOUS rows first.
 | A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | TODO | |
 | A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | TODO | |
 | A-PT-10 | Playtest | A | Minigame era skin for future decades | TODO | |
-| B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | TODO | |
-| B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | TODO | |
-| B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | TODO | |
+| B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | REVIEW | feat/b-round2 |
+| B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | REVIEW | feat/b-round2 |
+| B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | IN PROGRESS(B) | feat/b-round2 |
 | B-PT-04 | Playtest | B | Pop-ups: one opaque transmission, no raw numbers | TODO | |
 | B-PT-05 | Playtest | B | Child-appropriate You page and vices panel | TODO | |
 | B-PT-06 | Playtest | B | School screen: sticky bar, dropdowns, last matches list | TODO | |
