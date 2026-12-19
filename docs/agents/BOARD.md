@@ -63,9 +63,9 @@ SERIOUS rows first.
 | B-PT-08 | Playtest | B | Factory minigame readability | TODO | |
 | B-PT-09 | Playtest | B | Small text and status lines | TODO | |
 | C-PT-01 | Playtest | C | Childhood events: no empty year | REVIEW | content/c-round2 |
-| C-PT-02 | Playtest | C | Children's football writing; repeated match lines | TODO | |
-| C-PT-03 | Playtest | C | Era voice for 2030s+; dates relative to the player | TODO | |
-| C-PT-04 | Playtest | C | Text fixes: smells, handle "88", Other lives, GCSE subjects, sentence case | TODO | |
+| C-PT-02 | Playtest | C | Children's football writing; repeated match lines | BLOCKED(HANDOFF A) | content/c-round2 |
+| C-PT-03 | Playtest | C | Era voice for 2030s+; dates relative to the player | REVIEW | content/c-round2 |
+| C-PT-04 | Playtest | C | Text fixes: smells, handle "88", Other lives, GCSE subjects, sentence case | BLOCKED(HANDOFF A) | content/c-round2 |
 | C-PT-05 | Playtest | C | Sourced data for A-PT-02/03/06/09 | TODO | |
 | X-PT-01 | Playtest | X | Electron window: frameless / fullscreen (Claude Code) | TODO | |
 
