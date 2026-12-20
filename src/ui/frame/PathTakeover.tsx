@@ -63,6 +63,7 @@ export function pathBanner(game: Game, page: PageId): Banner {
         ],
       };
     }
+  }
   if (page === 'spy') {
     const open = (s.spy?.missions ?? []).filter((mission) => mission.status === 'open').length;
     const assets = (s.spy?.assets ?? []).filter((asset) => asset.active).length;
