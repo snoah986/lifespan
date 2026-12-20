@@ -35,6 +35,10 @@
 - C-PT-04b (`src/engine/pipelines.ts:156`): Armed Forces letter says `(Career tab: Other lives)`; no such tab. Change to `(Work → Career → Armed Forces & Intelligence)`.
 ## For B
 
+### 2026-12-20 — B-WS-02 follow-up: judges rule from the bench and rulings can be appealed (by B-WS-02 follow-up)
+- A-WS-05 reached main, so `src/ui/LawPanel.tsx` now shows "On the bench" for a judge: open cases from `benchOffers`, the court's sentence limit in words from `benchLimitWeeks`, and the four rulings (`ruleCase`: guilty with a sentence in weeks, not guilty, dismissed, settled). `src/ui/lawModel.ts` adds `benchView`, `appealView`, `BENCH_VERDICTS` and `sentenceWords`.
+- "Rulings open to appeal" lists cases in `verdict` status with the three grounds (`appealCase`: conviction, sentence only after a conviction, procedure). A supreme court ruling is locked with the engine's own reason. The earlier B-WS-02 bench gap is closed.
+
 ### 2026-12-20 — B-WS-02 Law screens: case file, courtroom, defend-yourself choice (by B-WS-02)
 - Built against A-WS-04 on main: `src/ui/lawModel.ts` + rebuilt `src/ui/LawPanel.tsx` list briefs from the incident pool (`lawCaseOffers`), take them via `takeCase`, show the case file with evidence review and the courtroom steps, resolve via `resolveTakenCase`, and give an accused lawyer the defend-yourself / hire-counsel choice via `lawDefenceChoices` / `chooseDefence`. Tests in `src/ui/lawModel.test.ts`.
 - Gap for A (B-WS-02 bench ruling screen): A-WS-05 (`src/systems/lawBench.ts`: `benchOffers`, `ruleCase`, `appealCase`, `benchLimitWeeks`) is only in PR #22, not on main yet. The bench ruling and appeal screen waits for A-WS-05 on main; no engine code was added for it.

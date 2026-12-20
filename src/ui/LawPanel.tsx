@@ -22,13 +22,67 @@ import {
   useLeverage,
 } from '../systems/law';
 import { chooseDefence, resolveTakenCase, takeCase, type DefenceChoice, type LawSide } from '../systems/lawLadder';
+import { appealCase, ruleCase } from '../systems/lawBench';
 import type { LegalCaseKind } from '../engine/state';
 import {
+  BENCH_VERDICTS,
   activeCaseView,
+  appealView,
+  benchView,
   courtCaseList,
   offerGroups,
+  type BenchCaseView,
 } from './lawModel';
 import { Action, ButtonRow, Facts, Group, LockNote, Meter, PanelHead, Pill, Pills } from './kit';
+
+function BenchCase({ game, view, onAct }: { game: Game; view: BenchCaseView; onAct: (fn: () => { outcome?: { ok: boolean; text: string } }) => void }) {
+  const [weeks, setWeeks] = useState('');
+  const sentence = Math.round(Number(weeks));
+  const hasSentence = Number.isFinite(sentence) && sentence > 0;
+  const verdictReason = (id: string): string | undefined => {
+    if (id !== 'guilty') return undefined;
+    if (!hasSentence) return `Enter a sentence in weeks, up to ${view.sentenceLimitWords}.`;
+    if (sentence > view.sentenceLimitWeeks) return `This court can impose at most ${view.sentenceLimitWords}.`;
+    return undefined;
+  };
+  return (
+    <section className="law-offer law-bench">
+      <h4>{view.charge}</h4>
+      <Facts
+        rows={[
+          ['Court', view.court],
+          ['Defendant', view.defendant],
+          ['Evidence', view.evidence],
+        ]}
+      />
+      <p className="meta">{view.summary}</p>
+      <label className="field">
+        <span className="field-label">Sentence if guilty (weeks, at most {view.sentenceLimitWords})</span>
+        <input
+          data-nav
+          type="number"
+          min={1}
+          max={view.sentenceLimitWeeks}
+          value={weeks}
+          placeholder="0"
+          onChange={(event) => setWeeks(event.target.value)}
+        />
+      </label>
+      <ButtonRow>
+        {BENCH_VERDICTS.map((option) => (
+          <Action
+            key={option.id}
+            label={option.label}
+            hint={option.hint}
+            reason={verdictReason(option.id)}
+            primary={option.id === 'guilty'}
+            onClick={() => onAct(() => ruleCase(game.sim, view.id, option.id, option.id === 'guilty' ? sentence : undefined))}
+          />
+        ))}
+      </ButtonRow>
+    </section>
+  );
+}
 
 export function LawPanel({ game, onChange }: { game: Game; onChange: () => void }) {
   const s = game.state;
@@ -77,6 +131,8 @@ export function LawPanel({ game, onChange }: { game: Game; onChange: () => void 
   const ready = promotionReady(s);
   const cases = courtCaseList(s).slice(0, 12);
   const judge = law.rank >= 3;
+  const bench = judge ? benchView(game.sim) : [];
+  const appeals = appealView(s);
 
   return (
     <div className="law-screen">
@@ -306,6 +362,44 @@ export function LawPanel({ game, onChange }: { game: Game; onChange: () => void 
               onChange();
             }}
           />
+        </Group>
+      )}
+
+      {bench.length > 0 && (
+        <Group title="On the bench" meta={`${bench.length} case${bench.length === 1 ? '' : 's'} waiting for a judge`} tone="active" collapsible open>
+          <p className="meta">Read both sides and make the ruling. The sentence must fit the court's limit.</p>
+          {bench.map((view) => (
+            <BenchCase key={view.id} game={game} view={view} onAct={actFlow} />
+          ))}
+        </Group>
+      )}
+
+      {appeals.length > 0 && (
+        <Group title="Rulings open to appeal" meta={`${appeals.length} waiting to become final`} collapsible open>
+          {appeals.map((item) => (
+            <section key={item.id} className="law-offer">
+              <h4>{item.charge}</h4>
+              <Facts
+                rows={[
+                  ['Court', item.court],
+                  ['Defendant', item.defendant],
+                  ['Verdict', item.verdict],
+                ]}
+              />
+              {item.ruling && <p className="meta">{item.ruling}</p>}
+              <ButtonRow>
+                {item.grounds.map((ground) => (
+                  <Action
+                    key={ground.id}
+                    label={ground.label}
+                    hint={ground.hint}
+                    reason={item.reason}
+                    onClick={() => actFlow(() => appealCase(game.sim, item.id, ground.id))}
+                  />
+                ))}
+              </ButtonRow>
+            </section>
+          ))}
         </Group>
       )}
 
