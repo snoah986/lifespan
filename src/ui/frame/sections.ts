@@ -11,7 +11,7 @@ export type PageId =
   | 'people' | 'family'
   | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
-  | 'crime' | 'politics' | 'crown' | 'law' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
+  | 'crime' | 'politics' | 'crown' | 'law' | 'spy' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
   | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
 
 export interface PageDef {
@@ -31,7 +31,7 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }, { id: 'inbox', label: 'Inbox' }] },
   { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
-  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'career', label: 'Career' }, { id: 'school', label: 'School' }, { id: 'football', label: 'Football' }, { id: 'service', label: 'Service & intelligence' }] },
+  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'career', label: 'Career' }, { id: 'school', label: 'School' }, { id: 'football', label: 'Football' }, { id: 'service', label: 'Service & intelligence' }, { id: 'spy', label: 'Spy' }] },
   { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'founder', label: 'Start a business' }, { id: 'finance', label: 'Finance' }, { id: 'empire', label: 'Empire' }, { id: 'shop', label: 'Shop' }] },
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },

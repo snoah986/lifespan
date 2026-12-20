@@ -175,7 +175,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 · bench follow-up PR #30 |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | REVIEW | feat/b-ws-03 PR #31 |
-| B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | TODO | |
+| B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | REVIEW | feat/b-ws-04 PR #33 |
 | B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks (read `src/systems/war.ts`) | TODO | |
 | B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel (read `src/systems/politicsParty.ts`) | TODO | |
 | C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | DONE | content/c-ws-01 |

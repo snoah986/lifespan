@@ -3678,3 +3678,9 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .mil-ladder { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.15rem; }
 .mil-ladder li.reached { color: var(--ink-dim); }
 .mil-ladder li.current { font-weight: 600; color: var(--accent); }
+
+/* Spy (B-WS-04): mission board, assets and debriefs. */
+.spy-screen .field { margin: 0.4rem 0; }
+.spy-screen select, .spy-screen input { min-width: 14rem; }
+.spy-screen .spy-mission, .spy-screen .spy-asset { border-top: 1px solid var(--line); padding: 0.6rem 0; }
+.spy-screen .spy-mission:first-of-type { border-top: none; }
