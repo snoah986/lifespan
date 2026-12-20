@@ -1,6 +1,11 @@
 # Handoffs
 ## main is red
 ## For A
+### 2026-12-20 — B-WS-06 Politics screens: no player action for the yearly overthrow check (by B-WS-06)
+- B-WS-06 is built against A-WS-10 on main (b1211fc): party founding, party work, elections under the party, the coup road, and the ruler's pressures and controls. Done on the UI side.
+- Gap: `authoritarian_check` is run only by `authoritarianTick(sim)` from the monthly tick (once a year). There is no exported player-facing check such as `runAuthoritarianCheck(sim)`, so the Ruler's pressures panel shows the risk in words, the five pressures and the controls, but gives no button to face the risk. If a player button is wanted, export a wrapper that resolves the `authoritarian_check` action and write the name under For B.
+- Note: `authoritarianState(sim)` recomputes the pressures and the risk without drawing from the rng, so the values shown when the panel renders are the engine's current values.
+
 ### 2026-12-20 — C-WS-03 follow-up: law.ts case-file lines (by C-WS-03, PR pending on content/c-ws-03)
 - Added 18 case-file rules to `content/grammar/world_case_files.yaml` for the remaining plain English lines in `src/systems/law.ts`; no handler was edited.
 - Evidence review (`reviewEvidence`, line 219): `case_file_review_strong` (strength 3), `case_file_review_useful` (strength 2), `case_file_review_thin` (strength 1). Keep the evidence label in front (`${item.label}. ${render('{{@case_file_review_strong}}', ctx)}`).
@@ -34,6 +39,14 @@
 - C-PT-04a (`src/engine/schooling.ts:449`): GCSE label is `Choose subjects` and a single focus option; playtest showed "Choose subjects: Maths". Change label to `Choose your GCSE options` and return a real set of subjects in the outcome text (e.g. for maths: "maths, further maths, physics and a language"). Keep `sc.focus` contract unchanged.
 - C-PT-04b (`src/engine/pipelines.ts:156`): Armed Forces letter says `(Career tab: Other lives)`; no such tab. Change to `(Work → Career → Armed Forces & Intelligence)`.
 ## For B
+
+### 2026-12-20 — B-WS-06 Politics screens: party founding, party work, elections, coup road, ruler's pressures (by B-WS-06)
+- Built against A-WS-10 on main: `src/ui/partyModel.ts` + `src/ui/PartyPanel.tsx`, rendered inside the existing Politics page for adults at the bottom (`PoliticsPanel.tsx`). No new page: Politics stays the one Politics system.
+- Calls only: `PARTY_IDEOLOGIES`, `AUTHORITARIAN_CONTROLS`, `foundParty`, `growParty`, `contestPartyElection`, `attemptPartyCoup`, `extendAuthoritarianControl`, `authoritarianState` (`systems/politicsParty.ts`), and `canAttemptCoup`, `coupReadiness` (`paths/politics.ts`).
+- Found a party: name, ideology select (all nine honest labels with the engine note), "Found the party" with the age gate and the name rule as lock reasons. Your party: facts, the four platform axes in plain words (Economy, State power, Nation, Liberty), and Party work (Recruit members, Build the fund, Get press, Contest a local seat) with the engine's readiness rules as lock reasons.
+- Two roads to power: coup readiness meter in words, "Contest an election under your party" and "Attempt a coup", with lock reasons (no party, already ruling, or no office or muscle).
+- Ruler's pressures (shown when in power without a ballot): Risk of overthrow in words, Street unrest, Elite split, Army loyalty, Economy and Foreign pressure meters in words, and the four controls (Rule by decree, Tighten the press, Control the courts, Build a political police) through `extendAuthoritarianControl`.
+- Gap for A: no exported player action for the yearly `authoritarian_check`; see the For A note above.
 
 ### 2026-12-20 — B-WS-02 Law screens: case file, courtroom, defend-yourself choice (by B-WS-02)
 - Built against A-WS-04 on main: `src/ui/lawModel.ts` + rebuilt `src/ui/LawPanel.tsx` list briefs from the incident pool (`lawCaseOffers`), take them via `takeCase`, show the case file with evidence review and the courtroom steps, resolve via `resolveTakenCase`, and give an accused lawyer the defend-yourself / hire-counsel choice via `lawDefenceChoices` / `chooseDefence`. Tests in `src/ui/lawModel.test.ts`.

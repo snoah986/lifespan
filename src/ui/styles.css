@@ -3669,3 +3669,9 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .law-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .law-cases li { display: grid; gap: 0.1rem; }
 .law-chambers { margin-top: 0.6rem; }
+
+/* Party and ruler (B-WS-06): own party, coup road and ruler's pressures. */
+.party-screen .acts { display: grid; gap: 0.4rem; }
+.party-screen .party-sub { font-family: var(--serif); font-size: 1rem; margin: 0.7rem 0 0.3rem; }
+.party-screen .party-axes { margin: 0.4rem 0; }
+.party-screen select, .party-screen input { min-width: 14rem; }
