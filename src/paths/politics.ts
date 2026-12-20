@@ -6,6 +6,7 @@
  * background beats all use the isolated `political` stream, so a headline or a reshuffle can never shift the result
  * of a crime roll or an event draw.
  */
+import { registerActionHandler, resolveAction } from '../engine/actions';
 import type { Day } from '../engine/calendar';
 import { log } from '../engine/events';
 import { clamp, playerAge, type Sim } from '../engine/sim';
@@ -830,7 +831,7 @@ export interface WarOutcome {
 }
 
 /** Declare war: the executive's power, or the dictator's. */
-export function declareWar(sim: Sim, targetId: string): WarOutcome {
+function declareWarNow(sim: Sim, targetId: string): WarOutcome {
   const s = sim.state;
   const p = politicsOf(sim);
   const target = warTarget(targetId);
@@ -867,7 +868,7 @@ export function declareWar(sim: Sim, targetId: string): WarOutcome {
 }
 
 /** A limited strike: no war, a message, and a rise in the temperature. */
-export function launchStrike(sim: Sim, targetId: string): WarOutcome {
+function launchStrikeNow(sim: Sim, targetId: string): WarOutcome {
   const s = sim.state;
   const p = politicsOf(sim);
   const target = warTarget(targetId);
@@ -884,7 +885,7 @@ export function launchStrike(sim: Sim, targetId: string): WarOutcome {
   return { ok: true, text: `The strike goes in. ${target.patron ? `${target.patron} calls for restraint.` : 'Nobody claims anything.'}` };
 }
 
-export function endWar(sim: Sim, warId: string): WarOutcome {
+function endWarNow(sim: Sim, warId: string): WarOutcome {
   const s = sim.state;
   const p = politicsOf(sim);
   const war = s.world?.wars?.find((candidate) => candidate.id === warId && candidate.endedDay === undefined);
@@ -901,6 +902,53 @@ export function endWar(sim: Sim, warId: string): WarOutcome {
   log(sim, { kind: 'milestone', title: 'War ended', text: `The guns stop. ${war.casualties.toLocaleString('en-GB')} names are read out over the following weeks.`, significance: 5, eventId: 'politics_war_end' });
   return { ok: true, text: `The war is over. The reckoning is not.` };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// War powers through the shared action flow (engine/actions.ts): the reference migration for docs/WORLD_SYSTEMS.md.
+
+function warHandler(run: (sim: Sim, id: string) => WarOutcome, done: string, title: (sim: Sim, id: string) => string, importance: number) {
+  return (sim: Sim, request: { inputs: Record<string, string | number | boolean> }) => {
+    const id = String(request.inputs.target ?? '');
+    const result = run(sim, id);
+    return {
+      ok: result.ok,
+      outcome: result.ok ? done : 'refused',
+      text: result.text,
+      ...(result.ok ? { inbox: { title: title(sim, id), text: result.text, tone: 'warning' as const, importance } } : {}),
+      ...(result.warId ? { refs: { warIds: [result.warId] } } : {}),
+      tags: result.ok ? ['politics', done] : ['politics', 'refused'],
+      data: { ...(result.warId ? { warId: result.warId } : {}), ...(result.reason ? { reason: result.reason } : {}) },
+    };
+  };
+}
+
+const targetName = (id: string) => warTarget(id)?.name ?? 'the enemy';
+registerActionHandler('politics', 'declare_war', warHandler(declareWarNow, 'war_declared', (_sim, id) => `War with ${targetName(id)}`, 5));
+registerActionHandler('politics', 'launch_strike', warHandler(launchStrikeNow, 'strike_launched', (_sim, id) => `Strike on ${targetName(id)}`, 4));
+registerActionHandler(
+  'politics',
+  'end_war',
+  warHandler(endWarNow, 'war_ended', (sim, id) => `The war with ${targetName(sim.state.world?.wars?.find((w) => w.id === id)?.targetId ?? '')} ends`, 5),
+);
+
+function warAction(sim: Sim, kind: 'declare_war' | 'launch_strike' | 'end_war', target: string): WarOutcome {
+  // Player orders from the Politics tab.
+  const { outcome } = resolveAction(sim, { system: 'politics', kind, actor: { type: 'player' }, origin: 'player_choice', inputs: { target }, stream: 'political' });
+  const data = outcome?.data ?? {};
+  return {
+    ok: outcome?.ok ?? false,
+    ...(typeof data.reason === 'string' ? { reason: data.reason } : {}),
+    ...(typeof data.warId === 'string' ? { warId: data.warId } : {}),
+    text: outcome?.text ?? '',
+  };
+}
+
+/** Declare war: the executive's power, or the dictator's. Resolves through the shared action flow. */
+export const declareWar = (sim: Sim, targetId: string): WarOutcome => warAction(sim, 'declare_war', targetId);
+/** A limited strike. Resolves through the shared action flow. */
+export const launchStrike = (sim: Sim, targetId: string): WarOutcome => warAction(sim, 'launch_strike', targetId);
+/** End a war. Resolves through the shared action flow. */
+export const endWar = (sim: Sim, warId: string): WarOutcome => warAction(sim, 'end_war', warId);
 
 export function martialLaw(sim: Sim, on: boolean): { ok: boolean; text: string } {
   const s = sim.state;
@@ -966,7 +1014,8 @@ export function tickPolitics(sim: Sim): string[] {
     world.tension = clamp((world.tension ?? 20) + 2, 0, 100);
     notes.push(`The war costs ${casualties.toLocaleString('en-GB')} more names this year.`);
     if (war.weariness >= 80 && !live.regime) {
-      endWar(sim, war.id);
+      // War-weariness forces the end: the world acts, not the player.
+      resolveAction(sim, { system: 'politics', kind: 'end_war', actor: { type: 'system', name: 'war_weariness' }, origin: 'monthly_tick', inputs: { target: war.id }, stream: 'political' });
       notes.push('The war ends the way losing wars end: with a statement and a queue at the airport.');
     }
   }

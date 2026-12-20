@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "incidentId": {
+      "type": "string"
+    },
+    "court": {
+      "type": "string",
+      "enum": [
+        "magistrates",
+        "crown",
+        "high",
+        "appeal",
+        "supreme",
+        "military",
+        "international"
+      ]
+    },
+    "charges": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "defendantIds": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prosecutorId": {
+      "type": "string"
+    },
+    "defenceId": {
+      "type": "string"
+    },
+    "judgeId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "filed",
+        "pre_trial",
+        "trial",
+        "verdict",
+        "appeal",
+        "closed"
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "guilty",
+        "not_guilty",
+        "dismissed",
+        "settled",
+        "plea"
+      ]
+    },
+    "ruling": {
+      "type": "string"
+    },
+    "filedDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "hearingDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "justiceCaseId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "incidentId",
+    "court",
+    "charges",
+    "defendantIds",
+    "status",
+    "filedDay"
+  ]
+}

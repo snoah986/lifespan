@@ -17,6 +17,9 @@ import { currencyOfCountry, type Region } from '../world/countries';
 import { migratePaths, type PathsState } from '../paths/types';
 
 import type { AnnalSnapshot } from './annals';
+import type { ActionFlowState } from '../contracts/actions';
+import type { CourtCase, Incident } from '../contracts/incidents';
+import type { WorldEconomyState } from '../contracts/economy';
 
 export const SAVE_VERSION = 1;
 
@@ -718,6 +721,14 @@ export interface GameState {
   royalty?: RoyaltyState;
   /** Legal career and the case on the desk (systems/law.ts). */
   law?: LawState;
+  /** The shared action flow: queued actions, recent history and the Inbox (engine/actions.ts). */
+  actions?: ActionFlowState;
+  /** Unlawful things that happened in the world, with evidence; Law turns them into cases (contracts/incidents.ts). */
+  incidents?: Incident[];
+  /** Cases before the courts, from incidents (contracts/incidents.ts). */
+  courtCases?: CourtCase[];
+  /** City × sector economy and the shocks moving it (contracts/economy.ts). */
+  worldEconomy?: WorldEconomyState;
   /** The nine notable careers: entry, load, edges and board state (notable/engine.ts). */
   notable?: NotableState;
   /** Tech founder company (systems/venture.ts). */

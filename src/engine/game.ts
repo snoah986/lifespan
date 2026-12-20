@@ -31,6 +31,7 @@ import { holderOn } from '../world/offices';
 import { mediaHooksBetween } from '../world/historicalRuntime';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { tickPolitics } from '../paths/politics';
+import { runDueActions } from './actions';
 import { tickMacro } from '../world/cycles';
 import { royalTick } from '../systems/royalty';
 import { lawTick } from '../systems/law';
@@ -759,8 +760,9 @@ export class Game {
     // 3b. University applications: decisions, and the offers card once they are all in.
     this.push(...tickApplications(sim));
 
-    // 4. Follow-ups
+    // 4. Follow-ups: scheduled story cards, then queued actions through the shared action flow.
     this.push(...dueScheduled(sim, to));
+    runDueActions(sim, to);
 
     // 5. Work and money
     const months = monthIndex(to) - monthIndex(from);
