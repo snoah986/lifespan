@@ -99,6 +99,17 @@ export interface LifestyleState {
   scrutiny?: number;
 }
 
+/** Owned phone and social account state. Optional so existing saves migrate on first use. */
+export interface PhoneState {
+  deviceId: string;
+  boughtDay: Day;
+  condition: number;
+  notifications: string[];
+}
+export interface SocialPost { day: Day; tone: string; reach: number; replies: number; }
+export interface SocialState { platformId: string; handle: string; followers: number; posts: number; lastPostDay?: Day; dark: boolean; feed: SocialPost[]; comments: string[]; }
+export interface ShopState { owned: string[]; }
+
 /** A big-money position (systems/wealth.ts): a venture, a fund, a club stake, a leveraged buyout. */
 export interface WealthPosition {
   id: string;
@@ -710,6 +721,9 @@ export interface GameState {
   };
   /** Player-owned enterprise and portfolio ledger (optional in legacy saves). */
   business?: BusinessLedger;
+  phone?: PhoneState;
+  social?: SocialState;
+  shop?: ShopState;
   /** Campaigns and bill drafts. */
   politics?: PoliticsState;
   /** Bankroll-backed organised crime (optional in legacy saves). */

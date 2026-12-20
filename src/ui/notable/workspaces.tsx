@@ -343,6 +343,7 @@ export function StudioWorkspace({ game, onChange }: { game: Game; onChange: () =
 
 // 7 · Royalty ---------------------------------------------------------------------------------------------------------
 export function CrownWorkspace({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [view, setView] = useState<'household' | 'duties' | 'power' | 'family'>('household');
   const track = game.notableTrack('royalty')!;
   const line = game.state.royalty?.line ?? [];
   const succession = line.length
@@ -356,9 +357,11 @@ export function CrownWorkspace({ game, onChange }: { game: Game; onChange: () =>
     ];
   return (
     <NotableFrame game={game} id="royalty" onChange={onChange}>
-      <div className="nw-crown-grid">
-        <section className="nw-card nw-crown-card">
+      <nav className="crown-tabs" aria-label="Crown sections">{(['household', 'duties', 'power', 'family'] as const).map((key) => <button data-nav key={key} className={view === key ? 'active' : ''} aria-pressed={view === key} onClick={() => setView(key)}>{({ household: 'Household', duties: 'Duties & visits', power: 'Public power', family: 'Family & succession' })[key]}</button>)}</nav>
+      <div className="crown-focus">
+        {(view === 'household' || view === 'family') && <section className="nw-card nw-crown-card">
           <h3>Line of succession</h3>
+          <p className="nw-hint">See who comes next and where you stand in the family.</p>
           <ol className="nw-succession">
             {succession.map((entry, index) => (
               <li key={`${entry.name}-${index}`} className={entry.name === 'You' ? 'nw-me' : undefined}>
@@ -366,15 +369,13 @@ export function CrownWorkspace({ game, onChange }: { game: Game; onChange: () =>
               </li>
             ))}
           </ol>
-        </section>
-
-        <section className="nw-card">
+        </section>}
+        {view === 'duties' && <section className="nw-card">
           <h3>Palace duties &amp; intrigue</h3>
-          <p className="nw-hint">Tours, patronage and the relative who keeps giving interviews.</p>
-          <Moves game={game} id="royalty" onChange={onChange} only={['tour', 'patron', 'relative']} />
-        </section>
-
-        <section className="nw-card nw-wide-card">
+          <p className="nw-hint">Visits and causes can lift support. Family trouble can spill into the papers.</p>
+          <Moves game={game} id="royalty" onChange={onChange} only={['tour', 'patron']} />
+        </section>}
+        {view === 'power' && <section className="nw-card nw-wide-card">
           <h3>Constitutional balance</h3>
           <Bars rows={[
             { label: 'Public favour', value: track.metrics.favor ?? 55, tone: 'good' },
@@ -382,9 +383,13 @@ export function CrownWorkspace({ game, onChange }: { game: Game; onChange: () =>
             { label: 'Royal treasury', value: track.metrics.treasury ?? 80, tone: 'good' },
             { label: 'Direct rule', value: track.metrics.directRule ?? 8, tone: (track.metrics.directRule ?? 8) >= 55 ? 'bad' : 'warn' },
           ]} />
-          <p className="nw-hint">Direct rule is a gauge, not a score. Past 55 the constitutional crisis scenarios start finding you.</p>
+          <p className="nw-hint">The more power you take, the more likely parliament and the public push back.</p>
           <Moves game={game} id="royalty" onChange={onChange} only={['pm']} />
-        </section>
+        </section>}
+        {view === 'family' && <section className="nw-card">
+          <h3>Family pressure</h3><p className="nw-hint">Keep relatives close, or their private rows can become public ones.</p>
+          <Moves game={game} id="royalty" onChange={onChange} only={['relative']} />
+        </section>}
       </div>
     </NotableFrame>
   );
