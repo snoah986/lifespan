@@ -1,0 +1,109 @@
+# Inbox results for the shared action flow (C-WS-02). Titles and bodies are plain words, no raw numbers.
+# B-WS-01 shows these entries; handlers link people, places, cases and wars through InboxEntry.refs.
+kind: grammar
+id: world_inbox_results
+description: Inbox titles and result bodies for Law, Military, Spy, War, Politics and Business actions.
+rules:
+  inbox_title_law:
+    - "Case update"
+    - "Court news"
+    - "Ruling on your case"
+    - "Case file moved"
+
+  inbox_title_military:
+    - "Service update"
+    - "Posting order"
+    - "Promotion board"
+    - "Command update"
+
+  inbox_title_spy:
+    - "Mission debrief"
+    - "Station update"
+    - "Operation closed"
+    - "Security alert"
+
+  inbox_title_war:
+    - "War cabinet report"
+    - "Campaign update"
+    - "Peace talks"
+    - "Front line report"
+
+  inbox_title_politics:
+    - "Party news"
+    - "Election result"
+    - "From the leadership"
+    - "Emergency notice"
+    - "Political briefing"
+
+  inbox_title_business:
+    - "Business update"
+    - "Deal offer"
+    - "Market report"
+
+  inbox_body_law_case_filed:
+    - "A case has been filed at court. The file names the people involved and the evidence to be tested."
+    - "The court has listed your case. Read the papers before the hearing; the other side certainly will."
+
+  inbox_body_law_verdict:
+    - "The court has reached its verdict in the case you worked on. The ruling is now on the record."
+    - "The judge has ruled. The result will follow the people involved for longer than today's hearing."
+
+  inbox_body_law_appeal:
+    - "An appeal has been lodged against the ruling. The higher court will look at how the case was handled."
+    - "The appeal court has decided. The earlier decision stands or falls on the record, not on the headlines."
+
+  inbox_body_military_posting:
+    - "You have new orders: a posting with {{@world_unit_name}}. Report to the depot and keep your kit close."
+    - "The posting order arrives for {{@world_unit_name}}. It is far from home and the rations are already being complained about."
+
+  inbox_body_military_promotion:
+    - "The promotion board has met. Your service record was read out in a room you were not in."
+    - "You are promoted. The stripes or the pips go on, and with them come people who expect you to know what to do."
+
+  inbox_body_military_command:
+    - "You now command {{@world_unit_name}}. The officers under you are waiting to see how you lead and what you will ask of them."
+    - "Command is yours. The responsibility is wider than the rank suggests."
+
+  inbox_body_spy_success:
+    - "{{@world_operation_name}} has closed quietly. The station has the material it asked for, and no one has cause to knock on your door."
+    - "The operation against the station's target is complete. The debrief is short and the file stays closed."
+
+  inbox_body_spy_exposed:
+    - "{{@world_operation_name}} has been exposed. An incident has been opened, and the diplomatic fallout will not stay in the shadows."
+    - "The operation is blown. A court case may follow, and the station is already writing its version of events."
+
+  inbox_body_war_month:
+    - "The month's campaign report is in. {{@world_unit_name}} held its sector, and the supply lines are still open."
+    - "Another month of war has passed. The front has shifted, the casualties are listed, and the government is watching the polls."
+
+  inbox_body_war_peace:
+    - "A peace deal has been signed. The terms will change borders, livelihoods and the lives of everyone who waited at home."
+    - "Peace talks have produced an agreement. It ends the fighting for now and leaves the harder questions for later."
+
+  inbox_body_war_unlawful_order:
+    - "An unlawful order was given or followed. The incident is recorded, and the consequences will move through the courts and the diplomatic channels."
+    - "An act that breaks the rules of war has been reported. It is brief in the record and heavy on the conscience."
+
+  inbox_body_politics_party:
+    - "{{@world_party_name}} has been founded. It has a name, a small office and a long way to go before it wins anything."
+    - "{{@world_extremist_party_name}} is on the ballot. The press has noticed, the courts are watching, and the mainstream parties are deciding how to respond."
+
+  inbox_body_politics_election:
+    - "The election result is in. Your party gained seats in the places it needed them, and lost them where it did not."
+    - "The votes are counted. The next government will be formed in rooms you may or may not be invited into."
+
+  inbox_body_politics_coup:
+    - "The coup attempt has reached its end. The old order is gone, and the new one is deciding who to arrest first."
+    - "The coup has failed, or succeeded, and the difference is already being written by the people in charge."
+
+  inbox_body_politics_authoritarian_pressure:
+    - "Pressure is building. The streets are restless, the army's loyalty is being questioned, and the economy is sending its own warning."
+    - "The authoritarian grip is tightening. Each promise of order costs something in the press, the courts and the public's patience."
+
+  inbox_body_business_deal:
+    - "{{@world_firm_name}} has signed the deal. The terms are set, the schedule is tight, and the first payment has cleared."
+    - "A new agreement with {{@world_firm_name}} is on your desk. It offers reach now and a risk you will have to live with later."
+
+  inbox_body_business_shock:
+    - "The market has moved against the sector. {{@world_firm_name}} is not the only firm recalculating its plans."
+    - "An economic shock has landed in the city's figures. Wages, orders and confidence will take time to settle."

@@ -1,0 +1,35 @@
+# War reports for the War campaign (C-WS-02). Monthly turns: supply, morale, casualties, home front and orders.
+# Brief, honest and non-graphic. Unlawful orders are never glamorised; refusing one is a real choice.
+kind: grammar
+id: world_war_reports
+description: Monthly war reports, home front, casualties, and lawful or unlawful order outcomes.
+rules:
+  war_report_month:
+    - "{{@world_unit_name}} reports the month's gains and losses in plain terms. The line moved, and the cost is on the page."
+    - "The monthly return from {{@world_unit_name}} is on the desk. It is short, and it asks for more of everything."
+    - "The front holds for another month. {{@world_unit_name}} is tired, and the supply officers are counting every crate."
+
+  war_report_supply:
+    - "Supply is slow. Fuel, food and ammunition arrive in the right amount or the wrong place, rarely both at once."
+    - "The supply column reports that the route is open and unsafe. Convoys go out in the dark and come back lighter."
+    - "Rations are cut again. The troops complain, as they always do, and then they eat."
+
+  war_report_morale:
+    - "Morale is holding. The soldiers talk about home, sport and the next leave, and not about the war."
+    - "Morale is thin. There are more letters home this month, and fewer jokes in the briefing room."
+
+  war_report_casualties:
+    - "The returns list the dead and the wounded by unit. The figures are read out without ceremony."
+    - "There are names to cross off the roll. The adjutant writes the letters himself because he will not trust anyone else to get them right."
+
+  war_report_home_front:
+    - "At home, the newspapers argue about the war while families wait for the post."
+    - "War weariness shows in the queues and the quiet buses. Some of the young are no longer signing up."
+
+  war_report_order_refused:
+    - "The order would break the rules of war. You refuse it and put the reason in writing. Your career will feel the weight of that."
+    - "You decline the order and report it up the chain. The lawful path is slower and lonelier, but the record is clear."
+
+  war_report_unlawful_order:
+    - "The order is carried out. It breaks the rules of war, and the report hides the worst of it. Evidence remains, and so does the cost."
+    - "An unlawful act is entered in the record as something else. That does not make it true, and it does not make the witnesses forget."

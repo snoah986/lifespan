@@ -1,0 +1,60 @@
+# Case-file wording for Law (C-WS-02). Case files come from modelled incidents only (contracts/incidents.ts).
+# Plain words for a 15+ player. No graphic detail, no invented figures. A-WS-03/A-WS-04 wrap these with names and dates.
+kind: grammar
+id: world_case_files
+description: Case-file summaries, sides, accused-lawyer choice and evidence notes by evidence kind.
+rules:
+  case_file_summary:
+    - "The charge sheet is short and the file is thick. The court will hear what happened and decide what it means."
+    - "The file is complete: statements, exhibits and a list of people who saw something and wish they had not."
+    - "This case started on an ordinary day and ended up in court. The papers now weigh more than the event did."
+    - "The evidence is set out in order. Some of it helps the prosecution. Some of it keeps the defence awake."
+    - { text: "The papers are headed for the Crown Court, and every page has been read twice.", region: uk }
+    - { text: "The papers are headed for the courthouse, and every page has been read twice.", region: us }
+
+  case_file_prosecution_line:
+    - "The prosecution says the facts are clear enough. It will try to keep the jury looking at the evidence and not at the people involved."
+    - "The prosecutor reads the charge in a flat voice. The details are ordinary, which is what makes them land."
+    - "The case for the prosecution rests on small things that fit together: a time, a place, a document, a person who was there."
+
+  case_file_defence_line:
+    - "The defence says the facts are not clear at all. It will try to keep the jury looking at the gaps."
+    - "The defence lawyer asks for care: what is proved and what is only said are not the same thing."
+    - "The defence puts its case in a low voice. It does not need to win the room, only one person in it."
+
+  case_file_accused_lawyer_line:
+    - "You are the one in the dock. You can defend yourself, or hire another lawyer and watch from the bench."
+    - "The court asks how you plead. As a lawyer, you also have to decide who will speak for you."
+    - "Your own name is on the charge sheet. Defend yourself, or put your case in someone else's hands."
+
+  case_evidence_witness:
+    - "A witness gives an account of that day. They are sure about some of it and less sure about the rest."
+    - "The witness statement is signed and dated. It is careful, and there is one detail it leaves out."
+
+  case_evidence_document:
+    - "A document finds its way into the file. Dates, signatures and a line that nobody bothered to explain."
+    - "The paper is ordinary: a form, a stamp, a receipt. It puts two people in the same place at the same time."
+
+  case_evidence_recording:
+    - "A recording is played to the court. The sound is poor, but the words are clear enough."
+    - "The tape is short. The court listens to it twice."
+
+  case_evidence_forensic:
+    - "The forensic report is technical and careful. It says what the test shows and what it cannot show."
+    - "The laboratory returns its findings. The science is patient; it does not care who it helps."
+
+  case_evidence_financial:
+    - "The financial records are laid out in columns. Money moved, and the paperwork says it did not."
+    - "An auditor's schedule traces the payments. Each transfer has a reason that stops making sense after the third entry."
+
+  case_evidence_confession:
+    - "There is a confession. The court will want to know how it was taken and whether it was checked."
+    - "A confession is read out. It answers some questions and raises others about the room it was made in."
+
+  case_evidence_intercept:
+    - "An intercepted message is put into evidence. It is brief and was never meant for the court."
+    - "The intercept is read into the record. The words are ordinary; the people who wrote them are not."
+
+  case_evidence_report:
+    - "A report is submitted by an official body. It is balanced, cautious and quietly damning."
+    - "The report lands on the bench. It says what happened in careful language and leaves the judgement to the court."

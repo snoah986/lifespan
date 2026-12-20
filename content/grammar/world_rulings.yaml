@@ -1,0 +1,55 @@
+# Bench rulings for Law (C-WS-02). Verdict keys match VERDICTS in src/contracts/incidents.ts; sentence lines are
+# plain words, with no invented figures (the court screen supplies exact amounts and terms).
+kind: grammar
+id: world_rulings
+description: Plain-words rulings by verdict, sentence type and appeal result.
+rules:
+  ruling_guilty:
+    - "The court finds the defendant guilty. The judge notes that the case turned on small details that were proved, not on the noise around them."
+    - "Guilty. The ruling is delivered without drama, and the courtroom takes a moment to breathe."
+    - "The defendant is convicted on the evidence. The judge says the record will speak for itself."
+
+  ruling_not_guilty:
+    - "The court finds the defendant not guilty. The evidence was not enough, and the law asks for more than a strong suspicion."
+    - "Not guilty. The judge reminds the court that a doubtful case is a case that fails."
+
+  ruling_dismissed:
+    - "The court dismisses the case. The papers will be filed, and the person who was accused can go home."
+    - "The case is dismissed before the jury is asked to decide. There was not enough to put before them."
+
+  ruling_settled:
+    - "The parties settle before a verdict. The terms are read out, and both sides call it a result."
+    - "The case ends in a settlement. Nobody admits anything in writing, and the money still changes hands."
+
+  ruling_plea:
+    - "The defendant pleads guilty. The court accepts the plea and the case moves straight to sentence."
+    - "A guilty plea is entered. The judge says the court will take it into account."
+
+  ruling_appeal_upheld:
+    - "The appeal court upholds the decision. It finds no fault in the way the case was tried."
+    - "The appeal fails. The higher court says the judge below was entitled to reach that view."
+
+  ruling_appeal_overturned:
+    - "The appeal court overturns the verdict. It says the trial went wrong in a way that mattered."
+    - "The appeal succeeds. The earlier decision is set aside, and the case goes back for a fresh look."
+
+  ruling_sentence_fine:
+    - "The sentence is a fine. The judge says it should hurt a little, and be paid on time."
+    - "A fine is ordered, with time to pay. The court adds that the money goes to the public purse, not to the victim."
+
+  ruling_sentence_community:
+    - "The sentence is unpaid work in the community. The judge tells the defendant that turning up matters more than apologising."
+    - "A community order is made. It comes with conditions and a warning about what happens if they are broken."
+
+  ruling_sentence_suspended:
+    - "The sentence is custody, suspended. The judge says the defendant should understand how close this came."
+    - "A prison term is imposed but suspended. It hangs over the defendant for as long as the court orders."
+
+  ruling_sentence_custody:
+    - "The sentence is immediate custody. The judge delivers it briefly, and the court officers take it from there."
+    - "A custodial sentence is passed. The judge says the length reflects the harm done and the need for deterrence."
+
+  ruling_judge_remark:
+    - "The judge thanks the jury and releases them. The court has done what the law permits and no more."
+    - "The judge closes the hearing and warns both sides that the matter is not finished until the paperwork is."
+    - "From the bench, the judge notes that law and justice are related but not the same thing."

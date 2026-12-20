@@ -97,6 +97,29 @@ const RUNTIME_GRAMMAR_ROOTS = new Set([
   'health_body_word', 'health_mind_word', 'health_stress_line', 'health_sleep_line', 'health_appetite_line',
   'health_paranoia_word', 'health_addiction_word', 'health_vice_line', 'health_doctor_line',
   'health_therapy_line', 'health_fitness_line', 'health_recovery_line',
+  // World systems (C-WS-02): consumed by A-WS*/B-WS-01 once Law, Military, Spy, War and Politics handlers call these.
+  // Remove this block once those runtime callers reference the rules directly.
+  'case_file_summary', 'case_file_prosecution_line', 'case_file_defence_line', 'case_file_accused_lawyer_line',
+  'case_evidence_witness', 'case_evidence_document', 'case_evidence_recording', 'case_evidence_forensic',
+  'case_evidence_financial', 'case_evidence_confession', 'case_evidence_intercept', 'case_evidence_report',
+  'ruling_guilty', 'ruling_not_guilty', 'ruling_dismissed', 'ruling_settled', 'ruling_plea',
+  'ruling_appeal_upheld', 'ruling_appeal_overturned', 'ruling_sentence_fine', 'ruling_sentence_community',
+  'ruling_sentence_suspended', 'ruling_sentence_custody', 'ruling_judge_remark',
+  'briefing_opening', 'briefing_cover_story', 'briefing_asset_note', 'briefing_method_lawful',
+  'briefing_method_unlawful', 'briefing_debrief_success', 'briefing_debrief_partial', 'briefing_debrief_exposed',
+  'war_report_month', 'war_report_supply', 'war_report_morale', 'war_report_casualties', 'war_report_home_front',
+  'war_report_order_refused', 'war_report_unlawful_order',
+  'peace_term_terms', 'peace_term_signing', 'peace_term_rejection', 'peace_term_aftermath',
+  'campaign_speech_opening', 'campaign_speech_platform', 'campaign_speech_attack',
+  'campaign_speech_authoritarian', 'campaign_speech_closing',
+  'inbox_title_law', 'inbox_title_military', 'inbox_title_spy', 'inbox_title_war', 'inbox_title_politics',
+  'inbox_title_business',
+  'inbox_body_law_case_filed', 'inbox_body_law_verdict', 'inbox_body_law_appeal',
+  'inbox_body_military_posting', 'inbox_body_military_promotion', 'inbox_body_military_command',
+  'inbox_body_spy_success', 'inbox_body_spy_exposed', 'inbox_body_war_month', 'inbox_body_war_peace',
+  'inbox_body_war_unlawful_order', 'inbox_body_politics_party', 'inbox_body_politics_election',
+  'inbox_body_politics_coup', 'inbox_body_politics_authoritarian_pressure', 'inbox_body_business_deal',
+  'inbox_body_business_shock',
 ]);
 
 /** Find the closest YAML node for a path and return its 1-based line/column. */
