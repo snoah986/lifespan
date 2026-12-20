@@ -73,7 +73,7 @@ For B (`src/ui/`):
 - PLAYTEST_BUGS now records the A-PT-05 helper (`src/systems/people.ts`) and A-PT-06 helpers (`householdNetWorth`, `shortfall`) carried in PR #14 under their own rows.
 - A-PT-09 (PR #15) uses modelled district baselines in `src/world/neighbourhoods.ts` until C-PT-05 lands. For C: the sourced district pack should replace these values for London and New York (rent, transport, opportunity, crime exposure, housing access); the engine hook is `DISTRICT_CHARACTER` / `districtExtra` in `src/world/neighbourhoods.ts`.
 
-### 2026-12-20 — A-M2-01 audit (PR pending)
+### 2026-12-20 — A-M2-01 audit (PR #17)
 - `docs/agents/AUDIT_M2.md` lists existing inheritance, heir, estate, World State, contact and causality code with file:line, gaps for A-M2-02..08, and the observer baseline. Start A-M2-02 from section 1 and `src/systems/estate.ts:156`.
 - For C: intestacy law by era (C-M2-01) is needed for A-M2-02; current engine fallback is living children only, split equally.
 
