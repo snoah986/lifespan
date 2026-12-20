@@ -10,16 +10,16 @@ rules:
     - { text: "the Radical Reform League", region: uk }
     - { text: "the Ordinary Citizens' Party", region: uk }
     - { text: "the New Charter Movement", region: uk }
-    - { text: "the Liberty Union Party", region: us }
+    - { text: "the Liberty Commons Party", region: us }
     - { text: "the Citizens' Charter Party", region: us }
     - { text: "the Federal Reform League", region: us }
     - { text: "the Common Ground Party", region: us }
-    - "the Centre Union"
+    - "the Centre Accord"
     - "the Free Citizens' Movement"
     - "the Civic Renewal League"
 
   world_extremist_party_name:
-    - "the Iron Dawn Movement"
+    - "the Iron Standard Movement"
     - "the Order and Homeland League"
     - "the National Purity Front"
     - "the Vanguard of the Nation"
