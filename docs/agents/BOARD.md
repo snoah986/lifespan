@@ -179,7 +179,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel | BLOCKED(A-WS-10) | |
 | C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | DONE | content/c-ws-01 |
 | C-WS-02 | World | C | Parody names: parties, firms, operations, units; grammars for case files, rulings, briefings, war reports, peace terms, speeches, Inbox results | DONE | content/c-ws-02 |
-| C-WS-03 | World | C | Grammar rule names matched to lawBench/military/spy handlers; list mismatches as a handoff to A (don't edit A's files) | TODO | |
+| C-WS-03 | World | C | Match world grammar rules to the A-WS-05/06/07 handlers: military lines, appeal rulings, spy mission/debrief/incident lines, Inbox bodies; handoff map for Agent A | DONE | content/c-ws-03 |
 | C-WS-04 | War | C | `war_anchors` packs from C-WS-01 research: wars 1945→2026 the UK/US/DE took part in, sides, goals, regions, endings | TODO | |
 | C-WS-05 | World | C | `military_ranks` (UK/US/DE, all branches, conscription rules) and `court_ladders` (courts, judge and lawyer titles) | TODO | |
 | C-WS-06 | World | C | `election_rules`, `sanctions_regimes`, `spy_settings` packs; spy triggers point at war/sanctions ids | TODO | |
