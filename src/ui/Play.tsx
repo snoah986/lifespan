@@ -32,6 +32,8 @@ import { MinigameHost } from './MinigameHost';
 import { advanceSummary } from './frame/advanceNote';
 import { MinigameErrorBoundary } from './MinigameErrorBoundary';
 import { Desk } from './Desk';
+import { InboxPanel } from './InboxPanel';
+import { unreadActionInboxCount } from '../engine/actions';
 import { PathSummary } from './PathsPanel';
 import { UpdatesPanel } from './UpdatesPanel';
 import { inPrison } from '../paths/paths';
@@ -294,6 +296,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   const badges: Partial<Record<PageId, number>> = {
     desk: s.inbox.filter((i) => !i.read).length,
+    inbox: unreadActionInboxCount(game.sim),
     cases: (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length,
   };
   const note = shiftNote ?? advanceNote;
@@ -344,6 +347,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
               {activePage === 'world' && <WorldPanel game={game} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'inbox' && <InboxPanel game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <Desk game={game} onChange={refresh} />}
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
               {activePage === 'help' && <GlossaryPage />}
