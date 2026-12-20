@@ -35,6 +35,7 @@ import { activeHistoricalLaws } from '../world/historicalRuntime';
 import { registerActionHandler, resolveAction, type QueuedRequest } from './actions';
 import type { ActionOutcome } from '../contracts/actions';
 import { businessStoryChoice } from '../world/business';
+import { applyPolicyModifierShock } from '../systems/economy';
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -717,6 +718,10 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
       case 'policy': {
         const lower = fx.key === 'housingCostBp' || fx.key === 'unrestBp' ? -5000 : 0;
         s.policyModifiers[fx.key] = clamp(s.policyModifiers[fx.key] + fx.deltaBp, lower, 5000);
+        applyPolicyModifierShock(sim, { [fx.key]: fx.deltaBp }, eventId ? `Policy change: ${eventId}` : 'Policy change', {
+          actor: { type: 'system', name: 'policy' },
+          origin: eventId ? 'story_card' : 'npc_decision',
+        });
         break;
       }
       case 'emigrate': {

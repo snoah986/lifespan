@@ -16,6 +16,7 @@ import { politicsOf } from '../paths/politics';
 import { byCountry, regionOfCountry } from '../world/countries';
 import type { Country } from '../world/historyTypes';
 import { officeById } from '../paths/politicsOffices';
+import { applyPolicyModifierShock, applySanctionShock } from './economy';
 
 export const UK_HOUSE = 'Windsor';
 
@@ -338,7 +339,10 @@ export function claimThrone(sim: Sim, house = UK_HOUSE): { ok: boolean; text: st
   world.tension = clamp((world.tension ?? 20) + 10, 0, 100);
   world.alliances ??= [];
   world.sanctions ??= [];
-  if (!world.sanctions.some((entry) => entry.by === 'United Nations')) world.sanctions.push({ by: 'United Nations', since: s.day });
+  if (!world.sanctions.some((entry) => entry.by === 'United Nations')) {
+    world.sanctions.push({ by: 'United Nations', since: s.day });
+    applySanctionShock(sim, 'United Nations');
+  }
   headline(sim, 'A crown, self-made', `${s.player.firstName} ${s.player.surname} is proclaimed ${s.royalty.title.toLowerCase()}. The proclamation is not put to a vote.`);
   log(sim, { kind: 'milestone', title: 'Crowned', text: `Legitimacy ${legitimacy}. The throne is real; the question is how long the army stays interested.`, significance: 5, eventId: 'royal_claim' });
   return { ok: true, text: `You crown yourself with legitimacy ${legitimacy}. The regime is now a monarchy, and the republicans are already writing.`, tags: [`Legitimacy ${legitimacy}`, 'Ruling powers', 'Sanctions +1'] };
@@ -400,6 +404,7 @@ export function royalDecree(sim: Sim, decree: RoyalDecree): { ok: boolean; text:
       s.policyModifiers.incomeTaxBp = clamp(s.policyModifiers.incomeTaxBp + 300, -5000, 5000);
       r.publicApproval = clamp(r.publicApproval - 4, 0, 100);
       r.republicanPressure = clamp(r.republicanPressure + 3, 0, 100);
+      applyPolicyModifierShock(sim, { incomeTaxBp: 300 }, 'Royal decree: tax', { actor: { type: 'player' }, origin: 'player_choice' });
       tags.push('Treasury +3 weeks', 'Tax +3%', 'Approval −4');
       break;
     case 'land':
@@ -407,6 +412,7 @@ export function royalDecree(sim: Sim, decree: RoyalDecree): { ok: boolean; text:
       s.policyModifiers.housingCostBp = clamp(s.policyModifiers.housingCostBp - 150, -5000, 5000);
       r.republicanPressure = clamp(r.republicanPressure + 7, 0, 100);
       s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp + 150, -5000, 5000);
+      applyPolicyModifierShock(sim, { housingCostBp: -150, unrestBp: 150 }, 'Royal decree: land', { actor: { type: 'player' }, origin: 'player_choice' });
       tags.push('Treasury +4 weeks', 'Rent −1.5%', 'Republicans +7');
       break;
     case 'army':
@@ -420,6 +426,7 @@ export function royalDecree(sim: Sim, decree: RoyalDecree): { ok: boolean; text:
       r.publicApproval = clamp(r.publicApproval + 3, 0, 100);
       r.republicanPressure = clamp(r.republicanPressure + 8, 0, 100);
       s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp + 120, -5000, 5000);
+      applyPolicyModifierShock(sim, { unrestBp: 120 }, 'Royal decree: press', { actor: { type: 'player' }, origin: 'player_choice' });
       tags.push('Approval +3', 'Republicans +8', 'Press heat +8');
       break;
   }

@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { ECONOMY_SECTORS, type CityEconomy } from '../contracts/economy';
 import { actionFlow, actionInbox } from '../engine/actions';
+import { breakAnchor } from '../engine/anchors';
 import { createLifeState } from '../engine/creation';
+import { applyEffects } from '../engine/events';
 import { Game, hashPolicy, playToEnd } from '../engine/game';
 import { multiply } from '../engine/money';
+import { bigScoreCard, resolveScoreCall } from '../paths/crime';
+import { runPathAction } from '../paths/paths';
+import { declareWar, draftBill, whipBill } from '../paths/politics';
 import { neighbourhoodEconomyEffects, neighbourhoodProfile } from '../world/neighbourhoods';
 import { currentMonthForEconomy, recordBusinessEconomyShock, tickCityEconomy } from '../world/cityEconomy';
 import { applyEconomyShock, cityEconomyOf, economyTick, seedCityEconomy, seedWorldEconomy } from './economy';
@@ -19,6 +24,17 @@ function game(seed: string, year = 1995, city: 'london' | 'new_york' | 'berlin' 
   s.player.money = multiply(g.sim.economy.averageWeeklyEarnings(s.country, s.day), 1000);
   s.queue = [];
   return g;
+}
+
+function hold(game: Game, officeId: string): void {
+  const s = game.state;
+  s.politics = {
+    bills: [],
+    office: { officeId, party: 'Labour', from: s.day },
+    terms: [{ officeId, party: 'Labour', from: s.day }],
+    standing: { credibility: 70, approval: 55, party: 65, scandal: 0, rivals: 1 },
+    forces: { troops: 40_000, readiness: 55, morale: 55, loyalty: 60, budgetWeeks: 8 },
+  };
 }
 
 describe('city × sector economy (A-WS-11)', () => {
@@ -188,6 +204,103 @@ describe('city × sector economy (A-WS-11)', () => {
     const economy = cityEconomyOf(g.sim);
     expect(neighbourhoodEconomyEffects(economy)).not.toEqual({ rentBp: 0, transitBp: 0, opportunityBp: 0, crimeExposureBp: 0, housingAccessBp: 0 });
     expect(g.state.worldEconomy?.cities.find((city) => city.city === 'london')).toBe(economy);
+  });
+
+  it('turns a new sanction into national finance and manufacturing shocks through the action flow', () => {
+    const g = game('economy-sanction', 2000, 'london');
+    hold(g, 'uk_pm');
+    const london = cityEconomyOf(g.sim, 'london');
+    const newYork = cityEconomyOf(g.sim, 'new_york');
+    const financeBefore = london.sectors.finance.outputBp;
+    const manufacturingBefore = london.sectors.manufacturing.outputBp;
+    const newYorkFinanceBefore = newYork.sectors.finance.outputBp;
+
+    const war = declareWar(g.sim, 'gulf_state');
+    expect(war.ok).toBe(true);
+    expect(g.state.world?.sanctions?.some((entry) => entry.by === 'the United States')).toBe(true);
+
+    const shocks = g.state.worldEconomy!.shocks;
+    const financeShock = shocks.find((shock) => shock.scope === 'national' && shock.sector === 'finance' && shock.outputBp < 0);
+    const manufacturingShock = shocks.find((shock) => shock.scope === 'national' && shock.sector === 'manufacturing' && shock.outputBp < 0);
+    expect(financeShock).toBeDefined();
+    expect(manufacturingShock).toBeDefined();
+
+    const history = actionFlow(g.sim).history;
+    const shockRecords = history.filter((record) => record.system === 'business' && record.kind === 'apply_shock' && record.ok);
+    expect(shockRecords.length).toBeGreaterThanOrEqual(2);
+    expect(shockRecords.some((record) => record.id === financeShock!.actionId)).toBe(true);
+    expect(shockRecords.some((record) => record.id === manufacturingShock!.actionId)).toBe(true);
+
+    economyTick(g.sim);
+    expect(london.sectors.finance.outputBp).toBeLessThan(financeBefore);
+    expect(london.sectors.manufacturing.outputBp).toBeLessThan(manufacturingBefore);
+    expect(newYork.sectors.finance.outputBp).toBeGreaterThan(newYorkFinanceBefore);
+  });
+
+  it('shocks the city economy when policy changes: a passed bill, a ripple and a story-event policy', () => {
+    const g = game('economy-policy', 2000, 'london');
+    hold(g, 'uk_defence');
+    const london = cityEconomyOf(g.sim);
+    const financeBefore = london.sectors.finance.outputBp;
+    const constructionBefore = london.sectors.construction.outputBp;
+
+    const billId = draftBill(g.sim, { title: 'Growth Bill', area: 'economy', direction: 'growth', lobby: ['business'], discipline: 100 });
+    const chance = vi.spyOn(g.sim.rng.political, 'chance').mockReturnValue(true);
+    expect(whipBill(g.sim, billId)).toBe(true);
+    chance.mockRestore();
+
+    const whip = actionFlow(g.sim).history.find((record) => record.system === 'politics' && record.kind === 'whip_bill' && record.outcome === 'bill_passed');
+    expect(whip).toBeDefined();
+    const shocks = g.state.worldEconomy!.shocks;
+    expect(shocks.some((shock) => shock.sector === 'finance' && shock.actionId === whip!.id && shock.outputBp > 0)).toBe(true);
+    expect(shocks.some((shock) => shock.sector === 'construction' && shock.actionId === whip!.id && shock.outputBp > 0)).toBe(true);
+    expect(actionFlow(g.sim).history.some((record) => record.system === 'business' && record.kind === 'apply_shock' && record.causedBy === whip!.id)).toBe(true);
+    economyTick(g.sim);
+    expect(london.sectors.finance.outputBp).toBeGreaterThan(financeBefore);
+    expect(london.sectors.construction.outputBp).toBeGreaterThan(constructionBefore);
+
+    const beforeRipple = g.state.worldEconomy!.shocks.length;
+    breakAnchor(g.sim, 'uk_pm_1979', 'test');
+    expect(g.state.worldEconomy!.shocks.length).toBeGreaterThan(beforeRipple);
+
+    const beforeEvent = g.state.worldEconomy!.shocks.length;
+    applyEffects(g.sim, [{ type: 'policy', key: 'wageBp', deltaBp: 300 }], {}, 'test_policy_event');
+    expect(g.state.worldEconomy!.shocks.at(-1)).toMatchObject({ sector: 'retail' });
+    expect(g.state.worldEconomy!.shocks.length).toBeGreaterThan(beforeEvent);
+  });
+
+  it('pushes local shocks for a big score and a protection racket', () => {
+    const score = game('economy-crime-score', 2000, 'london');
+    const scoreLondon = cityEconomyOf(score.sim);
+    const retailBefore = scoreLondon.sectors.retail.outputBp;
+    bigScoreCard(score.sim);
+    resolveScoreCall(score.sim, 'quiet');
+    const scoreShock = score.state.worldEconomy!.shocks.find((shock) => shock.sector === 'retail' && shock.scope === 'london');
+    expect(scoreShock).toBeDefined();
+    expect(scoreShock!.outputBp).toBeLessThan(0);
+    expect(actionFlow(score.sim).history.some((record) => record.system === 'business' && record.kind === 'apply_shock' && record.ok)).toBe(true);
+    economyTick(score.sim);
+    expect(scoreLondon.sectors.retail.outputBp).toBeLessThan(retailBefore);
+
+    const g = game('economy-crime-op', 2000, 'london');
+    const s = g.state;
+    runPathAction(g.sim, 'crime_join');
+    s.player.paths.crime.rank = 3;
+    s.player.paths.crime.heat = 0;
+    s.day += 31;
+    runPathAction(g.sim, 'crime_recruit');
+    runPathAction(g.sim, 'crime_recruit');
+    const london = cityEconomyOf(g.sim);
+    const before = london.sectors.retail.outputBp;
+    const chance = vi.spyOn(g.sim.rng.events, 'chance').mockReturnValue(true);
+    const cards = runPathAction(g.sim, 'crime_op_protection', { score: 1, completed: true, played: true, masteryGain: 0, incidents: [] });
+    chance.mockRestore();
+    expect(cards.length).toBeGreaterThan(0);
+    const protectionShock = g.state.worldEconomy!.shocks.find((shock) => shock.sector === 'retail' && shock.scope === 'london');
+    expect(protectionShock).toBeDefined();
+    expect(protectionShock!.months).toBe(12);
+    economyTick(g.sim);
+    expect(london.sectors.retail.outputBp).toBeLessThan(before);
   });
 
   it('runs a whole life while the economy ticks every month', () => {

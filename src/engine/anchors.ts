@@ -12,7 +12,8 @@ import { yearOfDay, addYears } from './calendar';
 import { addCorrespondence, correspondenceKind } from './desk';
 import { log, syncHistoricalLaws } from './events';
 import { clamp, type Sim } from './sim';
-import type { AnchorRecord, Headline } from './state';
+import type { AnchorRecord, GameState, Headline } from './state';
+import { applyPolicyModifierShock } from '../systems/economy';
 import { anchorDomain, type AnchorDomain } from './worldView';
 import { byRegion, cityName, type Region } from '../world/countries';
 
@@ -66,14 +67,22 @@ function applyTransatlanticRipples(sim: Sim, rec: AnchorRecord): void {
     if (applied.includes(ripple.id) || year < ripple.fromYear || (ripple.toYear !== undefined && year > ripple.toYear)) continue;
     if (!ripple.triggerAnchors.includes(rec.anchor)) continue;
     const fx = ripple.effect;
+    const deltas: Partial<GameState['policyModifiers']> = {};
     for (const key of ['incomeTaxBp', 'wageBp', 'employmentAccessBp', 'housingCostBp', 'housingAccessBp', 'unrestBp'] as const) {
       const delta = fx[key] ?? 0;
-      if (delta) sim.state.policyModifiers[key] = clamp(sim.state.policyModifiers[key] + delta, -5000, 5000);
+      if (delta) {
+        sim.state.policyModifiers[key] = clamp(sim.state.policyModifiers[key] + delta, -5000, 5000);
+        deltas[key] = delta;
+      }
     }
     for (const id of fx.turnLawsOn) sim.state.lawOverrides[id] = 'on';
     for (const id of fx.turnLawsOff) sim.state.lawOverrides[id] = 'off';
     applied.push(ripple.id);
     syncHistoricalLaws(sim);
+    applyPolicyModifierShock(sim, deltas, `Policy change: ${ripple.headline}`, {
+      actor: { type: 'system', name: 'foreign affairs desk' },
+      origin: 'npc_decision',
+    });
     addHeadline(sim, { kind: 'divergence', title: ripple.headline, text: `A cross-Atlantic consequence of ${rec.anchor.replace(/_/g, ' ')} reshapes policy and law.`, anchor: rec.anchor });
     addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender: 'Foreign affairs desk', subject: ripple.headline, body: `A policy response has been recorded following ${rec.anchor.replace(/_/g, ' ')}. The linked statutory rules have been updated.` });
   }
@@ -93,6 +102,10 @@ function react(sim: Sim, rec: AnchorRecord): void {
     case 'politics':
       // A changed election unsettles things for a while.
       s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp + 200, -5000, 5000);
+      applyPolicyModifierShock(sim, { unrestBp: 200 }, 'Political upset', {
+        actor: { type: 'system', name: 'political weather' },
+        origin: 'npc_decision',
+      });
       break;
     case 'intelligence':
       // An operation that went differently makes the service jumpy: everyone's heat rises a little.

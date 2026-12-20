@@ -19,6 +19,7 @@ import { add, multiply, money, sub, zero } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
 import { openCases, recordCrimeCase } from '../engine/justiceLedger';
 import { evidenceFromClues, fileIncident, incidentKindForCrime, modelMugging } from '../systems/investigation';
+import { applyCrimeShock, type CrimeShockKind } from '../systems/economy';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { leavePath, nudge } from './effects';
@@ -107,6 +108,15 @@ export const OPERATIONS: readonly OpDef[] = [
   { id: 'syndicate', label: () => 'Syndicate business', hint: 'Other people’s crews, your percentage. The work of a boss.', rank: 5, odds: 0.7, take: [20, 60], heat: 20, standing: 20, attrs: ['assertiveness', 'networking', 'manipulation'] },
 ];
 
+const OP_SHOCKS: Readonly<Partial<Record<string, CrimeShockKind>>> = {
+  fraud: 'fraud',
+  armed_robbery: 'robbery',
+  heist: 'heist',
+  protection: 'protection',
+  smuggling: 'smuggling',
+  syndicate: 'syndicate',
+};
+
 function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
   const c = paths(sim).crime;
   c.operations++;
@@ -150,6 +160,8 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
     }
     c.successes++;
           nudge(c, { standing: progress(c, op.standing), heat: crimeHeat(sim, op.heat, perf) });
+    const shockKind = OP_SHOCKS[op.id];
+    if (shockKind) applyCrimeShock(sim, shockKind, { actor: { type: 'player' }, origin: 'player_choice', label: name });
     if (op.id === 'protection') c.racket = { weekly: multiply(awe(sim), 0.3 + c.rank * 0.1), until: addYears(sim.state.day, 1) };
     for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty + 3, 0, 100);
     return [card(sim, 'path_crime', name, `It comes off. Your end is ${cash(sim, take)}, in the stash until it can be cleaned.${op.id === 'protection' ? ' The shops on the parade will be paying every week from now on.' : ''}`, { significance: op.rank >= 3 ? 4 : 2 })];
@@ -291,6 +303,7 @@ export function resolveScoreCall(sim: Sim, choiceId: string): string {
   nudge(c, { heat: crimeHeat(sim, heat), standing: progress(c, 8 + crimeTier(c).index * 3) });
   clearPrep(c);
   log(sim, { kind: 'system', title: 'A score closed', text: `${cash(sim, take)} in the stash.`, significance: 3, eventId: 'crime_score' });
+  applyCrimeShock(sim, 'big_score', { actor: { type: 'player' }, origin: 'player_choice', label: 'A big score' });
   return `${text} ${cash(sim, take)} goes into the stash.`;
 }
 
