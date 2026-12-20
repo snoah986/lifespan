@@ -93,5 +93,35 @@ From the owner's 4½-minute gameplay recording, checked frame by frame. Root cau
 40. **"A year on" stopped after a month** [B] Possibly intended (it stops at a story card). If so, the button should
     say it will stop at the next decision.
 
+## Second pass (one frame every 1.25 s)
+
+41. **Partner missing from "Your people"** [B] Oliver Turner (partner, 34, met 2024) is absent from the Feed's
+    "Your people" and from Profile "People who matter" (≈0:20).
+42. **Year summary contradicts the Feed** [B] "2028 so far: things that happened 13 · turning points none yet ·
+    people involved 0" beside "January 2028 · 24 things" and Turning point cards (≈0:30).
+43. **People counts disagree** [B] "Your circle: 18 people in your life" vs Known 15 / Living 15 vs "Your web 11
+    people" on the same screen (2:26).
+44. **A mugging filed as theft** [A] The case file says "Case filed: theft"; a mugging is robbery.
+45. **"Two of yours are hurt" with no crew** [A/C] "Hunt the informant" reports injured crew while the page says
+    there is no crew; heat moves 0→2% only.
+46. **Feed backdrop blank on return** [B] Coming back to Feed at 0:45 the street backdrop is black until reload.
+47. **Wrong reason text** [A/B] "Work overtime" is disabled with "No job to play politics in".
+48. **Officer board shows raw numbers** [B] "Assertiveness 10, Fitness 18…" breaks words-first; all three answers
+    project "a strong case for the fast track".
+49. **Enlist straight to Lieutenant** [A] No basic training or officer school time passes.
+50. **Unexplained cash drop** [A/B] £18,143 → £16,165 on the Military page with no purchase or card shown.
+51. **Notable-career pages don't tick** [A] Trading desk shows "+£48k this quarter", standing 76, stress 23% from
+    July 2028 to January 2029 unchanged; the path state isn't advancing with time.
+52. **Startup missing from Business** [Codex/A] Founder Console shows a Series A startup (valuation £20M, 88%
+    equity) but Business lists two companies and net worth ignores it.
+53. **Company costs charged to the player (content)** [C] `daily_d_four_day_week` (daily_pulse_2020s.json ≈3000)
+    takes `weeksOfIncome: 0.5` from personal cash and names no company; it fired while she wasn't working. Should
+    hit the business treasury and require an owned business.
+54. **A loan that is never repaid (content)** [C] "A small favour" (daily_pulse_2020s.json ≈1853) says the friend
+    "pays it back three weeks later" but only has a money-out effect. Add a delayed repayment or change the text.
+55. **Negative money formatted "£-4k"** [B] Burn "£-4k/wk", Dirty "£-20k"; should read "−£4k".
+56. **"A week's pay" costs while unemployed** [C/A] Hints like "Costs a week or so" and `weeksOfIncome` costs
+    still charge (£100–£200) when she has no income; say what it costs in money.
+
 Not bugs: the Freebuff notification in the corner is the desktop app, not the game. The Profile traits shown are all
 visible traits; no hidden trait is displayed.

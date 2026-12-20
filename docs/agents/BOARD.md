@@ -228,4 +228,8 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | B-PV-01 | UI | B | Bill board shows the real vote; one net worth everywhere incl. property and stakes; Accounts shows portfolio; Feed count matches (7, 8, 22, 38) | TODO | workspaces.tsx:166 |
 | B-PV-02 | UI | B | Headline under the player's name only when relevant; "A year on" says it stops at decisions (33, 40) | TODO | |
 | C-PV-01 | Content | C | Gate "The pile-on" on a social account and "The crack is spreading" on a smartphone; remove "Musketry" after 1900; fix "Untitled Labs" headline; currency signs in text (14, 27, 28, 30, 34) | TODO | |
+| A-PV-07 | Paths/Justice | A | Mugging is robbery; no injured crew without a crew; real reason text on disabled actions; officer training time; notable-career state ticks monthly; explain every cash change (44, 45, 47, 49–51) | TODO | |
+| B-PV-03 | UI | B | Partner in Your people; one people count; year summary matches Feed; Feed backdrop on return; officer board in words; "−£4k" format (41–43, 46, 48, 55) | TODO | |
+| C-PV-02 | Content | C | Four-day week hits the business and needs one; small-favour loan repaid or reworded; money-stated costs when no income (53, 54, 56) | TODO | |
+| CX-PV-05 | Business | Codex | Founder Console startup appears under Business and in net worth (52) | TODO | |
 
