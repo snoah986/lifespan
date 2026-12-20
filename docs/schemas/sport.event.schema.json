@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "day": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "sportId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "goal",
+        "assist",
+        "try",
+        "basket",
+        "win",
+        "loss",
+        "rating",
+        "transfer_rumour",
+        "transfer",
+        "loan",
+        "injury",
+        "red_card",
+        "signing",
+        "debut",
+        "dropped",
+        "trophy",
+        "call_up",
+        "retired",
+        "sacked",
+        "appointed"
+      ]
+    },
+    "personId": {
+      "type": "string"
+    },
+    "clubId": {
+      "type": "string"
+    },
+    "competitionId": {
+      "type": "string"
+    },
+    "value": {
+      "type": "number"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "day",
+    "sportId",
+    "kind",
+    "personId",
+    "text"
+  ],
+  "additionalProperties": false
+}

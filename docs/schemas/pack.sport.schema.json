@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "sport"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "sportId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2
+    },
+    "countries": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "UK",
+          "US",
+          "DE"
+        ]
+      }
+    },
+    "skills": {
+      "minItems": 4,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 2
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "technical",
+              "physical",
+              "mental",
+              "tactical"
+            ]
+          },
+          "feeds": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "intelligence",
+                "memory",
+                "creativity",
+                "analytical",
+                "languageAptitude",
+                "mathAptitude",
+                "charisma",
+                "empathy",
+                "assertiveness",
+                "humour",
+                "networking",
+                "publicSpeaking",
+                "ambition",
+                "resilience",
+                "courage",
+                "adaptability",
+                "stressTolerance",
+                "fitness",
+                "strength",
+                "stamina",
+                "appearance",
+                "coordination"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "words": {
+            "minItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "word": {
+                  "type": "string",
+                  "minLength": 3
+                }
+              },
+              "required": [
+                "min",
+                "word"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "group",
+          "feeds",
+          "words"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "positions": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 2
+          },
+          "keySkills": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "keySkills"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ageCurve": {
+      "minItems": 3,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "age": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 60
+          },
+          "yearlyChangeBp": {
+            "type": "integer",
+            "minimum": -5000,
+            "maximum": 5000
+          }
+        },
+        "required": [
+          "age",
+          "yearlyChangeBp"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "competitions": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US",
+              "DE"
+            ]
+          },
+          "tier": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "school",
+              "youth",
+              "amateur",
+              "semi_pro",
+              "professional",
+              "college",
+              "international"
+            ]
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "seasonMonths": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "fixturesPerSeason": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country",
+          "tier",
+          "level",
+          "from",
+          "seasonMonths",
+          "fixturesPerSeason",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "transferRules": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US",
+              "DE"
+            ]
+          },
+          "mechanism": {
+            "type": "string",
+            "enum": [
+              "transfer",
+              "loan",
+              "free_agency",
+              "trade",
+              "draft",
+              "promoter",
+              "scholarship"
+            ]
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "windowMonths": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "note": {
+            "type": "string",
+            "minLength": 3
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "country",
+          "mechanism",
+          "from",
+          "note",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "keyMoments": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "penalty",
+              "free_kick",
+              "shot",
+              "pass",
+              "cross",
+              "conversion",
+              "drop_goal",
+              "try_line",
+              "sprint_start",
+              "throw",
+              "jump",
+              "punch_combo",
+              "free_throw",
+              "three_pointer",
+              "layup",
+              "block",
+              "save",
+              "seven_metre"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 2
+          },
+          "skills": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          },
+          "defenders": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "keeper": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "skills"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "sportId",
+    "name",
+    "countries",
+    "skills",
+    "positions",
+    "ageCurve",
+    "competitions",
+    "transferRules",
+    "keyMoments"
+  ],
+  "additionalProperties": false
+}

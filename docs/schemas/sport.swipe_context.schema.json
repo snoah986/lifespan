@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "sportId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "momentId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "penalty",
+        "free_kick",
+        "shot",
+        "pass",
+        "cross",
+        "conversion",
+        "drop_goal",
+        "try_line",
+        "sprint_start",
+        "throw",
+        "jump",
+        "punch_combo",
+        "free_throw",
+        "three_pointer",
+        "layup",
+        "block",
+        "save",
+        "seven_metre"
+      ]
+    },
+    "skills": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      }
+    },
+    "defenders": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "keeper": {
+      "type": "boolean"
+    },
+    "pressure": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "chainIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "chainLength": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    }
+  },
+  "required": [
+    "sportId",
+    "momentId",
+    "kind",
+    "skills",
+    "defenders",
+    "keeper",
+    "pressure",
+    "chainIndex",
+    "chainLength"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "reach": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "street",
+          "city",
+          "national",
+          "international"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": -100,
+        "maximum": 100
+      }
+    },
+    "opinion": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "general",
+          "young",
+          "older",
+          "press",
+          "industry",
+          "street",
+          "online",
+          "fans"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": -100,
+        "maximum": 100
+      }
+    },
+    "love": {
+      "default": 0,
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "heat": {
+      "default": 0,
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 100
+    }
+  },
+  "additionalProperties": false
+}

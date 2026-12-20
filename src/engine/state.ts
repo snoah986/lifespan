@@ -21,6 +21,10 @@ import type { AnnalSnapshot } from './annals';
 import type { ActionFlowState } from '../contracts/actions';
 import type { CourtCase, Incident } from '../contracts/incidents';
 import type { WorldEconomyState } from '../contracts/economy';
+import type { SportCareerState } from '../contracts/sport';
+import type { CrimeWorldState } from '../contracts/crime';
+import type { FameLayerState, InventoryItem, PressState, SocialState } from '../contracts/fame';
+import type { ChapterRecord, DoorRecord } from '../contracts/lifePages';
 
 export const SAVE_VERSION = 1;
 
@@ -730,6 +734,18 @@ export interface GameState {
   courtCases?: CourtCase[];
   /** City × sector economy and the shocks moving it (contracts/economy.ts). */
   worldEconomy?: WorldEconomyState;
+  /** One Sport engine for every sport (contracts/sport.ts). */
+  sport?: SportCareerState;
+  /** Areas, turf cells and crews (contracts/crime.ts). */
+  crimeWorld?: CrimeWorldState;
+  /** Fame as a layer on everything (contracts/fame.ts). */
+  fameLayer?: FameLayerState;
+  social?: SocialState;
+  inventory?: InventoryItem[];
+  press?: PressState;
+  /** Career doors and life-story chapters (contracts/lifePages.ts). */
+  doors?: DoorRecord[];
+  chapters?: ChapterRecord[];
   /** The nine notable careers: entry, load, edges and board state (notable/engine.ts). */
   notable?: NotableState;
   /** Tech founder company (systems/venture.ts). */

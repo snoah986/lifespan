@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "shops"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "shops": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "department",
+              "high_street",
+              "market",
+              "corner_shop",
+              "boutique",
+              "electronics",
+              "second_hand",
+              "catalogue",
+              "online"
+            ]
+          },
+          "cities": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "london",
+                "new_york",
+                "berlin"
+              ]
+            }
+          },
+          "neighbourhoods": {
+            "default": [
+              "working",
+              "middle",
+              "upper"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "working",
+                "middle",
+                "upper"
+              ]
+            }
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "itemKinds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phone",
+                "computer",
+                "clothing",
+                "shoes",
+                "jewellery",
+                "watch",
+                "car",
+                "bike",
+                "furniture",
+                "music",
+                "game",
+                "book",
+                "gift",
+                "food",
+                "other"
+              ]
+            }
+          },
+          "priceBp": {
+            "default": 10000,
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 50000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "cities",
+          "from",
+          "itemKinds"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "shops"
+  ],
+  "additionalProperties": false
+}

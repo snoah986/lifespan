@@ -10,6 +10,9 @@ import type { z } from 'zod';
 import type { EventDef } from '../engine/eventTypes';
 import type { LifeEventDefinition } from '../engine/lifeEvents';
 import { referencedRules, type GrammarVariant } from '../writing/types';
+import type { SportPack } from '../contracts/sport';
+import type { CrimeAreasPack, CrimeErasPack, JusticeExtensionsPack, MusicScenesPack, TurfCellsPack } from '../contracts/crime';
+import type { DevicesPack, FameRulesPack, ItemsPack, PlatformsPack, PressOutletsPack, ShopsPack } from '../contracts/fame';
 import { yearOf, type EconomicsPack, type EducationPack, type HistoricalEvent, type JusticePack, type Law, type MediaRulesPack, type MigrationRulesPack, type OfficeHoldersPack, type QualificationPack, type SportsPathwayPack, type WorldRulesPack } from '../world/historyTypes';
 import { PACK_SCHEMAS, PackHeaderSchema, type ContentPack, type PackKind } from './schemas';
 
@@ -60,6 +63,19 @@ export interface LoadedContent {
   migrationRules: MigrationRulesPack[];
   /** Context-filtered life events, by id (engine/lifeEvents.ts). */
   lifeEvents: Map<string, LifeEventDefinition>;
+  /** Redesign packs (src/contracts/sport.ts, crime.ts, fame.ts). */
+  sports: SportPack[];
+  crimeAreas: CrimeAreasPack[];
+  turfCells: TurfCellsPack[];
+  crimeEras: CrimeErasPack[];
+  musicScenes: MusicScenesPack[];
+  justiceExtensions: JusticeExtensionsPack[];
+  fameRules: FameRulesPack[];
+  devices: DevicesPack[];
+  platforms: PlatformsPack[];
+  items: ItemsPack[];
+  shops: ShopsPack[];
+  pressOutlets: PressOutletsPack[];
 }
 
 type PathKey = string | number;
@@ -274,6 +290,18 @@ export function crossCheck(
     mediaRules: [],
     worldRules: [],
     migrationRules: [],
+    sports: [],
+    crimeAreas: [],
+    turfCells: [],
+    crimeEras: [],
+    musicScenes: [],
+    justiceExtensions: [],
+    fameRules: [],
+    devices: [],
+    platforms: [],
+    items: [],
+    shops: [],
+    pressOutlets: [],
     lifeEvents: new Map(),
   };
 
@@ -344,6 +372,42 @@ export function crossCheck(
         break;
       case 'migration_rules':
         content.migrationRules.push(pack);
+        break;
+      case 'sport':
+        content.sports.push(pack);
+        break;
+      case 'crime_areas':
+        content.crimeAreas.push(pack);
+        break;
+      case 'turf_cells':
+        content.turfCells.push(pack);
+        break;
+      case 'crime_eras':
+        content.crimeEras.push(pack);
+        break;
+      case 'music_scenes':
+        content.musicScenes.push(pack);
+        break;
+      case 'justice_extensions':
+        content.justiceExtensions.push(pack);
+        break;
+      case 'fame_rules':
+        content.fameRules.push(pack);
+        break;
+      case 'devices':
+        content.devices.push(pack);
+        break;
+      case 'platforms':
+        content.platforms.push(pack);
+        break;
+      case 'items':
+        content.items.push(pack);
+        break;
+      case 'shops':
+        content.shops.push(pack);
+        break;
+      case 'press_outlets':
+        content.pressOutlets.push(pack);
         break;
       case 'life_events':
         pack.events.forEach((event, i) => {

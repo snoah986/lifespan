@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "careerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "openerNpcId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reasonId": {
+      "type": "string"
+    },
+    "reasonRule": {
+      "type": "string",
+      "minLength": 1
+    },
+    "openedDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "expiresDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "taken",
+        "declined",
+        "expired"
+      ]
+    },
+    "fitHidden": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "returnsAfterDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "id",
+    "careerId",
+    "openerNpcId",
+    "reasonRule",
+    "openedDay",
+    "expiresDay",
+    "status",
+    "fitHidden"
+  ],
+  "additionalProperties": false
+}

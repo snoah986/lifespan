@@ -44,6 +44,7 @@ export const MINIGAME_ARCHETYPES = [
   'code_puzzle', // programmer / hacker (TIS-100 style)
   'music_composition', // musician
   'athletic_match', // athlete competitive events
+  'swipe_moment', // sport key moments: penalty, free kick, conversion, free throw… (context: contracts/sport.ts SwipeMomentContext)
 ] as const;
 export type MinigameArchetype = (typeof MINIGAME_ARCHETYPES)[number];
 

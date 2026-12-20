@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "fromAge": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 130
+    },
+    "toAge": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 130
+    },
+    "fromDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "toDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "titleRule": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summaryRule": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "keyIds": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "fromAge",
+    "toAge",
+    "fromDay",
+    "titleRule",
+    "summaryRule"
+  ],
+  "additionalProperties": false
+}

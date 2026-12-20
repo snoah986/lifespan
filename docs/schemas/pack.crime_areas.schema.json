@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "crime_areas"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "city": {
+      "type": "string",
+      "enum": [
+        "london",
+        "new_york",
+        "berlin"
+      ]
+    },
+    "areas": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "district": {
+            "type": "string",
+            "minLength": 2
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "figures": {
+            "type": "object",
+            "properties": {
+              "deprivationBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "rentBp": {
+                "type": "integer",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "youthServicesBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "policingBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "estateShareBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "gentrificationBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "violenceBp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "drugMarket": {
+                "type": "object",
+                "properties": {
+                  "product": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "demandBp": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "product",
+                  "demandBp"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "deprivationBp",
+              "rentBp",
+              "youthServicesBp",
+              "policingBp",
+              "estateShareBp",
+              "gentrificationBp",
+              "violenceBp",
+              "drugMarket"
+            ],
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string"
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "district",
+          "from",
+          "figures",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "city",
+    "areas"
+  ],
+  "additionalProperties": false
+}

@@ -43,13 +43,13 @@ SERIOUS rows first.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| A-PT-01 | Playtest | A | SERIOUS: football is the career â€” now done as A-SP-02 (Sports redesign); no separate patch | BLOCKED(X-SP-01) | |
+| A-PT-01 | Playtest | A | SERIOUS: football is the career â€” now done as A-SP-02 (Sports redesign); no separate patch | TODO | |
 | A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | DONE | feat/a-round2 PR #9 |
 | A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | DONE | feat/a-pt-03 PR #10 |
 | A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | DONE | feat/a-pt-04 PR #11 |
 | A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | DONE | feat/a-pt-05 PR #12 |
 | A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | DONE | feat/a-pt-06 PR #13 |
-| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels â€” done inside A-SP-02 | BLOCKED(X-SP-01) | |
+| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels â€” done inside A-SP-02 | TODO | |
 | A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | DONE | feat/a-pt-08 PR #14 |
 | A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | DONE | feat/a-pt-09 PR #15 — modelled district baselines until C-PT-05 lands |
 | A-PT-10 | Playtest | A | Minigame era skin for future decades | DONE | feat/a-pt-10 PR #16 |
@@ -77,21 +77,21 @@ Start these only after your lane's SERIOUS playtest rows are in REVIEW.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| X-CR-01 | Crime | X | Contracts: area economy, turf cells, crews, era crime profiles, music scenes, justice fields + schemas | TODO | |
-| A-CR-02 | Crime | A | Neighbourhood economy sim (deprivation, gentrification) replacing hard-coded sets in `src/world/neighbourhoods.ts` | BLOCKED(X-CR-01) | |
-| A-CR-03 | Crime | A | Crews as living NPC groups: form, grow, split, move, beef, rank ladders by era | BLOCKED(X-CR-01) | |
-| A-CR-04 | Crime | A | Belonging from roots and ties; one crime age rule; youth grooming with exits | BLOCKED(X-CR-01) | |
-| A-CR-05 | Crime | A | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street â†’ supply â†’ organised; Kensington route) | BLOCKED(X-CR-01) | |
-| A-CR-06 | Crime | A | Knife carrying, incidents, victims who persist, fear for non-offenders | BLOCKED(X-CR-01) | |
-| A-CR-07 | Crime | A | Local justice engine: youth court, joint enterprise, knife minimums, RICO, Jugendstrafrecht (pack-driven) | BLOCKED(X-CR-01) | |
-| A-CR-08 | Crime | A | Drill / rap exit on the fame path: scene ladder, release studio cards, the street pulls back | BLOCKED(X-CR-01) | |
+| X-CR-01 | Crime | X | Contracts: area economy, turf cells, crews, era crime profiles, music scenes, justice fields + schemas | DONE | |
+| A-CR-02 | Crime | A | Neighbourhood economy sim (deprivation, gentrification) replacing hard-coded sets in `src/world/neighbourhoods.ts` | TODO | |
+| A-CR-03 | Crime | A | Crews as living NPC groups: form, grow, split, move, beef, rank ladders by era | TODO | |
+| A-CR-04 | Crime | A | Belonging from roots and ties; one crime age rule; youth grooming with exits | TODO | |
+| A-CR-05 | Crime | A | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street â†’ supply â†’ organised; Kensington route) | TODO | |
+| A-CR-06 | Crime | A | Knife carrying, incidents, victims who persist, fear for non-offenders | TODO | |
+| A-CR-07 | Crime | A | Local justice engine: youth court, joint enterprise, knife minimums, RICO, Jugendstrafrecht (pack-driven) | TODO | |
+| A-CR-08 | Crime | A | Drill / rap exit on the fame path: scene ladder, release studio cards, the street pulls back | TODO | |
 | C-CR-01 | Crime | C | Sourced area history per city and era: London, New York, Berlin, 1945â€“2026 (research now; packs after X-CR-01) | DONE | content/c-round2 |
 | C-CR-02 | Crime | C | Turf cell geography: London postcodes, NYC precinct blocks, Berlin Kieze (research now) | DONE | content/c-round2 |
 | C-CR-03 | Crime | C | Justice pack extensions, all three countries, sourced (research now) | DONE | content/c-round2 |
-| C-CR-04 | Crime | C | Era crime profiles and fictional crews per city and era | BLOCKED(X-CR-01) | |
-| C-CR-05 | Crime | C | Event cards: street, knife, grooming, community and families, five crime types, three cities | BLOCKED(X-CR-01) | |
-| C-CR-06 | Crime | C | Slang and voice grammar packs per city and era; music scene packs | BLOCKED(X-CR-01) | |
-| B-CR-01 | Crime | B | Screens: crew, belonging, Map turf layer, court, release studio | BLOCKED(X-CR-01) | |
+| C-CR-04 | Crime | C | Era crime profiles and fictional crews per city and era | TODO | |
+| C-CR-05 | Crime | C | Event cards: street, knife, grooming, community and families, five crime types, three cities | TODO | |
+| C-CR-06 | Crime | C | Slang and voice grammar packs per city and era; music scene packs | TODO | |
+| B-CR-01 | Crime | B | Screens: crew, belonging, Map turf layer, court, release studio | TODO | |
 
 ## Sports redesign
 
@@ -101,20 +101,20 @@ Claude Code's contracts. Social app and fame overlay wait for the fame rework su
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| X-SP-01 | Sports | X | Contracts: sport skills, sport pack schema (skills, age curve, fixtures, transfer rules, key moments), swipe minigame archetype, sport event stream | TODO | |
-| A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | BLOCKED(X-SP-01) | |
-| A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | BLOCKED(X-SP-01) | |
-| A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | BLOCKED(X-SP-01) | |
-| A-SP-05 | Sports | A | Transfers full flow: rumour â†’ bid â†’ negotiation â†’ agent and terms â†’ medical â†’ signing; agent NPC; push / block; loans, free agency | BLOCKED(X-SP-01) | |
-| A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | BLOCKED(X-SP-01) | |
-| A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | BLOCKED(X-SP-01) | |
-| B-SP-01 | Sports | B | Sport screen, matchday-programme look, player view (Me, Club, Training, Contract, Media, Life, Pathway); replaces FootballPanel / FootballWorkspace / Pitch & Locker Room | BLOCKED(X-SP-01) | |
-| B-SP-02 | Sports | B | Swipe key-moment minigame module (mouse, touch, gamepad), football setups, chained moments, skippable | BLOCKED(X-SP-01) | |
-| B-SP-03 | Sports | B | Swipe setups for rugby, basketball, handball; athletics timing; boxing openings | BLOCKED(X-SP-01) | |
-| B-SP-04 | Sports | B | Transfer flow screens; manager view (squad, tactics, board) | BLOCKED(X-SP-01) | |
+| X-SP-01 | Sports | X | Contracts: sport skills, sport pack schema (skills, age curve, fixtures, transfer rules, key moments), swipe minigame archetype, sport event stream | DONE | |
+| A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | TODO | |
+| A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | TODO | |
+| A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | TODO | |
+| A-SP-05 | Sports | A | Transfers full flow: rumour â†’ bid â†’ negotiation â†’ agent and terms â†’ medical â†’ signing; agent NPC; push / block; loans, free agency | TODO | |
+| A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | TODO | |
+| A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | TODO | |
+| B-SP-01 | Sports | B | Sport screen, matchday-programme look, player view (Me, Club, Training, Contract, Media, Life, Pathway); replaces FootballPanel / FootballWorkspace / Pitch & Locker Room | TODO | |
+| B-SP-02 | Sports | B | Swipe key-moment minigame module (mouse, touch, gamepad), football setups, chained moments, skippable | TODO | |
+| B-SP-03 | Sports | B | Swipe setups for rugby, basketball, handball; athletics timing; boxing openings | TODO | |
+| B-SP-04 | Sports | B | Transfer flow screens; manager view (squad, tactics, board) | TODO | |
 | C-SP-01 | Sports | C | Sport packs: skills, age curves and competition structure by era for every sport and country (sourced; research now) | DONE | content/c-round2 |
-| C-SP-02 | Sports | C | Invented clubs and crests per tier and city; very specific skill words per sport | BLOCKED(X-SP-01) | |
-| C-SP-03 | Sports | C | Key-moment, transfer, agent, dressing-room, life-around-the-game and manager event text per sport | BLOCKED(X-SP-01) | |
+| C-SP-02 | Sports | C | Invented clubs and crests per tier and city; very specific skill words per sport | TODO | |
+| C-SP-03 | Sports | C | Key-moment, transfer, agent, dressing-room, life-around-the-game and manager event text per sport | TODO | |
 
 ## Fame, phone and shops
 
@@ -124,33 +124,33 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| X-FM-01 | Fame | X | Contracts: fame layer, device and platform packs, social model, item and shop packs, press model + schemas | TODO | |
-| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | BLOCKED(X-FM-01) | |
-| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | BLOCKED(X-FM-01) | |
-| A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | BLOCKED(X-FM-01) | |
-| A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | BLOCKED(X-FM-01) | |
-| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | BLOCKED(X-FM-01) | |
-| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | BLOCKED(X-FM-01) | |
-| B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | BLOCKED(X-FM-01) | |
-| B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | BLOCKED(X-FM-01) | |
-| B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | BLOCKED(X-FM-01) | |
-| B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | BLOCKED(X-FM-01) | |
-| B-FM-05 | Fame | B | Chronicle legacy page | BLOCKED(X-FM-01) | |
+| X-FM-01 | Fame | X | Contracts: fame layer, device and platform packs, social model, item and shop packs, press model + schemas | DONE | |
+| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | TODO | |
+| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | TODO | |
+| A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | TODO | |
+| A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | TODO | |
+| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | TODO | |
+| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | TODO | |
+| B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | TODO | |
+| B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | TODO | |
+| B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | TODO | |
+| B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | TODO | |
+| B-FM-05 | Fame | B | Chronicle legacy page | TODO | |
 | C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | DONE | content/c-round2 |
-| C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | BLOCKED(X-FM-01) | |
-| C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | BLOCKED(X-FM-01) | |
+| C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | TODO | |
+| C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | TODO | |
 
 ## Life pages (Notable careers, You pages, Lifestyle) â€” see docs/LIFE_PAGES_REDESIGN.md
 
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
-| X-LP-01 | Life pages | X | Contracts: door record, chapter record + schemas | TODO | |
-| A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | BLOCKED(X-LP-01) | |
-| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | BLOCKED(X-LP-01) | |
-| B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | BLOCKED(X-LP-01) | |
+| X-LP-01 | Life pages | X | Contracts: door record, chapter record + schemas | DONE | |
+| A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | TODO | |
+| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | TODO | |
+| B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | TODO | |
 | B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | DONE | feat/b-round2 |
 | B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | DONE | feat/b-round2 |
-| B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | BLOCKED(X-LP-01) | |
+| B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | TODO | |
 | B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | DONE | feat/b-round2 |
 | C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | DONE | content/c-round2 |
 

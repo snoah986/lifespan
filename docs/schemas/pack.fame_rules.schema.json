@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "fame_rules"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "rules": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "delta": {
+            "type": "object",
+            "properties": {
+              "reach": {
+                "default": {},
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "street",
+                    "city",
+                    "national",
+                    "international"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "opinion": {
+                "default": {},
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "general",
+                    "young",
+                    "older",
+                    "press",
+                    "industry",
+                    "street",
+                    "online",
+                    "fans"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "love": {
+                "default": 0,
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 100
+              },
+              "heat": {
+                "default": 0,
+                "type": "integer",
+                "minimum": -100,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "delta"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "decayBpPerMonth": {
+      "default": 300,
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "rules"
+  ],
+  "additionalProperties": false
+}

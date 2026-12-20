@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "platforms"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "platforms": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "forum",
+              "blog",
+              "social_network",
+              "photo",
+              "video",
+              "short_video",
+              "messaging",
+              "streaming",
+              "music"
+            ]
+          },
+          "launchYear": {
+            "type": "integer",
+            "minimum": 1970,
+            "maximum": 2200
+          },
+          "fadeYear": {
+            "type": "integer",
+            "minimum": 1970,
+            "maximum": 2200
+          },
+          "features": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "photos",
+                "short_video",
+                "long_video",
+                "stories",
+                "live",
+                "dms",
+                "groups",
+                "verification",
+                "creator_fund",
+                "brand_deals",
+                "subscriptions",
+                "tips",
+                "trends",
+                "reposts"
+              ]
+            }
+          },
+          "needs": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "calls",
+                "texts",
+                "camera",
+                "internet",
+                "apps",
+                "video",
+                "streaming",
+                "payments",
+                "location"
+              ]
+            }
+          },
+          "countries": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "UK",
+                "US",
+                "DE"
+              ]
+            }
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "launchYear",
+          "features",
+          "needs",
+          "countries",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "platforms"
+  ],
+  "additionalProperties": false
+}

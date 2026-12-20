@@ -13,6 +13,9 @@ import { MinigameInputSchema, MinigameResultSchema } from '../src/minigames/type
 import { ActionOutcomeSchema, ActionRequestSchema, InboxEntrySchema } from '../src/contracts/actions';
 import { CourtCaseSchema, IncidentDraftSchema, IncidentSchema } from '../src/contracts/incidents';
 import { CityEconomySchema, EconomyShockSchema } from '../src/contracts/economy';
+import { SportEventSchema, SwipeMomentContextSchema } from '../src/contracts/sport';
+import { FameDeltaSchema } from '../src/contracts/fame';
+import { ChapterRecordSchema, DoorRecordSchema } from '../src/contracts/lifePages';
 
 const outDir = process.argv[2] ?? 'docs/schemas';
 mkdirSync(outDir, { recursive: true });
@@ -29,6 +32,11 @@ const targets: Record<string, z.ZodType> = {
   'court_case': CourtCaseSchema,
   'economy.city': CityEconomySchema,
   'economy.shock': EconomyShockSchema,
+  'sport.event': SportEventSchema,
+  'sport.swipe_context': SwipeMomentContextSchema,
+  'fame.delta': FameDeltaSchema,
+  'life.door': DoorRecordSchema,
+  'life.chapter': ChapterRecordSchema,
 };
 
 for (const [name, schema] of Object.entries(targets)) {
