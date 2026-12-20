@@ -21,12 +21,14 @@ import type {
   PoliticsStanding,
   PoliticsState,
   RegimeState,
+  WarRecord,
 } from '../engine/state';
 import { estateValue } from '../engine/annals';
 import { multiply, money } from '../engine/money';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { recordCrimeCase } from '../engine/justiceLedger';
 import { fileIncident } from '../systems/investigation';
+import { createWarCampaign, warCountry } from '../systems/war';
 import { imprison } from './paths';
 import { crimeTier } from './crimeScale';
 import { recordBribe } from './ventures';
@@ -37,7 +39,6 @@ import {
   officeByTitle,
   officeGate,
   officeLadder,
-  warTarget,
   type BillArea,
   type BillDirection,
   type OfficeGate,
@@ -851,7 +852,7 @@ export interface WarOutcome {
 function declareWarNow(sim: Sim, targetId: string): WarOutcome {
   const s = sim.state;
   const p = politicsOf(sim);
-  const target = warTarget(targetId);
+  const target = warCountry(targetId);
   if (!target) return { ok: false, reason: 'No such country.', text: 'No such country.' };
   if (!officePowers(s).includes('war')) return { ok: false, reason: 'No war powers.', text: 'You do not have the power to declare war.' };
   if (!p.regime && !(p.standing.party >= 50 && p.standing.approval >= 45)) {
@@ -862,7 +863,7 @@ function declareWarNow(sim: Sim, targetId: string): WarOutcome {
   if (world.wars.some((war) => war.targetId === targetId && war.endedDay === undefined)) {
     return { ok: false, reason: 'Already at war.', text: `There is already a war on with ${target.name}.` };
   }
-  const war = { id: `war_${s.nextId++}`, targetId, startedDay: s.day, weariness: 4, casualties: 0 as number };
+  const war: WarRecord = { id: `war_${s.nextId++}`, targetId, startedDay: s.day, weariness: 4, casualties: 0 as number };
   world.wars.push(war);
   world.tension = clamp((world.tension ?? 20) + 25 + Math.round(target.strength / 4), 0, 100);
   const allies = allianceList(s);
@@ -876,6 +877,7 @@ function declareWarNow(sim: Sim, targetId: string): WarOutcome {
   s.policyModifiers.wageBp = clamp(s.policyModifiers.wageBp + 100, -5000, 5000);
   s.policyModifiers.unrestBp = clamp(s.policyModifiers.unrestBp + 200, -5000, 5000);
   p.forces.budgetWeeks = Math.round((p.forces.budgetWeeks + 3) * 10) / 10;
+  war.campaign = createWarCampaign(sim, target);
   p.standing.approval = clamp(p.standing.approval + 5, 0, 100);
   p.standing.party = clamp(p.standing.party + 3, 0, 100);
   s.headlines ??= [];
@@ -888,7 +890,7 @@ function declareWarNow(sim: Sim, targetId: string): WarOutcome {
 function launchStrikeNow(sim: Sim, targetId: string): WarOutcome {
   const s = sim.state;
   const p = politicsOf(sim);
-  const target = warTarget(targetId);
+  const target = warCountry(targetId);
   if (!target) return { ok: false, text: 'No such country.' };
   if (!officePowers(s).includes('war')) return { ok: false, reason: 'No war powers.', text: 'You do not have the power to order an operation.' };
   if (p.forces.readiness < 35) return { ok: false, reason: 'The forces are not ready.', text: 'The chiefs say the force is not ready. Readiness is the first thing a strike spends.' };
@@ -907,8 +909,13 @@ function endWarNow(sim: Sim, warId: string): WarOutcome {
   const p = politicsOf(sim);
   const war = s.world?.wars?.find((candidate) => candidate.id === warId && candidate.endedDay === undefined);
   if (!war) return { ok: false, text: 'No such war.' };
-  const target = warTarget(war.targetId);
+  const target = warCountry(war.targetId);
   war.endedDay = s.day;
+  if (war.campaign) {
+    war.campaign.phase = 'ended';
+    if (!war.campaign.outcome) war.campaign.outcome = 'peace';
+    if (!war.campaign.peaceTerms) war.campaign.peaceTerms = 'settlement';
+  }
   const world = (s.world ??= {});
   world.tension = clamp((world.tension ?? 20) - 10, 0, 100);
   p.standing.approval = clamp(p.standing.approval - Math.round(war.weariness / 6), 0, 100);
@@ -939,7 +946,7 @@ function warHandler(run: (sim: Sim, id: string) => WarOutcome, done: string, tit
   };
 }
 
-const targetName = (id: string) => warTarget(id)?.name ?? 'the enemy';
+const targetName = (id: string) => warCountry(id)?.name ?? 'the enemy';
 registerActionHandler('politics', 'declare_war', warHandler(declareWarNow, 'war_declared', (_sim, id) => `War with ${targetName(id)}`, 5));
 registerActionHandler('politics', 'launch_strike', warHandler(launchStrikeNow, 'strike_launched', (_sim, id) => `Strike on ${targetName(id)}`, 4));
 registerActionHandler(
@@ -1020,7 +1027,7 @@ export function tickPolitics(sim: Sim): string[] {
 
   for (const war of s.world?.wars ?? []) {
     if (war.endedDay !== undefined) continue;
-    const target = warTarget(war.targetId);
+    const target = warCountry(war.targetId);
     war.weariness += 3 + Math.round((target?.strength ?? 40) / 20);
     const casualties = Math.round(live.forces.troops * 0.004);
     war.casualties += casualties;

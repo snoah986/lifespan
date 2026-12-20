@@ -44,6 +44,7 @@ import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
 import { serviceTick } from '../systems/service';
 import { militaryTick } from '../systems/military';
+import { warTick } from '../systems/war';
 import { POWER_CARDS, monthlyPower, resolvePowerChoice } from '../paths/powerCards';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
@@ -778,6 +779,7 @@ export class Game {
       monthlyRipples(sim);
       lawTick(sim);
       tickIncidentInvestigations(sim);
+      warTick(sim);
       partnerMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
