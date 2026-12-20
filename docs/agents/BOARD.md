@@ -174,7 +174,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-12 | World | A | Read the world packs once C fills them: `warHistory.ts` anchors from `content.warAnchors`, `politicsParty.ts` franchise/terms from `content.electionRules`, military ranks and courts from `military_ranks`/`court_ladders`; keep the built-in tables as fallback. Remove names from `RUNTIME_GRAMMAR_ROOTS` as handlers call C-WS-03 rules | BLOCKED(C-WS-04..06) | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 · bench follow-up PR #30 |
-| B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | TODO | |
+| B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | REVIEW | feat/b-ws-03 PR #31 |
 | B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | TODO | |
 | B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks (read `src/systems/war.ts`) | TODO | |
 | B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel (read `src/systems/politicsParty.ts`) | TODO | |

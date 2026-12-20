@@ -3671,3 +3671,10 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .law-chambers { margin-top: 0.6rem; }
 .law-bench .field { margin: 0.4rem 0; }
 .law-bench input[type="number"] { width: 8rem; }
+
+/* Military (B-WS-03): service record, postings, operations, the ladder and command. */
+.mil-screen .acts { display: grid; gap: 0.4rem; }
+.mil-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.4rem 1rem; margin-top: 0.5rem; }
+.mil-ladder { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.15rem; }
+.mil-ladder li.reached { color: var(--ink-dim); }
+.mil-ladder li.current { font-weight: 600; color: var(--accent); }

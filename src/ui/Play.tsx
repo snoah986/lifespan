@@ -51,6 +51,7 @@ import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
 import { RoyaltyPanel } from './RoyaltyPanel';
 import { LawPanel } from './LawPanel';
+import { MilitaryPanel } from './MilitaryPanel';
 import { EmpirePanel } from './EmpirePanel';
 import { FootballWorkspace } from './FootballWorkspace';
 import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/Shell';
@@ -349,6 +350,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
               {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
+              {activePage === 'service' && <MilitaryPanel game={game} onChange={refresh} />}
               {activePage === 'empire' && <EmpirePanel game={game} onChange={refresh} />}
               {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
@@ -359,7 +361,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
               {activePage === 'help' && <GlossaryPage />}
               {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
-              {(activePage === 'service' || activePage === 'founder' || activePage === 'finance') && !activeNotable && <p className="empty">Nothing here yet.</p>}
+              {(activePage === 'founder' || activePage === 'finance') && !activeNotable && <p className="empty">Nothing here yet.</p>}
             </>
           )}
     </>

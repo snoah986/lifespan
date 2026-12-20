@@ -1,6 +1,11 @@
 # Handoffs
 ## main is red
 ## For A
+### 2026-12-20 — B-WS-03 Military screens: no unit identity in ServiceState (by B-WS-03)
+- B-WS-03 is built against A-WS-06 on main: branch, rank, posting, operations, promotion board and command. Done on the UI side.
+- Gap: `ServiceState` has no unit name or identity field (no unit id, nickname or parent formation), and `POSTINGS` gives posting labels only. The Service page shows Branch, Rank, Posting, Command and the rank ladder in place of a unit. If you want a named unit on the screen, add a unit field (or a unit list per branch and era) to `ServiceState` / `systems/military.ts`, and write the field name under For B.
+- Note: the Service page (`service`) is now a door in the rail like Law, so any life can open it and enlist; the notable `service` track still shows its own workspace when active.
+
 ### 2026-12-20 — C-WS-03 follow-up: law.ts case-file lines (by C-WS-03, PR pending on content/c-ws-03)
 - Added 18 case-file rules to `content/grammar/world_case_files.yaml` for the remaining plain English lines in `src/systems/law.ts`; no handler was edited.
 - Evidence review (`reviewEvidence`, line 219): `case_file_review_strong` (strength 3), `case_file_review_useful` (strength 2), `case_file_review_thin` (strength 1). Keep the evidence label in front (`${item.label}. ${render('{{@case_file_review_strong}}', ctx)}`).
@@ -38,6 +43,11 @@
 ### 2026-12-20 — B-WS-02 follow-up: judges rule from the bench and rulings can be appealed (by B-WS-02 follow-up)
 - A-WS-05 reached main, so `src/ui/LawPanel.tsx` now shows "On the bench" for a judge: open cases from `benchOffers`, the court's sentence limit in words from `benchLimitWeeks`, and the four rulings (`ruleCase`: guilty with a sentence in weeks, not guilty, dismissed, settled). `src/ui/lawModel.ts` adds `benchView`, `appealView`, `BENCH_VERDICTS` and `sentenceWords`.
 - "Rulings open to appeal" lists cases in `verdict` status with the three grounds (`appealCase`: conviction, sentence only after a conviction, procedure). A supreme court ruling is locked with the engine's own reason. The earlier B-WS-02 bench gap is closed.
+### 2026-12-20 — B-WS-03 Military screens: branch, rank, posting, operations, board, command (by B-WS-03)
+- Built against A-WS-06 on main: `src/ui/militaryModel.ts` + `src/ui/MilitaryPanel.tsx` render on the Service page (`Play.tsx`).
+- Calls only: `MILITARY_BRANCHES`, `POSTINGS`, `militaryEra`, `militaryRanks`, `militaryRules`, `militarySummary`, `promotionBoardReady`, `rankName`, `enlist`, `serveOperation`, `requestPosting`, `runPromotionBoard` (`systems/military.ts`), `SERVICE_OPS`, `SERVICE_BRANCH_LABELS` (`systems/service.ts`).
+- Not in service: four branch cards with the era age rule as the lock reason and the start rank shown. Serving: Service record (branch, rank, posting, command, operations, deployments, evaluations, loyalty/morale/intelligence/cover in words), Postings, Operations (covert locked below intelligence or rank 4 with the engine reason), Command and promotion (board ready and needs, the board sits once a year, command held at rank 5) and the rank ladder in words.
+- Gap for A: no unit name or identity in `ServiceState`; see the For A note above.
 
 ### 2026-12-20 — B-WS-02 Law screens: case file, courtroom, defend-yourself choice (by B-WS-02)
 - Built against A-WS-04 on main: `src/ui/lawModel.ts` + rebuilt `src/ui/LawPanel.tsx` list briefs from the incident pool (`lawCaseOffers`), take them via `takeCase`, show the case file with evidence review and the courtroom steps, resolve via `resolveTakenCase`, and give an accused lawyer the defend-yourself / hire-counsel choice via `lawDefenceChoices` / `chooseDefence`. Tests in `src/ui/lawModel.test.ts`.
