@@ -13,12 +13,13 @@ import { politicsOf } from '../paths/politics';
 import type { GameState, ServiceBranch, ServiceState } from '../engine/state';
 
 export const SERVICE_RANKS: Record<ServiceBranch, readonly string[]> = {
-  army: ['Private', 'Officer', 'Commander', 'General'],
-  navy: ['Rating', 'Officer', 'Captain', 'Admiral'],
-  intel: ['Analyst', 'Case officer', 'Station chief', 'Spymaster'],
+  army: ['Private', 'Corporal', 'Captain', 'Colonel', 'General'],
+  navy: ['Ordinary seaman', 'Leading hand', 'Lieutenant', 'Commander', 'Admiral'],
+  air_force: ['Aircraftman', 'Corporal', 'Flight lieutenant', 'Wing commander', 'Air marshal'],
+  intel: ['Analyst', 'Case officer', 'Station chief', 'Spymaster', 'Director'],
 };
 
-export const SERVICE_BRANCH_LABELS: Record<ServiceBranch, string> = { army: 'Army', navy: 'Navy', intel: 'Intelligence' };
+export const SERVICE_BRANCH_LABELS: Record<ServiceBranch, string> = { army: 'Army', navy: 'Navy', air_force: 'Air Force', intel: 'Intelligence' };
 
 export const SERVICE_OPS = [
   { id: 'training', label: 'Training rotation', hint: 'Readiness and morale; no risk.' },
