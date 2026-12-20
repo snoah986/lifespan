@@ -35,6 +35,7 @@ import { runDueActions } from './actions';
 import { tickMacro } from '../world/cycles';
 import { royalTick } from '../systems/royalty';
 import { lawTick } from '../systems/law';
+import '../systems/lawLadder';
 import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
 import { ventureMonthly } from '../systems/venture';
