@@ -19,3 +19,7 @@ Checks: `npm run typecheck`, `npm test` (168 files, 1366 tests; 2 stale UI/facto
 - B-WS-02..06 remain BLOCKED(A-WS-04/06/07/08/10); the missing Agent A APIs are listed in HANDOFF.md under For B.
 
 Checks: `npm run typecheck` 0, `npm test` 0 (183 files, 1444 tests), `npm run validate:content` 0. No browser installed; UI checked by rendered markup and source tests, not by eye.
+
+### 2026-12-20 — Request to Agent A: A-WS-04 (with A-WS-05) next
+Checked the board and remote branches: main has X-WS-01 only; A-WS-01 is in REVIEW (PR #19); Agent A has A-WS-03 in progress in `.worktrees/a-ws-03`. A-WS-04/05 are unblocked and next in A's Law plan, so added a request under `## For A` in HANDOFF.md asking A to pick up A-WS-04 and A-WS-05 as a pair, then A-WS-06, A-WS-07, A-WS-08, A-WS-10 in board order, and to write the API names under `## For B`. No code change; B-WS-02..06 stay blocked until those APIs reach main.
+Checks: `npm run typecheck`, `npm test`, `npm run validate:content` run before commit.
