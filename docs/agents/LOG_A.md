@@ -69,3 +69,6 @@ Checks: typecheck 0; `npm test` 164 files / 1334 tests; validate 0. Observer `np
 ### 2026-12-19 23:57 — A-PT-10 minigame era skin for future decades — REVIEW (PR #16)
 Did: `src/minigames/factory_conveyor/skins.ts` `eraLabel` returns the real decade for 2030+ (2042 → 2040s) instead of 2010s–20s; latest scanner skin still used for future dates; added `eraPalette(year)`. `src/minigames/factory_conveyor/eraLabel.test.ts` (3 tests): latest skin fallback for 2040s, future labels, past labels unchanged.
 Checks: as above. No simulation change.
+
+### 2026-12-20 — Docs: A-PT-05/A-PT-06 helper fixed lines; A-PT-09 modelled-baseline note
+Did: added Fixed in PR #14 lines under A-PT-05 and A-PT-06 in PLAYTEST_BUGS.md; marked A-PT-09 modelled district baselines (until C-PT-05 lands) in BOARD.md and HANDOFF.md for C. No code change.
