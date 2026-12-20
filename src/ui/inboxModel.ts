@@ -125,7 +125,7 @@ function refLinks(state: GameState, refs: ActionRefs): InboxLink[] {
   for (const id of refs.warIds ?? []) {
     const war = (state.world?.wars ?? []).find((w) => w.id === id);
     if (!war) continue;
-    add({ kind: 'war', id, label: `War: ${warCountry(war.targetId)?.name ?? 'the enemy'}`, page: 'world' });
+    add({ kind: 'war', id, label: `War: ${warCountry(war.targetId)?.name ?? 'the enemy'}`, page: 'war' });
   }
   for (const id of refs.businessIds ?? []) {
     const company = (state.business?.companies ?? []).find((c) => c.id === id);

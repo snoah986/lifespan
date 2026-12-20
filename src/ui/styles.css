@@ -3642,3 +3642,16 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .law-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .law-cases li { display: grid; gap: 0.1rem; }
 .law-chambers { margin-top: 0.6rem; }
+
+/* War (B-WS-05): theatre map, monthly plan and peace talks. */
+.war-screen .war-sub { font-family: var(--serif); font-size: 1rem; margin: 0.7rem 0 0.3rem; }
+.war-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; margin: 0.5rem 0; }
+.war-region { border: 1px solid var(--line); border-radius: 0.4rem; padding: 0.6rem 0.7rem; display: grid; gap: 0.15rem; background: var(--bg-raised); }
+.war-region strong { font-size: 0.95rem; }
+.war-region span { font-size: 0.8rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.war-taken { border-color: var(--good, #57c785); }
+.war-taken span { color: var(--good, #57c785); }
+.war-contested { border-style: dashed; border-color: var(--warn, #e0b34c); }
+.war-contested span { color: var(--warn, #e0b34c); }
+.war-lost { border-color: var(--bad, #e06c6c); opacity: 0.85; }
+.war-lost span { color: var(--bad, #e06c6c); }

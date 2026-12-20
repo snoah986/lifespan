@@ -8,10 +8,11 @@ import type { Game } from '../../engine/game';
 import { notableCareer } from '../../notable/careers';
 import { notableIdForTab } from '../../notable/engine';
 import { rankTitle } from '../../paths/types';
+import { canPlanWar } from '../../systems/war';
 import { statWord } from './words';
 import type { PageId } from './sections';
 
-export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'founder', 'finance', 'empire', 'cases']);
+export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'war', 'founder', 'finance', 'empire', 'cases']);
 
 interface Banner {
   kicker: string;
@@ -28,6 +29,7 @@ const FALLBACK: Record<string, { kicker: string; title: string; line: string }> 
   crown: { kicker: 'The institution', title: 'The Crown', line: 'Duty first, and the papers second.' },
   law: { kicker: 'Chambers', title: 'The bar', line: 'Every brief is a reputation on loan.' },
   service: { kicker: 'In uniform', title: 'Service', line: 'Orders, postings and the people beside you.' },
+  war: { kicker: 'War', title: 'The campaign room', line: 'A theatre map, a war aim and a plan for each month.' },
   founder: { kicker: 'The start-up', title: 'The founder’s desk', line: 'A cap table, a burn rate and a runway that gets shorter.' },
   finance: { kicker: 'The floor', title: 'Trading & the City', line: 'A P&L, a compliance officer and a number by Friday.' },
   empire: { kicker: 'Holdings', title: 'The empire', line: 'Everything you own, and everything that owns a piece of you.' },
@@ -46,6 +48,18 @@ export function pathBanner(game: Game, page: PageId): Banner {
   if (page === 'crime' && s.player.paths.crime.active) {
     const heat = statWord('heat', s.player.paths.crime.heat, 'Heat');
     return { ...base, line: rankTitle('crime', s.player.paths.crime, s.region), pills: [{ label: 'Police heat', value: heat.word, tone: heat.tone }], active: true };
+  }
+  if (page === 'war') {
+    const active = (s.world?.wars ?? []).filter((war) => war.endedDay === undefined).length;
+    if (active === 0) return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };
+    return {
+      ...base,
+      active: true,
+      pills: [
+        { label: 'At war', value: String(active), tone: 'bad' },
+        ...(canPlanWar(game.sim) ? [{ label: 'Planning', value: 'Yours', tone: 'good' }] : []),
+      ],
+    };
   }
   if (page === 'cases') {
     const open = (s.justiceLedger ?? []).filter((c) => c.status === 'charged' || c.status === 'investigating').length;

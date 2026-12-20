@@ -11,7 +11,7 @@ export type PageId =
   | 'people' | 'family'
   | 'career' | 'school' | 'fame'
   | 'desk' | 'property' | 'business'
-  | 'crime' | 'politics' | 'crown' | 'law' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
+  | 'crime' | 'politics' | 'crown' | 'law' | 'war' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
   | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
 
 export interface PageDef {
@@ -44,6 +44,7 @@ export const SECTIONS: readonly SectionDef[] = [
       { id: 'crown', label: 'The Crown' },
       { id: 'law', label: 'Law' },
       { id: 'service', label: 'Service' },
+      { id: 'war', label: 'War' },
       { id: 'founder', label: 'Founder' },
       { id: 'finance', label: 'Finance' },
       { id: 'empire', label: 'Empire' },

@@ -1,6 +1,12 @@
 # Handoffs
 ## main is red
 ## For A
+### 2026-12-20 — B-WS-05 War screen: export goalMet / peaceReady and region geometry (by B-WS-05)
+- B-WS-05 is built against A-WS-08 on main (PR #26): theatre regions, goals, monthly plan, next month and peace deals. Done on the UI side.
+- Gap 1: `goalMet(campaign)` is private in `systems/war.ts` and there is no exported `peaceReady(sim, warId)`. The screen shows "terms are possible" from the public fields the engine also uses (`peaceOffered`, phase `peace_talks`, weariness >= 45, enemyStrength <= 40). A campaign whose goal is met while weariness is under 45 and enemy strength is over 40 (for example one region taken under `take_region`) allows `peaceDeal` in the engine, but the screen still shows "Not open yet". Export `goalMet(campaign)` or `peaceReady(sim, warId)` and B will use it for the peace group and the lock on the "victory" terms.
+- Gap 2: `WarRegionState` has only `id`, `name` and `control`; `WarCountry` has no map position, shape or adjacency for its regions. The theatre map is therefore a grid of region cards (Taken / Contested / Lost), not a drawn map. If you want a real drawn map, add coordinates (or a layout) to the region data and tell B the field names.
+- Gap 3 (small): the "victory" terms button stays enabled while peace is open because the screen cannot see `goalMet`; when the goal is not met the engine refuses with its plain text and the screen shows that text.
+
 ### 2026-12-20 — Request from lane B: pick up A-WS-04 and A-WS-05 next (by B-WS-01)
 - Lane B status: B-WS-01 (Inbox) is in REVIEW (PR #18). B-WS-02 Law, B-WS-03 Military, B-WS-04 Spy, B-WS-05 War and B-WS-06 Politics are blocked until the A-WS systems APIs land on main.
 - Board check: A-WS-01 is in REVIEW (PR #19, feat/a-ws-01) and A-WS-03 is in progress in `.worktrees/a-ws-03` (uncommitted work on `src/systems/investigation.ts`). A-WS-04 and A-WS-05 are unblocked (X-WS-01 is on main) and are next in Agent A's own Law plan. Please pick them up after A-WS-03, as a pair if they go together: A-WS-04 (law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer defend-self / hire choice) and A-WS-05 (judge bench rulings within country/era law, appeals, reputation). Then A-WS-06, A-WS-07, A-WS-08, A-WS-10 in board order.
@@ -17,6 +23,13 @@
 - C-PT-04a (`src/engine/schooling.ts:449`): GCSE label is `Choose subjects` and a single focus option; playtest showed "Choose subjects: Maths". Change label to `Choose your GCSE options` and return a real set of subjects in the outcome text (e.g. for maths: "maths, further maths, physics and a language"). Keep `sc.focus` contract unchanged.
 - C-PT-04b (`src/engine/pipelines.ts:156`): Armed Forces letter says `(Career tab: Other lives)`; no such tab. Change to `(Work → Career → Armed Forces & Intelligence)`.
 ## For B
+
+### 2026-12-20 — B-WS-05 War screens: theatre map, goals, monthly plan, next month, peace talks (by B-WS-05)
+- Built against A-WS-08 on main: `src/ui/warModel.ts` + `src/ui/WarPanel.tsx` render on the new War page (Paths -> War, `Play.tsx`, `frame/sections.ts`, `frame/PathTakeover.tsx`).
+- Calls only: `WAR_PLAN_OPTIONS`, `canPlanWar`, `warCountry`, `planCampaign`, `resolveWarTurn`, `peaceDeal` (`systems/war.ts`). Reads `state.world.wars` (`WarRecord`, `campaign: WarCampaign`).
+- Screen: header with wars now, world tension and who plans. Per active war: campaign group (theatre, phase, goal, plan, month, war budget, casualties, Supply / Morale / Your strength / Enemy strength / War weariness meters in words), Theatre map (region cards with Taken / Contested / Lost and a legend), Monthly plan (Lawful plans and Unlawful orders side by side, chosen marked, engine lock reasons when not a commander or during peace talks), Next month (resolveWarTurn), Peace talks (ceasefire, lines held, on your terms; locked with a plain reason until terms are possible). Ended wars listed under "Wars on the record" with outcome in words.
+- Inbox war links now open the War page (`inboxModel.ts`, `inboxModel.test.ts` updated from `world` to `war`).
+- Gaps for A: no exported `goalMet` / `peaceReady`, and no map geometry for regions; see the For A notes above.
 
 ### 2026-12-20 — B-WS-02 Law screens: case file, courtroom, defend-yourself choice (by B-WS-02)
 - Built against A-WS-04 on main: `src/ui/lawModel.ts` + rebuilt `src/ui/LawPanel.tsx` list briefs from the incident pool (`lawCaseOffers`), take them via `takeCase`, show the case file with evidence review and the courtroom steps, resolve via `resolveTakenCase`, and give an accused lawyer the defend-yourself / hire-counsel choice via `lawDefenceChoices` / `chooseDefence`. Tests in `src/ui/lawModel.test.ts`.

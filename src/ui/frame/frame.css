@@ -465,6 +465,14 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
   --path-texture: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.2) 0 10px, transparent 10px 20px);
   --path-display: var(--sans); --path-weight: 800; --path-case: uppercase; --path-tracking: 0.12em;
 }
+/* War: ash, rust and a chart table. */
+.frame.path-war {
+  --accent: #d98c6a; --bg-raised: #1b1613; --bg-elev: #241d18; --bg-sunk: #110d0b;
+  --path-bg-solid: #14100d; --path-bg: #14100d;
+  --path-banner: linear-gradient(135deg, #3d2318, #170f0c);
+  --path-texture: repeating-linear-gradient(0deg, rgba(217, 140, 106, 0.04) 0 1px, transparent 1px 2rem), repeating-linear-gradient(90deg, rgba(217, 140, 106, 0.03) 0 1px, transparent 1px 2rem);
+  --path-display: var(--sans); --path-weight: 700; --path-case: uppercase; --path-tracking: 0.06em;
+}
 /* Founder: late-night terminal teal. */
 .frame.path-founder {
   --accent: #4fd1c5; --bg-raised: #0f1c1e; --bg-elev: #142628; --bg-sunk: #091214;
