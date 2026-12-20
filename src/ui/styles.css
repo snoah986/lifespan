@@ -3636,3 +3636,9 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .inbox-link:hover, .inbox-link:focus-visible { border-color: var(--accent); color: var(--ink); }
 .inbox-empty { padding: 0.8rem 0; }
 .inbox-more { margin-top: 0.5rem; }
+.law-offer { border-top: 1px solid var(--line); padding: 0.6rem 0; }
+.law-offer:first-of-type { border-top: none; }
+.law-offer h4 { font-family: var(--serif); font-size: 1.05rem; margin: 0 0 0.3rem; }
+.law-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.law-cases li { display: grid; gap: 0.1rem; }
+.law-chambers { margin-top: 0.6rem; }
