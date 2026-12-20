@@ -7,7 +7,8 @@
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import type { BridgeSpec } from '../engine/bridges';
-import { WAR_TARGETS, BILL_OPTIONS, officePowerTags, type BillArea, type BillDirection } from '../paths/politicsOffices';
+import { BILL_OPTIONS, officePowerTags, type BillArea, type BillDirection } from '../paths/politicsOffices';
+import { WAR_COUNTRIES } from '../systems/war';
 import {
   LOBBY_GROUPS,
   abandonCampaign,
@@ -76,7 +77,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
   const [lobby, setLobby] = useState<LobbyGroup>('unions');
   const [billTitle, setBillTitle] = useState('');
   const [defence, setDefence] = useState<DefenceOrder>('readiness');
-  const [target, setTarget] = useState(WAR_TARGETS[0]!.id);
+  const [target, setTarget] = useState(WAR_COUNTRIES[0]!.id);
 
   const age = adultReason(game, 18, 'Standing for office');
   const blocked = game.blocked ? 'Answer the card in front of you first.' : undefined;
@@ -299,7 +300,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
           <div className="fields">
             <Field label="Country">
               <select data-nav value={target} onChange={(e) => setTarget(e.target.value)}>
-                {WAR_TARGETS.map((option) => (
+                {WAR_COUNTRIES.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
                   </option>
@@ -334,7 +335,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
           </ButtonRow>
           {liveWars.map((war) => (
             <div className="gate-row" key={war.id}>
-              <Meter label={`Weariness · ${WAR_TARGETS.find((option) => option.id === war.targetId)?.name ?? war.targetId}`} value={war.weariness} tone={war.weariness >= 55 ? 'bad' : 'accent'} word={`${Math.round(war.weariness)}`} />
+              <Meter label={`Weariness · ${WAR_COUNTRIES.find((option) => option.id === war.targetId)?.name ?? war.targetId}`} value={war.weariness} tone={war.weariness >= 55 ? 'bad' : 'accent'} word={`${Math.round(war.weariness)}`} />
               <p className="meta">{war.casualties.toLocaleString('en-GB')} dead so far.</p>
               <ButtonRow>
                 <button data-nav type="button" disabled={Boolean(lock)} onClick={() => apply(endWar(game.sim, war.id).text)}>

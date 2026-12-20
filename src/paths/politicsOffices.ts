@@ -713,31 +713,6 @@ export function modifierTags(modifiers: Partial<PolicyModifiers>, weight = 1): s
   });
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// War: the countries a life can be asked to fight
-
-export interface WarTarget {
-  id: string;
-  name: string;
-  /** Relative military weight, 0–100. */
-  strength: number;
-  /** The power that will object loudest to an attack on it. */
-  patron?: string;
-}
-
-export const WAR_TARGETS: readonly WarTarget[] = [
-  { id: 'argentina', name: 'Argentina', strength: 38 },
-  { id: 'iraq', name: 'Iraq', strength: 30, patron: 'the United States' },
-  { id: 'gulf_state', name: 'a Gulf state', strength: 46, patron: 'the United States' },
-  { id: 'balkan_state', name: 'a Balkan state', strength: 34, patron: 'NATO' },
-  { id: 'continental_power', name: 'a continental power', strength: 72, patron: 'the European Union' },
-  { id: 'pacific_power', name: 'a Pacific power', strength: 84, patron: 'the United Nations' },
-];
-
-export function warTarget(id: string): WarTarget | undefined {
-  return WAR_TARGETS.find((target) => target.id === id);
-}
-
 /** Short tags for an office's real powers, shown next to the title in the panel. */
 export function officePowerTags(office: PoliticalOffice): string[] {
   return office.powers.map((power) => {

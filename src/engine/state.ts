@@ -850,7 +850,29 @@ export interface PortfolioPosition { id: string; companyId: string; kind: 'publi
 export interface MarketAsset { id: string; ticker: string; name: string; sector: BusinessCompany['sector'] | 'index' | 'memecoin'; city: City; currency: Money['currency']; price: Money; volatility: number; priceHistory?: { day: Day; price: Money }[]; }
 export interface OptionContract { id: string; assetId: string; side: 'call' | 'put'; strike: Money; premiumPaid: Money; currentValue: Money; contracts: number; openedDay: Day; expiryDay: Day; status: 'open' | 'closed' | 'expired'; closedPayout?: Money; }
 export interface BusinessLedger { companies: BusinessCompany[]; positions: PortfolioPosition[]; marketAssets?: MarketAsset[]; optionContracts?: OptionContract[]; }
-export interface WarRecord { id: string; targetId: string; startedDay: Day; weariness: number; casualties: number; endedDay?: Day; }
+export type WarPlan = 'attack' | 'hold' | 'supply' | 'air' | 'sea' | 'target_civilians' | 'mistreat_prisoners' | 'banned_weapons';
+export type WarPhase = 'opening' | 'stalemate' | 'advance' | 'retreat' | 'peace_talks' | 'ended';
+export type WarGoal = 'take_region' | 'hold_regions' | 'force_terms' | 'defend_ally';
+export type WarCampaignOutcome = 'victory' | 'defeat' | 'peace' | 'ceasefire';
+export interface WarRegionState { id: string; name: string; control: 'contested' | 'taken' | 'lost'; }
+export interface WarCampaign {
+  theatre: string;
+  goal: WarGoal;
+  phase: WarPhase;
+  plan?: WarPlan;
+  supply: number;
+  morale: number;
+  enemyStrength: number;
+  playerStrength: number;
+  regions: WarRegionState[];
+  turn: number;
+  /** Budget in weeks set by Politics (defence orders / budget). */
+  budgetWeeks: number;
+  peaceOffered?: boolean;
+  peaceTerms?: string;
+  outcome?: WarCampaignOutcome;
+}
+export interface WarRecord { id: string; targetId: string; startedDay: Day; weariness: number; casualties: number; endedDay?: Day; campaign?: WarCampaign; }
 
 export type BillArea = 'housing' | 'policing' | 'economy' | 'health';
 export type BillDirection = 'tenants' | 'landlords' | 'tough' | 'reform' | 'redistribute' | 'growth' | 'invest' | 'austerity';

@@ -1,0 +1,479 @@
+/**
+ * War campaign (A-WS-08): a simplified theatre campaign with clear goals, monthly turns, supply, morale, weariness,
+ * casualties, peace talks and peace deals. Politics decides entry, alliances and budget (existing politics actions and
+ * forces budget); commanders plan campaigns. Every turn and order resolves through the shared action flow on the
+ * `political` stream and writes an Inbox entry when something happens.
+ */
+import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
+import { log } from '../engine/events';
+import { clamp, newId, type Sim } from '../engine/sim';
+import type { GameState, WarCampaign, WarGoal, WarPlan, WarRecord, WarRegionState } from '../engine/state';
+import type { ActionOutcome } from '../contracts/actions';
+
+export interface WarCountry {
+  id: string;
+  name: string;
+  /** Relative military weight, 0–100. */
+  strength: number;
+  /** The power that will object loudest to an attack on it. */
+  patron?: string;
+  theatre: string;
+  goal: WarGoal;
+  regions: readonly string[];
+}
+
+/** Countries and theatres behind the war campaign. Replaces the old generic WAR_TARGETS list. */
+export const WAR_COUNTRIES: readonly WarCountry[] = [
+  {
+    id: 'argentina',
+    name: 'Argentina',
+    strength: 38,
+    theatre: 'South Atlantic',
+    goal: 'take_region',
+    regions: ['Outer islands', 'Sound approaches', 'Coastal airfield'],
+  },
+  {
+    id: 'iraq',
+    name: 'Iraq',
+    strength: 30,
+    patron: 'the United States',
+    theatre: 'Desert theatre',
+    goal: 'force_terms',
+    regions: ['Border crossings', 'Supply corridor', 'Capital approaches'],
+  },
+  {
+    id: 'gulf_state',
+    name: 'a Gulf state',
+    strength: 46,
+    patron: 'the United States',
+    theatre: 'Gulf theatre',
+    goal: 'take_region',
+    regions: ['Coastal plain', 'Air bases', 'Oil terminals'],
+  },
+  {
+    id: 'balkan_state',
+    name: 'a Balkan state',
+    strength: 34,
+    patron: 'NATO',
+    theatre: 'Balkan theatre',
+    goal: 'hold_regions',
+    regions: ['Northern valley', 'Rail corridor', 'Border ridge'],
+  },
+  {
+    id: 'continental_power',
+    name: 'a continental power',
+    strength: 72,
+    patron: 'the European Union',
+    theatre: 'Continental theatre',
+    goal: 'force_terms',
+    regions: ['Frontier plains', 'River crossings', 'Industrial basin'],
+  },
+  {
+    id: 'pacific_power',
+    name: 'a Pacific power',
+    strength: 84,
+    patron: 'the United Nations',
+    theatre: 'Pacific theatre',
+    goal: 'force_terms',
+    regions: ['Outer islands', 'Sea lanes', 'Fleet anchorage'],
+  },
+];
+
+export const WAR_PLAN_OPTIONS: readonly { id: WarPlan; label: string; hint: string; lawful: boolean }[] = [
+  { id: 'attack', label: 'Attack', hint: 'Push on a contested region. Strong, but costs supply and lives.', lawful: true },
+  { id: 'hold', label: 'Hold', hint: 'Dig in, rest and protect what you hold.', lawful: true },
+  { id: 'supply', label: 'Supply', hint: 'Restore supply and morale. No ground gained this month.', lawful: true },
+  { id: 'air', label: 'Air campaign', hint: 'Strike from the air: lower casualties, weaker ground effect.', lawful: true },
+  { id: 'sea', label: 'Sea campaign', hint: 'Sea lanes and blockade: steady pressure on the enemy.', lawful: true },
+  { id: 'target_civilians', label: 'Target civilians', hint: 'Unlawful: strikes on civilian areas. Creates a war-crime incident and diplomatic fallout.', lawful: false },
+  { id: 'mistreat_prisoners', label: 'Mistreat prisoners', hint: 'Unlawful: abuse of prisoners. Creates a war-crime incident and diplomatic fallout.', lawful: false },
+  { id: 'banned_weapons', label: 'Banned weapons', hint: 'Unlawful: use of banned weapons. Creates a war-crime incident and diplomatic fallout.', lawful: false },
+];
+
+const UNLAWFUL_PLANS: readonly WarPlan[] = ['target_civilians', 'mistreat_prisoners', 'banned_weapons'];
+const OFFENSIVE_PLANS: readonly WarPlan[] = ['attack', 'air', 'sea'];
+
+export function warCountry(id: string): WarCountry | undefined {
+  return WAR_COUNTRIES.find((country) => country.id === id);
+}
+
+function targetOf(war: WarRecord): WarCountry {
+  const found = warCountry(war.targetId);
+  if (found) return found;
+  const name = war.targetId.replace(/_/g, ' ');
+  return { id: war.targetId, name, strength: 40, theatre: 'Frontier theatre', goal: 'force_terms', regions: ['Border region', 'Supply route', 'Approach road'] };
+}
+
+function politicsForces(sim: Sim): { troops: number; readiness: number; morale: number; loyalty: number; budgetWeeks: number } {
+  const f = sim.state.politics?.forces;
+  return {
+    troops: f?.troops ?? 40_000,
+    readiness: f?.readiness ?? 45,
+    morale: f?.morale ?? 55,
+    loyalty: f?.loyalty ?? 40,
+    budgetWeeks: f?.budgetWeeks ?? 6,
+  };
+}
+
+/** Politics entry sets the opening campaign from forces and budget; commanders then plan turns. */
+export function createWarCampaign(sim: Sim, target: WarCountry): WarCampaign {
+  const f = politicsForces(sim);
+  return {
+    theatre: target.theatre,
+    goal: target.goal,
+    phase: 'opening',
+    supply: clamp(Math.round(42 + f.budgetWeeks * 3 + f.readiness * 0.25), 30, 95),
+    morale: clamp(Math.round(36 + f.morale * 0.3 + f.loyalty * 0.15), 30, 95),
+    enemyStrength: target.strength,
+    playerStrength: clamp(Math.round(30 + f.readiness * 0.4 + f.morale * 0.15 + f.troops / 2500), 25, 95),
+    regions: target.regions.map((name, index) => ({ id: `${target.id}_${index}`, name, control: 'contested' as const })),
+    turn: 0,
+    budgetWeeks: f.budgetWeeks,
+  };
+}
+
+export function ensureWarCampaign(sim: Sim, war: WarRecord): WarCampaign {
+  war.campaign ??= createWarCampaign(sim, targetOf(war));
+  return war.campaign;
+}
+
+export function warPlanOptions(): typeof WAR_PLAN_OPTIONS {
+  return WAR_PLAN_OPTIONS;
+}
+
+export function canPlanWar(sim: Sim): boolean {
+  const s = sim.state;
+  return Boolean(s.service?.command || s.politics?.regime || s.politics?.office?.portfolio === 'defence');
+}
+
+export function warSummary(sim: Sim, warId: string): WarCampaign | undefined {
+  const war = sim.state.world?.wars?.find((item) => item.id === warId);
+  return war?.campaign;
+}
+
+function goalMet(campaign: WarCampaign): boolean {
+  const taken = campaign.regions.filter((region) => region.control === 'taken').length;
+  const lost = campaign.regions.filter((region) => region.control === 'lost').length;
+  switch (campaign.goal) {
+    case 'take_region':
+      return taken >= 1;
+    case 'hold_regions':
+      return lost === 0 && campaign.turn >= 2;
+    case 'defend_ally':
+      return campaign.enemyStrength <= 25 || (lost === 0 && campaign.turn >= 2);
+    case 'force_terms':
+      return campaign.enemyStrength <= 30 || taken >= 2;
+  }
+}
+
+function sanction(sim: Sim, by: string): void {
+  const s = sim.state;
+  const world = (s.world ??= {});
+  world.sanctions ??= [];
+  if (!world.sanctions.some((entry) => entry.by === by)) world.sanctions.push({ by, since: s.day });
+}
+
+function refuse(outcome: string, text: string): ActionOutcome {
+  return {
+    ok: false,
+    outcome,
+    text,
+    inbox: { title: 'War council refused', text, tone: 'warning', importance: 2 },
+    tags: ['refused'],
+  };
+}
+
+function pushEconomyShock(sim: Sim, war: WarRecord, actionId: string): void {
+  const s = sim.state;
+  s.worldEconomy ??= { cities: [], shocks: [] };
+  s.worldEconomy.shocks ??= [];
+  s.worldEconomy.shocks.push({
+    id: newId(sim, 'shock'),
+    actionId,
+    scope: 'national',
+    sector: 'defence',
+    outputBp: -60,
+    jobsBp: -15,
+    wageBp: 0,
+    confidence: -2,
+    months: 6,
+    startDay: s.day,
+  });
+  void war;
+}
+
+const planHandler: ActionHandler = (sim, request): ActionOutcome => {
+  const s = sim.state;
+  const warId = String(request.inputs.warId ?? '');
+  const plan = String(request.inputs.plan ?? '') as WarPlan;
+  const war = s.world?.wars?.find((item) => item.id === warId && item.endedDay === undefined);
+  if (!war) return refuse('missing_war', 'There is no active war.');
+  if (!canPlanWar(sim)) return refuse('not_commander', 'Only a commander or the defence minister can plan the campaign.');
+  const option = WAR_PLAN_OPTIONS.find((item) => item.id === plan);
+  if (!option) return refuse('bad_plan', 'No such campaign plan.');
+  const campaign = ensureWarCampaign(sim, war);
+  if (campaign.phase === 'peace_talks') return refuse('peace_pending', 'Peace talks are open; a new plan can wait.');
+  campaign.plan = plan;
+  const text = option.lawful
+    ? `The campaign plan is set to ${option.label.toLowerCase()}. ${option.hint}`
+    : `The campaign plan calls for ${option.label.toLowerCase()}. This is an unlawful order and will create a war-crime incident if carried out.`;
+  const country = targetOf(war);
+  log(sim, { kind: 'system', title: `Campaign plan: ${option.label}`, text, significance: option.lawful ? 2 : 4, eventId: 'war_plan' });
+  return {
+    ok: true,
+    outcome: option.lawful ? 'plan_set' : 'unlawful_plan_set',
+    text,
+    inbox: { title: `Campaign plan: ${option.label}`, text, tone: option.lawful ? 'neutral' : 'warning', importance: option.lawful ? 2 : 4 },
+    refs: { warIds: [war.id], places: [country.name] },
+    tags: ['war', 'plan', option.lawful ? 'lawful' : 'unlawful', plan],
+    data: { warId: war.id, plan, lawful: option.lawful },
+  };
+};
+
+const turnHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
+  const s = sim.state;
+  const warId = String(request.inputs.warId ?? request.inputs.target ?? '');
+  const war = s.world?.wars?.find((item) => item.id === warId && item.endedDay === undefined);
+  if (!war) return refuse('missing_war', 'There is no active war.');
+  const campaign = ensureWarCampaign(sim, war);
+  if (campaign.phase === 'peace_talks' || campaign.phase === 'ended') {
+    return { ok: false, outcome: 'peace_pending', text: 'The campaign is waiting on peace talks.', tags: ['war', 'waiting'] };
+  }
+  const country = targetOf(war);
+  const f = politicsForces(sim);
+  // Politics decides the overall budget; a changed budget feeds directly into this month's supply and odds.
+  campaign.budgetWeeks = f.budgetWeeks;
+  const plan = campaign.plan ?? 'hold';
+  const unlawful = UNLAWFUL_PLANS.includes(plan);
+  const offensive = OFFENSIVE_PLANS.includes(plan);
+  let supply = campaign.supply;
+  let morale = campaign.morale;
+  let enemy = campaign.enemyStrength;
+  let player = campaign.playerStrength;
+  const planBonus =
+    plan === 'attack' ? 0.1 : plan === 'air' ? 0.08 : plan === 'sea' ? 0.06 : plan === 'hold' ? -0.04 : plan === 'supply' ? -0.02 : 0.12;
+  let chance = 0.4 + planBonus + (player - enemy) / 180 + morale / 400 + supply / 500 + (campaign.budgetWeeks - 6) * 0.015;
+  chance = clamp(chance, 0.08, 0.92);
+  const success = rng.next() < chance;
+  let casualtiesThisTurn = rng.int(30, 80) + (success ? 0 : rng.int(80, 220));
+  if (plan === 'supply') {
+    supply += 22;
+    morale += 4;
+  } else if (plan === 'hold') {
+    supply -= 4;
+    if (success) morale += 4;
+    else {
+      const next = campaign.regions.find((region) => region.control === 'contested');
+      if (next) next.control = 'lost';
+    }
+  } else if (offensive) {
+    supply -= plan === 'air' ? 7 : plan === 'sea' ? 6 : 10;
+    if (success) {
+      const next = campaign.regions.find((region) => region.control === 'contested');
+      if (next) next.control = 'taken';
+      enemy -= plan === 'air' ? 10 : plan === 'sea' ? 6 : 12;
+      morale += 4;
+    } else {
+      morale -= 9;
+      player -= 4;
+    }
+  } else if (plan === 'target_civilians' || plan === 'banned_weapons') {
+    supply -= 8;
+    enemy -= success ? 8 : 4;
+    morale -= 3;
+  } else if (plan === 'mistreat_prisoners') {
+    supply -= 2;
+    enemy -= 2;
+    morale -= 4;
+  }
+  campaign.supply = clamp(Math.round(supply), 0, 100);
+  campaign.morale = clamp(Math.round(morale), 0, 100);
+  campaign.enemyStrength = clamp(Math.round(enemy), 0, 100);
+  campaign.playerStrength = clamp(Math.round(player), 0, 100);
+  campaign.turn += 1;
+  war.casualties += casualtiesThisTurn;
+  war.weariness = clamp(war.weariness + 4 + Math.round(casualtiesThisTurn / 150), 0, 100);
+  const world = (s.world ??= {});
+  world.tension = clamp((world.tension ?? 20) + (unlawful ? 10 : 2), 0, 100);
+  pushEconomyShock(sim, war, request.id);
+  const taken = campaign.regions.filter((region) => region.control === 'taken').length;
+  const lost = campaign.regions.filter((region) => region.control === 'lost').length;
+
+  const incidents: NonNullable<ActionOutcome['incidents']> = [];
+  let inbox: ActionOutcome['inbox'];
+  let outcome = success ? 'turn_won' : 'turn_lost';
+  if (unlawful) {
+    outcome = 'war_crime_ordered';
+    incidents.push({
+      kind: 'war_crime',
+      place: { where: war.targetId, country: country.name },
+      offenderIds: [s.player.id],
+      victimIds: [],
+      witnessIds: [],
+      evidence: [
+        { kind: 'document', strength: 55, heldBy: 'international court', note: 'Orders and radio logs from the operation.' },
+        { kind: 'witness', strength: 45, heldBy: 'international court', note: 'Statements from people who saw the operation.' },
+      ],
+      severity: 5,
+      summary: `An unlawful order was carried out in the war against ${country.name}: ${plan.replace(/_/g, ' ')}.`,
+      jurisdiction: 'international',
+    });
+    sanction(sim, country.name);
+    sanction(sim, 'United Nations');
+    if (country.patron && world.alliances) world.alliances = world.alliances.filter((ally) => ally !== country.patron);
+    const text = `Forces under your command carried out an unlawful order in ${country.name}. An international incident is opened, sanctions follow, and the war's aims are no cleaner for it.`;
+    inbox = { title: `War crime incident: ${country.name}`, text, tone: 'bad', importance: 5 };
+    log(sim, { kind: 'milestone', title: `War crime: ${country.name}`, text, significance: 5, eventId: 'war_crime' });
+  }
+  if (campaign.supply <= 0 || campaign.morale <= 0 || lost >= campaign.regions.length) {
+    war.endedDay = s.day;
+    campaign.phase = 'ended';
+    campaign.outcome = 'defeat';
+    outcome = 'war_lost';
+    inbox = {
+      title: `Defeat: ${country.name}`,
+      text: `The campaign collapses. Supply and morale are gone, ${war.casualties.toLocaleString('en-GB')} casualties are on the record, and the government falls back on damage control.`,
+      tone: 'bad',
+      importance: 5,
+    };
+    log(sim, { kind: 'milestone', title: `Defeat in ${country.name}`, text: inbox.text, significance: 5, eventId: 'war_defeat' });
+  } else if (goalMet(campaign) || campaign.enemyStrength <= 35 || war.weariness >= 55) {
+    campaign.phase = 'peace_talks';
+    campaign.peaceOffered = true;
+    if (!unlawful) {
+      outcome = 'peace_talks_open';
+      inbox = {
+        title: `Peace talks open: ${country.name}`,
+        text: `The campaign has reached a point where terms are possible. Supply ${campaign.supply}, morale ${campaign.morale}, enemy strength ${campaign.enemyStrength}, weariness ${Math.round(war.weariness)}. A peace deal can end the war before total defeat.`,
+        tone: 'neutral',
+        importance: 4,
+      };
+      log(sim, { kind: 'milestone', title: `Peace talks: ${country.name}`, text: inbox.text, significance: 4, eventId: 'war_peace_talks' });
+    }
+  } else {
+    campaign.phase = campaign.enemyStrength < country.strength ? 'advance' : campaign.morale < 35 ? 'retreat' : 'stalemate';
+  }
+  if (inbox && outcome !== 'war_crime_ordered' && outcome !== 'war_lost' && !unlawful) {
+    inbox = {
+      ...inbox,
+      text: `${inbox.text} ${success ? 'The month favours your forces.' : 'The month goes against your forces.'}`,
+    };
+  }
+  return {
+    ok: true,
+    outcome,
+    text: `Campaign turn ${campaign.turn} in ${country.theatre}: plan ${plan.replace(/_/g, ' ')}, ${success ? 'success' : 'setback'}. Supply ${campaign.supply}, morale ${campaign.morale}, enemy ${campaign.enemyStrength}, weariness ${Math.round(war.weariness)}, ${casualtiesThisTurn.toLocaleString('en-GB')} casualties this month.`,
+    ...(inbox ? { inbox } : {}),
+    ...(incidents.length ? { incidents } : {}),
+    refs: { warIds: [war.id], places: [country.name] },
+    tags: ['war', 'turn', plan, success ? 'success' : 'setback', ...(unlawful ? ['unlawful'] : [])],
+    data: {
+      warId: war.id,
+      turn: campaign.turn,
+      plan,
+      success,
+      supply: campaign.supply,
+      morale: campaign.morale,
+      enemyStrength: campaign.enemyStrength,
+      weariness: Math.round(war.weariness),
+      taken,
+      lost,
+      ...(campaign.peaceOffered ? { peaceOffered: true } : {}),
+    },
+  };
+};
+
+const peaceHandler: ActionHandler = (sim, request): ActionOutcome => {
+  const s = sim.state;
+  const warId = String(request.inputs.warId ?? request.inputs.target ?? '');
+  const war = s.world?.wars?.find((item) => item.id === warId && item.endedDay === undefined);
+  if (!war) return refuse('missing_war', 'There is no active war.');
+  const campaign = ensureWarCampaign(sim, war);
+  const country = targetOf(war);
+  const terms = ['ceasefire', 'status_quo', 'victory'].includes(String(request.inputs.terms)) ? String(request.inputs.terms) : 'ceasefire';
+  const met = goalMet(campaign);
+  if (!(campaign.peaceOffered || war.weariness >= 45 || campaign.enemyStrength <= 40 || met)) {
+    return refuse('no_peace_mandate', 'Neither side is ready for terms yet. Keep fighting or build more pressure.');
+  }
+  if (terms === 'victory' && !met) return refuse('terms_refused', 'The other side will not sign terms as a defeated power while its forces still stand.');
+  war.endedDay = s.day;
+  campaign.phase = 'ended';
+  campaign.peaceOffered = false;
+  campaign.peaceTerms = terms;
+  campaign.outcome = terms === 'victory' ? 'victory' : terms === 'ceasefire' ? 'ceasefire' : 'peace';
+  const world = (s.world ??= {});
+  world.tension = clamp((world.tension ?? 20) - 8, 0, 100);
+  const text =
+    terms === 'victory'
+      ? `Peace signed with ${country.name} on your terms. The campaign's goals are met, and the treaty says so.`
+      : terms === 'status_quo'
+        ? `Peace signed with ${country.name} on the lines held. Nobody calls it a victory; the guns stop.`
+        : `A ceasefire is signed with ${country.name}. The war ends before total defeat and the terms stay in the world's record.`;
+  log(sim, { kind: 'milestone', title: `Peace signed: ${country.name}`, text, significance: 5, eventId: 'war_peace_signed' });
+  return {
+    ok: true,
+    outcome: 'peace_signed',
+    text,
+    inbox: { title: `Peace signed: ${country.name}`, text, tone: 'good', importance: 5 },
+    refs: { warIds: [war.id], places: [country.name] },
+    tags: ['war', 'peace', terms, campaign.outcome],
+    data: { warId: war.id, terms, outcome: campaign.outcome, turn: campaign.turn },
+  };
+};
+
+registerActionHandler('war', 'plan_campaign', planHandler);
+registerActionHandler('war', 'resolve_turn', turnHandler);
+registerActionHandler('war', 'peace_deal', peaceHandler);
+
+export function planCampaign(sim: Sim, warId: string, plan: WarPlan) {
+  return resolveAction(sim, {
+    system: 'war',
+    kind: 'plan_campaign',
+    actor: { type: 'player' },
+    origin: 'player_choice',
+    inputs: { warId, plan },
+    stream: 'political',
+    refs: { warIds: [warId] },
+  });
+}
+
+export function resolveWarTurn(sim: Sim, warId: string) {
+  return resolveAction(sim, {
+    system: 'war',
+    kind: 'resolve_turn',
+    actor: { type: 'player' },
+    origin: 'player_choice',
+    inputs: { warId },
+    stream: 'political',
+    refs: { warIds: [warId] },
+  });
+}
+
+export function peaceDeal(sim: Sim, warId: string, terms: 'ceasefire' | 'status_quo' | 'victory' = 'ceasefire') {
+  return resolveAction(sim, {
+    system: 'war',
+    kind: 'peace_deal',
+    actor: { type: 'player' },
+    origin: 'player_choice',
+    inputs: { warId, terms },
+    stream: 'political',
+    refs: { warIds: [warId] },
+  });
+}
+
+/** Monthly campaign tick: every active war resolves one turn through the shared action flow. */
+export function warTick(sim: Sim): void {
+  for (const war of sim.state.world?.wars ?? []) {
+    if (war.endedDay !== undefined) continue;
+    const campaign = ensureWarCampaign(sim, war);
+    if (campaign.phase === 'peace_talks' || campaign.phase === 'ended') continue;
+    resolveAction(sim, {
+      system: 'war',
+      kind: 'resolve_turn',
+      actor: { type: 'system', name: 'campaign headquarters' },
+      origin: 'monthly_tick',
+      inputs: { warId: war.id },
+      stream: 'political',
+    });
+  }
+}
