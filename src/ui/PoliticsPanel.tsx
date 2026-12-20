@@ -47,6 +47,7 @@ import {
 } from '../paths/politics';
 import { Action, ButtonRow, Field, Group, LockNote, Meter, PanelHead, Pill, Pills, adultReason } from './kit';
 import { byCountry } from '../world/countries';
+import { PartyPanel } from './PartyPanel';
 
 const DEFENCE_ORDERS: { id: DefenceOrder; label: string; hint: string }[] = [
   { id: 'recruit', label: 'Recruit', hint: '+4,000 troops, more budget, readiness dips.' },
@@ -534,6 +535,8 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
           <p className="meta">Each group costs party standing. Groups that like the bill add to the whip count.</p>
         </Group>
       )}
+
+      {!age && <PartyPanel game={game} onChange={onChange} />}
 
     </div>
   );

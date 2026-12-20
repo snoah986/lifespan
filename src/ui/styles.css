@@ -3697,3 +3697,9 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .war-contested span { color: var(--warn, #e0b34c); }
 .war-lost { border-color: var(--bad, #e06c6c); opacity: 0.85; }
 .war-lost span { color: var(--bad, #e06c6c); }
+
+/* Party and ruler (B-WS-06): own party, coup road and ruler's pressures. */
+.party-screen .acts { display: grid; gap: 0.4rem; }
+.party-screen .party-sub { font-family: var(--serif); font-size: 1rem; margin: 0.7rem 0 0.3rem; }
+.party-screen .party-axes { margin: 0.4rem 0; }
+.party-screen select, .party-screen input { min-width: 14rem; }

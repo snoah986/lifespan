@@ -177,7 +177,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | REVIEW | feat/b-ws-03 PR #31 |
 | B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | REVIEW | feat/b-ws-04 PR #33 |
 | B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks (read `src/systems/war.ts`) | REVIEW | feat/b-ws-05 PR #34 |
-| B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel (read `src/systems/politicsParty.ts`) | TODO | |
+| B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel (read `src/systems/politicsParty.ts`) | REVIEW | feat/b-ws-06 PR #35 |
 | C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | DONE | content/c-ws-01 |
 | C-WS-02 | World | C | Parody names: parties, firms, operations, units; grammars for case files, rulings, briefings, war reports, peace terms, speeches, Inbox results | DONE | content/c-ws-02 |
 | C-WS-03 | World | C | Match world grammar rules to the A-WS-05/06/07 handlers: military lines, appeal rulings, spy mission/debrief/incident lines, Inbox bodies; handoff map for Agent A | DONE | content/c-ws-03 |
