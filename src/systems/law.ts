@@ -11,6 +11,8 @@ import { money, neg, type Money } from '../engine/money';
 import type { GameState, LawState, LegalCase, LegalCaseKind, LegalTactic } from '../engine/state';
 import { givenName, surname as randomSurname } from '../data/names';
 import { byRegion, type Region } from '../world/countries';
+import { fileIncident, investigateIncident } from './investigation';
+import type { IncidentKind } from '../contracts/incidents';
 
 export const LAW_RANKS: Record<Region, readonly string[]> = {
   uk: ['Trainee solicitor', 'Associate', 'KC', 'Judge'],
@@ -104,24 +106,79 @@ function clientFor(sim: Sim, kind: LegalCaseKind): { name: string; npcId?: strin
   return { name };
 }
 
+const INCIDENT_KIND_BY_LEGAL: Record<LegalCaseKind, IncidentKind> = {
+  criminal: 'theft',
+  civil: 'negligence',
+  corporate: 'business_misconduct',
+  political: 'corruption',
+  cartel: 'fraud',
+};
+
+/** Take a defence brief derived from a modelled incident; if the pool has none of this kind, model one first. */
 export function takeLawCase(sim: Sim, kind: LegalCaseKind): { ok: boolean; text: string } {
   const s = sim.state;
   const law = lawOf(sim);
   if (!law) return { ok: false, text: 'You are not in practice.' };
   if (law.activeCase) return { ok: false, text: 'Finish the case on your desk first.' };
-  const client = clientFor(sim, kind);
-  const charge = sim.rng.legal.pick(CHARGE_BY_KIND[kind]);
-  const stake = kind === 'cartel' || kind === 'political' ? 'high' : law.rank >= 2 ? 'major' : sim.rng.legal.chance(0.45) ? 'major' : 'small';
+  if (law.rank >= 3) return { ok: false, text: 'A judge does not appear as counsel.' };
+  const kindOf = (incidentKind: IncidentKind): LegalCaseKind =>
+    incidentKind === 'business_misconduct'
+      ? 'corporate'
+      : incidentKind === 'negligence'
+        ? 'civil'
+        : incidentKind === 'corruption' || incidentKind === 'electoral_fraud' || incidentKind === 'abuse_of_power'
+          ? 'political'
+          : incidentKind === 'fraud' && kind === 'cartel'
+            ? 'cartel'
+            : 'criminal';
+  let courtCase = (s.courtCases ?? []).find((item) => {
+    if (item.defenceId || item.defendantIds.some((id) => id === s.player.id || id === 'player')) return false;
+    if (item.status !== 'filed' && item.status !== 'pre_trial') return false;
+    const incident = s.incidents?.find((entry) => entry.id === item.incidentId);
+    return Boolean(incident && kindOf(incident.kind) === kind);
+  });
+  if (!courtCase) {
+    const incidentDraft = fileIncident(
+      sim,
+      {
+        kind: INCIDENT_KIND_BY_LEGAL[kind],
+        place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country },
+        offenderIds: [newId(sim, 'npc')],
+        evidence: [
+          { kind: 'witness', strength: 50, heldBy: 'police', note: 'A witness statement taken at the scene.' },
+          { kind: 'document', strength: 35, heldBy: 'police', note: 'Paperwork gathered by the investigators.' },
+        ],
+        severity: kind === 'cartel' || kind === 'political' ? 4 : 2,
+        summary: `A reported ${kind} matter referred for investigation.`,
+        jurisdiction: 'police',
+      },
+      { actionId: 'law_case_offer' },
+    );
+    investigateIncident(sim, incidentDraft.id);
+    courtCase = (s.courtCases ?? []).find((item) => item.incidentId === incidentDraft.id);
+  }
+  if (!courtCase) return { ok: false, text: 'No case could be offered from the incident pool.' };
+  const incident = s.incidents!.find((entry) => entry.id === courtCase!.incidentId)!;
+  const charge = courtCase.charges[0] ?? incident.kind.replace(/_/g, ' ');
+  const stake: LegalCase['stake'] = courtCase.court === 'magistrates' ? 'small' : courtCase.court === 'crown' ? 'major' : 'high';
   const feeWeeks = stake === 'high' ? 16 : stake === 'major' ? 7 : 2.5;
-  const evidence = EVIDENCE_POOL.map((label) => ({ label, key: sim.rng.legal.next(), strength: sim.rng.legal.int(1, 3) }))
-    .sort((a, b) => a.key - b.key)
-    .slice(0, 4)
-    .map(({ label, strength }) => ({ id: label, label, strength, found: false }));
+  const evidence = incident.evidence.slice(0, 4).map((entry) => ({
+    id: entry.id,
+    label: entry.note || `${entry.kind} evidence`,
+    strength: clamp(Math.round(entry.strength / 30), 1, 3),
+    found: false,
+  }));
+  const fillers = ['The charge sheet', 'The defence statement', 'The court file'];
+  for (const label of fillers) {
+    if (evidence.length >= 4) break;
+    evidence.push({ id: newId(sim, 'lev'), label, strength: 1, found: false });
+  }
+  const defendantId = courtCase.defendantIds[0] ?? '';
   const legalCase: LegalCase = {
     id: newId(sim, 'casefile'),
-    title: kind === 'political' ? 'The minister and the memo' : kind === 'cartel' ? 'The client who pays in cash' : `${charge.replace(/^./, (x) => x.toUpperCase())}: the file`,
-    client: client.name,
-    ...(client.npcId ? { clientNpcId: client.npcId } : {}),
+    title: `${charge.replace(/^./, (ch) => ch.toUpperCase())}: the file`,
+    client: personNameFor(s, defendantId),
+    ...(defendantId && defendantId !== s.player.id ? { clientNpcId: defendantId } : {}),
     kind,
     charge,
     stake,
@@ -130,10 +187,21 @@ export function takeLawCase(sim: Sim, kind: LegalCaseKind): { ok: boolean; text:
     fee: weeksMoney(sim, feeWeeks),
     stage: 'review',
     openedDay: s.day,
+    side: 'defence',
+    courtCaseId: courtCase.id,
+    incidentId: incident.id,
   };
+  courtCase.defenceId = s.player.id;
+  if (courtCase.status === 'filed') courtCase.status = 'pre_trial';
   law.activeCase = legalCase;
-  log(sim, { kind: 'milestone', title: 'A new brief', text: `${legalCase.title}. The client is ${client.name}; the charge is ${charge}.`, significance: 3, eventId: 'law_case' });
+  log(sim, { kind: 'milestone', title: 'A new brief', text: `${legalCase.title}. The client is ${legalCase.client}; the charge is ${charge}.`, significance: 3, eventId: 'law_case' });
   return { ok: true, text: `${legalCase.title} lands on your desk. ${stake === 'high' ? 'The press already has the charge sheet.' : 'The papers are thin, for now.'}` };
+}
+
+function personNameFor(s: GameState, id: string): string {
+  if (id === s.player.id || id === 'player') return `${s.player.firstName} ${s.player.surname}`;
+  const npc = s.npcs[id];
+  return npc ? `${npc.firstName} ${npc.surname}` : 'a client';
 }
 
 export function reviewEvidence(sim: Sim, evidenceId: string): { ok: boolean; text: string; strength?: number } {

@@ -943,6 +943,11 @@ export interface LegalCase {
   result?: 'won' | 'lost' | 'settled' | 'plea';
   outcome?: string;
   openedDay: Day;
+  /** Which side of the case the player is on (systems/lawLadder.ts). */
+  side?: 'prosecution' | 'defence';
+  /** Link to the CourtCase and Incident the brief came from. */
+  courtCaseId?: string;
+  incidentId?: string;
 }
 export interface LawState {
   active: boolean;

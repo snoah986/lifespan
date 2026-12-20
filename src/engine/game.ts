@@ -35,6 +35,8 @@ import { runDueActions } from './actions';
 import { tickMacro } from '../world/cycles';
 import { royalTick } from '../systems/royalty';
 import { lawTick } from '../systems/law';
+import '../systems/lawLadder';
+import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
 import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
@@ -772,6 +774,7 @@ export class Game {
       tickBusinesses(sim);
       monthlyRipples(sim);
       lawTick(sim);
+      tickIncidentInvestigations(sim);
       partnerMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);

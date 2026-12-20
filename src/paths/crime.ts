@@ -18,6 +18,7 @@ import { log } from '../engine/events';
 import { add, multiply, money, sub, zero } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
 import { openCases, recordCrimeCase } from '../engine/justiceLedger';
+import { evidenceFromClues, fileIncident, incidentKindForCrime, modelMugging } from '../systems/investigation';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { leavePath, nudge } from './effects';
@@ -93,6 +94,7 @@ interface OpDef {
 
 export const OPERATIONS: readonly OpDef[] = [
   { id: 'shoplift', label: () => 'Shoplifting', hint: 'Department stores, quick hands, a big coat.', rank: 0, odds: 0.8, take: [0.15, 0.5], heat: 3, standing: 8, attrs: ['coordination', 'courage'] },
+  { id: 'mugging', label: () => 'Mugging', hint: 'A late walk home, a wallet or a phone, and a few seconds that ruin someone’s week.', rank: 0, odds: 0.82, take: [0.15, 0.45], heat: 4, standing: 8, danger: 0.03, attrs: ['courage', 'coordination'] },
   { id: 'fence', label: () => 'Fence stolen goods', hint: 'Buy hot, sell warm. Needs a stash to work with.', rank: 0, needs: (_s, c) => ((c.stash?.units ?? 0n) > 0n ? undefined : 'Nothing to fence yet.'), odds: 0.82, take: [0.3, 0.9], heat: 4, standing: 10, attrs: ['charisma', 'networking'] },
   { id: 'deal', label: () => 'Deal on the street', hint: 'Small bags, regular customers, a corner that is yours until it isn’t.', rank: 1, odds: 0.75, take: [0.6, 1.6], heat: 9, standing: 14, danger: 0.04, attrs: ['networking', 'courage'] },
   { id: 'burglary', label: () => 'Burglary', hint: 'Empty houses, open windows, a van round the back.', rank: 1, odds: 0.7, take: [0.8, 2.2], heat: 11, standing: 15, attrs: ['coordination', 'analytical'] },
@@ -122,7 +124,30 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
     const weeks = op.take[0] + sim.rng.events.next() * (op.take[1] - op.take[0]);
     const take = multiply(awe(sim), weeks * yieldOf(perf) * (c.solo ? 1.3 : 1));
     addToStash(sim, c, take);
-    recordCrimeCase(sim, { crimeType: op.id, stolenAmount: take.units, perpetratorIds: [sim.state.player.id, ...crewOf(c).map((m) => m.npcId)], forensicClues: sim.rng.events.chance(0.55) ? ['trace evidence', `${sim.state.city}_scene`] : [], witnessIds: [] });
+    const clueFound = sim.rng.events.chance(0.55);
+    const caseFile = recordCrimeCase(sim, { crimeType: op.id, stolenAmount: take.units, perpetratorIds: [sim.state.player.id, ...crewOf(c).map((m) => m.npcId)], forensicClues: clueFound ? ['trace evidence', `${sim.state.city}_scene`] : [], witnessIds: [] });
+    if (op.id === 'mugging') {
+      modelMugging(sim, {
+        offenderIds: caseFile.perpetratorIds,
+        summary: `A mugging reported near ${sim.state.player.neighbourhood}: a wallet and phone taken on the street.`,
+      });
+    } else {
+      const evidence = evidenceFromClues(caseFile.forensicClues, caseFile.witnessIds);
+      if (op.id === 'fraud') evidence.push({ kind: 'financial', strength: 50, heldBy: 'police', note: 'A money trail through accounts the scheme did not explain.' });
+      fileIncident(
+        sim,
+        {
+          kind: incidentKindForCrime(op.id),
+          place: { where: sim.state.city, neighbourhood: sim.state.player.neighbourhood, country: sim.state.country },
+          offenderIds: caseFile.perpetratorIds,
+          evidence,
+          severity: op.rank >= 3 ? 4 : 2,
+          summary: `${name}: a reported offence investigated by police.`,
+          jurisdiction: 'police',
+        },
+        { actionId: 'crime_operation' },
+      );
+    }
     c.successes++;
           nudge(c, { standing: progress(c, op.standing), heat: crimeHeat(sim, op.heat, perf) });
     if (op.id === 'protection') c.racket = { weekly: multiply(awe(sim), 0.3 + c.rank * 0.1), until: addYears(sim.state.day, 1) };
