@@ -11,11 +11,11 @@ import { Economy } from './economy';
 import { Game } from '../engine/game';
 import { createLifeState } from '../engine/creation';
 
-describe('Germany (registry stage)', () => {
-  it('exists but stays out of the city picker until its economics packs land', () => {
+describe('Germany', () => {
+  it('is playable from Berlin', () => {
     expect(countryProfile('DE').homeCity).toBe('berlin');
-    expect(cityProfile('berlin').playable).toBe(false);
-    expect(PLAYABLE_CITIES).not.toContain('berlin');
+    expect(cityProfile('berlin').playable).toBe(true);
+    expect(PLAYABLE_CITIES).toContain('berlin');
   });
 
   it('narrates in British English and pays in the mark lineage', () => {
