@@ -9,6 +9,7 @@ import { log } from '../engine/events';
 import { clamp, createNpc, newId, type Sim } from '../engine/sim';
 import type { GameState, SpyAsset, SpyMission, SpyState } from '../engine/state';
 import type { ActionOutcome } from '../contracts/actions';
+import { applySanctionShock } from './economy';
 
 export const SPY_BRIEFING_ACTION = 'request_briefing';
 export const SPY_RECRUIT_ACTION = 'recruit_asset';
@@ -214,7 +215,10 @@ const runMissionHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
   else if (success) spy.intel += Math.round(mission.rewardIntel / 2);
   if (exposed) {
     world.sanctions ??= [];
-    if (!world.sanctions.some((entry) => entry.by === mission.target)) world.sanctions.push({ by: mission.target, since: s.day });
+    if (!world.sanctions.some((entry) => entry.by === mission.target)) {
+      world.sanctions.push({ by: mission.target, since: s.day });
+      applySanctionShock(sim, mission.target, { causedBy: request.id });
+    }
   }
   const text = exposed
     ? method === 'unlawful'

@@ -10,6 +10,7 @@
  */
 import { CityEconomySchema, ECONOMY_SECTORS, EconomyShockSchema, type CityEconomy, type EconomySector, type EconomyShock, type SectorState, type WorldEconomyState } from '../contracts/economy';
 import type { ActionActor, ActionOrigin } from '../contracts/actions';
+import type { BillArea, BillDirection, GameState } from '../engine/state';
 import { registerActionHandler, resolveAction, type ActionResolution } from '../engine/actions';
 import { dayFromIso, yearOfDay } from '../engine/calendar';
 import { newId, type Sim } from '../engine/sim';
@@ -396,6 +397,215 @@ export function applyEconomyShock(sim: Sim, input: EconomyShockInput, opts: Appl
     ...(opts.causedBy ? { causedBy: opts.causedBy } : {}),
   });
   return resolve;
+}
+
+interface SectorShockSpec {
+  sector: EconomySector;
+  scope?: string;
+  outputBp?: number;
+  jobsBp?: number;
+  wageBp?: number;
+  confidence?: number;
+  months?: number;
+}
+
+function scaleSpec(spec: SectorShockSpec, weight: number): SectorShockSpec {
+  const scaled = (value: number | undefined): number | undefined => (value === undefined ? undefined : Math.round(value * weight));
+  return {
+    sector: spec.sector,
+    ...(spec.scope ? { scope: spec.scope } : {}),
+    outputBp: scaled(spec.outputBp),
+    jobsBp: scaled(spec.jobsBp),
+    wageBp: scaled(spec.wageBp),
+    confidence: scaled(spec.confidence),
+    months: spec.months,
+  };
+}
+
+/** Apply a set of sector shocks, each through the shared action flow, silent by default for action side effects. */
+function applySectorShocks(sim: Sim, specs: readonly SectorShockSpec[], opts: ApplyShockOptions & { label?: string } = {}): void {
+  const actor: ActionActor = opts.actor ?? { type: 'system', name: 'city economy' };
+  const origin: ActionOrigin = opts.origin ?? 'npc_decision';
+  for (const spec of specs) {
+    if (!spec.outputBp && !spec.jobsBp && !spec.wageBp && !spec.confidence) continue;
+    applyEconomyShock(
+      sim,
+      {
+        scope: spec.scope ?? 'national',
+        sector: spec.sector,
+        ...(spec.outputBp ? { outputBp: spec.outputBp } : {}),
+        ...(spec.jobsBp ? { jobsBp: spec.jobsBp } : {}),
+        ...(spec.wageBp ? { wageBp: spec.wageBp } : {}),
+        ...(spec.confidence ? { confidence: spec.confidence } : {}),
+        months: spec.months ?? 12,
+        ...(opts.label ? { label: opts.label } : {}),
+      },
+      { actor, origin, announce: opts.announce ?? false, ...(opts.causedBy ? { causedBy: opts.causedBy } : {}) },
+    );
+  }
+}
+
+/** New sanctions on the player's country: finance and manufacturing take a national hit over a year. */
+export function applySanctionShock(sim: Sim, by: string, opts: ApplyShockOptions = {}): void {
+  applySectorShocks(
+    sim,
+    [
+      { sector: 'finance', outputBp: -240, jobsBp: -70, confidence: -8, months: 12 },
+      { sector: 'manufacturing', outputBp: -180, jobsBp: -60, confidence: -5, months: 12 },
+    ],
+    { actor: { type: 'system', name: 'sanctions' }, ...opts, label: opts.label ?? `Sanctions by ${by}` },
+  );
+}
+
+/** Sector pushes for each kind of passed bill. */
+const BILL_SHOCKS: Readonly<Record<string, readonly SectorShockSpec[]>> = {
+  'housing:tenants': [
+    { sector: 'property', outputBp: -150, confidence: -6 },
+    { sector: 'construction', outputBp: -80, jobsBp: -40, confidence: -5 },
+  ],
+  'housing:landlords': [
+    { sector: 'property', outputBp: 150, confidence: 6 },
+    { sector: 'construction', outputBp: 90, jobsBp: 40, confidence: 5 },
+  ],
+  'policing:tough': [
+    { sector: 'informal', outputBp: -150, confidence: -8 },
+    { sector: 'hospitality', confidence: -3 },
+  ],
+  'policing:reform': [
+    { sector: 'informal', outputBp: 80, confidence: 5 },
+    { sector: 'retail', confidence: 3 },
+  ],
+  'economy:redistribute': [
+    { sector: 'finance', outputBp: -100, confidence: -7 },
+    { sector: 'retail', wageBp: 100, confidence: 4 },
+  ],
+  'economy:growth': [
+    { sector: 'finance', outputBp: 180, confidence: 8 },
+    { sector: 'construction', outputBp: 80, confidence: 4 },
+  ],
+  'health:invest': [
+    { sector: 'health', outputBp: 150, jobsBp: 120, confidence: 6 },
+    { sector: 'public', jobsBp: 60, confidence: 3 },
+  ],
+  'health:austerity': [
+    { sector: 'health', outputBp: -150, jobsBp: -100, confidence: -8 },
+    { sector: 'public', jobsBp: -60, confidence: -4 },
+  ],
+};
+
+/** A passed bill pushes its effects into the city economy, scaled by how strongly it passed. */
+export function applyBillShock(sim: Sim, area: BillArea, direction: BillDirection, weight = 1, opts: ApplyShockOptions = {}): void {
+  const specs = BILL_SHOCKS[`${area}:${direction}`] ?? [];
+  applySectorShocks(
+    sim,
+    specs.map((spec) => scaleSpec(spec, clamp(weight, 0.35, 1.9))),
+    { actor: { type: 'system', name: 'policy' }, ...opts, label: opts.label ?? `Policy change: ${area} (${direction})` },
+  );
+}
+
+/** Policy modifier changes (ripples, decrees, story events) push matching sector shocks. */
+export function applyPolicyModifierShock(
+  sim: Sim,
+  modifiers: Partial<GameState['policyModifiers']>,
+  label = 'Policy change',
+  opts: ApplyShockOptions = {},
+): void {
+  const value = (key: keyof GameState['policyModifiers']): number => modifiers[key] ?? 0;
+  const specs: SectorShockSpec[] = [];
+
+  const finance = value('marketBp') - value('businessCostBp') * 0.6 - value('incomeTaxBp') * 0.25;
+  if (finance !== 0) {
+    specs.push({
+      sector: 'finance',
+      outputBp: clamp(Math.round(finance * 0.5), -300, 300),
+      jobsBp: clamp(Math.round(finance * 0.12), -80, 80),
+      confidence: clamp(Math.round(finance / 40), -10, 10),
+    });
+  }
+
+  const retailOutput = clamp(Math.round(-value('unrestBp') * 0.4 + value('employmentAccessBp') * 0.15), -250, 250);
+  const retailWage = clamp(Math.round(value('wageBp') * 0.5), -200, 200);
+  const retailConfidence = clamp(Math.round(-value('unrestBp') / 40 + value('employmentAccessBp') / 80 + value('wageBp') / 80), -10, 10);
+  if (retailOutput !== 0 || retailWage !== 0 || retailConfidence !== 0) {
+    specs.push({ sector: 'retail', outputBp: retailOutput, wageBp: retailWage, confidence: retailConfidence });
+  }
+
+  const housing = value('housingCostBp');
+  if (housing !== 0) {
+    specs.push({
+      sector: 'property',
+      outputBp: clamp(Math.round(housing * 0.4), -250, 250),
+      confidence: clamp(Math.round(housing / 60), -10, 10),
+    });
+  }
+
+  const access = value('housingAccessBp');
+  if (access !== 0) {
+    specs.push({
+      sector: 'construction',
+      outputBp: clamp(Math.round(access * 0.2), -250, 250),
+      jobsBp: clamp(Math.round(access * 0.15), -150, 150),
+      confidence: clamp(Math.round(access / 80), -10, 10),
+    });
+  }
+
+  const health = value('healthBp');
+  if (health !== 0) {
+    specs.push({
+      sector: 'health',
+      outputBp: clamp(Math.round(health * 0.25), -250, 250),
+      jobsBp: clamp(Math.round(health * 0.2), -150, 150),
+      confidence: clamp(Math.round(health / 100), -10, 10),
+    });
+  }
+
+  const welfare = value('welfareBp');
+  if (welfare !== 0) {
+    specs.push({
+      sector: 'public',
+      outputBp: clamp(Math.round(welfare * 0.15), -200, 200),
+      jobsBp: clamp(Math.round(welfare * 0.12), -120, 120),
+      confidence: clamp(Math.round(welfare / 120), -8, 8),
+    });
+  }
+
+  const policing = value('policeHeatBp') + value('sentencingBp');
+  if (policing !== 0) {
+    specs.push({
+      sector: 'informal',
+      outputBp: clamp(Math.round(-policing * 0.12), -200, 200),
+      confidence: clamp(Math.round(-policing / 180), -8, 8),
+    });
+  }
+
+  applySectorShocks(sim, specs, { actor: { type: 'system', name: 'policy' }, ...opts, label: opts.label ?? label });
+}
+
+export type CrimeShockKind = 'fraud' | 'robbery' | 'heist' | 'big_score' | 'protection' | 'smuggling' | 'syndicate';
+
+/** Local sector pushes for each kind of serious crime. */
+const CRIME_SHOCKS: Readonly<Record<CrimeShockKind, SectorShockSpec>> = {
+  fraud: { sector: 'finance', outputBp: -90, jobsBp: -30, confidence: -5, months: 6 },
+  robbery: { sector: 'retail', outputBp: -100, jobsBp: -50, confidence: -6, months: 6 },
+  heist: { sector: 'retail', outputBp: -120, jobsBp: -60, confidence: -7, months: 6 },
+  big_score: { sector: 'retail', outputBp: -140, jobsBp: -70, confidence: -8, months: 6 },
+  protection: { sector: 'retail', outputBp: -150, jobsBp: -70, confidence: -8, months: 12 },
+  smuggling: { sector: 'informal', outputBp: 120, jobsBp: 60, confidence: 4, months: 6 },
+  syndicate: { sector: 'informal', outputBp: 180, jobsBp: 90, confidence: 5, months: 12 },
+};
+
+/** A serious crime in the player's city pushes a local shock on the city × sector economy. */
+export function applyCrimeShock(sim: Sim, kind: CrimeShockKind, opts: ApplyShockOptions = {}): void {
+  applySectorShocks(
+    sim,
+    [{ ...CRIME_SHOCKS[kind], scope: sim.state.city }],
+    {
+      actor: { type: 'system', name: 'street economy' },
+      origin: 'npc_decision',
+      ...opts,
+      label: opts.label ?? `Crime: ${kind.replace(/_/g, ' ')}`,
+    },
+  );
 }
 
 /** One month of city × sector activity and shock spread, resolved through the shared action flow. */

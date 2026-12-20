@@ -29,6 +29,7 @@ import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { recordCrimeCase } from '../engine/justiceLedger';
 import { fileIncident } from '../systems/investigation';
 import { createWarCampaign, warCountry } from '../systems/war';
+import { applyBillShock, applySanctionShock } from '../systems/economy';
 import { imprison } from './paths';
 import { crimeTier } from './crimeScale';
 import { recordBribe } from './ventures';
@@ -594,7 +595,7 @@ export function whipOdds(sim: Sim, id: string, mode: WhipMode = 'whip'): number 
 }
 
 /** Whip the vote. Returns whether the bill passed; the effects land in the same call. */
-function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip'): boolean {
+function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip', causedBy?: string): boolean {
   const s = sim.state;
   const p = politicsOf(sim);
   const bill = p.bills.find((candidate) => candidate.id === id);
@@ -631,6 +632,12 @@ function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip'): boolean {
       text: `The coalition holds. ${effect.winners} gain; ${effect.losers} have already started complaining.`,
       significance: 4,
       eventId: 'politics_bill',
+    });
+    applyBillShock(sim, bill.area, bill.direction, weight, {
+      actor: { type: 'player' },
+      origin: 'player_choice',
+      label: `Bill passed: ${bill.title}`,
+      ...(causedBy ? { causedBy } : {}),
     });
   } else {
     bill.status = 'failed';
@@ -781,7 +788,10 @@ function sanction(sim: Sim, by: string): void {
   const s = sim.state;
   const world = (s.world ??= {});
   world.sanctions ??= [];
-  if (!world.sanctions.some((entry) => entry.by === by)) world.sanctions.push({ by, since: s.day });
+  if (!world.sanctions.some((entry) => entry.by === by)) {
+    world.sanctions.push({ by, since: s.day });
+    applySanctionShock(sim, by);
+  }
 }
 
 function allianceList(s: GameState): string[] {
@@ -1355,7 +1365,7 @@ registerActionHandler('politics', 'whip_bill', (sim, request) => {
   const rawMode = inputText(request.inputs.mode, 'whip');
   const mode: WhipMode = rawMode === 'deal' || rawMode === 'free' ? rawMode : 'whip';
   const bill = politicsState(sim.state).bills.find((candidate) => candidate.id === billId);
-  const passed = whipBillNow(sim, billId, mode);
+  const passed = whipBillNow(sim, billId, mode, request.id);
   const title = bill?.title ?? 'the bill';
   const text = passed ? `The bill clears its final vote: ${title}.` : `The bill is defeated: ${title}.`;
   return {

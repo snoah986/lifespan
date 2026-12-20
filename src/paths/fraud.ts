@@ -21,6 +21,7 @@ import { currentOffice } from './politics';
 import { addInto, bribedJudgeDismisses, cashText, enforcement, ventureRoll, ventureState } from './ventures';
 import { byCountry } from '../world/countries';
 import { fileIncident } from '../systems/investigation';
+import { applyCrimeShock } from '../systems/economy';
 
 export interface SchemeDef {
   kind: string;
@@ -148,6 +149,11 @@ function fileFraudIncident(sim: Sim, scheme: FraudScheme, def: SchemeDef, turnco
     },
     { actionId: `fraud_scheme_${scheme.id}` },
   );
+  applyCrimeShock(sim, 'fraud', {
+    actor: { type: 'system', name: 'financial regulators' },
+    origin: 'npc_decision',
+    label: `${def.label} inquiry`,
+  });
 }
 
 export function tickFraud(sim: Sim): Card | undefined {

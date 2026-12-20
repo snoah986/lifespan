@@ -9,7 +9,7 @@ import { log } from '../engine/events';
 import { clamp, newId, type Sim } from '../engine/sim';
 import type { GameState, WarCampaign, WarGoal, WarPlan, WarRecord, WarRegionState } from '../engine/state';
 import type { ActionOutcome } from '../contracts/actions';
-import { appendEconomyShock } from './economy';
+import { appendEconomyShock, applySanctionShock } from './economy';
 
 export interface WarCountry {
   id: string;
@@ -203,11 +203,14 @@ function goalMet(campaign: WarCampaign): boolean {
   }
 }
 
-function sanction(sim: Sim, by: string): void {
+function sanction(sim: Sim, by: string, actionId?: string): void {
   const s = sim.state;
   const world = (s.world ??= {});
   world.sanctions ??= [];
-  if (!world.sanctions.some((entry) => entry.by === by)) world.sanctions.push({ by, since: s.day });
+  if (!world.sanctions.some((entry) => entry.by === by)) {
+    world.sanctions.push({ by, since: s.day });
+    applySanctionShock(sim, by, { ...(actionId ? { causedBy: actionId } : {}) });
+  }
 }
 
 function refuse(outcome: string, text: string): ActionOutcome {
@@ -345,8 +348,8 @@ const turnHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
       summary: `An unlawful order was carried out in the war against ${country.name}: ${plan.replace(/_/g, ' ')}.`,
       jurisdiction: 'international',
     });
-    sanction(sim, country.name);
-    sanction(sim, 'United Nations');
+    sanction(sim, country.name, request.id);
+    sanction(sim, 'United Nations', request.id);
     if (country.patron && world.alliances) world.alliances = world.alliances.filter((ally) => ally !== country.patron);
     const text = `Forces under your command carried out an unlawful order in ${country.name}. An international incident is opened, sanctions follow, and the war's aims are no cleaner for it.`;
     inbox = { title: `War crime incident: ${country.name}`, text, tone: 'bad', importance: 5 };
