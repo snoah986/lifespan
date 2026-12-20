@@ -42,7 +42,8 @@ function until(game: Game, fn: () => Card | undefined): Card {
 
 describe('romance and marriage progression', () => {
   it('keeps real weight in the content deck for the beats that form partners and marry them', () => {
-    const events = [...content.events.values()];
+    // Only the deck an adult draws from: childhood packs can't crowd out romance for a grown-up.
+    const events = [...content.events.values()].filter((event) => event.stages.includes('adulthood'));
     const total = events.reduce((sum, event) => sum + event.weight, 0);
     const romance = events.filter((event) => event.category === 'romance').reduce((sum, event) => sum + event.weight, 0);
     // 7% after the fix; 2.75% after the rebuild, which is what collapsed `ever married` to 14.5%.

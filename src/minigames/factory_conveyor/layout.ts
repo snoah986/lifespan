@@ -116,11 +116,11 @@ export function computeLayout(width: number, height: number): ConveyorLayout {
       h: Math.max(8, hud.h * 0.14),
     }),
     fonts: {
-      tiny: Math.max(10, Math.round(13 * scale)),
-      small: Math.max(11, Math.round(17 * scale)),
-      body: Math.max(12, Math.round(22 * scale)),
-      heading: Math.max(15, Math.round(34 * scale)),
-      huge: Math.max(20, Math.round(64 * scale)),
+      tiny: Math.max(14, Math.round(15 * scale)),
+      small: Math.max(17, Math.round(20 * scale)),
+      body: Math.max(20, Math.round(25 * scale)),
+      heading: Math.max(26, Math.round(38 * scale)),
+      huge: Math.max(40, Math.round(72 * scale)),
     },
   };
 }

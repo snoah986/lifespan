@@ -25,7 +25,7 @@
           }
         }
       ],
-      "title": "Two in the Morning",
+      "title": "Two in the morning",
       "body": "You wake crying at the quietest hour of the night. {{role.mother.firstName}} pads across the cold floorboards in a dressing gown, lifts you against {{role.mother:his}} shoulder, and hums the same slow tune until the room settles again.",
       "immediate": [
         {
@@ -66,7 +66,7 @@
           }
         }
       ],
-      "title": "A Bag from the Sweet Jar",
+      "title": "A bag from the sweet jar",
       "body": "{{role.parent.firstName}} hands over a small twist of paper from the corner shop — {{two ounces of pear drops|a square of barley sugar|a bright tangerine saved for Sunday}}, counted carefully against the ration.",
       "choices": [
         {
@@ -130,7 +130,7 @@
           }
         }
       ],
-      "title": "The Deepest Puddle",
+      "title": "The deepest puddle",
       "body": "After morning rain in {{neighbourhood.name}}, a wide brown puddle fills the dipped flagstone right across the {{uk:pavement|us:sidewalk}}. {{role.parent.firstName}} has a shopping bag in one hand and yours in the other. {{@era_weather}}",
       "choices": [
         {
@@ -189,8 +189,8 @@
           }
         }
       ],
-      "title": "The Iron Gate",
-      "body": "Everything smells of {{paint, floor polish, and boiled cabbage|crayon wax and wet coats}}. {{role.parent.firstName}} crouches down by the playground railings to straighten your collar before leaving you for the morning. The room smells of boiled milk and {{@era_street_smell}}.",
+      "title": "The iron gate",
+      "body": "Everything smells of {{paint, floor polish, and boiled cabbage|crayon wax and wet coats}}. {{role.parent.firstName}} crouches down by the playground railings to straighten your collar before leaving you for the morning. Other children are already hanging coats on hooks inside.",
       "choices": [
         {
           "id": "march_through_door",
@@ -253,7 +253,7 @@
           }
         }
       ],
-      "title": "Pink Spots",
+      "title": "Pink spots",
       "body": "A week stuck indoors dotted white with calamine lotion while {{role.parent.firstName}} reads the same picture book four times a day and stops you scratching your nose.",
       "immediate": [
         {
@@ -299,7 +299,7 @@
           }
         }
       ],
-      "title": "By the Haberdashery Counter",
+      "title": "By the haberdashery counter",
       "body": "You reach up and grab a brown woollen coat in the crowded high-street store — and look up to find a complete stranger staring down at you. {{role.mother.firstName}} is nowhere in sight. The high street is {{@era_high_street}}.",
       "choices": [
         {
@@ -359,7 +359,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The One-Eared Tom",
+      "title": "The one-eared tom",
       "body": "A battle-scarred tabby sits atop the garden wall watching the milk step. {{role.neighbour.firstName}} says he belongs to everybody and nobody on the street.",
       "choices": [
         {
@@ -421,7 +421,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Behind the Corrugated Tin",
+      "title": "Behind the corrugated tin",
       "body": "Past a bent sheet of iron on the corner lot, rosebay willowherb grows six feet high over broken cellar steps and old fireplace tiles. {{role.friend.firstName}} dares you to climb inside. {{@era_street_scene}}",
       "choices": [
         {
@@ -502,7 +502,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Milk Monitor",
+      "title": "Milk monitor",
       "body": "{{role.teacher.firstName}} puts you in charge of the wire crate of third-pint milk bottles sitting beside the radiator. Somebody is away sick, leaving one spare bottle with the foil cap untouched. Later there is {{@era_drink_cup}}.",
       "choices": [
         {
@@ -573,7 +573,7 @@
           }
         }
       ],
-      "title": "The Eleven-Plus Envelope",
+      "title": "The eleven-plus envelope",
       "body": "A thin council envelope lies on the hall mat, deciding at eleven years old whether September means a grammar school blazer or the secondary modern down the road. {{role.parent.firstName}} stands beside the kettle waiting.",
       "choices": [
         {
@@ -656,7 +656,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Blue Glow in the Front Room",
+      "title": "Blue glow in the front room",
       "body": "Two men in brown coats carry a gleaming walnut television set into the parlour and wrestle an aerial up into the loft. By five o'clock, half the kids in {{neighbourhood.name}} are peering over the garden gate. {{@era_radio_tv}}",
       "choices": [
         {
@@ -725,7 +725,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Penny for the Guy",
+      "title": "Penny for the guy",
       "body": "Early November dusk: you and {{role.friend.firstName}} have stuffed an old pair of trousers with newspaper, stuck a cardboard mask on top, and parked him in a borrowed pram outside the station. Later there is {{@era_food_out}}.",
       "choices": [
         {
@@ -807,7 +807,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Out in Front of the Class",
+      "title": "Out in front of the class",
       "body": "{{role.teacher.firstName}} taps the blackboard with a wooden ruler and calls your name. Thirty pairs of eyes stare at the back of your neck while you stand holding a stub of chalk.",
       "choices": [
         {
@@ -872,7 +872,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Darned at the Elbows",
+      "title": "Darned at the elbows",
       "body": "At break in the playground, {{role.classmate.firstName}} spots the darned elbow on your {{jumper|coat|blazer}} and starts a sing-song joke loud enough for the row by the wall to hear.",
       "choices": [
         {
@@ -941,15 +941,15 @@
           }
         }
       ],
-      "title": "Three Books at a Time",
-      "body": "{{role.parent.firstName}} takes you down to the {{neighbourhood.name}} public library, where the air smells of oak varnish and wet macintoshes, and signs for your very own borrower's card. You make the journey on {{@era_transport}}.",
+      "title": "Three books at a time",
+      "body": "{{role.parent.firstName}} takes you down to the {{neighbourhood.name}} public library, where the air smells of oak varnish and rain-damp coats, and signs for your very own borrower's card. You make the journey on {{@era_transport}}.",
       "choices": [
         {
           "id": "pick_histories_and_novels",
           "label": "Fill your arms with stories and atlases",
           "outcomes": [
             {
-              "text": "You finish the first volume on the bus home and read the second by torchlight under the eiderdown.",
+              "text": "You finish the first volume on the bus home and read the second by torchlight under the duvet.",
               "effects": [
                 {
                   "type": "attribute",
@@ -1011,7 +1011,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Snapped Chain at Dusk",
+      "title": "Snapped chain at dusk",
       "body": "Two miles past the park in {{neighbourhood.name}}, your bicycle chain snaps clean in half with a dull clatter. Darkness is dropping fast and {{role.friend.firstName}} is already twenty yards ahead on a working bike.",
       "choices": [
         {
@@ -1084,7 +1084,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Swap Exercise Books",
+      "title": "Swap exercise books",
       "body": "{{role.teacher.firstName}} tells the class to swap exercise books for marking. On {{role.classmate.firstName}}'s page, four easy spellings are mangled — and {{role.classmate.firstName}} catches your eye with a pleading grimace.",
       "choices": [
         {
@@ -1164,7 +1164,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Chlorine and Wet Tiles",
+      "title": "Chlorine and wet tiles",
       "body": "At the borough swimming baths, the echoing hall smells sharp enough to sting your eyes. {{role.teacher.firstName}} blows a whistle and points at the deep end for the width test.",
       "choices": [
         {
@@ -1233,7 +1233,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "An Unbeaten Sixer",
+      "title": "An unbeaten sixer",
       "body": "Your chestnut — baked gently on the mantelpiece, though nobody can prove it — splits {{role.classmate.firstName}}'s prize conker clean off its lace. Immediately {{role.classmate.firstName}} yells that you cheated with vinegar.",
       "choices": [
         {
@@ -1302,7 +1302,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Saturday Morning Pictures",
+      "title": "Saturday morning pictures",
       "body": "Three hundred children packed into the velvet dark of the local cinema, stamping feet to the cowboy serial while the usher sweeps a flashlight beam down the aisle. {{role.friend.firstName}} hands you a paper plane.",
       "choices": [
         {
@@ -1391,7 +1391,7 @@
           }
         }
       ],
-      "title": "Your Turn Next",
+      "title": "Your turn next",
       "body": "After waiting fifteen minutes for the game to finish loading onto the bedroom television, you have barely cleared the first level when {{role.sibling.firstName}} grabs for the controller, claiming {{role.sibling:his}} half hour started at four.",
       "choices": [
         {
@@ -1456,7 +1456,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Glass in the Alley",
+      "title": "Glass in the alley",
       "body": "Your curling shot clears the back wall and ends in a crisp, unmistakable smash inside {{role.neighbour.firstName}}'s garden. {{role.friend.firstName}} is already halfway down the alleyway.",
       "choices": [
         {
@@ -1533,7 +1533,7 @@
           }
         }
       ],
-      "title": "Damp November Chest",
+      "title": "Damp November chest",
       "body": "A wheezing winter cold pins you to the sofa under two wool blankets for a week, smelling of camphor rub and hot lemon while {{role.parent.firstName}} brings dry toast and puzzles.",
       "immediate": [
         {
@@ -1575,7 +1575,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Six-Thirty Morning Round",
+      "title": "Six-thirty morning round",
       "body": "The newsagent needs someone reliable before school for the {{neighbourhood.name}} round: heavy canvas bag biting your collarbone, frosty gates, and one terrier behind number nine that hates letterboxes. At the shop there is {{@era_news_medium}}.",
       "choices": [
         {
@@ -1649,7 +1649,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Kept In After Four",
+      "title": "Kept in after four",
       "body": "{{role.teacher.firstName}} catches you {{talking through assembly|passing a note across the lab|flicking ink pellets}} and points to the back desk for an hour after the final bell while {{role.classmate.firstName}} grins on the way out.",
       "choices": [
         {
@@ -1722,7 +1722,7 @@
           }
         }
       ],
-      "title": "Fingers on Pause and Record",
+      "title": "Fingers on pause and record",
       "body": "Sunday evening chart countdown on the radio. You have a C90 cassette primed in the deck, waiting for the single at number three, praying the DJ shuts up before the guitars kick in — while {{role.sibling.firstName}} walks in singing loudly. {{@era_radio_tv}}",
       "choices": [
         {
@@ -1782,7 +1782,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Trying to Look Twenty-One",
+      "title": "Trying to look twenty-one",
       "body": "{{role.friend.firstName}} marches into the dim back bar of a pub in {{neighbourhood.name}} and nods toward the optics. The landlord dries a glass and squints straight at your collar. The round is {{@era_drink_cup}}.",
       "choices": [
         {
@@ -1870,7 +1870,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Stay On or Earn?",
+      "title": "Stay on or earn?",
       "body": "The forms for staying on into {{sixth form|college}} sit beside the teapot. {{role.parent.firstName}} turns the booklet over slowly; money at home isn't plentiful, though {{role.teacher.firstName}} thinks you could go further.",
       "choices": [
         {
@@ -1939,7 +1939,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Stopped by the Parade",
+      "title": "Stopped by the parade",
       "body": "Waiting by the bus shelter after dusk, two officers step out of an unmarked car and tell you and {{role.friend.firstName}} to empty your school bags onto the wet bench while shoppers look away.",
       "choices": [
         {
@@ -2025,7 +2025,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Last Sleeve in the Rack",
+      "title": "Last sleeve in the rack",
       "body": "In the dusty secondhand record shop off the high street, both your hand and {{role.friend.firstName}}'s land on the sleeve of the same pressing at the exact same second. The high street is {{@era_high_street}}.",
       "choices": [
         {
@@ -2101,7 +2101,7 @@
           }
         }
       ],
-      "title": "Night Before the Paper",
+      "title": "Night before the paper",
       "body": "Midnight before mock exams, three chapters of {{history dates|chemistry equations|French irregular verbs}} still blur together on the page, and {{role.parent.firstName}} knocks softly telling you to turn the lamp off.",
       "choices": [
         {
@@ -2174,7 +2174,7 @@
           }
         }
       ],
-      "title": "Get Off the Phone Line!",
+      "title": "Get off the phone line!",
       "body": "After forty minutes of squealing dial-up modem and waiting at 94% on a file, {{role.parent.firstName}} lifts the downstairs handset to ring your aunt and kills the connection flat.",
       "choices": [
         {
@@ -2234,7 +2234,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Under the Gym Strips",
+      "title": "Under the gym strips",
       "body": "The school hall has been transformed with two coloured spotlights and a crackling speaker stack. Everybody stands pinned to opposite walls holding plastic cups of warm orange squash while {{role.friend.firstName}} dares you onto the empty parquet.",
       "choices": [
         {
@@ -2299,7 +2299,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Sweep Up Off the Clock",
+      "title": "Sweep up off the clock",
       "body": "Working Saturdays stacking shelves in {{neighbourhood.name}}, the till shuts at five sharp — and {{role.boss.firstName}} hands you a broom, explaining that sweeping the stockroom doesn't count as paid time.",
       "choices": [
         {
@@ -2376,7 +2376,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Forwarded Twice",
+      "title": "Forwarded twice",
       "body": "Before second lesson starts, {{role.classmate.firstName}} screenshots an awkward photo of {{role.friend.firstName}} and drops it into the year-group chat with laughing faces. Everyone's phone buzzes at once.",
       "choices": [
         {
@@ -2458,7 +2458,7 @@
           }
         }
       ],
-      "title": "Chain on the Door",
+      "title": "Chain on the door",
       "body": "You misread the last bus timetable, trudge two miles back to {{neighbourhood.name}} at quarter to one in the morning, and find the brass chain hooked across the inside of the front door.",
       "choices": [
         {
@@ -2527,7 +2527,7 @@
           }
         }
       ],
-      "title": "A Mark on the Cuff",
+      "title": "A mark on the cuff",
       "body": "You borrowed {{role.father.firstName}}'s best {{tweed jacket|leather coat|watch}} without asking to impress somebody in town — and by Sunday morning there is a dark smudge along the cuff that cold water won't budge.",
       "choices": [
         {
@@ -2592,7 +2592,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Fifteen Miles in Trainers",
+      "title": "Fifteen miles in trainers",
       "body": "Mile ten of the school sponsored walk: rain has soaked the cardboard sponsor sheets and your heels feel raw. At the corner by the bridge, {{role.friend.firstName}} jerks a thumb at a passing bus: 'Two stops. Nobody'll ever know.'",
       "choices": [
         {
@@ -2666,7 +2666,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "August Morning in the Hall",
+      "title": "August morning in the hall",
       "body": "Trestle tables line the school hall in mid-August while television cameras wait outside the gates. Your fingers tremble slightly over the flap of the brown envelope while {{role.friend.firstName}} tears {{role.friend:his}} open beside you.",
       "choices": [
         {
@@ -2762,7 +2762,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Front Door Key",
+      "title": "The front door key",
       "body": "Your childhood bedroom suddenly looks smaller than it did a year ago. {{role.parent.firstName}} slides a freshly cut front-door key across the kitchen table, while {{role.friend.firstName}} is already talking about jobs, flats, and getting out into the rest of {{city.name}}.",
       "choices": [
         {

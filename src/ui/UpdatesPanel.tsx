@@ -23,6 +23,8 @@ function describe(s: UpdateState): string {
       return `You have the latest version (${s.version}).`;
     case 'error':
       return `Couldn't check for updates: ${s.message}`;
+    case 'source':
+      return s.message;
   }
 }
 
@@ -38,6 +40,7 @@ export function UpdatesPanel({ beforeInstall }: { beforeInstall?: () => void }) 
     };
   }, []);
   if (!status) return null;
+  if (status.state === 'source') return <SourceUpdates status={status} setStatus={setStatus} beforeInstall={beforeInstall} />;
   const busy = status.state === 'checking' || status.state === 'downloading' || status.state === 'available';
   return (
     <section className="updates" aria-live="polite">
@@ -60,6 +63,42 @@ export function UpdatesPanel({ beforeInstall }: { beforeInstall?: () => void }) 
             Check for updates
           </button>
         )
+      )}
+    </section>
+  );
+}
+
+/** Run from a git checkout: checks GitHub every few minutes, builds new versions in the background, reloads on request. */
+function SourceUpdates({
+  status,
+  setStatus,
+  beforeInstall,
+}: {
+  status: Extract<UpdateState, { state: 'source' }>;
+  setStatus: (s: UpdateState) => void;
+  beforeInstall?: () => void;
+}) {
+  const working = status.phase === 'checking' || status.phase === 'pulling' || status.phase === 'installing' || status.phase === 'building';
+  return (
+    <section className="updates" aria-live="polite">
+      <h3>Updates</h3>
+      <p className="meta">{describe(status)}</p>
+      <p className="meta">New changes on GitHub are fetched and built automatically every few minutes while you play.</p>
+      {status.phase === 'ready' ? (
+        <button
+          data-nav
+          className="primary"
+          onClick={() => {
+            beforeInstall?.();
+            void updates.install();
+          }}
+        >
+          Reload with update
+        </button>
+      ) : (
+        <button data-nav disabled={working} onClick={() => void updates.check().then(setStatus)}>
+          {working ? 'Updating…' : 'Get updates now'}
+        </button>
       )}
     </section>
   );

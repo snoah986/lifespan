@@ -3,7 +3,7 @@
  * Children live off their parents (no personal finance until 16 or leaving school).
  */
 import { add, compare, money, multiply, scale, sub, type Money } from '../engine/money';
-import { yearOfDay } from '../engine/calendar';
+import { dayFromYmd, yearOfDay } from '../engine/calendar';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
@@ -96,10 +96,12 @@ export function mortgageWeeklyPayment(balance: Money, rateBp: number, yearsLeft:
 }
 
 export function homePrice(sim: Sim): Money {
+  // A typical home is updated once a year (1 January), not every month the page is opened.
+  const priceDay = dayFromYmd(yearOfDay(sim.state.day), 1, 1);
   // Prefer local historical prices; retain the earnings-based fallback for saves without city series.
   const base =
-    sim.economy.averageHousePrice(sim.state.country, sim.state.day, sim.state.city) ??
-    multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 4.2 * 52);
+    sim.economy.averageHousePrice(sim.state.country, priceDay, sim.state.city) ??
+    multiply(sim.economy.averageWeeklyEarnings(sim.state.country, priceDay), 4.2 * 52);
   const cycle = macroState(sim.state).propertyBp;
   return cycle === 0 ? base : scale(base, BigInt(10_000 + cycle), 10_000n);
 }

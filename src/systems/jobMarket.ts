@@ -13,15 +13,16 @@ import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log } from '../engine/events';
 import { multiply, type Money } from '../engine/money';
 import { RECORD_BARRED, careerDoor } from '../engine/pipelines';
-import { clamp, playerAge, type Sim } from '../engine/sim';
+import { minimumAge } from '../engine/ageRules';
+import { clamp, playerAge, youthWageMultiplier, type Sim } from '../engine/sim';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { pathOccupied } from '../paths/paths';
 import { credentialCareerAccess } from '../world/migration';
 import { macroState } from '../world/cycles';
 import { assessJobOffer, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
-import { justiceRulesAt } from '../world/historicalRuntime';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
 import { byRegion, justiceJurisdictionOf } from '../world/countries';
+import { recordSpentNow } from './youthJustice';
 
 export { LEVEL_EXPERIENCE_YEARS };
 /** Average of the job's attributes (1–20) an employer looks for at each rung. */
@@ -94,6 +95,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   const reqs: VacancyRequirement[] = [];
   const age = playerAge(sim);
   if (age < c.minAge) reqs.push({ label: 'Minimum age', detail: `${c.minAge}`, met: false, hard: true });
+  if (p.education.stage !== 'finished') reqs.push({ label: 'Education', detail: 'Finish school first', met: false, hard: true });
   reqs.push({ label: 'Qualification', detail: qualificationName(sim, c.qualification), met: p.education.level >= c.qualification, hard: true });
   if (c.opens) reqs.push({ label: 'Route in', detail: door.reasons.join('; '), met: door.open, hard: true });
   const months = experienceMonths(sim, c.id);
@@ -111,10 +113,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   reqs.push({ label: 'Skills', detail: `${bar}+ wanted · yours ${Math.round(skill * 10) / 10}`, met: skill >= bar, hard: false });
   const record = p.flags.includes('criminal_record');
   const convictions = (s.justiceLedger ?? []).filter((item) => item.perpetratorIds.includes(p.id) && ['convicted', 'paroled'].includes(item.status));
-  const spentAfter = justiceRulesAt(sim.content.justice, s.country, `${yearOfDay(s.day)}-12-31`, justiceJurisdictionOf(s.country))
-    .filter((rule) => ['record_spending', 'rehabilitation'].includes(rule.rule))
-    .reduce((minimum, rule) => Math.max(minimum, rule.effects.recordSpentAfterMonths ?? 0), 0);
-  const recordSpent = record && convictions.length > 0 && convictions.every((item) => spentAfter > 0 && (yearOfDay(s.day) - item.year) * 12 >= spentAfter);
+  const recordSpent = record && convictions.length > 0 && convictions.every((item) => recordSpentNow(sim, item));
   const recordStatus = record ? (recordSpent ? 'spent' : 'unspent') : 'none';
   const hiringOutcome = assessJobOffer(sim.content.worldRules, s.country, c.id, tier, yearOfDay(s.day), years, p.education.level, recordStatus);
   const barred = RECORD_BARRED.has(c.id);
@@ -140,8 +139,9 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds *= cycle === 'crash' ? 0.62 : cycle === 'recession' ? 0.8 : cycle === 'boom' ? 1.12 : cycle === 'wartime' ? 1.06 : 1;
     odds = clamp(odds, 0.05, 0.92);
   }
-  const pay = weeklySalaryEstimate(sim.content.worldRules, sim.economy, s.country, c.id, tier, yearOfDay(s.day), s.day)
+  const adultPay = weeklySalaryEstimate(sim.content.worldRules, sim.economy, s.country, c.id, tier, yearOfDay(s.day), s.day)
     ?? multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), c.wage[level]);
+  const pay = multiply(adultPay, youthWageMultiplier(playerAge(sim)));
   return { career: c, level, title: c.titles[level], pay, requirements: reqs, odds, eligible: odds > 0 && !current, current, experienceYears: years };
 }
 
@@ -152,7 +152,7 @@ function marketClosed(sim: Sim): string | undefined {
   if (pathOccupied(sim)) return 'Your other life takes all your time.';
   if (p.education.stage !== 'finished') return 'Finish your education first.';
   const age = playerAge(sim);
-  if (age < 15) return 'Too young to work.';
+  if (age < minimumAge(sim, 'jobs')) return 'Too young to work.';
   if (age >= retirementAge(sim)) return 'Past retirement age.';
   return undefined;
 }

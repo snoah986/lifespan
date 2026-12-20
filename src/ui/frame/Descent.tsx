@@ -4,12 +4,13 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { START_ORIGINS, type BabyOption, type OriginPreset, type StartOrigin } from '../../engine/creation';
-import { formatDate, yearOfDay } from '../../engine/calendar';
+import { formatDate } from '../../engine/calendar';
 import type { Sex } from '../../engine/state';
 import type { SocialClass } from '../../data/london';
 import type { City } from '../../world/historyTypes';
 import { focusFirst, useNav } from '../nav';
 import { Universe } from './Universe';
+import { babyPortrait, householdLine } from './descentModel';
 import { StreetBackdrop } from './StreetBackdrop';
 import { Portrait } from './Portrait';
 import type { UniverseCity } from './universePaint';
@@ -225,16 +226,13 @@ export function Descent({
             <h1 className="descent-title">Four lives, one window each.</h1>
             <div className="babies-row">
               {babies.map((b, i) => (
-                <button key={b.seed} data-nav data-autofocus={i === 0 ? true : undefined} className="baby-card" style={{ animationDelay: `${i * 90}ms` }} onClick={() => onPick(b)}>
-                  <Portrait
-                    size={84}
-                    who={{ id: b.state.player.id, firstName: b.state.player.firstName, surname: b.state.player.surname, sex: b.state.player.sex, age: 0, year: yearOfDay(b.birthDay), familyKey: b.state.player.surname }}
-                  />
+                <button key={b.seed} data-nav data-autofocus={i === 0 ? true : undefined} className="baby-card" onClick={() => onPick(b)}>
+                  <Portrait size={84} who={babyPortrait(b)} />
                   <h2>{b.name}</h2>
                   <p className="meta">
                     Born {formatDate(b.birthDay, b.state.region)} · {b.neighbourhood}
                   </p>
-                  <p className="meta">{b.socialClass} family</p>
+                  <p className="meta">{householdLine(b)}</p>
                   <ul>
                     {b.family.map((f) => (
                       <li key={`${f.relation}-${f.name}`}>

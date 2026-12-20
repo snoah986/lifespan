@@ -7,14 +7,14 @@
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
 import { yearOfDay, ymdFromDay, isoFromDay, dayFromIso, type Day } from './calendar';
-import { EVENTS_PER_YEAR, STEP_DAYS, cardFromEvent, dueScheduled, log, pickContentEvent, resolveContentChoice, stageForAge, systemCard, syncHistoricalLaws } from './events';
+import { EVENTS_PER_YEAR, STEP_DAYS, STEP_LABEL, cardFromEvent, dueScheduled, log, nextStepDay, pickContentEvent, resolveContentChoice, stageForAge, systemCard, syncHistoricalLaws } from './events';
 import { ageOf, attachRng, clamp, check, isAlive, netWorth, playerAge, syncRng, write, type Sim } from './sim';
 import { deserialiseState, serialiseState, type Card, type GameState, type Npc } from './state';
 import type { Intensity, MinigameInput } from '../minigames/types';
 import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
 import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
-import { onBirthdayEducation, resolveEducationChoice } from '../systems/education';
+import { leavingSchoolCheck, onBirthdayEducation, resolveEducationChoice } from '../systems/education';
 import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
@@ -31,6 +31,7 @@ import { holderOn } from '../world/offices';
 import { mediaHooksBetween } from '../world/historicalRuntime';
 import { actionPath, listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths, type PathActionView, type PathPerformance } from '../paths/paths';
 import { tickPolitics } from '../paths/politics';
+import { runDueActions } from './actions';
 import { tickMacro } from '../world/cycles';
 import { royalTick } from '../systems/royalty';
 import { lawTick } from '../systems/law';
@@ -54,8 +55,9 @@ import { applyBridgeResult, autoBridgeResult, bridgeArchetype, bridgeSessionInpu
 import { inPrison } from '../paths/paths';
 import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
-import { settleEstate as settleEstateOf } from '../systems/estate';
+import { ensureWill as ensureWillOf, settleEstate as settleEstateOf } from '../systems/estate';
 import { tickVices } from '../systems/vices';
+import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
 import { auditStash } from '../systems/lifestyle';
 import { tickNpcMemory } from '../systems/npcMemory';
@@ -122,6 +124,14 @@ const BEREAVEMENT_RELATIONS = new Set(['mother', 'father', 'sibling', 'child']);
 function monthIndex(d: Day): number {
   const { year, month } = ymdFromDay(d);
   return year * 12 + month;
+}
+
+/** What the next tap of the clock covers: its length in days and in words. */
+export function stepInfo(sim: Sim): { days: number; label: string } {
+  const s = sim.state;
+  const age = playerAge(sim);
+  const stage = stageForAge(age);
+  return { days: nextStepDay(s.day, s.player.birthDay, age, stage) - s.day, label: STEP_LABEL[stage] };
 }
 
 export class Game {
@@ -714,8 +724,8 @@ export class Game {
     const p = s.player;
     const from = s.day;
     const ageBefore = playerAge(sim);
-    const stepDays = STEP_DAYS[stageForAge(ageBefore)];
-    const to = from + stepDays;
+    const to = nextStepDay(from, p.birthDay, ageBefore, stageForAge(ageBefore));
+    const stepDays = to - from;
     s.day = to;
     tickMigration(sim);
     this.push(...tickDelayedCallbacks(sim));
@@ -741,6 +751,8 @@ export class Game {
     // 2. Birthdays
     const ageNow = playerAge(sim);
     for (let a = ageBefore + 1; a <= ageNow; a++) this.birthday();
+    // School leaving fires after the summer exams, not on the birthday before them.
+    this.push(...leavingSchoolCheck(sim));
 
     // 3. History
     this.history(from, to);
@@ -748,8 +760,9 @@ export class Game {
     // 3b. University applications: decisions, and the offers card once they are all in.
     this.push(...tickApplications(sim));
 
-    // 4. Follow-ups
+    // 4. Follow-ups: scheduled story cards, then queued actions through the shared action flow.
     this.push(...dueScheduled(sim, to));
+    runDueActions(sim, to);
 
     // 5. Work and money
     const months = monthIndex(to) - monthIndex(from);
@@ -764,6 +777,7 @@ export class Game {
       studioMonthly(sim);
       this.push(...monthlyDepth(sim));
       this.push(...monthlyPower(sim));
+      this.push(...tickFines(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
       this.push(tickNotableCareer(sim));
     }
@@ -881,6 +895,7 @@ export class Game {
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
+    ensureWillOf(sim);
     recordAnnal(sim, age);
   }
 

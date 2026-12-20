@@ -52,41 +52,37 @@ import {
 import type { HubId, StashMethod } from '../engine/state';
 import { Action, Group, Meter, OutcomeTags, PanelHead, Pill, Pills } from './kit';
 import { HUB_PERKS } from '../systems/bases';
+import { youPageAccess } from './lifeGates';
 
-type LifestyleTab = 'status' | 'stash' | 'parties' | 'travel';
+type LifestyleTab = 'status' | 'travel';
 const TABS: { id: LifestyleTab; label: string }[] = [
-  { id: 'status', label: 'Status' },
-  { id: 'stash', label: 'Stash & Wash' },
-  { id: 'parties', label: 'VIP Parties' },
-  { id: 'travel', label: 'Travel' },
+  { id: 'status', label: 'Style & possessions' },
+  { id: 'travel', label: 'Moving abroad' },
 ];
 
 export function LifestylePanel({ game, onChange }: { game: Game; onChange: () => void }) {
   const [tab, setTab] = useState<LifestyleTab>('status');
-  const s = game.state;
-  const money = (value: Money) => formatMoney(value, { date: s.day });
-  const lifestyle = s.lifestyle;
+  const access = youPageAccess(game.age);
   return (
     <div className="lifestyle-workspace">
-      <PanelHead kicker="Lifestyle" title="Money, rooms and where you keep the rest">
-        <Pills>
-          <Pill label="Clout" value={String(Math.round(lifestyle?.clout ?? 0))} tone="accent" />
-          <Pill label="Leverage" value={String(Math.round(lifestyle?.blackmail ?? 0))} tone={(lifestyle?.blackmail ?? 0) >= 30 ? 'good' : undefined} />
-          <Pill label="Hidden" value={money(stashTotal(game.sim))} />
-          <Pill label="Access" value={`Tier ${partyTier(game.sim)}/4`} tone={partyTier(game.sim) >= 3 ? 'good' : undefined} />
-        </Pills>
+      <PanelHead kicker="Lifestyle" title="Style, possessions and moving abroad">
+        <p className="meta">Nights out live under Public life. Hidden cash, laundering and exile live under Crime.</p>
       </PanelHead>
-      <div className="family-subtabs" role="tablist" aria-label="Lifestyle">
-        {TABS.map((entry) => (
-          <button key={entry.id} type="button" role="tab" aria-selected={tab === entry.id} className={`seg${tab === entry.id ? ' active' : ''}`} onClick={() => setTab(entry.id)}>
-            {entry.label}
-          </button>
-        ))}
-      </div>
-      {tab === 'status' && <Status game={game} onChange={onChange} />}
-      {tab === 'stash' && <Stash game={game} onChange={onChange} />}
-      {tab === 'parties' && <Parties game={game} onChange={onChange} />}
-      {tab === 'travel' && <Travel game={game} onChange={onChange} />}
+      {access.minor ? (
+        <p className="meta">Style and possessions, nights out, hidden money and moving abroad are grown-up parts of life. Not yet.</p>
+      ) : (
+        <>
+          <div className="family-subtabs" role="tablist" aria-label="Lifestyle">
+            {TABS.map((entry) => (
+              <button key={entry.id} data-nav type="button" role="tab" aria-selected={tab === entry.id} className={`seg${tab === entry.id ? ' active' : ''}`} onClick={() => setTab(entry.id)}>
+                {entry.label}
+              </button>
+            ))}
+          </div>
+          {tab === 'status' && <Status game={game} onChange={onChange} />}
+          {tab === 'travel' && <Travel game={game} onChange={onChange} />}
+        </>
+      )}
     </div>
   );
 }
@@ -126,7 +122,7 @@ function Status({ game, onChange }: { game: Game; onChange: () => void }) {
   );
 }
 
-function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
+export function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
   const s = game.state;
   const [weeks, setWeeks] = useState(5);
   const [note, setNote] = useState<string>();
@@ -147,6 +143,7 @@ function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
     setNote(washCash(game.sim, amount, method));
     onChange();
   };
+  if (youPageAccess(game.age).minor) return <p className="meta">Hidden cash and laundering are grown-up parts of life. Not yet.</p>;
   return (
     <>
       {note && <p className="shift-note">{note}</p>}
@@ -194,7 +191,7 @@ function Stash({ game, onChange }: { game: Game; onChange: () => void }) {
   );
 }
 
-function Parties({ game, onChange }: { game: Game; onChange: () => void }) {
+export function Parties({ game, onChange }: { game: Game; onChange: () => void }) {
   const s = game.state;
   const [config, setConfig] = useState<PartyConfig>(PARTY_DEFAULTS);
   const [note, setNote] = useState<string>();
@@ -203,6 +200,7 @@ function Parties({ game, onChange }: { game: Game; onChange: () => void }) {
   const risk = Math.round(partyRisk(game.sim, config) * 100);
   const cost = partyCost(game.sim, config);
   const update = (patch: Partial<PartyConfig>) => setConfig((current) => ({ ...current, ...patch }));
+  if (youPageAccess(game.age).minor) return <p className="meta">Nights out are a grown-up part of life. Not yet.</p>;
   return (
     <>
       <Pills>
@@ -314,6 +312,18 @@ function Travel({ game, onChange }: { game: Game; onChange: () => void }) {
           })}
         </div>
       </Group>
+    </>
+  );
+}
+
+/** Exile moved to the Crime screen (B-LP-05): it belongs with heat, not holidays. */
+export function Exile({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [note, setNote] = useState<string>();
+  const travel = travelState(game.sim);
+  if (youPageAccess(game.age).minor) return <p className="meta">Exile belongs to grown-up trouble. Not yet.</p>;
+  return (
+    <>
+      {note && <p className="shift-note">{note}</p>}
       <Group title="Exile" meta={travel.exile ? 'In exile' : 'Not in exile'} collapsible open>
         <p className="meta">A one-way move that ignores a felony record. Heat falls because nobody can reach you — not because anybody stopped looking.</p>
         <div className="parenting-actions">

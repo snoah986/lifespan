@@ -1,0 +1,3428 @@
+{
+  "kind": "events",
+  "id": "childhood_2",
+  "description": "40 early-childhood events (ages 0-4) across London and New York, 1945-2026: the cot, the pram, the first shoes and the long afternoons of the first four years.",
+  "events": [
+    {
+      "id": "cot_mobile_of_folded_paper",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 0,
+        "max": 1
+      },
+      "years": {
+        "from": 1945,
+        "to": 1995
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Birds on a String",
+      "body": "Someone has hung a row of folded paper birds above the cot. {{role.mother.firstName}} sets them turning with one finger, and the string ticks softly against the rail.",
+      "choices": [
+        {
+          "id": "watch_until_they_stop",
+          "label": "Watch until the birds stop",
+          "outcomes": [
+            {
+              "text": "The birds slow, then settle. Your eyes stay open a moment longer than {{role.mother.firstName}} expects, and she smiles at nobody in particular.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "memory",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reach_for_the_string",
+          "label": "Reach and pull",
+          "outcomes": [
+            {
+              "text": "Your fist closes on the string. One paper bird comes down and the rest swing wildly. {{role.mother.firstName}} ties it back before you can eat any of it.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baby_rice_and_the_first_spoon",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 0,
+        "max": 1
+      },
+      "years": {
+        "from": 1945,
+        "to": 1990
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The First Spoonful",
+      "body": "{{role.parent.firstName}} has a bowl of warm pap and a small spoon held level like a full pint. The first mouthful is mostly on your chin.",
+      "choices": [
+        {
+          "id": "open_wide_for_the_next",
+          "label": "Open wide for the next one",
+          "outcomes": [
+            {
+              "text": "The second spoonful lands true. {{role.parent.firstName}} beams as if you had recited a poem.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "knock_the_spoon_away",
+          "label": "Knock the spoon away",
+          "outcomes": [
+            {
+              "text": "The bowl tips and a pale pool spreads across the tray. {{role.parent.firstName}} sighs, then laughs, and fetches a cloth.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pram_outside_the_shop_door",
+      "category": "neighbourhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 0,
+        "max": 2
+      },
+      "years": {
+        "from": 1945,
+        "to": 1985
+      },
+      "cities": [
+        "london"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Parked by the Counter",
+      "body": "{{role.mother.firstName}} leaves the pram outside the grocer's door, brake on, and joins the queue inside. Through the glass you watch her coat sleeve move along the shelves.",
+      "choices": [
+        {
+          "id": "sleep_in_the_mild_air",
+          "label": "Sleep in the mild air",
+          "outcomes": [
+            {
+              "text": "You wake when the pram jolts homeward. There is a paper bag by your feet that smells of clean oranges.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "holler_at_the_glass",
+          "label": "Holler at the glass",
+          "outcomes": [
+            {
+              "text": "A woman on her way to the bus stops to jiggle the pram. By the time {{role.mother.firstName}} returns, you have an audience of two.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stairgate_of_kitchen_chairs",
+      "category": "housing",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 3
+      },
+      "years": {
+        "from": 1945,
+        "to": 2005
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Wall of Chairs",
+      "body": "{{role.parent.firstName}} has wedged two kitchen chairs across the hall to keep you from the stairs. The gap between the legs is exactly the width of hope.",
+      "choices": [
+        {
+          "id": "try_the_gap",
+          "label": "Try the gap",
+          "outcomes": [
+            {
+              "text": "You get one shoulder through and then stick. {{role.parent.firstName}} lifts you out by the ankles, weary and impressed.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "surrender_to_the_living_room",
+          "label": "Play on this side",
+          "outcomes": [
+            {
+              "text": "The rug has a pattern of red diamonds, and you find each one with your palm. {{role.parent.firstName}} gets a cup of tea while it is still warm.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shadow_puppet_on_the_lamp_wall",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "father",
+          "select": "father",
+          "when": {
+            "path": "role.father.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The hand that is a hare",
+      "body": "{{role.father.firstName}} folds his fingers under the lamp and a hare leaps across the wall. Then a beak, then something with horns that makes you shriek.",
+      "choices": [
+        {
+          "id": "learn_the_hare",
+          "label": "Shape your own hand",
+          "outcomes": [
+            {
+              "text": "Your hare has three ears and no legs. {{role.father.firstName}} says it is an excellent hare all the same.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_monster",
+          "label": "Bellow for the monster",
+          "outcomes": [
+            {
+              "text": "The horns grow until they fill half the ceiling. You hide in his jumper, laughing, and the monster waits politely for you to come back out.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sandpit_corner_of_the_square",
+      "category": "friendship",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Sandpit Wall",
+      "body": "There is one good bucket in the sandpit and a child already holding it. {{role.parent.firstName}} sits on the bench and does not come to the rescue.",
+      "choices": [
+        {
+          "id": "offer_your_spade",
+          "label": "Offer your spade",
+          "outcomes": [
+            {
+              "text": "You trade. The other child fills your pail with sand and then, generously, adds a stone. You have made a treaty.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "empathy",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "build_your_own_heap",
+          "label": "Build your own heap",
+          "outcomes": [
+            {
+              "text": "You make a mound, a hole and a smaller mound. The other child joins you when you are not looking, and the two farms merge.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paddling_pool_in_the_back_yard",
+      "category": "leisure",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Small Blue Ocean",
+      "body": "A tin tub of water sits in the yard and has been catching the sun since noon. {{role.parent.firstName}} fills it from the kitchen tap, one saucepan at a time.",
+      "choices": [
+        {
+          "id": "sit_right_down",
+          "label": "Sit right down",
+          "outcomes": [
+            {
+              "text": "The water is colder than the day promised and warm on top. You splash until your hair is flat and {{role.parent.firstName}} is wringing out a towel.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "float_a_leaf_boat",
+          "label": "Float a leaf boat",
+          "outcomes": [
+            {
+              "text": "A plane-tree leaf carries a twig and one grass seed all the way across. You and {{role.parent.firstName}} cheer it in gently.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "play_dough_on_the_oilcloth",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Salt Lump",
+      "body": "{{role.mother.firstName}} gives you a lump of home-mixed dough to keep your hands off the real pastry. It is grey and smells faintly of flour and yesterday.",
+      "choices": [
+        {
+          "id": "make_the_biggest_sausage",
+          "label": "Roll the longest snake",
+          "outcomes": [
+            {
+              "text": "The snake reaches the end of the oilcloth. Then it snaps. You press the halves together and carry on, solemn as a bricklayer.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "help_with_the_real_pastry",
+          "label": "Ask to help with the real pastry",
+          "outcomes": [
+            {
+              "text": "{{role.mother.firstName}} puts a small piece aside for you, and one of the jam tarts comes out shaped like a shoe.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wooden_blocks_tower_of_five",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Five High and Wobbling",
+      "body": "The wooden blocks are chipped at the corners from older hands. You have stacked five, and the sixth is not going to be reasonable.",
+      "choices": [
+        {
+          "id": "place_the_sixth_anyway",
+          "label": "Place the sixth anyway",
+          "outcomes": [
+            {
+              "text": "The tower stands for a heartbeat, then goes over with a clatter that brings {{role.parent.firstName}} from the next room. You laugh first.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leave_five_and_be_proud",
+          "label": "Leave five standing",
+          "outcomes": [
+            {
+              "text": "You admire it for a long time. {{role.parent.firstName}} says it is the tallest tower in the house, which is true enough.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "analytical",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_boots_turned_outward",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Wrong Feet, Again",
+      "body": "The boots are the right size and have been on the wrong feet since the kitchen. {{role.parent.firstName}} stands in the doorway with the door open and the cold coming in.",
+      "choices": [
+        {
+          "id": "walk_the_whole_hall_wrong_way",
+          "label": "Walk the whole hall in them",
+          "outcomes": [
+            {
+              "text": "You stump from one end to the other with your toes pointing at the walls. {{role.parent.firstName}} lets it happen.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sit_down_and_swap",
+          "label": "Sit down and swap them",
+          "outcomes": [
+            {
+              "text": "It takes a while. When you stand up the boots feel like a different animal altogether, and the walk to the corner is a triumph.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "adaptability",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wooden_peg_hammered_by_hand",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 1995
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Pegs and a Mallet",
+      "body": "A wooden bench with holes and six fat pegs. You hammer one down, then tip the whole bench to make it pop up again. {{role.parent.firstName}} is meant to be reading the paper.",
+      "choices": [
+        {
+          "id": "hammer_all_six_down",
+          "label": "Hammer all six down",
+          "outcomes": [
+            {
+              "text": "The last peg takes a dozen blows and one of them lands on your thumb. You suck it, consider crying, and finish.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tip_it_out_each_time",
+          "label": "Tip it out each time",
+          "outcomes": [
+            {
+              "text": "Up and down, up and down. The noise is the point, and {{role.parent.firstName}} eventually folds the paper and watches you do it.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "telephone_on_the_kitchen_wall",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 1990
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Hello to the Wrong Person",
+      "body": "The black telephone hangs on the kitchen wall. When it rings, {{role.parent.firstName}} lifts the receiver and holds it down so you can listen to a stranger's voice.",
+      "choices": [
+        {
+          "id": "say_nothing_at_all",
+          "label": "Listen and say nothing",
+          "outcomes": [
+            {
+              "text": "The voice says hello three times and then asks if that is you. You put the receiver down very carefully.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "analytical",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shout_your_own_name",
+          "label": "Shout your own name",
+          "outcomes": [
+            {
+              "text": "Aunt and uncle on the other end laugh for a full minute. {{role.parent.firstName}} rolls {{role.parent:his}} eyes but lets you talk until the pips.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cassette_of_lullabies_in_the_car",
+      "category": "leisure",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1970,
+        "to": 1998
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Side one, track three",
+      "body": "The cassette in the car has one good song and one song that is not as good. {{role.parent.firstName}} fast-forwards with a thumb, watching the road, and lands a little past the start.",
+      "choices": [
+        {
+          "id": "demand_the_one_again",
+          "label": "Demand the song again",
+          "outcomes": [
+            {
+              "text": "It plays four times before the journey ends. You know every word of the chorus by the second time and are bored by the fourth.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "languageAptitude",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_the_next_song_play",
+          "label": "Let the next song play",
+          "outcomes": [
+            {
+              "text": "It turns out the next song has a whistle in it. {{role.parent.firstName}} whistles along badly, and you copy, and the car is warm.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "adaptability",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frost_flowers_on_the_glass",
+      "category": "neighbourhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 1995
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Garden on the Inside",
+      "body": "The bedroom window is furred white this morning, with fern shapes grown across the glass. {{role.mother.firstName}} breathes on a patch and clears it with the flat of her hand.",
+      "choices": [
+        {
+          "id": "draw_a_dot_in_the_frost",
+          "label": "Draw a face in the frost",
+          "outcomes": [
+            {
+              "text": "One round window, a dot for an eye, another for the other. When {{role.mother.firstName}} looks back, the garden outside is looking in.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "curl_back_into_the_blanket",
+          "label": "Stay under the blanket",
+          "outcomes": [
+            {
+              "text": "The cold is outside and the bed is a fort. {{role.mother.firstName}} says the kettle is on and you can hear the gas pop.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milk_bottles_clinking_in_the_half_light",
+      "category": "neighbourhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 1980
+      },
+      "cities": [
+        "london"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Before the Street Wakes",
+      "body": "A crate sounds on the pavement while the sky is still grey. From the doorway you and {{role.mother.firstName}} watch the float move down the street with its electric hum.",
+      "choices": [
+        {
+          "id": "wave_at_the_driver",
+          "label": "Wave at the driver",
+          "outcomes": [
+            {
+              "text": "The man in the apron raises two fingers off the wheel, which is as much as he can spare before the corner.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "carry_the_bottle_inside",
+          "label": "Carry a bottle inside",
+          "outcomes": [
+            {
+              "text": "It is colder than anything in the kitchen and weighs like an anchor. You set it on the step rather than drop it, and feel very useful.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "strength",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jigsaw_with_four_large_pieces",
+      "category": "leisure",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "father",
+          "select": "father",
+          "when": {
+            "path": "role.father.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Picture Under the Pieces",
+      "body": "A wooden jigsaw with four pieces, each as big as your palm. {{role.father.firstName}} lays them picture-up and then turns two of them over to make it harder.",
+      "choices": [
+        {
+          "id": "put_the_sky_in_place",
+          "label": "Start with the sky",
+          "outcomes": [
+            {
+              "text": "The blue piece goes down first and the rest follow. When the picture is whole, {{role.father.firstName}} claps once, sharply, like a teacher.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "analytical",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cheat_and_peek",
+          "label": "Peek at the lid",
+          "outcomes": [
+            {
+              "text": "You copy the lid exactly and are done in a minute. {{role.father.firstName}} says nothing and quietly turns the lid over.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "adaptability",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cupboard_under_the_sink",
+      "category": "housing",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Forbidden Shelf",
+      "body": "The cupboard under the sink has brushes, a tin of powder and a dark corner that smells of damp wood. {{role.parent.firstName}} has said no twice today already.",
+      "choices": [
+        {
+          "id": "open_it_anyway",
+          "label": "Open it anyway",
+          "outcomes": [
+            {
+              "text": "You get as far as the brushes before the floorboard gives you away. {{role.parent.firstName}} closes the door and moves a chair in front of it.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_permission_instead",
+          "label": "Ask first",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} shows you the brushes and lets you hold the dustpan all the way to the bin. That is the whole of the mystery, and it is enough.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "adaptability",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "splinter_from_the_banister",
+      "category": "health",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Small Piece of Staircase",
+      "body": "Your hand slides down the banister too fast and comes back with a splinter. {{role.parent.firstName}} holds it up to the window and reaches for the tweezers.",
+      "choices": [
+        {
+          "id": "be_brave_and_look_away",
+          "label": "Look at the wall",
+          "outcomes": [
+            {
+              "text": "It stings and then it is out. A dot of blood, a plaster, and {{role.parent.firstName}} says you were braver than the last time.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "stressTolerance",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wriggle_and_howl",
+          "label": "Wriggle and howl",
+          "outcomes": [
+            {
+              "text": "It takes three tries and you complain about it until bedtime. The banister gets sanded on Saturday.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_taste_of_trifle",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 3,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Spoonful from the Bowl",
+      "body": "The trifle has been on the cold shelf since morning and has been promised to guests. {{role.parent.firstName}} is out of the room for a moment, and the bowl is exactly at your height.",
+      "choices": [
+        {
+          "id": "take_the_spoonful",
+          "label": "Take one spoonful",
+          "outcomes": [
+            {
+              "text": "The cream is cold and the fruit is sharp and the sponge is soft with something sweet. You put the spoon back where it was and inherit a secret.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wait_for_the_guests",
+          "label": "Wait for the guests",
+          "outcomes": [
+            {
+              "text": "You stand guard by the bowl instead. When the pudding is served, {{role.parent.firstName}} gives you the corner with the most cream by way of reward.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teddy_left_out_in_the_rain",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Left on the Garden Wall",
+      "body": "The teddy was on the wall and then it was raining. When you remember, {{role.mother.firstName}} is already opening the back door.",
+      "choices": [
+        {
+          "id": "run_out_for_it",
+          "label": "Run out and fetch it",
+          "outcomes": [
+            {
+              "text": "You come in soaked with the bear held out like a rescued cat. {{role.mother.firstName}} wraps you both in a towel and hangs him by one ear.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "let_her_go_for_it",
+          "label": "Let her go for it",
+          "outcomes": [
+            {
+              "text": "She comes back with the bear under her apron. Its fur is damp for a day and smells of the garden, and you will not be parted from it.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thunder_under_the_stairs",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Count Before the Bang",
+      "body": "The sky goes white and {{role.parent.firstName}} says one, two. The bang comes before three, and the house seems to lean in.",
+      "choices": [
+        {
+          "id": "run_to_the_stairs",
+          "label": "Run to the stairs",
+          "outcomes": [
+            {
+              "text": "You sit on the second step with {{role.parent.firstName}}'s arm around you and count the next one properly, all the way to six.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": -2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stand_at_the_window",
+          "label": "Stand at the window",
+          "outcomes": [
+            {
+              "text": "Rain hits the glass in handfuls. When the next flash comes you do not flinch, and you tell {{role.parent.firstName}} that you counted it too.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bubbles_in_the_sink",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 0,
+        "max": 2
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "father",
+          "select": "father",
+          "when": {
+            "path": "role.father.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Bath in the Sink",
+      "body": "The kitchen sink is filled two inches deep and {{role.father.firstName}} tests the water with his elbow. There is a yellow sponge shaped like a duck, which is not a duck.",
+      "choices": [
+        {
+          "id": "squeeze_the_sponge_duck",
+          "label": "Squeeze the sponge",
+          "outcomes": [
+            {
+              "text": "Water comes out of its beak in a fine spray that lands on {{role.father.firstName}}'s shirt front. He says it serves the duck right.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "slap_the_water_flat",
+          "label": "Slap the water flat",
+          "outcomes": [
+            {
+              "text": "The kitchen floor gets a lake. {{role.father.firstName}} mops it with one foot while still holding your collar, which is a sort of juggling.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bonfire_night_from_the_back_step",
+      "category": "leisure",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Sky Full of Noise",
+      "body": "{{role.parent.firstName}} carries you out to the back step wrapped in a coat. Far off, beyond the rooftops, the sky opens in a red chrysanthemum and then closes again.",
+      "choices": [
+        {
+          "id": "cover_your_ears_and_watch",
+          "label": "Cover your ears and watch",
+          "outcomes": [
+            {
+              "text": "Each boom comes through your palms as a thud. You stay out until the last one, and {{role.parent.firstName}} calls you a good sentry.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch_the_sparks_fall",
+          "label": "Watch the sparks fall",
+          "outcomes": [
+            {
+              "text": "They drift down past the chimneys like orange seeds. You ask where they go, and {{role.parent.firstName}} says nobody has ever caught one.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_plaster_on_a_knee",
+      "category": "health",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Gravel Bite",
+      "body": "You go down on the path at a run, and the knee comes up speckled and red. {{role.mother.firstName}} is there before the first howl is finished.",
+      "choices": [
+        {
+          "id": "inspect_the_damage",
+          "label": "Look at it properly",
+          "outcomes": [
+            {
+              "text": "There is one piece of grit to wash out and a great deal of sting. Once the plaster is on, you walk on it very stiffly for the rest of the afternoon.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "stressTolerance",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lean_on_her_shoulder",
+          "label": "Lean on her shoulder",
+          "outcomes": [
+            {
+              "text": "{{role.mother.firstName}} carries you to the tap and talks about something else entirely while she cleans it. You forget to cry about half of it.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hand_me_down_snowsuit",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 1995
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Two Sizes Too Big",
+      "body": "The snowsuit has been through three cousins and still smells of cedar. {{role.mother.firstName}} folds back the cuffs twice and zips you in up to the chin.",
+      "choices": [
+        {
+          "id": "waddle_out_into_the_cold",
+          "label": "Waddle out into the cold",
+          "outcomes": [
+            {
+              "text": "You go down the path like a small bear, arms out, and fall over softly in a snowbank. {{role.mother.firstName}} picks you up by the hood.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse_to_move_in_it",
+          "label": "Refuse to move in it",
+          "outcomes": [
+            {
+              "text": "You sit down on the step in protest. Five minutes later the cuffs are making you too hot, and you want them off, and {{role.mother.firstName}} saw this coming.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "swings_in_the_park_at_sundown",
+      "category": "leisure",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Last Few Minutes",
+      "body": "The park is emptying and the light is going gold. {{role.parent.firstName}} checks the watch and says two more minutes on the swings, and no arguing when the two are done.",
+      "choices": [
+        {
+          "id": "pump_your_legs_hard",
+          "label": "Pump your legs hard",
+          "outcomes": [
+            {
+              "text": "You get higher than before, high enough that the chain goes slack at the top. When the two minutes are up you jump off and land on both feet.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_to_be_pushed",
+          "label": "Ask to be pushed",
+          "outcomes": [
+            {
+              "text": "{{role.parent.firstName}} pushes once, twice, and then lets you coast. The sky goes pink above the trees and nobody says a word.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goldfish_prize_at_the_fair",
+      "category": "leisure",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "father",
+          "select": "father",
+          "when": {
+            "path": "role.father.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Bag of Water and a Fish",
+      "body": "A man in a striped apron hands down a clear bag with a small orange fish turning in it. {{role.father.firstName}} looks at the bag, then at the way home.",
+      "choices": [
+        {
+          "id": "name_it_on_the_spot",
+          "label": "Name it at once",
+          "outcomes": [
+            {
+              "text": "You call it after the man who gave it to you, with one syllable missing. The fish is carried home level, like a bowl of soup.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 3
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "watch_it_all_the_way_home",
+          "label": "Watch it all the way home",
+          "outcomes": [
+            {
+              "text": "You count the turns it takes and tell {{role.father.firstName}} each one. By the door you are very attached to a fish that has not yet done anything.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "empathy",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pigeons_on_the_window_ledge",
+      "category": "neighbourhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Grey Visitors",
+      "body": "Two pigeons walk along the ledge with their heads bowing. {{role.mother.firstName}} scrapes the crusts of the morning toast onto the sill and opens the window a crack.",
+      "choices": [
+        {
+          "id": "press_your_face_to_the_glass",
+          "label": "Press your face to the glass",
+          "outcomes": [
+            {
+              "text": "The nearer pigeon looks at you with one orange eye and decides you are not worth the trouble. It carries on eating with its feet in the crumbs.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "empathy",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tap_on_the_glass",
+          "label": "Tap on the glass",
+          "outcomes": [
+            {
+              "text": "Both birds lift at once and clap away across the roofs. {{role.mother.firstName}} says you have cost the crusts a second chance.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "analytical",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aunt_and_the_hatbox",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 0,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "aunt",
+          "select": "new_person",
+          "when": {
+            "path": "role.aunt.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Visit with Ribbons",
+      "body": "{{role.aunt.firstName}} arrives with a round hatbox tied in ribbon and a coat that smells of the street and something perfumed. She crouches down to your height before she says anything else.",
+      "choices": [
+        {
+          "id": "climb_into_her_coat",
+          "label": "Climb into her coat",
+          "outcomes": [
+            {
+              "text": "The coat is enormous and warm and smells of the outside. {{role.aunt.firstName}} wears you around the kitchen like an extra scarf while talking to your mother.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "aunt",
+                  "delta": 5
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_what_is_in_the_box",
+          "label": "Ask what is in the box",
+          "outcomes": [
+            {
+              "text": "It is a hat for a wedding, with a length of ribbon she lets you wind around your wrist. You wear it to bed and, much later, it becomes yours.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "aunt",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_lemonade_stand_that_sold_nothing",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 3,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "father",
+          "select": "father",
+          "when": {
+            "path": "role.father.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Two Cups and a Sign",
+      "body": "{{role.father.firstName}} sets up a folding table at the kerb with two paper cups and a jug. You are to sell them to whoever passes. Nobody passes.",
+      "choices": [
+        {
+          "id": "wave_at_every_car",
+          "label": "Wave at every car",
+          "outcomes": [
+            {
+              "text": "One car slows and the driver buys nothing but waves back with a grin. You report this to {{role.father.firstName}} as a sale close enough to count.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "drink_the_stock_yourself",
+          "label": "Drink the stock yourself",
+          "outcomes": [
+            {
+              "text": "You drink both cups and the table is empty by noon. {{role.father.firstName}} calls it the shortest business in the city.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 2
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "humour",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moving_day_box_fort",
+      "category": "housing",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Fort of Tea Chests",
+      "body": "The new flat is all boxes and bare boards, and the kettle is lost somewhere in the pile. {{role.parent.firstName}} cuts the flaps off one chest and says it is yours to keep.",
+      "choices": [
+        {
+          "id": "make_it_a_house",
+          "label": "Make it a house",
+          "outcomes": [
+            {
+              "text": "You drag in a cushion, a spoon and the cat's blanket. When {{role.parent.firstName}} finds you, you invite them in for tea and they fold up small to fit.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "help_unpack_the_spoons",
+          "label": "Help unpack the spoons",
+          "outcomes": [
+            {
+              "text": "You carry the cutlery to the kitchen one fistful at a time, dropping only two. {{role.parent.firstName}} says the spoons have never been tidier.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "coordination",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_ride_on_the_top_deck",
+      "category": "leisure",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Up the Curve of the Stairs",
+      "body": "{{role.parent.firstName}} lifts you onto the front seat of the top deck and sits beside you. The engine shudders, the bus pulls out, and the whole street tilts.",
+      "choices": [
+        {
+          "id": "count_the_chimneys",
+          "label": "Count the chimneys",
+          "outcomes": [
+            {
+              "text": "You get to nine before the bus turns and lose the thread entirely. {{role.parent.firstName}} starts again from the church spire.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "mathAptitude",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hold_on_to_the_rail",
+          "label": "Hold the rail tight",
+          "outcomes": [
+            {
+              "text": "Every kerb is a small adventure. You ride the whole way with your chin just above the barrier, and {{role.parent.firstName}} keeps one hand behind your back.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subway_ride_under_the_river",
+      "category": "leisure",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "father",
+          "select": "father",
+          "when": {
+            "path": "role.father.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Down Into the Roar",
+      "body": "The steps go down and the air goes warm. {{role.father.firstName}} carries you through the turnstile, and then the whole platform shakes from somewhere far off.",
+      "choices": [
+        {
+          "id": "watch_for_the_lights",
+          "label": "Watch the tunnel for lights",
+          "outcomes": [
+            {
+              "text": "Two white dots grow until the train arrives with a slam of wind. {{role.father.firstName}} says you were not afraid, and that is mostly true.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_where_the_river_is",
+          "label": "Ask where the river is",
+          "outcomes": [
+            {
+              "text": "Somewhere above the ceiling, apparently. You imagine the water held up there by the roof, and the whole ride feels like a secret.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunday_roast_and_the_gravy",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Boat and the Gravy",
+      "body": "The table is laid with the good cloth and {{role.parent.firstName}} pours gravy from a jug with a careful wrist. Your plate is cut up small, and the Yorkshire pudding is the size of your hand.",
+      "choices": [
+        {
+          "id": "dip_everything_in_gravy",
+          "label": "Dip everything in the gravy",
+          "outcomes": [
+            {
+              "text": "The potato goes in, the carrot goes in, and the last corner of pudding is saved for the very end. {{role.parent.firstName}} watches this process with quiet approval.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "health",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "eat_the_pudding_first",
+          "label": "Eat the pudding first",
+          "outcomes": [
+            {
+              "text": "It is soft in the middle and crisp at the edges and it is gone before the meat. {{role.parent.firstName}} says it is a bold order of play.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curls_saved_in_an_envelope",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 3
+      },
+      "years": {
+        "from": 1945,
+        "to": 1995
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Lock of Hair",
+      "body": "{{role.mother.firstName}} sits you on the stool with a towel round your shoulders and cuts with the orange-handled scissors. The first curl falls onto the towel, and she does not sweep it up.",
+      "choices": [
+        {
+          "id": "sit_very_still",
+          "label": "Sit very still",
+          "outcomes": [
+            {
+              "text": "The scissors go snip, snip, snip behind your ear. When it is over she folds the curl into an envelope and writes a date on the corner.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "resilience",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shriek_at_the_first_snip",
+          "label": "Shriek at the first snip",
+          "outcomes": [
+            {
+              "text": "You shriek, she laughs, and the fringe ends up a little shorter on one side. It grows out in a fortnight and everyone pretends not to notice.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "stress",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "humour",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "letter_through_the_letterbox",
+      "category": "neighbourhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Flap and the Thud",
+      "body": "The flap in the front door rattles and something pale lands on the mat. You get there before {{role.parent.firstName}} and stand over it, guarding it.",
+      "choices": [
+        {
+          "id": "carry_it_to_the_table",
+          "label": "Carry it to the table",
+          "outcomes": [
+            {
+              "text": "You hold the envelope flat with both hands as though it might tear. {{role.parent.firstName}} lets you open it and read out the whole of it, very seriously.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "intelligence",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "post_it_back_out",
+          "label": "Post it back out",
+          "outcomes": [
+            {
+              "text": "Back through the flap goes the envelope, and then, for good measure, a leaf. {{role.parent.firstName}} finds it on the step and never works out who has been writing.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "humour",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "candle_during_the_power_cut",
+      "category": "housing",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "parent",
+          "select": "parent",
+          "when": {
+            "path": "role.parent.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The House Goes Quiet",
+      "body": "The lights go out in the middle of the evening. The fridge stops its hum. {{role.parent.firstName}} finds a candle in the back of a drawer and sets it on a saucer.",
+      "choices": [
+        {
+          "id": "watch_the_shadows_grow",
+          "label": "Watch the shadows grow",
+          "outcomes": [
+            {
+              "text": "The room gets bigger and the corners get deeper. {{role.parent.firstName}} tells a story in a low voice and you listen to every word of it.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 4
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ask_for_the_torch",
+          "label": "Ask for the torch",
+          "outcomes": [
+            {
+              "text": "You go room to room with the beam and make sure everything is still where it belongs. The light comes back on while you are inspecting the hallway.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "courage",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                },
+                {
+                  "type": "relationship",
+                  "role": "parent",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first_snowman_before_the_thaw",
+      "category": "childhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "father",
+          "select": "father",
+          "when": {
+            "path": "role.father.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "Three Balls of Snow",
+      "body": "{{role.father.firstName}} rolls the bottom ball all the way across the green, and it comes back twice the size. You are given the small round head to carry, with both arms.",
+      "choices": [
+        {
+          "id": "choose_the_coal_eyes",
+          "label": "Choose the coal eyes",
+          "outcomes": [
+            {
+              "text": "You pick two pieces from the scuttle and press them in. One sits lower than the other, and the snowman looks as though it knows a secret.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 4
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "insist_on_the_carrot_nose",
+          "label": "Go and fetch a carrot",
+          "outcomes": [
+            {
+              "text": "The carrot is too long and droops toward the pavement. {{role.father.firstName}} says it is the finest nose on the green, and by morning the birds have agreed.",
+              "effects": [
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "father",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "assertiveness",
+                  "delta": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_stray_tabby_and_the_saucer",
+      "category": "neighbourhood",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 1,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london",
+        "new_york"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "The Visitor on the Wall",
+      "body": "The tabby cat comes along the wall at the same hour every evening. {{role.mother.firstName}} puts down a saucer of milk at the back step, and the cat waits until the door is closed.",
+      "choices": [
+        {
+          "id": "wait_by_the_saucer",
+          "label": "Wait by the saucer",
+          "outcomes": [
+            {
+              "text": "You sit on the step so still that the cat forgets to be careful. It drinks, looks at you once, and lets you stroke one warm ear.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "empathy",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "name_it_through_the_door",
+          "label": "Name it through the door",
+          "outcomes": [
+            {
+              "text": "You call it by every name you can think of, one after another. {{role.mother.firstName}} says the cat has enough names now and no need for a collar.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "languageAptitude",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 3
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "confetti_in_the_churchyard",
+      "category": "family",
+      "stages": [
+        "early_childhood"
+      ],
+      "age": {
+        "min": 2,
+        "max": 4
+      },
+      "years": {
+        "from": 1945,
+        "to": 2026
+      },
+      "cities": [
+        "london"
+      ],
+      "oncePerLife": true,
+      "roles": [
+        {
+          "id": "mother",
+          "select": "mother",
+          "when": {
+            "path": "role.mother.alive",
+            "op": "==",
+            "value": true
+          }
+        }
+      ],
+      "title": "A Handful of Paper",
+      "body": "A wedding spills out of the church door in a white cloud of paper. {{role.mother.firstName}} bends down and lets you scoop a handful from the path to throw at the bride.",
+      "choices": [
+        {
+          "id": "throw_with_both_hands",
+          "label": "Throw with both hands",
+          "outcomes": [
+            {
+              "text": "The paper goes everywhere, including over a man in a very good suit. He laughs, and the bride bends right down to say thank you to you by name.",
+              "effects": [
+                {
+                  "type": "attribute",
+                  "attribute": "charisma",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 4
+                },
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "keep_a_piece_for_later",
+          "label": "Keep a piece in your pocket",
+          "outcomes": [
+            {
+              "text": "One gold piece of paper goes into the pocket of your coat. It is found in the wash a week later, and {{role.mother.firstName}} keeps it anyway.",
+              "effects": [
+                {
+                  "type": "relationship",
+                  "role": "mother",
+                  "delta": 3
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "creativity",
+                  "delta": 1
+                },
+                {
+                  "type": "life_stat",
+                  "stat": "happiness",
+                  "delta": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

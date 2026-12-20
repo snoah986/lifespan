@@ -12,9 +12,9 @@ may split its own ticket into new rows directly below it, in the same milestone.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| A-M2-01 | M2 | A | Audit inheritance, heirs, estate, World State, contacts, causality → docs/agents/AUDIT_M2.md | TODO | |
-| A-M2-02 | M2 | A | Wills as a real life beat; intestacy from the laws pack | TODO | |
-| A-M2-03 | M2 | A | Descendants simulated as full NPCs (≥ 1.2 per life) | TODO | |
+| A-M2-01 | M2 | A | Audit inheritance, heirs, estate, World State, contacts, causality → docs/agents/AUDIT_M2.md | REVIEW | feat/a-m2-01-audit-inheritance |
+| A-M2-02 | M2 | A | Wills as a real life beat; intestacy from the laws pack | REVIEW | feat/a-m2-02-wills |
+| A-M2-03 | M2 | A | Descendants simulated as full NPCs (â‰¥ 1.2 per life) | TODO | |
 | A-M2-04 | M2 | A | World State passes to the heir | TODO | |
 | A-M2-05 | M2 | A | Heirlooms with a history | TODO | |
 | A-M2-06 | M2 | A | Contacts & Leverage book on the favour/grudge ledger | TODO | |
@@ -23,17 +23,17 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | TODO | |
 | A-BUG-02 | Standing | A | Save migration resets inflated snitch risk | TODO | |
 | A-S-01 | Standing | A | Post the list of events that never fire (500 lives) in HANDOFF for C | TODO | |
-| B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | TODO | |
-| B-S-02 | Standing | B | Saves screen | TODO | |
-| B-S-03 | Standing | B | Help glossary | TODO | |
-| B-S-04 | Standing | B | Dead-end sweep | TODO | |
-| B-S-05 | Standing | B | Tappable street (6–10 places) | TODO | |
-| B-M2-01 | M2 | B | Screens for each finished A-M2 system (split as A delivers) | TODO | |
-| C-S-01 | Standing | C | Childhood events to 250+, no age band under 100 | TODO | |
+| B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | REVIEW | feat/b-round2 |
+| B-S-02 | Standing | B | Saves screen | REVIEW | feat/b-round2 |
+| B-S-03 | Standing | B | Help glossary | REVIEW | feat/b-round2 |
+| B-S-04 | Standing | B | Dead-end sweep | REVIEW | feat/b-round2 |
+| B-S-05 | Standing | B | Tappable street (6–10 places) | REVIEW | feat/b-round2 |
+| B-M2-01 | M2 | B | Screens for each finished A-M2 system (split as A delivers) | BLOCKED(A-M2 not delivered) | |
+| C-S-01 | Standing | C | Childhood events to 250+, no age band under 100 | REVIEW | feat/c-c-s-01-childhood-events |
 | C-S-02 | Standing | C | Fix or flag never-firing events (after A-S-01) | TODO | |
-| C-S-03 | Standing | C | Sourced UK death rates by cause and decade | TODO | |
-| C-M2-01 | M2 | C | Inheritance and intestacy law by era (UK) | TODO | |
-| C-M2-02 | M2 | C | Fertility by decade (UK) | TODO | |
+| C-S-03 | Standing | C | Sourced UK death rates by cause and decade | BLOCKED(proposal) | proposal: new pack kind "mortality" + metric share_of_deaths_per_10000 — see docs/agents/PROPOSALS.md |
+| C-M2-01 | M2 | C | Inheritance and intestacy law by era (UK) | REVIEW | feat/c-c-m2-01-inheritance-law |
+| C-M2-02 | M2 | C | Fertility by decade (UK) | BLOCKED(proposal) | feat/c-c-m2-02-proposal |
 | C-M2-03 | M2 | C | Will, funeral and heirloom events and text | TODO | |
 
 ## Playtest bugs (owner's videos, 19 Dec 2026)
@@ -43,35 +43,35 @@ SERIOUS rows first.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| A-PT-01 | Playtest | A | SERIOUS: football is the career — now done as A-SP-02 (Sports redesign); no separate patch | BLOCKED(X-SP-01) | |
-| A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | TODO | |
-| A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | TODO | |
-| A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | TODO | |
-| A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | TODO | |
-| A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | TODO | |
-| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels — done inside A-SP-02 | BLOCKED(X-SP-01) | |
-| A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | TODO | |
-| A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | TODO | |
-| A-PT-10 | Playtest | A | Minigame era skin for future decades | TODO | |
-| B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | TODO | |
-| B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | TODO | |
-| B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | TODO | |
-| B-PT-04 | Playtest | B | Pop-ups: one opaque transmission, no raw numbers | TODO | |
-| B-PT-05 | Playtest | B | Child-appropriate You page and vices panel | TODO | |
-| B-PT-06 | Playtest | B | School screen: sticky bar, dropdowns, last matches list | TODO | |
-| B-PT-07 | Playtest | B | Start screen and family picker polish | TODO | |
-| B-PT-08 | Playtest | B | Factory minigame readability | TODO | |
-| B-PT-09 | Playtest | B | Small text and status lines | TODO | |
-| C-PT-01 | Playtest | C | Childhood events: no empty year | TODO | |
-| C-PT-02 | Playtest | C | Children's football writing; repeated match lines | TODO | |
-| C-PT-03 | Playtest | C | Era voice for 2030s+; dates relative to the player | TODO | |
-| C-PT-04 | Playtest | C | Text fixes: smells, handle "88", Other lives, GCSE subjects, sentence case | TODO | |
-| C-PT-05 | Playtest | C | Sourced data for A-PT-02/03/06/09 | TODO | |
+| A-PT-01 | Playtest | A | SERIOUS: football is the career â€” now done as A-SP-02 (Sports redesign); no separate patch | BLOCKED(X-SP-01) | |
+| A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | REVIEW | feat/a-round2 PR #9 |
+| A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | REVIEW | feat/a-pt-03 PR #10 |
+| A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | REVIEW | feat/a-pt-04 PR #11 |
+| A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | REVIEW | feat/a-pt-05 PR #12 |
+| A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | REVIEW | feat/a-pt-06 PR #13 |
+| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels â€” done inside A-SP-02 | BLOCKED(X-SP-01) | |
+| A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | REVIEW | feat/a-pt-08 PR #14 |
+| A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | REVIEW | feat/a-pt-09 PR #15 — modelled district baselines until C-PT-05 lands |
+| A-PT-10 | Playtest | A | Minigame era skin for future decades | REVIEW | feat/a-pt-10 PR #16 |
+| B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | REVIEW | feat/b-round2 |
+| B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | REVIEW | feat/b-round2 |
+| B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | REVIEW | feat/b-round2 |
+| B-PT-04 | Playtest | B | Pop-ups: one opaque transmission, no raw numbers | REVIEW | feat/b-round2 |
+| B-PT-05 | Playtest | B | Child-appropriate You page and vices panel | REVIEW | feat/b-round2 |
+| B-PT-06 | Playtest | B | School screen: sticky bar, dropdowns, last matches list | REVIEW | feat/b-round2 |
+| B-PT-07 | Playtest | B | Start screen and family picker polish | REVIEW | feat/b-round2 |
+| B-PT-08 | Playtest | B | Factory minigame readability | REVIEW | feat/b-round2 |
+| B-PT-09 | Playtest | B | Small text and status lines | REVIEW | feat/b-round2 |
+| C-PT-01 | Playtest | C | Childhood events: no empty year | REVIEW | content/c-round2 |
+| C-PT-02 | Playtest | C | Children's football writing; repeated match lines | BLOCKED(HANDOFF A) | content/c-round2 |
+| C-PT-03 | Playtest | C | Era voice for 2030s+; dates relative to the player | REVIEW | content/c-round2 |
+| C-PT-04 | Playtest | C | Text fixes: smells, handle "88", Other lives, GCSE subjects, sentence case | BLOCKED(HANDOFF A) | content/c-round2 |
+| C-PT-05 | Playtest | C | Sourced data for A-PT-02/03/06/09 | REVIEW | content/c-round2 |
 | X-PT-01 | Playtest | X | Electron window: frameless / fullscreen (Claude Code) | TODO | |
 
 ## Crime redesign
 
-Plan: `docs/CRIME_REDESIGN.md` (approved; owner answers in §11). Lane X = Claude Code. Rows marked
+Plan: `docs/CRIME_REDESIGN.md` (approved; owner answers in Â§11). Lane X = Claude Code. Rows marked
 BLOCKED(X-CR-01) wait for the new contracts to be merged. Vertical slice first: the 2010s in all three cities.
 Start these only after your lane's SERIOUS playtest rows are in REVIEW.
 
@@ -81,13 +81,13 @@ Start these only after your lane's SERIOUS playtest rows are in REVIEW.
 | A-CR-02 | Crime | A | Neighbourhood economy sim (deprivation, gentrification) replacing hard-coded sets in `src/world/neighbourhoods.ts` | BLOCKED(X-CR-01) | |
 | A-CR-03 | Crime | A | Crews as living NPC groups: form, grow, split, move, beef, rank ladders by era | BLOCKED(X-CR-01) | |
 | A-CR-04 | Crime | A | Belonging from roots and ties; one crime age rule; youth grooming with exits | BLOCKED(X-CR-01) | |
-| A-CR-05 | Crime | A | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street → supply → organised; Kensington route) | BLOCKED(X-CR-01) | |
+| A-CR-05 | Crime | A | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street â†’ supply â†’ organised; Kensington route) | BLOCKED(X-CR-01) | |
 | A-CR-06 | Crime | A | Knife carrying, incidents, victims who persist, fear for non-offenders | BLOCKED(X-CR-01) | |
 | A-CR-07 | Crime | A | Local justice engine: youth court, joint enterprise, knife minimums, RICO, Jugendstrafrecht (pack-driven) | BLOCKED(X-CR-01) | |
 | A-CR-08 | Crime | A | Drill / rap exit on the fame path: scene ladder, release studio cards, the street pulls back | BLOCKED(X-CR-01) | |
-| C-CR-01 | Crime | C | Sourced area history per city and era: London, New York, Berlin, 1945–2026 (research now; packs after X-CR-01) | TODO | |
-| C-CR-02 | Crime | C | Turf cell geography: London postcodes, NYC precinct blocks, Berlin Kieze (research now) | TODO | |
-| C-CR-03 | Crime | C | Justice pack extensions, all three countries, sourced (research now) | TODO | |
+| C-CR-01 | Crime | C | Sourced area history per city and era: London, New York, Berlin, 1945â€“2026 (research now; packs after X-CR-01) | REVIEW | content/c-round2 |
+| C-CR-02 | Crime | C | Turf cell geography: London postcodes, NYC precinct blocks, Berlin Kieze (research now) | REVIEW | content/c-round2 |
+| C-CR-03 | Crime | C | Justice pack extensions, all three countries, sourced (research now) | REVIEW | content/c-round2 |
 | C-CR-04 | Crime | C | Era crime profiles and fictional crews per city and era | BLOCKED(X-CR-01) | |
 | C-CR-05 | Crime | C | Event cards: street, knife, grooming, community and families, five crime types, three cities | BLOCKED(X-CR-01) | |
 | C-CR-06 | Crime | C | Slang and voice grammar packs per city and era; music scene packs | BLOCKED(X-CR-01) | |
@@ -105,14 +105,14 @@ Claude Code's contracts. Social app and fame overlay wait for the fame rework su
 | A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | BLOCKED(X-SP-01) | |
 | A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | BLOCKED(X-SP-01) | |
 | A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | BLOCKED(X-SP-01) | |
-| A-SP-05 | Sports | A | Transfers full flow: rumour → bid → negotiation → agent and terms → medical → signing; agent NPC; push / block; loans, free agency | BLOCKED(X-SP-01) | |
+| A-SP-05 | Sports | A | Transfers full flow: rumour â†’ bid â†’ negotiation â†’ agent and terms â†’ medical â†’ signing; agent NPC; push / block; loans, free agency | BLOCKED(X-SP-01) | |
 | A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | BLOCKED(X-SP-01) | |
 | A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | BLOCKED(X-SP-01) | |
 | B-SP-01 | Sports | B | Sport screen, matchday-programme look, player view (Me, Club, Training, Contract, Media, Life, Pathway); replaces FootballPanel / FootballWorkspace / Pitch & Locker Room | BLOCKED(X-SP-01) | |
 | B-SP-02 | Sports | B | Swipe key-moment minigame module (mouse, touch, gamepad), football setups, chained moments, skippable | BLOCKED(X-SP-01) | |
 | B-SP-03 | Sports | B | Swipe setups for rugby, basketball, handball; athletics timing; boxing openings | BLOCKED(X-SP-01) | |
 | B-SP-04 | Sports | B | Transfer flow screens; manager view (squad, tactics, board) | BLOCKED(X-SP-01) | |
-| C-SP-01 | Sports | C | Sport packs: skills, age curves and competition structure by era for every sport and country (sourced; research now) | TODO | |
+| C-SP-01 | Sports | C | Sport packs: skills, age curves and competition structure by era for every sport and country (sourced; research now) | REVIEW | content/c-round2 |
 | C-SP-02 | Sports | C | Invented clubs and crests per tier and city; very specific skill words per sport | BLOCKED(X-SP-01) | |
 | C-SP-03 | Sports | C | Key-moment, transfer, agent, dressing-room, life-around-the-game and manager event text per sport | BLOCKED(X-SP-01) | |
 
@@ -125,7 +125,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
 | X-FM-01 | Fame | X | Contracts: fame layer, device and platform packs, social model, item and shop packs, press model + schemas | TODO | |
-| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event → fame mapping; move fame path onto it | BLOCKED(X-FM-01) | |
+| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | BLOCKED(X-FM-01) | |
 | A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | BLOCKED(X-FM-01) | |
 | A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | BLOCKED(X-FM-01) | |
 | A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | BLOCKED(X-FM-01) | |
@@ -136,11 +136,11 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | BLOCKED(X-FM-01) | |
 | B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | BLOCKED(X-FM-01) | |
 | B-FM-05 | Fame | B | Chronicle legacy page | BLOCKED(X-FM-01) | |
-| C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | TODO | |
+| C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | REVIEW | content/c-round2 |
 | C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | BLOCKED(X-FM-01) | |
 | C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | BLOCKED(X-FM-01) | |
 
-## Life pages (Notable careers, You pages, Lifestyle) — see docs/LIFE_PAGES_REDESIGN.md
+## Life pages (Notable careers, You pages, Lifestyle) â€” see docs/LIFE_PAGES_REDESIGN.md
 
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
@@ -148,10 +148,38 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | BLOCKED(X-LP-01) | |
 | A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | BLOCKED(X-LP-01) | |
 | B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | BLOCKED(X-LP-01) | |
-| B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | TODO | |
-| B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | TODO | |
+| B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | REVIEW | feat/b-round2 |
+| B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | REVIEW | feat/b-round2 |
 | B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | BLOCKED(X-LP-01) | |
-| B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | TODO | |
+| B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | REVIEW | feat/b-round2 |
+| C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | REVIEW | content/c-round2 |
+
+## World systems (Law, Military, Spy, War, Politics, Economy, Business) — see docs/WORLD_SYSTEMS.md
+
+| ID | Area | Lane | Task | Status | Notes |
+|----|------|------|------|--------|-------|
+| X-WS-01 | World | X | Contracts: shared action flow + Inbox, incidents and court cases, city × sector economy; resolver; Politics war powers migrated | REVIEW | `22ebee8` |
+| A-WS-01 | World | A | Story-card choices and monthly ticks call resolveAction (route `resolveContentChoice` and `tickPaths` through the flow). Done when: a test shows a card choice and a monthly change each create an ActionRecord | BLOCKED(X-WS-01) | |
+| A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | BLOCKED(X-WS-01) | |
+| A-WS-03 | Law | A | Incidents → cases: crime arrests, fraud, corruption emit incidents; investigation turns reported incidents into CourtCases. Done when: a modelled mugging becomes a case with real evidence | BLOCKED(X-WS-01) | |
+| A-WS-04 | Law | A | Law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer choice (defend self / hire). Done when: a lawyer prosecutes one case and defends the next; an accused lawyer gets both options | BLOCKED(X-WS-01) | |
+| A-WS-05 | Law | A | Judges rule: bench rulings within country/era law, appeals, reputation. Done when: a judge's ruling changes the defendant's record and can be appealed | BLOCKED(X-WS-01) | |
+| A-WS-06 | Military | A | Military game: Army, Navy, Air Force, Intelligence; country/era ranks and service rules; postings; promotion boards; command. Done when: a recruit can rise to command in a headless life | BLOCKED(X-WS-01) | |
+| A-WS-07 | Spy | A | Spy game: mission generator from wars, history and tension; assets as NPCs; lawful/unlawful methods; exposure → incidents and diplomatic fallout. Done when: a Cold War mission resolves through the flow and can create an espionage incident | BLOCKED(X-WS-01) | |
+| A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS. Done when: a war can end in a peace deal before total defeat | BLOCKED(X-WS-01) | |
+| A-WS-09 | War | A | Historical war anchors that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | BLOCKED(X-WS-01) | |
+| A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | BLOCKED(X-WS-01) | |
+| A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy | BLOCKED(X-WS-01) | |
+| B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | BLOCKED(X-WS-01) | |
+| B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | BLOCKED(A-WS-04) | |
+| B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | BLOCKED(A-WS-06) | |
+| B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | BLOCKED(A-WS-07) | |
+| B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks | BLOCKED(A-WS-08) | |
+| B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel | BLOCKED(A-WS-10) | |
+| C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | TODO | |
+| C-WS-02 | World | C | Parody names: parties, firms, operations, units; grammars for case files, rulings, briefings, war reports, peace terms, speeches, Inbox results | BLOCKED(X-WS-01) | |
+| CX-WS-01 | Business | Codex | Commit and push the business-location slice on codex/business-redesign | TODO | owner's PC |
+| CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | BLOCKED(X-WS-01) | |
 
 ## Business redesign — `docs/BUSINESS_REDESIGN.md`
 
@@ -173,3 +201,4 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | B-BZ-04 | M5 | B | Business handover and live notices<br>**Done when:** Players can sell, hand over, or appoint management and see clear Desk/Chronicle feedback without dead ends or duplicate finance views. | TODO | |
 | C-BZ-03 | M5 | C | Sourced sector and notable-deal catalog content<br>**Done when:** Any content-backed products, sectors, or contract templates validate and pass the independent source-verification checklist. | TODO | |
 | C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | TODO | |
+

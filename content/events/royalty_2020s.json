@@ -36,7 +36,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Book Is Coming",
+      "title": "A book is coming",
       "body": "A publisher’s catalogue lists a forthcoming memoir by your {{cousin|aunt’s daughter|second cousin}} {{role.relative.firstName}} {{role.relative.surname}}. The working title is ‘Behind the Green Baize Door’, and the blurb promises ‘the truth the palace never wanted told’. The press office has already had forty calls. Several of them use your name.",
       "choices": [
         {
@@ -773,7 +773,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Author Calls",
+      "title": "The author calls",
       "body": "The royalties ran out some time ago. {{role.relative.firstName}} writes to you by hand, which {{role.relative:he}} has not done since boarding school. The letter is short: {{role.relative:he}} is unwell, the second book was never bought, and {{role.relative:he}} would like to come to Christmas.",
       "immediate": [
         {
@@ -1158,7 +1158,7 @@
       "oncePerLife": true,
       "interrupt": "history",
       "roles": [],
-      "title": "The Jubilee Concert",
+      "title": "The jubilee concert",
       "body": "The anniversary concert is outside the palace and the crowd is enormous. When your face appears on the big screen there is a cheer, and underneath the cheer, from somewhere to the left of the stage, a long, organised boo.",
       "choices": [
         {
@@ -1324,7 +1324,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Seen Leaving",
+      "title": "Seen leaving",
       "body": "A grainy photograph: you, a side door, a little after one in the morning, and {{role.other.firstName}} {{role.other.surname}} a step behind you. The paper does not say anything happened. It does not have to. It simply runs the photograph very large and the word ‘friend’ in inverted commas.",
       "choices": [
         {
@@ -1577,7 +1577,7 @@
           "createIfMissing": false
         }
       ],
-      "title": "Who Pays for the Wedding",
+      "title": "Who pays for the wedding",
       "body": "The engagement was the easy part. A committee of the {{uk:Commons|us:House}} has now asked, very politely, how much of the wedding the public will be paying for: the security, the flowers, the hired carriages, the ‘modest’ reception for eight hundred. {{role.partner.firstName}} has seen the guest list and would like to know who half these people are.",
       "choices": [
         {
@@ -1773,7 +1773,7 @@
       "cooldownYears": 3,
       "interrupt": "history",
       "roles": [],
-      "title": "The Weekly Audience",
+      "title": "The weekly audience",
       "body": "Tuesday evening. {{uk:The Prime Minister|us:The President}} sits opposite you and explains, with a great many charts, a bill you think is cruel. Constitutionally your part is to be consulted, to encourage and to warn. Your private secretary has reminded you twice that it is not to decide.",
       "choices": [
         {
@@ -1982,7 +1982,7 @@
       "oncePerLife": true,
       "interrupt": "none",
       "roles": [],
-      "title": "Letters to Ministers",
+      "title": "Letters to ministers",
       "body": "For years you have written to ministers about things you care about: hedgerows, hospital food, the architecture of a new estate. A newspaper has won a freedom of information case, and the letters are to be published, every underlined word of them.",
       "choices": [
         {
@@ -2128,7 +2128,7 @@
       "cooldownYears": 3,
       "interrupt": "danger",
       "roles": [],
-      "title": "The Chamber Without a Key",
+      "title": "The chamber without a key",
       "body": "The former {{uk:Prime Minister|us:President}} has gathered a hundred dismissed members of {{uk:Parliament|us:Congress}} in a conference hall {{uk:in Westminster|us:downtown}} and declared it the legitimate {{uk:House|us:Congress}}. They have a quorum, a mace made of cardboard and, increasingly, cameras from every foreign network.",
       "choices": [
         {
@@ -2310,7 +2310,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Cousin’s Consortium",
+      "title": "The cousin’s consortium",
       "body": "Your cousin {{role.cousin.firstName}} {{role.cousin.surname}} has been spending a lot of time in first-class lounges. The {{uk:FT|us:Journal}} has a story: a consortium called Halberd Meridian, a port concession in a country with no free press, and your family crest on the letterhead of the pitch deck.",
       "choices": [
         {
@@ -2637,7 +2637,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Halberd Meridian, Part Two",
+      "title": "Halberd Meridian, part two",
       "body": "The consortium has collapsed, as consortiums with that sort of name do. {{role.cousin.firstName}} is giving interviews from a borrowed villa, and the subject of every interview is what the family knew.",
       "immediate": [
         {
@@ -2848,7 +2848,7 @@
       "cooldownYears": 4,
       "interrupt": "history",
       "roles": [],
-      "title": "The Price of Bread",
+      "title": "The price of bread",
       "body": "The cost of a loaf has doubled since spring. Your finance minister, who was a hedge-fund manager until you needed one, brings you two folders: a decree fixing the price of staples, and a memo explaining why that would empty the shelves by autumn.",
       "choices": [
         {
@@ -2977,7 +2977,7 @@
       "cooldownYears": 10,
       "interrupt": "history",
       "roles": [],
-      "title": "Empty Shelves",
+      "title": "Empty shelves",
       "body": "The price decree worked exactly as the memo said it would. There is cheap bread on paper and none in the shops. A queue outside a bakery {{uk:in Lewisham|us:in the Bronx}} turned into a scuffle this morning, and somebody filmed it.",
       "choices": [
         {
@@ -3108,7 +3108,7 @@
       "cooldownYears": 5,
       "interrupt": "none",
       "roles": [],
-      "title": "The Cartoon",
+      "title": "The cartoon",
       "body": "A satirical weekly has put you on the cover with a crown three sizes too big, sliding down over your eyes. It has sold out twice. Your interior minister has drafted a decree closing it, and has helpfully left a pen beside it.",
       "choices": [
         {
@@ -3265,7 +3265,7 @@
       "cooldownYears": 3,
       "interrupt": "danger",
       "roles": [],
-      "title": "After Dark",
+      "title": "After dark",
       "body": "Three nights of demonstrations, the third with fires. The commissioner wants a curfew from nine, the army wants it from seven, and your private secretary wants to know whether you have considered going out and talking to them.",
       "choices": [
         {
@@ -3435,7 +3435,7 @@
       "oncePerLife": true,
       "interrupt": "money",
       "roles": [],
-      "title": "Lantern+ Calls",
+      "title": "Lantern+ calls",
       "body": "Lantern+, the streaming service with the tasteful logo and the less tasteful true-crime catalogue, would like to make a six-part documentary about your life. The offer is seven figures and access to everything. Your private secretary has read the contract and gone very pale at clause nineteen: ‘final cut’.",
       "choices": [
         {
@@ -3579,7 +3579,7 @@
       "weight": 1.0,
       "interrupt": "none",
       "roles": [],
-      "title": "Premiere Night",
+      "title": "Premiere night",
       "body": "The documentary drops at midnight. By breakfast the internet has watched all six episodes and chosen a scene: you, in episode three, being kind to a stranger, or rude to a waiter, depending on whose clip you saw.",
       "immediate": [
         {
@@ -3808,7 +3808,7 @@
       "cooldownYears": 5,
       "interrupt": "money",
       "roles": [],
-      "title": "The Grant Review",
+      "title": "The grant review",
       "body": "The five-yearly review of {{uk:the Sovereign Grant|us:the household allowance}} is due, and the {{uk:Public Accounts Committee|us:oversight committee}} has asked for the household’s books going back a decade. Somebody has already found the line item for a helicopter.",
       "choices": [
         {
@@ -4021,7 +4021,7 @@
       "cooldownYears": 3,
       "interrupt": "money",
       "roles": [],
-      "title": "The Housekeeping",
+      "title": "The housekeeping",
       "body": "The Keeper of the Privy Purse comes to see you with a single page. The household’s reserves are down to a few weeks of running costs. There is a list of options underneath, in order of embarrassment.",
       "choices": [
         {
@@ -4197,7 +4197,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Complaints in the Household",
+      "title": "Complaints in the household",
       "body": "Three junior staff have filed formal complaints against {{role.aide.firstName}} {{role.aide.surname}}, your private secretary for nine years: shouting, sudden dismissals, a young press officer reduced to tears in a corridor. {{role.aide.firstName}} is also the only person in the building who knows where everything is.",
       "choices": [
         {
@@ -4468,7 +4468,7 @@
           }
         }
       ],
-      "title": "Not Me",
+      "title": "Not me",
       "body": "{{role.child.firstName}} asks to see you alone, which {{role.child:he}} has never done before. {{role.child:he:cap}} has thought about it for years: {{role.child:he}} does not want to be next. Not the title, not the uniforms, not the life. {{role.child:he:cap}} would like to be a vet.",
       "choices": [
         {
@@ -4702,7 +4702,7 @@
       "oncePerLife": true,
       "interrupt": "none",
       "roles": [],
-      "title": "The Line",
+      "title": "The line",
       "body": "You are {{player.royalty.successionRank:ordinal}} in line to the throne, and at a charity dinner a stranger asks you, kindly, whether you ever wanted it. You say yes, automatically. In the car home you realise you have never actually been asked before.",
       "choices": [
         {
@@ -4878,7 +4878,7 @@
       "cooldownYears": 6,
       "interrupt": "none",
       "roles": [],
-      "title": "A Word at the Garden Party",
+      "title": "A word at the garden party",
       "body": "Eight thousand guests, cucumber sandwiches, a band playing something from a musical. You ask a nurse, a little too heartily, where she is ‘really’ from. She says {{uk:Croydon|us:Queens}}. Someone at her elbow was recording, and the clip has a million views before the band has packed up.",
       "choices": [
         {
@@ -5032,7 +5032,7 @@
       "cooldownYears": 5,
       "interrupt": "none",
       "roles": [],
-      "title": "The Summit Speech",
+      "title": "The summit speech",
       "body": "You have been asked to open the climate summit. The draft from {{uk:the Foreign Office|us:the State Department}} is a careful arrangement of nothing. You have your own notes, which mention the government by name.",
       "choices": [
         {
@@ -5207,7 +5207,7 @@
       "cooldownYears": 4,
       "interrupt": "history",
       "roles": [],
-      "title": "The State Banquet",
+      "title": "The state banquet",
       "body": "The government has invited the president of a country that jails journalists for a state visit: carriages, a banquet, the full ceremony. Constitutionally, you host whoever you are told to host. Your seating plan puts the man’s chief of police beside your mother.",
       "choices": [
         {
@@ -5415,7 +5415,7 @@
       "cooldownYears": 8,
       "interrupt": "danger",
       "roles": [],
-      "title": "An Intruder",
+      "title": "An intruder",
       "body": "Ten past three in the morning. Your protection officer is at the bedroom door, very calm, which is how you know it is bad. Someone has got over the wall and as far as the east corridor before being stopped. He is in custody. He had your schedule printed out.",
       "choices": [
         {
@@ -5579,7 +5579,7 @@
       "cooldownYears": 6,
       "interrupt": "history",
       "roles": [],
-      "title": "The Loyal Address",
+      "title": "The loyal address",
       "body": "A group of peers, a retired general and a newspaper proprietor have put their names to a ‘loyal address’ urging you to ‘restore the Crown’s proper authority’ in these chaotic times. It has two hundred thousand signatures. It is, to anyone who reads it twice, an invitation to suspend {{uk:Parliament|us:Congress}}.",
       "choices": [
         {
@@ -5731,7 +5731,7 @@
       "oncePerLife": true,
       "interrupt": "none",
       "roles": [],
-      "title": "Counsellors of State",
+      "title": "Counsellors of state",
       "body": "You have missed three engagements this year and fallen asleep, briefly, during an investiture. A senior courtier asks, with infinite tact, whether you might consider letting the heir carry more of the load: the speeches, the travel, perhaps the audiences.",
       "choices": [
         {
@@ -5901,7 +5901,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Patron’s Name",
+      "title": "The patron’s name",
       "body": "A children’s charity you have been patron of for twelve years has been referred to the {{uk:Charity Commission|us:state attorney general}}. Its chief executive, {{role.ceo.firstName}} {{role.ceo.surname}}, appears to have spent a good deal of donated money on a house in the country and a horse named Endeavour.",
       "choices": [
         {
@@ -6140,7 +6140,7 @@
       "cooldownYears": 6,
       "interrupt": "none",
       "roles": [],
-      "title": "Who Should Be Next",
+      "title": "Who should be next",
       "body": "A Sunday paper has commissioned a poll: which member of the family would the public prefer as the next monarch? You come {{second|third|a distant fourth}}, behind a cousin who has done nothing except be photographed with dogs.",
       "choices": [
         {

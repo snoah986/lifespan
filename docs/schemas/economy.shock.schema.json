@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "actionId": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sector": {
+      "type": "string",
+      "enum": [
+        "manufacturing",
+        "retail",
+        "hospitality",
+        "finance",
+        "property",
+        "construction",
+        "transport",
+        "media",
+        "tech",
+        "health",
+        "public",
+        "defence",
+        "energy",
+        "agriculture",
+        "informal"
+      ]
+    },
+    "outputBp": {
+      "default": 0,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "jobsBp": {
+      "default": 0,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "wageBp": {
+      "default": 0,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "confidence": {
+      "default": 0,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "months": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 240
+    },
+    "startDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "id",
+    "actionId",
+    "scope",
+    "sector",
+    "months",
+    "startDay"
+  ]
+}

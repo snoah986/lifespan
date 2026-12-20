@@ -5,9 +5,9 @@
  */
 import { add, formatMoney, type Money } from '../engine/money';
 import { addCorrespondence } from '../engine/desk';
-import { log } from '../engine/events';
-import { isAlive, netWorth, type Sim } from '../engine/sim';
+import { isAlive, netWorth, playerAge, type Sim } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
+
 
 export const CHARITY_ID = 'charity';
 
@@ -31,6 +31,13 @@ export interface WillPreview {
   estate: Money;
   rows: WillPreviewRow[];
   problem?: string;
+}
+
+/** One household total: cash, home, car, savings, funds and pension plus the investment portfolio. */
+export function householdNetWorth(sim: Sim): Money {
+  const base = netWorth(sim.state.player);
+  const portfolio = portfolioNetWorth(sim);
+  return portfolio.currency === base.currency ? add(base, portfolio) : base;
 }
 
 export function beneficiaryOptions(sim: Sim): BeneficiaryOption[] {
@@ -64,15 +71,20 @@ export function willPreview(sim: Sim): WillPreview {
   const rows: WillPreviewRow[] = [];
   if (ids.length) {
     const weights = ids.map((id) => Math.max(0, shares[id] ?? 1));
-    const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+    const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+    let assigned = 0n;
     ids.forEach((id, index) => {
-      const share = weights[index]! / total;
+      const weight = weights[index]!;
+      const isLast = index === ids.length - 1;
+      const share = weight / totalWeight;
+      const units = isLast ? estate.units - assigned : (estate.units * BigInt(weight)) / BigInt(totalWeight);
+      assigned += units;
       const npc = sim.state.npcs[id];
       rows.push({
         id,
         name: id === CHARITY_ID ? 'A charity' : npc ? `${npc.firstName} ${npc.surname}` : 'A missing heir',
         share,
-        amount: { currency: estate.currency, units: BigInt(Math.floor(Number(estate.units) * share)) },
+        amount: { currency: estate.currency, units },
       });
     });
   }
@@ -100,7 +112,7 @@ export function makeWill(sim: Sim, ids: string[], shares?: Record<string, number
   const before = p.will?.signedDay !== undefined ? p.will : undefined;
   const reactions = willReactions(sim, before ? shareMap(before.beneficiaries, before.shares) : undefined, shareMap(unique, weights));
   p.will = { ...(p.will ?? { beneficiaries: [] }), beneficiaries: unique, shares: weights, signedDay: sim.state.day };
-  log(sim, { kind: 'milestone', title: 'A will signed', text: `A will, witnessed and filed, naming ${unique.length} beneficiar${unique.length === 1 ? 'y' : 'ies'}.`, significance: 3, eventId: 'will_signed' });
+  sim.state.log.push({ day: sim.state.day, age: playerAge(sim), kind: 'milestone', title: 'A will signed', text: `A will, witnessed and filed, naming ${unique.length} beneficiar${unique.length === 1 ? 'y' : 'ies'}.`, significance: 3, eventId: 'will_signed' });
   return `The will is signed and filed. The solicitor keeps a copy; so should you.${reactions ? ` ${reactions}` : ''}`;
 }
 
@@ -144,7 +156,52 @@ function willReactions(sim: Sim, previous: Record<string, number> | undefined, n
   return parts.join(' ');
 }
 
-/** Divide the estate on death: named shares first, else living children; charity shares leave the family. */
+/**
+ * Who inherits when there is no signed will, shaped by the era's intestacy laws (from the content pack). With no
+ * relevant law in force it defaults to the living children; a living spouse or partner is added when a law in force
+ * grants them a share, and primogeniture (where a law in force says so) leaves everything to the eldest child.
+ * Returns id + weight pairs so the estate can be split in bigint without a float round trip.
+ */
+export function intestacyHeirs(sim: Sim): { id: string; weight: number }[] {
+  const s = sim.state;
+  const laws = s.activeLaws.map((id) => sim.content.laws.get(id)).filter((law): law is NonNullable<typeof law> => Boolean(law));
+  const hasPrimogeniture = laws.some((law) => law.id.includes('primogeniture') || law.tags.some((tag) => tag.includes('primogeniture')));
+  const spouseShares = laws.some((law) =>
+    ['intestacy_spouse', 'spouse_inherits', 'community_property', 'dower', 'curtesy', 'spousal'].some((key) =>
+      law.id.includes(key) || law.tags.some((tag) => tag.includes(key)),
+    ),
+  );
+  const livingChildren = Object.values(s.npcs)
+    .filter((npc) => npc.relation === 'child' && isAlive(npc))
+    .sort((a, b) => a.birthDay - b.birthDay);
+  const spouse = Object.values(s.npcs).find((npc) => isAlive(npc) && (npc.bond === 'spouse' || npc.bond === 'partner'));
+  if (hasPrimogeniture && livingChildren.length > 0) {
+    return [{ id: livingChildren[0]!.id, weight: 1 }];
+  }
+  const heirs: { id: string; weight: number }[] = [];
+  if (spouseShares && spouse) heirs.push({ id: spouse.id, weight: 2 });
+  for (const child of livingChildren) heirs.push({ id: child.id, weight: 1 });
+  if (heirs.length === 0 && spouse) heirs.push({ id: spouse.id, weight: 1 });
+  return heirs;
+}
+
+/** Draft a default will when the life hits a beat (marriage, a child, an age milestone) and none is signed yet. */
+export function ensureWill(sim: Sim): boolean {
+  const p = sim.state.player;
+  if (p.will?.signedDay !== undefined) return false;
+  const candidates: string[] = [];
+  const spouse = Object.values(sim.state.npcs).find((npc) => isAlive(npc) && (npc.bond === 'spouse' || npc.bond === 'partner'));
+  if (spouse) candidates.push(spouse.id);
+  for (const npc of Object.values(sim.state.npcs)) {
+    if (isAlive(npc) && npc.relation === 'child') candidates.push(npc.id);
+  }
+  const unique = [...new Set(candidates)];
+  if (unique.length === 0) return false;
+  makeWill(sim, unique);
+  return true;
+}
+
+/** Divide the estate on death: named shares first, else intestacy from the content pack's laws. */
 export function settleEstate(sim: Sim): void {
   const s = sim.state;
   const p = s.player;
@@ -154,23 +211,26 @@ export function settleEstate(sim: Sim): void {
     return npc !== undefined && isAlive(npc);
   };
   const named = (p.will?.beneficiaries ?? []).filter((id, index, all) => all.indexOf(id) === index && living(id));
-  const children = Object.values(s.npcs)
-    .filter((npc) => npc.relation === 'child' && isAlive(npc))
-    .map((npc) => npc.id);
-  const heirs = named.length ? named : children;
-  const estate = add(netWorth(p), portfolioNetWorth(sim));
+  let heirEntries: { id: string; weight: number }[];
+  if (named.length) {
+    heirEntries = named.map((id) => ({ id, weight: Math.max(1, p.will?.shares?.[id] ?? 1) }));
+  } else {
+    heirEntries = intestacyHeirs(sim);
+  }
+  const heirs = heirEntries.map((entry) => entry.id);
   if (heirs.length === 0) return;
+  const estate = add(netWorth(p), portfolioNetWorth(sim));
   if (estate.units <= 0n) {
     addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: 'The debts outweighed what was left. The estate has been wound up and nothing passes to the family, debts included.' });
     return;
   }
-  const shares = p.will?.shares ?? {};
-  const weights = heirs.map((id) => Math.max(1, shares[id] ?? 1));
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
+  const weights = heirEntries.map((entry) => Math.max(1, entry.weight));
+  const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
   let assigned = 0n;
-  heirs.forEach((id, index) => {
+  heirEntries.forEach((entry, index) => {
+    const id = entry.id;
     const weight = weights[index]!;
-    const isLast = index === heirs.length - 1;
+    const isLast = index === heirEntries.length - 1;
     const units = isLast ? estate.units - assigned : (estate.units * BigInt(weight)) / BigInt(total);
     assigned += units;
     if (units <= 0n) return;

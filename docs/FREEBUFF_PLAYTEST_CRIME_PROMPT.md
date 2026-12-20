@@ -5,7 +5,7 @@ normal prompt (§4 A, §5 B or §6 C), then the block below with the lane letter
 board, bug list and crime plan live there once merged.
 
 ```text
-=== ROUND 2: PLAYTEST FIXES, SPORTS, CRIME, FAME, LIFE PAGES REDESIGNS — Agent <A|B|C> ===
+=== ROUND 2: PLAYTEST FIXES, SPORTS, CRIME, FAME, LIFE PAGES, WORLD SYSTEMS — Agent <A|B|C> ===
 
 You are Agent <A|B|C>. Everything in the shared rules and your lane prompt still applies. This round adds two bodies
 of work. Do them in this order and do not skip ahead.
@@ -17,6 +17,7 @@ of work. Do them in this order and do not skip ahead.
 2b. docs/SPORTS_REDESIGN.md       — the approved sports plan. §1 = the owner's decisions.
 2c. docs/FAME_REDESIGN.md         — the approved fame, phone, social and shops plan. §1 = the owner's decisions.
 2d. docs/LIFE_PAGES_REDESIGN.md   — the approved Notable careers → doors, You pages and Lifestyle plan. §1 = owner decisions.
+2e. docs/WORLD_SYSTEMS.md           — Law, Military, Spy, War, Politics, economy; the shared action flow. §1 = owner decisions.
 3. docs/agents/BOARD.md           — sections "Playtest bugs", "Sports redesign", "Crime redesign", "Fame, phone and shops". Your lane only.
 Before touching any file named in the bug list, open it and confirm the line still says what the bug list says
 ("seen:" pointers were read on 19 Dec 2026 and may have moved). Cite path:line in your log.
@@ -111,6 +112,15 @@ Health and mind (words, not numbers). Lifestyle split: laundering and exile go t
 fame, Bases become Moving abroad, Status becomes style and possessions. Everything age-gated.
 Rows: A: A-LP-01..02 · B: B-LP-01..05 · C: C-LP-01. B-LP-02, B-LP-03, B-LP-05 and C-LP-01 can start now; the rest
 are BLOCKED(X-LP-01).
+
+--- WORLD SYSTEMS: LAW, MILITARY, SPY, WAR, POLITICS, ECONOMY (read docs/WORLD_SYSTEMS.md; owner decisions in §1 — do not re-ask) ---
+Every meaningful action resolves through the shared action flow (src/contracts/actions.ts, src/engine/actions.ts:
+registerActionHandler + resolveAction); results go to the Inbox. No second route. Law: one ladder to Judge, cases only
+from modelled incidents (src/contracts/incidents.ts), judges rule, an accused lawyer can defend themselves. Military:
+Army, Navy, Air Force, Intelligence; rise to command; Intelligence opens Spy. War: a simple campaign with goals and
+peace deals; Politics decides entry, alliances and budget. Politics is EXTENDED, never replaced. Unlawful options always
+sit beside lawful ones and create incidents. Business belongs to Codex.
+Rows: A: A-WS-01..11 · B: B-WS-01..06 · C: C-WS-01 (research now), C-WS-02.
 
 --- EXTRA RULES FOR THIS ROUND ---
 - Tone: violence brief and non-graphic; no glamour; no mockery of victims, areas or communities; dry and grounded.

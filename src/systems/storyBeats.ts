@@ -19,6 +19,7 @@ import { beatRoll, cooled, depthState, inWeeks, mark, week } from '../engine/dep
 import { setCaseStatus } from '../engine/justiceLedger';
 import { inPrison, paths } from '../paths/paths';
 import { addCorrespondence } from '../engine/desk';
+import { ensureWill } from './estate';
 
 const cash = (sim: Sim, n: number) => formatMoney(multiply(week(sim), n), { date: sim.state.day });
 const pay = (sim: Sim, n: number) => {
@@ -181,6 +182,7 @@ function marry(sim: Sim, p: Npc, prenup: boolean): string {
   p.relationship = clamp(p.relationship + (prenup ? -8 : 10), -100, 100);
   s.player.happiness = clamp(s.player.happiness + 10, 0, 100);
   if (prenup) depthState(sim).prenup = true;
+  ensureWill(sim);
   log(sim, { kind: 'milestone', title: 'Married', text: `Married ${p.firstName} ${p.surname}${prenup ? ', with a prenuptial agreement' : ''}.`, significance: 5, npcIds: [p.id], eventId: 'married' });
   addCorrespondence(sim, { kind: 'letter', sender: 'The register office', subject: 'Marriage certificate', body: 'The marriage has been recorded. Keep this certificate somewhere sensible.' });
   return prenup ? `${p.firstName} reads the prenup twice, signs it, and says yes in a voice that is slightly smaller than it might have been.` : `${p.firstName} says yes before you finish the question.`;

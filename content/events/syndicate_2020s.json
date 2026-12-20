@@ -6,7 +6,7 @@
     {
       "id": "syn_phone_network_breached",
       "category": "crime",
-      "title": "The Phones Were Never Private",
+      "title": "The phones were never private",
       "body": "A news alert, then six missed calls. VeloCrypt, the encrypted handset network your people have used for three years, the one with no camera, no GPS and a monthly fee like a gym in Mayfair, was run all along by a police task force. Every message, every photograph of every consignment, sitting on a server in another country. {{Nobody in your organisation slept last night.|Your phone is still warm in your pocket, and suddenly it feels like a microphone.}}",
       "stages": [
         "adulthood",
@@ -395,7 +395,7 @@
     {
       "id": "syn_route_ambush",
       "category": "crime",
-      "title": "The Van on the Ring Road",
+      "title": "The van on the ring road",
       "body": "One of your vans never arrives. The driver turns up at a {{uk:services|us:rest stop}} two hours later with a split lip and no load, telling a story about blue lights that were not police. {{role.driver.firstName}} swears he was followed from the warehouse. Someone knew the time and the route.",
       "stages": [
         "adulthood",
@@ -805,7 +805,7 @@
     {
       "id": "syn_border_driver_held",
       "category": "crime",
-      "title": "The Driver at the Border",
+      "title": "The driver at the border",
       "body": "A {{uk:lorry|us:truck}} of yours has been pulled over on the corridor by {{uk:Border Force|us:Customs and Border Protection}}. {{role.driver.firstName}} {{role.driver.surname}}, who drives for you because he owes money to people you know, is sitting in an interview room being told how many years he is looking at. He has two children and a solicitor who has never met him.",
       "stages": [
         "adulthood",
@@ -982,7 +982,7 @@
     {
       "id": "syn_front_tax_audit",
       "category": "crime",
-      "title": "Inspector at the Car Wash",
+      "title": "Inspector at the car wash",
       "body": "{{uk:HMRC|us:the IRS}} have written to one of your fronts. A routine compliance check, the letter says, in the tone of a man saying he is only looking. The car wash declares more revenue than a car wash on that street could possibly make, because that is what a car wash is for.",
       "stages": [
         "adulthood",
@@ -1139,7 +1139,7 @@
     {
       "id": "syn_mule_accounts_frozen",
       "category": "crime",
-      "title": "Forty Accounts, One Afternoon",
+      "title": "Forty accounts, one afternoon",
       "body": "The banks have started talking to each other. Forty of the accounts your money passes through, opened by students and gig drivers who were paid for the use of their names, were frozen within the same hour. Several of those students are now being interviewed under caution and are discovering that nobody explained the risk to them.",
       "stages": [
         "adulthood",
@@ -1351,7 +1351,7 @@
     {
       "id": "syn_launderer_skimming",
       "category": "crime",
-      "title": "The Accountant's Second Set of Books",
+      "title": "The accountant's second set of books",
       "body": "{{role.accountant.firstName}} {{role.accountant.surname}} has washed your money for three years through a chain of nail bars and a dry cleaner. A lieutenant has found the third set of books: the one where {{role.accountant.firstName}} takes a small, regular slice for {{role.accountant:him}}self, like a tithe.",
       "stages": [
         "adulthood",
@@ -1530,7 +1530,7 @@
     {
       "id": "syn_takeover_whispers",
       "category": "crime",
-      "title": "Dinner Without You",
+      "title": "Dinner without you",
       "body": "{{role.lieutenant.firstName}} {{role.lieutenant.surname}} runs your busiest borough and has done it well. Too well, some say. Twice this month {{role.lieutenant:he}} was seen having dinner with people from other firms, and both times {{role.lieutenant:he}} paid. Nobody pays for dinner with rivals out of good manners.",
       "stages": [
         "adulthood",
@@ -1746,7 +1746,7 @@
     {
       "id": "syn_takeover_move",
       "category": "crime",
-      "title": "The Meeting You Weren't Called To",
+      "title": "The meeting you weren't called to",
       "body": "It happens on a Tuesday. Three of your crews stop answering their phones. A meeting is held in a back room above a {{uk:snooker hall|us:pool hall}} you own, and {{role.lieutenant.firstName}} sits in your chair. You hear about it from the woman who cleans the place, who thought you would want to know.",
       "stages": [
         "adulthood",
@@ -1999,7 +1999,7 @@
     {
       "id": "syn_takeover_aftermath",
       "category": "crime",
-      "title": "A Postcard from the Coast",
+      "title": "A postcard from the coast",
       "body": "{{role.lieutenant.firstName}} {{role.lieutenant.surname}} has not been seen in the city since the business with the chair. A postcard arrives at the {{uk:snooker hall|us:pool hall}}: a seafront, a clear sky, no message. People in your world do not send postcards for no reason.",
       "stages": [
         "adulthood",
@@ -2153,7 +2153,7 @@
     {
       "id": "syn_lieutenant_wants_out",
       "category": "crime",
-      "title": "One Last Year",
+      "title": "One last year",
       "body": "{{role.lieutenant.firstName}} {{role.lieutenant.surname}} asks to talk somewhere with no phones. {{role.lieutenant:he:cap}} has a grandchild now, a bad back and a nest egg. {{role.lieutenant:he:cap}} wants out at the end of the year, and is asking you, which is more than most people in your trade bother to do.",
       "stages": [
         "adulthood",
@@ -2358,7 +2358,7 @@
     {
       "id": "syn_safehouse_burnt",
       "category": "crime",
-      "title": "The Flat Above the Launderette",
+      "title": "The flat above the launderette",
       "body": "The safehouse above the launderette burned down in the early hours. Nobody was inside, by luck rather than design. The fire brigade says it started at the letterbox. The stock, a ledger and a good deal of cash went up with the curtains.",
       "stages": [
         "adulthood",
@@ -2529,7 +2529,7 @@
     {
       "id": "syn_war_truce_offer",
       "category": "crime",
-      "title": "An Envelope at the Restaurant",
+      "title": "An envelope at the restaurant",
       "body": "The war with the other firm is costing both of you. An envelope arrives via an old Italian restaurateur who has been neutral ground since before you were born. Inside: a time, a table, and the words 'enough now'. Signed by {{role.rival.firstName}} {{role.rival.surname}}, who runs the other side.",
       "stages": [
         "adulthood",
@@ -2738,7 +2738,7 @@
     {
       "id": "syn_war_ultimatum",
       "category": "crime",
-      "title": "Terms Delivered by Bicycle",
+      "title": "Terms delivered by bicycle",
       "body": "A delivery rider leaves a paper bag on the bar of a pub you own. Inside, a burner phone. On it, one message from {{role.rival.firstName}} {{role.rival.surname}}, whose firm has been growing on your eastern edge: pay a share of the takings from the estates, or lose the estates.",
       "stages": [
         "adulthood",
@@ -2958,7 +2958,7 @@
     {
       "id": "syn_war_funeral",
       "category": "crime",
-      "title": "A Funeral in the Rain",
+      "title": "A funeral in the rain",
       "body": "{{role.soldier.firstName}} {{role.soldier.surname}} was twenty-three and worked for one of your lieutenants. The war reached him on a Thursday night outside a chicken shop. His mother, {{role.mother_of.firstName}}, stands at the graveside. She looks at you once, across the coffin, and does not look again.",
       "stages": [
         "adulthood",
@@ -3161,7 +3161,7 @@
     {
       "id": "syn_war_police_squeeze",
       "category": "crime",
-      "title": "Operation Weatherglass",
+      "title": "Operation weatherglass",
       "body": "The war has made the papers. {{uk:the Met|us:the NYPD}} announce a dedicated operation with a codename chosen by a committee: extra patrols, stop-and-search zones, and a detective superintendent who gives interviews in front of your nightclub. Business on both sides grinds to a halt.",
       "stages": [
         "adulthood",
@@ -3347,7 +3347,7 @@
     {
       "id": "syn_rival_defector",
       "category": "crime",
-      "title": "A Man from the Other Side",
+      "title": "A man from the other side",
       "body": "{{role.defector.firstName}} {{role.defector.surname}} has been the other firm's man for a decade. He wants to come over, and he is bringing addresses, stash houses and the name of the policeman they pay. He says his boss has been cutting his share. He says a lot.",
       "stages": [
         "adulthood",
@@ -3546,7 +3546,7 @@
     {
       "id": "syn_young_crew_testing",
       "category": "crime",
-      "title": "Testing the Edges",
+      "title": "Testing the edges",
       "body": "A crew of teenagers on scooters has started selling on two of your corners. They are not working for anyone. They film themselves doing it. Their leader, a boy called {{role.kid.firstName}}, has a following online and no sense of how short careers in this trade usually are.",
       "stages": [
         "adulthood",
@@ -3730,7 +3730,7 @@
     {
       "id": "syn_county_lines_proposal",
       "category": "crime",
-      "title": "The Line to the Seaside",
+      "title": "The line to the seaside",
       "body": "{{role.lieutenant.firstName}} {{role.lieutenant.surname}} wants to open a line out to a coastal town an hour and a half away. The market is there; the competition is not. The plan, laid out calmly over coffee, relies on teenagers: boys from the estates, sent out by train with a phone and a holdall, living for weeks in the flat of a local addict. {{role.lieutenant.firstName}} calls them runners. Social workers call them something else.",
       "stages": [
         "adulthood",
@@ -3917,7 +3917,7 @@
     {
       "id": "syn_county_lines_reckoning",
       "category": "crime",
-      "title": "A Boy in a Coastal Town",
+      "title": "A boy in a coastal town",
       "body": "A fifteen-year-old from your line has been found in a flat in the coastal town, badly hurt by a local dealer who wanted his phone. He will recover, the doctors say, eventually. His name is {{role.runner.firstName}}. His mother, {{role.runner_mother.firstName}}, has told the police everything she knows, which is not much, and the papers everything she feels, which is a great deal.",
       "stages": [
         "adulthood",
@@ -4148,7 +4148,7 @@
     {
       "id": "syn_informant_suspected",
       "category": "crime",
-      "title": "A Story That Doesn't Fit",
+      "title": "A story that doesn't fit",
       "body": "{{role.suspect.firstName}} {{role.suspect.surname}} was arrested with a bag on Monday and released on Tuesday without charge. {{role.suspect:he:cap}} says it was a technicality. Everyone else says nothing, and keeps saying it in your direction.",
       "stages": [
         "adulthood",
@@ -4419,7 +4419,7 @@
     {
       "id": "syn_detective_calling_card",
       "category": "crime",
-      "title": "A Business Card on the Windscreen",
+      "title": "A business card on the windscreen",
       "body": "Under your wiper, in the rain: a business card. Detective Sergeant {{role.detective.firstName}} {{role.detective.surname}}, Organised Crime. On the back, in neat biro, the address of your safehouse, the name of your accountant, and the words 'whenever you're ready'.",
       "stages": [
         "adulthood",
@@ -4628,7 +4628,7 @@
     {
       "id": "syn_gps_tracker",
       "category": "crime",
-      "title": "Something Under the Wheel Arch",
+      "title": "Something under the wheel arch",
       "body": "Your driver finds it while changing a tyre: a black box the size of a cigarette packet, magnetised to the inside of the wheel arch. It has been there, by the look of the dust, for some weeks.",
       "stages": [
         "adulthood",
@@ -4752,7 +4752,7 @@
     {
       "id": "syn_drone_over_yard",
       "category": "crime",
-      "title": "The Hum Above the Yard",
+      "title": "The hum above the yard",
       "body": "There is a drone over the haulage yard again, high enough to be a dot, low enough to be heard on a still day. Your yard manager has been timing it: twice a day, regular as a bus, and always about when the {{uk:lorries|us:trucks}} come in.",
       "stages": [
         "adulthood",
@@ -4903,7 +4903,7 @@
     {
       "id": "syn_customs_officer_greedy",
       "category": "crime",
-      "title": "The Handler Wants More",
+      "title": "The handler wants more",
       "body": "{{role.officer.firstName}} {{role.officer.surname}}, who has been helpfully absent from the right container bays for a year, has read the news about record seizures and decided {{role.officer:he}} is undercharging. {{role.officer:he:cap}} wants double, and wants it in the next week.",
       "stages": [
         "adulthood",
@@ -5126,7 +5126,7 @@
     {
       "id": "syn_customs_officer_arrested",
       "category": "crime",
-      "title": "Arrested at the Port",
+      "title": "Arrested at the port",
       "body": "A customs officer on your payroll has been arrested by the anti-corruption unit at the end of a night shift, in front of colleagues who had wondered about the boat. {{role.officer.firstName}} {{role.officer.surname}} is being held for questioning. {{role.officer:his:cap}} family is wondering about the mortgage.",
       "stages": [
         "adulthood",
@@ -5332,7 +5332,7 @@
     {
       "id": "syn_judge_retires",
       "category": "crime",
-      "title": "The Judge Retires to Norfolk",
+      "title": "The judge retires to norfolk",
       "body": "Judge {{role.judge.surname}}, who has found reasons to throw out more than one case of interest to you, is retiring. There was a piece in the {{uk:Law Gazette|us:Law Journal}}: forty years of distinguished service, a love of sailing, grandchildren. The piece did not mention you, which was thoughtful of it.",
       "stages": [
         "adulthood",
@@ -5501,7 +5501,7 @@
     {
       "id": "syn_judge_conscience",
       "category": "crime",
-      "title": "A Judge with Second Thoughts",
+      "title": "A judge with second thoughts",
       "body": "A message reaches you through a solicitor: one of the judges you have paid wants to meet. Judge {{role.judge.surname}} has had a health scare and a conversation with a priest, and is no longer sure {{role.judge:he}} can live with it.",
       "stages": [
         "adulthood",
@@ -5677,7 +5677,7 @@
     {
       "id": "syn_case_collapses",
       "category": "legal_prison",
-      "title": "Case Dismissed",
+      "title": "Case dismissed",
       "body": "The case was supposed to be watertight: surveillance, phone records, a cooperating witness. Then it reached the bench of a judge you happen to know, and the surveillance turned out to have been authorised on the wrong form. {{uk:the Met|us:the NYPD}} are furious. Your lawyer is smug. The judge is very, very careful not to look at you.",
       "stages": [
         "adulthood",
@@ -5791,7 +5791,7 @@
     {
       "id": "syn_journalist_sniffing",
       "category": "crime",
-      "title": "A Reporter at the Car Wash",
+      "title": "A reporter at the car wash",
       "body": "{{role.journalist.firstName}} {{role.journalist.surname}}, who writes long investigations for a {{uk:Sunday paper|us:Sunday magazine}} nobody under forty reads, has been asking questions at your fronts. {{role.journalist:he:cap}} is polite, persistent and has a podcast. {{role.journalist:he:cap}} left a card with each of your managers.",
       "stages": [
         "adulthood",
@@ -6050,7 +6050,7 @@
     {
       "id": "syn_journalist_publishes",
       "category": "crime",
-      "title": "Twelve Thousand Words",
+      "title": "Twelve thousand words",
       "body": "{{role.journalist.firstName}} {{role.journalist.surname}}'s investigation runs across six pages and a three-part podcast. It names your fronts, describes your car, and calls you 'the businessman', with quotation marks. Your mother has read it. So has the {{uk:Home Office|us:District Attorney}}.",
       "stages": [
         "adulthood",
@@ -6207,7 +6207,7 @@
     {
       "id": "syn_crew_family_help",
       "category": "crime",
-      "title": "A Mother at the Back Door",
+      "title": "A mother at the back door",
       "body": "{{role.crew_mum.firstName}}, mother of {{role.crew.firstName}}, one of your drivers, comes to the back door of the pub on a weekday morning with her coat buttoned wrong. Her landlord is evicting her; her younger son has fallen behind at school; she knows exactly what {{role.crew.firstName}} does for you, and she is asking anyway.",
       "stages": [
         "adulthood",
@@ -6400,7 +6400,7 @@
     {
       "id": "syn_crew_inside_family",
       "category": "crime",
-      "title": "The Wife of a Man Inside",
+      "title": "The wife of a man inside",
       "body": "{{role.crew.firstName}} {{role.crew.surname}} is doing four years and has never said your name. His wife {{role.wife.firstName}} has been managing on what the firm sends, but the money has thinned, and she has heard that men inside get more talkative when their families go hungry.",
       "stages": [
         "adulthood",
@@ -6585,7 +6585,7 @@
     {
       "id": "syn_port_shift_change",
       "category": "crime",
-      "title": "New Faces on the Quay",
+      "title": "New faces on the quay",
       "body": "The port has rotated its customs teams after an internal review. The officers you know are now checking passports at an airport two hundred miles away. The new team are young, keen and have recently been on a course.",
       "stages": [
         "adulthood",
@@ -6774,7 +6774,7 @@
     {
       "id": "syn_old_boss_from_spain",
       "category": "crime",
-      "title": "A Visit from the Costa",
+      "title": "A visit from the costa",
       "body": "The man who ran these streets before you, retired to a villa with a pool shaped like a kidney, is back in town for a funeral. He asks to see you. Over tea in a hotel lobby, {{role.old_boss.firstName}} {{role.old_boss.surname}} looks around at what you've built and says it reminds him of himself, which may not be a compliment.",
       "stages": [
         "adulthood",
@@ -6936,7 +6936,7 @@
     {
       "id": "syn_supply_contact_cut",
       "category": "crime",
-      "title": "The Supplier Goes Quiet",
+      "title": "The supplier goes quiet",
       "body": "Your source abroad has stopped answering. The news, read between the lines of a foreign paper, says there has been a change of management in his country's export trade, the kind that involves helicopters. The next shipment is late, then very late.",
       "stages": [
         "adulthood",
@@ -7063,7 +7063,7 @@
     {
       "id": "syn_charity_gala_invite",
       "category": "crime",
-      "title": "An Invitation to the Gala",
+      "title": "An invitation to the gala",
       "body": "A children's hospice charity, to which one of your fronts gave generously, has invited you to its gala dinner. The table plan puts you between a deputy council leader and a retired {{uk:Chief Superintendent|us:police captain}} who now does after-dinner speaking.",
       "stages": [
         "adulthood",
@@ -7188,7 +7188,7 @@
     {
       "id": "syn_lieutenant_arrested_doorstep",
       "category": "crime",
-      "title": "A Dawn Knock in the Suburbs",
+      "title": "A dawn knock in the suburbs",
       "body": "{{role.lieutenant.firstName}} {{role.lieutenant.surname}}, who runs your money and has a semi with a conservatory, was arrested at six this morning in front of the neighbours. The officers took {{role.lieutenant:his}} laptop, three phones and the conservatory furniture, which they say was bought with proceeds of crime.",
       "stages": [
         "adulthood",
@@ -7390,7 +7390,7 @@
     {
       "id": "syn_war_hostage_corner",
       "category": "crime",
-      "title": "The Corner on Lambert Street",
+      "title": "The corner on lambert Street",
       "body": "The war has come down to one corner: a {{uk:newsagent|us:bodega}}, a bus stop and a phone box that has not taken coins since 2009. Both firms want it because the other one does. {{role.rival.firstName}} {{role.rival.surname}} has put six people on it. So have you. The bus drivers have started not stopping.",
       "stages": [
         "adulthood",

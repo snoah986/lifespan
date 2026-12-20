@@ -65,7 +65,7 @@ export function LineChart({ ages, series, prefix = '', height = 150, fixed, labe
     if (lo < 0) lo -= pad;
   }
   const x = (i: number) => padL + (i / (ages.length - 1)) * (w - padL - 4);
-  const y = (v: number) => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
+  const y = (v: number) => padT + (1 - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (h - padT - padB);
   const ticks = [lo, (lo + hi) / 2, hi];
   const ageTicks = [0, Math.floor((ages.length - 1) / 2), ages.length - 1];
   return (
@@ -75,8 +75,9 @@ export function LineChart({ ages, series, prefix = '', height = 150, fixed, labe
           <g key={t}>
             <line x1={padL} x2={w - 4} y1={y(t)} y2={y(t)} className="grid" />
             <text x={padL - 4} y={y(t) + 3} className="axis" textAnchor="end">
+              {t < 0 ? '−' : ''}
               {prefix}
-              {compact(t)}
+              {compact(Math.abs(t))}
             </text>
           </g>
         ))}

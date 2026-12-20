@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "violence",
+        "theft",
+        "fraud",
+        "corruption",
+        "drugs",
+        "weapons",
+        "espionage",
+        "war_crime",
+        "unlawful_order",
+        "abuse_of_power",
+        "electoral_fraud",
+        "business_misconduct",
+        "negligence",
+        "other"
+      ]
+    },
+    "place": {
+      "type": "object",
+      "properties": {
+        "where": {
+          "type": "string",
+          "minLength": 1
+        },
+        "neighbourhood": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "where"
+      ]
+    },
+    "offenderIds": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "victimIds": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "witnessIds": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "witness",
+              "document",
+              "recording",
+              "forensic",
+              "financial",
+              "confession",
+              "intercept",
+              "report"
+            ]
+          },
+          "strength": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "heldBy": {
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "strength",
+          "heldBy"
+        ]
+      }
+    },
+    "severity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "default": "police",
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "day": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "actionId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "unreported",
+        "reported",
+        "investigating",
+        "charged",
+        "tried",
+        "closed"
+      ]
+    },
+    "caseId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "place",
+    "evidence",
+    "severity",
+    "summary",
+    "id",
+    "day",
+    "actionId",
+    "status"
+  ]
+}

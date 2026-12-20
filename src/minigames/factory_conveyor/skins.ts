@@ -196,7 +196,14 @@ export function eraLabel(palette: string | undefined): string {
   const match = /(\d{4})/.exec(palette ?? '');
   const year = match ? Number.parseInt(match[1] ?? '', 10) : Number.NaN;
   if (!Number.isFinite(year)) return resolveEraSkin(palette).decadeLabel;
+  // The newest skin covers 2010s-20s; a later date keeps that skin but the sign names its own decade.
+  if (year >= 2030) return `${Math.floor(year / 10) * 10}s`;
   return ERA_BANDS.find((band) => year >= band.from)?.label ?? '1950s–60s';
+}
+
+/** Palette for a year: later years fall back to the newest painted decade. */
+export function eraPalette(year: number): string {
+  return year >= 2030 ? '2010s' : `${Math.floor(year / 10) * 10}s`;
 }
 
 /** Decade string ("1950s") or skin id → theme. Unknown palettes fall back on the decade. */

@@ -13,6 +13,7 @@ import type {
   MinigameSessionCallbacks,
 } from '../types';
 import { factoryLabel, resolveFactorySkin, type EraTheme } from './skins';
+import { codeKey, formatScore } from './format';
 import { computeLayout, type ConveyorLayout, type Rect } from './layout';
 import { CanvasConveyorRenderer, pickRendererBackend, type RendererBackend } from './canvasFallback';
 import {
@@ -119,7 +120,6 @@ export class FactoryConveyorGame implements MinigameHandle {
   private size = { width: 0, height: 0 };
   private beltOffset = 0;
   private overlayKey = '';
-  private flash: { text: string; color: number; life: number } | null = null;
   private pressed: Record<ConveyorAction, number> = { accept: 0, reject: 0, pass: 0 };
   private finalScore = 0;
   private observer: ResizeObserver | null = null;
@@ -143,6 +143,8 @@ export class FactoryConveyorGame implements MinigameHandle {
     this.canvas.dataset.minigame = 'factory_conveyor';
     this.canvas.style.display = 'block';
     this.canvas.style.touchAction = 'none';
+    // Paint the factory wall immediately so there is no black screen while WebGL starts.
+    this.canvas.style.background = `#${(this.theme.wall >>> 0).toString(16).padStart(6, '0')}`;
     host.appendChild(this.canvas);
   }
 
@@ -213,6 +215,7 @@ export class FactoryConveyorGame implements MinigameHandle {
     canvas.dataset.minigame = 'factory_conveyor';
     canvas.style.display = 'block';
     canvas.style.touchAction = 'none';
+    canvas.style.background = `#${(this.theme.wall >>> 0).toString(16).padStart(6, '0')}`;
     const ctx = canvas.getContext('2d');
     this.backend = pickRendererBackend(false, ctx !== null);
     if (!ctx) {
@@ -443,23 +446,9 @@ export class FactoryConveyorGame implements MinigameHandle {
       x: target.x + target.w / 2,
       y: target.y + target.h / 2,
     });
+    // One judgement message only: the popup by the crate, never a second copy in the centre.
     this.spawnPopup(judgement);
     this.pressed[action] = 1;
-
-    const good = judgement.kind === 'perfect' || judgement.kind === 'good';
-    this.flash = {
-      text: JUDGEMENT_COPY[judgement.kind],
-      color:
-        judgement.kind === 'perfect'
-          ? this.theme.accentSoft
-          : good
-            ? this.theme.good
-            : judgement.kind === 'deferred'
-              ? this.theme.textDim
-              : this.theme.bad,
-      life: 0.5,
-    };
-
   }
 
 
@@ -800,22 +789,22 @@ export class FactoryConveyorGame implements MinigameHandle {
     if (signSub.width > signRoom) signSub.scale.set(signRoom / signSub.width);
 
     const scoreLabel = add(
-      this.makeText('SCORE', fonts.tiny, th.textDim, { letterSpacing: 2, anchor: 0 }),
+      this.makeText('SCORE %', fonts.tiny, th.text, { letterSpacing: 2, anchor: 0 }),
     );
     scoreLabel.position.set(hud.x + hud.w * 0.02, hud.y + hud.h * 0.2);
 
     const scoreValue = add(
-      this.makeText('0.00', fonts.heading, th.text, { font: th.monoFont }),
+      this.makeText('0%', fonts.heading, th.text, { font: th.monoFont }),
     );
     scoreValue.position.set(hud.x + hud.w * 0.02, hud.y + hud.h * 0.68);
 
     const comboValue = add(
-      this.makeText('COMBO ×0', fonts.small, th.accentSoft, { font: th.monoFont }),
+      this.makeText('COMBO ×0', fonts.small, th.text, { font: th.monoFont }),
     );
     comboValue.position.set(hud.x + hud.w * 0.155, hud.y + hud.h * 0.32);
 
     const bestValue = add(
-      this.makeText('BEST ×0', fonts.tiny, th.textDim, { font: th.monoFont }),
+      this.makeText('BEST ×0', fonts.tiny, th.text, { font: th.monoFont }),
     );
     bestValue.position.set(hud.x + hud.w * 0.155, hud.y + hud.h * 0.66);
 
@@ -828,11 +817,29 @@ export class FactoryConveyorGame implements MinigameHandle {
     timerValue.position.set(hud.x + hud.w * 0.5, hud.y + hud.h * 0.32);
 
     const energyLabel = add(
-      this.makeText('ENERGY', fonts.tiny, th.textDim, { letterSpacing: 1.5 }),
+      this.makeText('ENERGY', fonts.tiny, th.text, { letterSpacing: 1.5 }),
     );
     const focusLabel = add(
-      this.makeText('FOCUS', fonts.tiny, th.textDim, { letterSpacing: 1.5 }),
+      this.makeText('FOCUS', fonts.tiny, th.text, { letterSpacing: 1.5 }),
     );
+
+    // Key for the three-letter crate codes, on its own dark plate under the line sign.
+    const keyText = this.makeText(codeKey(th), fonts.tiny * 1.05, th.signText, {
+      font: th.monoFont,
+      weight: 'bold',
+      anchor: 0.5,
+    });
+    const keyPad = 9 * scale;
+    const keyW = Math.min(this.layout.width * 0.92, Math.max(keyText.text.length * fonts.tiny * 0.58, keyText.width) + keyPad * 2);
+    const keyH = Math.max(24, fonts.tiny * 2.2);
+    keyText.position.set(sign.x + sign.w / 2, sign.y + sign.h + keyH * 0.75);
+    if (keyText.width > keyW - keyPad * 2) keyText.scale.set((keyW - keyPad * 2) / keyText.width);
+    const keyPlate = new Graphics();
+    keyPlate
+      .roundRect(keyText.x - keyW / 2, keyText.y - keyH / 2, keyW, keyH, 6 * scale)
+      .fill({ color: th.signBg, alpha: 1 })
+      .stroke({ width: 2 * scale, color: th.ink });
+    layer.addChild(keyPlate, keyText);
 
     this.gaugeRects = {
       energy: {
@@ -955,7 +962,7 @@ export class FactoryConveyorGame implements MinigameHandle {
     const labelCentre = kind === 'faulty' ? -size * 0.14 : 0;
 
     g.roundRect(-size / 2, -size / 2, size, size, size * 0.14)
-      .fill({ color: base })
+      .fill({ color: kind === 'faulty' ? th.bad : base })
       .stroke({ width: stroke, color: th.ink });
     g.rect(-size * 0.46, -size * 0.02, size * 0.92, size * 0.03).fill({
       color: th.ink,
@@ -966,17 +973,30 @@ export class FactoryConveyorGame implements MinigameHandle {
       .stroke({ width: Math.max(1, stroke * 0.5), color: th.ink });
 
     if (kind === 'faulty') {
-      g.moveTo(-size * 0.28, size * 0.04)
-        .lineTo(-size * 0.08, size * 0.26)
-        .lineTo(size * 0.04, size * 0.1)
-        .lineTo(size * 0.24, size * 0.3)
-        .stroke({ width: Math.max(2, size * 0.05), color: th.bad });
-      g.poly([size * 0.24, -size * 0.54, size * 0.54, -size * 0.24, size * 0.24, -size * 0.1])
-        .fill({ color: th.bad })
+      g.moveTo(-size * 0.26, size * 0.02)
+        .lineTo(-size * 0.08, size * 0.2)
+        .lineTo(size * 0.04, size * 0.08)
+        .lineTo(size * 0.22, size * 0.22)
+        .stroke({ width: Math.max(2, size * 0.05), color: 0xffffff });
+      g.poly([size * 0.22, -size * 0.56, size * 0.56, -size * 0.22, size * 0.22, -size * 0.06])
+        .fill({ color: th.warn })
         .stroke({ width: Math.max(1, stroke * 0.6), color: th.ink });
+      const faultBand = new Text({
+        text: 'FAULTY',
+        style: {
+          fontFamily: th.headingFont,
+          fontSize: Math.max(9, Math.round(size * 0.17)),
+          fontWeight: 'bold',
+          fill: 0xffffff,
+        },
+      });
+      faultBand.anchor.set(0.5);
+      faultBand.position.set(0, size * 0.36);
+      if (faultBand.width > size * 0.86) faultBand.scale.set((size * 0.86) / faultBand.width);
+      container.addChild(faultBand);
     } else {
-      g.circle(size * 0.24, size * 0.26, size * 0.07)
-        .fill({ color: th.good, alpha: 0.9 })
+      g.circle(size * 0.24, size * 0.26, size * 0.08)
+        .fill({ color: th.good, alpha: 0.95 })
         .stroke({ width: Math.max(1, stroke * 0.4), color: th.ink });
     }
 
@@ -1087,28 +1107,17 @@ export class FactoryConveyorGame implements MinigameHandle {
       }
     }
 
-    this.updateHud(dt);
+    this.updateHud();
   }
 
-  private updateHud(dt: number): void {
+  private updateHud(): void {
     const texts = this.texts;
     if (!texts) return;
 
-    texts.scoreValue.text = computeScore(summarize(this.state)).toFixed(2);
+    texts.scoreValue.text = formatScore(computeScore(summarize(this.state)));
     texts.timerValue.text = this.remainingLabel();
     texts.comboValue.text = `COMBO ×${this.state.combo}`;
     texts.bestValue.text = `BEST ×${this.state.bestCombo}`;
-
-    if (this.flash) {
-      this.flash.life -= dt / 1000;
-      if (this.flash.life <= 0) {
-        this.flash = null;
-        texts.status.alpha = 0;
-      } else {
-        texts.status.text = this.flash.text;
-        texts.status.alpha = Math.min(1, this.flash.life * 2.2);
-      }
-    }
 
     const gauges = this.gauges;
     if (!gauges) return;
@@ -1210,7 +1219,7 @@ export class FactoryConveyorGame implements MinigameHandle {
     layer.addChild(heading);
 
     if (this.finished) {
-      const score = this.makeText(this.finalScore.toFixed(2), fonts.huge, th.accentSoft, {
+      const score = this.makeText(formatScore(this.finalScore), fonts.huge, th.accentSoft, {
         font: th.monoFont,
         anchor: 0.5,
       });
@@ -1218,29 +1227,29 @@ export class FactoryConveyorGame implements MinigameHandle {
       layer.addChild(score);
 
       const result = this.state.stats;
-      const lines = [
-        `UNITS SORTED ${result.perfect + result.good + result.wrong + result.deferred}`,
-        `MISTAKES ${result.wrong + result.escaped}`,
-        `MISFIRES ${result.misfires}`,
-        `BEST RUN ×${this.state.bestCombo}`,
+      const rows = [
+        `Units sorted: ${result.perfect + result.good + result.wrong + result.deferred}     Mistakes: ${result.wrong + result.escaped}`,
+        `Misfires: ${result.misfires}     Best run: ×${this.state.bestCombo}`,
       ];
-      const detail = this.makeText(lines.join('     ·     '), fonts.small, th.textDim, {
-        font: th.monoFont,
-        anchor: 0.5,
-        weight: 'normal',
+      rows.forEach((row, i) => {
+        const detail = this.makeText(row, fonts.small, th.text, {
+          font: th.monoFont,
+          anchor: 0.5,
+          weight: 'bold',
+        });
+        detail.position.set(w / 2, py + panelH * (0.6 + i * 0.12));
+        layer.addChild(detail);
       });
-      detail.position.set(w / 2, py + panelH * 0.66);
-      layer.addChild(detail);
 
-      const sub = this.makeText('Handing back to the floor…', fonts.small, th.textDim, {
+      const sub = this.makeText('Handing back to the floor…', fonts.small, th.text, {
         font: th.bodyFont,
         anchor: 0.5,
         weight: 'normal',
       });
-      sub.position.set(w / 2, py + panelH * 0.82);
+      sub.position.set(w / 2, py + panelH * 0.86);
       layer.addChild(sub);
     } else {
-      const sub = this.makeText('BACK / ESC / START resumes the line', fonts.body, th.textDim, {
+      const sub = this.makeText('BACK / ESC / START resumes the line', fonts.body, th.text, {
         font: th.monoFont,
         anchor: 0.5,
         weight: 'normal',

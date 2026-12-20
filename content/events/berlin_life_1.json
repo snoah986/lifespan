@@ -6,7 +6,7 @@
   {
    "id": "ber_raisin_bombers",
    "category": "history",
-   "title": "Raisin Bombers",
+   "title": "Raisin bombers",
    "body": "The planes come in over the rooftops all day and all night, so low the windows hum. {{role.parent.firstName}} says each one is carrying coal or flour, and that the whole city is being fed from the sky.",
    "stages": [
     "early_childhood",
@@ -89,7 +89,7 @@
      "note": "26 June 1948: Allied airlift of supplies begins."
     },
     {
-     "title": "Berlin Blockade",
+     "title": "Berlin blockade",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/Berlin_Blockade",
      "year": 2026,
@@ -101,7 +101,7 @@
   {
    "id": "ber_cold_flat_blockade",
    "category": "housing",
-   "title": "One Warm Room",
+   "title": "One warm room",
    "body": "Electricity comes on for a few hours, at odd times of day, and the whole family lives in the kitchen because it is the only room with a stove. The coal ration is counted in lumps.",
    "stages": [
     "early_childhood",
@@ -177,7 +177,7 @@
    ],
    "sources": [
     {
-     "title": "Berlin Blockade",
+     "title": "Berlin blockade",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/Berlin_Blockade",
      "year": 2026,
@@ -189,7 +189,7 @@
   {
    "id": "ber_new_money_1948",
    "category": "money",
-   "title": "New Money",
+   "title": "New money",
    "body": "The new Deutsche Mark has come to the western sectors, and the Soviets say the blockade will go on until it is withdrawn. {{role.parent.firstName}} lays the first notes on the table and looks at them as if they might fly away.",
    "stages": [
     "early_childhood",
@@ -263,7 +263,7 @@
    ],
    "sources": [
     {
-     "title": "Berlin Blockade",
+     "title": "Berlin blockade",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/Berlin_Blockade",
      "year": 2026,
@@ -275,7 +275,7 @@
   {
    "id": "ber_refugee_cousins",
    "category": "family",
-   "title": "Cousins from the East",
+   "title": "Cousins from the east",
    "body": "Relatives arrive from the other side with two suitcases and a story they tell only in a low voice. They sleep in the front room until the reception centre finds them somewhere.",
    "stages": [
     "childhood",
@@ -431,7 +431,7 @@
   {
    "id": "ber_miracle_of_bern",
    "category": "leisure",
-   "title": "The Miracle of Bern",
+   "title": "The miracle of bern",
    "body": "The whole courtyard crowds into the one flat with a set, or around a radio turned up to its last notch. Three goals to two. Grown men are hugging strangers on the stairs.",
    "stages": [
     "childhood",
@@ -478,7 +478,7 @@
    ],
    "sources": [
     {
-     "title": "1954 FIFA World Cup final",
+     "title": "1954 FIFA world cup final",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/1954_FIFA_World_Cup_final",
      "year": 2026,
@@ -490,7 +490,7 @@
   {
    "id": "ber_guest_worker_colleague",
    "category": "work",
-   "title": "The New Man on the Line",
+   "title": "The new man on the line",
    "body": "A new colleague from Anatolia starts on the line beside you, with twelve words of German and a photo of three children in his breast pocket. The foreman talks to him very loudly.",
    "stages": [
     "adulthood"
@@ -568,7 +568,7 @@
   {
    "id": "ber_wall_morning",
    "category": "history",
-   "title": "Barbed Wire on a Sunday",
+   "title": "Barbed wire on a Sunday",
    "body": "You wake to the news that the sector line has been closed in the night with barbed wire and soldiers. By the afternoon there are people standing on chairs to wave across it.",
    "stages": [
     "childhood",
@@ -661,7 +661,7 @@
   {
    "id": "ber_wall_waving",
    "category": "family",
-   "title": "Waving from a Platform",
+   "title": "Waving from a platform",
    "body": "On Sundays you climb a wooden viewing platform and wave across the border strip to a grandparent in a window on the other side. Neither of you can hear the other across the strip.",
    "stages": [
     "childhood",
@@ -717,7 +717,7 @@
   {
    "id": "ber_kennedy_crowd",
    "category": "history",
-   "title": "The President on the Steps",
+   "title": "The president on the steps",
    "body": "A vast crowd fills the square in front of Rathaus Schöneberg to see the American president. When he says the German sentence, the roar comes up from the crowd like weather.",
    "stages": [
     "childhood",
@@ -801,7 +801,7 @@
   {
    "id": "ber_transit_drive",
    "category": "leisure",
-   "title": "The Transit Road",
+   "title": "The transit road",
    "body": "The drive to West Germany means the transit motorway: border guards, passport photographs compared against your face, a speed limit nobody dares break and nowhere to stop but the official rest areas.",
    "stages": [
     "childhood",
@@ -862,7 +862,7 @@
    ],
    "sources": [
     {
-     "title": "Four Power Agreement on Berlin",
+     "title": "Four power agreement on Berlin",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/Four_Power_Agreement_on_Berlin",
      "year": 2026,
@@ -1058,7 +1058,7 @@
   {
    "id": "ber_kreuzberg_flat",
    "category": "housing",
-   "title": "Coal Oven and Shared Toilet",
+   "title": "Coal oven and shared toilet",
    "body": "The flat in the back courtyard has a coal oven, a toilet on the half-landing shared with two other families and rent so low you assume there is a catch. There is: the coal is carried up four floors.",
    "stages": [
     "adulthood"
@@ -1140,7 +1140,7 @@
   {
    "id": "ber_fernsehturm_from_west",
    "category": "neighbourhood",
-   "title": "The Tower on the Other Side",
+   "title": "The tower on the other side",
    "body": "The new television tower over Alexanderplatz is visible from your side too. On sunny days the sphere throws a cross of light that Berliners call the Pope's revenge.",
    "stages": [
     "childhood",
@@ -1191,7 +1191,7 @@
   {
    "id": "ber_squat_kreuzberg",
    "category": "housing",
-   "title": "The House on the Corner",
+   "title": "The house on the corner",
    "body": "A crowd of young people have moved into an empty tenement the owners were leaving to rot. There are banners, a soup kitchen and a sign saying everyone is welcome to Sunday repairs.",
    "stages": [
     "adolescence",
@@ -1268,7 +1268,7 @@
   {
    "id": "ber_may_day_riot",
    "category": "crime",
-   "title": "Labour Day in SO 36",
+   "title": "Labour day in SO 36",
    "body": "The May Day street party in Kreuzberg tips into something else after dark: fires in the street, cobbles in the air, riot police at both ends of the Oranienstrasse.",
    "stages": [
     "adolescence",
@@ -1350,7 +1350,7 @@
   {
    "id": "ber_love_parade",
    "category": "leisure",
-   "title": "A Hundred and Fifty People and a Lorry",
+   "title": "A hundred and fifty people and a lorry",
    "body": "Someone has organised a demonstration under the motto Peace, Joy, Pancakes, which turns out to be about a hundred and fifty people and music on the Kurfürstendamm. It is very small and very loud.",
    "stages": [
     "adolescence",
@@ -1401,7 +1401,7 @@
    ],
    "sources": [
     {
-     "title": "Love Parade",
+     "title": "Love parade",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/Love_Parade",
      "year": 2026,
@@ -1413,7 +1413,7 @@
   {
    "id": "ber_wall_opens_night",
    "category": "history",
-   "title": "The Night of the Ninth",
+   "title": "The night of the ninth",
    "body": "Someone at a press conference has said the border is open, and now thousands are at Bornholmer Strasse and the guards are lifting the barrier. People are crying and handing out sparkling wine to strangers.",
    "stages": [
     "childhood",
@@ -1508,7 +1508,7 @@
   {
    "id": "ber_welcome_money",
    "category": "money",
-   "title": "A Hundred Marks Welcome",
+   "title": "A hundred marks welcome",
    "body": "Visitors from the East queue round the block outside the banks for their welcome money, a hundred D-Marks, which each visitor may collect once a year, then queue again outside every shop.",
    "stages": [
     "childhood",
@@ -1572,7 +1572,7 @@
   {
    "id": "ber_wall_pecker",
    "category": "money",
-   "title": "Wall Peckers",
+   "title": "Wall peckers",
    "body": "All along the Wall people are chipping at the concrete with hammers and chisels and selling the pieces to tourists, the painted side up.",
    "stages": [
     "childhood",
@@ -1654,7 +1654,7 @@
   {
    "id": "ber_monetary_union_shop",
    "category": "work",
-   "title": "The Day the D-Mark Went East",
+   "title": "The day the d-mark went east",
    "body": "Monetary union. The East's shops empty their shelves overnight and fill them with Western brands. Over there, people queued outside the banks at midnight for a currency they have wanted for years.",
    "stages": [
     "adulthood"
@@ -1764,7 +1764,7 @@
   {
    "id": "ber_east_flat_1990s",
    "category": "housing",
-   "title": "Prenzlauer Berg, Cheap",
+   "title": "Prenzlauer berg, cheap",
    "body": "Flats in the old East are going for almost nothing: coal ovens, bullet marks in the façade, a toilet on the landing and owners nobody can find. Half your friends have moved over.",
    "stages": [
     "adulthood"
@@ -1849,7 +1849,7 @@
   {
    "id": "ber_allies_leave",
    "category": "history",
-   "title": "The Last Parade",
+   "title": "The last parade",
    "body": "The Allied troops are leaving, after half a century. The Americans, British and French march down the boulevards one last time, and an odd number of Berliners find they are crying.",
    "stages": [
     "childhood",
@@ -1907,7 +1907,7 @@
   {
    "id": "ber_wrapped_reichstag",
    "category": "leisure",
-   "title": "The Wrapped Reichstag",
+   "title": "The wrapped Reichstag",
    "body": "The Reichstag has been wrapped in silver fabric and rope by two artists, and the meadow in front of it has become the biggest picnic in Europe.",
    "stages": [
     "childhood",
@@ -1972,7 +1972,7 @@
   {
    "id": "ber_building_site",
    "category": "neighbourhood",
-   "title": "The Biggest Building Site in Europe",
+   "title": "The biggest building site in Europe",
    "body": "Potsdamer Platz is a hole full of cranes on the old death strip, and everyone has a view about what is going up.",
    "stages": [
     "childhood",
@@ -2029,7 +2029,7 @@
   {
    "id": "ber_capital_moves",
    "category": "work",
-   "title": "The Bonners Arrive",
+   "title": "The bonners arrive",
    "body": "The government is moving from Bonn and bringing thousands of civil servants who ask where to buy good bread and complain about the dog dirt.",
    "stages": [
     "adulthood"
@@ -2179,7 +2179,7 @@
   {
    "id": "ber_jobcentre_hartz",
    "category": "money",
-   "title": "The Jobcenter Letter",
+   "title": "The Jobcenter letter",
    "body": "The letter from the Jobcenter is four pages long, uses the word 'integration' eleven times and asks you to account for every euro in your savings and every square metre of your flat.",
    "stages": [
     "adulthood"
@@ -2264,7 +2264,7 @@
   {
    "id": "ber_world_cup_2006",
    "category": "leisure",
-   "title": "A Summer of Flags",
+   "title": "A summer of flags",
    "body": "The World Cup is in Germany and the fan mile in front of the Brandenburg Gate is full every night. For the first time in living memory, people hang the flag out of their windows without embarrassment.",
    "stages": [
     "childhood",
@@ -2328,7 +2328,7 @@
    ],
    "sources": [
     {
-     "title": "2006 FIFA World Cup final",
+     "title": "2006 FIFA world cup final",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_final",
      "year": 2026,
@@ -2340,7 +2340,7 @@
   {
    "id": "ber_rent_rise_letter",
    "category": "housing",
-   "title": "The Modernisation Letter",
+   "title": "The modernisation letter",
    "body": "The new owners of your building announce a 'modernisation': a lift, new windows, a balcony nobody asked for, and a rent that will rise to match.",
    "stages": [
     "adulthood"
@@ -2439,7 +2439,7 @@
   {
    "id": "ber_refugee_volunteer",
    "category": "neighbourhood",
-   "title": "Outside the Registration Office",
+   "title": "Outside the registration office",
    "body": "Hundreds of new arrivals are sleeping outside the city's registration office, waiting to be counted. Volunteers are handing out water, nappies and phone chargers from folding tables.",
    "stages": [
     "adolescence",
@@ -2517,7 +2517,7 @@
   {
    "id": "ber_breitscheidplatz",
    "category": "history",
-   "title": "The Christmas Market",
+   "title": "The Christmas market",
    "body": "A lorry has been driven into the Christmas market at Breitscheidplatz, under the broken church. The city goes very quiet. Three days later, the market opens again.",
    "stages": [
     "adolescence",
@@ -2574,7 +2574,7 @@
   {
    "id": "ber_ber_never_opens",
    "category": "neighbourhood",
-   "title": "The Airport That Wasn't",
+   "title": "The airport that wasn't",
    "body": "The new airport was meant to open years ago. It is now a national joke with a fire-safety system nobody can get to work, and every Berliner has a theory.",
    "stages": [
     "adolescence",
@@ -2619,7 +2619,7 @@
    ],
    "sources": [
     {
-     "title": "Berlin Brandenburg Airport",
+     "title": "Berlin Brandenburg airport",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/Berlin_Brandenburg_Airport",
      "year": 2026,
@@ -2631,7 +2631,7 @@
   {
    "id": "ber_tegel_last_flight",
    "category": "neighbourhood",
-   "title": "Tegel Goes Quiet",
+   "title": "Tegel goes quiet",
    "body": "The last plane leaves Tegel and the north-west of the city hears silence for the first time in decades. People stand on balconies to watch it go.",
    "stages": [
     "childhood",
@@ -2677,7 +2677,7 @@
    ],
    "sources": [
     {
-     "title": "Berlin Tegel Airport",
+     "title": "Berlin Tegel airport",
      "publisher": "Wikipedia (en)",
      "url": "https://en.wikipedia.org/wiki/Berlin_Tegel_Airport",
      "year": 2026,
@@ -2689,7 +2689,7 @@
   {
    "id": "ber_election_queue",
    "category": "politics",
-   "title": "Two Hours to Vote",
+   "title": "Two hours to vote",
    "body": "The polling station has run out of the right ballot papers, the marathon has closed the roads and the queue goes round the block. People are still voting after the first results come in.",
    "stages": [
     "adulthood",
@@ -2761,7 +2761,7 @@
   {
    "id": "ber_cold_war_childhood_memory",
    "category": "family",
-   "title": "The Envelope in the Drawer",
+   "title": "The envelope in the drawer",
    "body": "Clearing out {{role.parent.firstName:possessive}} flat, you find an old envelope with two columns of family names, one for each side of the Wall. Some names have a line through them and a date.",
    "stages": [
     "adulthood",
@@ -2826,7 +2826,7 @@
   {
    "id": "ber_marathon",
    "category": "health",
-   "title": "Forty-Two Kilometres Through Berlin",
+   "title": "Forty-two kilometres through Berlin",
    "body": "The marathon runs through both halves of the city, past places that used to be on opposite sides of a wall. Training starts in the dark in March.",
    "stages": [
     "adulthood"
@@ -2907,7 +2907,7 @@
   {
    "id": "ber_late_night_spaeti",
    "category": "neighbourhood",
-   "title": "The Corner Shop at Two in the Morning",
+   "title": "The corner shop at two in the morning",
    "body": "The corner shop below your flat is open until the small hours and sells beer, tobacco, newspapers and advice. The owner knows everyone's business and keeps most of it to himself.",
    "stages": [
     "adulthood"

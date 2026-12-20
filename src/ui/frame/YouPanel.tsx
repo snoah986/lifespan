@@ -16,6 +16,7 @@ import { Portrait, type PortraitSubject } from './Portrait';
 import { statWord, type Scale } from './words';
 import { useProfiles } from './Profiles';
 import type { StatKey } from './dossier';
+import { youPageAccess } from '../lifeGates';
 
 export function subjectOf(p: Person, day: Day): PortraitSubject {
   return { id: p.id, firstName: p.firstName, surname: p.surname, sex: p.sex, age: ageOf(p, day), year: yearOfDay(p.deathDay ?? day), familyKey: p.surname, dead: !isAlive(p) };
@@ -46,15 +47,15 @@ export function StatWordView({ scale, value, label, showLabel = true, drill }: {
 }
 
 /** A money figure that opens its history. */
-function MoneyDrill({ label, text, drill, value }: { label: string; text: string; drill?: StatKey; value: number }) {
+function MoneyDrill({ label, text, drill, value, negative }: { label: string; text: string; drill?: StatKey; value: number; negative?: boolean }) {
   const { openStat } = useProfiles();
   return drill ? (
-    <button type="button" data-nav className="money-drill" onClick={() => openStat(drill, value, text)} title="Open the history">
+    <button type="button" data-nav className={`money-drill${negative ? ' tone-bad' : ''}`} onClick={() => openStat(drill, value, text)} title="Open the history">
       <dt>{label}</dt>
       <dd>{text}</dd>
     </button>
   ) : (
-    <div>
+    <div className={negative ? 'tone-bad' : ''}>
       <dt>{label}</dt>
       <dd>{text}</dd>
     </div>
@@ -69,6 +70,7 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
   const job = p.job;
   const career = job && careerById(job.careerId);
   const milestone = nextMilestone(game);
+  const access = youPageAccess(game.age);
   return (
     <aside className="you-panel">
       <div className="you-id">
@@ -81,17 +83,23 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
           <p className="meta">{job && career ? `${career.titles[job.level]}` : p.retired ? 'Retired' : p.education.stage !== 'finished' && p.education.stage !== 'none' ? 'At school' : game.age < 5 ? 'Too young for anything but this' : 'Not working'}</p>
         </div>
       </div>
-      <dl className="you-money">
-        <MoneyDrill label="In hand" text={formatMoney(p.money, { date: s.day })} drill="money" value={whole(p.money)} />
-        <MoneyDrill label="Worth" text={formatMoney(estateValue(s), { date: s.day })} drill="estate" value={whole(estateValue(s))} />
-        {job && <MoneyDrill label="A week" text={formatMoney(weeklyWage(game.sim), { date: s.day })} value={0} />}
-      </dl>
+      {access.showMoney && (
+        <dl className="you-money">
+          <MoneyDrill label="In hand" text={formatMoney(p.money, { date: s.day })} drill="money" value={whole(p.money)} negative={p.money.units < 0n} />
+          <MoneyDrill label="Worth" text={formatMoney(estateValue(s), { date: s.day })} drill="estate" value={whole(estateValue(s))} negative={estateValue(s).units < 0n} />
+          {job && <MoneyDrill label="A week" text={formatMoney(weeklyWage(game.sim), { date: s.day })} value={0} negative={weeklyWage(game.sim).units < 0n} />}
+        </dl>
+      )}
       <div className="you-stats">
         <StatWordView scale="health" value={p.health} label="Health" drill="health" />
         <StatWordView scale="happiness" value={p.happiness} label="Mood" drill="happiness" />
         <StatWordView scale="stress" value={p.stress} label="Stress" drill="stress" />
-        <StatWordView scale="attribute" value={p.attributes.intelligence} label="Smarts" />
-        <StatWordView scale="attribute" value={p.attributes.appearance} label="Looks" />
+        {access.showAttributes && (
+          <>
+            <StatWordView scale="attribute" value={p.attributes.intelligence} label="Smarts" />
+            <StatWordView scale="attribute" value={p.attributes.appearance} label="Looks" />
+          </>
+        )}
       </div>
       {milestone && (
         <div className="you-next" title={`${milestone.text} at ${milestone.age}`}>

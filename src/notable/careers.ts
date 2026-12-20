@@ -504,7 +504,7 @@ const CAREER_LIST: NotableCareerDef[] = [
     accent: 'crimson',
     kicker: 'Syndicate Initiation',
     blurb: 'Turf, lieutenants, a customs route and a heat radar that never quite goes quiet.',
-    minAge: 16,
+    minAge: 18,
     fullAge: 16,
     youth: { title: 'Corner Lookout', hint: 'Learn the street before the table has a chair for you.', module: 'lookout' },
     entry: {

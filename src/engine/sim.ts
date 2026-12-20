@@ -3,10 +3,10 @@
  * helpers for people, ages, data-path resolution and text rendering.
  */
 import { ATTRIBUTES, type AttributeId } from './attributes';
-import { addYears, yearOfDay, yearsBetween, type Day } from './calendar';
+import { addYears, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
 import { evalCondition, type ConditionScope } from './conditions';
 import type { Condition } from './conditionTypes';
-import { add, compare, money, scale, type Money } from './money';
+import { add, compare, money, multiply, scale, type Money } from './money';
 import { createRng, RNG_STREAMS, type RngSet, type RngStreamName, type RandomStream } from './rng';
 import type { GameState, Npc, Person, Player, Pronouns, Sex } from './state';
 import { careerById } from '../data/careers';
@@ -90,10 +90,11 @@ export interface NewPersonOptions {
 
 export function createPerson(sim: Pick<Sim, 'state'>, rng: RandomStream, opts: NewPersonOptions): Person {
   const sex = opts.sex ?? (rng.chance(0.5) ? 'female' : 'male');
+  const surname = opts.surname ?? randomSurname(sim.state.region, rng);
   return {
     id: `p${(sim.state.nextId++).toString(36)}`,
-    firstName: givenName(sim.state.region, sex, yearOfDay(opts.birthDay), rng),
-    surname: opts.surname ?? randomSurname(sim.state.region, rng),
+    firstName: givenName(sim.state.region, sex, yearOfDay(opts.birthDay), rng, surname),
+    surname,
     sex,
     pronouns: pronounsFor(sex),
     birthDay: opts.birthDay,
@@ -152,6 +153,17 @@ export function netWorth(player: Player): Money {
 
 export const gbp = (units: bigint): Money => money('GBP', units);
 
+/**
+ * Pay for a young worker as a share of the adult rate. ASSUMED until content/economics carries sourced youth
+ * rates: under-18s earn 60% of the adult rate, 18-20 year-olds 80%. Older workers get the full rate.
+ */
+export function youthWageMultiplier(age: number): number {
+  if (age < 16) return 0;
+  if (age < 18) return 0.6;
+  if (age < 21) return 0.8;
+  return 1;
+}
+
 /** The player's weekly wage (0 if not working). */
 export function weeklyWage(sim: Sim): Money {
   const job = sim.state.player.job;
@@ -160,7 +172,8 @@ export function weeklyWage(sim: Sim): Money {
   const career = careerById(job.careerId);
   const mult = career ? career.wage[job.level] : 1;
   const base = money(awe.currency, BigInt(Math.round(Number(awe.units) * mult * (1 + (job.raise ?? 0)))));
-  return scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
+  const paid = scale(base, BigInt(10_000 + sim.state.policyModifiers.wageBp + macroState(sim.state).wageBp), 10_000n);
+  return multiply(paid, youthWageMultiplier(playerAge(sim)));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -300,8 +313,14 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
       return yearOfDay(s.day);
     case 'age':
       return playerAge(sim);
-    case 'date':
-      return s.day;
+    case 'date': {
+      if (parts.length === 1) return s.day;
+      const ymd = ymdFromDay(s.day);
+      if (parts[1] === 'month') return ymd.month;
+      if (parts[1] === 'day') return ymd.day;
+      if (parts[1] === 'year') return ymd.year;
+      return undefined;
+    }
     case 'world':
       return parts[1] === 'averageWage' ? sim.economy.averageWeeklyEarnings(s.country, s.day) : worldField(s, parts.slice(1));
     default:

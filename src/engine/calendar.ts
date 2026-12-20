@@ -63,6 +63,16 @@ export function addYears(d: Day, years: number): Day {
   return ymdFromDay(target).month === month ? target : dayFromYmd(year + years, month + 1, 1) - 1;
 }
 
+/** Calendar month arithmetic: the same day of the month, clamped to the month's last day, no drift. */
+export function addMonths(d: Day, months: number): Day {
+  const { year, month, day } = ymdFromDay(d);
+  const total = (year * 12 + (month - 1)) + months;
+  const ty = Math.floor(total / 12);
+  const tm = ((total % 12) + 12) % 12 + 1;
+  const last = dayFromYmd(ty, tm + 1, 1) - 1;
+  return Math.min(dayFromYmd(ty, tm, day), last);
+}
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /** "20 July 1969" (UK) or "July 20, 1969" (US). */

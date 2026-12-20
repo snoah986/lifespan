@@ -2,9 +2,10 @@
  * The garage: three cars, bought outright or on a five-year loan. Prices are quoted in weeks of local pay, and the
  * running cost (insurance, tax, servicing) is charged weekly alongside the loan payment.
  */
+import { ageRuleReason, minimumAge } from '../engine/ageRules';
 import { log } from '../engine/events';
 import { formatMoney, multiply, sub, zero, type Money } from '../engine/money';
-import { newId, type Sim } from '../engine/sim';
+import { newId, playerAge, type Sim } from '../engine/sim';
 import type { OwnedVehicle } from '../engine/state';
 import { mortgageWeeklyPayment } from './finance';
 
@@ -61,6 +62,11 @@ export function buyVehicle(sim: Sim, kind: VehicleKind, mode: 'cash' | 'finance'
   const p = sim.state.player;
   const assets = p.assets;
   if (!assets) return 'Your household accounts are not ready for a car yet.';
+  const ageGate = ageRuleReason(sim, 'car');
+  if (ageGate) return `Not old enough to drive yet. ${ageGate}`;
+  if (mode === 'finance' && playerAge(sim) < minimumAge(sim, 'carFinance')) {
+    return `No car finance until you are ${minimumAge(sim, 'carFinance')}. Cash only for now.`;
+  }
   if (assets.vehicle) return `You already run the ${assets.vehicle.label.toLowerCase()}. Sell it before buying another.`;
   const quote = vehicleQuote(sim, kind, mode);
   if (p.money.units < quote.deposit.units) {

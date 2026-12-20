@@ -1,0 +1,435 @@
+{
+  "kind": "economics",
+  "id": "berlin_weekly_rent",
+  "description": "Weekly net cold rent (Nettokaltmiete, before heating and service charges) of a modelled 60 m2 Berlin flat at the Mietspiegel comparative rent (a stand-in for existing tenancies). Anchored to the Berliner Mietspiegel city averages for survey years 2014-2023 (IBB Tabellenband 2025, Tab. 23); earlier years hold rent at its 2014 share of German average earnings and are model estimates. Before 1990 this stands for West Berlin. New lets cost far more than sitting tenancies (IBB median asking rent 2025: 15.78 EUR/m2).",
+  "country": "DE",
+  "city": "berlin",
+  "metric": "weekly_rent",
+  "unit": "euro_cents",
+  "points": [
+    {
+      "year": 1945,
+      "value": 520,
+      "unit": "reichspfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1948 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52. 1945-1947 held at the 1948 level, in Reichsmark."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1948,
+      "value": 520,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1948 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1950,
+      "value": 741,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1950 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1955,
+      "value": 1066,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1955 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1960,
+      "value": 1429,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1960 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1965,
+      "value": 2162,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1965 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1970,
+      "value": 3126,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1970 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1975,
+      "value": 5109,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1975 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1980,
+      "value": 6908,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1980 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1985,
+      "value": 8267,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1985 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1990,
+      "value": 9827,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1990 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 1995,
+      "value": 11870,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 1995 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2000,
+      "value": 12711,
+      "unit": "pfennig",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 2000 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2005,
+      "value": 6842,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 2005 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2010,
+      "value": 7297,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2015 (survey date 09/2014), Insgesamt 5.84 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_average_weekly_earnings (SGB VI Anlage 1 Durchschnittsentgelt / 52.18)",
+          "publisher": "Deutsche Rentenversicherung / BMAS",
+          "url": "https://www.gesetze-im-internet.de/sgb_6/anlage_1.html",
+          "note": "Model estimate: the 2014 Berlin Mietspiegel average (5.84 EUR/m2 net cold) scaled by the de_average_weekly_earnings pack to 2010 (rent held at the 2014 share of average pay), for a modelled 60 m2 flat, monthly x 12/52."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2014,
+      "value": 8086,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2015), insgesamt 5.84 EUR/m2 net cold per month, survey date 09/2014. Weekly figure is a modelled 60 m2 flat, x 12/52."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2016,
+      "value": 8848,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2017), insgesamt 6.39 EUR/m2 net cold per month, survey date 09/2016. Weekly figure is a modelled 60 m2 flat, x 12/52."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2018,
+      "value": 9305,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2019), insgesamt 6.72 EUR/m2 net cold per month, survey date 09/2018. Weekly figure is a modelled 60 m2 flat, x 12/52."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2020,
+      "value": 9402,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2021, an index update), insgesamt 6.79 EUR/m2 net cold per month, reference date 09/2020. Weekly figure is a modelled 60 m2 flat, x 12/52."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2022,
+      "value": 9914,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2023, an index update), insgesamt 7.16 EUR/m2 net cold per month, reference date 09/2022. Weekly figure is a modelled 60 m2 flat, x 12/52."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2023,
+      "value": 9983,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Tab. 23: ortsuebliche Vergleichsmiete (Berliner Mietspiegel 2024), insgesamt 7.21 EUR/m2 net cold per month, survey date 09/2023. Weekly figure is a modelled 60 m2 flat, x 12/52."
+        }
+      ],
+      "confidence": "medium"
+    },
+    {
+      "year": 2025,
+      "value": 10428,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2024 (survey date 09/2023), 7.21 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_cpi (Destatis consumer price index, rebased 2023 = 100)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www-genesis.destatis.de/genesis/online?operation=table&code=61111-0001",
+          "note": "Model estimate: 2023 anchor carried forward with the de_cpi pack. New lets cost far more: the IBB median asking rent was 15.74 EUR/m2 in 2024 and 15.78 in 2025."
+        }
+      ],
+      "confidence": "low"
+    },
+    {
+      "year": 2026,
+      "value": 10698,
+      "unit": "euro_cents",
+      "sources": [
+        {
+          "title": "IBB Wohnungsmarktbericht 2025, Tabellenband",
+          "publisher": "Investitionsbank Berlin",
+          "url": "https://www.ibb.de/media/dokumente/publikationen/berliner-wohnungsmarkt/wohnungsmarktbericht/2025/ibb-wmb_tabellenband_2025_bf.pdf",
+          "note": "Anchor: Tab. 23, Mietspiegel 2024 (survey date 09/2023), 7.21 EUR/m2."
+        },
+        {
+          "title": "LIFESPAN pack de_cpi (Destatis consumer price index, rebased 2023 = 100)",
+          "publisher": "Statistisches Bundesamt (Destatis)",
+          "url": "https://www-genesis.destatis.de/genesis/online?operation=table&code=61111-0001",
+          "note": "Model estimate: 2023 anchor carried forward with the de_cpi pack. New lets cost far more: the IBB median asking rent was 15.74 EUR/m2 in 2024 and 15.78 in 2025."
+        }
+      ],
+      "confidence": "low"
+    }
+  ]
+}

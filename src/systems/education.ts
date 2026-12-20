@@ -4,7 +4,7 @@
  *   school-leaving age: 15 (until 1972), then 16 (ROSLA, effective 1972–73)
  *   at leaving age: stay on (sixth form, A-levels at 18) or leave · 18: university (3 years) if A-levels are good enough
  */
-import { yearOfDay } from '../engine/calendar';
+import { dayFromYmd, yearOfDay, ymdFromDay } from '../engine/calendar';
 import { systemCard, log } from '../engine/events';
 import { clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
@@ -14,6 +14,57 @@ import { byRegion } from '../world/countries';
 
 export function schoolLeavingAge(year: number): number {
   return year >= 1973 ? 16 : 15;
+}
+
+/**
+ * The day the Leaving Age card fires: the end of the summer after Year 11, once the exams are sat.
+ * A child born in February is 16 by then; a child born in September sits GCSEs at 15 and leaves after the summer.
+ */
+export function schoolLeavingDay(birthDay: number): number {
+  const { year: birthYear } = ymdFromDay(birthDay);
+  const leaveAge = schoolLeavingAge(birthYear + 16);
+  return dayFromYmd(birthYear + leaveAge, 8, 31);
+}
+
+/**
+ * Raising of the participation age: read from the active laws pack (a law tagged `raising_participation_age`).
+ * No hard-coded date; until Agent C supplies the sourced entry the lower leaving age stands.
+ */
+export function raisingParticipationAge(sim: Sim): number | undefined {
+  const active = new Set(sim.state.activeLaws);
+  for (const law of sim.content.laws.values()) {
+    if (active.has(law.id) && law.tags.includes('raising_participation_age')) return 18;
+  }
+  return undefined;
+}
+
+/** Fires the Leaving Age card once, after the summer exams, not on the birthday before them. */
+export function leavingSchoolCheck(sim: Sim): Card[] {
+  const s = sim.state;
+  const p = s.player;
+  const ed = p.education;
+  if (ed.stage !== 'secondary') return [];
+  if (s.eventHistory.leave_school?.length) return [];
+  if (s.day < schoolLeavingDay(p.birthDay)) return [];
+  const year = yearOfDay(s.day);
+  const schoolBonus = ed.school === 'grammar' || ed.school === 'private' ? 2 : ed.school === 'secondary_modern' && year < 1965 ? -3 : 0;
+  if (academicScore(sim) + courseworkBonus(sim) + schoolBonus + (sim.rng.events.next() - 0.5) * 4 >= 9.5) ed.level = 1;
+  const participation = raisingParticipationAge(sim);
+  const choices = [
+    ...(ed.level >= 1 ? [{ id: 'stay_on', label: 'Stay on for A-levels', tags: ['+Qualifications', 'University route', 'No wage yet'] }] : []),
+    ...(participation ? [{ id: 'training', label: 'Start college or an apprenticeship', tags: ['+Qualifications', 'Training to 18', 'No wage yet'] }] : []),
+    ...(participation ? [] : [{ id: 'leave', label: 'Leave school and find work', tags: ['+Wage now', 'Jobs open', 'School ends'] }]),
+  ];
+  (s.eventHistory.leave_school ??= []).push(s.day);
+  return [systemCard(sim, 'leave_school', {
+    title: 'Leaving Age',
+    body: write(sim, (ed.level >= 1
+      ? 'Your results are good enough to stay on into the sixth form. Some of your friends have already been promised jobs. {{@leaving_school_mood}}'
+      : 'The results are not much to write home about. Most of your year is leaving for work, and nobody expects otherwise. {{@leaving_school_mood}}')
+      + (participation ? ` You have to stay in education or training until you are ${participation}.` : '')),
+    choices,
+    category: 'school',
+  })];
 }
 
 
@@ -61,24 +112,6 @@ export function onBirthdayEducation(sim: Sim): Card[] {
     }
   }
 
-  const leaving = schoolLeavingAge(year);
-  if (age === leaving && ed.stage === 'secondary') {
-    // O-levels / CSEs / GCSEs
-    const schoolBonus = ed.school === 'grammar' || ed.school === 'private' ? 2 : ed.school === 'secondary_modern' && year < 1965 ? -3 : 0;
-    if (academicScore(sim) + courseworkBonus(sim) + schoolBonus + (sim.rng.events.next() - 0.5) * 4 >= 9.5) ed.level = 1;
-    cards.push(systemCard(sim, 'leave_school', {
-      title: 'Leaving Age',
-      body: write(sim, ed.level >= 1
-        ? 'Your results are good enough to stay on into the sixth form. Some of your friends have already been promised jobs. {{@leaving_school_mood}}'
-        : 'The results are not much to write home about. Most of your year is leaving for work, and nobody expects otherwise. {{@leaving_school_mood}}'),
-      choices: [
-        ...(ed.level >= 1 ? [{ id: 'stay_on', label: 'Stay on for A-levels', tags: ['+Qualifications', 'University route', 'No wage yet'] }] : []),
-        { id: 'leave', label: 'Leave school and find work', tags: ['+Wage now', 'Jobs open', 'School ends'] },
-      ],
-      category: 'school',
-    }));
-  }
-
   if (age === 18 && ed.stage === 'sixth_form') {
     const good = academicScore(sim) + courseworkBonus(sim) + (sim.rng.events.next() - 0.5) * 4 >= 10;
     ed.level = good ? 2 : ed.level;
@@ -122,6 +155,10 @@ export function resolveEducationChoice(sim: Sim, kind: string, choiceId: string)
     if (choiceId === 'stay_on') {
       ed.stage = 'sixth_form';
       return 'Two more years of uniforms and homework, then.';
+    }
+    if (choiceId === 'training') {
+      ed.stage = 'sixth_form';
+      return 'A college place or an apprenticeship, with training on the timetable until you are 18.';
     }
     ed.stage = 'finished';
     return 'You walk out of the gates for the last time and do not look back. Much.';

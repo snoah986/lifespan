@@ -21,6 +21,7 @@ import { openCases, recordCrimeCase } from '../engine/justiceLedger';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { leavePath, nudge } from './effects';
+import { isYouth, offenceName, youthCourtName } from '../systems/youthJustice';
 import { addToStash, awe, card, cash, crimeHeat, heatOf, imprison, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
 import type { ContactKind, CrewMember, CrewRole, PathState } from './types';
 import {
@@ -1429,8 +1430,11 @@ export function arrestCard(sim: Sim): Card {
   const good = multiply(awe(sim), 4);
   const top = multiply(awe(sim), 15);
   const can = (m: ReturnType<typeof awe>) => s.player.money.units >= m.units;
+  const offence = offenceName(sim);
+  const youth = isYouth(sim);
+  const courtNote = youth ? ` Because you are under 18, the case goes to the ${youthCourtName(sim)} and an appropriate adult will sit with you.` : '';
   return {
-    ...card(sim, 'path_arrest', 'Arrested', write(sim, `A knock at six in the morning: two detectives, a warrant and a {{uk:Black Maria|us:squad car}} at the kerb. After a long day in an interview room you are charged.${c.rank >= 2 ? ' They know more about your business than you would like.' : ''} First, who is going to defend you?`), { significance: 4, interrupt: 'danger' }),
+    ...card(sim, 'path_arrest', `Charged: ${offence}`, write(sim, `A knock at six in the morning: two detectives, a warrant and a {{uk:Black Maria|us:squad car}} at the kerb. After a long day in an interview room you are charged with ${offence}.${courtNote}${c.rank >= 2 ? ' They know more about your business than you would like.' : ''} First, who is going to defend you?`), { significance: 4, interrupt: 'danger' }),
     choices: [
       { id: 'duty', label: byRegion(s.region, { uk: 'The duty solicitor', us: 'The public defender', de: 'A court-appointed defence lawyer' }), hint: 'Free, overworked, and meeting you for the first time this morning.' },
       ...(can(good) ? [{ id: 'brief', label: `A good ${byRegion(s.region, { uk: 'brief', us: 'lawyer', de: 'Anwalt' })} (${cash(sim, good)})`, hint: 'Better odds in court and a better deal on a plea.' }] : []),
@@ -1441,13 +1445,16 @@ export function arrestCard(sim: Sim): Card {
 
 export function trialCard(sim: Sim): Card {
   const c = paths(sim).crime;
+  const offence = offenceName(sim);
+  const youth = isYouth(sim);
+  const where = youth ? ` In the ${youthCourtName(sim)} an appropriate adult sits beside you.` : '';
   const choices: Card['choices'] = [
     { id: 'plead_guilty', label: 'Plead guilty', hint: 'A lighter sentence, and it is over sooner.' },
     { id: 'fight', label: 'Fight it in court', hint: 'Walk free, or go down for longer. A good lawyer helps.' },
   ];
   if (c.rank >= 2 || crewOf(c).length > 0) choices.push({ id: 'deal', label: 'Give them a name', hint: 'A much lighter sentence for information. The person you name will not forget.' });
   if (c.rank >= 3 || hasRole(c, 'muscle')) choices.push({ id: 'lean', label: 'Have a word with a witness', hint: 'People can be persuaded. It is noticed when they are.' });
-  return { ...card(sim, 'path_trial', 'The case against you', 'The papers are served. Your lawyer reads them twice and asks how you would like to play it.', { significance: 4, interrupt: 'danger' }), choices };
+  return { ...card(sim, 'path_trial', `The case against you: ${offence}`, `The papers are served, naming ${offence}.${where} Your lawyer reads them twice and asks how you would like to play it.`, { significance: 4, interrupt: 'danger' }), choices };
 }
 
 /** Lawyer chosen: pay, record it, and the disloyal talk. Returns text; the trial card follows (paths.ts queues it). */

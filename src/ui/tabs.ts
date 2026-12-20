@@ -23,13 +23,14 @@ export function careerTabLabel(id: CareerTab): string {
   return CAREER_TABS.find((tab) => tab.id === id)?.label ?? 'Overview';
 }
 
-export type CrimeTab = 'scores' | 'crew' | 'supply' | 'heat';
+export type CrimeTab = 'scores' | 'crew' | 'supply' | 'heat' | 'laundry';
 
 export const CRIME_TABS: readonly { id: CrimeTab; label: string; hint: string }[] = [
   { id: 'scores', label: 'Scores & Ops', hint: 'Street hustles, prep and the call you make mid-score.' },
   { id: 'crew', label: 'Crew & Turf', hint: 'Named people, fair cuts, lieutenants and the factions around you.' },
   { id: 'supply', label: 'Supply & OpSec', hint: 'Routes, quality, safehouses, phones and sweeps.' },
   { id: 'heat', label: 'Heat & Stash', hint: 'Police heat, leverage, laundering and how it ends.' },
+  { id: 'laundry', label: 'Stash & Wash', hint: 'Hidden cash, laundering, exile and leverage — moved here from Lifestyle.' },
 ] as const;
 
 /** Which Crime sub-tab an action's group belongs to. Unknown and entry actions go to Scores. */

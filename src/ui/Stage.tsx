@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { formatDate, seasonOf, yearOfDay } from '../engine/calendar';
 import type { Game } from '../engine/game';
 import { estateValue } from '../engine/annals';
-import { currencySymbol, toMajor } from '../engine/money';
+import { formatMoney, fromMajor, toMajor } from '../engine/money';
 import { isAlive } from '../engine/sim';
 import { createRng } from '../engine/rng';
 import { careerById } from '../data/careers';
@@ -150,12 +150,7 @@ function activePathStanding(game: Game): number {
 }
 
 function money(game: Game, major: number): string {
-  const sym = currencySymbol(game.state.player.money.currency, game.state.day);
-  const a = Math.abs(major);
-  const sign = major < 0 ? '−' : '';
-  if (a >= 1e6) return `${sign}${sym}${(a / 1e6).toFixed(2)}m`;
-  if (a >= 1e4) return `${sign}${sym}${Math.round(a / 1e3)}k`;
-  return `${sign}${sym}${Math.round(a).toLocaleString('en-GB')}`;
+  return formatMoney(fromMajor(game.state.player.money.currency, major), { date: game.state.day, style: 'compact' });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

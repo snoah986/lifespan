@@ -26,7 +26,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Five Past Five on Friday",
+      "title": "Five past five on Friday",
       "body": "You already have your coat on when {{role.boss.firstName}} leans against the doorframe. {{A big order has come in late|Someone has gone sick on the morning shift|Head office wants the figures by Monday}} and {{role.boss:he}} needs a pair of hands tomorrow morning. {{@era_weather}}",
       "choices": [
         {
@@ -165,7 +165,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Slip in the Tea Room",
+      "title": "A slip in the tea room",
       "body": "Over lukewarm tea, {{role.colleague.firstName}} passes round a ballot over {{the overtime ban|the tea-break cuts|the shift bonus dispute}}. Half the room is watching which way you lean.",
       "choices": [
         {
@@ -279,7 +279,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The New Starter",
+      "title": "The new starter",
       "body": "{{role.colleague.firstName}} is three days into the job and already falling foul of every unwritten rule in the place, from {{whose mug is whose|how the filing is actually done|who not to bother before ten}}. Everyone else is quietly watching {{role.colleague:him}} flounder. Somebody sets down {{@era_drink_cup}} beside you.",
       "choices": [
         {
@@ -367,7 +367,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Memo on the Board",
+      "title": "The memo on the board",
       "body": "The senior post you have practically been doing for six months goes to {{role.colleague.firstName}}, who arrived a year after you and happens to {{play golf with the manager|have the right accent|laugh loudest at old jokes}}. {{role.boss.firstName}} sends round a polite memo.",
       "choices": [
         {
@@ -490,7 +490,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Just Sign the Sheet",
+      "title": "Just sign the sheet",
       "body": "{{role.boss.firstName}} wants the {{safety log|accounts sign-off|dispatch docket|inspection form}} cleared before five, even though half the checks have not been run. 'Everybody signs it,' {{role.boss:he}} says.",
       "choices": [
         {
@@ -624,7 +624,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "One Desk Too Many",
+      "title": "One desk too many",
       "body": "Rumours of cuts have been floating round {{neighbourhood.name}} all month. {{role.boss.firstName}} calls you in quietly and asks how {{role.colleague.firstName}} has really been pulling {{role.colleague:his}} weight.",
       "choices": [
         {
@@ -736,7 +736,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Above the Pub in December",
+      "title": "Above the pub in December",
       "body": "Tinsel droops over a lukewarm buffet. By nine o'clock, {{role.boss.firstName}} is three drinks in and telling anybody still listening about {{a broken marriage|how nobody appreciates management|what head office really earns}}. Somebody has brought {{@era_drink_cup}} in from the bar.",
       "choices": [
         {
@@ -841,7 +841,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Card Passed Round",
+      "title": "A card passed round",
       "body": "Everybody clusters round a table with {{paper cups and sausage rolls|a supermarket sponge cake|a quick pint at lunch}}. {{role.boss.firstName}} clears {{role.boss:his}} throat and hands over a heavy card and a boxed gift. Afterwards there is {{@era_food_out}}.",
       "choices": [
         {
@@ -908,7 +908,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Small Surprise",
+      "title": "A small surprise",
       "body": "{{A forgotten Premium Bond letter|An overpaid utility rebate|Notes folded into the lining of an old winter coat|A lucky draw at the local club}} puts unexpected money in your hand. All in all, {{@era_slang_good}}.",
       "choices": [
         {
@@ -987,7 +987,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Till Friday Week",
+      "title": "Till Friday week",
       "body": "{{role.friend.firstName}} catches you alone in the hallway, looking embarrassed. 'Look, {{player.firstName}}, I'm short on the rent until Friday week. Could you see me right?'",
       "choices": [
         {
@@ -1115,7 +1115,7 @@
       },
       "cooldownYears": 5,
       "interrupt": "money",
-      "title": "Notice of Increase",
+      "title": "Notice of increase",
       "body": "A crisp notice on the doormat announces that {{your landlord is putting the rent up|the service charge has jumped again|your mortgage lender has raised the rate}} from next month. In {{neighbourhood.name}}, nothing stays cheap for long.",
       "choices": [
         {
@@ -1213,7 +1213,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Dead Cert",
+      "title": "A dead cert",
       "body": "{{role.friend.firstName}} drops {{role.friend:his}} voice near the bar. A cousin's mate has {{a horse running at Kempton|a tip on a small engineering share|a crate of clearance goods going cheap}} — 'Can't lose, {{player.firstName}}, I swear.' Somebody sets down {{@era_drink_cup}} without being asked.",
       "choices": [
         {
@@ -1299,7 +1299,7 @@
       },
       "cooldownYears": 8,
       "interrupt": "money",
-      "title": "A Letter from the Tax Office",
+      "title": "A letter from the tax office",
       "body": "An official envelope demands clarification on {{an underpayment three years back|a side job nobody declared properly|a muddle over tax codes}} within fourteen days.",
       "choices": [
         {
@@ -1386,7 +1386,7 @@
       },
       "cooldownYears": 7,
       "interrupt": "money",
-      "title": "Cold Pipes in January",
+      "title": "Cold pipes in January",
       "body": "On the coldest morning of the winter, the {{boiler|water heater|immersion tank}} gives one rattling sigh and dies. You can see your breath in the kitchen before the kettle boils. {{@era_weather}} The hall has {{@era_domestic_detail}}.",
       "choices": [
         {
@@ -1460,7 +1460,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Just a Signature",
+      "title": "Just a signature",
       "body": "{{role.friend.firstName}} is trying to get {{a flat deposit|a van on hire purchase|a small shop lease}} and needs a guarantor in steady standing. 'Pure formality, {{player.firstName}} — they just need a name on the paper.'",
       "choices": [
         {
@@ -1568,7 +1568,7 @@
         "to": 2026
       },
       "cooldownYears": 5,
-      "title": "Watching the Till Roll",
+      "title": "Watching the till roll",
       "body": "The weekly shopping looks no bigger in the basket, yet the total at the counter jumps again. Even the cashier gives a weary shrug as she rings up the butter and tea. At home, supper is {{@era_food_home}}.",
       "choices": [
         {
@@ -1633,7 +1633,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Three Flights in the Rain",
+      "title": "Three flights in the rain",
       "body": "{{role.friend.firstName}} is moving into a third-floor flat with no lift and a wardrobe built like a battleship. 'Fish and chips on me when it's done,' {{role.friend:he}} promises on the phone. The last trip is made on {{@era_transport}}.",
       "choices": [
         {
@@ -1712,7 +1712,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Sitting on the Shelf",
+      "title": "Sitting on the shelf",
       "body": "While {{role.friend.firstName}} is in the kitchen putting the kettle on, you spot your {{lent-out LP|signed paperback|good spirit level|hand-knitted scarf}} sitting proudly on {{role.friend:his}} shelf — the one {{role.friend:he}} swore {{role.friend:he}} gave back last autumn.",
       "choices": [
         {
@@ -1788,7 +1788,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "What Did You Make of Them?",
+      "title": "What did you make of them?",
       "body": "{{role.friend.firstName}} introduces you to {{role.friend:his}} latest partner, who talks over {{role.friend.firstName}}, snaps at the waiter, and leaves you with a cold feeling in your gut. Once they step outside, {{role.friend.firstName}} turns eagerly: 'Well?'",
       "choices": [
         {
@@ -1873,7 +1873,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Split Four Ways",
+      "title": "Split four ways",
       "body": "At the end of a long table dinner, {{role.friend.firstName}} — who ordered {{the mixed grill, three brandies, and pudding|two steaks and the best bottle on the card}} while you had pasta and tap water — taps the bill cheerfully: 'Shall we just split it down the middle?'",
       "choices": [
         {
@@ -1948,7 +1948,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Black Coat in November",
+      "title": "Black coat in November",
       "body": "Word comes that {{role.friend.firstName}}'s {{mother|father}} has died. The funeral is on a raw weekday morning out in the suburbs, and you have a busy week on.",
       "choices": [
         {
@@ -2044,7 +2044,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Nothing in Common Anymore",
+      "title": "Nothing in common anymore",
       "body": "Meeting {{role.friend.firstName}} used to need no planning. Now you live in different worlds — different hours, different money, different worries — and the conversation stalls after twenty minutes. You make the journey on {{@era_transport}}.",
       "choices": [
         {
@@ -2105,7 +2105,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Suitcase on the Step",
+      "title": "A suitcase on the step",
       "body": "At quarter past eleven at night, {{role.friend.firstName}} is on your doorstep in the drizzle with a battered holdall. 'Row at home, {{player.firstName}}. Just till Tuesday, I promise.'",
       "choices": [
         {
@@ -2191,7 +2191,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "By the Paper Stand",
+      "title": "By the paper stand",
       "body": "You reach for the morning paper at the corner shop and look up straight into {{role.friend.firstName}}'s face. Both of you are slower on your feet than you used to be, and neither expected to see the other today. The high street is {{@era_high_street}}.",
       "choices": [
         {
@@ -2252,7 +2252,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Two in the Morning",
+      "title": "Two in the morning",
       "body": "A steady thump of {{music|late-night shouting|furniture dragging}} travels right through the party wall from {{role.neighbour.firstName}}'s place at two in the morning, and your alarm goes off at half six. {{@era_radio_tv}}",
       "choices": [
         {
@@ -2359,7 +2359,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Taken In for Next Door",
+      "title": "Taken in for next door",
       "body": "You signed for a heavy parcel for {{role.neighbour.firstName}} ten days ago. It is still sitting in your narrow hall, tripping you up every time you carry shopping in, and {{role.neighbour.firstName}} hasn't once knocked.",
       "choices": [
         {
@@ -2420,7 +2420,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "The Boundary Line",
+      "title": "The boundary line",
       "body": "A gale has tipped the {{rotten wooden fence panel|overgrown privet hedge|leaning brick wall}} between your patch and {{role.neighbour.firstName}}'s. Neither set of deeds is quite clear whose responsibility it is.",
       "choices": [
         {
@@ -2505,7 +2505,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Bin Day Politics",
+      "title": "Bin day politics",
       "body": "Every Thursday afternoon after the dustcart passes, {{role.neighbour.firstName}}'s bins seem to migrate squarely across your gate and sit there until Sunday night.",
       "choices": [
         {
@@ -2566,7 +2566,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Lights Out Down the Road",
+      "title": "Lights out down the road",
       "body": "A substation fault cuts the streetlamps and television all along your half of {{neighbourhood.name}} at seven on a rainy evening. Within ten minutes, doors open along the pavement as neighbours compare torches. {{@era_radio_tv}} The whole business is {{@era_slang_bad}}.",
       "choices": [
         {
@@ -2635,7 +2635,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Over the Gate",
+      "title": "Over the gate",
       "body": "{{role.neighbour.firstName}} corners you while you are bringing in the empty bottles, dropping {{role.neighbour:his}} voice to pass on an unverified rumour about the new family two doors down. A {{@era_slang_person}} from the next street joins in.",
       "choices": [
         {
@@ -2697,7 +2697,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Two Days on the Step",
+      "title": "Two days on the step",
       "body": "You notice {{yesterday's milk and post|two days of newspapers}} sitting untouched on {{role.neighbour.firstName}}'s front step, and the curtains in the front room stayed drawn all afternoon.",
       "choices": [
         {
@@ -2792,7 +2792,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "Brown Paper in the Window",
+      "title": "Brown paper in the window",
       "body": "The old {{ironmonger|family butcher|newsagent|cobbler}} on the high street in {{neighbourhood.name}} has taped brown paper across the window after forty years. Rumour says it will be {{a betting shop|a coffee chain|luxury flats}} by autumn.",
       "choices": [
         {
@@ -2863,7 +2863,7 @@
           }
         }
       ],
-      "title": "Expected for One o'Clock",
+      "title": "Expected for one o'clock",
       "body": "{{role.mother.firstName}} assumes you are coming round every Sunday for dinner, same as when you were twelve, even though you have {{your own washing to do|work piling up|your own life across town}}. You can hear {{@era_broadcast_background}} from the kitchen.",
       "choices": [
         {
@@ -2937,7 +2937,7 @@
           }
         }
       ],
-      "title": "Outpatients at Nine",
+      "title": "Outpatients at nine",
       "body": "{{role.parent.firstName}} has a morning clinic appointment across town and hates going into the hospital alone. Getting there means losing half a working day or paying for a cab.",
       "choices": [
         {
@@ -3042,7 +3042,7 @@
           }
         }
       ],
-      "title": "Who Got What",
+      "title": "Who got what",
       "body": "Halfway through family tea, the conversation snags on money — specifically {{who always gets bailed out|who got help with their rent|who works hardest for what they have}}. {{role.sibling.firstName}} looks straight across the table at you.",
       "choices": [
         {
@@ -3143,7 +3143,7 @@
           }
         }
       ],
-      "title": "Biscuit Tins and Old Snapshots",
+      "title": "Biscuit tins and old snapshots",
       "body": "{{role.parent.firstName}} asks for a hand clearing out the loft. Half an hour in, you are both sitting cross-legged on the floorboards surrounded by {{ration books and seaside photos|forgotten school reports|letters tied in cotton ribbon}}.",
       "choices": [
         {
@@ -3221,7 +3221,7 @@
           "select": "child"
         }
       ],
-      "title": "Quarter Past Three in the Rain",
+      "title": "Quarter past three in the rain",
       "body": "A meeting at work runs straight past three o'clock while {{role.child.firstName}} is standing under the dripping school porch waiting to be picked up.",
       "choices": [
         {
@@ -3304,7 +3304,7 @@
           }
         }
       ],
-      "title": "Past Midnight",
+      "title": "Past midnight",
       "body": "The front latch clicks at twenty past twelve. {{role.child.firstName}} creeps into the hall smelling faintly of {{rain and cheap cigarettes|lager|chip-shop vinegar}} and freezes when you switch on the landing light.",
       "choices": [
         {
@@ -3368,7 +3368,7 @@
         "max": 85
       },
       "cooldownYears": 7,
-      "title": "Table Seven at the Reception",
+      "title": "Table seven at the reception",
       "body": "At a cousin's wedding in a hired function room, whoever drew the seating plan has placed two branches of the family who haven't spoken since {{a 1974 row over a sideboard|somebody's second wedding|an argument about a driveway}} right next to each other.",
       "choices": [
         {
@@ -3428,7 +3428,7 @@
         "max": 95
       },
       "oncePerLife": true,
-      "title": "Setting Affairs in Order",
+      "title": "Setting affairs in order",
       "body": "With a fountain pen, an envelope of deeds, and a pot of cooling tea on the table, you sit down to look honestly at what you will leave behind — and who deserves it.",
       "choices": [
         {
@@ -3499,7 +3499,7 @@
           "createIfMissing": true
         }
       ],
-      "title": "A Face You Remember",
+      "title": "A face you remember",
       "body": "You meet {{role.stranger.fullName}} in the queue outside the {{@era_high_street}}. The conversation finds its feet over {{@era_food_out}} and turns into a plan for another evening.",
       "choices": [
         {
@@ -3553,7 +3553,7 @@
           ]
         }
       ],
-      "weight": 19
+      "weight": 21
     },
     {
       "id": "romance_marriage_proposal",
@@ -3591,7 +3591,7 @@
           }
         }
       ],
-      "title": "The Question",
+      "title": "The question",
       "body": "{{role.partner.firstName}} has been carrying a small box in {{role.partner:his}} coat pocket all evening. At last, over tea and {{@era_food_home}}, {{role.partner:he}} asks if you can imagine growing old together.",
       "choices": [
         {
@@ -3669,7 +3669,7 @@
           "select": "partner"
         }
       ],
-      "title": "The Conversation Neither Wanted",
+      "title": "The conversation neither wanted",
       "body": "After months of missed calls and careful silences, you and {{role.partner.firstName}} sit down together. There is no row, only the recognition that your shared life has become two separate ones.",
       "choices": [
         {
@@ -3744,7 +3744,7 @@
         "op": "==",
         "value": true
       },
-      "title": "A Room for Someone Else",
+      "title": "A room for someone else",
       "body": "The subject comes up in the ordinary way: a borrowed pram, a cousin's baby asleep against your shoulder, or a spare room used for storage. You and your partner talk about whether there might be room for a child in your life.",
       "choices": [
         {
@@ -3813,7 +3813,7 @@
           "select": "child"
         }
       ],
-      "title": "An Afternoon Together",
+      "title": "An afternoon together",
       "body": "You and {{role.child.firstName}} get an afternoon to yourselves. The plan is simple: a walk, something to eat, and a little time without either of you watching the clock. {{@era_weather}}",
       "choices": [
         {
