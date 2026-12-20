@@ -153,3 +153,30 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | BLOCKED(X-LP-01) | |
 | B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | REVIEW | feat/b-round2 |
 | C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | REVIEW | content/c-round2 |
+
+## World systems (Law, Military, Spy, War, Politics, Economy, Business) — see docs/WORLD_SYSTEMS.md
+
+| ID | Area | Lane | Task | Status | Notes |
+|----|------|------|------|--------|-------|
+| X-WS-01 | World | X | Contracts: shared action flow + Inbox, incidents and court cases, city × sector economy; resolver; Politics war powers migrated | REVIEW | `22ebee8` |
+| A-WS-01 | World | A | Story-card choices and monthly ticks call resolveAction (route `resolveContentChoice` and `tickPaths` through the flow). Done when: a test shows a card choice and a monthly change each create an ActionRecord | BLOCKED(X-WS-01) | |
+| A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | BLOCKED(X-WS-01) | |
+| A-WS-03 | Law | A | Incidents → cases: crime arrests, fraud, corruption emit incidents; investigation turns reported incidents into CourtCases. Done when: a modelled mugging becomes a case with real evidence | BLOCKED(X-WS-01) | |
+| A-WS-04 | Law | A | Law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer choice (defend self / hire). Done when: a lawyer prosecutes one case and defends the next; an accused lawyer gets both options | BLOCKED(X-WS-01) | |
+| A-WS-05 | Law | A | Judges rule: bench rulings within country/era law, appeals, reputation. Done when: a judge's ruling changes the defendant's record and can be appealed | BLOCKED(X-WS-01) | |
+| A-WS-06 | Military | A | Military game: Army, Navy, Air Force, Intelligence; country/era ranks and service rules; postings; promotion boards; command. Done when: a recruit can rise to command in a headless life | BLOCKED(X-WS-01) | |
+| A-WS-07 | Spy | A | Spy game: mission generator from wars, history and tension; assets as NPCs; lawful/unlawful methods; exposure → incidents and diplomatic fallout. Done when: a Cold War mission resolves through the flow and can create an espionage incident | BLOCKED(X-WS-01) | |
+| A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS. Done when: a war can end in a peace deal before total defeat | BLOCKED(X-WS-01) | |
+| A-WS-09 | War | A | Historical war anchors that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | BLOCKED(X-WS-01) | |
+| A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | BLOCKED(X-WS-01) | |
+| A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy | BLOCKED(X-WS-01) | |
+| B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | BLOCKED(X-WS-01) | |
+| B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | BLOCKED(A-WS-04) | |
+| B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | BLOCKED(A-WS-06) | |
+| B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | BLOCKED(A-WS-07) | |
+| B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks | BLOCKED(A-WS-08) | |
+| B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel | BLOCKED(A-WS-10) | |
+| C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | TODO | |
+| C-WS-02 | World | C | Parody names: parties, firms, operations, units; grammars for case files, rulings, briefings, war reports, peace terms, speeches, Inbox results | BLOCKED(X-WS-01) | |
+| CX-WS-01 | Business | Codex | Commit and push the business-location slice on codex/business-redesign | TODO | owner's PC |
+| CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | BLOCKED(X-WS-01) | |
