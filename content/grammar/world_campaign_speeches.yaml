@@ -1,0 +1,29 @@
+# Campaign speeches for Politics (C-WS-02). Party names are fictional (world_names.yaml).
+# Extremist and authoritarian politics are shown honestly: the cost is visible, never glamorised, never mocked.
+kind: grammar
+id: world_campaign_speeches
+description: Campaign speech openings, platforms, attacks, authoritarian notes and closings.
+rules:
+  campaign_speech_opening:
+    - "You are here for {{@world_party_name}}. The hall is warm, the microphone whistles, and the front row is already nodding."
+    - "The room is fuller than expected. {{@world_party_name}} has not held a meeting like this in years."
+    - "You take the stage for {{@world_party_name}} and wait for the applause to settle before you speak."
+
+  campaign_speech_platform:
+    - "You set out the platform in plain words: what you would change, what it costs, and who pays for it."
+    - "The promises are practical: schools, clinics, transport and a fairer share of what the country earns."
+    - "You read the figures once and then put them aside. People remember the story, not the spreadsheet."
+
+  campaign_speech_attack:
+    - "You turn to {{@world_party_name}} and the record of its rivals. The crowd knows the lines before you reach them."
+    - "You compare your opponents' promises with their record. The applause comes in the places you expected."
+    - "The attack is sharp, and you keep it about policy rather than people. That is the version that travels."
+
+  campaign_speech_authoritarian:
+    - "The speech promises order and says little about how it will be kept. The hall cheers, and the reporters in the back write it all down."
+    - "{{@world_extremist_party_name}} fills the hall with flags and a simple answer. Outside, the papers and the courts are already counting the cost."
+
+  campaign_speech_closing:
+    - "You end on the same idea you began with, and the hall rises before the last sentence is finished."
+    - "The closing line is short. The lights come up, the press asks its questions, and the campaign moves on."
+    - "You step back from the microphone. The vote is not today, and the work between now and then will decide it."

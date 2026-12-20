@@ -1,0 +1,66 @@
+# Parody names for the world systems (C-WS-02). Every party, firm, operation, unit and asset here is fictional.
+# Real public institutions (courts, armed forces, agencies) keep their public names and are not listed here.
+# Extremist party names are plain labels for fictional groups: honest, never glamorised, never mocked.
+kind: grammar
+id: world_names
+description: Fictional party, company, operation, unit and asset names for Law, Military, Spy, War and Politics.
+rules:
+  world_party_name:
+    - { text: "the Civic Alliance", region: uk }
+    - { text: "the Radical Reform League", region: uk }
+    - { text: "the Ordinary Citizens' Party", region: uk }
+    - { text: "the New Charter Movement", region: uk }
+    - { text: "the Liberty Union Party", region: us }
+    - { text: "the Citizens' Charter Party", region: us }
+    - { text: "the Federal Reform League", region: us }
+    - { text: "the Common Ground Party", region: us }
+    - "the Centre Union"
+    - "the Free Citizens' Movement"
+    - "the Civic Renewal League"
+
+  world_extremist_party_name:
+    - "the Iron Dawn Movement"
+    - "the Order and Homeland League"
+    - "the National Purity Front"
+    - "the Vanguard of the Nation"
+    - "the Heritage and Order Party"
+
+  world_firm_name:
+    - "Baxter & Croft"
+    - "Northgate Holdings"
+    - "Halden & Voss"
+    - "Kessler-Werke"
+    - "Pennine Consolidated"
+    - "Harborline Trading"
+    - "Marlow & Finch"
+    - "Ostwald Chemie"
+
+  world_operation_name:
+    - "Operation Lamplight"
+    - "Operation Paper Kite"
+    - "Operation Cold Ferry"
+    - "Operation Quiet Harbour"
+    - "Operation Tin Compass"
+    - "Operation Blue Lantern"
+    - "Operation Silver Thread"
+    - "Operation Long Ash"
+
+  world_unit_name:
+    - "the 1st Meridian Rifles"
+    - "the 3rd Eastshire Regiment"
+    - "No. 7 Signals Company"
+    - "14th Coastal Squadron"
+    - "31st Tactical Air Wing"
+    - "2nd Harbourside Fusiliers"
+    - "the 67th Field Support Group"
+    - "the 9th Reconnaissance Squadron"
+
+  world_asset_codename:
+    - "Nightjar"
+    - "Cobbler"
+    - "Pale Fox"
+    - "Thin Reed"
+    - "Low Tide"
+    - "Blue Sparrow"
+    - "Old Ledger"
+    - "Quiet Mason"

@@ -1,0 +1,40 @@
+# Mission briefings and debriefs for Spy (C-WS-02). Operations, assets and firms are fictional (world_names.yaml).
+# Real agencies keep their public names. Unlawful methods sit beside lawful ones and carry real consequences.
+kind: grammar
+id: world_briefings
+description: Spy mission briefs, cover stories, asset notes, lawful and unlawful methods, and debriefs.
+rules:
+  briefing_opening:
+    - "{{@world_operation_name}} is live. The station has a folder for you and not much time."
+    - "Your brief is on {{@world_operation_name}}. It is thin in places and the gaps are not an accident."
+    - "The head of station slides a photograph across the desk. {{@world_operation_name}} starts now, and you are on the ground team."
+
+  briefing_cover_story:
+    - "Your cover is ordinary: a small job, a flat with a door that sticks, and a reason to be on the street that nobody questions."
+    - "The cover story is designed to bore people. The best lies are the ones that make people look away."
+    - "You have papers that say you work for {{@world_firm_name}}. The papers are good; the job is imaginary."
+
+  briefing_asset_note:
+    - "Your asset is known to you only as {{@world_asset_codename}}. They are frightened, useful and not entirely under your control."
+    - "{{@world_asset_codename}} has asked for a guarantee you cannot give. They will still meet you, which tells you something."
+    - "The asset, {{@world_asset_codename}}, has a family and a mortgage. That is what makes them reliable and what makes them a risk."
+
+  briefing_method_lawful:
+    - "The lawful route is slower: watch, record, report and let the proper channels act on what you find."
+    - "You can do this by the book. It takes longer and the result may be less dramatic, but it will not come back at you."
+
+  briefing_method_unlawful:
+    - "There is a shortcut that breaks the law. It might work. If it goes wrong, it becomes an incident, a court case and a diplomatic row."
+    - "The unlawful option is quick and dirty. It leaves evidence behind, and evidence has a way of finding a courtroom."
+
+  briefing_debrief_success:
+    - "The mission closes quietly. The station logs a success, and nobody outside the building hears about it."
+    - "You come back with what was asked for. The debrief is short, and the credit goes somewhere above your name."
+
+  briefing_debrief_partial:
+    - "You bring back something, not everything. It is enough to keep the operation alive and enough to leave questions open."
+    - "The operation ends in part. The station calls it useful, which is what it says when it means unfinished."
+
+  briefing_debrief_exposed:
+    - "The operation is blown. Your name is in the wrong file, and the consequences will arrive in their own time."
+    - "Exposure becomes an incident. There will be an inquiry, a diplomat to apologise, and a paper trail that points at you."

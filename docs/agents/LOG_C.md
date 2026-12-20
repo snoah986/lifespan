@@ -143,3 +143,35 @@ grammars were written. Next step after unblocking: turn the research into `conte
 fictional-names pack (parties, firms, operations, units).
 
 Checks: `npm run typecheck`, `npm test`, `npm run validate:content` in the `content/c-ws-01` worktree.
+
+## World systems names and grammars — content/c-ws-02 (C-WS-02)
+
+Checked the C-WS-02 block: X-WS-01 is REVIEW and its contracts (`22ebee8`) are merged into `origin/main`
+(`src/contracts/actions.ts`, `incidents.ts`, `economy.ts`, `src/engine/actions.ts`, schemas, resolver tests).
+The block was out of date, so C-WS-02 moved to REVIEW. The branch also carries the C-WS-01 research from
+`content/c-ws-01` (already REVIEW) as its source.
+
+Added eight grammar packs:
+- `content/grammar/world_names.yaml`: fictional party, extremist party, firm, operation, unit and asset names.
+- `content/grammar/world_case_files.yaml`: case summaries, prosecution and defence lines, accused-lawyer choice,
+  and one evidence note per `EVIDENCE_KINDS` value.
+- `content/grammar/world_rulings.yaml`: verdicts matching `VERDICTS`, sentence lines and appeal results.
+- `content/grammar/world_briefings.yaml`: mission openings, cover stories, assets, lawful and unlawful methods
+  (unlawful lines name consequences), debriefs.
+- `content/grammar/world_war_reports.yaml`: monthly report, supply, morale, casualties, home front, refused and
+  unlawful orders.
+- `content/grammar/world_peace_terms.yaml`: terms, signing, rejection, aftermath.
+- `content/grammar/world_campaign_speeches.yaml`: opening, platform, attack, authoritarian note, closing.
+- `content/grammar/world_inbox_results.yaml`: Inbox titles and result bodies for Law, Military, Spy, War,
+  Politics and Business.
+
+Added `src/content/worldGrammar.test.ts` (6 tests) and registered the 69 future runtime rules in
+`RUNTIME_GRAMMAR_ROOTS` in `src/content/parse.ts` (same pattern as C-LP-01; remove once A-WS/B-WS call them).
+No digits in prose, no graphic detail, real public institutions allowed, all parties/firms/units/operations
+fictional.
+
+Files: `content/grammar/world_*.yaml` (8 packs), `src/content/worldGrammar.test.ts`, `src/content/parse.ts`,
+docs. Checks: `npm run validate:content` -> Content OK (103 files, 163 grammar rules); `npm run typecheck`;
+`npm test`.
+Assumed: rule names are the proposed interface for A-WS/B-WS until handlers call them. Next: C rows blocked on
+handoffs to A; no further unblocked C-WS row.

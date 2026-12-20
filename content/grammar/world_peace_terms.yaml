@@ -1,0 +1,23 @@
+# Peace terms for the War campaign (C-WS-02). Wars can end in a peace deal before total defeat; terms persist.
+# Plain words, no invented borders or figures: the campaign screen supplies places, dates and terms.
+kind: grammar
+id: world_peace_terms
+description: Peace terms, signing, rejection and aftermath.
+rules:
+  peace_term_terms:
+    - "The terms are read aloud: borders, prisoners, patrols and a timetable for leaving. Each side hears something different."
+    - "The draft is short. It gives up a little ground, keeps a little pride, and leaves one question for another year."
+    - "The settlement covers the fighting, not the reasons for it. The unfinished parts are written down as footnotes."
+
+  peace_term_signing:
+    - "The signing is quiet. There is a table, a camera and a pen that skips on the first attempt."
+    - "They sign in the morning. By evening the front line is a line on a map again, and the guns have stopped."
+
+  peace_term_rejection:
+    - "The terms are rejected. The delegation goes home, and the war finds another month."
+    - "Talks break up without a signature. The room empties; outside, the news is already being blamed on someone."
+
+  peace_term_aftermath:
+    - "The peace holds in some places and not others. Borders stay open on paper and closed at the checkpoints."
+    - "Afterwards there are inquiries, memorials and a long argument about who was right. The war is over; its reasons are not."
+    - "The terms persist in the world. A border left unresolved becomes a grievance, and a grievance can become another war."
