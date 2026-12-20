@@ -11,7 +11,7 @@ export type PageId =
   | 'people' | 'family'
   | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
-  | 'crime' | 'politics' | 'crown' | 'law' | 'spy' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
+  | 'crime' | 'politics' | 'crown' | 'law' | 'spy' | 'war' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
   | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
 
 export interface PageDef {
@@ -35,7 +35,7 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'founder', label: 'Start a business' }, { id: 'finance', label: 'Finance' }, { id: 'empire', label: 'Empire' }, { id: 'shop', label: 'Shop' }] },
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
-  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Cases' }] },
+  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'war', label: 'War' }, { id: 'cases', label: 'Cases' }] },
   { id: 'world', label: 'Explore', glyph: '◇', pages: [{ id: 'map', label: 'The city' }, { id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
 ];
 
