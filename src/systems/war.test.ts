@@ -159,6 +159,8 @@ describe('war campaign (A-WS-08)', () => {
     const done = playToEnd(g, hashPolicy('whole-life-war'));
     expect(done.state.ended).toBe(true);
     expect(done.state.player.deathDay).toBeDefined();
-    expect(actionFlow(done.sim).history.some((record) => record.system === 'war')).toBe(true);
+    // The action history is capped (400 records), so a long life pushes the war's records out; check the campaign itself.
+    const war = done.state.world?.wars?.find((item) => item.id === declared.warId);
+    expect(war?.campaign?.turn ?? 0).toBeGreaterThan(0);
   }, 120_000);
 });

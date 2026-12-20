@@ -6,7 +6,7 @@
 import { ACTION_SYSTEMS, type ActionRefs, type ActionSystem, type InboxEntry, type InboxTone } from '../contracts/actions';
 import type { Day } from '../engine/calendar';
 import type { GameState } from '../engine/state';
-import { warTarget } from '../paths/politicsOffices';
+import { warCountry } from '../systems/war';
 import type { PageId } from './frame/sections';
 
 /** Filter chips: all, each action system, and letters. */
@@ -125,7 +125,7 @@ function refLinks(state: GameState, refs: ActionRefs): InboxLink[] {
   for (const id of refs.warIds ?? []) {
     const war = (state.world?.wars ?? []).find((w) => w.id === id);
     if (!war) continue;
-    add({ kind: 'war', id, label: `War: ${warTarget(war.targetId)?.name ?? 'the enemy'}`, page: 'world' });
+    add({ kind: 'war', id, label: `War: ${warCountry(war.targetId)?.name ?? 'the enemy'}`, page: 'world' });
   }
   for (const id of refs.businessIds ?? []) {
     const company = (state.business?.companies ?? []).find((c) => c.id === id);
