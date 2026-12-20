@@ -159,6 +159,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
 | X-WS-01 | World | X | Contracts: shared action flow + Inbox, incidents and court cases, city × sector economy; resolver; Politics war powers migrated | DONE | `22ebee8` |
+| X-WS-02 | World | X | World history pack contracts (`src/contracts/worldPacks.ts`): war_anchors, military_ranks, court_ladders, election_rules, sanctions_regimes, spy_settings, sector_seeds; loader + schemas | DONE | this branch |
 | A-WS-01 | World | A | Story-card choices and monthly ticks call resolveAction (route `resolveContentChoice` and `tickPaths` through the flow). Done when: a test shows a card choice and a monthly change each create an ActionRecord | DONE | feat/a-ws-01 · PR #19 |
 | A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | TODO | |
 | A-WS-03 | Law | A | Incidents → cases: crime arrests, fraud, corruption emit incidents; investigation turns reported incidents into CourtCases. Done when: a modelled mugging becomes a case with real evidence | DONE | feat/a-ws-03 · PR #20 |
@@ -166,10 +167,10 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-05 | Law | A | Judges rule: bench rulings within country/era law, appeals, reputation. Done when: a judge's ruling changes the defendant's record and can be appealed | DONE | feat/a-ws-05 · PR #22 |
 | A-WS-06 | Military | A | Military game: Army, Navy, Air Force, Intelligence; country/era ranks and service rules; postings; promotion boards; command. Done when: a recruit can rise to command in a headless life | DONE | feat/a-ws-06 · PR #23 |
 | A-WS-07 | Spy | A | Spy game: mission generator from wars, history and tension; assets as NPCs; lawful/unlawful methods; exposure → incidents and diplomatic fallout. Done when: a Cold War mission resolves through the flow and can create an espionage incident | DONE | feat/a-ws-07 · PR #24 |
-| A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS. Done when: a war can end in a peace deal before total defeat | TODO | |
-| A-WS-09 | War | A | Historical war anchors that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | TODO | |
-| A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | TODO | |
-| A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
+| A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS; read regions from `war_anchors`. Done when: a war can end in a peace deal before total defeat | TODO | |
+| A-WS-09 | War | A | Historical war anchors (`content.warAnchors`, `divergenceBp`) that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | TODO | |
+| A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow; franchise and terms from `election_rules` | TODO | |
+| A-WS-11 | Economy | A | City × sector economy: seed from `sector_seeds` (fallback content/economics), monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | TODO | |
@@ -178,6 +179,11 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel | BLOCKED(A-WS-10) | |
 | C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | DONE | content/c-ws-01 |
 | C-WS-02 | World | C | Parody names: parties, firms, operations, units; grammars for case files, rulings, briefings, war reports, peace terms, speeches, Inbox results | DONE | content/c-ws-02 |
+| C-WS-03 | World | C | Grammar rule names matched to lawBench/military/spy handlers; list mismatches as a handoff to A (don't edit A's files) | TODO | |
+| C-WS-04 | War | C | `war_anchors` packs from C-WS-01 research: wars 1945→2026 the UK/US/DE took part in, sides, goals, regions, endings | TODO | |
+| C-WS-05 | World | C | `military_ranks` (UK/US/DE, all branches, conscription rules) and `court_ladders` (courts, judge and lawyer titles) | TODO | |
+| C-WS-06 | World | C | `election_rules`, `sanctions_regimes`, `spy_settings` packs; spy triggers point at war/sanctions ids | TODO | |
+| C-WS-07 | Economy | C | `sector_seeds` for London, New York, Berlin by decade, with unemployment | TODO | |
 | CX-WS-01 | Business | Codex | Commit and push the business-location slice on codex/business-redesign | DONE | owner's PC |
 | CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | TODO | |
 

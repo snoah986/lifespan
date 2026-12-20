@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "election_rules"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "country": {
+      "type": "string",
+      "enum": [
+        "UK",
+        "US",
+        "DE"
+      ]
+    },
+    "rules": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "votingAge": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 25
+          },
+          "maxTermYears": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "system": {
+            "type": "string",
+            "enum": [
+              "first_past_the_post",
+              "mixed_member_proportional",
+              "proportional",
+              "two_round",
+              "electoral_college"
+            ]
+          },
+          "thresholdBp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "spendingNote": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 3
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "votingAge",
+          "maxTermYears",
+          "system",
+          "note",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "country",
+    "rules"
+  ],
+  "additionalProperties": false
+}

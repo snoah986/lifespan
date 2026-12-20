@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "military_ranks"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "country": {
+      "type": "string",
+      "enum": [
+        "UK",
+        "US",
+        "DE"
+      ]
+    },
+    "ladders": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "branch": {
+            "type": "string",
+            "enum": [
+              "army",
+              "navy",
+              "air_force",
+              "intel",
+              "marines"
+            ]
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "ranks": {
+            "minItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "tier": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "officer": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "title",
+                "tier",
+                "officer"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "branch",
+          "from",
+          "ranks",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "serviceRules": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "conscription",
+              "national_service",
+              "draft",
+              "volunteer",
+              "integration",
+              "reserve",
+              "other"
+            ]
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "minAge": {
+            "type": "integer",
+            "minimum": 14,
+            "maximum": 30
+          },
+          "maxAge": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 65
+          },
+          "months": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "note": {
+            "type": "string",
+            "minLength": 3
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "from",
+          "minAge",
+          "note",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "country",
+    "ladders"
+  ],
+  "additionalProperties": false
+}

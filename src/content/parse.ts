@@ -11,6 +11,7 @@ import type { EventDef } from '../engine/eventTypes';
 import type { LifeEventDefinition } from '../engine/lifeEvents';
 import { referencedRules, type GrammarVariant } from '../writing/types';
 import type { SportPack } from '../contracts/sport';
+import type { CourtLaddersPack, ElectionRulesPack, MilitaryRanksPack, SanctionsRegimesPack, SectorSeedsPack, SpySettingsPack, WarAnchorsPack } from '../contracts/worldPacks';
 import type { CrimeAreasPack, CrimeErasPack, JusticeExtensionsPack, MusicScenesPack, TurfCellsPack } from '../contracts/crime';
 import type { DevicesPack, FameRulesPack, ItemsPack, PlatformsPack, PressOutletsPack, ShopsPack } from '../contracts/fame';
 import { yearOf, type EconomicsPack, type EducationPack, type HistoricalEvent, type JusticePack, type Law, type MediaRulesPack, type MigrationRulesPack, type OfficeHoldersPack, type QualificationPack, type SportsPathwayPack, type WorldRulesPack } from '../world/historyTypes';
@@ -76,6 +77,14 @@ export interface LoadedContent {
   items: ItemsPack[];
   shops: ShopsPack[];
   pressOutlets: PressOutletsPack[];
+  /** World history packs (src/contracts/worldPacks.ts). */
+  warAnchors: WarAnchorsPack[];
+  militaryRanks: MilitaryRanksPack[];
+  courtLadders: CourtLaddersPack[];
+  electionRules: ElectionRulesPack[];
+  sanctionsRegimes: SanctionsRegimesPack[];
+  spySettings: SpySettingsPack[];
+  sectorSeeds: SectorSeedsPack[];
 }
 
 type PathKey = string | number;
@@ -302,6 +311,13 @@ export function crossCheck(
     items: [],
     shops: [],
     pressOutlets: [],
+    warAnchors: [],
+    militaryRanks: [],
+    courtLadders: [],
+    electionRules: [],
+    sanctionsRegimes: [],
+    spySettings: [],
+    sectorSeeds: [],
     lifeEvents: new Map(),
   };
 
@@ -408,6 +424,27 @@ export function crossCheck(
         break;
       case 'press_outlets':
         content.pressOutlets.push(pack);
+        break;
+      case 'war_anchors':
+        content.warAnchors.push(pack);
+        break;
+      case 'military_ranks':
+        content.militaryRanks.push(pack);
+        break;
+      case 'court_ladders':
+        content.courtLadders.push(pack);
+        break;
+      case 'election_rules':
+        content.electionRules.push(pack);
+        break;
+      case 'sanctions_regimes':
+        content.sanctionsRegimes.push(pack);
+        break;
+      case 'spy_settings':
+        content.spySettings.push(pack);
+        break;
+      case 'sector_seeds':
+        content.sectorSeeds.push(pack);
         break;
       case 'life_events':
         pack.events.forEach((event, i) => {

@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "const": "sector_seeds"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "city": {
+      "type": "string",
+      "enum": [
+        "london",
+        "new_york",
+        "berlin"
+      ]
+    },
+    "seeds": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "sector": {
+            "type": "string",
+            "enum": [
+              "manufacturing",
+              "retail",
+              "hospitality",
+              "finance",
+              "property",
+              "construction",
+              "transport",
+              "media",
+              "tech",
+              "health",
+              "public",
+              "defence",
+              "energy",
+              "agriculture",
+              "informal"
+            ]
+          },
+          "jobsShareBp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "outputBp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "wageBp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "confidence0to100": {
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "year",
+          "sector",
+          "jobsShareBp",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unemployment": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 2200
+          },
+          "rateBp": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "sources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publisher": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 1800,
+                  "maximum": 2100
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "year",
+          "rateBp",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "city",
+    "seeds"
+  ],
+  "additionalProperties": false
+}
