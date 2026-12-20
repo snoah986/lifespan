@@ -1,0 +1,62 @@
+# Military and service lines (C-WS-03). Mirrors the plain English lines in
+# src/systems/military.ts and src/systems/service.ts (branches feat/a-ws-06, feat/a-ws-07).
+# Ranks, branch names, posting labels and the "needs" list stay in the handler; see docs/research/world/content_map.md.
+kind: grammar
+id: world_military_lines
+description: Plain-words lines for enlisting, postings, promotion boards, command and service operations.
+rules:
+  military_enlist_line:
+    - "You take the oath and sign the papers. The uniform is new, the boots are not, and the depot already has a bed with your name on it."
+    - "You enlist, and the paperwork takes longer than the swearing-in. By evening you have a number, a locker and a kit list."
+
+  military_posting_line:
+    - "The posting order arrives. Pack your kit, say your goodbyes, and report to the new station."
+    - "New orders. The posting is far from home, the work is real, and the rations are already being complained about."
+
+  military_promotion_line:
+    - "The promotion board approves your record. The new rank is on your shoulder before the day is out."
+    - "You are promoted. The stripes or the pips go on, and with them come people who expect you to know what to do."
+
+  military_command_line:
+    - "You take command of the formation. The officers under you are watching to see what you ask of them first."
+    - "Command is yours. The responsibility is wider than the rank suggests."
+
+  military_board_passed_over:
+    - "The promotion board passes you over. The reasons are read out in a flat voice, and the list is not long."
+    - "Not this year. The board sends you back to your unit with a note about what you still need to prove."
+
+  military_training_line:
+    - "A rotation on the range and a week of lectures. Nobody shoots at you."
+    - "Training again: drill, ranges and a lecture on maps. The routine holds and the unit stays sharp."
+
+  military_deployment_good:
+    - "The deployment goes to plan. The plan was written by somebody who was not there."
+    - "The deployment holds together. You come back with the job done and a report that is short because nothing went wrong."
+
+  military_deployment_bad:
+    - "The deployment goes wrong. You come back with a scar and a report nobody wants to sign."
+    - "The deployment falls apart. The unit comes home short of temper, and the inquiry starts before the transport does."
+
+  military_gathering_good:
+    - "A source, a receipt and a photograph. The file gets thicker; the source gets nervous."
+    - "The contact comes through. What you bring back fits what the analysts already half knew."
+
+  military_gathering_empty:
+    - "The meeting is watched. You leave with nothing and a face you will see again."
+    - "The contact does not show, or does not speak. The afternoon is spent walking in a way that looks aimless."
+
+  military_covert_good:
+    - "The operation lands. Somewhere a foreign ministry spends the morning denying something it did."
+    - "The covert work goes cleanly. Nobody official will ever say it happened, which is how it is meant to be."
+
+  military_covert_blown:
+    - "The operation is blown. The official version is that nothing happened, which is itself a story."
+    - "The operation is blown. A foreign service has pieces to show, the press has a question, and the ministry has a headache."
+
+  military_leak_line:
+    - "A leak traces back to your section. The inquiry is internal, which is worse."
+    - "Something reaches the wrong desk. The inquiry stays inside the building, and the files are moved to a locked cabinet."
+
+  military_retirement_line:
+    - "You are retired from active service with a pension and a filing cabinet."
+    - "The service lets you go at the age it always said it would. The uniform goes in a wardrobe; the contacts do not."

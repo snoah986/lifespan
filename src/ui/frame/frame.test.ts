@@ -14,16 +14,17 @@ describe('rail sections', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(sectionOf('desk')).toBe('money');
     expect(sectionOf('inbox')).toBe('feed');
-    expect(sectionOf('crime')).toBe('paths');
+    expect(sectionOf('crime')).toBe('crime');
+    expect(sectionOf('law')).toBe('government');
     expect(sectionOf('later')).toBe('you');
   });
 
-  it('keeps early-life pages under Later in life and gates football until the life has a club', () => {
+  it('keeps adult pages under Later in life and leaves the age-gated football door in Work & school', () => {
     const game = Game.start(createLifeState('rail-baby', { year: 2026 }, content), content);
     const later = laterInLife(game.sim).map((l) => l.tab as PageId);
     const pages = visiblePages(game.state, { later, imprisoned: false });
     expect(pages.has('feed')).toBe(true);
-    expect(pages.has('football')).toBe(false);
+    expect(pages.has('football')).toBe(true);
     for (const p of later) expect(pages.has(p)).toBe(false);
     if (later.length) expect(pages.has('later')).toBe(true);
     expect(visibleSections(pages)[0]!.id).toBe('feed');

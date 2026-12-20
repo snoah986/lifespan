@@ -21,6 +21,7 @@ invented precision in game content. Dates are the ordinary historical consensus 
 | `elections_and_parties.md` | UK, US and German election rules, franchises, party systems |
 | `intelligence_history.md` | UK, US and German intelligence agencies and Cold War milestones |
 | `sanctions_history.md` | UN and national sanctions, types, targets and effects |
+| `content_map.md` | C-WS-03 rule map: handler lines in lawBench.ts, military.ts, spy.ts and service.ts to grammar rules |
 
 **Gaps to fill later:** exact rank-title changes before 1950 in the US Air Force (the separate service began in
 1947 and its enlisted titles changed in 1952 and 1958); German police/Länder court titles in the Soviet zone before

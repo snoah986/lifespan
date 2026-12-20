@@ -145,6 +145,26 @@ const RUNTIME_GRAMMAR_ROOTS = new Set([
   'inbox_body_war_unlawful_order', 'inbox_body_politics_party', 'inbox_body_politics_election',
   'inbox_body_politics_coup', 'inbox_body_politics_authoritarian_pressure', 'inbox_body_business_deal',
   'inbox_body_business_shock',
+  // World systems (C-WS-03): lines matched to the A-WS-05/06/07 handlers (lawBench.ts, military.ts, spy.ts, service.ts).
+  // Remove these once A calls them from the handlers; see docs/research/world/content_map.md.
+  'military_enlist_line', 'military_posting_line', 'military_promotion_line', 'military_command_line',
+  'military_board_passed_over', 'military_training_line', 'military_deployment_good', 'military_deployment_bad',
+  'military_gathering_good', 'military_gathering_empty', 'military_covert_good', 'military_covert_blown',
+  'military_leak_line', 'military_retirement_line',
+  'ruling_appeal_sentence_reduced', 'ruling_appeal_conviction_quashed',
+  'briefing_board_clear', 'briefing_mission_war', 'briefing_mission_history', 'briefing_mission_tension',
+  'briefing_recruit_asset', 'briefing_debrief_failed', 'briefing_debrief_blown_lawful',
+  'briefing_debrief_blown_unlawful', 'briefing_exposure_incident',
+  'inbox_body_military_enlisted', 'inbox_body_military_passed_over', 'inbox_body_military_operation',
+  'inbox_body_spy_briefing',
+  // World systems (C-WS-03): law.ts case-file lines (review evidence, tactic, witness, leverage, results).
+  // Remove these once src/systems/law.ts calls them; see docs/research/world/content_map.md.
+  'case_file_review_strong', 'case_file_review_useful', 'case_file_review_thin',
+  'case_file_tactic_settle', 'case_file_tactic_plea', 'case_file_tactic_trial',
+  'case_file_witness_call', 'case_file_witness_discredit', 'case_file_witness_skip',
+  'case_file_leverage_legal', 'case_file_leverage_aggressive', 'case_file_leverage_bribe',
+  'case_file_result_plea', 'case_file_result_settled', 'case_file_result_won', 'case_file_result_lost',
+  'case_file_result_struck_off',
 ]);
 
 /** Find the closest YAML node for a path and return its 1-based line/column. */

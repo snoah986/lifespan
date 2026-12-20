@@ -21,8 +21,8 @@ const BY_CATEGORY: Record<string, GlyphId> = {
 
 const SECTION_OF: Record<GlyphId, SectionId> = {
   family: 'people', romance: 'people', friends: 'people', school: 'you', work: 'work', money: 'money', home: 'money',
-  health: 'you', crime: 'paths', law: 'paths', news: 'world', street: 'world', leisure: 'you', travel: 'world',
-  politics: 'paths', fame: 'work', past: 'people', legacy: 'people', service: 'paths', letter: 'money', milestone: 'you',
+  health: 'you', crime: 'crime', law: 'government', news: 'world', street: 'world', leisure: 'you', travel: 'world',
+  politics: 'government', fame: 'public', past: 'people', legacy: 'people', service: 'work', letter: 'money', milestone: 'you',
   knock: 'you', daily: 'you',
 };
 
