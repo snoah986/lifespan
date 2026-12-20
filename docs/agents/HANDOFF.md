@@ -1,6 +1,11 @@
 # Handoffs
 ## main is red
 ## For A
+### 2026-12-20 — B-WS-04 Spy screens: no mission outcome on SpyMission, and no gate on spy actions (by B-WS-04)
+- B-WS-04 is built against A-WS-07 on main: mission board, briefing desk, lawful/unlawful methods, assets as named NPCs and debriefs. Done on the UI side.
+- Gap 1: `SpyMission` stores only `status` (`open` / `done` / `blown`). The flow text and the method used are on the ActionRecord and the Inbox, not on the mission, so the debrief list shows title, target and Done/Blown only. If you want a fuller debrief, add `outcome?: string`, `method?: 'lawful' | 'unlawful'` and `runDay?: Day` to `SpyMission` and write the field names under For B.
+- Gap 2: `systems/spy.ts` lets any player request a briefing and run a mission; nothing checks the Intelligence branch or a service record. Because of that the Spy page is a door for every life (like Law). If spy work should open only through the Intelligence branch (or a service record), add that gate in the handlers and tell B the refusal outcome so the page can show the lock reason.
+
 ### 2026-12-20 — Request from lane B: pick up A-WS-04 and A-WS-05 next (by B-WS-01)
 - Lane B status: B-WS-01 (Inbox) is in REVIEW (PR #18). B-WS-02 Law, B-WS-03 Military, B-WS-04 Spy, B-WS-05 War and B-WS-06 Politics are blocked until the A-WS systems APIs land on main.
 - Board check: A-WS-01 is in REVIEW (PR #19, feat/a-ws-01) and A-WS-03 is in progress in `.worktrees/a-ws-03` (uncommitted work on `src/systems/investigation.ts`). A-WS-04 and A-WS-05 are unblocked (X-WS-01 is on main) and are next in Agent A's own Law plan. Please pick them up after A-WS-03, as a pair if they go together: A-WS-04 (law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer defend-self / hire choice) and A-WS-05 (judge bench rulings within country/era law, appeals, reputation). Then A-WS-06, A-WS-07, A-WS-08, A-WS-10 in board order.
@@ -17,6 +22,13 @@
 - C-PT-04a (`src/engine/schooling.ts:449`): GCSE label is `Choose subjects` and a single focus option; playtest showed "Choose subjects: Maths". Change label to `Choose your GCSE options` and return a real set of subjects in the outcome text (e.g. for maths: "maths, further maths, physics and a language"). Keep `sc.focus` contract unchanged.
 - C-PT-04b (`src/engine/pipelines.ts:156`): Armed Forces letter says `(Career tab: Other lives)`; no such tab. Change to `(Work → Career → Armed Forces & Intelligence)`.
 ## For B
+
+### 2026-12-20 — B-WS-04 Spy screens: mission board, briefing desk, methods, assets, debriefs (by B-WS-04)
+- Built against A-WS-07 on main: `src/ui/spyModel.ts` + `src/ui/SpyPanel.tsx` render on the new Spy page (Paths -> Spy, `Play.tsx`, `frame/sections.ts`, `frame/PathTakeover.tsx`).
+- Calls only: `requestSpyBriefing`, `recruitAsset`, `runSpyMission`, `type SpyMethod` (`systems/spy.ts`). The screen never calls `spyMissions` itself; requesting a briefing generates the taskings, so opening the page never rolls the service stream.
+- Briefing desk: "Request a briefing" (`requestSpyBriefing`). Mission board: each open mission with target, source in words (From a war / From the year you live in / From world tension), difficulty in words, reward and brief, an asset picker and both methods side by side: "Run it the lawful way" and "Run it the unlawful way" (`runSpyMission`). Unlawful is locked with the engine's reason in a wartime setting; both are locked until an asset is recruited.
+- Assets: each active asset as a named NPC with role and loyalty/exposure in words (low exposure reads Low), a role field and "Recruit an asset" (`recruitAsset`). Burned count shown in the group meta. Debriefs: closed missions as Done or Blown with target, and a plain note that a blown mission brings an incident and diplomatic fallout.
+- Gaps for A: `SpyMission` has no outcome text or method stored, and the spy handlers have no Intelligence/Service gate; see the For A notes above.
 
 ### 2026-12-20 — B-WS-02 Law screens: case file, courtroom, defend-yourself choice (by B-WS-02)
 - Built against A-WS-04 on main: `src/ui/lawModel.ts` + rebuilt `src/ui/LawPanel.tsx` list briefs from the incident pool (`lawCaseOffers`), take them via `takeCase`, show the case file with evidence review and the courtroom steps, resolve via `resolveTakenCase`, and give an accused lawyer the defend-yourself / hire-counsel choice via `lawDefenceChoices` / `chooseDefence`. Tests in `src/ui/lawModel.test.ts`.
