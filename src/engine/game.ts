@@ -37,6 +37,7 @@ import { royalTick } from '../systems/royalty';
 import { lawTick } from '../systems/law';
 import '../systems/lawLadder';
 import '../systems/lawBench';
+import '../systems/spy';
 import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
 import { ventureMonthly } from '../systems/venture';

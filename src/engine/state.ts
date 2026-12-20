@@ -737,6 +737,8 @@ export interface GameState {
   studio?: StudioState;
   /** Military or intelligence service record (systems/service.ts). */
   service?: ServiceState;
+  /** Spy game: generated missions and recruited assets (systems/spy.ts). */
+  spy?: SpyState;
   /** Living arrangements, money and marriage management (systems/partner.ts). */
   partner?: PartnerState;
   /** Dating filters and the current shortlist (systems/dating.ts). */
@@ -1001,6 +1003,34 @@ export interface StudioState {
   reputation: number;
   scandal: number;
   royaltiesWeeks: number;
+}
+
+export type SpyMissionSource = 'war' | 'history' | 'tension';
+export interface SpyAsset {
+  id: string;
+  npcId: string;
+  role: string;
+  loyalty: number;
+  exposure: number;
+  active: boolean;
+  recruitedDay: Day;
+}
+export interface SpyMission {
+  id: string;
+  title: string;
+  brief: string;
+  source: SpyMissionSource;
+  target: string;
+  warId?: string;
+  difficulty: number;
+  rewardIntel: number;
+  status: 'open' | 'done' | 'blown';
+}
+export interface SpyState {
+  missions: SpyMission[];
+  assets: SpyAsset[];
+  intel: number;
+  generatedDay?: Day;
 }
 
 export type ServiceBranch = 'army' | 'navy' | 'air_force' | 'intel';
