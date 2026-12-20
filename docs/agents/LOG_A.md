@@ -72,3 +72,7 @@ Checks: as above. No simulation change.
 
 ### 2026-12-20 — Docs: A-PT-05/A-PT-06 helper fixed lines; A-PT-09 modelled-baseline note
 Did: added Fixed in PR #14 lines under A-PT-05 and A-PT-06 in PLAYTEST_BUGS.md; marked A-PT-09 modelled district baselines (until C-PT-05 lands) in BOARD.md and HANDOFF.md for C. No code change.
+
+### 2026-12-20 — A-M2-01 audit inheritance, heirs, estate, World State, contacts, causality — REVIEW (PR pending)
+Did: wrote `docs/agents/AUDIT_M2.md` with file:line for existing code (`estate.ts`, `heir.ts`, `memoir.ts`, `state.ts`, `annals.ts`, `ripples.ts`, `chronicle.ts`, `npcMemory.ts`), gaps for A-M2-02..08, observer baseline (wills 4.5%, descendants 0.27, heir packets 4/200), order and hooks. No code.
+Checks: docs-only change; typecheck, tests and validate:content run and passed (see PR body).
