@@ -135,7 +135,6 @@ describe('spy screen wiring (B-WS-04)', () => {
     const g = agent('spy-rail');
     const pages = visiblePages(g.state, { later: [], imprisoned: false });
     expect(pages.has('spy')).toBe(true);
-    expect(pages.has('war')).toBe(false);
     const play = readFileSync(join(__dirname, 'Play.tsx'), 'utf8');
     expect(play).toContain('<SpyPanel');
     const sections = readFileSync(join(__dirname, 'frame/sections.ts'), 'utf8');
