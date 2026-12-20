@@ -86,3 +86,10 @@ Checks: as above. No simulation change.
 
 ### 2026-12-20 — Docs: A-PT-05/A-PT-06 helper fixed lines; A-PT-09 modelled-baseline note
 Did: added Fixed in PR #14 lines under A-PT-05 and A-PT-06 in PLAYTEST_BUGS.md; marked A-PT-09 modelled district baselines (until C-PT-05 lands) in BOARD.md and HANDOFF.md for C. No code change.
+
+### 2026-12-20 — A-WS-01 story-card choices and monthly path ticks on the shared action flow — REVIEW
+Did: `resolveContentChoice` now sends `life.content_card_choice` through `resolveAction` (origin `story_card`, roles/card text in plain inputs) and files an Inbox entry; the handler keeps the daily-pulse choice stream, weighted outcomes, effects, log entry and shift summary unchanged. `tickPaths` now sends `life.monthly_paths` through `resolveAction` (origin `monthly_tick`, actor system) and returns the cards raised by the handler (encoded in outcome data). Added two tests in `src/engine/actions.test.ts`: a content-card choice and a monthly path tick each leave an `ActionRecord`. No contract changes.
+Files: `src/engine/events.ts`, `src/paths/paths.ts`, `src/engine/actions.test.ts`, `docs/agents/BOARD.md`, `docs/agents/LOG_A.md`.
+Checks: `npx vitest run src/engine/actions.test.ts` 8 passed; `npm test` 182 files / 1441 tests passed; `npm run typecheck` exit 0; `npm run validate:content` exit 0 (95 files, 974 events).
+Assumed: story-card choices create an Inbox entry; monthly path ticks stay silent in the Inbox (contract says most monthly ticks omit Inbox) but leave an ActionRecord. Cards returned from the monthly handler are JSON in `outcome.data.cards` because the action outcome contract only allows plain values.
+Next: A-WS-02 (politics functions migration) when unblocked and after opening PR.

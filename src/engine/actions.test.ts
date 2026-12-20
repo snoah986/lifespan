@@ -6,6 +6,8 @@ import { actionFlow, actionInbox, markActionInboxRead, registerActionHandler, re
 import { deserialiseState, serialiseState } from './state';
 import { declareWar, endWar } from '../paths/politics';
 import { ActionRequestSchema } from '../contracts/actions';
+import { cardFromEvent, resolveContentChoice } from './events';
+import { tickPaths } from '../paths/paths';
 
 const content = loadContentDir('content');
 
@@ -92,6 +94,39 @@ describe('shared action flow', () => {
     const back = deserialiseState(serialiseState(g.sim.state));
     expect(back.actions?.pending).toHaveLength(1);
     expect(back.actions?.inbox).toHaveLength(1);
+  });
+
+  it('routes a story-card choice through the flow and records it (A-WS-01)', () => {
+    const g = newGame('card-choice-flow');
+    const ev = content.events.get('lon_veteran_private_armour')!;
+    const card = cardFromEvent(g.sim, ev, {});
+    const text = resolveContentChoice(g.sim, card, 'take');
+    expect(text).toMatch(/pay is good/i);
+    expect(actionFlow(g.sim).history.at(-1)).toMatchObject({
+      system: 'life',
+      kind: 'content_card_choice',
+      actor: { type: 'player' },
+      origin: 'story_card',
+      ok: true,
+      outcome: 'chosen',
+    });
+    const entry = actionInbox(g.sim).at(-1)!;
+    expect(entry).toMatchObject({ system: 'life', title: card.title });
+    expect(entry.text).toMatch(/pay is good/i);
+  });
+
+  it('routes the monthly path tick through the flow and records it (A-WS-01)', () => {
+    const g = newGame('monthly-tick-flow');
+    const before = actionFlow(g.sim).history.length;
+    tickPaths(g.sim);
+    expect(actionFlow(g.sim).history.length).toBe(before + 1);
+    expect(actionFlow(g.sim).history.at(-1)).toMatchObject({
+      system: 'life',
+      kind: 'monthly_paths',
+      actor: { type: 'system', name: 'monthly_tick' },
+      origin: 'monthly_tick',
+      ok: true,
+    });
   });
 
   it('routes the Politics war powers through the flow (reference migration)', () => {
