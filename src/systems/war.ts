@@ -9,6 +9,7 @@ import { log } from '../engine/events';
 import { clamp, newId, type Sim } from '../engine/sim';
 import type { GameState, WarCampaign, WarGoal, WarPlan, WarRecord, WarRegionState } from '../engine/state';
 import type { ActionOutcome } from '../contracts/actions';
+import { appendEconomyShock } from './economy';
 
 export interface WarCountry {
   id: string;
@@ -220,21 +221,11 @@ function refuse(outcome: string, text: string): ActionOutcome {
 }
 
 function pushEconomyShock(sim: Sim, war: WarRecord, actionId: string): void {
-  const s = sim.state;
-  s.worldEconomy ??= { cities: [], shocks: [] };
-  s.worldEconomy.shocks ??= [];
-  s.worldEconomy.shocks.push({
-    id: newId(sim, 'shock'),
-    actionId,
-    scope: 'national',
-    sector: 'defence',
-    outputBp: -60,
-    jobsBp: -15,
-    wageBp: 0,
-    confidence: -2,
-    months: 6,
-    startDay: s.day,
-  });
+  appendEconomyShock(
+    sim,
+    { scope: 'national', sector: 'defence', outputBp: -60, jobsBp: -15, confidence: -2, months: 6 },
+    { actionId, announce: false },
+  );
   void war;
 }
 

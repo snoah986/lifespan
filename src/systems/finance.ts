@@ -7,6 +7,7 @@ import { dayFromYmd, yearOfDay } from '../engine/calendar';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { cityEconomyOf } from './economy';
 import { macroState, policyRateBp } from '../world/cycles';
 import { hubTaxReliefBp } from './travel';
 import { partnerWeeklyIncome } from './partner';
@@ -74,7 +75,7 @@ export function housingWeeklyDue(sim: Sim): Money {
   if (housing.tenancy) return housing.tenancy.rentWeekly;
   const housingShare = p.retired ? 0.05 : p.job ? 0.18 : p.education.stage === 'university' ? 0.1 : 0.08;
   const local = sim.economy.weeklyRent(sim.state.country, sim.state.day, sim.state.city);
-  const profile = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws);
+  const profile = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim));
   // Historical rent packs describe a whole occupied dwelling; the player simulation shares a household's rent burden.
   const localRentShare = local === undefined ? undefined : multiply(local, (housingShare / 0.18) * 0.23);
   return multiply(localRentShare ?? multiply(awe, housingShare), Math.max(0.1, 1 + (sim.state.policyModifiers.housingCostBp + profile.rentBp) / 10_000));
@@ -117,7 +118,7 @@ export interface HomePurchase {
 export function homePurchase(sim: Sim, rateType: 'fixed' | 'variable' | 'cash' = 'variable'): HomePurchase {
   const p = sim.state.player;
   const price = homePrice(sim);
-  const localAccessBp = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws).housingAccessBp;
+  const localAccessBp = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim)).housingAccessBp;
   const depositRateBp = rateType === 'cash' ? 10_000 : Math.max(500, 1000 - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
   const deposit = rateType === 'cash' ? price : scale(price, BigInt(depositRateBp), 10_000n);
   const mortgage = sub(price, deposit);
