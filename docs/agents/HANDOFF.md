@@ -1,6 +1,15 @@
 # Handoffs
 ## main is red
 ## For A
+### 2026-12-20 — C-WS-03 follow-up: law.ts case-file lines (by C-WS-03, PR pending on content/c-ws-03)
+- Added 18 case-file rules to `content/grammar/world_case_files.yaml` for the remaining plain English lines in `src/systems/law.ts`; no handler was edited.
+- Evidence review (`reviewEvidence`, line 219): `case_file_review_strong` (strength 3), `case_file_review_useful` (strength 2), `case_file_review_thin` (strength 1). Keep the evidence label in front (`${item.label}. ${render('{{@case_file_review_strong}}', ctx)}`).
+- Tactic (`chooseTactic`, lines 230–232): `case_file_tactic_settle`, `case_file_tactic_plea`, `case_file_tactic_trial`.
+- Witness (`handleWitness`, lines 242, 247, 249): `case_file_witness_call`, `case_file_witness_discredit`, `case_file_witness_skip`. The discredit line now names the ethics cost and the memory of it.
+- Leverage (`useLeverage`, lines 261, 267, 274): `case_file_leverage_legal`, `case_file_leverage_aggressive`, `case_file_leverage_bribe`. The aggressive and bribe lines name the heat, ethics and exposure costs.
+- Case results (`resolveLawCase`, lines 329, 331, 333, 334): `case_file_result_plea`, `case_file_result_settled`, `case_file_result_won`, `case_file_result_lost`. Disbarment headline body (line 322): `case_file_result_struck_off`, with the player's name in front (the variants start with "is struck off...").
+- Full table with line numbers: `docs/research/world/content_map.md` (new `src/systems/law.ts` section). Refusals in `law.ts` and the result tags (numbers such as `Reputation +2`) stay in code.
+- Added the 18 rules to `RUNTIME_GRAMMAR_ROOTS` in `src/content/parse.ts` (world block: 69 + 29 + 18 = 116). Remove each name when its call lands.
 ### 2026-12-20 — C-WS-03: world grammars matched to lawBench.ts, military.ts and spy.ts (by C-WS-03, PR pending on content/c-ws-03)
 - Full map with branch line numbers: `docs/research/world/content_map.md`. The text packs are in `content/grammar/world_*.yaml`; C does not edit handlers.
 - New pack `world_military_lines.yaml` (14 rules): `military_enlist_line`, `military_posting_line`, `military_promotion_line`, `military_command_line`, `military_board_passed_over`, `military_training_line`, `military_deployment_good`/`_bad`, `military_gathering_good`/`_empty`, `military_covert_good`/`_blown`, `military_leak_line`, `military_retirement_line`. These replace the lines in `military.ts` (enlist line 177, posting 221, passed over 246, promoted 264, command 263) and the op lines in `service.ts` (76, 88, 94, 102, 106, 117, 122, 161, 165). Keep rank, branch, posting label and the `needs` list from the handler and append the rule text (`render('{{@military_enlist_line}}', ctx)`).

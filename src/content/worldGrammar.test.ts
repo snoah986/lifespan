@@ -78,6 +78,23 @@ const REQUIRED: Record<string, string[]> = {
     'case_evidence_confession',
     'case_evidence_intercept',
     'case_evidence_report',
+    'case_file_review_strong',
+    'case_file_review_useful',
+    'case_file_review_thin',
+    'case_file_tactic_settle',
+    'case_file_tactic_plea',
+    'case_file_tactic_trial',
+    'case_file_witness_call',
+    'case_file_witness_discredit',
+    'case_file_witness_skip',
+    'case_file_leverage_legal',
+    'case_file_leverage_aggressive',
+    'case_file_leverage_bribe',
+    'case_file_result_plea',
+    'case_file_result_settled',
+    'case_file_result_won',
+    'case_file_result_lost',
+    'case_file_result_struck_off',
   ],
   'world_rulings.yaml': [
     'ruling_guilty',
@@ -251,6 +268,11 @@ describe('world systems grammar packs (C-WS-02)', () => {
     expect(unlawful.toLowerCase()).toMatch(/incident|court/);
     const blown = (briefings.rules.briefing_debrief_blown_unlawful ?? []).map(variantText).join(' ');
     expect(blown.toLowerCase()).toMatch(/sanction|court|exposure/);
+    const caseFiles = packs.find((p) => p.file === 'world_case_files.yaml')!.pack;
+    const bribe = (caseFiles.rules.case_file_leverage_bribe ?? []).map(variantText).join(' ');
+    expect(bribe.toLowerCase()).toMatch(/exposure|tribunal|court/);
+    const discredit = (caseFiles.rules.case_file_witness_discredit ?? []).map(variantText).join(' ');
+    expect(discredit.toLowerCase()).toMatch(/ethic|remember/);
     const war = packs.find((p) => p.file === 'world_war_reports.yaml')!.pack;
     expect((war.rules.war_report_order_refused ?? []).map(variantText).join(' ').toLowerCase()).toMatch(/lawful|rules of war/);
     expect((war.rules.war_report_unlawful_order ?? []).map(variantText).join(' ').toLowerCase()).toMatch(/evidence|cost/);

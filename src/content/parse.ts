@@ -157,6 +157,14 @@ const RUNTIME_GRAMMAR_ROOTS = new Set([
   'briefing_debrief_blown_unlawful', 'briefing_exposure_incident',
   'inbox_body_military_enlisted', 'inbox_body_military_passed_over', 'inbox_body_military_operation',
   'inbox_body_spy_briefing',
+  // World systems (C-WS-03): law.ts case-file lines (review evidence, tactic, witness, leverage, results).
+  // Remove these once src/systems/law.ts calls them; see docs/research/world/content_map.md.
+  'case_file_review_strong', 'case_file_review_useful', 'case_file_review_thin',
+  'case_file_tactic_settle', 'case_file_tactic_plea', 'case_file_tactic_trial',
+  'case_file_witness_call', 'case_file_witness_discredit', 'case_file_witness_skip',
+  'case_file_leverage_legal', 'case_file_leverage_aggressive', 'case_file_leverage_bribe',
+  'case_file_result_plea', 'case_file_result_settled', 'case_file_result_won', 'case_file_result_lost',
+  'case_file_result_struck_off',
 ]);
 
 /** Find the closest YAML node for a path and return its 1-based line/column. */
