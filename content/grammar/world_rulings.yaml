@@ -33,6 +33,14 @@ rules:
     - "The appeal court overturns the verdict. It says the trial went wrong in a way that mattered."
     - "The appeal succeeds. The earlier decision is set aside, and the case goes back for a fresh look."
 
+  ruling_appeal_sentence_reduced:
+    - "On appeal, the sentence is reduced. The conviction stands, and the term is shorter."
+    - "The appeal court cuts the sentence. It says the trial was fair but the penalty was too heavy."
+
+  ruling_appeal_conviction_quashed:
+    - "On appeal, the conviction is quashed. The defendant leaves the court without a record."
+    - "The appeal court quashes the conviction. The earlier verdict is set aside and the file is marked as cleared."
+
   ruling_sentence_fine:
     - "The sentence is a fine. The judge says it should hurt a little, and be paid on time."
     - "A fine is ordered, with time to pay. The court adds that the money goes to the public purse, not to the victim."

@@ -51,13 +51,17 @@ const headline: Record<NotableCareerId, string> = {
 
 describe('nine notable workspaces', () => {
   for (const id of NOTABLE_CAREER_IDS) {
-    it(`renders the ${id} board with its own centre, telemetry and interactive moves`, () => {
+    it(`renders the ${id} board with its own centre and controls`, () => {
       const game = life(`workspace-${id}`);
       activate(game, id);
       const html = renderToStaticMarkup(createElement(NotableWorkspace, { game, id, onChange: () => {} }));
       expect(html).toContain(headline[id]);
       expect(html).toContain('Load');
-      expect(html).toContain('nw-moves');
+      if (id === 'royalty') {
+        expect(html).toContain('crown-tabs');
+        expect(html).toContain('Duties &amp; visits');
+        expect(html).toContain('Public power');
+      } else expect(html).toContain('nw-moves');
       expect(html).toContain('data-nav');
       expect(html).not.toMatch(/>Continue</);
       expect(html).not.toMatch(/single-option/);

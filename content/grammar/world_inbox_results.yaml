@@ -107,3 +107,19 @@ rules:
   inbox_body_business_shock:
     - "The market has moved against the sector. {{@world_firm_name}} is not the only firm recalculating its plans."
     - "An economic shock has landed in the city's figures. Wages, orders and confidence will take time to settle."
+
+  inbox_body_military_enlisted:
+    - "You have enlisted. The oath is short, the paperwork is long, and the first night is in a barracks bed."
+    - "You are in uniform. The depot takes your old clothes, gives you a number and tells you when to be where."
+
+  inbox_body_military_passed_over:
+    - "The promotion board has passed you over. The reasons are listed in plain words, and the list is what you work on next."
+    - "Not promoted this time. The board wants more operations and more evaluations before it looks again."
+
+  inbox_body_military_operation:
+    - "Your unit has finished an operation. The report is short, the result is in the record, and the next rotation is already listed."
+    - "The operation is over. The section logs what happened, and the quiet is only until the next order arrives."
+
+  inbox_body_spy_briefing:
+    - "The briefing desk has open taskings. Each one names a target, a source and a difficulty."
+    - "The board is clear for now. No mission is waiting, and the station is using the pause to catch up on old files."

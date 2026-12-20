@@ -58,3 +58,74 @@ rules:
   case_evidence_report:
     - "A report is submitted by an official body. It is balanced, cautious and quietly damning."
     - "The report lands on the bench. It says what happened in careful language and leaves the judgement to the court."
+
+  case_file_review_strong:
+    - "It is as good as it looked in the index."
+    - "The pages hold up. This is evidence a court will listen to."
+    - "It is solid. Put it in front of the right person and it will do some work."
+
+  case_file_review_useful:
+    - "Useful, if you can put it in front of the right person."
+    - "It has weight, though not as much as the summary promised."
+    - "It will help, provided nobody reads it too closely."
+
+  case_file_review_thin:
+    - "Thin, and getting thinner."
+    - "There is less here than the label suggests. It will not carry a case alone."
+    - "It barely holds together. Useful only if the other side is careless."
+
+  case_file_tactic_settle:
+    - "You open a settlement conversation. The other side pretends to be surprised."
+    - "You put a number on the table and wait. Settling is cheaper than being right in public."
+
+  case_file_tactic_plea:
+    - "You advise a plea. The client wants to know what it costs, and the answer is not only money."
+    - "You explain what a plea means and what it gives up. The client listens, then nods."
+
+  case_file_tactic_trial:
+    - "You set the case down for trial. The diary fills with the date."
+    - "You choose the trial. A courtroom, a date and a judge who has heard it all before."
+
+  case_file_witness_call:
+    - "You put the witness in the box and let them talk. It is a gamble with a transcript."
+    - "You call the witness and ask a question with no trap in it. The answer is theirs to give."
+
+  case_file_witness_discredit:
+    - "You go after the witness's character. It may work; the ethics cost and the memory of it stay with you."
+    - "You attack the witness rather than the account. It can sway the room, and it is remembered."
+
+  case_file_witness_skip:
+    - "You leave the witness alone. Quiet, safe and sometimes the right answer."
+    - "You let the witness pass. Nothing is risked, and nothing is gained."
+
+  case_file_leverage_legal:
+    - "You buy the expert opinion. It says what you need it to say, within the law."
+    - "You instruct a specialist and pay the fee. The report is careful, lawful and on your side."
+
+  case_file_leverage_aggressive:
+    - "You lean on the other side's timetable. It works, somebody makes a note, and the heat follows you."
+    - "You press the other side hard. The hearing moves your way; your ethics and your heat take the cost."
+
+  case_file_leverage_bribe:
+    - "Money changes hands in a way that leaves no receipt and one witness. Exposure now follows every case you handle."
+    - "You pay someone who should not be paid. It could work, until a tribunal reads the file and the court sees it."
+
+  case_file_result_plea:
+    - "A plea on reduced terms. The client gets a shorter sentence and a longer memory."
+    - "The plea is accepted. The case ends early, and the client will remember who advised it."
+
+  case_file_result_settled:
+    - "A settlement, signed in a room without windows. Nobody wins, which is what a settlement is."
+    - "The papers are signed and the matter closes. Both sides call it a result and mean something else."
+
+  case_file_result_won:
+    - "The verdict comes back your way. The fee clears; the client shakes your hand."
+    - "You win. The courtroom empties, the file closes, and the fee is paid in full."
+
+  case_file_result_lost:
+    - "The verdict goes against you. The fee is reduced and the loss goes in the file with your name on it."
+    - "You lose. The client leaves without a word, and the fee is cut to match the result."
+
+  case_file_result_struck_off:
+    - "is struck off the roll after a tribunal into the handling of a case."
+    - "is struck off the roll. A tribunal has read the file, and the career at the bar is over."

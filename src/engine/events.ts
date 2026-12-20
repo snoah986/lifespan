@@ -34,6 +34,7 @@ import { assessMigration, establishMigration } from '../world/migration';
 import { activeHistoricalLaws } from '../world/historicalRuntime';
 import { registerActionHandler, resolveAction, type QueuedRequest } from './actions';
 import type { ActionOutcome } from '../contracts/actions';
+import { businessStoryChoice } from '../world/business';
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -373,17 +374,31 @@ function contentChoiceHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
   // Daily-pulse dilemmas resolve on their own stream too (engine/dailyPulse.ts), so they never move a core roll.
   const cardId = String(inp.cardId ?? '');
   const workSim = ev.category === 'daily' ? { ...sim, rng: createRngSet(`${sim.state.seed}:pulse:choice:${cardId}`) } : sim;
-  const outcomes = choice.outcomes.filter((o) => check(workSim, o.when, roles));
-  const outcome = workSim.rng.events.weighted((outcomes.length ? outcomes : choice.outcomes).map((o) => ({ item: o, weight: o.weight })));
-  const text = write(workSim, outcome.text, roles);
-  const before = shiftBase(workSim, roles);
-  applyEffects(workSim, outcome.effects, roles, ev.id);
+  const eligible = choice.outcomes.filter((o) => check(workSim, o.when, roles));
+  const outcomes = eligible.length ? eligible : choice.outcomes;
   const title = typeof inp.title === 'string' && inp.title ? inp.title : write(workSim, ev.title, roles);
   const body = typeof inp.body === 'string' && inp.body ? inp.body : write(workSim, ev.body, roles);
   const label = typeof inp.label === 'string' && inp.label ? inp.label : write(workSim, choice.label, roles);
+  // Business choices resolve through the business flow (world/business.ts), which applies their effects itself.
+  const businessEffect = (effect: Effect) => effect.type === 'business_start' || (effect.type === 'stat' && effect.target.startsWith('business.'));
+  const businessChoice = choice.outcomes.some((candidate) => candidate.effects.some(businessEffect));
+  const before = shiftBase(workSim, roles);
+  let effects: Effect[];
+  let text: string;
+  if (businessChoice) {
+    const resolved = businessStoryChoice(workSim, ev.id, title, outcomes.map((o) => ({ text: o.text, effects: o.effects, weight: o.weight })), roles);
+    effects = resolved.effects;
+    text = write(workSim, resolved.text, roles);
+    if (resolved.inbox) resolved.inbox.text = text;
+  } else {
+    const outcome = workSim.rng.events.weighted(outcomes.map((o) => ({ item: o, weight: o.weight })));
+    effects = outcome.effects;
+    text = write(workSim, outcome.text, roles);
+    applyEffects(workSim, effects, roles, ev.id);
+  }
   const source = typeof inp.source === 'string' ? inp.source : 'content';
   const causes = parseCauses(inp.causes);
-  const significance = Math.min(5, 2 + outcome.effects.filter((e) => e.type === 'memory' || e.type === 'bond' || e.type === 'have_child').length);
+  const significance = Math.min(5, 2 + effects.filter((e) => e.type === 'memory' || e.type === 'bond' || e.type === 'have_child').length);
   log(workSim, {
     kind: source === 'karma' ? 'karma' : 'event',
     title,
