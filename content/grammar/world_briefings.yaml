@@ -38,3 +38,42 @@ rules:
   briefing_debrief_exposed:
     - "The operation is blown. Your name is in the wrong file, and the consequences will arrive in their own time."
     - "Exposure becomes an incident. There will be an inquiry, a diplomat to apologise, and a paper trail that points at you."
+
+  briefing_board_clear:
+    - "The board is clear for now. The station gets a quiet week and a chance to read old files."
+    - "No open tasking today. The desk is tidy, which usually means something is being decided without you."
+
+  briefing_mission_war:
+    - "The war cabinet wants order of battle and supply routes. Headquarters will not say which part of the map matters most."
+    - "A war is running, and headquarters wants eyes on the other side's supply lines. The front is a long way from this desk."
+
+  briefing_mission_history:
+    - { text: "A courier route and a safe house in occupied territory. Real borders, fictional network.", years: { from: 1939, to: 1944 } }
+    - { text: "A defector in East Berlin says he can copy the cipher ledger for one night only.", years: { from: 1945, to: 1961 } }
+    - { text: "Photographs of a transport yard, a timetable, and a lot of people who want the film destroyed.", years: { from: 1962, to: 1979 } }
+    - { text: "A station chief in a slowing alliance needs one more source before the budgets close.", years: { from: 1980, to: 1991 } }
+    - { text: "A network that meets face to face and leaves nothing on the wire.", years: { from: 1992, to: 2026 } }
+
+  briefing_mission_tension:
+    - "Tension is high. Headquarters wants eyes on a rival power; the station has a local contact and a short window."
+    - "The world is restless and the target is a country the mapmakers argue about. A contact will meet you once, and not for long."
+
+  briefing_recruit_asset:
+    - "You recruit a new asset as a local contact. A real person with a real file, a real landlord and real doubts."
+    - "The asset agrees to help. They ask for money, then for a promise, and you give the one you can afford."
+
+  briefing_debrief_failed:
+    - "The operation fails quietly. No intelligence, a shaken asset, and a file that will need a second attempt."
+    - "Nothing comes back. The asset is frightened, the station is short of answers, and the mission stays open on the board."
+
+  briefing_debrief_blown_lawful:
+    - "The operation is exposed. The asset is burned, the embassy is complaining, and sanctions follow."
+    - "The mission is blown. A lawful method still leaves a trail, and the trail ends at a diplomat's desk and a trade restriction."
+
+  briefing_debrief_blown_unlawful:
+    - "The operation is blown. A foreign service has photographs, a recording and a name; sanctions follow."
+    - "The unlawful route ends in exposure. A court in the target country opens a file, and the ministry is handed the bill."
+
+  briefing_exposure_incident:
+    - "An espionage operation was exposed; the asset and a handler are named in the foreign service report."
+    - "A foreign service has named a handler and an asset in its report. The incident is now a matter for diplomats and the courts."

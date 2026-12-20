@@ -3,7 +3,10 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { money } from '../engine/money';
-import { appointExecutive, businessLocationOptions, businessMonthlyProjection, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
+import { actionFlow, actionInbox } from '../engine/actions';
+import { addMonths } from '../engine/calendar';
+import { currentMonthForEconomy } from './cityEconomy';
+import { appointExecutive, businessLocationOptions, businessMonthlyProjection, businessStoryChoice, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { draftBill, startCampaign, whipBill } from '../paths/politics';
 import { imprison } from '../paths/paths';
@@ -41,6 +44,42 @@ describe('business, campaigns, and justice ledger', () => {
     tickBusinesses(g.sim);
     expect(c.treasury.units - before).toBe(expectedChange);
     expect(() => foundBusiness(g.sim, 'Off-map Shop', 'retail', money('GBP', 1n), 'Atlantis')).toThrow(/current city map/);
+  });
+
+  it('routes player business actions through the shared flow and files results in the Inbox', () => {
+    const g = fresh('business-action-flow');
+    const c = foundBusiness(g.sim, 'Shared Flow Shop', 'retail', money('GBP', 10_000_000n));
+    const found = actionFlow(g.sim).history.at(-1)!;
+    expect(found).toMatchObject({ system: 'business', kind: 'found', actor: { type: 'player' }, origin: 'player_choice', ok: true });
+    expect(actionInbox(g.sim).at(-1)).toMatchObject({ system: 'business', title: 'Shared Flow Shop opened', refs: { businessIds: [c.id] } });
+
+    expect(() => foundBusiness(g.sim, 'Too Expensive', 'retail', money('GBP', 9_999_999_999n))).toThrow(/Insufficient personal capital/);
+    expect(actionFlow(g.sim).history.at(-1)).toMatchObject({ system: 'business', kind: 'found', ok: false });
+    expect(actionInbox(g.sim).at(-1)).toMatchObject({ title: 'Business action not completed', tone: 'warning' });
+  });
+
+  it('routes business story choices and monthly economy changes through action history', () => {
+    const g = fresh('business-story-economy-flow');
+    const company = foundBusiness(g.sim, 'Neighbourhood Workshop', 'retail', money('GBP', 10_000_000n));
+    const cityEconomy = g.state.worldEconomy!.cities.find((entry) => entry.city === company.city)!;
+    const before = cityEconomy.sectors.retail.outputBp;
+    const shock = g.state.worldEconomy!.shocks.find((entry) => entry.actionId === actionFlow(g.sim).history.at(-1)!.id)!;
+    expect(shock).toBeDefined();
+
+    for (let i = 1; i <= 6; i++) {
+      g.state.day = addMonths(g.state.day, 1);
+      tickBusinesses(g.sim, currentMonthForEconomy(g.state.day));
+    }
+    expect(cityEconomy.sectors.retail.outputBp).toBe(before + shock.outputBp);
+    expect(actionFlow(g.sim).history.filter((record) => record.kind === 'monthly_tick').length).toBe(6);
+    expect(actionInbox(g.sim).some((entry) => entry.title === 'Business update')).toBe(true);
+
+    const choice = actionFlow(g.sim).history.length;
+    // Business story effects travel through the story-card action and leave a readable result.
+    businessStoryChoice(g.sim, 'test_business_story', 'Shop lease', [{ text: 'The landlord agrees.', weight: 1, effects: [{ type: 'stat', target: 'business.reputation', delta: 3 }] }], {});
+    expect(actionFlow(g.sim).history).toHaveLength(choice + 1);
+    expect(actionFlow(g.sim).history.at(-1)).toMatchObject({ system: 'business', kind: 'story_choice', origin: 'story_card', ok: true });
+    expect(actionInbox(g.sim).at(-1)?.title).toBe('Shop lease');
   });
 
   it('keeps a one-unit business valuation tied to its own earnings rather than compounding into the billions', () => {

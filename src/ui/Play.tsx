@@ -8,6 +8,8 @@ import { SchoolPanel } from './SchoolPanel';
 import { CareerPanel } from './CareerPanel';
 import { CrimePanel } from './CrimePanel';
 import { PublicLifePanel } from './PublicLifePanel';
+import { PhonePage, ShopPage, SocialPage } from './PhoneSocialShop';
+import '../systems/phoneSocialShop';
 import { PropertyPanel } from './PropertyPanel';
 import { FamilyPanel } from './FamilyPanel';
 import { LifestylePanel } from './LifestylePanel';
@@ -58,6 +60,7 @@ import { NotableWorkspace } from './notable/workspaces';
 import { NotableEntryScene, NotableOutreachTransmission, NotableScenarioOverlay } from './notable/Overlays';
 import { activeCareerForTab } from '../notable/engine';
 import type { NotableCareerId } from '../notable/types';
+import { NOTABLE_CAREER_LIST } from '../notable/careers';
 import { Rail } from './frame/Rail';
 import { Clock } from './frame/Clock';
 import { Feed } from './frame/Feed';
@@ -83,8 +86,8 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'founder' | 'finance';
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Public Life', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', founder: 'Founder', finance: 'Finance', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', empire: 'Empire', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
+type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'founder' | 'finance' | 'phone' | 'social' | 'shop';
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', founder: 'Founder', finance: 'Finance', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', empire: 'Empire', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
 
 const PAGE_LABEL: Record<PageId, string> = {
   ...Object.fromEntries(SECTIONS.flatMap((s) => s.pages.map((p) => [p.id, p.label]))),
@@ -304,6 +307,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const pageBody = (
     <>
       {!notableMode && <PageHero game={game} page={activePage} />}
+      {!notableMode && <NotableDoorStrip game={game} page={activePage} onPick={setEntryCareer} />}
       {notableMode && activeNotable ? (
             <NotableWorkspace game={game} id={activeNotable} onChange={refresh} />
           ) : (
@@ -333,8 +337,11 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'people' && <People game={game} onChange={refresh} />}
               {activePage === 'log' && <LifeLog game={game} />}
               {activePage === 'family' && <FamilyPanel game={game} onChange={refresh} />}
-              {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onJump={(t) => changePage(t)} onNotableEntry={setEntryCareer} />}
+              {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
+              {activePage === 'phone' && <PhonePage game={game} onChange={refresh} />}
+              {activePage === 'social' && <SocialPage game={game} onChange={refresh} />}
+              {activePage === 'shop' && <ShopPage game={game} onChange={refresh} />}
               {activePage === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
               {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
@@ -457,6 +464,19 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     </div>
     </ProfilesProvider>
   );
+}
+
+const NOTABLE_DOORS: Partial<Record<PageId, NotableCareerId[]>> = {
+  service: ['service'], football: ['footballer'], politics: ['politician'], law: ['lawyer'],
+  business: ['founder', 'finance'], founder: ['founder'], finance: ['finance'], fame: ['studio'],
+  crown: ['royalty'], crime: ['syndicate'],
+};
+
+function NotableDoorStrip({ game, page, onPick }: { game: Game; page: PageId; onPick: (id: NotableCareerId) => void }) {
+  const doors = NOTABLE_DOORS[page];
+  if (!doors?.length) return null;
+  const labels: Partial<Record<NotableCareerId, string>> = { service: 'Join the armed forces or intelligence', footballer: 'Try for the pro game', politician: 'Enter politics', lawyer: 'Go into law', founder: 'Pitch a start-up', finance: 'Enter the markets', studio: 'Go into music or film', royalty: 'Step into royal life', syndicate: 'Build an underworld crew' };
+  return <section className="notable-context-doors"><span>Big career doors</span>{doors.map((id) => <button key={id} data-nav disabled={Boolean(game.notableEntryBlocked(id))} title={game.notableEntryBlocked(id)} onClick={() => onPick(id)}>{labels[id] ?? NOTABLE_CAREER_LIST.find((entry) => entry.id === id)?.label}</button>)}</section>;
 }
 
 /** What waits for later: the adult tabs, when they open and what lives there. */
