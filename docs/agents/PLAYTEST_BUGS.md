@@ -126,6 +126,8 @@ Blackheath, Battersea, Barnes and Kensington all show rent £149.74/wk, transpor
 get. Kensington at £149.74/wk in 2042 is far too cheap. seen: `src/world/neighbourhoods.ts` profiles come from a few
 hard-coded sets. Feed real per-district values (C supplies sourced data). This overlaps X-CR-02 — do the display
 plumbing here; the deprivation model arrives with the crime redesign.
+Fixed in #15 — test: `src/world/districts.test.ts` (2 tests: named London districts distinct with rent order; unnamed London and New York districts distinct).
+
 
 ### A-PT-10 Minigame era skin
 The factory shift says "2010s–20s" in 2042. seen: `src/systems/career.ts` `workInput` builds the skin from the decade;
@@ -134,6 +136,8 @@ fall back to the latest skin for future decades and label it by the real year.
 ---
 
 ## Lane B — screens (src/ui, src/render, src/minigames, src/audio)
+Fixed in #16 — test: `src/minigames/factory_conveyor/eraLabel.test.ts` (3 tests: latest skin fallback, future real-decade labels, past labels unchanged).
+
 
 ### B-PT-01 Pages and events render half-finished
 - Pages fade in blank or dim first (Feed, Money & Home, Work/School, You, Business); Public life and "Later in life"

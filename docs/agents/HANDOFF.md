@@ -64,4 +64,9 @@ For B (`src/ui/`):
 - A-PT-10: `eraLabel` in `src/minigames/factory_conveyor/skins.ts` shows the real decade for 2030 and later (2042 → 2040s) while keeping the newest scanner skin; `eraPalette(year)` gives the fallback palette.
 - For C: the early-years choice label "Fetch things and be useful" still appears at age 1 in content; move it to age 2+ or change the wording. Check "The Pile-on" choice/outcome copy in `daily_d_pulse_2020s.json` as well (engine mapping now tested).
 
+### 2026-12-19 — A-PT-09 / A-PT-10 observer and PR links
+- A-PT-09 PR #15 (`feat/a-pt-09`, base `feat/a-pt-08`); A-PT-10 PR #16 (`feat/a-pt-10`, base `feat/a-pt-09`).
+- Observer after the A-PT-09 district profiles: `npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo` exit 0; 675/892 events fired, 0.00 unresolved placeholders; no regression line.
+- A-PT-08 engine completion and partial-row helpers are in PR #14 (`feat/a-pt-08`).
+
 ## For the owner
