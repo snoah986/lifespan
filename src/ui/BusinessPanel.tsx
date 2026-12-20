@@ -20,6 +20,7 @@ import { FraudGroup } from './VenturesPanel';
 import { equityOf } from '../systems/wealth';
 import { ButtonRow, Facts, Field, Group, LockNote, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
 import { cityName, countryOfCity } from '../world/countries';
+import { founderHolding } from './businessModel';
 
 const SECTORS: BusinessCompany['sector'][] = ['hospitality', 'retail', 'franchise', 'media', 'tech', 'logistics', 'finance', 'property'];
 const SECTOR_LABELS: Record<BusinessCompany['sector'], string> = {
@@ -104,7 +105,8 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
   const betValue = options.reduce((sum, option) => add(sum, local(option.currentValue)), zero(currency));
   const owned = book.companies.filter((c) => c.playerManaged && c.status !== 'exited');
   const passive = book.companies.filter((c) => !c.playerManaged && c.equityPct > 0);
-  const businessValue = owned.reduce((sum, company) => add(sum, local(multiply(company.valuation, company.equityPct / 100))), zero(currency));
+  const startup = founderHolding(game.sim);
+  const businessValue = add(owned.reduce((sum, company) => add(sum, local(multiply(company.valuation, company.equityPct / 100))), zero(currency)), startup ? local(startup.value) : zero(currency));
   const bigValue = (s.depth?.positions ?? []).reduce((sum, position) => add(sum, local(equityOf(position))), zero(currency));
   const netWorth = add(add(add(add(s.player.money, stockValue), betValue), businessValue), bigValue);
   const age = adultReason(game, 18, 'Running a business');
@@ -170,15 +172,25 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
               <h3>Your businesses</h3>
               <p className="meta">Three quick calls: grow it, boost profit, or take cash out.</p>
             </div>
-            <span className="market-regime-badge">{owned.length} owned · {cashOf(game, businessValue)} value</span>
+            <span className="market-regime-badge">{owned.length + Number(Boolean(startup))} owned · {cashOf(game, businessValue)} value</span>
           </div>
-          {owned.length === 0 ? (
+          {owned.length === 0 && !startup ? (
             <Group title="No business yet" meta="Start with a small idea">
               <p className="meta">A shop, a local service, a studio, a delivery round. You can start one from Deals with one year of average pay.</p>
               <ButtonRow><button data-nav type="button" onClick={() => setView('deals')}>See the deals</button></ButtonRow>
             </Group>
           ) : (
-            owned.map((c, i) => <CompanyCard key={c.id} open={i === 0} game={game} c={c} lock={lock} marketStake={marketStake} run={run} />)
+            <>
+            {owned.map((c, i) => <CompanyCard key={c.id} open={i === 0} game={game} c={c} lock={lock} marketStake={marketStake} run={run} />)}
+            {startup && <Group title={startup.name} meta={`${startup.stage} · managed in Career`} tone="active">
+              <Facts rows={[
+                ['Company value', cashOf(game, local(startup.valuation))],
+                ['Your share', `${startup.equityPct.toFixed(1)}%`],
+                ['Your stake', cashOf(game, local(startup.value))],
+              ]} />
+              <p className="meta">This is your Founder Console company. Run releases, funding rounds and board choices from Career.</p>
+            </Group>}
+            </>
           )}
           <BossCalls game={game} owned={owned} lock={lock} marketStake={marketStake} run={run} />
           {passive.length > 0 && (
@@ -433,8 +445,8 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
             ))}
           </Group>
           <BigPlays game={game} lock={lock} onNote={(text) => { setNote(text); onChange(); }} />
-          <Group title="Businesses" meta={owned.length ? cashOf(game, businessValue) : 'None'}>
-            {owned.length === 0 && <p className="meta">No businesses owned. Deals has three ways in.</p>}
+          <Group title="Businesses" meta={owned.length || startup ? cashOf(game, businessValue) : 'None'}>
+            {owned.length === 0 && !startup && <p className="meta">No businesses owned. Deals has three ways in.</p>}
             {owned.map((c) => (
               <div className="listing holding-card" key={c.id}>
                 <span className="listing-name">{c.name} <span className="meta">{SECTOR_LABELS[c.sector]} · {c.equityPct.toFixed(1)}% yours</span></span>
@@ -450,6 +462,11 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
                 </ButtonRow>
               </div>
             ))}
+            {startup && <div className="listing holding-card">
+              <span className="listing-name">{startup.name} <span className="meta">{startup.stage} · {startup.equityPct.toFixed(1)}% yours</span></span>
+              <strong className="listing-price">{cashOf(game, local(startup.value))}</strong>
+              <p className="meta">Manage the company in Career.</p>
+            </div>}
           </Group>
           {passive.length > 0 && (
             <Group title="Private bets" meta={`${passive.length}`} collapsible>
