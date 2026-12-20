@@ -8,6 +8,8 @@ import type { Game } from '../../engine/game';
 import { notableCareer } from '../../notable/careers';
 import { notableIdForTab } from '../../notable/engine';
 import { rankTitle } from '../../paths/types';
+import { militarySummary } from '../../systems/military';
+import { branchWord } from '../militaryModel';
 import { statWord } from './words';
 import type { PageId } from './sections';
 
@@ -46,6 +48,20 @@ export function pathBanner(game: Game, page: PageId): Banner {
   if (page === 'crime' && s.player.paths.crime.active) {
     const heat = statWord('heat', s.player.paths.crime.heat, 'Heat');
     return { ...base, line: rankTitle('crime', s.player.paths.crime, s.region), pills: [{ label: 'Police heat', value: heat.word, tone: heat.tone }], active: true };
+  }
+  if (page === 'service' && s.service?.active) {
+    const summary = militarySummary(game.sim);
+    if (summary) {
+      return {
+        ...base,
+        active: true,
+        pills: [
+          { label: 'Branch', value: branchWord(s.service.branch) },
+          { label: 'Rank', value: summary.rank },
+          ...(summary.command ? [{ label: 'Command', value: 'Held', tone: 'good' }] : []),
+        ],
+      };
+    }
   }
   if (page === 'cases') {
     const open = (s.justiceLedger ?? []).filter((c) => c.status === 'charged' || c.status === 'investigating').length;

@@ -67,17 +67,16 @@ export interface Visibility {
 }
 
 /**
- * Which pages a life can see right now. Football, Service, Founder and Finance appear once the life has them; early-life pages wait under
+ * Which pages a life can see right now. Football, Founder and Finance appear once the life has them; early-life pages wait under
  * "Later in life"; prison narrows everything to custody, people, the story and the post.
  */
 export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
   if (v.imprisoned) return new Set<PageId>(['feed', 'inbox', 'custody', 'people', 'log', 'desk', 'settings']);
   const out = new Set<PageId>();
   const track = (id: string) => Boolean((s.notable?.tracks as Record<string, { active?: boolean } | undefined> | undefined)?.[id]?.active);
-  // Same gates the old tab strip used: these four only exist once the life has them; everything else is a door.
+  // Same gates the old tab strip used: these three only exist once the life has them; everything else is a door.
   const gated: Partial<Record<PageId, boolean>> = {
     football: Boolean(s.player.football || track('footballer')),
-    service: track('service'),
     founder: track('founder'),
     finance: track('finance'),
   };

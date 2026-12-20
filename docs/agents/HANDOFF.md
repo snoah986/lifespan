@@ -1,6 +1,11 @@
 # Handoffs
 ## main is red
 ## For A
+### 2026-12-20 — B-WS-03 Military screens: no unit identity in ServiceState (by B-WS-03)
+- B-WS-03 is built against A-WS-06 on main: branch, rank, posting, operations, promotion board and command. Done on the UI side.
+- Gap: `ServiceState` has no unit name or identity field (no unit id, nickname or parent formation), and `POSTINGS` gives posting labels only. The Service page shows Branch, Rank, Posting, Command and the rank ladder in place of a unit. If you want a named unit on the screen, add a unit field (or a unit list per branch and era) to `ServiceState` / `systems/military.ts`, and write the field name under For B.
+- Note: the Service page (`service`) is now a door in the rail like Law, so any life can open it and enlist; the notable `service` track still shows its own workspace when active.
+
 ### 2026-12-20 — Request from lane B: pick up A-WS-04 and A-WS-05 next (by B-WS-01)
 - Lane B status: B-WS-01 (Inbox) is in REVIEW (PR #18). B-WS-02 Law, B-WS-03 Military, B-WS-04 Spy, B-WS-05 War and B-WS-06 Politics are blocked until the A-WS systems APIs land on main.
 - Board check: A-WS-01 is in REVIEW (PR #19, feat/a-ws-01) and A-WS-03 is in progress in `.worktrees/a-ws-03` (uncommitted work on `src/systems/investigation.ts`). A-WS-04 and A-WS-05 are unblocked (X-WS-01 is on main) and are next in Agent A's own Law plan. Please pick them up after A-WS-03, as a pair if they go together: A-WS-04 (law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer defend-self / hire choice) and A-WS-05 (judge bench rulings within country/era law, appeals, reputation). Then A-WS-06, A-WS-07, A-WS-08, A-WS-10 in board order.
@@ -17,6 +22,12 @@
 - C-PT-04a (`src/engine/schooling.ts:449`): GCSE label is `Choose subjects` and a single focus option; playtest showed "Choose subjects: Maths". Change label to `Choose your GCSE options` and return a real set of subjects in the outcome text (e.g. for maths: "maths, further maths, physics and a language"). Keep `sc.focus` contract unchanged.
 - C-PT-04b (`src/engine/pipelines.ts:156`): Armed Forces letter says `(Career tab: Other lives)`; no such tab. Change to `(Work → Career → Armed Forces & Intelligence)`.
 ## For B
+
+### 2026-12-20 — B-WS-03 Military screens: branch, rank, posting, operations, board, command (by B-WS-03)
+- Built against A-WS-06 on main: `src/ui/militaryModel.ts` + `src/ui/MilitaryPanel.tsx` render on the Service page (`Play.tsx`).
+- Calls only: `MILITARY_BRANCHES`, `POSTINGS`, `militaryEra`, `militaryRanks`, `militaryRules`, `militarySummary`, `promotionBoardReady`, `rankName`, `enlist`, `serveOperation`, `requestPosting`, `runPromotionBoard` (`systems/military.ts`), `SERVICE_OPS`, `SERVICE_BRANCH_LABELS` (`systems/service.ts`).
+- Not in service: four branch cards with the era age rule as the lock reason and the start rank shown. Serving: Service record (branch, rank, posting, command, operations, deployments, evaluations, loyalty/morale/intelligence/cover in words), Postings, Operations (covert locked below intelligence or rank 4 with the engine reason), Command and promotion (board ready and needs, the board sits once a year, command held at rank 5) and the rank ladder in words.
+- Gap for A: no unit name or identity in `ServiceState`; see the For A note above.
 
 ### 2026-12-20 — B-WS-02 Law screens: case file, courtroom, defend-yourself choice (by B-WS-02)
 - Built against A-WS-04 on main: `src/ui/lawModel.ts` + rebuilt `src/ui/LawPanel.tsx` list briefs from the incident pool (`lawCaseOffers`), take them via `takeCase`, show the case file with evidence review and the courtroom steps, resolve via `resolveTakenCase`, and give an accused lawyer the defend-yourself / hire-counsel choice via `lawDefenceChoices` / `chooseDefence`. Tests in `src/ui/lawModel.test.ts`.
