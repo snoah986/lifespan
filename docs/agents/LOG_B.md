@@ -34,3 +34,4 @@ Checks: `npm run typecheck` 0, `npm test` 0, `npm run validate:content` 0. No br
 ### 2026-12-20 — B-WS-02 follow-up: bench ruling and appeal screens
 A-WS-05 is on main. Added `benchView`, `appealView`, `appealGrounds`, `BENCH_VERDICTS` and `sentenceWords` to `src/ui/lawModel.ts`, and two groups to `src/ui/LawPanel.tsx`: "On the bench" (a judge reads the case, enters a sentence in weeks up to the court limit and rules guilty / not guilty / dismissed / settled via `ruleCase`) and "Rulings open to appeal" (each ruling waiting to become final, with grounds via `appealCase`; supreme court rulings locked with the engine reason). Added a fifth test to `src/ui/lawModel.test.ts` covering the rendered bench, the ruling, and the appeal closing the case. No engine or contract files changed.
 Checks: `npm run typecheck` 0, `npx vitest run src/ui/lawModel.test.ts` 0 (5 tests), `npm run validate:content` 0.
+- PR #30 (base main).

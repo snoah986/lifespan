@@ -172,7 +172,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow; franchise and terms from `election_rules` | TODO | |
 | A-WS-11 | Economy | A | City × sector economy: seed from `sector_seeds` (fallback content/economics), monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
-| B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 |
+| B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 · bench follow-up PR #30 |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | TODO | |
 | B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | TODO | |
 | B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks (read `src/systems/war.ts`) | TODO | |
