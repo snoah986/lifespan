@@ -13,6 +13,7 @@ describe('rail sections', () => {
     const ids = SECTIONS.flatMap((s) => s.pages.map((p) => p.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(sectionOf('desk')).toBe('money');
+    expect(sectionOf('inbox')).toBe('feed');
     expect(sectionOf('crime')).toBe('paths');
     expect(sectionOf('later')).toBe('you');
   });
@@ -31,7 +32,7 @@ describe('rail sections', () => {
   it('narrows to custody in prison', () => {
     const game = Game.start(createLifeState('rail-prison', { year: 2026 }, content), content);
     const pages = visiblePages(game.state, { later: [], imprisoned: true });
-    expect([...pages].sort()).toEqual(['custody', 'desk', 'feed', 'log', 'people', 'settings']);
+    expect([...pages].sort()).toEqual(['custody', 'desk', 'feed', 'inbox', 'log', 'people', 'settings']);
   });
 });
 

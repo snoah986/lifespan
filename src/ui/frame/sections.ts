@@ -7,7 +7,7 @@ import type { GameState } from '../../engine/state';
 export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'paths' | 'map' | 'world';
 
 export type PageId =
-  | 'feed' | 'you' | 'log' | 'lifestyle' | 'health'
+  | 'feed' | 'inbox' | 'you' | 'log' | 'lifestyle' | 'health'
   | 'people' | 'family'
   | 'career' | 'school' | 'fame'
   | 'desk' | 'property' | 'business'
@@ -28,7 +28,7 @@ export interface SectionDef {
 }
 
 export const SECTIONS: readonly SectionDef[] = [
-  { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }] },
+  { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }, { id: 'inbox', label: 'Inbox' }] },
   { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
   { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'career', label: 'Career' }, { id: 'school', label: 'School' }, { id: 'fame', label: 'Public life' }] },
@@ -71,7 +71,7 @@ export interface Visibility {
  * "Later in life"; prison narrows everything to custody, people, the story and the post.
  */
 export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
-  if (v.imprisoned) return new Set<PageId>(['feed', 'custody', 'people', 'log', 'desk', 'settings']);
+  if (v.imprisoned) return new Set<PageId>(['feed', 'inbox', 'custody', 'people', 'log', 'desk', 'settings']);
   const out = new Set<PageId>();
   const track = (id: string) => Boolean((s.notable?.tracks as Record<string, { active?: boolean } | undefined> | undefined)?.[id]?.active);
   // Same gates the old tab strip used: these four only exist once the life has them; everything else is a door.

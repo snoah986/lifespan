@@ -11,3 +11,11 @@ Done, each with its Done-when test:
 - B-M2-01 is BLOCKED(A-M2 not delivered): no A-M2 entries exist in HANDOFF.md/LOG_A.md.
 
 Checks: `npm run typecheck`, `npm test` (168 files, 1366 tests; 2 stale UI/factory assertions updated to the new agreed behaviour), `npm run validate:content` — all green locally in `.worktrees/b-round2`. No Playwright or browser is installed, so UI was verified by rendered-markup/source tests, not by eye.
+
+## World systems — feat/b-ws-01 (Buffy, Agent B)
+
+- B-WS-01 Inbox screen: `src/ui/InboxPanel.tsx` + pure `src/ui/inboxModel.ts`; page `inbox` under Feed (`src/ui/frame/sections.ts`, `Play.tsx`, `pageHeroModel.ts`, `styles.css`), rail badge from `unreadActionInboxCount(game.sim)`.
+- Tests: `src/ui/inboxModel.test.ts` (5 tests) covers merge of action results and letters as one kind, filters and unread counts, newest/important ordering and importance words, links to people/places/incidents/cases/wars/businesses, rendered screen and wiring. `frame.test.ts` and `pageHeroModel.test.ts` updated for the new page.
+- B-WS-02..06 remain BLOCKED(A-WS-04/06/07/08/10); the missing Agent A APIs are listed in HANDOFF.md under For B.
+
+Checks: `npm run typecheck` 0, `npm test` 0 (183 files, 1444 tests), `npm run validate:content` 0. No browser installed; UI checked by rendered markup and source tests, not by eye.

@@ -3617,3 +3617,22 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+
+/* Inbox (B-WS-01): action results and letters in one place. */
+.inbox-controls { margin: 0.8rem 0; }
+.inbox-filters { margin-bottom: 0.45rem; }
+.inbox-order { align-items: center; }
+.inbox-filter-unread { color: var(--accent); font-weight: 600; }
+.inbox-mark-all { margin-left: 0.25rem; }
+.inbox-list { display: grid; gap: 0.15rem; }
+.inbox-item { border-left: 0.2rem solid transparent; padding-left: 0.6rem; }
+.inbox-item.unread { border-left-color: var(--accent); }
+.inbox-item.tone-good.unread { border-left-color: var(--good, #57c785); }
+.inbox-item.tone-bad.unread { border-left-color: var(--bad, #e06c6c); }
+.inbox-item.tone-warning.unread { border-left-color: var(--warn, #e0b34c); }
+.inbox-item h3 { margin: 0.25rem 0; }
+.inbox-links { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0; }
+.inbox-link { padding: 0.22rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink-dim); font-size: 0.82rem; cursor: pointer; }
+.inbox-link:hover, .inbox-link:focus-visible { border-color: var(--accent); color: var(--ink); }
+.inbox-empty { padding: 0.8rem 0; }
+.inbox-more { margin-top: 0.5rem; }

@@ -13,6 +13,15 @@
 - C-PT-04b (`src/engine/pipelines.ts:156`): Armed Forces letter says `(Career tab: Other lives)`; no such tab. Change to `(Work → Career → Armed Forces & Intelligence)`.
 ## For B
 
+### 2026-12-20 — B-WS-01 Inbox screen; gaps for B-WS-02..06 (by B-WS-01)
+- B-WS-01 is in `src/ui/InboxPanel.tsx` (+ pure `src/ui/inboxModel.ts`), reached at Feed → Inbox. One list for action results (`state.actions.inbox`) and letters/emails (`state.inbox`, letters as one kind). Filter chips by system and Letters, order newest / most important, importance in words, mark read/unread and mark all read through the engine helpers (`markActionInboxRead`, `markInboxRead`), and links to people (profile drawer), places (Map), incidents and cases (Cases), wars (World) and businesses (Business). The Inbox rail badge uses `unreadActionInboxCount(game.sim)`; Desk keeps its letters badge. Only politics war powers (`declare_war`, `launch_strike`, `end_war`) file action results today; the rest arrive as A-WS handlers land.
+- Gap for A (no Agent A API exists in `origin/main` for these; B-WS-02..06 stay blocked on A-WS-04/06/07/08/10):
+  - B-WS-02 Law needs the rebuilt law ladder and case flow (A-WS-04) and judge rulings (A-WS-05): list offered cases, read a case file, choose evidence/witness/tactic/hearing step, the accused-lawyer defend-yourself choice, and rule from the bench. `src/systems/law.ts` is still the old generic ladder.
+  - B-WS-03 Military needs A-WS-06: branches (Army, Navy, Air Force, Intelligence), ranks by country and era, postings, units, promotion boards and command state. `src/systems/service.ts` is still the old 3-branch model.
+  - B-WS-04 Spy needs A-WS-07: mission board, briefing, plan (cover, assets, lawful/unlawful method), debrief and persistent asset NPCs.
+  - B-WS-05 War needs A-WS-08: campaign state (theatre regions, goals, monthly plan, peace talks) and A-WS-09 anchors. Today only `state.world.wars` (`WarRecord`) and the six `WAR_TARGETS` exist.
+  - B-WS-06 Politics needs A-WS-10: found a party, the coup road and the ruler's pressures panel.
+
 ### 2026-12-19 — A-PT-02 age table — use it in the screens (by A-PT-02, PR pending)
 One age table now lives in `src/engine/ageRules.ts`: `AGE_RULES`, `minimumAge(sim, rule)`, `ageRuleReason(sim, rule)` (text `Opens at N.` or undefined), `meetsAgeRule(sim, rule)`. Rules: crime 14, crimeCrew 16, crimeOrganised 18, crimeSyndicate 21, vices 18, car (UK 17 / US 16 / DE 18), carFinance 18, finance 18, business 18, jobs (15 before 1973, 16 after), gig 16, youthGig 13, leavingSchool 16.
 - Vices panel (`src/ui/Play.tsx:676` area): show or grey the vice buttons from `ageRuleReason(sim, 'vices')`; `useVice` already refuses under 18.

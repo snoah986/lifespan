@@ -191,6 +191,23 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         faces: [],
       };
     }
+    case 'inbox': {
+      const results = s.actions?.inbox ?? [];
+      const unreadResults = results.filter((i) => !i.read).length;
+      const unreadLetters = s.inbox.filter((c) => !c.read).length;
+      const waiting = unreadResults + unreadLetters;
+      return {
+        kicker: 'Inbox',
+        title: 'What came back',
+        line: results.length + s.inbox.length === 0 ? 'Nothing has arrived yet. Results from your actions and letters land here.' : waiting ? `${count(waiting, 'thing')} waiting to be read: ${count(unreadResults, 'action result')} and ${count(unreadLetters, 'letter')}.` : 'Everything is read. Your action results and letters stay here.',
+        facts: [
+          { label: 'New results', value: String(unreadResults), tone: unreadResults ? 'warn' : 'neutral' },
+          { label: 'Unread letters', value: String(unreadLetters), tone: unreadLetters ? 'warn' : 'neutral' },
+          { label: 'In all', value: String(results.length + s.inbox.length) },
+        ],
+        faces: [],
+      };
+    }
     case 'property': {
       const h = p.assets?.housing;
       const owned = s.property?.owned?.length ?? 0;
