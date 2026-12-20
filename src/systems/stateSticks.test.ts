@@ -6,7 +6,7 @@ import { addCorrespondence, markInboxRead, unreadMailCount } from '../engine/des
 import { serialiseState } from '../engine/state';
 import { log, resolveContentChoice } from '../engine/events';
 import { ageWord, moodWord } from '../engine/stateWords';
-import { shortfall } from '../engine/money';
+import { shortfall } from '../engine/moneyHelpers';
 import { netWorth } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
 import { dedupePeople, friendStanding, relationLabel } from './people';
