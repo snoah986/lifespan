@@ -172,6 +172,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | DONE | merged by X |
 | A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy (`systems/economy.ts` is the single owner of seeding and the tick; business shocks are applied by `world/cityEconomy.ts` only) | DONE | merged by X |
 | A-WS-12 | World | A | Read the world packs once C fills them: `warHistory.ts` anchors from `content.warAnchors`, `politicsParty.ts` franchise/terms from `content.electionRules`, military ranks and courts from `military_ranks`/`court_ladders`; keep the built-in tables as fallback. Remove names from `RUNTIME_GRAMMAR_ROOTS` as handlers call C-WS-03 rules | BLOCKED(C-WS-04..06) | |
+| A-WS-13 | Politics | A | Player-facing action for the yearly overthrow check (`authoritarian_check`) so the ruler's pressures panel can offer "face the risk" (B handoff) | TODO | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 · bench follow-up PR #30 |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | REVIEW | feat/b-ws-03 PR #31 |
@@ -209,4 +210,22 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | A-BZ-05 | M5 | Codex | Ownership, family handover, and cross-system business effects<br>**Done when:** Sale, management, inheritance, divorce, fame/sport/politics effects, and optional crime-front risk update the same ownership and Chronicle records, with tests. | TODO | |
 | B-BZ-04 | M5 | B | Business handover and live notices<br>**Done when:** Players can sell, hand over, or appoint management and see clear Desk/Chronicle feedback without dead ends or duplicate finance views. | TODO | |
 | C-BZ-03 | M5 | C | Sourced sector and notable-deal catalog content<br>**Done when:** Any content-backed products, sectors, or contract templates validate and pass the independent source-verification checklist. | TODO | |
+
+## Playtest video bugs (owner's video, 20 Dec 2026) — see docs/PLAYTEST_VIDEO_BUGS.md (numbers are items there)
+
+| ID | Area | Lane | Task | Status | Notes |
+|----|------|------|------|--------|-------|
+| CX-PV-01 | Business | Codex | Losses come out of company cash → debt → owner; valuation follows profit; Max Profit never a loss (items 1–3) | TODO | business.ts:543, :553 |
+| CX-PV-02 | Business | Codex | Borrowing in sensible amounts, one debt figure everywhere, no cash-out of borrowed money; every business button gives feedback (9, 10) | TODO | |
+| CX-PV-03 | Business | Codex | Inbox business notes as sentences, not `quarter:Name:` keys (32) | TODO | business.ts:551/694 |
+| CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | TODO | |
+| A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | TODO | |
+| A-PV-02 | Careers | A | Time budget or exclusivity across notable careers; Career page counts notable careers as work (15, 16) | TODO | |
+| A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | TODO | jobMarket.ts:135 |
+| A-PV-04 | Engine | A | Action limits per day/week for operations, posts and purchases; costly choices disabled when you can't pay (6, 20, 21) | TODO | |
+| A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | TODO | |
+| A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | TODO | |
+| B-PV-01 | UI | B | Bill board shows the real vote; one net worth everywhere incl. property and stakes; Accounts shows portfolio; Feed count matches (7, 8, 22, 38) | TODO | workspaces.tsx:166 |
+| B-PV-02 | UI | B | Headline under the player's name only when relevant; "A year on" says it stops at decisions (33, 40) | TODO | |
+| C-PV-01 | Content | C | Gate "The pile-on" on a social account and "The crack is spreading" on a smartphone; remove "Musketry" after 1900; fix "Untitled Labs" headline; currency signs in text (14, 27, 28, 30, 34) | TODO | |
 

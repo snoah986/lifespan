@@ -1,0 +1,97 @@
+# Playtest video bugs (Olivia, Finchley/Ealing, Feb 2028 → Jan 2029)
+
+From the owner's 4½-minute gameplay recording, checked frame by frame. Root causes confirmed in code are marked
+**(code)**. Lane in brackets. Tickets: A-PV-*, B-PV-*, C-PV-*, CX-PV-* on the BOARD.
+
+## Money and economy — game-breaking
+
+1. **Business losses vanish (code)** [Codex] `src/world/business.ts:543` floors company cash at 0 when a month
+   loses money, so a company losing £29k a month costs nobody anything. Losses should come out of company cash,
+   then debt, then the owner (or force a decision).
+2. **Valuations grow while losing money (code)** [Codex] `business.ts:553` grows valuation 1–2.5% a month plus a
+   share of revenue regardless of profit. The radio studio (−£29k/month) is "worth £88k" and climbing.
+3. **"Max profit" is still a loss** [Codex] Both businesses show Max Profit at about −£4.7k and −£29k a month.
+4. **Property money machine** [A] One-bed flats cost about £48k but rent for £430 a week (≈ £22k a year, a 46%
+   yield) in 2028 London, while a typical home is £603k and the player's own rent is £96 a week. The player
+   bought 7 flats in one afternoon on mortgages (22 owned, £5.9k a week net) and went from £16k to £90k in
+   five months. Flat prices and rents need to come from the same city figures as the typical home, with a
+   realistic yield (about 4–6%).
+5. **Mortgage affordability not enforced** [A] "The loan is over 4.5× household income" shows, but the purchase
+   still goes through, repeatedly, for a player with no job.
+6. **Cash goes negative through story choices** [A] "An old friend's pitch" offered and took £4,035 with £641
+   in hand. Choices that cost money should be hidden or disabled when you can't pay.
+7. **Three different net worths** [B/Codex] The same moment shows Worth £154,626 (header), Net worth £16,165
+   (Accounts chip, which is just cash) and £156,532 (Business page). Property equity (£540k) and the £20M
+   start-up stake aren't in any of them. The Accounts "Net worth" chip also goes stale (still £5,609 when cash
+   was £641).
+8. **"Home: Renting" while owning 22 properties** [B] The Accounts page says Renting, but the Home page lists 22
+   owned flats. This is technically true (she rents where she lives), but the Accounts page should show the
+   portfolio.
+9. **Company borrowing is fiddly and inconsistent** [Codex] "Borrow £100" is one click per £100. After a few
+   clicks the debt read £1,300, then £2,900, while the bank letter said £3,200 and then £1,700. Take Cash Out
+   then offered £130 and £290, i.e. borrowed money paid straight out.
+10. **Business buttons with no visible effect** [Codex] "List shares · 20% on sale", "Cut costs", "Open a unit"
+    and "Restructure" changed nothing on screen (share stayed 100%, shares on sale 0.0%) and gave no message.
+11. **Dirty money goes negative** [A] The Crime table shows Dirty £−4k, then £−10k, then £−20k as fronts run.
+    Dirty money can't be below zero.
+12. **Heat radar shows negative numbers** [A/B] The radar reads −12, −6, −26 while Heat is 0%.
+13. **Stats over 100%** [A] Fame clout 111%. Finance "compliance heat −2%".
+14. **Missing currency signs** [C/A] "about 2,073 a year" (The world, Cost of having); Finance "P&L 48k"; Founder
+    "Burn £-4k/wk" (sign before the pound).
+
+## Careers and life logic
+
+15. **Five or six full-time careers at once** [A] At 22 she is a crime-syndicate Lieutenant, an Army/Intelligence
+    Lieutenant, a Councillor, a Series A start-up founder, a City Associate and a music mogul, all in the same
+    week. Careers need a time budget or exclusivity (at least: officer in the forces excludes councillor,
+    syndicate and City job).
+16. **Career page says "Not working"** [A/B] The Career page, Profile and side card all say "Not working" while she
+    holds all of the above. Notable careers (`state.notable`) aren't counted as work.
+17. **A criminal record is ignored for vetting** [A] She has a 2020 mugging conviction and "The world" says
+    "Vetted professions are closed to you now", yet the officer selection board took her straight in as a
+    Lieutenant ("fast start") and Intelligence clearance rose.
+18. **Every job is "5% · Long shot" (code)** [A] `src/systems/jobMarket.ts:135` subtracts the record penalty even
+    when the record is spent, while the screen shows the DBS check as passed. Bus conductor (no qualifications,
+    skills 9 against 7 wanted) shows 5%.
+19. **Convicted with no evidence** [A] Cases: Mugging, London 2020, Clues 0, Witnesses 0, Convicted, 1 year. With
+    no evidence there should be no conviction (or at least a plea).
+20. **Unlimited actions in one day** [A] The whole first half of the video happens on 3 February 2028: dozens of
+    crime, military, politics and business actions with no time passing. Training says "used 1×", but
+    operations, posts and purchases have no limit.
+21. **Unlimited social posting** [A/Codex] Posts can be spammed on the same day for followers.
+22. **Bills "PASSED" with more No votes (code)** [B] `src/ui/notable/workspaces.tsx:166` draws Aye/No from
+    approval (Aye 46, No 54) beside the bill's real status (PASSED). Aye 50 / No 50 also shows PASSED.
+23. **A councillor passing private member's bills** [A] Private member's bills belong to MPs; a councillor should
+    be voting on council motions.
+24. **Fame "Demo · rung 1 of 5" with chart #60 and 162M streams** [A] The rung doesn't follow the numbers.
+25. **Crime "Lieutenant" with "No crew on the books yet"** [A] The rank implies a crew.
+26. **Stress "in crisis" with Mood "elated" and Health "in peak condition"** [A] These three should move together.
+27. **"The pile-on" with no social account** [C/A] The daily card fired before she joined Friend Circle. Gate it
+    on having an account.
+28. **"The crack is spreading" on a brick mobile** [C] The card is about a cracked smartphone screen; her phone is a
+    1992-style brick. Gate on device era.
+29. **2028 phone list offers a "brick mobile"** [Codex] The Phone page shows "2028 · brick mobile" as her device.
+    Phones from a past era should be second-hand or gone.
+30. **"Musketry" in 2028** [C/A] "Section drills done. Musketry, movement and shouting the right thing."
+31. **Military ladder is generic** [A] Cadet → Lieutenant → Captain → Major → Colonel for "Military & Intelligence",
+    with no branch or era. A-WS-12 (read `military_ranks`) fixes this.
+
+## Text and display
+
+32. **Raw keys in the Inbox (code)** [Codex] "quarter:High Street Coffee Franchise:money in £9,842.83; costs
+    £18,326.97" — `business.ts:551` notes are joined raw at `business.ts:694`. Strip the `kind:name:` prefix and
+    write a sentence.
+33. **Random headline under the player's name** [B/C] "Your opponent has the better night, and the local paper
+    says so." sits under "Olivia's life" with no election going on.
+34. **"Latest: Untitled Labs lists."** [C] The World page headline reads like a placeholder.
+35. **Duplicate knock-on effects** [A] "A private member's bill: the consequences — 2024 · Your own rent eases"
+    appears twice.
+36. **Phone and Social follower counts differ** [Codex] Phone app: 89 followers; Social page: 109 at the same time.
+37. **Every post says "1 reply waiting"** [Codex] Only the oldest reply can be answered; the rest pile up.
+38. **"Feed · Today · 21 things" lists one or two** [B] The count doesn't match what's shown.
+39. **Economy reads "Inflation" with confidence 97** [A] Prices outrun pay but confidence is near maximum.
+40. **"A year on" stopped after a month** [B] Possibly intended (it stops at a story card). If so, the button should
+    say it will stop at the next decision.
+
+Not bugs: the Freebuff notification in the corner is the desktop app, not the game. The Profile traits shown are all
+visible traits; no hidden trait is displayed.
