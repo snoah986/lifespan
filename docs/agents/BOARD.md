@@ -160,7 +160,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 |----|------|------|------|--------|-------|
 | X-WS-01 | World | X | Contracts: shared action flow + Inbox, incidents and court cases, city × sector economy; resolver; Politics war powers migrated | REVIEW | `22ebee8` |
 | A-WS-01 | World | A | Story-card choices and monthly ticks call resolveAction (route `resolveContentChoice` and `tickPaths` through the flow). Done when: a test shows a card choice and a monthly change each create an ActionRecord | BLOCKED(X-WS-01) | |
-| A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | BLOCKED(X-WS-01) | |
+| A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | REVIEW | feat/a-ws-02 |
 | A-WS-03 | Law | A | Incidents → cases: crime arrests, fraud, corruption emit incidents; investigation turns reported incidents into CourtCases. Done when: a modelled mugging becomes a case with real evidence | REVIEW | feat/a-ws-03 · PR #20 |
 | A-WS-04 | Law | A | Law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer choice (defend self / hire). Done when: a lawyer prosecutes one case and defends the next; an accused lawyer gets both options | REVIEW | feat/a-ws-04 · PR #21 |
 | A-WS-05 | Law | A | Judges rule: bench rulings within country/era law, appeals, reputation. Done when: a judge's ruling changes the defendant's record and can be appealed | REVIEW | feat/a-ws-05 · PR #22 |

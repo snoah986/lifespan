@@ -2,10 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
+import { actionFlow, actionInbox } from '../engine/actions';
 import { multiply } from '../engine/money';
 import { worldField } from '../engine/worldView';
 import { billEffect, officeById, officeGate, officeLadder } from './politicsOffices';
 import {
+  abandonCampaign,
+  bankrollCampaign,
+  bribeOfficial,
   campaignSupport,
   canAttemptCoup,
   contestElection,
@@ -15,9 +19,14 @@ import {
   defenceOrder,
   draftBill,
   endWar,
+  fundCoup,
+  lobbyGroup,
+  martialLaw,
   officeChoices,
   politicsContext,
   politicsOf,
+  purgeRivals,
+  resignOffice,
   seekAppointment,
   stageCoup,
   startCampaign,
@@ -319,5 +328,64 @@ describe('climbing from office', () => {
     expect(officeChoices(g.sim).map((choice) => choice.office.id)).toEqual(expect.arrayContaining(['uk_defence', 'uk_treasury']));
     expect(() => seekAppointment(g.sim, 'uk_minister')).toThrow(/not a step up/);
     expect(() => seekAppointment(g.sim, 'uk_home')).toThrow(/not a step up/);
+  });
+});
+
+describe('politics actions leave ActionRecords (A-WS-02)', () => {
+  it('routes campaigns, bills, defence, coups, martial law, purges and resignations through the action flow', () => {
+    const g = adult('politics-action-flow');
+    startCampaign(g.sim, { officeId: 'uk_councillor', district: 'Hackney', groundGame: 90, media: 60, funding: 'grassroots' });
+    bankrollCampaign(g.sim, 10);
+    bribeOfficial(g.sim, 'official', 12);
+    contestElection(g.sim);
+    abandonCampaign(g.sim);
+
+    hold(g, 'uk_defence');
+    const billId = draftBill(g.sim, { title: 'Defence Works Bill', area: 'policing', direction: 'tough', lobby: ['police'], discipline: 100 });
+    lobbyGroup(g.sim, billId, 'unions');
+    whipBill(g.sim, billId);
+    defenceOrder(g.sim, 'readiness');
+    fundCoup(g.sim, 10);
+    const coupSpy = vi.spyOn(g.sim.rng.political, 'chance').mockReturnValue(false);
+    stageCoup(g.sim);
+    coupSpy.mockRestore();
+    politicsOf(g.sim).regime = { kind: 'dictatorship', since: g.state.day, martialLaw: false, purges: 0 };
+    martialLaw(g.sim, true);
+    purgeRivals(g.sim);
+    tickPolitics(g.sim);
+    resignOffice(g.sim, 'test');
+
+    hold(g, 'uk_mp');
+    g.state.player.paths.fame.clout = 80;
+    const appointmentSpy = vi.spyOn(g.sim.rng.political, 'chance').mockReturnValue(false);
+    seekAppointment(g.sim, 'uk_minister');
+    appointmentSpy.mockRestore();
+
+    const history = actionFlow(g.sim).history.filter((record) => record.system === 'politics');
+    const kinds = new Set(history.map((record) => record.kind));
+    for (const kind of [
+      'start_campaign',
+      'bankroll_campaign',
+      'bribe_official',
+      'contest_election',
+      'abandon_campaign',
+      'draft_bill',
+      'lobby_group',
+      'whip_bill',
+      'defence_order',
+      'fund_coup',
+      'stage_coup',
+      'martial_law',
+      'purge_rivals',
+      'tick',
+      'resign_office',
+      'seek_appointment',
+    ]) {
+      expect(kinds.has(kind), `missing ActionRecord for ${kind}`).toBe(true);
+    }
+    expect(actionInbox(g.sim).length).toBeGreaterThan(10);
+
+    expect(() => startCampaign(g.sim, { officeId: 'us_congress' })).toThrow(/not a seat in this country/);
+    expect(actionFlow(g.sim).history.at(-1)).toMatchObject({ system: 'politics', kind: 'start_campaign', ok: false });
   });
 });

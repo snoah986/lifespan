@@ -214,7 +214,7 @@ export function electionOdds(office: PoliticalOffice, campaign: CampaignState, c
   );
 }
 
-export function startCampaign(sim: Sim, input: CampaignInput): CampaignState {
+function startCampaignNow(sim: Sim, input: CampaignInput): CampaignState {
   const s = sim.state;
   const p = politicsOf(sim);
   const office = officeById(input.officeId) ?? officeByTitle(politicsCountry(s), input.officeId);
@@ -251,7 +251,7 @@ export function startCampaign(sim: Sim, input: CampaignInput): CampaignState {
 }
 
 /** Put clean money behind an active campaign; large firms and media reach already count in office gates. */
-export function bankrollCampaign(sim: Sim, weeks = 20): string {
+function bankrollCampaignNow(sim: Sim, weeks = 20): string {
   const s = sim.state;
   const p = politicsOf(sim);
   if (!p.campaign) throw new Error('Start a campaign before adding donor money.');
@@ -271,7 +271,7 @@ export function bankrollCampaign(sim: Sim, weeks = 20): string {
 }
 
 /** Risky institutional bribery, resolved on the isolated political stream and recorded in the shared case ledger. */
-export function bribeOfficial(sim: Sim, target: 'official' | 'judge' = 'official', weeks = 24): { ok: boolean; text: string } {
+function bribeOfficialNow(sim: Sim, target: 'official' | 'judge' = 'official', weeks = 24): { ok: boolean; text: string } {
   const s = sim.state;
   const p = politicsOf(sim);
   if (!p.office && !p.campaign && !p.regime && !s.syndicate) return { ok: false, text: 'You need a live campaign, an office or a syndicate before trying to buy access.' };
@@ -320,7 +320,7 @@ export function bribeOfficial(sim: Sim, target: 'official' | 'judge' = 'official
 }
 
 /** Quiet funding for loyalists and street backers; it buys readiness and a larger paper trail. */
-export function fundCoup(sim: Sim, weeks = 40): string {
+function fundCoupNow(sim: Sim, weeks = 40): string {
   const s = sim.state;
   if (!canAttemptCoup(sim)) throw new Error('You need an office or a crew with real reach before raising coup money.');
   const amount = Math.max(10, Math.min(300, Math.round(weeks)));
@@ -364,7 +364,7 @@ function installOffice(sim: Sim, office: PoliticalOffice, party: string): HeldOf
 }
 
 /** A contest already fought and won or lost. Rolls on the isolated `political` stream. */
-export function contestElection(sim: Sim): ElectionOutcome {
+function contestElectionNow(sim: Sim): ElectionOutcome {
   const s = sim.state;
   const p = politicsOf(sim);
   const campaign = p.campaign;
@@ -388,7 +388,7 @@ export function contestElection(sim: Sim): ElectionOutcome {
   return { won: false, support: Math.round(campaign.support), odds, text: `${campaign.district} does not fall. The winner promises to work with you, which is what people say.` };
 }
 
-export function abandonCampaign(sim: Sim): string {
+function abandonCampaignNow(sim: Sim): string {
   const p = politicsOf(sim);
   if (!p.campaign) return 'No campaign is running.';
   const district = p.campaign.district;
@@ -404,7 +404,7 @@ export interface AppointmentOutcome {
 }
 
 /** A cabinet post or a junior ministry: the leader's reshuffle, not a ballot. */
-export function seekAppointment(sim: Sim, officeId: string): AppointmentOutcome {
+function seekAppointmentNow(sim: Sim, officeId: string): AppointmentOutcome {
   const s = sim.state;
   const office = officeById(officeId);
   if (!office) throw new Error(`Unknown office: ${officeId}`);
@@ -427,7 +427,7 @@ export function seekAppointment(sim: Sim, officeId: string): AppointmentOutcome 
   return { ok: false, odds, text: 'The reshuffle passes you over. Someone more useful, this week, gets the red box.' };
 }
 
-export function resignOffice(sim: Sim, reason = 'resigned'): string {
+function resignOfficeNow(sim: Sim, reason = 'resigned'): string {
   const s = sim.state;
   const p = politicsOf(sim);
   const office = currentOffice(s);
@@ -453,7 +453,7 @@ export interface DraftBillInput {
   discipline?: number;
 }
 
-export function draftBill(sim: Sim, input: DraftBillInput): string {
+function draftBillNow(sim: Sim, input: DraftBillInput): string {
   const s = sim.state;
   if (!canLegislate(s)) throw new Error('Only an office holder can table a bill.');
   const p = politicsOf(sim);
@@ -491,7 +491,7 @@ function groupBacks(group: string, area: BillArea, direction: BillDirection): bo
 }
 
 /** Court a group for a draft bill: favours owed now, a better whip count later. */
-export function lobbyGroup(sim: Sim, billId: string, group: LobbyGroup): { ok: boolean; text: string } {
+function lobbyGroupNow(sim: Sim, billId: string, group: LobbyGroup): { ok: boolean; text: string } {
   const s = sim.state;
   if (!canLegislate(s)) return { ok: false, text: 'Only an office holder can work the corridors.' };
   const p = politicsOf(sim);
@@ -594,7 +594,7 @@ export function whipOdds(sim: Sim, id: string, mode: WhipMode = 'whip'): number 
 }
 
 /** Whip the vote. Returns whether the bill passed; the effects land in the same call. */
-export function whipBill(sim: Sim, id: string, mode: WhipMode = 'whip'): boolean {
+function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip'): boolean {
   const s = sim.state;
   const p = politicsOf(sim);
   const bill = p.bills.find((candidate) => candidate.id === id);
@@ -674,7 +674,7 @@ const clampForces = (forces: PoliticsForces): void => {
 };
 
 /** Running the ministry: recruitment, equipment, readiness, morale and the budget line. */
-export function defenceOrder(sim: Sim, order: DefenceOrder): DefenceOutcome {
+function defenceOrderNow(sim: Sim, order: DefenceOrder): DefenceOutcome {
   const s = sim.state;
   if (!officePowers(s).includes('defence')) return { ok: false, text: 'You do not hold the defence portfolio.', tags: [], reason: 'No defence portfolio' };
   const p = politicsOf(sim);
@@ -791,7 +791,7 @@ function allianceList(s: GameState): string[] {
 }
 
 /** Seize emergency power: only with the army, the street or the money behind it. */
-export function stageCoup(sim: Sim): CoupOutcome {
+function stageCoupNow(sim: Sim): CoupOutcome {
   const s = sim.state;
   const p = politicsOf(sim);
   if (!canAttemptCoup(sim)) {
@@ -977,7 +977,7 @@ export const launchStrike = (sim: Sim, targetId: string): WarOutcome => warActio
 /** End a war. Resolves through the shared action flow. */
 export const endWar = (sim: Sim, warId: string): WarOutcome => warAction(sim, 'end_war', warId);
 
-export function martialLaw(sim: Sim, on: boolean): { ok: boolean; text: string } {
+function martialLawNow(sim: Sim, on: boolean): { ok: boolean; text: string } {
   const s = sim.state;
   const p = politicsOf(sim);
   if (!p.regime && !officePowers(s).includes('executive')) return { ok: false, text: 'Only an executive, or a dictator, can put troops on the streets.' };
@@ -999,7 +999,7 @@ export function martialLaw(sim: Sim, on: boolean): { ok: boolean; text: string }
   return { ok: true, text: on ? 'The streets are quiet, in the way a held breath is quiet.' : 'The troops go back to barracks.' };
 }
 
-export function purgeRivals(sim: Sim): { ok: boolean; text: string } {
+function purgeRivalsNow(sim: Sim): { ok: boolean; text: string } {
   const s = sim.state;
   const p = politicsOf(sim);
   if (!p.regime) return { ok: false, text: 'Only a dictatorship purges its rivals.' };
@@ -1016,7 +1016,7 @@ export function purgeRivals(sim: Sim): { ok: boolean; text: string } {
 }
 
 /** One year of political weather: approval drift, scandal, war weariness and the odd challenge. */
-export function tickPolitics(sim: Sim): string[] {
+function tickPoliticsNow(sim: Sim): string[] {
   const s = sim.state;
   const p = politicsState(s);
   if (playerAge(sim) < 18) return [];
@@ -1097,4 +1097,525 @@ export function draftBills(s: GameState): BillRecord[] {
 export function chamberName(s: GameState): string {
   if (politicsCountry(s) === 'UK') return 'the Commons';
   return 'the House';
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// A-WS-02: every remaining politics action resolves through the shared action flow.
+
+type PoliticsInputs = Record<string, string | number | boolean>;
+const catchText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+const inputText = (value: unknown, fallback = ''): string => (typeof value === 'string' ? value : fallback);
+const inputNumber = (value: unknown, fallback: number): number => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
+const inputBool = (value: unknown, fallback = false): boolean => (typeof value === 'boolean' ? value : fallback);
+
+function playPolitics(sim: Sim, kind: string, inputs: PoliticsInputs = {}) {
+  return resolveAction(sim, {
+    system: 'politics',
+    kind,
+    actor: { type: 'player' },
+    origin: 'player_choice',
+    inputs,
+    stream: 'political',
+  }).outcome;
+}
+
+function refusedHandler(error: unknown) {
+  const text = catchText(error);
+  return {
+    ok: false,
+    outcome: 'refused',
+    text,
+    inbox: { title: 'Politics request refused', text, tone: 'warning' as const, importance: 2 },
+    tags: ['politics', 'refused'],
+    data: { error: true },
+  };
+}
+
+registerActionHandler('politics', 'start_campaign', (sim, request) => {
+  const inputs = request.inputs;
+  let planks: string[] | undefined;
+  if (typeof inputs.planks === 'string' && inputs.planks.length > 0) {
+    try {
+      const parsed: unknown = JSON.parse(inputs.planks);
+      if (Array.isArray(parsed)) planks = parsed.map((entry) => String(entry));
+    } catch {
+      planks = undefined;
+    }
+  }
+  const rawFunding = inputText(inputs.funding, '');
+  const funding = ['grassroots', 'union', 'corporate', 'self'].includes(rawFunding) ? (rawFunding as CampaignInput['funding']) : undefined;
+  const input: CampaignInput = {
+    officeId: inputText(inputs.officeId),
+    ...(typeof inputs.district === 'string' ? { district: inputs.district } : {}),
+    ...(typeof inputs.party === 'string' ? { party: inputs.party } : {}),
+    ...(planks ? { planks } : {}),
+    ...(funding ? { funding } : {}),
+    ...(typeof inputs.groundGame === 'number' ? { groundGame: inputs.groundGame } : {}),
+    ...(typeof inputs.media === 'number' ? { media: inputs.media } : {}),
+  };
+  try {
+    const campaign = startCampaignNow(sim, input);
+    const campaignOfficeId = campaign.officeId ?? '';
+    const title = officeById(campaignOfficeId)?.title ?? campaign.office ?? 'the seat';
+    const text = `You launch the campaign for ${title}. Support stands at ${Math.round(campaign.support)}.`;
+    return {
+      ok: true,
+      outcome: 'campaign_started',
+      text,
+      inbox: { title: `Campaign: ${title}`, text, tone: 'neutral' as const, importance: 3 },
+      tags: ['politics', 'campaign'],
+      data: { officeId: campaignOfficeId, support: Math.round(campaign.support) },
+    };
+  } catch (error) {
+    return refusedHandler(error);
+  }
+});
+
+registerActionHandler('politics', 'bankroll_campaign', (sim, request) => {
+  const weeks = inputNumber(request.inputs.weeks, 20);
+  try {
+    const text = bankrollCampaignNow(sim, weeks);
+    return {
+      ok: true,
+      outcome: 'campaign_bankrolled',
+      text,
+      inbox: { title: 'Campaign bankrolled', text, tone: 'warning' as const, importance: 3 },
+      tags: ['politics', 'campaign'],
+      data: { weeks },
+    };
+  } catch (error) {
+    return refusedHandler(error);
+  }
+});
+
+registerActionHandler('politics', 'bribe_official', (sim, request) => {
+  const target = inputText(request.inputs.target, 'official') === 'judge' ? 'judge' : 'official';
+  const weeks = inputNumber(request.inputs.weeks, 24);
+  const result = bribeOfficialNow(sim, target, weeks);
+  const text = result.text;
+  return {
+    ok: result.ok,
+    outcome: result.ok ? 'bribe_succeeded' : 'bribe_exposed',
+    text,
+    inbox: {
+      title: result.ok ? 'The official takes the meeting' : 'A political payment is under review',
+      text,
+      tone: result.ok ? ('neutral' as const) : ('warning' as const),
+      importance: result.ok ? 3 : 4,
+    },
+    tags: ['politics', result.ok ? 'bribe' : 'investigation'],
+    data: { target, weeks, ok: result.ok },
+  };
+});
+
+registerActionHandler('politics', 'fund_coup', (sim, request) => {
+  const weeks = inputNumber(request.inputs.weeks, 40);
+  try {
+    const text = fundCoupNow(sim, weeks);
+    return {
+      ok: true,
+      outcome: 'coup_funded',
+      text,
+      inbox: { title: 'Coup backers paid', text, tone: 'warning' as const, importance: 4 },
+      tags: ['politics', 'coup'],
+      data: { weeks },
+    };
+  } catch (error) {
+    return refusedHandler(error);
+  }
+});
+
+registerActionHandler('politics', 'contest_election', (sim) => {
+  try {
+    const result = contestElectionNow(sim);
+    const text = result.text;
+    return {
+      ok: true,
+      outcome: result.won ? 'election_won' : 'election_lost',
+      text,
+      inbox: {
+        title: result.won ? 'Election won' : 'Election lost',
+        text,
+        tone: result.won ? ('good' as const) : ('warning' as const),
+        importance: 4,
+      },
+      tags: ['politics', 'election'],
+      data: { won: result.won, support: result.support, odds: result.odds },
+    };
+  } catch (error) {
+    return refusedHandler(error);
+  }
+});
+
+registerActionHandler('politics', 'abandon_campaign', (sim) => {
+  const text = abandonCampaignNow(sim);
+  return {
+    ok: true,
+    outcome: 'campaign_abandoned',
+    text,
+    inbox: { title: 'Campaign ended', text, tone: 'neutral' as const, importance: 2 },
+    tags: ['politics', 'campaign'],
+    data: {},
+  };
+});
+
+registerActionHandler('politics', 'seek_appointment', (sim, request) => {
+  const officeId = inputText(request.inputs.officeId);
+  try {
+    const result = seekAppointmentNow(sim, officeId);
+    const text = result.text;
+    return {
+      ok: result.ok,
+      outcome: result.ok ? 'appointed' : 'passed_over',
+      text,
+      inbox: {
+        title: result.ok ? 'Appointment offered' : 'Passed over',
+        text,
+        tone: result.ok ? ('good' as const) : ('warning' as const),
+        importance: result.ok ? 4 : 2,
+      },
+      tags: ['politics', 'appointment'],
+      data: { officeId, ok: result.ok, odds: result.odds },
+    };
+  } catch (error) {
+    return refusedHandler(error);
+  }
+});
+
+registerActionHandler('politics', 'resign_office', (sim, request) => {
+  const reason = inputText(request.inputs.reason, 'resigned');
+  const text = resignOfficeNow(sim, reason);
+  return {
+    ok: true,
+    outcome: 'resigned',
+    text,
+    inbox: { title: 'Out of office', text, tone: 'neutral' as const, importance: 3 },
+    tags: ['politics', 'office'],
+    data: { reason },
+  };
+});
+
+registerActionHandler('politics', 'draft_bill', (sim, request) => {
+  const inputs = request.inputs;
+  let lobby: string[] | undefined;
+  if (typeof inputs.lobby === 'string' && inputs.lobby.length > 0) {
+    try {
+      const parsed: unknown = JSON.parse(inputs.lobby);
+      if (Array.isArray(parsed)) lobby = parsed.map((entry) => String(entry));
+    } catch {
+      lobby = undefined;
+    }
+  }
+  const title = inputText(inputs.title);
+  const input: DraftBillInput = {
+    title,
+    area: inputText(inputs.area) as DraftBillInput['area'],
+    direction: inputText(inputs.direction) as DraftBillInput['direction'],
+    ...(lobby ? { lobby } : {}),
+    ...(typeof inputs.discipline === 'number' ? { discipline: inputs.discipline } : {}),
+  };
+  try {
+    const billId = draftBillNow(sim, input);
+    const text = `A bill is drafted: ${title || 'A private member’s bill'}.`;
+    return {
+      ok: true,
+      outcome: 'bill_drafted',
+      text,
+      inbox: { title: `Bill drafted: ${title || 'Private member’s bill'}`, text, tone: 'neutral' as const, importance: 2 },
+      tags: ['politics', 'bill'],
+      data: { billId, title },
+    };
+  } catch (error) {
+    return refusedHandler(error);
+  }
+});
+
+registerActionHandler('politics', 'lobby_group', (sim, request) => {
+  const billId = inputText(request.inputs.billId);
+  const group = inputText(request.inputs.group) as LobbyGroup;
+  const result = lobbyGroupNow(sim, billId, group);
+  const text = result.text;
+  return {
+    ok: result.ok,
+    outcome: result.ok ? 'lobbied' : 'refused',
+    text,
+    inbox: {
+      title: result.ok ? `Lobbying: ${group}` : 'Lobbying refused',
+      text,
+      tone: result.ok ? ('neutral' as const) : ('warning' as const),
+      importance: 2,
+    },
+    tags: ['politics', 'bill', 'lobby'],
+    data: { billId, group, ok: result.ok },
+  };
+});
+
+registerActionHandler('politics', 'whip_bill', (sim, request) => {
+  const billId = inputText(request.inputs.id) || inputText(request.inputs.billId);
+  const rawMode = inputText(request.inputs.mode, 'whip');
+  const mode: WhipMode = rawMode === 'deal' || rawMode === 'free' ? rawMode : 'whip';
+  const bill = politicsState(sim.state).bills.find((candidate) => candidate.id === billId);
+  const passed = whipBillNow(sim, billId, mode);
+  const title = bill?.title ?? 'the bill';
+  const text = passed ? `The bill clears its final vote: ${title}.` : `The bill is defeated: ${title}.`;
+  return {
+    ok: true,
+    outcome: passed ? 'bill_passed' : 'bill_defeated',
+    text,
+    inbox: {
+      title: passed ? `Bill passed: ${title}` : `Bill defeated: ${title}`,
+      text,
+      tone: passed ? ('good' as const) : ('warning' as const),
+      importance: 3,
+    },
+    tags: ['politics', 'bill', mode],
+    data: { billId, mode, passed },
+  };
+});
+
+registerActionHandler('politics', 'defence_order', (sim, request) => {
+  const order = inputText(request.inputs.order) as DefenceOrder;
+  const result = defenceOrderNow(sim, order);
+  const text = result.text;
+  const tags = result.tags;
+  return {
+    ok: result.ok,
+    outcome: result.ok ? 'defence_order' : 'refused',
+    text,
+    inbox: {
+      title: result.ok ? 'Defence order' : 'Defence order refused',
+      text,
+      tone: result.ok ? ('neutral' as const) : ('warning' as const),
+      importance: result.ok ? 3 : 2,
+    },
+    tags: result.ok ? ['politics', 'defence', order] : ['politics', 'refused'],
+    data: { order, tagsJson: JSON.stringify(tags), ...(result.reason ? { reason: result.reason } : {}), ok: result.ok },
+  };
+});
+
+registerActionHandler('politics', 'stage_coup', (sim) => {
+  const result = stageCoupNow(sim);
+  const text = result.text;
+  return {
+    ok: result.attempted,
+    outcome: result.won ? 'coup_won' : result.attempted ? 'coup_failed' : 'cannot_attempt',
+    text,
+    inbox: {
+      title: result.won ? 'Emergency powers' : result.attempted ? 'Coup failed' : 'Coup refused',
+      text,
+      tone: result.won ? ('bad' as const) : ('warning' as const),
+      importance: result.attempted ? 5 : 2,
+    },
+    tags: ['politics', 'coup', result.fate],
+    data: { attempted: result.attempted, won: result.won, readiness: result.readiness, fate: result.fate },
+  };
+});
+
+registerActionHandler('politics', 'martial_law', (sim, request) => {
+  const on = inputBool(request.inputs.on, true);
+  const result = martialLawNow(sim, on);
+  const text = result.text;
+  return {
+    ok: result.ok,
+    outcome: result.ok ? (on ? 'martial_law_on' : 'martial_law_off') : 'refused',
+    text,
+    inbox: {
+      title: on ? 'Martial law' : 'Martial law lifted',
+      text,
+      tone: result.ok ? ('warning' as const) : ('warning' as const),
+      importance: result.ok ? 4 : 2,
+    },
+    tags: ['politics', on ? 'martial_law' : 'martial_law_lifted'],
+    data: { on, ok: result.ok },
+  };
+});
+
+registerActionHandler('politics', 'purge_rivals', (sim) => {
+  const result = purgeRivalsNow(sim);
+  const text = result.text;
+  return {
+    ok: result.ok,
+    outcome: result.ok ? 'rivals_purged' : 'refused',
+    text,
+    inbox: {
+      title: result.ok ? 'Rivals removed' : 'Purge refused',
+      text,
+      tone: result.ok ? ('bad' as const) : ('warning' as const),
+      importance: result.ok ? 4 : 2,
+    },
+    tags: ['politics', 'purge'],
+    data: { ok: result.ok },
+  };
+});
+
+registerActionHandler('politics', 'tick', (sim) => {
+  const notes = tickPoliticsNow(sim);
+  return {
+    ok: true,
+    outcome: 'ticked',
+    text: notes.length > 0 ? notes.join(' ') : 'Politics is quiet this year.',
+    tags: ['politics', 'tick'],
+    data: { notesJson: JSON.stringify(notes) },
+  };
+});
+
+/** Launch a campaign through the shared action flow. */
+export function startCampaign(sim: Sim, input: CampaignInput): CampaignState {
+  const outcome = playPolitics(sim, 'start_campaign', {
+    officeId: input.officeId,
+    ...(input.district !== undefined ? { district: input.district } : {}),
+    ...(input.party !== undefined ? { party: input.party } : {}),
+    ...(input.planks ? { planks: JSON.stringify(input.planks) } : {}),
+    ...(input.funding ? { funding: input.funding } : {}),
+    ...(input.groundGame !== undefined ? { groundGame: input.groundGame } : {}),
+    ...(input.media !== undefined ? { media: input.media } : {}),
+  });
+  if (!outcome?.ok) throw new Error(outcome?.text ?? 'Campaign failed.');
+  return politicsOf(sim).campaign!;
+}
+
+/** Bankroll a campaign through the shared action flow. */
+export function bankrollCampaign(sim: Sim, weeks = 20): string {
+  const outcome = playPolitics(sim, 'bankroll_campaign', { weeks });
+  if (!outcome?.ok) throw new Error(outcome?.text ?? 'Bankrolling failed.');
+  return outcome.text ?? '';
+}
+
+/** Bribe an official or judge through the shared action flow. */
+export function bribeOfficial(sim: Sim, target: 'official' | 'judge' = 'official', weeks = 24): { ok: boolean; text: string } {
+  const outcome = playPolitics(sim, 'bribe_official', { target, weeks });
+  return { ok: outcome?.ok ?? false, text: outcome?.text ?? '' };
+}
+
+/** Raise coup money through the shared action flow. */
+export function fundCoup(sim: Sim, weeks = 40): string {
+  const outcome = playPolitics(sim, 'fund_coup', { weeks });
+  if (!outcome?.ok) throw new Error(outcome?.text ?? 'Coup funding failed.');
+  return outcome.text ?? '';
+}
+
+/** Contest the current election through the shared action flow. */
+export function contestElection(sim: Sim): ElectionOutcome {
+  const outcome = playPolitics(sim, 'contest_election');
+  if (!outcome?.ok) throw new Error(outcome?.text ?? 'Election failed.');
+  const data = outcome.data ?? {};
+  return {
+    won: Boolean(data.won),
+    support: Number(data.support ?? 0),
+    odds: Number(data.odds ?? 0),
+    text: outcome.text ?? '',
+  };
+}
+
+/** Abandon a campaign through the shared action flow. */
+export function abandonCampaign(sim: Sim): string {
+  const outcome = playPolitics(sim, 'abandon_campaign');
+  return outcome?.text ?? '';
+}
+
+/** Seek a cabinet appointment through the shared action flow. */
+export function seekAppointment(sim: Sim, officeId: string): AppointmentOutcome {
+  const outcome = playPolitics(sim, 'seek_appointment', { officeId });
+  if (outcome?.data?.error === true) throw new Error(outcome?.text ?? 'Appointment failed.');
+  return { ok: outcome?.ok ?? false, odds: Number(outcome?.data?.odds ?? 0), text: outcome?.text ?? '' };
+}
+
+/** Resign an office through the shared action flow. */
+export function resignOffice(sim: Sim, reason = 'resigned'): string {
+  const outcome = playPolitics(sim, 'resign_office', { reason });
+  return outcome?.text ?? '';
+}
+
+/** Draft a bill through the shared action flow. */
+export function draftBill(sim: Sim, input: DraftBillInput): string {
+  const outcome = playPolitics(sim, 'draft_bill', {
+    title: input.title,
+    area: input.area,
+    direction: input.direction,
+    ...(input.lobby ? { lobby: JSON.stringify(input.lobby) } : {}),
+    ...(input.discipline !== undefined ? { discipline: input.discipline } : {}),
+  });
+  if (!outcome?.ok) throw new Error(outcome?.text ?? 'Bill failed.');
+  return String(outcome.data?.billId ?? '');
+}
+
+/** Lobby a group for a bill through the shared action flow. */
+export function lobbyGroup(sim: Sim, billId: string, group: LobbyGroup): { ok: boolean; text: string } {
+  const outcome = playPolitics(sim, 'lobby_group', { billId, group });
+  return { ok: outcome?.ok ?? false, text: outcome?.text ?? '' };
+}
+
+/** Whip a bill through the shared action flow. */
+export function whipBill(sim: Sim, id: string, mode: WhipMode = 'whip'): boolean {
+  const outcome = playPolitics(sim, 'whip_bill', { id, mode });
+  return Boolean(outcome?.data?.passed);
+}
+
+/** Order the defence ministry through the shared action flow. */
+export function defenceOrder(sim: Sim, order: DefenceOrder): DefenceOutcome {
+  const outcome = playPolitics(sim, 'defence_order', { order });
+  const data = outcome?.data ?? {};
+  let tags: string[] = [];
+  if (typeof data.tagsJson === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(data.tagsJson);
+      if (Array.isArray(parsed)) tags = parsed.map((entry) => String(entry));
+    } catch {
+      tags = [];
+    }
+  }
+  return {
+    ok: outcome?.ok ?? false,
+    text: outcome?.text ?? '',
+    tags,
+    ...(typeof data.reason === 'string' ? { reason: data.reason } : {}),
+  };
+}
+
+/** Attempt a coup through the shared action flow. */
+export function stageCoup(sim: Sim): CoupOutcome {
+  const outcome = playPolitics(sim, 'stage_coup');
+  const data = outcome?.data ?? {};
+  return {
+    attempted: Boolean(data.attempted),
+    won: Boolean(data.won),
+    readiness: Number(data.readiness ?? 0),
+    fate: (typeof data.fate === 'string' ? data.fate : 'none') as CoupFate,
+    text: outcome?.text ?? '',
+  };
+}
+
+/** Impose or lift martial law through the shared action flow. */
+export function martialLaw(sim: Sim, on: boolean): { ok: boolean; text: string } {
+  const outcome = playPolitics(sim, 'martial_law', { on });
+  return { ok: outcome?.ok ?? false, text: outcome?.text ?? '' };
+}
+
+/** Purge rivals under a dictatorship through the shared action flow. */
+export function purgeRivals(sim: Sim): { ok: boolean; text: string } {
+  const outcome = playPolitics(sim, 'purge_rivals');
+  return { ok: outcome?.ok ?? false, text: outcome?.text ?? '' };
+}
+
+/** One year of political weather, recorded in the action flow when there is politics to tick. */
+export function tickPolitics(sim: Sim): string[] {
+  if (playerAge(sim) < 18) return [];
+  const p = politicsState(sim.state);
+  if (!p.office && !p.campaign && !p.regime && !(p.bills ?? []).some((bill) => bill.status === 'draft')) return [];
+  const { outcome } = resolveAction(sim, {
+    system: 'politics',
+    kind: 'tick',
+    actor: { type: 'system', name: 'political weather' },
+    origin: 'monthly_tick',
+    inputs: {},
+    stream: 'political',
+  });
+  const raw = outcome?.data?.notesJson;
+  if (typeof raw !== 'string') return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map((entry) => String(entry)) : [];
+  } catch {
+    return [];
+  }
 }

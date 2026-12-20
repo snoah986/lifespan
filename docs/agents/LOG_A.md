@@ -142,3 +142,10 @@ Files: `src/systems/politicsParty.ts`, `src/systems/politicsParty.test.ts`, `src
 Checks: focused 20 tests passed; `npm test` 191 files / 1469 passed; `npm run typecheck` exit 0; `npm run validate:content` exit 0.
 Assumed: stacked on `feat/a-ws-09` (PR #27); votes/elections reuse existing campaign gates; risk roll runs yearly and always has a 3–35% chance when in power; regime fall clears office and regime but keeps the party.
 Next: A-WS-02 politics action migration, then A-WS-11 city × sector economy.
+
+### 2026-12-20 — A-WS-02 politics action migration — REVIEW
+Did: moved every remaining player politics function onto the shared action flow in `src/paths/politics.ts`: `start_campaign`, `bankroll_campaign`, `bribe_official`, `fund_coup`, `contest_election`, `abandon_campaign`, `seek_appointment`, `resign_office`, `draft_bill`, `lobby_group`, `whip_bill`, `defence_order`, `stage_coup`, `martial_law`, `purge_rivals`, and the yearly `tick` when there is politics to tick. Existing exported functions keep their signatures and thrown errors (wrappers rethrow after the failed action is recorded) and delegate to registered `politics` handlers; successful/failed player actions file Inbox entries and leave ActionRecords. Campaigns, bills, defence orders, coups, martial law and purges now all resolve through `resolveAction`; war actions were already migrated as the reference. Added a test in `src/paths/politics.test.ts` covering all 16 kinds and a refused campaign record. No frozen contracts edited.
+Files: `src/paths/politics.ts`, `src/paths/politics.test.ts`, docs.
+Checks: focused 17 politics tests passed; `npm test` 191 files / 1470 passed; `npm run typecheck` exit 0; `npm run validate:content` exit 0.
+Assumed: stacked on `feat/a-ws-10` (PR #28); `tickPolitics` returns early with no record for ordinary lives with no office, campaign, regime or draft bill so background years stay quiet; complex return values pass through plain action `data` fields/JSON strings; UI callers need no changes.
+Next: A-WS-11 city × sector economy.
