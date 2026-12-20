@@ -176,7 +176,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | BLOCKED(A-WS-07) | |
 | B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks | BLOCKED(A-WS-08) | |
 | B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel | BLOCKED(A-WS-10) | |
-| C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | TODO | |
+| C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | REVIEW | content/c-ws-01 |
 | C-WS-02 | World | C | Parody names: parties, firms, operations, units; grammars for case files, rulings, briefings, war reports, peace terms, speeches, Inbox results | BLOCKED(X-WS-01) | |
 | CX-WS-01 | Business | Codex | Commit and push the business-location slice on codex/business-redesign | TODO | owner's PC |
 | CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | BLOCKED(X-WS-01) | |
