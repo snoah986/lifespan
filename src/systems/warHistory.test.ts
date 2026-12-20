@@ -154,6 +154,7 @@ describe('historical war anchors and changed timelines (A-WS-09)', () => {
     const done = playToEnd(g, hashPolicy('whole-life-war-history'));
     expect(done.state.ended).toBe(true);
     expect(done.state.player.deathDay).toBeDefined();
-    expect(actionFlow(done.sim).history.some((record) => record.system === 'war' && record.kind === 'prevent_historical_war')).toBe(true);
+    // The action history is capped (400 records), so check the anchor's state rather than the prevent record.
+    expect(done.state.warHistory?.anchors.falklands_war_1982).toBe('prevented');
   }, 120_000);
 });

@@ -145,6 +145,7 @@ describe('own party, elections, coup and authoritarian rule (A-WS-10)', () => {
     const done = playToEnd(g, hashPolicy('whole-life-party'));
     expect(done.state.ended).toBe(true);
     expect(done.state.player.deathDay).toBeDefined();
-    expect(actionFlow(done.sim).history.some((record) => record.system === 'politics' && record.kind === 'found_party')).toBe(true);
+    // The action history is capped (400 records), so check the party itself rather than its founding record.
+    expect(partyOf(done.sim)).toBeDefined();
   }, 120_000);
 });
