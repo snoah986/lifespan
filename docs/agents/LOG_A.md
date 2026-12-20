@@ -86,6 +86,7 @@ Checks: as above. No simulation change.
 
 ### 2026-12-20 — Docs: A-PT-05/A-PT-06 helper fixed lines; A-PT-09 modelled-baseline note
 Did: added Fixed in PR #14 lines under A-PT-05 and A-PT-06 in PLAYTEST_BUGS.md; marked A-PT-09 modelled district baselines (until C-PT-05 lands) in BOARD.md and HANDOFF.md for C. No code change.
+
 ## 2026-12-19 — A-BZ-01 systems slice
 - Added map-backed business neighbourhood selection, persistent `businessType` / `neighbourhood`, legacy-save defaults, and an RNG-free monthly preview sharing the live operating calculation: `src/world/business.ts`, `src/engine/state.ts`.
 - Event-created businesses now receive type and neighbourhood fields: `src/engine/events.ts`.
@@ -160,3 +161,10 @@ Files: `src/systems/politicsParty.ts`, `src/systems/politicsParty.test.ts`, `src
 Checks: focused 20 tests passed; `npm test` 191 files / 1469 passed; `npm run typecheck` exit 0; `npm run validate:content` exit 0.
 Assumed: stacked on `feat/a-ws-09` (PR #27); votes/elections reuse existing campaign gates; risk roll runs yearly and always has a 3–35% chance when in power; regime fall clears office and regime but keeps the party.
 Next: A-WS-02 politics action migration, then A-WS-11 city × sector economy.
+## 2026-12-20 — CX-WS-02 shared action flow and city economy
+- Wrapped the public business and portfolio mutation APIs in `resolveAction`; business story choices, custody-manager NPC decisions, and the automatic monthly tick now use the same action history and Inbox route. Refusals produce warning Inbox entries; routine ticks stay quiet while quarterly, supply, and option-expiry updates are filed.
+- Added city × sector economy hooks: dated wage context seeds a city; founding, expansion, selected quarterly decisions, and exits create action-linked shocks that gradually affect output, jobs, confidence, and demand. Optional save fields keep older saves compatible.
+- Added tests for successful/refused action history, Inbox links, story-card routing, monthly ticks, and progressive economy shocks.
+- Checks: typecheck passed; content validation passed (95 files, 974 events); full suite passed (182 files, 1,442 tests); observer passed (200 lives, 2,143.5 ms/life, 756/974 events reached, no unresolved placeholders; business persona 43, public listings 40, portfolios 40). `git diff origin/main -- src/minigames/` is empty.
+- Notable-person business contracts and deal cards are still the separately scoped A-BZ-04 / B-BZ-03 follow-up; the current action API preserves the UI caller signatures and is ready for that layer.
+

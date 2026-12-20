@@ -170,7 +170,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS. Done when: a war can end in a peace deal before total defeat | DONE | PR #26 (merged by X) |
 | A-WS-09 | War | A | Historical war anchors that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | REVIEW | feat/a-ws-09 · PR #27 |
 | A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | REVIEW | feat/a-ws-10 · PR #28 |
-| A-WS-11 | Economy | A | City × sector economy: seed from `sector_seeds` (fallback content/economics), monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
+| A-WS-11 | Economy | A | City × sector economy: build on Codex's `src/world/cityEconomy.ts` (ensureCityEconomy, business shocks); seed from `sector_seeds` (fallback content/economics), monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | TODO | |
@@ -185,7 +185,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | C-WS-06 | World | C | `election_rules`, `sanctions_regimes`, `spy_settings` packs; spy triggers point at war/sanctions ids | TODO | |
 | C-WS-07 | Economy | C | `sector_seeds` for London, New York, Berlin by decade, with unemployment | TODO | |
 | CX-WS-01 | Business | Codex | Commit and push the business-location slice on codex/business-redesign | DONE | owner's PC |
-| CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | TODO | |
+| CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | IN PROGRESS | codex/business-redesign |
 
 ## Business redesign — `docs/BUSINESS_REDESIGN.md`
 
@@ -206,3 +206,4 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | A-BZ-05 | M5 | Codex | Ownership, family handover, and cross-system business effects<br>**Done when:** Sale, management, inheritance, divorce, fame/sport/politics effects, and optional crime-front risk update the same ownership and Chronicle records, with tests. | TODO | |
 | B-BZ-04 | M5 | B | Business handover and live notices<br>**Done when:** Players can sell, hand over, or appoint management and see clear Desk/Chronicle feedback without dead ends or duplicate finance views. | TODO | |
 | C-BZ-03 | M5 | C | Sourced sector and notable-deal catalog content<br>**Done when:** Any content-backed products, sectors, or contract templates validate and pass the independent source-verification checklist. | TODO | |
+

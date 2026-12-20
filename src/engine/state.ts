@@ -746,6 +746,10 @@ export interface GameState {
   /** Career doors and life-story chapters (contracts/lifePages.ts). */
   doors?: DoorRecord[];
   chapters?: ChapterRecord[];
+  /** Last calendar month the business system applied economy shocks; absent in older saves. */
+  worldEconomyTickMonth?: number;
+  /** Cumulative month progress for each saved economy shock. */
+  worldEconomyShockProgress?: Record<string, number>;
   /** The nine notable careers: entry, load, edges and board state (notable/engine.ts). */
   notable?: NotableState;
   /** Tech founder company (systems/venture.ts). */
