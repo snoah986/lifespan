@@ -82,6 +82,10 @@ For B (`src/ui/`):
 - Observer after the A-PT-09 district profiles: `npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo` exit 0; mean lifespan 72.8, median 75, 49.0% ever married, 0.27 descendants, 4.5% wills; 675/892 events fired, 0.00 unresolved placeholders.
 - A-PT-08 engine completion and partial-row helpers are in PR #14 (`feat/a-pt-08`).
 
+### 2026-12-19 — A-PT-05/A-PT-06 helper fixed lines; A-PT-09 data status
+- PLAYTEST_BUGS now records the A-PT-05 helper (`src/systems/people.ts`) and A-PT-06 helpers (`householdNetWorth`, `shortfall`) carried in PR #14 under their own rows.
+- A-PT-09 (PR #15) uses modelled district baselines in `src/world/neighbourhoods.ts` until C-PT-05 lands. For C: the sourced district pack should replace these values for London and New York (rent, transport, opportunity, crime exposure, housing access); the engine hook is `DISTRICT_CHARACTER` / `districtExtra` in `src/world/neighbourhoods.ts`.
+
 ## For the owner
 
 ## Agent B — round 2 handoff (feat/b-round2)

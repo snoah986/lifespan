@@ -51,7 +51,7 @@ SERIOUS rows first.
 | A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | REVIEW | feat/a-pt-06 PR #13 |
 | A-PT-07 | Playtest | A | Football realism by age band; injuries; labels â€” done inside A-SP-02 | BLOCKED(X-SP-01) | |
 | A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | REVIEW | feat/a-pt-08 PR #14 |
-| A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | REVIEW | feat/a-pt-09 PR #15 |
+| A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | REVIEW | feat/a-pt-09 PR #15 — modelled district baselines until C-PT-05 lands |
 | A-PT-10 | Playtest | A | Minigame era skin for future decades | REVIEW | feat/a-pt-10 PR #16 |
 | B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | REVIEW | feat/b-round2 |
 | B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | REVIEW | feat/b-round2 |

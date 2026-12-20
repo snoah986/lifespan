@@ -92,6 +92,7 @@ Fixed in PR #11 — test: `src/engine/calendarClock.test.ts` (4 tests).
 Done when: tests for sibling age gating of events, the new-baby event creating an NPC, a move changing neighbourhood,
 surname coherence within a family, no duplicate people on one screen.
 Fixed in PR #12 — test: `src/engine/familyPeople.test.ts` (4 tests).
+Fixed in PR #14 — test: `src/systems/stateSticks.test.ts` (engine helpers carried by A-PT-05: `dedupePeople`, `relationLabel`, `friendStanding` in `src/systems/people.ts`, one people test).
 
 ### A-PT-06 Money, wages and prices
 - Implausible wages: shop assistant £708.08/wk and machine operative £974.70/wk at 16 (≈ 4× an apprentice). Youth and
@@ -103,6 +104,7 @@ Fixed in PR #12 — test: `src/engine/familyPeople.test.ts` (4 tests).
 - Net worth differs by page (£3,974.70 vs £3,030.60 on Business — car left out). One function for net worth.
 Done when: tests for youth wage < adult wage, one net-worth function used everywhere.
 Fixed in PR #13 — test: `src/systems/moneyWages.test.ts` (4 tests).
+Fixed in PR #14 — test: `src/systems/stateSticks.test.ts` (engine helpers carried by A-PT-06: `householdNetWorth` in `src/systems/estate.ts`, `shortfall` in `src/engine/money.ts`, covered by the helper test).
 
 ### A-PT-07 Football realism (until A-PT-01 unifies it)
 - Kids football written as the pro game: "not picked" at under-6, scout bar at 5, rating 5.7 at 7.
