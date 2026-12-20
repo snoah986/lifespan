@@ -96,7 +96,9 @@ async function check(): Promise<SourceStatus> {
     const changed = (await git('diff', '--name-only', oldHead, 'HEAD')).split('\n');
     const after = await git('rev-parse', '--short', 'HEAD');
 
-    if (changed.some((f) => f === 'package-lock.json' || f === 'package.json')) {
+    // Reinstall when packages changed, or when node_modules is gone or was touched by a commit (it must never be tracked).
+    const packagesBroken = !existsSync(join(root, 'node_modules', '.package-lock.json')) || changed.includes('node_modules');
+    if (packagesBroken || changed.some((f) => f === 'package-lock.json' || f === 'package.json')) {
       broadcast({ phase: 'installing', message: 'Installing new packages…' });
       await run('npm', ['install', '--no-audit', '--no-fund']);
     }
