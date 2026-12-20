@@ -5,7 +5,8 @@ import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { log } from '../engine/events';
 import type { ActionOutcome } from '../contracts/actions';
 import { DEM, formatMoney, money, pounds, dollars, type Money } from '../engine/money';
-import type { PhoneState, ShopState, SocialState } from '../engine/state';
+import type { PhoneState, ShopState } from '../engine/state';
+import type { SocialAccount, SocialComment, SocialState } from '../contracts/fame';
 import { buyStatus, STATUS_ITEMS } from './lifestyle';
 
 export interface PhoneModel { id: string; name: string; from: number; cost: number; reach: number; }
@@ -43,6 +44,15 @@ export function availableShopItems(sim: Sim): ShopItem[] { const year = yearOfDa
 export function availablePlatforms(sim: Sim): SocialPlatform[] { const year = yearOfDay(sim.state.day); return SOCIAL_PLATFORMS.filter((p) => p.from <= year); }
 export function phoneState(sim: Sim): PhoneState | undefined { return sim.state.phone; }
 export function socialState(sim: Sim): SocialState | undefined { return sim.state.social; }
+/** The player's main account on the shared social model (contracts/fame.ts): the first one not deleted or banned. */
+export function socialAccount(sim: Sim): SocialAccount | undefined {
+  return sim.state.social?.accounts.find((a) => a.status === 'active' || a.status === 'dark');
+}
+/** Crowd comments still waiting for a reply, oldest first. Replying removes the comment from its post. */
+export function pendingComments(account: SocialAccount): { postId: string; comment: SocialComment }[] {
+  return account.posts.filter((p) => !p.deleted).flatMap((p) => p.comments.filter((c) => !c.npcId).map((comment) => ({ postId: p.id, comment })));
+}
+const POST_CAPTION: Record<string, string> = { show_off: 'A win worth sharing', bold: 'A bold take', kind: 'Gave someone credit', honest: 'A normal day' };
 export function hasInternetDevice(sim: Sim): boolean { return Boolean(sim.state.phone || sim.state.shop?.owned.includes('laptop') || sim.state.shop?.owned.includes('tablet')); }
 export function shopState(sim: Sim): ShopState { return (sim.state.shop ??= { owned: [] }); }
 
@@ -84,44 +94,52 @@ function handleAction(sim: Sim, kind: string, input: Record<string, string | num
     const platform = SOCIAL_PLATFORMS.find((p) => p.id === input.platform && p.from <= yearOfDay(s.day));
     if (!hasInternetDevice(sim) || !platform) return { ok: false, outcome: 'locked', text: 'You need a phone or computer, and a platform from this era.' };
     if (playerAge(sim) < 13) return { ok: false, outcome: 'too_young', text: 'That account opens at 13.' };
-    if (s.social) return { ok: false, outcome: 'joined', text: 'You already have an account.' };
+    if (socialAccount(sim)) return { ok: false, outcome: 'joined', text: 'You already have an account.' };
     const base = s.player.firstName.toLowerCase().replace(/[^a-z0-9]/g, '');
-    s.social = { platformId: platform.id, handle: `${base}${yearOfDay(s.day) % 97}`, followers: 0, posts: 0, dark: false, feed: [], comments: [] };
+    const social = (s.social ??= { accounts: [], dms: [], trends: {} });
+    social.accounts.push({ platformId: platform.id, handle: `${base}${yearOfDay(s.day) % 97}`, followers: 0, verified: false, status: 'active', posts: [], algorithm: 0, earnings: itemCost(sim, 0) });
     return { ok: true, outcome: 'joined', text: `Your ${platform.name} account is open.`, inbox: { title: 'Account ready', text: `Your ${platform.name} account is open.`, tone: 'good', importance: 1 } };
   }
   if (kind === 'post_social') {
-    const account = s.social;
+    const account = socialAccount(sim);
     const tone = String(input.tone ?? 'honest');
-    if (!account || account.dark) return { ok: false, outcome: 'offline', text: 'Your account is quiet. Bring it back online first.' };
+    if (!account || account.status === 'dark') return { ok: false, outcome: 'offline', text: 'Your account is quiet. Bring it back online first.' };
     const style = tone === 'show_off' ? 8 : tone === 'kind' ? 5 : tone === 'bold' ? 10 : 6;
     const roll = sim.rng.events.int(0, 10);
     const gained = Math.max(0, style + roll - (tone === 'bold' ? 4 : 0));
-    account.followers += gained; account.posts += 1; account.lastPostDay = s.day;
+    account.followers += gained;
+    const count = account.posts.length + 1;
     const comment = tone === 'bold' ? 'That was a lot.' : tone === 'kind' ? 'Good on you.' : tone === 'show_off' ? 'Living the dream, then?' : 'Fair enough.';
-    account.feed.push({ day: s.day, tone, reach: gained, replies: 1 });
-    account.comments.push(comment);
+    const postId = `post_${s.day}_${count}`;
+    account.posts.push({
+      id: postId, day: s.day, platformId: account.platformId, caption: POST_CAPTION[tone] ?? POST_CAPTION.honest!, kind: 'text', likes: gained, reach: gained, deleted: false,
+      comments: [{ id: `${postId}_c1`, day: s.day, crowdHandle: 'a stranger', text: comment, tone: tone === 'bold' ? 'heat' : tone === 'neutral' ? 'neutral' : 'love', likes: 0 }],
+    });
     s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) + (tone === 'kind' ? 2 : tone === 'bold' ? -2 : 1), 0, 100);
     if (s.player.paths.fame.active) s.player.paths.fame.fanbase = clamp((s.player.paths.fame.fanbase ?? 0) + gained, 0, 100);
     if (tone === 'bold') s.player.stress = clamp(s.player.stress + 1, 0, 100);
     const text = `Your post reached ${gained} new people. You now have ${account.followers} followers.`;
-    log(sim, { kind: 'milestone', title: 'Posted online', text, significance: 1, eventId: `social_post_${yearOfDay(s.day)}_${account.posts}` });
+    log(sim, { kind: 'milestone', title: 'Posted online', text, significance: 1, eventId: `social_post_${yearOfDay(s.day)}_${count}` });
     const messageTone: 'warning' | 'good' = tone === 'bold' ? 'warning' : 'good';
     return { ok: true, outcome: 'posted', text, inbox: { title: 'Post update', text, tone: messageTone, importance: 1 } };
   }
   if (kind === 'reply_social') {
-    const account = s.social;
-    if (!account || account.dark || account.comments.length === 0) return { ok: false, outcome: 'nothing_to_reply_to', text: 'Nothing is waiting for a reply.' };
+    const account = socialAccount(sim);
+    const waiting = account && account.status !== 'dark' ? pendingComments(account)[0] : undefined;
+    if (!account || !waiting) return { ok: false, outcome: 'nothing_to_reply_to', text: 'Nothing is waiting for a reply.' };
     const supportive = input.style === 'friendly';
-    account.comments.shift();
+    const post = account.posts.find((p) => p.id === waiting.postId)!;
+    post.comments = post.comments.filter((c) => c.id !== waiting.comment.id);
     if (supportive) s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) + 1, 0, 100);
     else { s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) - 1, 0, 100); s.player.paths.fame.heat = clamp(s.player.paths.fame.heat + 2, 0, 100); }
     return { ok: true, outcome: supportive ? 'friendly_reply' : 'clapback', text: supportive ? 'You kept it friendly. People noticed.' : 'You fired back. The row may keep going.', inbox: { title: supportive ? 'Reply sent' : 'Clapback posted', text: supportive ? 'You kept it friendly. People noticed.' : 'You fired back. The row may keep going.', tone: supportive ? 'good' : 'warning', importance: 1 } };
   }
   if (kind === 'toggle_social') {
-    const account = s.social;
+    const account = socialAccount(sim);
     if (!account) return { ok: false, outcome: 'offline', text: 'You do not have an account yet.' };
-    account.dark = !account.dark;
-    return { ok: true, outcome: account.dark ? 'quiet' : 'online', text: account.dark ? 'You have gone quiet online.' : 'Your account is back online.' };
+    account.status = account.status === 'dark' ? 'active' : 'dark';
+    const dark = account.status === 'dark';
+    return { ok: true, outcome: dark ? 'quiet' : 'online', text: dark ? 'You have gone quiet online.' : 'Your account is back online.' };
   }
   return { ok: false, outcome: 'unknown', text: 'That action is not available.' };
 }

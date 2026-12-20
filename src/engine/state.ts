@@ -106,8 +106,6 @@ export interface PhoneState {
   condition: number;
   notifications: string[];
 }
-export interface SocialPost { day: Day; tone: string; reach: number; replies: number; }
-export interface SocialState { platformId: string; handle: string; followers: number; posts: number; lastPostDay?: Day; dark: boolean; feed: SocialPost[]; comments: string[]; }
 export interface ShopState { owned: string[]; }
 
 /** A big-money position (systems/wealth.ts): a venture, a fund, a club stake, a leveraged buyout. */
@@ -722,7 +720,6 @@ export interface GameState {
   /** Player-owned enterprise and portfolio ledger (optional in legacy saves). */
   business?: BusinessLedger;
   phone?: PhoneState;
-  social?: SocialState;
   shop?: ShopState;
   /** Campaigns and bill drafts. */
   politics?: PoliticsState;

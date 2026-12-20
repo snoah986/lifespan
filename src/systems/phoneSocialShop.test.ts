@@ -4,7 +4,7 @@ import { Game } from '../engine/game';
 import { dayFromYmd } from '../engine/calendar';
 import { pounds } from '../engine/money';
 import { loadContentDir } from '../content/loader';
-import { availablePlatforms, availableShopItems, phoneState, runPhoneShopAction, socialState, shopState } from './phoneSocialShop';
+import { availablePlatforms, availableShopItems, phoneState, pendingComments, runPhoneShopAction, socialAccount, shopState } from './phoneSocialShop';
 
 const content = loadContentDir('content');
 function adult(year: number) {
@@ -30,12 +30,15 @@ describe('phone, social and shop', () => {
     expect(runPhoneShopAction(game.sim, 'buy_phone', { model: 'smartphone' }).outcome?.ok).toBe(true);
     expect(phoneState(game.sim)?.deviceId).toBe('smartphone');
     expect(runPhoneShopAction(game.sim, 'join_social', { platform: 'loop' }).outcome?.ok).toBe(true);
-    expect(socialState(game.sim)?.platformId).toBe('loop');
+    expect(socialAccount(game.sim)?.platformId).toBe('loop');
     expect(runPhoneShopAction(game.sim, 'post_social', { tone: 'kind' }).outcome?.ok).toBe(true);
-    expect(socialState(game.sim)?.posts).toBe(1);
-    expect(game.state.actions?.history.map((record) => record.kind)).toEqual(['buy_phone', 'join_social', 'post_social']);
-    expect(game.state.actions?.inbox.length).toBe(3);
-    expect(Game.load(game.save(), content).state.social?.posts).toBe(1);
+    expect(socialAccount(game.sim)?.posts).toHaveLength(1);
+    expect(pendingComments(socialAccount(game.sim)!)).toHaveLength(1);
+    expect(runPhoneShopAction(game.sim, 'reply_social', { style: 'friendly' }).outcome?.ok).toBe(true);
+    expect(pendingComments(socialAccount(game.sim)!)).toHaveLength(0);
+    expect(game.state.actions?.history.map((record) => record.kind)).toEqual(['buy_phone', 'join_social', 'post_social', 'reply_social']);
+    expect(game.state.actions?.inbox.length).toBe(4);
+    expect(Game.load(game.save(), content).state.social?.accounts[0]?.posts).toHaveLength(1);
   });
 
   it('charges for shop items and applies their game effect once', () => {
