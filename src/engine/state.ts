@@ -1003,7 +1003,7 @@ export interface StudioState {
   royaltiesWeeks: number;
 }
 
-export type ServiceBranch = 'army' | 'navy' | 'intel';
+export type ServiceBranch = 'army' | 'navy' | 'air_force' | 'intel';
 export interface ServiceState {
   active: boolean;
   branch: ServiceBranch;
@@ -1016,6 +1016,13 @@ export interface ServiceState {
   deployments: number;
   station: string;
   lastOpDay?: Day;
+  /** Military game state (systems/military.ts): posting, evaluations, command and board date. */
+  postingId?: string;
+  posting?: string;
+  evaluations?: number;
+  command?: boolean;
+  startDay?: Day;
+  lastBoardDay?: Day;
 }
 
 export interface PartnerState {

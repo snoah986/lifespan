@@ -107,3 +107,10 @@ Files: `src/systems/lawBench.ts`, `src/systems/lawBench.test.ts`, `src/engine/ga
 Checks: focused 10 tests passed; `npm test` 185 files / 1449 passed; `npm run typecheck` exit 0; `npm run validate:content` exit 0.
 Assumed: stacked on `feat/a-ws-04` (PR #21); legacy JusticeCase stores whole years only so a 12-week sentence records as 1 year on the ledger while the CourtCase ruling states the exact weeks; appeals are heard by the court system rather than another player judge.
 Next: A-WS-06 military game (branches, ranks, postings, promotion boards, command).
+
+### 2026-12-20 — A-WS-06 military game — REVIEW
+Did: Extended ServiceState/ServiceBranch with Air Force and military fields (posting, evaluations, command, startDay, lastBoardDay). Added `src/systems/military.ts`: country/era rank tables (`byRegion`, wartime suffix for pre-1945 era), era service rules, four branches, postings per branch, `military.enlist` / `operation` / `request_posting` / `promotion_board` action handlers with Inbox entries, yearly `militaryTick` board from the monthly loop, and command at rank 4 (`isCommander`, `militarySummary`). Tests: `src/systems/military.test.ts` (2 tests: all four branches enlist, post, serve and rise through boards to command; country/era ranks and age refusal). Updated old service ranks to five rungs and Air Force label. No frozen contracts changed.
+Files: `src/systems/military.ts`, `src/systems/military.test.ts`, `src/systems/service.ts`, `src/engine/state.ts`, `src/engine/game.ts`, docs.
+Checks: focused military 2 tests passed; `npm test` 186 files / 1451 passed; `npm run typecheck` exit 0; `npm run validate:content` exit 0.
+Assumed: stacked on `feat/a-ws-05` (PR #22); wartime era ranks use a suffix on the base regional table; headless whole-life coverage is the existing game.test suite exercising the imported monthly military tick.
+Next: A-WS-07 spy game (missions from wars/history/tension, assets as NPCs, lawful/unlawful methods, exposure → incidents/diplomatic fallout).

@@ -42,6 +42,7 @@ import { partnerMonthly } from '../systems/partner';
 import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
 import { serviceTick } from '../systems/service';
+import { militaryTick } from '../systems/military';
 import { POWER_CARDS, monthlyPower, resolvePowerChoice } from '../paths/powerCards';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
@@ -892,6 +893,7 @@ export class Game {
     tickMacro(sim);
     royalTick(sim);
     serviceTick(sim);
+    militaryTick(sim);
     const policyHealth = Math.round(s.policyModifiers.healthBp / 2000);
     const policyStress = Math.round(s.policyModifiers.welfareBp / 2500);
     if (policyHealth !== 0) p.health = clamp(p.health + policyHealth, 0, 100);
