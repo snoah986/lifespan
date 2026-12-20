@@ -13,6 +13,7 @@ type GrammarFile = { kind: string; id: string; rules: Record<string, Variant[]> 
 
 const PACK_FILES = [
   'world_names.yaml',
+  'world_military_lines.yaml',
   'world_case_files.yaml',
   'world_rulings.yaml',
   'world_briefings.yaml',
@@ -48,6 +49,22 @@ const REQUIRED: Record<string, string[]> = {
     'world_unit_name',
     'world_asset_codename',
   ],
+  'world_military_lines.yaml': [
+    'military_enlist_line',
+    'military_posting_line',
+    'military_promotion_line',
+    'military_command_line',
+    'military_board_passed_over',
+    'military_training_line',
+    'military_deployment_good',
+    'military_deployment_bad',
+    'military_gathering_good',
+    'military_gathering_empty',
+    'military_covert_good',
+    'military_covert_blown',
+    'military_leak_line',
+    'military_retirement_line',
+  ],
   'world_case_files.yaml': [
     'case_file_summary',
     'case_file_prosecution_line',
@@ -70,6 +87,8 @@ const REQUIRED: Record<string, string[]> = {
     'ruling_plea',
     'ruling_appeal_upheld',
     'ruling_appeal_overturned',
+    'ruling_appeal_sentence_reduced',
+    'ruling_appeal_conviction_quashed',
     'ruling_sentence_fine',
     'ruling_sentence_community',
     'ruling_sentence_suspended',
@@ -84,6 +103,15 @@ const REQUIRED: Record<string, string[]> = {
     'briefing_debrief_success',
     'briefing_debrief_partial',
     'briefing_debrief_exposed',
+    'briefing_board_clear',
+    'briefing_mission_war',
+    'briefing_mission_history',
+    'briefing_mission_tension',
+    'briefing_recruit_asset',
+    'briefing_debrief_failed',
+    'briefing_debrief_blown_lawful',
+    'briefing_debrief_blown_unlawful',
+    'briefing_exposure_incident',
   ],
   'world_war_reports.yaml': [
     'war_report_month',
@@ -112,6 +140,10 @@ const REQUIRED: Record<string, string[]> = {
     'inbox_body_law_case_filed',
     'inbox_body_law_verdict',
     'inbox_body_military_posting',
+    'inbox_body_military_enlisted',
+    'inbox_body_military_passed_over',
+    'inbox_body_military_operation',
+    'inbox_body_spy_briefing',
     'inbox_body_spy_success',
     'inbox_body_spy_exposed',
     'inbox_body_war_month',
@@ -217,6 +249,8 @@ describe('world systems grammar packs (C-WS-02)', () => {
     const unlawful = (briefings.rules.briefing_method_unlawful ?? []).map(variantText).join(' ');
     expect(lawful.toLowerCase()).toContain('lawful');
     expect(unlawful.toLowerCase()).toMatch(/incident|court/);
+    const blown = (briefings.rules.briefing_debrief_blown_unlawful ?? []).map(variantText).join(' ');
+    expect(blown.toLowerCase()).toMatch(/sanction|court|exposure/);
     const war = packs.find((p) => p.file === 'world_war_reports.yaml')!.pack;
     expect((war.rules.war_report_order_refused ?? []).map(variantText).join(' ').toLowerCase()).toMatch(/lawful|rules of war/);
     expect((war.rules.war_report_unlawful_order ?? []).map(variantText).join(' ').toLowerCase()).toMatch(/evidence|cost/);

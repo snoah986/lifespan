@@ -175,3 +175,28 @@ docs. Checks: `npm run validate:content` -> Content OK (103 files, 163 grammar r
 `npm test`.
 Assumed: rule names are the proposed interface for A-WS/B-WS until handlers call them. Next: C rows blocked on
 handoffs to A; no further unblocked C-WS row.
+
+## World grammars matched to handlers — content/c-ws-03 (C-WS-03)
+
+Matched the text rules to the A-WS-05/06/07 handlers without editing them. Branch `content/c-ws-03` from main
+`f199ee7` in `.worktrees/c-ws-03`.
+
+Added:
+- `content/grammar/world_military_lines.yaml` (14 rules): enlist, posting, promotion, command, passed over, and
+the training, deployment, gathering and covert results from `military.ts` and `service.ts`, plus leak and
+retirement lines.
+- `world_rulings.yaml`: `ruling_appeal_sentence_reduced`, `ruling_appeal_conviction_quashed` (`lawBench.ts`).
+- `world_briefings.yaml`: clear board, war mission, era-based historical mission (`years` variants 1939–2026),
+tension mission, asset recruit, failed debrief, lawful/unlawful blown debrief, exposure incident summary
+(`spy.ts`).
+- `world_inbox_results.yaml`: enlisted, passed over, operation done and spy briefing bodies.
+- Registered the 29 new rules in `RUNTIME_GRAMMAR_ROOTS` in `src/content/parse.ts` next to the 69 C-WS-02 names;
+both blocks come out as A wires the handlers.
+- `docs/research/world/content_map.md`: handler / outcome → rule table with line numbers on `origin/feat/a-ws-07`,
+and a HANDOFF For A entry with the same mapping. No handler files were changed (Agent A owns them).
+- `src/content/worldGrammar.test.ts`: new pack and rules added to `PACK_FILES`/`REQUIRED`; unlawful blown line
+checked for a named consequence.
+
+Assumed: rules hold static prose only, so handlers keep ranks, labels, targets and figures around the rule text.
+`law.ts` tactic/witness/leverage lines are left for a follow-up row. Next: wait for A to call the rules, then
+remove the allowlist blocks with C-WS-04..07 rows.
