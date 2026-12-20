@@ -168,24 +168,27 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-06 | Military | A | Military game: Army, Navy, Air Force, Intelligence; country/era ranks and service rules; postings; promotion boards; command. Done when: a recruit can rise to command in a headless life | DONE | feat/a-ws-06 · PR #23 |
 | A-WS-07 | Spy | A | Spy game: mission generator from wars, history and tension; assets as NPCs; lawful/unlawful methods; exposure → incidents and diplomatic fallout. Done when: a Cold War mission resolves through the flow and can create an espionage incident | DONE | feat/a-ws-07 · PR #24 |
 | A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS. Done when: a war can end in a peace deal before total defeat | DONE | PR #26 (merged by X) |
-| A-WS-09 | War | A | Historical war anchors (`content.warAnchors`, `divergenceBp`) that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | TODO | |
-| A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow; franchise and terms from `election_rules` | TODO | |
-| A-WS-11 | Economy | A | City × sector economy: seed from `sector_seeds` (fallback content/economics), monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
+| A-WS-09 | War | A | Historical war anchors that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | DONE | merged by X |
+| A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | DONE | merged by X |
+| A-WS-11 | Economy | A | City × sector economy: build on Codex's `src/world/cityEconomy.ts` (ensureCityEconomy, business shocks); seed from `sector_seeds` (fallback content/economics), monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
+| A-WS-12 | World | A | Read the world packs once C fills them: `warHistory.ts` anchors from `content.warAnchors`, `politicsParty.ts` franchise/terms from `content.electionRules`, military ranks and courts from `military_ranks`/`court_ladders`; keep the built-in tables as fallback. Remove names from `RUNTIME_GRAMMAR_ROOTS` as handlers call C-WS-03 rules | BLOCKED(C-WS-04..06) | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | REVIEW | feat/b-ws-03 PR #31 |
 | B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | TODO | |
 | B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks (read `src/systems/war.ts`) | TODO | |
-| B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel | BLOCKED(A-WS-10) | |
+| B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel (read `src/systems/politicsParty.ts`) | TODO | |
 | C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | DONE | content/c-ws-01 |
 | C-WS-02 | World | C | Parody names: parties, firms, operations, units; grammars for case files, rulings, briefings, war reports, peace terms, speeches, Inbox results | DONE | content/c-ws-02 |
-| C-WS-03 | World | C | Grammar rule names matched to lawBench/military/spy handlers; list mismatches as a handoff to A (don't edit A's files) | TODO | |
+| C-WS-03 | World | C | Match world grammar rules to the A-WS-05/06/07 handlers: military lines, appeal rulings, spy mission/debrief/incident lines, Inbox bodies; handoff map for Agent A | DONE | content/c-ws-03 |
 | C-WS-04 | War | C | `war_anchors` packs from C-WS-01 research: wars 1945→2026 the UK/US/DE took part in, sides, goals, regions, endings | TODO | |
 | C-WS-05 | World | C | `military_ranks` (UK/US/DE, all branches, conscription rules) and `court_ladders` (courts, judge and lawyer titles) | TODO | |
 | C-WS-06 | World | C | `election_rules`, `sanctions_regimes`, `spy_settings` packs; spy triggers point at war/sanctions ids | TODO | |
 | C-WS-07 | Economy | C | `sector_seeds` for London, New York, Berlin by decade, with unemployment | TODO | |
 | CX-WS-01 | Business | Codex | Commit and push the business-location slice on codex/business-redesign | DONE | owner's PC |
-| CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | TODO | |
+| CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | DONE | `49079e8`, merged by X |
+| CX-NAV-01 | UI | Codex | Grouped left menu, Career four tabs, Crown split, Shop/Phone/Social pages. X ported social onto the fame contract's `SocialState` | DONE | `0760130`, merged by X |
+| CX-NAV-02 | UI | Codex | Shop/Phone/Social catalogues are hard-coded in `src/systems/phoneSocialShop.ts`; read `devices`, `platforms`, `items`, `shops` packs (contracts/fame.ts) when they exist, keeping the tables as fallback. Inventory should use `InventoryItem` | TODO | |
 
 ## Business redesign — `docs/BUSINESS_REDESIGN.md`
 
@@ -206,3 +209,4 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | A-BZ-05 | M5 | Codex | Ownership, family handover, and cross-system business effects<br>**Done when:** Sale, management, inheritance, divorce, fame/sport/politics effects, and optional crime-front risk update the same ownership and Chronicle records, with tests. | TODO | |
 | B-BZ-04 | M5 | B | Business handover and live notices<br>**Done when:** Players can sell, hand over, or appoint management and see clear Desk/Chronicle feedback without dead ends or duplicate finance views. | TODO | |
 | C-BZ-03 | M5 | C | Sourced sector and notable-deal catalog content<br>**Done when:** Any content-backed products, sectors, or contract templates validate and pass the independent source-verification checklist. | TODO | |
+

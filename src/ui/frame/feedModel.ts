@@ -90,13 +90,13 @@ export function groupFeed(items: FeedItem[], today: Day): FeedGroup[] {
 }
 
 const RIPPLE_SECTION: Record<string, { section: SectionId; page: PageId }> = {
-  justice: { section: 'paths', page: 'cases' },
+  justice: { section: 'government', page: 'cases' },
   business: { section: 'money', page: 'business' },
-  fame: { section: 'work', page: 'fame' },
-  politics: { section: 'paths', page: 'politics' },
+  fame: { section: 'public', page: 'fame' },
+  politics: { section: 'government', page: 'politics' },
   money: { section: 'money', page: 'desk' },
   career: { section: 'work', page: 'career' },
-  crime: { section: 'paths', page: 'crime' },
+  crime: { section: 'crime', page: 'crime' },
 };
 
 const LETTER_LABEL: Record<string, string> = { letter: 'Letter', bill: 'Bill', job_notice: 'Job notice', email: 'Email' };

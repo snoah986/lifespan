@@ -4,13 +4,13 @@
  */
 import type { GameState } from '../../engine/state';
 
-export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'paths' | 'map' | 'world';
+export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'public' | 'crime' | 'government' | 'world';
 
 export type PageId =
   | 'feed' | 'inbox' | 'you' | 'log' | 'lifestyle' | 'health'
   | 'people' | 'family'
-  | 'career' | 'school' | 'fame'
-  | 'desk' | 'property' | 'business'
+  | 'career' | 'school' | 'fame' | 'phone' | 'social'
+  | 'desk' | 'property' | 'business' | 'shop'
   | 'crime' | 'politics' | 'crown' | 'law' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
   | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
 
@@ -31,27 +31,12 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }, { id: 'inbox', label: 'Inbox' }] },
   { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
-  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'career', label: 'Career' }, { id: 'school', label: 'School' }, { id: 'fame', label: 'Public life' }] },
-  { id: 'money', label: 'Money & Home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }] },
-  {
-    id: 'paths',
-    label: 'Paths',
-    glyph: '✦',
-    pages: [
-      { id: 'crime', label: 'Crime' },
-      { id: 'football', label: 'Football' },
-      { id: 'politics', label: 'Politics' },
-      { id: 'crown', label: 'The Crown' },
-      { id: 'law', label: 'Law' },
-      { id: 'service', label: 'Service' },
-      { id: 'founder', label: 'Founder' },
-      { id: 'finance', label: 'Finance' },
-      { id: 'empire', label: 'Empire' },
-      { id: 'cases', label: 'Cases' },
-    ],
-  },
-  { id: 'map', label: 'Map', glyph: '◇', pages: [{ id: 'map', label: 'The city' }] },
-  { id: 'world', label: 'World', glyph: '◍', pages: [{ id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
+  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'career', label: 'Career' }, { id: 'school', label: 'School' }, { id: 'football', label: 'Football' }, { id: 'service', label: 'Service & intelligence' }] },
+  { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'founder', label: 'Start a business' }, { id: 'finance', label: 'Finance' }, { id: 'empire', label: 'Empire' }, { id: 'shop', label: 'Shop' }] },
+  { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
+  { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
+  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Cases' }] },
+  { id: 'world', label: 'Explore', glyph: '◇', pages: [{ id: 'map', label: 'The city' }, { id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
 ];
 
 export function sectionOf(page: PageId): SectionId {
@@ -67,16 +52,15 @@ export interface Visibility {
 }
 
 /**
- * Which pages a life can see right now. Football, Founder and Finance appear once the life has them; early-life pages wait under
+ * Which pages a life can see right now. Football, Service, Founder and Finance appear once the life has them; early-life pages wait under
  * "Later in life"; prison narrows everything to custody, people, the story and the post.
  */
 export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
   if (v.imprisoned) return new Set<PageId>(['feed', 'inbox', 'custody', 'people', 'log', 'desk', 'settings']);
   const out = new Set<PageId>();
   const track = (id: string) => Boolean((s.notable?.tracks as Record<string, { active?: boolean } | undefined> | undefined)?.[id]?.active);
-  // Same gates the old tab strip used: these three only exist once the life has them; everything else is a door.
+  // Same gates the old tab strip used: these four only exist once the life has them; everything else is a door.
   const gated: Partial<Record<PageId, boolean>> = {
-    football: Boolean(s.player.football || track('footballer')),
     founder: track('founder'),
     finance: track('finance'),
   };
@@ -87,6 +71,8 @@ export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
       out.add(page.id);
     }
   }
+  if (!s.phone) out.delete('phone');
+  if (!s.phone && !s.shop?.owned.some((id) => id === 'laptop' || id === 'tablet')) out.delete('social');
   if (v.later.length) out.add('later');
   return out;
 }
