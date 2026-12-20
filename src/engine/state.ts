@@ -1114,6 +1114,54 @@ export interface MacroState {
   heatBp: number;
 }
 
+export type PartyIdeology =
+  | 'social_democratic'
+  | 'liberal'
+  | 'conservative'
+  | 'nationalist'
+  | 'far_right'
+  | 'fascist'
+  | 'socialist'
+  | 'green'
+  | 'regionalist';
+export interface PartyAxes {
+  /** −2 (state-led) … 2 (market-led). */
+  economy: number;
+  /** −2 (liberty) … 2 (state control). */
+  state: number;
+  /** −2 (internationalist) … 2 (nation-first). */
+  nation: number;
+  /** −2 (order-first) … 2 (civil liberties). */
+  liberty: number;
+}
+export interface OwnPartyState {
+  id: string;
+  name: string;
+  ideology: PartyIdeology;
+  label: string;
+  axes: PartyAxes;
+  members: number;
+  /** Campaign funds in weeks of average earnings. */
+  fundsWeeks: number;
+  press: number;
+  seats: number;
+  foundedDay: Day;
+}
+export interface AuthoritarianPressures {
+  unrest: number;
+  eliteSplit: number;
+  armyLoyalty: number;
+  economy: number;
+  foreignPressure: number;
+}
+export interface AuthoritarianState {
+  active: boolean;
+  since?: Day;
+  controls: { decrees: number; press: number; courts: number; police: number };
+  pressures: AuthoritarianPressures;
+  /** Visible risk of overthrow, 0–100. */
+  risk: number;
+}
 export interface PoliticsState {
   campaign?: CampaignState;
   bills: BillRecord[];
@@ -1124,6 +1172,10 @@ export interface PoliticsState {
   standing?: PoliticsStanding;
   forces?: PoliticsForces;
   regime?: RegimeState;
+  /** Own party founded by the player (systems/politicsParty.ts). */
+  party?: OwnPartyState;
+  /** Authoritarian controls, visible pressures and overthrow risk. */
+  authoritarian?: AuthoritarianState;
 }
 /** A bankrolled syndicate (paths/syndicate.ts), layered on the crime path. */
 export interface SyndicateState {

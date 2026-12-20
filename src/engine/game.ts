@@ -46,6 +46,7 @@ import { serviceTick } from '../systems/service';
 import { militaryTick } from '../systems/military';
 import { warTick } from '../systems/war';
 import { warHistoryTick } from '../systems/warHistory';
+import { authoritarianTick } from '../systems/politicsParty';
 import { POWER_CARDS, monthlyPower, resolvePowerChoice } from '../paths/powerCards';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
@@ -895,6 +896,7 @@ export class Game {
     this.push(...footballBirthday(sim));
     tickPolitics(sim);
     warHistoryTick(sim);
+    authoritarianTick(sim);
     tickMacro(sim);
     royalTick(sim);
     serviceTick(sim);
