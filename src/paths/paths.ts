@@ -9,7 +9,7 @@ import { dayFromIso, ymdFromDay, yearOfDay, yearsBetween, type Day } from '../en
 import { log, systemCard } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { add, formatMoney, money, multiply, type Money } from '../engine/money';
-import { addMoney, clamp, playerAge, write, type Sim } from '../engine/sim';
+import { addMoney, clamp, newId, playerAge, write, type Sim } from '../engine/sim';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
@@ -25,6 +25,7 @@ import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence,
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 import { consumeCareerPathEdge } from '../systems/notableCareers';
 import { byRegion, cityName, type Region } from '../world/countries';
+import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../systems/investigation';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -925,6 +926,40 @@ function arrest(sim: Sim): Card {
   c.arrests = (c.arrests ?? 0) + 1;
   const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(s.player.id));
   if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'charged');
+  const offenceNameText = linkedCase ? undefined : offenceName(sim);
+  const incidentKind = incidentKindForCrime(linkedCase?.crimeType ?? offenceNameText ?? 'the offence');
+  const openIncident = (s.incidents ?? []).find(
+    (item) => item.offenderIds.includes(s.player.id) && (item.status === 'unreported' || item.status === 'reported') && !item.caseId && item.kind === incidentKind,
+  );
+  const arrestEvidence = evidenceFromClues(linkedCase?.forensicClues, linkedCase?.witnessIds);
+  if (openIncident) {
+    if (!openIncident.evidence.length) {
+      openIncident.evidence.push({
+        id: newId(sim, 'ev'),
+        kind: 'witness',
+        strength: 50,
+        heldBy: 'police',
+        note: 'A witness statement describing the offence.',
+      });
+    }
+    openIncident.status = 'reported';
+  } else {
+    if (!arrestEvidence.length) arrestEvidence.push({ kind: 'witness', strength: 50, heldBy: 'police', note: 'A witness statement describing the offence.' });
+    fileIncident(
+      sim,
+      {
+        kind: incidentKind,
+        place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country },
+        offenderIds: [s.player.id],
+        witnessIds: linkedCase?.witnessIds ?? [],
+        evidence: arrestEvidence,
+        severity: linkedCase?.crimeType === 'heist' || linkedCase?.crimeType === 'armed_robbery' ? 4 : 3,
+        summary: `An arrest for ${linkedCase?.crimeType.replace(/_/g, ' ') ?? 'an offence'}: ${s.player.firstName} ${s.player.surname} was charged after an investigation.`,
+        jurisdiction: 'police',
+      },
+      { actionId: 'arrest' },
+    );
+  }
   c.charge = Math.round(c.heat);
   c.defence = undefined;
   s.player.stress = clamp(s.player.stress + 15, 0, 100);

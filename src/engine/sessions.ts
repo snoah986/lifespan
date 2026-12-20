@@ -74,6 +74,7 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   // Deep crime operations (src/paths/crime.ts, DECISIONS.md #70). The heist board comes first; its skin is picked from the
   // id's keywords: street_hustle (lifts, motors, corners), syndicate_heist (crews, robberies), turf_launder (fences, books).
   crime_op_shoplift: { archetypes: ['heist_ops', 'order_juggling', 'route_optimiser'], label: 'The lift', attributes: ['coordination', 'courage', 'memory'], skin: 'crime_street_hustle_shop', seconds: 60 },
+  crime_op_mugging: { archetypes: ['heist_ops', 'order_juggling', 'route_optimiser'], label: 'The mugging', attributes: ['courage', 'coordination', 'stressTolerance'], skin: 'crime_street_hustle_shop', seconds: 60 },
   crime_op_fence: { archetypes: ['heist_ops', 'negotiation', 'order_juggling'], label: 'The fence', attributes: ['charisma', 'networking', 'mathAptitude'], skin: 'crime_turf_launder_fence', seconds: 60 },
   crime_op_deal: { archetypes: ['heist_ops', 'order_juggling', 'route_optimiser'], label: 'The corner', attributes: ['networking', 'courage', 'memory'], skin: 'crime_street_hustle_corner', seconds: 75 },
   crime_op_burglary: { archetypes: ['heist_ops', 'route_optimiser', 'evidence_builder'], label: 'The burglary', attributes: ['coordination', 'analytical', 'courage'], skin: 'crime_syndicate_heist_burglary', seconds: 90 },

@@ -26,6 +26,7 @@ import { estateValue } from '../engine/annals';
 import { multiply, money } from '../engine/money';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { recordCrimeCase } from '../engine/justiceLedger';
+import { fileIncident } from '../systems/investigation';
 import { imprison } from './paths';
 import { crimeTier } from './crimeScale';
 import { recordBribe } from './ventures';
@@ -294,6 +295,22 @@ export function bribeOfficial(sim: Sim, target: 'official' | 'judge' = 'official
   }
   const record = recordCrimeCase(sim, { crimeType: `political bribe to ${target}`, perpetratorIds: [s.player.id], stolenAmount: cost.units, forensicClues: ['donor transfer', 'meeting record'], witnessIds: [] });
   record.status = 'investigating';
+  fileIncident(
+    sim,
+    {
+      kind: 'corruption',
+      place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country },
+      offenderIds: [s.player.id],
+      evidence: [
+        { kind: 'document', strength: 60, heldBy: 'police', note: 'A donor transfer connected to the offer.' },
+        { kind: 'report', strength: 45, heldBy: 'police', note: 'A record of the meeting where the offer was made.' },
+      ],
+      severity: 3,
+      summary: `An attempt to bribe a ${target === 'judge' ? 'judge' : 'public official'} was reported to investigators.`,
+      jurisdiction: 'anti_corruption',
+    },
+    { actionId: 'politics.bribe_official' },
+  );
   p.standing.scandal = clamp(p.standing.scandal + 15, 0, 100);
   s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 12, 0, 100);
   addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Case desk', subject: 'A political payment is under review', body: 'A case file now tracks the payment and the people involved. The money is gone; the questions are not.' });

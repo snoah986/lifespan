@@ -20,6 +20,7 @@ import { inPrison, paths } from './paths';
 import { currentOffice } from './politics';
 import { addInto, bribedJudgeDismisses, cashText, enforcement, ventureRoll, ventureState } from './ventures';
 import { byCountry } from '../world/countries';
+import { fileIncident } from '../systems/investigation';
 
 export interface SchemeDef {
   kind: string;
@@ -125,6 +126,30 @@ export function sweetenPartners(sim: Sim, id: string): string {
   return `You keep ${Math.round(scheme.playerCut * 100)}% now. The partners stop asking questions.`;
 }
 
+function fileFraudIncident(sim: Sim, scheme: FraudScheme, def: SchemeDef, turncoat?: FraudScheme['partners'][number]): void {
+  const evidence: { kind: 'witness' | 'financial' | 'document'; strength: number; heldBy: string; note: string }[] = [
+    { kind: 'financial', strength: 55, heldBy: 'police', note: 'Transaction records from the scheme.' },
+    { kind: 'document', strength: 40, heldBy: 'police', note: 'Emails and paperwork from the scheme.' },
+  ];
+  if (turncoat) evidence.unshift({ kind: 'witness', strength: 60, heldBy: 'police', note: `${turncoat.role} gave a statement to the regulator.` });
+  fileIncident(
+    sim,
+    {
+      kind: 'fraud',
+      place: { where: sim.state.city, neighbourhood: sim.state.player.neighbourhood, country: sim.state.country },
+      offenderIds: [sim.state.player.id, ...scheme.partners.map((partner) => partner.npcId)],
+      witnessIds: turncoat ? [turncoat.npcId] : [],
+      evidence,
+      severity: 4,
+      summary: turncoat
+        ? `${def.label}: a partner went to the regulator and described how the scheme worked.`
+        : `${def.label}: regulators opened an inquiry into the scheme's records.`,
+      jurisdiction: 'regulator',
+    },
+    { actionId: `fraud_scheme_${scheme.id}` },
+  );
+}
+
 export function tickFraud(sim: Sim): Card | undefined {
   const schemes = sim.state.schemes;
   if (!schemes?.length) return undefined;
@@ -152,6 +177,7 @@ export function tickFraud(sim: Sim): Card | undefined {
     if (turncoat && rng.chance(0.25)) {
       const c = recordCrimeCase(sim, { crimeType: 'fraud', stolenAmount: scheme.take.units, forensicClues: ['a partner’s testimony', 'emails'], witnessIds: [turncoat.npcId] });
       c.status = 'investigating';
+      fileFraudIncident(sim, scheme, def, turncoat);
       scheme.caseId = c.caseId;
       scheme.heat = clamp(scheme.heat + 25, 0, 100);
       const npc = sim.state.npcs[turncoat.npcId];
@@ -175,6 +201,7 @@ export function tickFraud(sim: Sim): Card | undefined {
     if (scheme.heat >= 80 && !scheme.caseId) {
       const c = recordCrimeCase(sim, { crimeType: 'fraud', stolenAmount: scheme.take.units, forensicClues: ['transaction records'] });
       c.status = 'investigating';
+      fileFraudIncident(sim, scheme, def);
       scheme.caseId = c.caseId;
       card = systemCard(sim, 'fraud_regulator', {
         title: byCountry(sim.state.country, { UK: 'The Serious Fraud Office calls', US: 'The SEC opens an inquiry', DE: 'The Staatsanwaltschaft opens an inquiry' }),
