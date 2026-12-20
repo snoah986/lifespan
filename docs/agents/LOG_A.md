@@ -64,7 +64,7 @@ For B/C: see HANDOFF.md entry (use the engine helpers; age-1 content label for C
 
 ### 2026-12-19 23:56 — A-PT-09 map districts engine plumbing — REVIEW (PR #15)
 Did: `src/world/neighbourhoods.ts` now gives every district a distinct profile: hand-set baselines for named London, New York and Berlin districts, plus a stable name-based offset for other districts (housing access kept at base for unnamed districts so the deposit rule stays unchanged). `src/world/districts.test.ts` (2 tests): London named districts have distinct profiles and expected rent order; unnamed London and New York districts differ.
-Checks: typecheck 0; `npm test` 164 files / 1334 tests; validate 0. Observer `npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo`: exit 0, mean lifespan 72.x (see /tmp/obs-a-pt09.txt; coverage 675/892, missing text 0.00, no regression). Assumed: modelled baselines until C-PT-05 sourced data lands; flagged in HANDOFF.
+Checks: typecheck 0; `npm test` 164 files / 1334 tests; validate 0. Observer `npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo`: exit 0, mean lifespan 72.8, median 75, 49.0% ever married, 0.27 descendants, 4.5% wills, coverage 675/892, missing text 0.00. Assumed: modelled baselines until C-PT-05 sourced data lands; flagged in HANDOFF.
 
 ### 2026-12-19 23:57 — A-PT-10 minigame era skin for future decades — REVIEW (PR #16)
 Did: `src/minigames/factory_conveyor/skins.ts` `eraLabel` returns the real decade for 2030+ (2042 → 2040s) instead of 2010s–20s; latest scanner skin still used for future dates; added `eraPalette(year)`. `src/minigames/factory_conveyor/eraLabel.test.ts` (3 tests): latest skin fallback for 2040s, future labels, past labels unchanged.

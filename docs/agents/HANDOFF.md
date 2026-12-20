@@ -66,7 +66,7 @@ For B (`src/ui/`):
 
 ### 2026-12-19 — A-PT-09 / A-PT-10 observer and PR links
 - A-PT-09 PR #15 (`feat/a-pt-09`, base `feat/a-pt-08`); A-PT-10 PR #16 (`feat/a-pt-10`, base `feat/a-pt-09`).
-- Observer after the A-PT-09 district profiles: `npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo` exit 0; 675/892 events fired, 0.00 unresolved placeholders; no regression line.
+- Observer after the A-PT-09 district profiles: `npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo` exit 0; mean lifespan 72.8, median 75, 49.0% ever married, 0.27 descendants, 4.5% wills; 675/892 events fired, 0.00 unresolved placeholders.
 - A-PT-08 engine completion and partial-row helpers are in PR #14 (`feat/a-pt-08`).
 
 ## For the owner
