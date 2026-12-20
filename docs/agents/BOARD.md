@@ -159,7 +159,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
 | X-WS-01 | World | X | Contracts: shared action flow + Inbox, incidents and court cases, city × sector economy; resolver; Politics war powers migrated | DONE | `22ebee8` |
-| X-WS-02 | World | X | World history pack contracts (`src/contracts/worldPacks.ts`): war_anchors, military_ranks, court_ladders, election_rules, sanctions_regimes, spy_settings, sector_seeds; loader + schemas | DONE | this branch |
+| X-WS-02 | World | X | World history pack contracts (`src/contracts/worldPacks.ts`): war_anchors, military_ranks, court_ladders, election_rules, sanctions_regimes, spy_settings, sector_seeds; loader + schemas | DONE | `bbb29e7` |
 | A-WS-01 | World | A | Story-card choices and monthly ticks call resolveAction (route `resolveContentChoice` and `tickPaths` through the flow). Done when: a test shows a card choice and a monthly change each create an ActionRecord | DONE | feat/a-ws-01 · PR #19 |
 | A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | TODO | |
 | A-WS-03 | Law | A | Incidents → cases: crime arrests, fraud, corruption emit incidents; investigation turns reported incidents into CourtCases. Done when: a modelled mugging becomes a case with real evidence | DONE | feat/a-ws-03 · PR #20 |
