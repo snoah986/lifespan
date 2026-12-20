@@ -730,6 +730,10 @@ export interface GameState {
   courtCases?: CourtCase[];
   /** City × sector economy and the shocks moving it (contracts/economy.ts). */
   worldEconomy?: WorldEconomyState;
+  /** Last calendar month the business system applied economy shocks; absent in older saves. */
+  worldEconomyTickMonth?: number;
+  /** Cumulative month progress for each saved economy shock. */
+  worldEconomyShockProgress?: Record<string, number>;
   /** The nine notable careers: entry, load, edges and board state (notable/engine.ts). */
   notable?: NotableState;
   /** Tech founder company (systems/venture.ts). */

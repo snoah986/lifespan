@@ -115,3 +115,8 @@ Systems implementation is on branch `codex/business-redesign` in its own worktre
 
 `tickBusinesses` remains the single monthly business tick. This slice changes the core business ledger and event-created business records only; no UI, minigame, or minigame bridge files were changed. Verification: focused business suite 16/16; full suite 156 files / 1,300 tests passed; typecheck, content validation, build, and 200-life observer passed. Observer: 42.5% ever married; 0 missing text; 679/892 content events fired. Build retains the existing large-chunk warning.
 
+### Business shared action flow (20 Dec 2026)
+`src/world/business.ts` now sends every public company/portfolio mutation through `resolveAction` (`system: business`), including founding from a business story card, company controls, trading, and the automatic monthly update. Failed actions are recorded and filed as warning Inbox entries; monthly ticks always enter action history and only send an Inbox note when a supply issue, quarter close, or option expiry needs attention. Custody-manager decisions use the same route as NPC decisions. `src/world/cityEconomy.ts` seeds city-sector wage context from dated earnings, records action-linked business shocks, and applies their output/jobs/confidence effects gradually on later monthly ticks. `GameState.worldEconomyTickMonth` and `worldEconomyShockProgress` are optional for old-save compatibility.
+
+Freebuff can keep the existing UI calls: public signatures are preserved. The shared action record and Inbox can be read with `actionFlow(sim)` / `actionInbox(sim)` from `src/engine/actions.ts`. Notable-person contract offers remain the separate A-BZ-04 milestone; no contract UI should call `src/minigames/` directly or create a second business ledger.
+

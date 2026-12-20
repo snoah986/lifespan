@@ -769,7 +769,7 @@ export class Game {
     for (let m = 0; m < months; m++) {
       this.push(...monthlyWork(sim, this.runner));
       this.push(...tickPaths(sim));
-      tickBusinesses(sim);
+      tickBusinesses(sim, monthIndex(from) + m + 1);
       monthlyRipples(sim);
       lawTick(sim);
       partnerMonthly(sim);

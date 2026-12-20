@@ -179,7 +179,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | TODO | |
 | C-WS-02 | World | C | Parody names: parties, firms, operations, units; grammars for case files, rulings, briefings, war reports, peace terms, speeches, Inbox results | BLOCKED(X-WS-01) | |
 | CX-WS-01 | Business | Codex | Commit and push the business-location slice on codex/business-redesign | TODO | owner's PC |
-| CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | BLOCKED(X-WS-01) | |
+| CX-WS-02 | Business | Codex | Business on the action flow and economy contract; deal cards with notable NPCs | IN PROGRESS | codex/business-redesign |
 
 ## Business redesign — `docs/BUSINESS_REDESIGN.md`
 

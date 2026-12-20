@@ -94,3 +94,10 @@ Did: added Fixed in PR #14 lines under A-PT-05 and A-PT-06 in PLAYTEST_BUGS.md; 
 - Checks: typecheck passed; content validation passed (87 files); full tests passed (156 files, 1,300 tests); build passed with existing chunk-size warning; observer passed (200 lives, 42.5% ever married, 0 missing text, 679/892 events fired). `git diff origin/main -- src/minigames/` is empty.
 - Next: Freebuff can implement B-BZ-01 against the APIs in HANDOFF.md. Systems next: distinct flows for franchise/start-up/property/company, then staged scale, notable contracts, and ownership/legacy.
 
+## 2026-12-20 — CX-WS-02 shared action flow and city economy
+- Wrapped the public business and portfolio mutation APIs in `resolveAction`; business story choices, custody-manager NPC decisions, and the automatic monthly tick now use the same action history and Inbox route. Refusals produce warning Inbox entries; routine ticks stay quiet while quarterly, supply, and option-expiry updates are filed.
+- Added city × sector economy hooks: dated wage context seeds a city; founding, expansion, selected quarterly decisions, and exits create action-linked shocks that gradually affect output, jobs, confidence, and demand. Optional save fields keep older saves compatible.
+- Added tests for successful/refused action history, Inbox links, story-card routing, monthly ticks, and progressive economy shocks.
+- Checks: typecheck passed; content validation passed (95 files, 974 events); full suite passed (182 files, 1,442 tests); observer passed (200 lives, 2,143.5 ms/life, 756/974 events reached, no unresolved placeholders; business persona 43, public listings 40, portfolios 40). `git diff origin/main -- src/minigames/` is empty.
+- Notable-person business contracts and deal cards are still the separately scoped A-BZ-04 / B-BZ-03 follow-up; the current action API preserves the UI caller signatures and is ready for that layer.
+

@@ -32,6 +32,7 @@ import { anchorWeightBoost } from './worldView';
 import { cityName, countryOfCity, countryProfile, currencyOfCountry, lawAppliesIn, neighbourhoodsOf, regionOfCountry } from '../world/countries';
 import { assessMigration, establishMigration } from '../world/migration';
 import { activeHistoricalLaws } from '../world/historicalRuntime';
+import { businessStoryChoice } from '../world/business';
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -341,18 +342,31 @@ export function resolveContentChoice(liveSim: Sim, card: Card, choiceId: string)
   const sim = ev?.category === 'daily' ? { ...liveSim, rng: createRngSet(`${liveSim.state.seed}:pulse:choice:${card.id}`) } : liveSim;
   const choice = ev?.choices.find((c) => c.id === choiceId);
   if (!ev || !choice) throw new Error(`unknown choice ${choiceId} for ${card.eventId}`);
-  const outcomes = choice.outcomes.filter((o) => check(sim, o.when, card.roles));
-  const outcome = sim.rng.events.weighted((outcomes.length ? outcomes : choice.outcomes).map((o) => ({ item: o, weight: o.weight })));
-  const text = write(sim, outcome.text, card.roles);
+  const eligible = choice.outcomes.filter((o) => check(sim, o.when, card.roles));
+  const outcomes = eligible.length ? eligible : choice.outcomes;
+  const businessEffect = (effect: Effect) => effect.type === 'business_start' || (effect.type === 'stat' && effect.target.startsWith('business.'));
+  const businessChoice = choice.outcomes.some((candidate) => candidate.effects.some(businessEffect));
   const before = shiftBase(sim, card);
-  applyEffects(sim, outcome.effects, card.roles, ev.id);
+  let effects: Effect[];
+  let text: string;
+  if (businessChoice) {
+    const resolved = businessStoryChoice(sim, ev.id, card.title, outcomes.map((o) => ({ text: o.text, effects: o.effects, weight: o.weight })), card.roles);
+    effects = resolved.effects;
+    text = write(sim, resolved.text, card.roles);
+    if (resolved.inbox) resolved.inbox.text = text;
+  } else {
+    const outcome = sim.rng.events.weighted(outcomes.map((o) => ({ item: o, weight: o.weight })));
+    effects = outcome.effects;
+    text = write(sim, outcome.text, card.roles);
+    applyEffects(sim, effects, card.roles, ev.id);
+  }
   const label = card.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
   log(sim, {
     kind: card.source === 'karma' ? 'karma' : 'event',
     title: card.title,
     text: `${card.body} — ${label}. ${text}`,
     eventId: ev.id,
-    significance: Math.min(5, 2 + outcome.effects.filter((e) => e.type === 'memory' || e.type === 'bond' || e.type === 'have_child').length),
+    significance: Math.min(5, 2 + effects.filter((e) => e.type === 'memory' || e.type === 'bond' || e.type === 'have_child').length),
     npcIds: Object.values(card.roles),
     causes: card.causes,
     choice: label,
