@@ -3,7 +3,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { money } from '../engine/money';
-import { appointExecutive, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
+import { appointExecutive, businessLocationOptions, businessMonthlyProjection, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { draftBill, startCampaign, whipBill } from '../paths/politics';
 import { imprison } from '../paths/paths';
@@ -22,6 +22,25 @@ describe('business, campaigns, and justice ledger', () => {
     tickBusinesses(ordinary.sim); tickBusinesses(inside.sim);
     expect(custodyCompany.treasury.units - custodyBefore).toBeLessThan(ordinaryCompany.treasury.units - ordinaryBefore);
     expect(custodyCompany.auditHeat).toBeGreaterThan(ordinaryCompany.auditHeat);
+  });
+
+  it('offers map locations and uses the selected neighbourhood in a read-only monthly preview and live tick', () => {
+    const g = fresh('business-map-location');
+    const locations = businessLocationOptions(g.sim);
+    expect(locations.length).toBeGreaterThan(3);
+    expect(new Set(locations.map((location) => location.neighbourhood)).size).toBe(locations.length);
+    const selected = locations.find((location) => location.neighbourhood !== g.state.player.neighbourhood)!;
+    const c = foundBusiness(g.sim, 'Map Corner Shop', 'retail', money('GBP', 10_000_000n), selected.neighbourhood);
+    expect(c.neighbourhood).toBe(selected.neighbourhood);
+    const projection = businessMonthlyProjection(g.sim, c.id);
+    expect(projection.city).toBe(c.city);
+    expect(projection.neighbourhood).toBe(selected.neighbourhood);
+    expect(projection.revenue.units).toBeGreaterThan(0n);
+    const expectedChange = projection.profit.units;
+    const before = c.treasury.units;
+    tickBusinesses(g.sim);
+    expect(c.treasury.units - before).toBe(expectedChange);
+    expect(() => foundBusiness(g.sim, 'Off-map Shop', 'retail', money('GBP', 1n), 'Atlantis')).toThrow(/current city map/);
   });
 
   it('keeps a one-unit business valuation tied to its own earnings rather than compounding into the billions', () => {
@@ -173,10 +192,13 @@ describe('business, campaigns, and justice ledger', () => {
     const c = foundBusiness(g.sim, 'Old Company', 'retail', money('GBP', 48_000_000n));
     ipo(g.sim, c.id, 10); buyPosition(g.sim, c.id, 'public_stock', money('GBP', 100n), 1);
     const legacy = JSON.parse(g.save()) as { business: { companies: Record<string, unknown>[]; positions: Record<string, unknown>[] } };
+    delete legacy.business.companies[0]!.businessType; delete legacy.business.companies[0]!.neighbourhood;
     for (const key of ['quarterlyRevenue','quarterlyCosts','quarterToDateRevenue','quarterToDateCosts','operatingMonths','sharePrice','dividendYield','publicFloatPct','reputation','status']) delete legacy.business.companies[0]![key];
     delete legacy.business.positions[0]!.assetId; delete legacy.business.positions[0]!.shares; delete legacy.business.positions[0]!.currentValue;
     const loaded = Game.load(JSON.stringify(legacy), content).state.business!;
     expect(loaded.companies[0]?.sharePrice.units).toBeGreaterThan(0n);
+    expect(loaded.companies[0]?.businessType).toBe('local');
+    expect(loaded.companies[0]?.neighbourhood).toBe(g.state.player.neighbourhood);
     expect(loaded.positions[0]?.currentValue.units).toBe(loaded.positions[0]?.invested.units);
   });
 

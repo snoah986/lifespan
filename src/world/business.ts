@@ -5,7 +5,8 @@ import { log } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { createNpc, type Sim } from '../engine/sim';
 import type { BusinessCompany, BusinessLedger, MarketAsset, PortfolioPosition } from '../engine/state';
-import { cityName, countryOfCity, currencyOfCity, currencyOfCountry } from './countries';
+import { cityName, countryOfCity, currencyOfCity, currencyOfCountry, neighbourhoodsOf } from './countries';
+import { neighbourhoodProfile } from './neighbourhoods';
 
 const ledger = (sim: Sim) => (sim.state.business ??= { companies: [], positions: [], marketAssets: [] });
 const currentCurrency = (sim: Sim): Currency => currencyOfCountry(sim.state.country);
@@ -64,10 +65,10 @@ function tickerFor(sim: Sim, companyId: string, name: string): string {
   return `${stem.slice(0, 4)}${(parseInt(companyId.replace(/\D/g, '').slice(-1) || '0', 10) + 1) % 10}`;
 }
 
-function makeCompany(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, city = sim.state.city): BusinessCompany {
+function makeCompany(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, city = sim.state.city, neighbourhood = sim.state.player.neighbourhood, businessType: BusinessCompany['businessType'] = sector === 'franchise' ? 'franchise' : sector === 'property' ? 'property' : 'local'): BusinessCompany {
   const inCompanyCurrency = convert(sim, capital, currencyOfCity(city));
   return {
-    id: `co_${sim.state.nextId++}`, name: name.trim() || 'New venture', sector, city, founded: sim.state.day,
+    id: `co_${sim.state.nextId++}`, name: name.trim() || 'New venture', sector, businessType, city, neighbourhood, founded: sim.state.day,
     treasury: inCompanyCurrency, debt: zero(inCompanyCurrency.currency), units: 1, staff: 0, weeklyWage: zero(inCompanyCurrency.currency),
     valuation: multiply(inCompanyCurrency, 1.2), public: false, equityPct: 100, auditHeat: 0, clout: 0,
     marginBp: 2800, marketingBp: 500, staffMorale: 60, reputation: 60, status: 'operating', playerManaged: true, executives: [], supplierStrategy: 'local', staffAgreement: 'standard',
@@ -78,12 +79,31 @@ function makeCompany(sim: Sim, name: string, sector: BusinessCompany['sector'], 
   };
 }
 
-export function foundBusiness(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money): BusinessCompany {
+export interface BusinessLocationOption {
+  city: BusinessCompany['city']; neighbourhood: string; rent: 'lower' | 'typical' | 'higher'; customerFlow: 'quiet' | 'steady' | 'busy';
+}
+
+/** Current map locations that can host a new business, with simple rent and customer-flow hints. */
+export function businessLocationOptions(sim: Sim, city: BusinessCompany['city'] = sim.state.city): BusinessLocationOption[] {
+  const groups = neighbourhoodsOf(city, yearOfDay(sim.state.day));
+  const names = [...new Set([...groups.working, ...groups.middle, ...groups.upper])];
+  return names.map((neighbourhood) => {
+    const p = neighbourhoodProfile(city, neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws ?? []);
+    const rentScore = p.rentBp + p.transitBp * 0.35;
+    const flowScore = p.opportunityBp + p.transitBp - p.crimeExposureBp * 0.2;
+    return { city, neighbourhood,
+      rent: rentScore < -300 ? 'lower' : rentScore > 900 ? 'higher' : 'typical',
+      customerFlow: flowScore > 1800 ? 'busy' : flowScore < 300 ? 'quiet' : 'steady' };
+  });
+}
+
+export function foundBusiness(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, neighbourhood = sim.state.player.neighbourhood): BusinessCompany {
   const p = sim.state.player;
   if (capital.currency !== p.money.currency || p.money.units < capital.units) throw new Error('Insufficient personal capital.');
+  if (!businessLocationOptions(sim).some((location) => location.neighbourhood === neighbourhood)) throw new Error('Choose a neighbourhood on the current city map.');
   p.money = money(p.money.currency, p.money.units - capital.units);
   adjustOwnerStress(sim, 2);
-  const c = makeCompany(sim, name, sector, capital);
+  const c = makeCompany(sim, name, sector, capital, sim.state.city, neighbourhood);
   ledger(sim).companies.push(c);
   if (!p.flags.includes('business_owner')) p.flags.push('business_owner');
   log(sim, { kind: 'milestone', title: `${c.name} opens`, text: `A ${sector} business begins in ${cityName(c.city)}.`, significance: 3, eventId: 'business_founded' });
@@ -122,7 +142,7 @@ export function tuneOperations(sim: Sim, companyId: string, changes: { marginBp?
     if (next > c.staff) adjustOwnerStress(sim, 2);
     else if (next < c.staff) adjustOwnerStress(sim, 3);
     c.staffMorale = Math.max(0, Math.min(100, c.staffMorale + (next > c.staff ? -2 : 2)));
-    c.staff = next; c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 0.65);
+    c.staff = next; c.weeklyWage = multiply(sim.economy.averageWeeklyEarnings(countryOfCity(c.city), sim.state.day), 0.65);
   }
   log(sim, { kind: 'milestone', title: `${c.name} operating plan updated`, text: `Margin ${Math.round(c.marginBp / 100)}%, marketing ${Math.round(c.marketingBp / 100)}%, staffing ${c.staff}. Staff morale is ${Math.round(c.staffMorale)}.`, significance: 2, eventId: 'business_operating_plan' });
 }
@@ -460,10 +480,23 @@ export function publicAssets(sim: Sim): MarketAsset[] { return marketAssets(sim)
 export function businessHoldings(sim: Sim): PortfolioPosition[] { return ledger(sim).positions; }
 export function quoteBusiness(sim: Sim, companyId: string): BusinessCompany { return company(sim, companyId); }
 
+export interface BusinessMonthlyProjection {
+  revenue: Money; costs: Money; profit: Money; rent: Money;
+  city: BusinessCompany['city']; neighbourhood: string;
+  customerFlow: BusinessLocationOption['customerFlow']; rentLevel: BusinessLocationOption['rent'];
+}
+
+/** Read-only and RNG-free projection using the same operating formula as the monthly tick. */
+export function businessMonthlyProjection(sim: Sim, companyId: string): BusinessMonthlyProjection {
+  const c = company(sim, companyId);
+  const option = businessLocationOptions(sim, c.city).find((x) => x.neighbourhood === c.neighbourhood);
+  const flow = operatingFlow(sim, c, false);
+  return { ...flow, city: c.city, neighbourhood: c.neighbourhood,
+    customerFlow: option?.customerFlow ?? 'steady', rentLevel: option?.rent ?? 'typical' };
+}
+
 /** Monthly cash flow with sector exposure, wages, quarterly accounts, and share repricing. */
 export function tickBusinesses(sim: Sim): void {
-  const weekly = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
-  const sectorYield: Record<BusinessCompany['sector'], number> = { hospitality: 0.85, retail: 0.75, franchise: 0.9, media: 0.5, tech: 0.55, logistics: 0.8, finance: 0.65, property: 0.7 };
   const year = yearOfDay(sim.state.day);
   const baseMacro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
   const macro = baseMacro * (1 + (sim.state.world?.economy?.businessBp ?? 0) / 10_000);
@@ -489,16 +522,11 @@ export function tickBusinesses(sim: Sim): void {
         c.auditHeat = clamp(c.auditHeat + 1.5, 0, 100);
       }
     }
-    const cloutFactor = c.sector === 'media' || c.sector === 'tech' ? 1 + c.clout / 300 : 1;
-    const policy = c.sector === 'logistics' || c.sector === 'finance' ? 1 - sim.state.policyModifiers.incomeTaxBp / 50000 : 1;
     const disruption = c.supplierStrategy === 'discount' && sim.rng.world.chance(0.02);
-    const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * Math.max(0.4, policy) * macro * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
+    const flowResult = operatingFlow(sim, c, disruption, custodyFactor, macro);
+    const { revenue, costs } = flowResult;
     if (disruption) c.reputation = Math.max(0, c.reputation - 2);
-    const wageMultiplier = (c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1) * (1 + (sim.state.policyModifiers.businessCostBp ?? 0) / 10_000);
-    const wageCost = convert(sim, multiply(c.weeklyWage, c.staff * 4 * wageMultiplier), c.treasury.currency);
-    const supplierCost = multiply(revenue, c.supplierStrategy === 'resilient' ? 0.05 : c.supplierStrategy === 'discount' ? 0.01 : 0.03);
-    const interest = multiply(c.debt, 0.005);
-    const costs = add(add(wageCost, interest), supplierCost); const flow = revenue.units - costs.units;
+    const flow = revenue.units - costs.units;
     c.treasury = money(c.treasury.currency, c.treasury.units + flow < 0n ? 0n : c.treasury.units + flow);
     c.quarterToDateRevenue = add(c.quarterToDateRevenue, revenue); c.quarterToDateCosts = add(c.quarterToDateCosts, costs); c.operatingMonths++;
     if (c.operatingMonths >= 3) {
@@ -545,6 +573,28 @@ export function tickBusinesses(sim: Sim): void {
       log(sim, { kind: 'milestone', title: `${asset.ticker} option expired`, text: `${option.side.toUpperCase()} contract settled for ${formatMoney(convert(sim, payout, sim.state.player.money.currency), { date: sim.state.day })}.`, significance: 2, eventId: 'market_option_expired' });
     }
   }
+}
+
+function operatingFlow(sim: Sim, c: BusinessCompany, disruption: boolean, custodyFactor = 1, macroOverride?: number): Pick<BusinessMonthlyProjection, 'revenue' | 'costs' | 'profit' | 'rent'> {
+  const country = countryOfCity(c.city);
+  const weekly = sim.economy.averageWeeklyEarnings(country, sim.state.day);
+  const year = yearOfDay(sim.state.day);
+  const profile = neighbourhoodProfile(c.city, c.neighbourhood, year, sim.state.activeLaws ?? []);
+  const demand = clamp(1 + (profile.opportunityBp + profile.transitBp - profile.crimeExposureBp * 0.2) / 50_000, 0.7, 1.35);
+  const rentFactor = clamp(1 + profile.rentBp / 10_000, 0.5, 1.8);
+  const sectorYield: Record<BusinessCompany['sector'], number> = { hospitality: 0.85, retail: 0.75, franchise: 0.9, media: 0.5, tech: 0.55, logistics: 0.8, finance: 0.65, property: 0.7 };
+  const baseMacro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
+  const macro = macroOverride ?? baseMacro * (1 + (sim.state.world?.economy?.businessBp ?? 0) / 10_000);
+  const cloutFactor = c.sector === 'media' || c.sector === 'tech' ? 1 + c.clout / 300 : 1;
+  const policy = c.sector === 'logistics' || c.sector === 'finance' ? 1 - sim.state.policyModifiers.incomeTaxBp / 50000 : 1;
+  const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * Math.max(0.4, policy) * macro * demand * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
+  const rent = c.sector === 'property' ? zero(c.treasury.currency) : convert(sim, multiply(weekly, 4 * c.units * 0.1 * rentFactor), c.treasury.currency);
+  const wageMultiplier = (c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1) * (1 + (sim.state.policyModifiers.businessCostBp ?? 0) / 10_000);
+  const wageCost = convert(sim, multiply(c.weeklyWage, c.staff * 4 * wageMultiplier), c.treasury.currency);
+  const supplierCost = multiply(revenue, c.supplierStrategy === 'resilient' ? 0.05 : c.supplierStrategy === 'discount' ? 0.01 : 0.03);
+  const interest = multiply(c.debt, 0.005);
+  const costs = add(add(add(wageCost, interest), supplierCost), rent);
+  return { revenue, costs, profit: money(revenue.currency, revenue.units - costs.units), rent };
 }
 
 function notice(sim: Sim, sender: string, subject: string, body: string): void {
