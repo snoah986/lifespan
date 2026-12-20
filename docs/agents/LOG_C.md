@@ -198,5 +198,25 @@ and a HANDOFF For A entry with the same mapping. No handler files were changed (
 checked for a named consequence.
 
 Assumed: rules hold static prose only, so handlers keep ranks, labels, targets and figures around the rule text.
-`law.ts` tactic/witness/leverage lines are left for a follow-up row. Next: wait for A to call the rules, then
-remove the allowlist blocks with C-WS-04..07 rows.
+Next: wait for A to call the rules, then remove the allowlist blocks with C-WS-04..07 rows.
+
+## law.ts case-file lines — content/c-ws-03 (C-WS-03 follow-up)
+
+Added the remaining plain English lines from `src/systems/law.ts` (A-WS-04 ladder) to the packs, without editing
+any handler. Branch `content/c-ws-03` in `.worktrees/c-ws-03`.
+
+- `content/grammar/world_case_files.yaml` +18 rules: evidence review (`case_file_review_strong`/`_useful`/`_thin`),
+  tactic (`case_file_tactic_settle`/`_plea`/`_trial`), witness (`case_file_witness_call`/`_discredit`/`_skip`),
+  leverage (`case_file_leverage_legal`/`_aggressive`/`_bribe`), results (`case_file_result_plea`/`_settled`/`_won`/
+  `_lost`/`_struck_off`). Unlawful lines (discredit, aggressive, bribe) name their costs (ethics, heat, exposure,
+  tribunal or court). No digits, no graphic detail.
+- `src/content/parse.ts`: the 18 rules added to `RUNTIME_GRAMMAR_ROOTS` in the C-WS-03 block (116 world rules in
+  total; remove each name when A calls it).
+- `src/content/worldGrammar.test.ts`: 18 rules added to `REQUIRED`; consequence check added for the bribe and
+  discredit lines.
+- `docs/research/world/content_map.md`: new `src/systems/law.ts` section (handler, line, rule); refusals and tags
+  recorded as staying in code.
+- `docs/agents/HANDOFF.md`: For A entry with the line-to-rule mapping; `BOARD.md` C-WS-03 title updated.
+
+Assumed: `case_file_result_struck_off` holds a verb phrase ("is struck off...") so the handler prefixes the
+player's name. Checks: `npm run validate:content`, `npm run typecheck`, focused `worldGrammar.test.ts`.

@@ -90,16 +90,40 @@ them when convenient (B-WS-02 uses them on the case screen).
 | `runMissionHandler` → exposure incident `summary` (line 258) | "An espionage operation against {target} was exposed; the asset and a handler..." | `briefing_exposure_incident` plus the target. |
 | Existing spy rules from C-WS-02 | opening, cover story, asset note, lawful/unlawful method, debrief success/partial/exposed | in `world_briefings.yaml`; ready for the briefing and debrief screens (B-WS-04). |
 
+## `src/systems/law.ts` (A-WS-04 ladder, already on main)
+
+Checked in `.worktrees/c-ws-03` (commit `42e3648`, main `f199ee7`). Lines are in the current `src/systems/law.ts`.
+The rules live in `content/grammar/world_case_files.yaml`.
+
+| Handler / branch | Current line | Use rule |
+|---|---|---|
+| `reviewEvidence` → `text`, strength 3 (line 219) | "{label}. It is as good as it looked in the index." | Keep the evidence label; append `case_file_review_strong`. |
+| `reviewEvidence` → `text`, strength 2 (line 219) | "{label}. Useful, if you can put it in front of the right person." | Keep the label; append `case_file_review_useful`. |
+| `reviewEvidence` → `text`, strength 1 (line 219) | "{label}. Thin, and getting thinner." | Keep the label; append `case_file_review_thin`. |
+| `chooseTactic` → settle (line 230) | "You open a settlement conversation. The other side pretends to be surprised." | `case_file_tactic_settle` |
+| `chooseTactic` → plea (line 231) | "You advise a plea. The client wants to know what it costs, and the answer is not only money." | `case_file_tactic_plea` |
+| `chooseTactic` → trial (line 232) | "You set the case down for trial. The diary fills with the date." | `case_file_tactic_trial` |
+| `handleWitness` → call (line 242) | "You put the witness in the box and let them talk. It is a gamble with a transcript." | `case_file_witness_call`; keep the tags in code. |
+| `handleWitness` → discredit (line 247) | "You go after the witness's character. It may work; it will be remembered." | `case_file_witness_discredit` (names the ethics cost and the memory); keep the tags. |
+| `handleWitness` → skip (line 249) | "You leave the witness alone. Quiet, safe and sometimes the right answer." | `case_file_witness_skip`; keep the tags. |
+| `useLeverage` → legal (line 261) | "You buy the expert opinion. It says what you need it to say, within the law." | `case_file_leverage_legal`; keep the tags. |
+| `useLeverage` → aggressive (line 267) | "You lean on the other side's timetable. It works, and somebody makes a note." | `case_file_leverage_aggressive` (names the ethics and heat cost); keep the tags. |
+| `useLeverage` → bribe (line 274) | "Money changes hands in a way that leaves no receipt and one witness." | `case_file_leverage_bribe` (names exposure and a tribunal or court risk); keep the tags. |
+| `resolveLawCase` → `outcome`, plea (line 329) | "A plea on reduced terms. The client gets a shorter sentence and a longer memory." | `case_file_result_plea` |
+| `resolveLawCase` → `outcome`, settled (line 331) | "A settlement, signed in a room without windows. Nobody wins, which is what a settlement is." | `case_file_result_settled` |
+| `resolveLawCase` → `outcome`, won (line 333) | "The verdict comes back your way. The fee clears; the client shakes your hand." | `case_file_result_won` |
+| `resolveLawCase` → `outcome`, lost (line 334) | "The verdict goes against you. The fee is reduced and the loss goes in the file with your name on it." | `case_file_result_lost` |
+| `resolveLawCase` → disbarment headline body (line 322) | "{firstName} {surname} is struck off the roll after a tribunal into the handling of a case." | Prefix the player's name to `case_file_result_struck_off` (the variants start with "is struck off..."). |
+
 ## Not in this map
 
-- `src/systems/law.ts` (A-WS-04 ladder, already on main): `reviewEvidence`, `chooseTactic`, `handleWitness`,
-  `useLeverage` and `resolveLawCase` still hold their own lines. They are not part of the three branches in this
-  pass. A follow-up row can add `case_file_tactic_*`, `case_file_witness_*`, `case_file_leverage_*` and
-  `case_file_result_*` rules.
-- Refusal texts (`refuse(...)` in all three handlers) stay in code. They short phrases with computed limits.
+- Refusal texts (`return { ok: false, ... }` in `law.ts`, and `refuse(...)` in all three handlers) stay in code.
+  They are short phrases with computed limits.
+- Result tags in `law.ts` (`Score +`, `Reputation +2`, `Exposure +12` and similar) stay in code: they carry
+  computed figures.
 
 ## Allowlist status
 
-`RUNTIME_GRAMMAR_ROOTS` in `src/content/parse.ts` lists the 69 C-WS-02 rules and the 29 C-WS-03 rules. Remove
-each rule from the allowlist when its handler call lands. When all are wired, the two world blocks come out and
-the validator proves every rule is used.
+`RUNTIME_GRAMMAR_ROOTS` in `src/content/parse.ts` lists the 69 C-WS-02 rules, the 29 C-WS-03 handler rules and the
+18 C-WS-03 `law.ts` case-file rules (116 world rules in total). Remove each rule from the allowlist when its
+handler call lands. When all are wired, the world blocks come out and the validator proves every rule is used.
