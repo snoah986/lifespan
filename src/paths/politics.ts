@@ -753,13 +753,16 @@ export function coupReadiness(sim: Sim): number {
   const unrest = Math.min(20, sim.state.policyModifiers.unrestBp / 150);
   const money = Math.min(15, ctx.weeks / 8);
   const party = p.standing.party * 0.15;
-  return Math.round(clamp(loyalty + muscle + unrest + money + party, 0, 100));
+  const ownParty = p.party ? Math.min(20, p.party.members / 50 + p.party.press * 0.2) : 0;
+  return Math.round(clamp(loyalty + muscle + ownParty + unrest + money + party, 0, 100));
 }
 
 export function canAttemptCoup(sim: Sim): boolean {
   const s = sim.state;
   const powers = officePowers(s);
   if (powers.includes('executive') || powers.includes('defence') || powers.includes('home')) return true;
+  const own = s.politics?.party;
+  if (own && (own.members >= 200 || (own.ideology === 'fascist' && own.members >= 100))) return true;
   const ctx = politicsContext(sim);
   return ctx.crimeTier >= 2 && ctx.crimeStanding >= 50;
 }

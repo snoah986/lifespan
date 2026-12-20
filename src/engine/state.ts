@@ -756,6 +756,8 @@ export interface GameState {
   service?: ServiceState;
   /** Spy game: generated missions and recruited assets (systems/spy.ts). */
   spy?: SpyState;
+  /** Historical war anchors and changed-timeline wars (systems/warHistory.ts). */
+  warHistory?: WarHistoryState;
   /** Living arrangements, money and marriage management (systems/partner.ts). */
   partner?: PartnerState;
   /** Dating filters and the current shortlist (systems/dating.ts). */
@@ -892,6 +894,14 @@ export interface WarCampaign {
   outcome?: WarCampaignOutcome;
 }
 export interface WarRecord { id: string; targetId: string; startedDay: Day; weariness: number; casualties: number; endedDay?: Day; campaign?: WarCampaign; }
+export interface WarHistoryState {
+  /** Anchor id → fired (happened), prevented or changed by the player. */
+  anchors: Record<string, 'fired' | 'prevented' | 'changed'>;
+  changedTimeline: boolean;
+  /** War ids started from tension in the changed timeline. */
+  newWars: string[];
+  lastTensionWarYear?: number;
+}
 
 export type BillArea = 'housing' | 'policing' | 'economy' | 'health';
 export type BillDirection = 'tenants' | 'landlords' | 'tough' | 'reform' | 'redistribute' | 'growth' | 'invest' | 'austerity';
@@ -1123,6 +1133,54 @@ export interface MacroState {
   heatBp: number;
 }
 
+export type PartyIdeology =
+  | 'social_democratic'
+  | 'liberal'
+  | 'conservative'
+  | 'nationalist'
+  | 'far_right'
+  | 'fascist'
+  | 'socialist'
+  | 'green'
+  | 'regionalist';
+export interface PartyAxes {
+  /** −2 (state-led) … 2 (market-led). */
+  economy: number;
+  /** −2 (liberty) … 2 (state control). */
+  state: number;
+  /** −2 (internationalist) … 2 (nation-first). */
+  nation: number;
+  /** −2 (order-first) … 2 (civil liberties). */
+  liberty: number;
+}
+export interface OwnPartyState {
+  id: string;
+  name: string;
+  ideology: PartyIdeology;
+  label: string;
+  axes: PartyAxes;
+  members: number;
+  /** Campaign funds in weeks of average earnings. */
+  fundsWeeks: number;
+  press: number;
+  seats: number;
+  foundedDay: Day;
+}
+export interface AuthoritarianPressures {
+  unrest: number;
+  eliteSplit: number;
+  armyLoyalty: number;
+  economy: number;
+  foreignPressure: number;
+}
+export interface AuthoritarianState {
+  active: boolean;
+  since?: Day;
+  controls: { decrees: number; press: number; courts: number; police: number };
+  pressures: AuthoritarianPressures;
+  /** Visible risk of overthrow, 0–100. */
+  risk: number;
+}
 export interface PoliticsState {
   campaign?: CampaignState;
   bills: BillRecord[];
@@ -1133,6 +1191,10 @@ export interface PoliticsState {
   standing?: PoliticsStanding;
   forces?: PoliticsForces;
   regime?: RegimeState;
+  /** Own party founded by the player (systems/politicsParty.ts). */
+  party?: OwnPartyState;
+  /** Authoritarian controls, visible pressures and overthrow risk. */
+  authoritarian?: AuthoritarianState;
 }
 /** A bankrolled syndicate (paths/syndicate.ts), layered on the crime path. */
 export interface SyndicateState {
