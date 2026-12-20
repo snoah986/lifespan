@@ -46,13 +46,13 @@ SERIOUS rows first.
 | A-PT-01 | Playtest | A | SERIOUS: football is the career â€” now done as A-SP-02 (Sports redesign); no separate patch | BLOCKED(X-SP-01) | |
 | A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | REVIEW | feat/a-round2 PR #9 |
 | A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | REVIEW | feat/a-pt-03 PR #10 |
-| A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | TODO | |
-| A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | TODO | |
-| A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | TODO | |
+| A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | REVIEW | feat/a-pt-04 PR #11 |
+| A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | REVIEW | feat/a-pt-05 PR #12 |
+| A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | REVIEW | feat/a-pt-06 PR #13 |
 | A-PT-07 | Playtest | A | Football realism by age band; injuries; labels â€” done inside A-SP-02 | BLOCKED(X-SP-01) | |
-| A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choiceâ†’outcome, age labels | TODO | |
-| A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | TODO | |
-| A-PT-10 | Playtest | A | Minigame era skin for future decades | TODO | |
+| A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | REVIEW | feat/a-pt-08 PR #14 |
+| A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | REVIEW | feat/a-pt-09 PR #15 |
+| A-PT-10 | Playtest | A | Minigame era skin for future decades | REVIEW | feat/a-pt-10 PR #16 |
 | B-PT-01 | Playtest | B | Pages, banner, feed and events render half-finished | REVIEW | feat/b-round2 |
 | B-PT-02 | Playtest | B | Money display: colours, minus sign, wealth chart | REVIEW | feat/b-round2 |
 | B-PT-03 | Playtest | B | Rail and navigation: double highlight, takeover dots, text selection, School under Work, clock | REVIEW | feat/b-round2 |

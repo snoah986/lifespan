@@ -76,6 +76,7 @@ Fixed in PR #10 — test: `src/paths/youthJustice.test.ts` (5 tests).
   Make the step predictable and say what it is.
 - "Month used. Next move 12 January 2041" printed twice.
 Done when: a 20-year run test shows the birthday on the same date every year and no step over the stated length.
+Fixed in PR #11 — test: `src/engine/calendarClock.test.ts` (4 tests).
 
 ### A-PT-05 Family and people
 - A 17-year-old sibling (Charlie) acts like a small child at 24 ("shaking every parcel under the tree").
@@ -90,6 +91,7 @@ Done when: a 20-year run test shows the birthday on the same date every year and
 - Amy appears from nowhere and her outcome jumps "four years" ahead.
 Done when: tests for sibling age gating of events, the new-baby event creating an NPC, a move changing neighbourhood,
 surname coherence within a family, no duplicate people on one screen.
+Fixed in PR #12 — test: `src/engine/familyPeople.test.ts` (4 tests).
 
 ### A-PT-06 Money, wages and prices
 - Implausible wages: shop assistant £708.08/wk and machine operative £974.70/wk at 16 (≈ 4× an apprentice). Youth and
@@ -100,6 +102,7 @@ surname coherence within a family, no duplicate people on one screen.
 - "Need £2,986.57 more" doesn't match the price minus cash.
 - Net worth differs by page (£3,974.70 vs £3,030.60 on Business — car left out). One function for net worth.
 Done when: tests for youth wage < adult wage, one net-worth function used everywhere.
+Fixed in PR #13 — test: `src/systems/moneyWages.test.ts` (4 tests).
 
 ### A-PT-07 Football realism (until A-PT-01 unifies it)
 - Kids football written as the pro game: "not picked" at under-6, scout bar at 5, rating 5.7 at 7.
@@ -116,12 +119,15 @@ Done when: tests: games per season capped by age band; injured players miss fixt
   Verify choice → outcome mapping with a test.
 - Age labels: "Infancy" at 4; first steps at 2; "Fetch things and be useful" at 1.
 Done when: tests for each.
+Fixed in PR #14 — test: `src/systems/stateSticks.test.ts` (7 tests: turning points, letter read state, unread count/mark read helpers, once-per-day headline, mood and age words, The Pile-on choice-to-outcome mapping, people/standing/net worth/shortfall helpers); engine helpers added in `src/engine/desk.ts`, `src/engine/stateWords.ts`, `src/systems/people.ts`, `src/systems/estate.ts`, `src/engine/money.ts`. UI-side items handed to B in HANDOFF.md.
 
 ### A-PT-09 Map districts all identical
 Blackheath, Battersea, Barnes and Kensington all show rent £149.74/wk, transport good, streets quiet, housing hard to
 get. Kensington at £149.74/wk in 2042 is far too cheap. seen: `src/world/neighbourhoods.ts` profiles come from a few
 hard-coded sets. Feed real per-district values (C supplies sourced data). This overlaps X-CR-02 — do the display
 plumbing here; the deprivation model arrives with the crime redesign.
+Fixed in #15 — test: `src/world/districts.test.ts` (2 tests: named London districts distinct with rent order; unnamed London and New York districts distinct).
+
 
 ### A-PT-10 Minigame era skin
 The factory shift says "2010s–20s" in 2042. seen: `src/systems/career.ts` `workInput` builds the skin from the decade;
@@ -130,6 +136,8 @@ fall back to the latest skin for future decades and label it by the real year.
 ---
 
 ## Lane B — screens (src/ui, src/render, src/minigames, src/audio)
+Fixed in #16 — test: `src/minigames/factory_conveyor/eraLabel.test.ts` (3 tests: latest skin fallback, future real-decade labels, past labels unchanged).
+
 
 ### B-PT-01 Pages and events render half-finished
 - Pages fade in blank or dim first (Feed, Money & Home, Work/School, You, Business); Public life and "Later in life"

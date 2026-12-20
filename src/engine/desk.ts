@@ -13,3 +13,13 @@ export function addCorrespondence(
 ): void {
   sim.state.inbox.push({ id: newId(sim, 'mail'), day: item.day ?? sim.state.day, ...item, read: false });
 }
+
+/** Mark one letter (or all letters) read or unread. The engine owns the flag; the UI only calls this. */
+export function markInboxRead(sim: Sim, read: boolean, id?: string): void {
+  for (const item of sim.state.inbox) if (id === undefined || item.id === id) item.read = read;
+}
+
+/** Number of unread letters, for the header and Desk badges from one place. */
+export function unreadMailCount(sim: Sim): number {
+  return sim.state.inbox.reduce((n, item) => n + (item.read ? 0 : 1), 0);
+}

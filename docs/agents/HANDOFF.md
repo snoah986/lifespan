@@ -38,6 +38,50 @@ Until these land, engine text uses `byRegion` wording in `src/systems/youthJusti
 - C-LP-01 tests live in `src/content/lifePagesGrammar.test.ts`; sport/fame research docs are pinned in `src/content/researchDocs.test.ts`.
 - C-PT-01, C-PT-03/04 and C-PT-05 tests live in `src/content/childhoodCoverage.test.ts`, `src/content/playtestTextFixes.test.ts` and `src/content/sourcedData.test.ts` (ASSUMED lane crossing: vitest only runs `src/**` and `tools/**`); content packs stay in `content/`.
 - C-PT-05: `docs/agents/SOURCES_c_pt_05.md` is a research/source file, not a content pack yet; when X-CR-01 lands the district rent data can feed packs.
+### 2026-12-19 — A-PT-04 clock: show the step length and drop the doubled line (by A-PT-04, PR #11)
+- Clock / Next button: `stepInfo(game.sim)` from `src/engine/game.ts` returns `{ days, label }` for the next tap, e.g. `1 month` or `1 week`. Show the label on the button or tooltip; the engine now caps a step at the next birthday, so a step can be shorter than its label near a birthday (the date is exact).
+- Duplicate "Month used. Next move <date>": it appears both in `crimeBrief(sim).nextStep` (`src/paths/crimeBrief.ts:85`) and again in `src/ui/CrimePanel.tsx:64`. Show the line in one place only (keep the panel line, or drop the brief's `nextStep` when the panel shows it).
+- Seasonal cards now only fire in their month/date window (December for Christmas, late Dec/early Jan for New Year, November for Bonfire night, October for Halloween, February for Valentine). If an event is seasonal but its id/title has none of those words, add the word to the id/title or ask A to widen `inSeasonalWindow` in `src/engine/events.ts`.
+
+### 2026-12-19 — A-PT-05 people: one list per screen and one label per relative (by A-PT-05, PR #12)
+- Duplicate people on one screen: the same person (or two with the same name) appears twice, e.g. "Muhammad" once as friend and once "from school", and "School friends 10" with 8 shown. Group people by NPC id, not by name, and show each id once; make the count use the same list as the display (B, `src/ui/`).
+- Relation labels: Katie shows "Mother" then "Parent"; pick one label function (from `npc.relation` + `npc.sex`) and use it everywhere; show siblings under "Your people".
+- A friend who walked the player to the gate for eleven weeks shows "Neutral": use `npc.relationship` thresholds, not the `bond` alone.
+- Amy appearing from nowhere and her outcome jumping four years ahead: check `src/ui/` date/age labels (engine `ageOf` is correct on current data).
+- Engine fixes landed: sibling role casting only uses siblings within 5 years of the player's age (older siblings are not cast as small children; a missing sibling is created at a peer age); `new_arrival_in_the_next_room` now creates a real age-0 sibling NPC; `cardboard_boxes_on_moving_day` moves the household to another street of the same class in the same city and increments housing moves; all parents, siblings and grandparents share the player's surname; given names fit South Asian / Hispanic / Vietnamese surnames from the name tables.
+
+### 2026-12-19 — A-PT-06 money: display rule, one net worth, shortfall text (by A-PT-06, PR #13)
+- Price display: call `roundForDisplay(money, day)` from `src/engine/money.ts` before `formatMoney` for prices and large figures (nearest £1 for £100–£999, nearest £10 for £1,000–£9,999, nearest £100 for £10,000+; small sums unchanged). Apply to Desk "Typical home", garage prices, "Hire coach", Business figures, estate figures.
+- One net worth: Desk uses `netWorth(player)` (includes cash, savings, index fund, pension, home equity, car equity). `src/ui/BusinessPanel.tsx:109` adds cash + stocks + bets + businesses by hand and leaves out home and car; `src/ui/shell/Shell.tsx` also computes its own. Use `netWorth(player)` plus business/portfolio values (see `src/systems/estate.ts` `portfolioNetWorth(sim)`) through one helper so every page shows the same number.
+- "No · need £X more" (`src/ui/Desk.tsx:66,124,127,128`): compute `sub(target, s.player.money)` using the same target the action checks (deposit for mortgage, price for cash), then pass through `roundForDisplay` + `formatMoney`; do not add or drop fees in one place only.
+- Wages: `weeklyWage(sim)` and job-market advertised pay now apply `youthWageMultiplier(playerAge(sim))` (under 18: 0.6 of adult; 18–20: 0.8; 21+: 1.0). Show this on the job advert so the lower number is explained.
+
+### 2026-12-19 — A-PT-06 needs sourced youth wage rates in the economics pack (by A-PT-06, PR #13)
+Need in `content/economics/` (C): a sourced youth/apprentice rate series by era for the UK, US and Germany (e.g. a `youth_wage_rates` pack or fields on the earnings packs) with the age bands and their share of the adult rate. `src/engine/sim.ts` `youthWageMultiplier` currently uses ASSUMED 0.6 (under 18) and 0.8 (18–20); when the pack lands, read the bands from it and keep the multiplier as fallback. Also asked in QUESTIONS.md.
+
+### 2026-12-19 — A-PT-08 state that sticks: remaining UI items (by A-PT-08, PR #14)
+Engine fixed: `careerReceipts.turningPoints` now includes arrests, trials, justice record entries, crime and fine events, so an arrest/conviction is no longer "0 turning points"; a read letter keeps `read: true` across a clock step and a save/load (test in `src/systems/stateSticks.test.ts`).
+For B (`src/ui/`):
+- Letter read flag: Desk marks `item.read` on the live state object; make read/unread go through one helper and make the Desk badge count (`Desk.tsx:19-21`) and the header badge use the same unread list. A marked-read letter must not flip back after `advance`.
+- Duplicate "A record follows you" in the feed (one from the Milestone entry and one from the Knocking-on entry): de-duplicate the feed by `(eventId, day, title)` in `feedModel.ts` (the engine `ripples` note fires once per conviction; the log copy comes from the milestone side).
+- Mood vs stress: `src/ui/frame/words.ts` labels happiness "thriving" at 85+ and stress "in crisis" separately. Show one mood word from both (e.g. thriving only when happiness >= 85 and stress < 40; "in crisis" when stress >= 80), or ask A to add an engine `moodWord(happiness, stress)`.
+- Age labels: "Infancy" at 4, "first steps" at 2, "Fetch things and be useful" at 1 come from UI copy; align them with `stageForAge` (early childhood 0–5, childhood 6–12, adolescence 13–17).
+- "The Pile-on" (`daily_d_pile_on` in `content/events/daily_pulse_2020s.json`): verify the choice label shown matches the outcome text; the content pairing is C's lane, send C the mismatch if the content itself is off.
+
+### 2026-12-19 — Engine side of A-PT-08 completed; partial-row engine helpers (PR #14)
+- Letters: use `markInboxRead(sim, read, id?)` and `unreadMailCount(sim)` from `src/engine/desk.ts` for Desk toggles and every badge. `log()` now writes one entry per headline per day, so "A record follows you" cannot appear twice.
+- Mood/age words: use `moodWord(player)` and `ageWord(age)` from `src/engine/stateWords.ts`. `moodWord` never returns thriving when stress is 80+; `ageWord(4)` is Child, `ageWord(2)` is Toddler, `ageWord(1)` is Baby. B replaces the local word tables with these.
+- A-PT-05 helpers: `dedupePeople`, `relationLabel`, `friendStanding` in `src/systems/people.ts`; use them for the People list and friend rows.
+- A-PT-06 helpers: `householdNetWorth(sim)` in `src/systems/estate.ts` (one total including the portfolio) and `shortfall(target, money)` in `src/engine/money.ts`; use them for the Money page and Business shortfall text.
+- A-PT-09: `neighbourhoodProfile` now gives each named district its own rent, transport, opportunity, crime and housing-access values (`src/world/neighbourhoods.ts`); the map UI should show those values instead of one shared description. Sourced district data still comes from C-PT-05.
+- A-PT-10: `eraLabel` in `src/minigames/factory_conveyor/skins.ts` shows the real decade for 2030 and later (2042 → 2040s) while keeping the newest scanner skin; `eraPalette(year)` gives the fallback palette.
+- For C: the early-years choice label "Fetch things and be useful" still appears at age 1 in content; move it to age 2+ or change the wording. Check "The Pile-on" choice/outcome copy in `daily_d_pulse_2020s.json` as well (engine mapping now tested).
+
+### 2026-12-19 — A-PT-09 / A-PT-10 observer and PR links
+- A-PT-09 PR #15 (`feat/a-pt-09`, base `feat/a-pt-08`); A-PT-10 PR #16 (`feat/a-pt-10`, base `feat/a-pt-09`).
+- Observer after the A-PT-09 district profiles: `npm run observe -- --lives 200 --from 1945 --to 2010 --seed demo` exit 0; mean lifespan 72.8, median 75, 49.0% ever married, 0.27 descendants, 4.5% wills; 675/892 events fired, 0.00 unresolved placeholders.
+- A-PT-08 engine completion and partial-row helpers are in PR #14 (`feat/a-pt-08`).
+
 ## For the owner
 
 ## Agent B — round 2 handoff (feat/b-round2)

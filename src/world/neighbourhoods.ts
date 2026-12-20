@@ -36,8 +36,40 @@ function berlinProfile(name: string, year: number, activeLaws: readonly string[]
   };
 }
 
+/** Hand-set character per named district (modelled baselines; source pack comes from C-PT-05). */
+const DISTRICT_CHARACTER: Readonly<Record<string, Partial<NeighbourhoodProfile>>> = {
+  Kensington: { rentBp: 3500, transitBp: 1500, opportunityBp: 2500, crimeExposureBp: -800, housingAccessBp: 1500 },
+  Chelsea: { rentBp: 3200, transitBp: 1500, opportunityBp: 2200, crimeExposureBp: -600, housingAccessBp: 1300 },
+  Richmond: { rentBp: 2300, transitBp: 900, opportunityBp: 1000, crimeExposureBp: -900, housingAccessBp: 1200 },
+  Barnes: { rentBp: 2200, transitBp: 500, opportunityBp: 600, crimeExposureBp: -800, housingAccessBp: 1200 },
+  Blackheath: { rentBp: 1200, transitBp: 700, opportunityBp: 800, crimeExposureBp: -600, housingAccessBp: 900 },
+  Battersea: { rentBp: 1600, transitBp: 1700, opportunityBp: 1000, crimeExposureBp: -300, housingAccessBp: 700 },
+  Croydon: { rentBp: -500, transitBp: 800, opportunityBp: 300, crimeExposureBp: 200, housingAccessBp: 400 },
+  Ealing: { rentBp: 300, transitBp: 1200, opportunityBp: 500, crimeExposureBp: -100, housingAccessBp: 300 },
+  'Upper East Side': { rentBp: 3800, transitBp: 1400, opportunityBp: 2500, crimeExposureBp: -900, housingAccessBp: 1400 },
+  'Upper West Side': { rentBp: 3000, transitBp: 1800, opportunityBp: 2200, crimeExposureBp: -800, housingAccessBp: 1200 },
+  'Park Slope': { rentBp: 2400, transitBp: 1600, opportunityBp: 1500, crimeExposureBp: -700, housingAccessBp: 1100 },
+  Astoria: { rentBp: 900, transitBp: 1800, opportunityBp: 900, crimeExposureBp: -200, housingAccessBp: 600 },
+  Flushing: { rentBp: 400, transitBp: 1800, opportunityBp: 700, crimeExposureBp: -100, housingAccessBp: 500 },
+  'Forest Hills': { rentBp: 700, transitBp: 1800, opportunityBp: 800, crimeExposureBp: -500, housingAccessBp: 700 },
+};
+
+/** Stable small offset so even unnamed districts differ from each other on every measure. */
+function nameOffset(name: string, slot: number): number {
+  let hash = 2166136261;
+  for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 16777619);
+  return (((hash >>> 0) >>> (slot * 4)) % 401) - 200;
+}
+
+function districtExtra(name: string): Partial<NeighbourhoodProfile> {
+  return DISTRICT_CHARACTER[name] ?? {
+    rentBp: nameOffset(name, 0), transitBp: nameOffset(name, 1), opportunityBp: nameOffset(name, 2),
+    crimeExposureBp: nameOffset(name, 3), housingAccessBp: 0,
+  };
+}
+
 export function neighbourhoodProfile(city: City, name: string, year: number, activeLaws: readonly string[] = []): NeighbourhoodProfile {
-  if (city === 'berlin') return berlinProfile(name, year, activeLaws);
+  if (city === 'berlin') return apply(berlinProfile(name, year, activeLaws), districtExtra(name));
   const nyc = city === 'new_york';
   const working = (nyc ? NYC_WORKING : LONDON_WORKING).has(name);
   const gentrifies = (nyc ? NYC_GENTRIFYING : LONDON_GENTRIFYING).has(name);
@@ -46,11 +78,22 @@ export function neighbourhoodProfile(city: City, name: string, year: number, act
   const crosstownTransit = (nyc && ['Flushing', 'Forest Hills', 'Jackson Heights', 'Astoria', 'Upper West Side'].includes(name))
     || (!nyc && ['Ealing', 'Walthamstow', 'Finchley', 'Wembley', 'Croydon'].includes(name));
   const gentrificationWave = gentrifies && year >= (nyc ? 1980 : 1990) ? Math.min(6500, (year - (nyc ? 1980 : 1990)) * 150) : 0;
-  return {
+  const base: NeighbourhoodProfile = {
     rentBp: (working ? -900 : 0) + gentrificationWave,
     transitBp: crosstownTransit ? 1800 : working ? 300 : 900,
     opportunityBp: (crosstownTransit ? 1400 : 0) + (fairHousing ? 600 : 0) - (peakRedlining ? 2200 : 0),
     crimeExposureBp: (working ? 900 : 0) + (peakRedlining ? 900 : 0) - (year >= 1995 ? 350 : 0),
     housingAccessBp: (fairHousing ? 1800 : 0) - (peakRedlining ? 2500 : 0),
+  };
+  return apply(base, districtExtra(name));
+}
+
+function apply(base: NeighbourhoodProfile, extra: Partial<NeighbourhoodProfile>): NeighbourhoodProfile {
+  return {
+    rentBp: base.rentBp + (extra.rentBp ?? 0),
+    transitBp: base.transitBp + (extra.transitBp ?? 0),
+    opportunityBp: base.opportunityBp + (extra.opportunityBp ?? 0),
+    crimeExposureBp: base.crimeExposureBp + (extra.crimeExposureBp ?? 0),
+    housingAccessBp: base.housingAccessBp + (extra.housingAccessBp ?? 0),
   };
 }
