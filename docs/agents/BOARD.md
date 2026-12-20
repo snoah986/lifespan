@@ -163,17 +163,17 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | TODO | |
 | A-WS-03 | Law | A | Incidents → cases: crime arrests, fraud, corruption emit incidents; investigation turns reported incidents into CourtCases. Done when: a modelled mugging becomes a case with real evidence | DONE | feat/a-ws-03 · PR #20 |
 | A-WS-04 | Law | A | Law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer choice (defend self / hire). Done when: a lawyer prosecutes one case and defends the next; an accused lawyer gets both options | DONE | feat/a-ws-04 · PR #21 |
-| A-WS-05 | Law | A | Judges rule: bench rulings within country/era law, appeals, reputation. Done when: a judge's ruling changes the defendant's record and can be appealed | REVIEW | feat/a-ws-05 · PR #22 |
-| A-WS-06 | Military | A | Military game: Army, Navy, Air Force, Intelligence; country/era ranks and service rules; postings; promotion boards; command. Done when: a recruit can rise to command in a headless life | REVIEW | feat/a-ws-06 · PR #23 |
-| A-WS-07 | Spy | A | Spy game: mission generator from wars, history and tension; assets as NPCs; lawful/unlawful methods; exposure → incidents and diplomatic fallout. Done when: a Cold War mission resolves through the flow and can create an espionage incident | REVIEW | feat/a-ws-07 · PR #24 |
+| A-WS-05 | Law | A | Judges rule: bench rulings within country/era law, appeals, reputation. Done when: a judge's ruling changes the defendant's record and can be appealed | DONE | feat/a-ws-05 · PR #22 |
+| A-WS-06 | Military | A | Military game: Army, Navy, Air Force, Intelligence; country/era ranks and service rules; postings; promotion boards; command. Done when: a recruit can rise to command in a headless life | DONE | feat/a-ws-06 · PR #23 |
+| A-WS-07 | Spy | A | Spy game: mission generator from wars, history and tension; assets as NPCs; lawful/unlawful methods; exposure → incidents and diplomatic fallout. Done when: a Cold War mission resolves through the flow and can create an espionage incident | DONE | feat/a-ws-07 · PR #24 |
 | A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS. Done when: a war can end in a peace deal before total defeat | TODO | |
 | A-WS-09 | War | A | Historical war anchors that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | TODO | |
 | A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | TODO | |
 | A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
-| B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | REVIEW | feat/b-ws-02 PR #25 |
-| B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | BLOCKED(A-WS-06) | |
-| B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | BLOCKED(A-WS-07) | |
+| B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 |
+| B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | TODO | |
+| B-WS-04 | Spy | B | Spy screens: mission board, briefing, debrief, assets | TODO | |
 | B-WS-05 | War | B | War screen: simple theatre map, goals, monthly plan, peace talks | BLOCKED(A-WS-08) | |
 | B-WS-06 | Politics | B | Party founding, coup road, ruler's pressures panel | BLOCKED(A-WS-10) | |
 | C-WS-01 | World | C | Sourced research: wars 1945→2026 (goals, endings), UK/US/DE ranks and service rules by era, court ranks, election rules, intelligence history, sanctions (research now) | DONE | content/c-ws-01 |
