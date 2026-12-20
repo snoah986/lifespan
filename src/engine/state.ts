@@ -13,7 +13,8 @@ import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
 import type { NotableState } from '../notable/types';
 import type { City, Country } from '../world/historyTypes';
-import { currencyOfCountry, type Region } from '../world/countries';
+import { currencyOfCountry, neighbourhoodsOf, type Region } from '../world/countries';
+import { yearOfDay } from './calendar';
 import { migratePaths, type PathsState } from '../paths/types';
 
 import type { AnnalSnapshot } from './annals';
@@ -830,9 +831,11 @@ export interface GameState {
   stats: { karmaEvents: number; nemesesCreated: number; minigameSessions: number; missingText: number };
 }
 
+export type BusinessType = 'local' | 'franchise' | 'startup' | 'property' | 'large_company';
+
 export interface BusinessCompany {
   id: string; name: string; sector: 'hospitality' | 'retail' | 'franchise' | 'media' | 'tech' | 'logistics' | 'finance' | 'property';
-  city: City; founded: Day; treasury: Money; debt: Money; units: number; staff: number; weeklyWage: Money;
+  businessType: BusinessType; city: City; neighbourhood: string; founded: Day; treasury: Money; debt: Money; units: number; staff: number; weeklyWage: Money;
   valuation: Money; public: boolean; equityPct: number; auditHeat: number; clout: number;
   marginBp: number; marketingBp: number; staffMorale: number; reputation: number; status: 'operating' | 'distressed' | 'exited';
   playerManaged: boolean; executives: BusinessExecutive[];
@@ -1113,6 +1116,10 @@ export function deserialiseState(json: string): GameState {
   state.business.marketAssets ??= [];
   state.business.optionContracts ??= [];
   for (const company of state.business.companies) {
+    company.businessType ??= company.id.startsWith('venture_') ? 'startup' : company.sector === 'franchise' ? 'franchise' : company.sector === 'property' ? 'property' : 'local';
+    company.neighbourhood ??= company.city === state.city
+      ? state.player.neighbourhood
+      : neighbourhoodsOf(company.city, yearOfDay(state.day)).working[0] ?? state.player.neighbourhood;
     const currency = company.treasury.currency;
     const zero: Money = { currency, units: 0n };
     company.quarterlyRevenue ??= zero;

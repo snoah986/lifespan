@@ -600,7 +600,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         addMoney(sim, neg(capital));
         const zero = zeroMoney(currencyOfCountry(sim.state.country));
         const company = {
-          id: newId(sim, 'co'), name: write(sim, fx.name, roles), sector: fx.sector, city: s.city, founded: s.day,
+          id: newId(sim, 'co'), name: write(sim, fx.name, roles), sector: fx.sector, businessType: fx.sector === 'property' ? 'property' as const : 'local' as const, city: s.city, neighbourhood: s.player.neighbourhood, founded: s.day,
           treasury: capital, debt: zero, units: 1, staff: 0, weeklyWage: zero, valuation: multiply(capital, 1.2),
           public: false, equityPct: 100, auditHeat: 0, clout: 0, marginBp: 2800, marketingBp: 500, staffMorale: 60, reputation: 60, status: 'operating' as const, playerManaged: true, executives: [], supplierStrategy: 'local' as const, staffAgreement: 'standard' as const,
           quarterlyRevenue: zero, quarterlyCosts: zero, quarterToDateRevenue: zero, quarterToDateCosts: zero, operatingMonths: 0,
