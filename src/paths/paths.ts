@@ -25,6 +25,7 @@ import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence,
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 import { consumeCareerPathEdge } from '../systems/notableCareers';
 import { byRegion, cityName, type Region } from '../world/countries';
+import { registerActionHandler, resolveAction } from '../engine/actions';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -858,7 +859,7 @@ function maybePromote(sim: Sim, id: PathId, immediateOnly = false): Card | undef
 // ---------------------------------------------------------------------------------------------------------------------
 // Monthly tick
 
-export function tickPaths(sim: Sim): Card[] {
+function monthlyPathsNow(sim: Sim): Card[] {
   const cards: Card[] = [];
   const push = (c: Card | undefined) => {
     if (c) cards.push(c);
@@ -874,6 +875,31 @@ export function tickPaths(sim: Sim): Card[] {
   for (const id of ['crime', 'fame', 'military', 'intelligence'] as const) push(maybePromote(sim, id));
   return cards;
 }
+
+/** Monthly path tick, resolved through the shared action flow (A-WS-01). Every tick leaves an ActionRecord. */
+export function tickPaths(sim: Sim): Card[] {
+  const resolution = resolveAction(sim, {
+    system: 'life',
+    kind: 'monthly_paths',
+    actor: { type: 'system', name: 'monthly_tick' },
+    origin: 'monthly_tick',
+    stream: 'events',
+  });
+  const encoded = resolution.outcome?.data.cards;
+  if (typeof encoded !== 'string') return [];
+  return JSON.parse(encoded) as Card[];
+}
+
+registerActionHandler('life', 'monthly_paths', (sim) => {
+  const cards = monthlyPathsNow(sim);
+  return {
+    ok: true,
+    outcome: cards.length ? 'monthly_changes' : 'quiet',
+    text: '',
+    data: { cards: JSON.stringify(cards) },
+    tags: ['monthly_tick'],
+  };
+});
 
 function tickCrime(sim: Sim): Card | undefined {
   const s = sim.state;

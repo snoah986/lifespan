@@ -159,17 +159,17 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
 | X-WS-01 | World | X | Contracts: shared action flow + Inbox, incidents and court cases, city × sector economy; resolver; Politics war powers migrated | DONE | `22ebee8` |
-| A-WS-01 | World | A | Story-card choices and monthly ticks call resolveAction (route `resolveContentChoice` and `tickPaths` through the flow). Done when: a test shows a card choice and a monthly change each create an ActionRecord | TODO | |
-| A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | TODO | |
-| A-WS-03 | Law | A | Incidents → cases: crime arrests, fraud, corruption emit incidents; investigation turns reported incidents into CourtCases. Done when: a modelled mugging becomes a case with real evidence | TODO | |
-| A-WS-04 | Law | A | Law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer choice (defend self / hire). Done when: a lawyer prosecutes one case and defends the next; an accused lawyer gets both options | TODO | |
-| A-WS-05 | Law | A | Judges rule: bench rulings within country/era law, appeals, reputation. Done when: a judge's ruling changes the defendant's record and can be appealed | TODO | |
-| A-WS-06 | Military | A | Military game: Army, Navy, Air Force, Intelligence; country/era ranks and service rules; postings; promotion boards; command. Done when: a recruit can rise to command in a headless life | TODO | |
-| A-WS-07 | Spy | A | Spy game: mission generator from wars, history and tension; assets as NPCs; lawful/unlawful methods; exposure → incidents and diplomatic fallout. Done when: a Cold War mission resolves through the flow and can create an espionage incident | TODO | |
-| A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS. Done when: a war can end in a peace deal before total defeat | TODO | |
-| A-WS-09 | War | A | Historical war anchors that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | TODO | |
-| A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | TODO | |
-| A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy | TODO | |
+| A-WS-01 | World | A | Story-card choices and monthly ticks call resolveAction (route `resolveContentChoice` and `tickPaths` through the flow). Done when: a test shows a card choice and a monthly change each create an ActionRecord | REVIEW | feat/a-ws-01 · PR #19 |
+| A-WS-02 | Politics | A | Migrate every remaining politics function (campaigns, bills, defence orders, coups, martial law, purges) to action handlers. Done when: politics tests pass and every one leaves an ActionRecord | BLOCKED(X-WS-01) | |
+| A-WS-03 | Law | A | Incidents → cases: crime arrests, fraud, corruption emit incidents; investigation turns reported incidents into CourtCases. Done when: a modelled mugging becomes a case with real evidence | BLOCKED(X-WS-01) | |
+| A-WS-04 | Law | A | Law ladder rebuild: prosecution and defence work, case offers from the incident pool, accused-lawyer choice (defend self / hire). Done when: a lawyer prosecutes one case and defends the next; an accused lawyer gets both options | BLOCKED(X-WS-01) | |
+| A-WS-05 | Law | A | Judges rule: bench rulings within country/era law, appeals, reputation. Done when: a judge's ruling changes the defendant's record and can be appealed | BLOCKED(X-WS-01) | |
+| A-WS-06 | Military | A | Military game: Army, Navy, Air Force, Intelligence; country/era ranks and service rules; postings; promotion boards; command. Done when: a recruit can rise to command in a headless life | BLOCKED(X-WS-01) | |
+| A-WS-07 | Spy | A | Spy game: mission generator from wars, history and tension; assets as NPCs; lawful/unlawful methods; exposure → incidents and diplomatic fallout. Done when: a Cold War mission resolves through the flow and can create an espionage incident | BLOCKED(X-WS-01) | |
+| A-WS-08 | War | A | War campaign: theatre regions, goals, monthly turns, supply/morale/weariness, peace deals; Politics decides entry/alliances/budget; commanders plan. Replace WAR_TARGETS. Done when: a war can end in a peace deal before total defeat | BLOCKED(X-WS-01) | |
+| A-WS-09 | War | A | Historical war anchors that can be prevented or changed; new wars from tension in a changed timeline; unlawful choices → incidents, international cases, sanctions | BLOCKED(X-WS-01) | |
+| A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | BLOCKED(X-WS-01) | |
+| A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy | BLOCKED(X-WS-01) | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | REVIEW | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | BLOCKED(A-WS-04) | |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | BLOCKED(A-WS-06) | |

@@ -32,6 +32,8 @@ import { anchorWeightBoost } from './worldView';
 import { cityName, countryOfCity, countryProfile, currencyOfCountry, lawAppliesIn, neighbourhoodsOf, regionOfCountry } from '../world/countries';
 import { assessMigration, establishMigration } from '../world/migration';
 import { activeHistoricalLaws } from '../world/historicalRuntime';
+import { registerActionHandler, resolveAction, type QueuedRequest } from './actions';
+import type { ActionOutcome } from '../contracts/actions';
 
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -334,32 +336,103 @@ export function systemCard(
   return card;
 }
 
-/** Resolve the player's choice on a content card. Returns the outcome text. */
-export function resolveContentChoice(liveSim: Sim, card: Card, choiceId: string): string {
-  const ev = liveSim.content.events.get(card.eventId);
-  // Daily-pulse dilemmas resolve on their own stream too (engine/dailyPulse.ts), so they never move a core roll.
-  const sim = ev?.category === 'daily' ? { ...liveSim, rng: createRngSet(`${liveSim.state.seed}:pulse:choice:${card.id}`) } : liveSim;
+function parseRoleMap(raw: unknown): Record<string, string> {
+  if (typeof raw !== 'string') return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const roles: Record<string, string> = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) if (typeof value === 'string') roles[key] = value;
+    return roles;
+  } catch {
+    return {};
+  }
+}
+
+function parseCauses(raw: unknown): string[] | undefined {
+  if (typeof raw !== 'string') return undefined;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return undefined;
+    const causes = parsed.filter((value): value is string => typeof value === 'string');
+    return causes.length ? causes : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Handler for a story-card choice (A-WS-01). Applies the outcome through the shared action flow. */
+function contentChoiceHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
+  const inp = request.inputs;
+  const eventId = String(inp.eventId ?? '');
+  const choiceId = String(inp.choiceId ?? '');
+  const ev = sim.content.events.get(eventId);
   const choice = ev?.choices.find((c) => c.id === choiceId);
-  if (!ev || !choice) throw new Error(`unknown choice ${choiceId} for ${card.eventId}`);
-  const outcomes = choice.outcomes.filter((o) => check(sim, o.when, card.roles));
-  const outcome = sim.rng.events.weighted((outcomes.length ? outcomes : choice.outcomes).map((o) => ({ item: o, weight: o.weight })));
-  const text = write(sim, outcome.text, card.roles);
-  const before = shiftBase(sim, card);
-  applyEffects(sim, outcome.effects, card.roles, ev.id);
-  const label = card.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
-  log(sim, {
-    kind: card.source === 'karma' ? 'karma' : 'event',
-    title: card.title,
-    text: `${card.body} — ${label}. ${text}`,
+  if (!ev || !choice) return { ok: false, outcome: 'unknown_choice', text: '' };
+  const roles = parseRoleMap(inp.roles);
+  // Daily-pulse dilemmas resolve on their own stream too (engine/dailyPulse.ts), so they never move a core roll.
+  const cardId = String(inp.cardId ?? '');
+  const workSim = ev.category === 'daily' ? { ...sim, rng: createRngSet(`${sim.state.seed}:pulse:choice:${cardId}`) } : sim;
+  const outcomes = choice.outcomes.filter((o) => check(workSim, o.when, roles));
+  const outcome = workSim.rng.events.weighted((outcomes.length ? outcomes : choice.outcomes).map((o) => ({ item: o, weight: o.weight })));
+  const text = write(workSim, outcome.text, roles);
+  const before = shiftBase(workSim, roles);
+  applyEffects(workSim, outcome.effects, roles, ev.id);
+  const title = typeof inp.title === 'string' && inp.title ? inp.title : write(workSim, ev.title, roles);
+  const body = typeof inp.body === 'string' && inp.body ? inp.body : write(workSim, ev.body, roles);
+  const label = typeof inp.label === 'string' && inp.label ? inp.label : write(workSim, choice.label, roles);
+  const source = typeof inp.source === 'string' ? inp.source : 'content';
+  const causes = parseCauses(inp.causes);
+  const significance = Math.min(5, 2 + outcome.effects.filter((e) => e.type === 'memory' || e.type === 'bond' || e.type === 'have_child').length);
+  log(workSim, {
+    kind: source === 'karma' ? 'karma' : 'event',
+    title,
+    text: `${body} — ${label}. ${text}`,
     eventId: ev.id,
-    significance: Math.min(5, 2 + outcome.effects.filter((e) => e.type === 'memory' || e.type === 'bond' || e.type === 'have_child').length),
-    npcIds: Object.values(card.roles),
-    causes: card.causes,
+    significance,
+    npcIds: Object.values(roles),
+    causes,
     choice: label,
     outcome: text,
-    shift: shiftSince(sim, before),
+    shift: shiftSince(workSim, before),
   });
-  return text;
+  return {
+    ok: true,
+    outcome: 'chosen',
+    text,
+    inbox: { title, text: `${label}. ${text}`, tone: 'neutral', importance: significance },
+    refs: { npcIds: Object.values(roles) },
+    tags: ['story_card', ev.id],
+  };
+}
+
+/** Resolve the player's choice on a content card through the shared action flow. Returns the outcome text. */
+export function resolveContentChoice(liveSim: Sim, card: Card, choiceId: string): string {
+  const ev = liveSim.content.events.get(card.eventId);
+  const choice = ev?.choices.find((c) => c.id === choiceId);
+  if (!ev || !choice) throw new Error(`unknown choice ${choiceId} for ${card.eventId}`);
+  // Registered on demand so importing events.ts directly (tests, tools) never needs a second import route.
+  registerActionHandler('life', 'content_card_choice', contentChoiceHandler);
+  const label = card.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
+  const resolution = resolveAction(liveSim, {
+    system: 'life',
+    kind: 'content_card_choice',
+    actor: { type: 'player' },
+    origin: 'story_card',
+    inputs: {
+      cardId: card.id,
+      eventId: card.eventId,
+      choiceId,
+      title: card.title,
+      body: card.body,
+      label,
+      source: card.source,
+      roles: JSON.stringify(card.roles),
+      causes: JSON.stringify(card.causes ?? []),
+    },
+    stream: 'events',
+  });
+  return resolution.outcome?.text ?? '';
 }
 
 interface ShiftBase {
@@ -370,9 +443,9 @@ interface ShiftBase {
   rel: [string, number][];
 }
 
-function shiftBase(sim: Sim, card: Card): ShiftBase {
+function shiftBase(sim: Sim, roles: Record<string, string>): ShiftBase {
   const p = sim.state.player;
-  const ids = [...new Set(Object.values(card.roles))].filter((id) => sim.state.npcs[id]);
+  const ids = [...new Set(Object.values(roles))].filter((id) => sim.state.npcs[id]);
   return { health: p.health, happiness: p.happiness, stress: p.stress, cash: { ...p.money }, rel: ids.map((id) => [id, sim.state.npcs[id]!.relationship]) };
 }
 
