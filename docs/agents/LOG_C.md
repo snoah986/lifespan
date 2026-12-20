@@ -130,3 +130,16 @@ Files: `content/grammar/life_pages_doors.yaml`, `content/grammar/life_pages_chap
 Checks: 26 focused tests passed; `npm run validate:content` → Content OK — 91 file(s), 86 grammar rules; typecheck passed.
 Assumed: rule names are the proposed interface (`door_offer_<career>`, `chapter_title_<stage>`, `chapter_summary_<stage>`, `health_*`) until X-LP-01 lands; door texts avoid opener names so A-LP-01/B-LP supply the NPC, cost and expiry; `src/content/parse.ts` allowlist is a minimal lane crossing to be removed once runtime calls exist.
 Next: write HANDOFF and stop; remaining C rows are blocked on X-contracts or handoffs to A.
+
+## World systems research — content/c-ws-01 (C-WS-01)
+
+Added `docs/research/world/` with a README index and six sourced briefs: wars 1945–2026 (goals and endings),
+UK/US/German military ranks and service rules, courts and judges, elections and parties, intelligence history,
+and sanctions history. Every brief has a source table with URLs and confidence levels; low-confidence or
+contested items are marked in the text.
+
+C-WS-02 stays BLOCKED(X-WS-01): contracts are in REVIEW but the row says BLOCKED, so no parody names or
+grammars were written. Next step after unblocking: turn the research into `content/grammar/world_*.yaml` and a
+fictional-names pack (parties, firms, operations, units).
+
+Checks: `npm run typecheck`, `npm test`, `npm run validate:content` in the `content/c-ws-01` worktree.
