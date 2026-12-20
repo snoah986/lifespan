@@ -1,9 +1,9 @@
 /** Runtime helpers for the city × sector economy contract. Business activity is one source of dated shocks. */
-import { ECONOMY_SECTORS, type CityEconomy, type EconomySector, type EconomyShock } from '../contracts/economy';
-import { dayFromIso, ymdFromDay, yearOfDay, type Day } from '../engine/calendar';
+import { type CityEconomy, type EconomySector, type EconomyShock } from '../contracts/economy';
+import { ymdFromDay, yearOfDay, type Day } from '../engine/calendar';
 import type { BusinessCompany } from '../engine/state';
 import type { Sim } from '../engine/sim';
-import { countryOfCity } from './countries';
+import { cityEconomyOf } from '../systems/economy';
 
 const BUSINESS_ECONOMY_SECTOR: Record<BusinessCompany['sector'], EconomySector> = {
   hospitality: 'hospitality', retail: 'retail', franchise: 'retail', media: 'media', tech: 'tech',
@@ -12,32 +12,9 @@ const BUSINESS_ECONOMY_SECTOR: Record<BusinessCompany['sector'], EconomySector> 
 
 export const economySectorForBusiness = (sector: BusinessCompany['sector']): EconomySector => BUSINESS_ECONOMY_SECTOR[sector];
 
-/** Seed neutral output/jobs, source the wage index from the dated earnings series, and use a modelled labour baseline. */
+/** The city's economy, seeded by the economy system (systems/economy.ts owns seeding and the monthly tick). */
 export function ensureCityEconomy(sim: Sim, city: BusinessCompany['city']): CityEconomy {
-  const state = (sim.state.worldEconomy ??= { cities: [], shocks: [] });
-  let economy = state.cities.find((entry) => entry.city === city);
-  if (economy) return economy;
-
-  const country = countryOfCity(city);
-  const wagePack = sim.content.economics.find((pack) => pack.country === country && pack.metric === 'average_weekly_earnings');
-  const baseYear = wagePack?.points[0]?.year ?? yearOfDay(sim.state.day);
-  const currentWages = sim.economy.averageWeeklyEarnings(country, sim.state.day);
-  const baseWages = sim.economy.averageWeeklyEarnings(country, dayFromIso(`${baseYear}-07-01`));
-  const wageBp = Math.max(100, Math.round(Number(currentWages.units) / Math.max(1, Number(baseWages.units)) * 10_000));
-  const rentPack = sim.content.economics.find((pack) => pack.country === country && pack.city === city && pack.metric === 'weekly_rent');
-  const housePack = sim.content.economics.find((pack) => pack.country === country && pack.city === city && pack.metric === 'average_house_price');
-  const seededFrom = [...new Set([wagePack?.id, rentPack?.id, housePack?.id].filter((id): id is string => Boolean(id)))];
-
-  // Sector output/jobs and the missing unemployment series use a neutral modelled starting point, not claimed history.
-  economy = {
-    city,
-    year: yearOfDay(sim.state.day),
-    sectors: Object.fromEntries(ECONOMY_SECTORS.map((sector) => [sector, { outputBp: 10_000, jobsBp: 10_000, wageBp, confidence: 0 }])) as CityEconomy['sectors'],
-    unemploymentBp: sim.economy.rateBp(country, 'unemployment_rate', sim.state.day) ?? 600,
-    seededFrom,
-  };
-  state.cities.push(economy);
-  return economy;
+  return cityEconomyOf(sim, city);
 }
 
 export interface BusinessEconomyShock {
@@ -66,6 +43,8 @@ export function recordBusinessEconomyShock(sim: Sim, actionId: string, source: B
     startDay: sim.state.day,
   };
   world.shocks.push(shock);
+  // Business shocks are applied here by tickCityEconomy; the progress entry tells the economy tick to leave them alone.
+  (sim.state.worldEconomyShockProgress ??= {})[shock.id] = 0;
   return shock;
 }
 

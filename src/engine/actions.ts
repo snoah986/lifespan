@@ -29,7 +29,7 @@ import type { RandomStream } from './rng';
 import { newId, type Sim } from './sim';
 
 /** History kept in the save; older records drop off (the Chronicle reads the log, not this). */
-export const ACTION_HISTORY_CAP = 400;
+export const ACTION_HISTORY_CAP = 2000;
 /** Safety valve: never resolve more than this many queued actions in one advance. */
 export const MAX_DUE_PER_ADVANCE = 500;
 

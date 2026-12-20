@@ -45,6 +45,7 @@ import { studioMonthly } from '../systems/studio';
 import { serviceTick } from '../systems/service';
 import { militaryTick } from '../systems/military';
 import { warTick } from '../systems/war';
+import { cityEconomyOf, economyTick, ensureWorldEconomy } from '../systems/economy';
 import { warHistoryTick } from '../systems/warHistory';
 import { authoritarianTick } from '../systems/politicsParty';
 import { POWER_CARDS, monthlyPower, resolvePowerChoice } from '../paths/powerCards';
@@ -160,6 +161,7 @@ export class Game {
     this.recentLifeEvents = [...(opts.recentLifeEvents ?? state.recentLifeEventIds ?? [])];
     state.recentLifeEventIds = this.recentLifeEvents.slice(-48);
     syncHistoricalLaws(this.sim);
+    ensureWorldEconomy(this.sim);
   }
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -782,6 +784,7 @@ export class Game {
       lawTick(sim);
       tickIncidentInvestigations(sim);
       warTick(sim);
+      economyTick(sim);
       partnerMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
@@ -857,7 +860,7 @@ export class Game {
     ageHealth(p, age, sim.rng.health);
     this.push(...birthdayDepth(sim));
     const unrestStress = Math.round(s.policyModifiers.unrestBp / 500);
-    const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws).crimeExposureBp / 1000);
+    const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim)).crimeExposureBp / 1000);
     if (unrestStress + neighbourhoodStress !== 0) p.stress = clamp(p.stress + unrestStress + neighbourhoodStress, 0, 100);
 
     for (const id of tickNpcsYearly(sim)) {

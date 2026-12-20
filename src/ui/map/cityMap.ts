@@ -168,7 +168,8 @@ export function cityMap(game: Game): CityMap {
   }
 
   // Turf: a syndicate holds the roughest districts first, as many as its turf allows.
-  const profiles = names.map((d) => neighbourhoodProfile(city, d.name, year, s.activeLaws));
+  const cityEconomy = s.worldEconomy?.cities.find((entry) => entry.city === city);
+  const profiles = names.map((d) => neighbourhoodProfile(city, d.name, year, s.activeLaws, cityEconomy));
   const turfCount = Math.round(((s.syndicate?.turf ?? 0) / 100) * Math.min(8, names.length));
   const roughest = names.map((d, i) => ({ name: d.name, crime: profiles[i]!.crimeExposureBp })).sort((a, b) => b.crime - a.crime || a.name.localeCompare(b.name));
   const turf = new Set(roughest.slice(0, turfCount).map((d) => d.name));

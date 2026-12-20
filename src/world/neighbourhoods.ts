@@ -1,4 +1,6 @@
 import type { City } from './historyTypes';
+import type { CityEconomy } from '../contracts/economy';
+import { ECONOMY_SECTORS } from '../contracts/economy';
 import { BERLIN_GENTRIFYING, BERLIN_NEIGHBOURHOODS } from '../data/berlin';
 
 /** Time-aware neighborhood pressures used by rent, housing access, and promotion systems. */
@@ -68,8 +70,46 @@ function districtExtra(name: string): Partial<NeighbourhoodProfile> {
   };
 }
 
-export function neighbourhoodProfile(city: City, name: string, year: number, activeLaws: readonly string[] = []): NeighbourhoodProfile {
-  if (city === 'berlin') return apply(berlinProfile(name, year, activeLaws), districtExtra(name));
+/** City × sector economy feeding the neighbourhood: local jobs, confidence and property move opportunity, rent and crime exposure. */
+function clampBp(value: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, Math.round(value)));
+}
+
+export function neighbourhoodEconomyEffects(economy?: CityEconomy): NeighbourhoodProfile {
+  if (!economy) return { rentBp: 0, transitBp: 0, opportunityBp: 0, crimeExposureBp: 0, housingAccessBp: 0 };
+  const sectors = economy.sectors;
+  const jobSectors = ['manufacturing', 'retail', 'hospitality', 'construction', 'transport', 'health', 'public', 'informal'] as const;
+  const jobsAvg = jobSectors.reduce((sum, sector) => sum + (sectors[sector]?.jobsBp ?? 10_000), 0) / jobSectors.length;
+  const confidenceAvg = ECONOMY_SECTORS.reduce((sum, sector) => sum + (sectors[sector]?.confidence ?? 0), 0) / ECONOMY_SECTORS.length;
+  const propertyOutput = sectors.property?.outputBp ?? 10_000;
+  const financeOutput = sectors.finance?.outputBp ?? 10_000;
+  const jobsShift = clampBp((jobsAvg - 10_000) / 10, -1500, 1500);
+  const unemploymentShift = clampBp((450 - economy.unemploymentBp) / 2, -1200, 1200);
+  const rentShift = clampBp((propertyOutput - 10_000) / 16, -1200, 2500);
+  const confidenceShift = clampBp((50 - confidenceAvg) * 8, -1000, 1000);
+  return {
+    rentBp: rentShift,
+    transitBp: 0,
+    opportunityBp: clampBp(jobsShift + unemploymentShift + (financeOutput - 10_000) / 40, -1800, 1800),
+    crimeExposureBp: clampBp(confidenceShift - unemploymentShift / 2, -1200, 1200),
+    housingAccessBp: 0,
+  };
+}
+
+function applyEconomy(base: NeighbourhoodProfile, economy?: CityEconomy): NeighbourhoodProfile {
+  if (!economy) return base;
+  const shift = neighbourhoodEconomyEffects(economy);
+  return {
+    rentBp: base.rentBp + shift.rentBp,
+    transitBp: base.transitBp + shift.transitBp,
+    opportunityBp: base.opportunityBp + shift.opportunityBp,
+    crimeExposureBp: base.crimeExposureBp + shift.crimeExposureBp,
+    housingAccessBp: base.housingAccessBp + shift.housingAccessBp,
+  };
+}
+
+export function neighbourhoodProfile(city: City, name: string, year: number, activeLaws: readonly string[] = [], economy?: CityEconomy): NeighbourhoodProfile {
+  if (city === 'berlin') return applyEconomy(apply(berlinProfile(name, year, activeLaws), districtExtra(name)), economy);
   const nyc = city === 'new_york';
   const working = (nyc ? NYC_WORKING : LONDON_WORKING).has(name);
   const gentrifies = (nyc ? NYC_GENTRIFYING : LONDON_GENTRIFYING).has(name);
@@ -85,7 +125,7 @@ export function neighbourhoodProfile(city: City, name: string, year: number, act
     crimeExposureBp: (working ? 900 : 0) + (peakRedlining ? 900 : 0) - (year >= 1995 ? 350 : 0),
     housingAccessBp: (fairHousing ? 1800 : 0) - (peakRedlining ? 2500 : 0),
   };
-  return apply(base, districtExtra(name));
+  return applyEconomy(apply(base, districtExtra(name)), economy);
 }
 
 function apply(base: NeighbourhoodProfile, extra: Partial<NeighbourhoodProfile>): NeighbourhoodProfile {

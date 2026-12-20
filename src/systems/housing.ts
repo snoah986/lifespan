@@ -14,6 +14,7 @@ import { add, formatMoney, money, multiply, scale, sub, zero, type Money } from 
 import { playerAge, type Sim } from '../engine/sim';
 import type { Card, HouseholdAssets, Tenancy } from '../engine/state';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { cityEconomyOf } from './economy';
 import { policyRateBp } from '../world/cycles';
 import { homePurchase, housingWeeklyDue, monthlyPayment, mortgageWeeklyPayment, weeklyCosts, weeklyIncome } from './finance';
 
@@ -68,7 +69,7 @@ export function mortgageRateFor(sim: Sim, rateType: 'fixed' | 'variable'): numbe
 export function rentFor(sim: Sim, neighbourhood = sim.state.player.neighbourhood, kind: 'private' | 'council' = 'private'): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   const local = sim.economy.weeklyRent(sim.state.country, sim.state.day, sim.state.city);
-  const profile = neighbourhoodProfile(sim.state.city, neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws);
+  const profile = neighbourhoodProfile(sim.state.city, neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim));
   // A household rents a dwelling, not a street: a fifth of the local rent is this household's share.
   const base = local === undefined ? multiply(awe, 0.18) : multiply(local, 0.2);
   const pressured = multiply(base, Math.max(0.5, 1 + (sim.state.policyModifiers.housingCostBp + profile.rentBp) / 10_000));
