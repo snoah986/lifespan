@@ -9,13 +9,20 @@ import { modelMugging, tickIncidentInvestigations } from '../systems/investigati
 import { startLawCareer } from '../systems/law';
 import { chooseDefence, resolveTakenCase, takeCase } from '../systems/lawLadder';
 import { chooseTactic } from '../systems/law';
+import { appealCase, ruleCase } from '../systems/lawBench';
+import { recordCrimeCase } from '../engine/justiceLedger';
 import { LawPanel } from './LawPanel';
 import {
+  BENCH_VERDICTS,
   activeCaseView,
+  appealGrounds,
+  appealView,
+  benchView,
   caseEvidenceWord,
   courtWord,
   evidenceWord,
   offerGroups,
+  sentenceWords,
   sideWord,
   verdictWord,
 } from './lawModel';
@@ -117,6 +124,57 @@ describe('law screen model (B-WS-02)', () => {
     expect(courtCase.defenceId).toBe(s.player.id);
     expect(activeCaseView(g.sim)?.side).toBe('Defence');
     expect(offerGroups(g.sim).some((entry) => entry.courtCaseId === courtCase.id && entry.accusedPlayer)).toBe(false);
+  });
+
+  it('lets a judge rule from the bench and lets the ruling be appealed', () => {
+    const g = adult('law-screen-bench');
+    const s = g.state;
+    expect(startLawCareer(g.sim).ok).toBe(true);
+    s.law!.rank = 3;
+    s.law!.reputation = 70;
+    const justiceCase = recordCrimeCase(g.sim, { crimeType: 'mugging', perpetratorIds: ['npc_other'], forensicClues: ['witness'], witnessIds: [] });
+    const incident = modelMugging(g.sim, { offenderIds: ['npc_other'] });
+    tickIncidentInvestigations(g.sim);
+    const courtCase = s.courtCases!.find((item) => item.incidentId === incident.id)!;
+    courtCase.justiceCaseId = justiceCase.caseId;
+
+    const bench = benchView(g.sim);
+    const waiting = bench.find((item) => item.id === courtCase.id)!;
+    expect(waiting).toBeDefined();
+    expect(waiting.court).toBe("Magistrates' court");
+    expect(waiting.sentenceLimitWords).toMatch(/week|year/);
+    expect(waiting.summary.length).toBeGreaterThan(10);
+    expect(BENCH_VERDICTS.map((option) => option.label)).toContain('Not guilty');
+    expect(sentenceWords(12)).toBe('12 weeks');
+    expect(sentenceWords(104)).toBe('2 years');
+
+    const benchHtml = renderToStaticMarkup(createElement(LawPanel, { game: g, onChange: () => {} }));
+    expect(benchHtml).toContain('On the bench');
+    expect(benchHtml).toContain('Guilty');
+    expect(benchHtml).toContain('Not guilty');
+    expect(benchHtml).toContain('Dismiss the case');
+    expect(benchHtml).not.toContain('not_guilty');
+
+    const ruling = ruleCase(g.sim, courtCase.id, 'guilty', 12);
+    expect(ruling.outcome?.ok).toBe(true);
+    expect(courtCase.ruling).toContain('12 weeks');
+    expect(benchView(g.sim).some((item) => item.id === courtCase.id)).toBe(false);
+
+    const appeals = appealView(s);
+    const open = appeals.find((item) => item.id === courtCase.id)!;
+    expect(open.verdict).toBe('Guilty');
+    expect(open.canAppeal).toBe(true);
+    expect(open.grounds.map((ground) => ground.id)).toEqual(['conviction', 'sentence', 'procedure']);
+    expect(appealGrounds('not_guilty').map((ground) => ground.id)).toEqual(['conviction', 'procedure']);
+
+    const appealHtml = renderToStaticMarkup(createElement(LawPanel, { game: g, onChange: () => {} }));
+    expect(appealHtml).toContain('Rulings open to appeal');
+    expect(appealHtml).toContain('Appeal the sentence');
+
+    const appeal = appealCase(g.sim, courtCase.id, 'sentence');
+    expect(appeal.outcome?.ok).toBe(true);
+    expect(courtCase.status).toBe('closed');
+    expect(appealView(s).some((item) => item.id === courtCase.id)).toBe(false);
   });
 
   it('renders the not-in-practice gate and hides old raw status slugs', () => {

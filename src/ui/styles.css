@@ -3642,3 +3642,5 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .law-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .law-cases li { display: grid; gap: 0.1rem; }
 .law-chambers { margin-top: 0.6rem; }
+.law-bench .field { margin: 0.4rem 0; }
+.law-bench input[type="number"] { width: 8rem; }

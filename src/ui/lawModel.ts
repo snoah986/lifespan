@@ -9,6 +9,7 @@ import type { GameState, LegalCase, LegalLeverage, LegalTactic, LegalWitness } f
 import type { Sim } from '../engine/sim';
 import { lawCaseOffers, lawDefenceChoices, type CaseOffer, type DefenceChoice, type LawSide } from '../systems/lawLadder';
 import { lawView } from '../systems/law';
+import { benchLimitWeeks, benchOffers, type AppealGrounds, type BenchVerdict } from '../systems/lawBench';
 
 const COURT_WORDS: Record<CourtCase['court'], string> = {
   magistrates: "Magistrates' court",
@@ -318,4 +319,97 @@ export function courtCaseList(s: GameState): RecentCaseView[] {
 export function defenceOptionWords(choice: DefenceChoice, hireCostWeeks: number): { label: string; hint: string } {
   if (choice === 'self') return { label: 'Defend yourself', hint: 'You are the accused, so you put your own case.' };
   return { label: 'Hire counsel', hint: `A solicitor acts for you. Costs ${hireCostWeeks} weeks of average pay.` };
+}
+
+export const BENCH_VERDICTS: readonly { id: BenchVerdict; label: string; hint: string }[] = [
+  { id: 'guilty', label: 'Guilty', hint: "Convict and sentence. The sentence must fit this court's limit." },
+  { id: 'not_guilty', label: 'Not guilty', hint: 'Acquit the defendant and discharge them.' },
+  { id: 'dismissed', label: 'Dismiss the case', hint: 'The charge does not stand. No conviction on the record.' },
+  { id: 'settled', label: 'Settled', hint: 'The parties settle before the court.' },
+];
+
+/** Weeks in plain words: short sentences in weeks, long ones in years. */
+export function sentenceWords(weeks: number): string {
+  if (weeks < 52) return `${weeks} week${weeks === 1 ? '' : 's'}`;
+  const years = weeks / 52;
+  const shown = Number.isInteger(years) ? String(years) : years.toFixed(1);
+  return `${shown} year${shown === '1' ? '' : 's'}`;
+}
+
+export interface BenchCaseView {
+  id: string;
+  charge: string;
+  court: string;
+  defendant: string;
+  summary: string;
+  evidence: string;
+  sentenceLimitWeeks: number;
+  sentenceLimitWords: string;
+}
+
+/** Open cases waiting for the player on the bench, with the court's sentence limit in words. */
+export function benchView(sim: Sim): BenchCaseView[] {
+  const s = sim.state;
+  return benchOffers(sim).map((courtCase) => {
+    const incident = s.incidents?.find((item) => item.id === courtCase.incidentId);
+    const limit = benchLimitWeeks(sim, courtCase.court);
+    return {
+      id: courtCase.id,
+      charge: courtCase.charges[0] ?? 'A charge',
+      court: courtWord(courtCase.court),
+      defendant: defendantWords(s, courtCase),
+      summary: incidentSummary(incident),
+      evidence: caseEvidenceWord(incident ? incident.evidence.reduce((sum, entry) => sum + entry.strength, 0) : 0),
+      sentenceLimitWeeks: limit,
+      sentenceLimitWords: sentenceWords(limit),
+    };
+  });
+}
+
+export interface AppealGroundsView {
+  id: AppealGrounds;
+  label: string;
+  hint: string;
+}
+
+/** Appeal grounds in plain words. A sentence can only be challenged after a conviction. */
+export function appealGrounds(verdict: CourtCase['verdict']): AppealGroundsView[] {
+  const all: AppealGroundsView[] = [
+    { id: 'conviction', label: 'Appeal the conviction', hint: 'Ask a higher court to look at the verdict.' },
+    { id: 'sentence', label: 'Appeal the sentence', hint: 'Ask for a shorter sentence.' },
+    { id: 'procedure', label: 'Appeal the procedure', hint: 'Argue the hearing itself was unfair.' },
+  ];
+  return verdict === 'guilty' ? all : all.filter((ground) => ground.id !== 'sentence');
+}
+
+export interface AppealCaseView {
+  id: string;
+  charge: string;
+  court: string;
+  defendant: string;
+  verdict: string;
+  ruling?: string;
+  canAppeal: boolean;
+  reason?: string;
+  grounds: AppealGroundsView[];
+}
+
+/** Rulings that have not become final: each can be appealed once. */
+export function appealView(s: GameState): AppealCaseView[] {
+  return [...(s.courtCases ?? [])]
+    .filter((courtCase) => courtCase.status === 'verdict' && Boolean(courtCase.verdict))
+    .map((courtCase) => {
+      const canAppeal = courtCase.court !== 'supreme';
+      return {
+        id: courtCase.id,
+        charge: courtCase.charges[0] ?? 'A charge',
+        court: courtWord(courtCase.court),
+        defendant: defendantWords(s, courtCase),
+        verdict: verdictWord(courtCase.verdict),
+        ...(courtCase.ruling ? { ruling: courtCase.ruling } : {}),
+        canAppeal,
+        ...(canAppeal ? {} : { reason: 'There is no further appeal from the supreme court.' }),
+        grounds: appealGrounds(courtCase.verdict),
+      };
+    });
 }
