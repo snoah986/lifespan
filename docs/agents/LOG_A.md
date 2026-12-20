@@ -92,3 +92,7 @@ Did: added Fixed in PR #14 lines under A-PT-05 and A-PT-06 in PLAYTEST_BUGS.md; 
 - Added selection, preview/tick consistency, invalid-location, and save-migration coverage: `src/world/business.test.ts`.
 - Checks: typecheck passed; content validation passed (87 files); full tests passed (156 files, 1,300 tests); build passed with existing chunk-size warning; observer passed (200 lives, 42.5% ever married, 0 missing text, 679/892 events fired). `git diff origin/main -- src/minigames/` is empty.
 - Next: Freebuff can implement B-BZ-01 against the APIs in HANDOFF.md. Systems next: distinct flows for franchise/start-up/property/company, then staged scale, notable contracts, and ownership/legacy.
+
+### 2026-12-20 — A-M2-01 audit inheritance, heirs, estate, World State, contacts, causality — REVIEW (PR #17)
+Did: wrote `docs/agents/AUDIT_M2.md` with file:line for existing code (`estate.ts`, `heir.ts`, `memoir.ts`, `state.ts`, `annals.ts`, `ripples.ts`, `chronicle.ts`, `npcMemory.ts`), gaps for A-M2-02..08, observer baseline (wills 4.5%, descendants 0.27, heir packets 4/200), order and hooks. No code.
+Checks: docs-only change; typecheck, tests and validate:content run and passed (see PR body).
