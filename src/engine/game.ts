@@ -45,6 +45,7 @@ import { studioMonthly } from '../systems/studio';
 import { serviceTick } from '../systems/service';
 import { militaryTick } from '../systems/military';
 import { warTick } from '../systems/war';
+import { warHistoryTick } from '../systems/warHistory';
 import { POWER_CARDS, monthlyPower, resolvePowerChoice } from '../paths/powerCards';
 import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } from './sessions';
 import { recordCounterfactual } from './anchors';
@@ -893,6 +894,7 @@ export class Game {
     this.push(...yearlyPaths(sim));
     this.push(...footballBirthday(sim));
     tickPolitics(sim);
+    warHistoryTick(sim);
     tickMacro(sim);
     royalTick(sim);
     serviceTick(sim);

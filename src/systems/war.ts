@@ -77,6 +77,24 @@ export const WAR_COUNTRIES: readonly WarCountry[] = [
     goal: 'force_terms',
     regions: ['Outer islands', 'Sea lanes', 'Fleet anchorage'],
   },
+  {
+    id: 'korea',
+    name: 'Korea',
+    strength: 48,
+    patron: 'the United Nations',
+    theatre: 'Korean peninsula',
+    goal: 'hold_regions',
+    regions: ['Pusan perimeter', 'Central front', 'Northern approaches'],
+  },
+  {
+    id: 'sinai',
+    name: 'Egypt',
+    strength: 42,
+    patron: 'the United States',
+    theatre: 'Sinai and canal',
+    goal: 'take_region',
+    regions: ['Canal zone', 'Sinai passes', 'Airfields'],
+  },
 ];
 
 export const WAR_PLAN_OPTIONS: readonly { id: WarPlan; label: string; hint: string; lawful: boolean }[] = [
@@ -116,11 +134,11 @@ function politicsForces(sim: Sim): { troops: number; readiness: number; morale: 
 }
 
 /** Politics entry sets the opening campaign from forces and budget; commanders then plan turns. */
-export function createWarCampaign(sim: Sim, target: WarCountry): WarCampaign {
+export function createWarCampaign(sim: Sim, target: WarCountry, goalOverride?: WarGoal): WarCampaign {
   const f = politicsForces(sim);
   return {
     theatre: target.theatre,
-    goal: target.goal,
+    goal: goalOverride ?? target.goal,
     phase: 'opening',
     supply: clamp(Math.round(42 + f.budgetWeeks * 3 + f.readiness * 0.25), 30, 95),
     morale: clamp(Math.round(36 + f.morale * 0.3 + f.loyalty * 0.15), 30, 95),
@@ -135,6 +153,24 @@ export function createWarCampaign(sim: Sim, target: WarCountry): WarCampaign {
 export function ensureWarCampaign(sim: Sim, war: WarRecord): WarCampaign {
   war.campaign ??= createWarCampaign(sim, targetOf(war));
   return war.campaign;
+}
+
+/** Start a new war campaign from history or tension (used by systems/warHistory.ts). */
+export function startWarCampaign(sim: Sim, target: WarCountry, opts: { goal?: WarGoal } = {}): WarRecord {
+  const s = sim.state;
+  const world = (s.world ??= {});
+  world.wars ??= [];
+  const war: WarRecord = {
+    id: `war_${s.nextId++}`,
+    targetId: target.id,
+    startedDay: s.day,
+    weariness: 4,
+    casualties: 0,
+    campaign: createWarCampaign(sim, target, opts.goal),
+  };
+  world.wars.push(war);
+  world.tension = clamp((world.tension ?? 20) + 8, 0, 100);
+  return war;
 }
 
 export function warPlanOptions(): typeof WAR_PLAN_OPTIONS {

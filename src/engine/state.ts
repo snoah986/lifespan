@@ -739,6 +739,8 @@ export interface GameState {
   service?: ServiceState;
   /** Spy game: generated missions and recruited assets (systems/spy.ts). */
   spy?: SpyState;
+  /** Historical war anchors and changed-timeline wars (systems/warHistory.ts). */
+  warHistory?: WarHistoryState;
   /** Living arrangements, money and marriage management (systems/partner.ts). */
   partner?: PartnerState;
   /** Dating filters and the current shortlist (systems/dating.ts). */
@@ -873,6 +875,14 @@ export interface WarCampaign {
   outcome?: WarCampaignOutcome;
 }
 export interface WarRecord { id: string; targetId: string; startedDay: Day; weariness: number; casualties: number; endedDay?: Day; campaign?: WarCampaign; }
+export interface WarHistoryState {
+  /** Anchor id → fired (happened), prevented or changed by the player. */
+  anchors: Record<string, 'fired' | 'prevented' | 'changed'>;
+  changedTimeline: boolean;
+  /** War ids started from tension in the changed timeline. */
+  newWars: string[];
+  lastTensionWarYear?: number;
+}
 
 export type BillArea = 'housing' | 'policing' | 'economy' | 'health';
 export type BillDirection = 'tenants' | 'landlords' | 'tough' | 'reform' | 'redistribute' | 'growth' | 'invest' | 'austerity';
