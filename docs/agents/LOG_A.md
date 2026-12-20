@@ -92,4 +92,5 @@ Did: `resolveContentChoice` now sends `life.content_card_choice` through `resolv
 Files: `src/engine/events.ts`, `src/paths/paths.ts`, `src/engine/actions.test.ts`, `docs/agents/BOARD.md`, `docs/agents/LOG_A.md`.
 Checks: `npx vitest run src/engine/actions.test.ts` 8 passed; `npm test` 182 files / 1441 tests passed; `npm run typecheck` exit 0; `npm run validate:content` exit 0 (95 files, 974 events).
 Assumed: story-card choices create an Inbox entry; monthly path ticks stay silent in the Inbox (contract says most monthly ticks omit Inbox) but leave an ActionRecord. Cards returned from the monthly handler are JSON in `outcome.data.cards` because the action outcome contract only allows plain values.
-Next: A-WS-02 (politics functions migration) when unblocked and after opening PR.
+PR: #19 (`feat/a-ws-01`).
+Next: vertical slice Law row (A-WS-03 incidents → cases), then Law ladder/judges, Military and Spy slice.
