@@ -188,3 +188,10 @@ Did: connected sanctions, policy changes and crime events to `applyEconomyShock`
 Files: `src/systems/economy.ts`, `src/systems/economy.test.ts`, `src/paths/politics.ts`, `src/paths/crime.ts`, `src/paths/fraud.ts`, `src/systems/war.ts`, `src/systems/spy.ts`, `src/systems/royalty.ts`, `src/engine/anchors.ts`, `src/engine/events.ts`, docs.
 Checks: `npm run typecheck` exit 0; `npm test` 192 files / 1478 passed; `npm run validate:content` exit 0.
 Assumed: side-effect shocks stay silent in the Inbox (their ActionRecords are kept and linked with `causedBy` where the parent action has an id); national scope for sanctions/policy, player-city scope for crime.
+
+### 2026-12-21 — A-BUG-01 Evening Courier front page — REVIEW
+Did: added `frontPageHeadline(state)` and `frontPageHeadlines(state, limit)` to `src/engine/anchors.ts`: the front page is the latest headline dated on or before today (ties go to the most recently added), never a future-dated edition. Wired the World panel's Evening Courier list and the world page hero to use those helpers instead of array position `.at(-1)` / blind reverse. Added test coverage in `src/engine/anchors.test.ts`.
+Files: `src/engine/anchors.ts`, `src/engine/anchors.test.ts`, `src/ui/WorldPanel.tsx`, `src/ui/frame/pageHeroModel.ts`, docs.
+Checks: `npm run typecheck` exit 0; `npm test` 203 files / 1534 passed; `npm run validate:content` exit 0; observer pending on PR branch.
+Assumed: headlines can be out of order or dated after today in migrated/legacy saves; the engine helper is the single front-page lookup for UI callers.
+Next: A-BUG-02, A-S-01.

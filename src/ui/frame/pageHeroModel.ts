@@ -3,6 +3,7 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
+import { frontPageHeadline } from '../../engine/anchors';
 import { yearOfDay } from '../../engine/calendar';
 import { estateValue } from '../../engine/annals';
 import { formatMoney } from '../../engine/money';
@@ -234,7 +235,7 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       };
     }
     case 'world': {
-      const latest = s.headlines?.at(-1) ?? [...s.log].reverse().find((l) => l.kind === 'history');
+      const latest = frontPageHeadline(s) ?? [...s.log].reverse().find((l) => l.kind === 'history' && l.day <= s.day);
       const bent = s.annals?.at(-1)?.divergences ?? 0;
       return {
         kicker: 'The world',

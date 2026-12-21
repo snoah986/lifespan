@@ -31,6 +31,27 @@ export function addHeadline(sim: Sim, h: Omit<Headline, 'day'>): void {
   if (list.length > MAX_HEADLINES) list.splice(0, list.length - MAX_HEADLINES);
 }
 
+/** Today's front page: the latest headline dated on or before today (never a future edition). */
+export function frontPageHeadline(state: GameState): Headline | undefined {
+  let best: Headline | undefined;
+  for (const h of state.headlines ?? []) {
+    if (h.day > state.day) continue;
+    if (!best || h.day >= best.day) best = h;
+  }
+  return best;
+}
+
+/** Recent front pages, newest first, dated on or before today. */
+export function frontPageHeadlines(state: GameState, limit = 30): Headline[] {
+  return (state.headlines ?? [])
+    .map((h, i) => ({ h, i }))
+    .filter(({ h }) => h.day <= state.day)
+    .sort((a, b) => a.h.day - b.h.day || a.i - b.i)
+    .reverse()
+    .slice(0, limit)
+    .map(({ h }) => h);
+}
+
 const DOMAIN_HEADLINE: Record<AnchorDomain, (city: string) => string> = {
   politics: () => 'An upset nobody predicted',
   crime: (city) => `Police chiefs promise to clean up ${city}`,
