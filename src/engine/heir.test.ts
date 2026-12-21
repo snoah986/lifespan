@@ -7,6 +7,7 @@ import { dayFromIso } from './calendar';
 import { createNpc, type Sim } from './sim';
 import { createRng } from './rng';
 import { loadContentDir } from '../content/loader';
+import { recordFamilyDebt } from '../systems/family';
 
 const content = loadContentDir('content');
 
@@ -65,5 +66,89 @@ describe('generation handover', () => {
     state.ended = true;
     expect(() => continueAsHeir(state, Object.keys(state.npcs)[0]!)).toThrow();
     expect(() => continueAsHeir({ ...state, ended: false }, 'missing')).toThrow();
+  });
+
+  it('passes wealth, debts paid first, grudges, favours, reputation, flags and neighbourhood to the heir', () => {
+    const state = createLifeState('heir-world-state', { year: 1950 }, content);
+    state.day = dayFromIso('2025-06-01');
+    state.ended = true;
+    const parentNeighbourhood = state.player.neighbourhood;
+    const parentClass = state.player.socialClass;
+    state.player.paths.fame.active = true;
+    state.player.paths.fame.reputation = 88;
+    state.player.paths.fame.scandals = 1;
+    state.player.flags.push('criminal_record', 'legacy_title_the_fixer');
+    state.player.reputationTags = ['peoples_champ'];
+    state.player.office = { office: 'mayor', party: 'Independent', from: state.day };
+    state.player.assets = {
+      housing: { tenure: 'owned', homeValue: pounds(900), mortgageBalance: pounds(0), rateType: 'fixed', yearsLeft: 0 },
+      savings: pounds(120), indexFund: pounds(30), pensionPot: pounds(50), lastValuationDay: state.day,
+    };
+    state.property = {
+      manager: false,
+      owned: [{ id: 'family-flat', kind: 'flat', value: pounds(300), mortgage: pounds(100), rateType: 'variable', rentWeekly: pounds(10), costsWeekly: pounds(2), bought: state.day }],
+    };
+    recordFamilyDebt(state, pounds(300));
+    const child = createNpc({ state } as Sim, createRng('heir-world-state', 'npc'), {
+      birthDay: dayFromIso('1995-01-01'), relation: 'child', bond: 'family', context: 'family',
+    });
+    child.firstName = 'Casey';
+    child.surname = 'Future';
+    child.inheritance = pounds(2400);
+    const rival = createNpc({ state } as Sim, createRng('heir-world-state', 'npc'), {
+      birthDay: dayFromIso('1992-01-01'), context: 'other', bond: 'acquaintance', relationship: -30,
+    });
+    rival.grudge = 12;
+    const friend = createNpc({ state } as Sim, createRng('heir-world-state', 'npc'), {
+      birthDay: dayFromIso('1993-01-01'), context: 'other', bond: 'friend', relationship: 40,
+    });
+    friend.favour = 9;
+
+    const next = continueAsHeir(state, child.id);
+    // Cash inheritance 2400 minus kept assets 1300, then the family debt of 300 is paid first.
+    expect(next.player.money).toEqual(pounds(800));
+    expect(next.player.neighbourhood).toBe(parentNeighbourhood);
+    expect(next.player.socialClass).toBe(parentClass);
+    expect(next.player.flags).toContain('family_criminal_record');
+    expect(next.player.flags).toContain('family_scandal');
+    expect(next.player.flags).toContain('family_office');
+    expect(next.player.flags).toContain('legacy_title_the_fixer');
+    expect(next.player.flags).not.toContain('criminal_record');
+    expect(next.player.reputationTags).toContain('peoples_champ');
+    const family = next.family!;
+    expect(family.debt).toEqual(pounds(0));
+    expect(family.reputation).toBeGreaterThan(50);
+    expect(family.tags).toEqual(expect.arrayContaining(['peoples_champ', 'family_criminal_record', 'family_scandal', 'family_office']));
+    expect(family.handovers).toHaveLength(1);
+    const handover = family.handovers[0]!;
+    expect(handover.from).not.toBe(handover.to);
+    expect(handover.wealth).toEqual(pounds(800));
+    expect(handover.keptAssets).toEqual(pounds(1300));
+    expect(handover.debts).toEqual(pounds(0));
+    expect(handover.grudges.some((entry) => entry.id === rival.id && entry.grudge === 12)).toBe(true);
+    expect(handover.favours.some((entry) => entry.id === friend.id && entry.favour === 9)).toBe(true);
+    expect(handover.neighbourhood).toBe(parentNeighbourhood);
+    expect(handover.socialClass).toBe(parentClass);
+    const record = next.legacy.find((member) => member.id === child.id)!;
+    expect(record.familyStanding).toBe(family.reputation);
+    expect(record.familyDebt).toEqual(pounds(0));
+  });
+
+  it('carries an unpaid debt that outlives the estate into the heir handover', () => {
+    const state = createLifeState('heir-debt', { year: 1950 }, content);
+    state.day = dayFromIso('2025-06-01');
+    state.ended = true;
+    state.player.money = pounds(0);
+    const child = createNpc({ state } as Sim, createRng('heir-debt', 'npc'), {
+      birthDay: dayFromIso('1995-01-01'), relation: 'child', bond: 'family', context: 'family',
+    });
+    child.inheritance = pounds(400);
+    recordFamilyDebt(state, pounds(1000));
+
+    const next = continueAsHeir(state, child.id);
+    expect(next.player.money).toEqual(pounds(0));
+    expect(next.family?.debt).toEqual(pounds(600));
+    expect(next.family?.handovers[0]?.debts).toEqual(pounds(600));
+    expect(next.log.at(-1)?.text).toMatch(/debts/i);
   });
 });

@@ -15,7 +15,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-M2-01 | M2 | A | Audit inheritance, heirs, estate, World State, contacts, causality → docs/agents/AUDIT_M2.md | DONE | feat/a-m2-01-audit-inheritance |
 | A-M2-02 | M2 | A | Wills as a real life beat; intestacy from the laws pack | DONE | feat/a-m2-02-wills |
 | A-M2-03 | M2 | A | Descendants simulated as full NPCs (â‰¥ 1.2 per life) | TODO | |
-| A-M2-04 | M2 | A | World State passes to the heir | TODO | |
+| A-M2-04 | M2 | A | World State passes to the heir | REVIEW | feat/a-m2-04-world-state-to-heir |
 | A-M2-05 | M2 | A | Heirlooms with a history | TODO | |
 | A-M2-06 | M2 | A | Contacts & Leverage book on the favour/grudge ledger | TODO | |
 | A-M2-07 | M2 | A | Causality across generations | TODO | |

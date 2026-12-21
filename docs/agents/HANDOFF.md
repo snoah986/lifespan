@@ -213,3 +213,8 @@ Systems implementation is on branch `codex/business-redesign` in its own worktre
 
 Freebuff can keep the existing UI calls: public signatures are preserved. The shared action record and Inbox can be read with `actionFlow(sim)` / `actionInbox(sim)` from `src/engine/actions.ts`. Notable-person contract offers remain the separate A-BZ-04 milestone; no contract UI should call `src/minigames/` directly or create a second business ledger.
 
+### 2026-12-21 — A-M2-04 family handover fields (for B)
+- `state.family?: FamilyState` (`src/engine/state.ts`, logic in `src/systems/family.ts`) holds the family name across generations. Use `readFamily(state)` (pure, returns defaults for old saves/fresh lives) to show it. Fields: `reputation` (0–100), `tags` (content reputation tag ids plus `family_criminal_record`, `family_scandal`, `family_office`, `family_fame`, `family_underworld`, `family_service`, `family_intelligence`), `debt` (`Money`, unpaid debt the heir carries) and `handovers` (newest last; each row has `day`, `from`, `to`, `generation`, `wealth`, `keptAssets`, `debts`, `grudges`, `favours`, `reputation`, `tags`, `neighbourhood`, `socialClass`).
+- `heirPreview(sim)` and `HeirPacket` (`src/systems/memoir.ts`) now also return `familyReputation`, `familyTags`, `debts` and `favours`; existing fields are unchanged.
+- The heir's `player.flags` starts with carried `family_*` and `legacy_title_*` flags; `player.reputationTags` starts with the carried content tag ids. `LegacyRecord` gains optional `familyStanding`, `familyTags` and `familyDebt`.
+
