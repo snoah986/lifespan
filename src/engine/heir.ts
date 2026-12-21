@@ -3,6 +3,7 @@ import { createRngSet } from './rng';
 import { ageOf } from './sim';
 import { add, sub, zero, type Money } from './money';
 import { emptyPaths } from '../paths/types';
+import { MAX_SEALED_ANCESTORS, buildSealedFolder, sealedAncestorsOf } from '../systems/ancestorFolder';
 import type { GameState, Npc, Player } from './state';
 
 /** What already sits in the family's name and should not also be handed over as cash. */
@@ -75,6 +76,10 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   next.recentLifeEventIds = [...(state.recentLifeEventIds ?? state.lifeEvents?.recent ?? [])].slice(-48);
   next.delayedCallbacks = [];
   next.annals = [];
+  // Keep the dead ancestor's Chronicle as a sealed, read-only folder for the new life's Desk (A-M2-08).
+  const existingFolder = sealedAncestorsOf(state).find((entry) => entry.id === state.player.id);
+  const sealedFolder = existingFolder ?? buildSealedFolder(state);
+  next.sealedAncestors = [...sealedAncestorsOf(state).filter((entry) => entry.id !== sealedFolder.id), sealedFolder].slice(-MAX_SEALED_ANCESTORS);
   next.log = [{
     day: next.day,
     age: ageOf(player, next.day),

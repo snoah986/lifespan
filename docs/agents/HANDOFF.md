@@ -213,3 +213,8 @@ Systems implementation is on branch `codex/business-redesign` in its own worktre
 
 Freebuff can keep the existing UI calls: public signatures are preserved. The shared action record and Inbox can be read with `actionFlow(sim)` / `actionInbox(sim)` from `src/engine/actions.ts`. Notable-person contract offers remain the separate A-BZ-04 milestone; no contract UI should call `src/minigames/` directly or create a second business ledger.
 
+### 2026-12-21 — A-M2-08 sealed ancestor folder (for B)
+- `state.sealedAncestors?: SealedAncestorFolder[]` (`src/engine/state.ts`): each folder holds `id`, `name`, `relation`, `generation`, `sealedDay`, `lifespan`, `obituary`, `infobox`, `sections`, `timeline`, `causality`, `hiddenTraits`, `score` and `readOnly: true`. Every folder is a snapshot of a dead ancestor's Chronicle, added on death and carried, cloned, into later generations.
+- Use `sealedAncestorList(state)` from `src/systems/ancestorFolder.ts` for the Desk list (newest first: `id`, `name`, `relation`, `generation`, `lifespan`, `sealedDay`, `readOnly`). Call `openSealedFolder(state, id)` to read one; it returns a copy, so render it read-only and never write back. `sealedAncestorsOf(state)` returns the raw saved folders.
+- The snapshot carries the same shapes as `buildChronicle(state)` (`Chronicle`), so existing Chronicle presentation pieces can render it with no changes.
+

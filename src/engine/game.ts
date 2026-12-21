@@ -101,6 +101,7 @@ import { resolveCareerBeat } from '../systems/footballCareer';
 import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
 import { withTags } from './choiceTags';
 import { sealLegacy, transferHeir } from '../systems/memoir';
+import { sealAncestorFolder } from '../systems/ancestorFolder';
 import { routineYouthChoice, turningPoint } from './earlyLife';
 import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 import { cityProfile, countryProfile } from '../world/countries';
@@ -1032,6 +1033,7 @@ export class Game {
     s.ended = true;
     this.settleEstate();
     transferHeir(sim);
+    sealAncestorFolder(s);
     const founder = s.legacy.find((member) => member.id === p.id);
     if (founder) founder.deathDay = s.day;
     s.queue = [
