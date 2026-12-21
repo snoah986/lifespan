@@ -8,7 +8,7 @@
  */
 import { yearOfDay, ymdFromDay, isoFromDay, dayFromIso, type Day } from './calendar';
 import { EVENTS_PER_YEAR, STEP_DAYS, STEP_LABEL, cardFromEvent, dueScheduled, log, nextStepDay, pickContentEvent, resolveContentChoice, stageForAge, systemCard, syncHistoricalLaws } from './events';
-import { ageOf, attachRng, clamp, check, isAlive, netWorth, playerAge, syncRng, write, type Sim } from './sim';
+import { ageOf, attachRng, clamp, check, createNpc, isAlive, netWorth, playerAge, syncRng, write, type Sim } from './sim';
 import { deserialiseState, serialiseState, type Card, type GameState, type Npc } from './state';
 import type { Intensity, MinigameInput } from '../minigames/types';
 import type { LoadedContent } from '../content/loader';
@@ -877,18 +877,62 @@ export class Game {
       if (relative?.deathDay !== undefined) member.deathDay = relative.deathDay;
     }
 
-    // Grandchildren arrive one at a time while a child is 22–42 (at most two each), each on their own date.
-    for (const child of Object.values(s.npcs).filter((npc) => npc.relation === 'child' && isAlive(npc))) {
-      const age = ageOf(child, s.day);
-      if (age < 22 || age > 42) continue;
-      const born = s.legacy.filter((member) => member.relation === 'grandchild' && member.parentId === child.id).length;
-      if (born >= 2 || !sim.rng.npc.chance(0.06)) continue;
+    // Placeholder fertility curve for the player's own children until C-M2-02 (fertility by decade) lands. A partnered
+    // life in its fertile years has a small chance each year of another child, so descendants do not depend on the
+    // player choosing the "have a child" card.
+    const playerAgeNow = playerAge(sim);
+    if (playerAgeNow >= 20 && playerAgeNow <= 40) {
+      const partner = Object.values(s.npcs).find((npc) => isAlive(npc) && (npc.bond === 'spouse' || npc.bond === 'partner'));
+      const playerChildren = s.legacy.filter((member) => member.generation === 1 && member.parentId === s.player.id).length;
+      if (partner && playerChildren < 3 && sim.rng.npc.chance(0.06)) {
+        const birthDay = s.day - sim.rng.npc.int(0, 364);
+        const lastName = partner.sex === 'male' && s.player.sex === 'female' ? partner.surname : s.player.surname;
+        const child = createNpc(sim, sim.rng.npc, {
+          birthDay,
+          parents: [s.player as any, partner],
+          surname: lastName,
+          relation: 'child',
+          bond: 'family',
+          context: 'family',
+          relationship: 60,
+        });
+        if (!s.legacy.some((member) => member.id === child.id)) {
+          s.legacy.push({ id: child.id, name: `${child.firstName} ${child.surname}`, relation: 'child', generation: 1, birthDay: child.birthDay, parentId: s.player.id });
+        }
+        log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
+      }
+    }
+
+    // Descendants grow, partner and reproduce across generations. Placeholder fertility curve until C-M2-02 lands;
+    // ~12% per eligible parent per year, at most three children each, so the line does not die out in one life.
+    const descendantParents = Object.values(s.npcs).filter((npc) =>
+      (npc.relation === 'child' || npc.relation === 'grandchild' || npc.relation === 'great_grandchild') && isAlive(npc),
+    );
+    for (const parent of descendantParents) {
+      const parentAge = ageOf(parent, s.day);
+      if (parentAge < 22 || parentAge > 42) continue;
+      const born = s.legacy.filter((member) => member.parentId === parent.id).length;
+      if (born >= 2 || !sim.rng.npc.chance(0.08)) continue;
       const sex = sim.rng.npc.chance(0.5) ? 'female' : 'male';
       const birthDay = s.day - sim.rng.npc.int(0, 364);
       const firstName = givenName(s.region, sex, yearOfDay(birthDay), sim.rng.npc);
-      const lastName = child.surname || p.surname;
-      s.legacy.push({ id: `desc-${child.id}-${born + 1}`, name: `${firstName} ${lastName}`, relation: 'grandchild', generation: 2, birthDay, parentId: child.id });
-      log(sim, { kind: 'milestone', title: 'A grandchild', text: `${child.firstName} had a ${sex === 'female' ? 'daughter' : 'son'}, ${firstName}.`, significance: 3, npcIds: [child.id] });
+      const lastName = parent.surname || p.surname;
+      const parentGeneration = parent.relation === 'child' ? 1 : parent.relation === 'grandchild' ? 2 : 3;
+      const newGeneration = parentGeneration + 1;
+      const newRelation = newGeneration === 2 ? 'grandchild' : newGeneration === 3 ? 'great_grandchild' : 'descendant';
+      const id = `desc-${parent.id}-${born + 1}`;
+      s.legacy.push({ id, name: `${firstName} ${lastName}`, relation: newRelation, generation: newGeneration, birthDay, parentId: parent.id });
+      // Simulate the descendant as a full NPC so they can grow, partner and reproduce in later years.
+      createNpc(sim, sim.rng.npc, {
+        birthDay,
+        parents: [parent],
+        surname: lastName,
+        relation: newRelation,
+        bond: 'family',
+        context: 'family',
+        relationship: 40,
+      });
+      log(sim, { kind: 'milestone', title: newGeneration === 2 ? 'A grandchild' : 'A descendant', text: `${parent.firstName} had a ${sex === 'female' ? 'daughter' : 'son'}, ${firstName}.`, significance: 3, npcIds: [parent.id] });
     }
 
     const eduBefore = { stage: p.education.stage, level: p.education.level };

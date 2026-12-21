@@ -44,7 +44,7 @@ export function beneficiaryOptions(sim: Sim): BeneficiaryOption[] {
   const options: BeneficiaryOption[] = [];
   for (const npc of Object.values(sim.state.npcs)) {
     if (!isAlive(npc) || npc.id === sim.state.player.id) continue;
-    const related = npc.relation === 'child' || npc.relation === 'sibling' || npc.relation === 'mother' || npc.relation === 'father';
+    const related = npc.relation === 'child' || npc.relation === 'grandchild' || npc.relation === 'great_grandchild' || npc.relation === 'descendant' || npc.relation === 'sibling' || npc.relation === 'mother' || npc.relation === 'father';
     const close = npc.bond === 'spouse' || npc.bond === 'partner' || npc.relationship >= 30;
     if (!related && !close) continue;
     options.push({
