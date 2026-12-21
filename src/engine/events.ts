@@ -476,7 +476,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           npc.birthDay = s.day;
           npc.surname = npc.surname || s.player.surname;
           if (!s.legacy.some((member) => member.id === npc.id)) s.legacy.push({ id: npc.id, name: fullName(npc), relation: 'child', generation: 1, birthDay: npc.birthDay, parentId: s.player.id });
-          ensureWill(sim);
+          ensureWill(sim, 'childbirth');
           log(sim, { kind: 'milestone', title: 'A child is born', text: `${npc.firstName} ${npc.surname} joined the family.`, significance: 5, npcIds: [npc.id] });
           addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${npc.firstName} ${npc.surname} has been entered in the family record.` });
           break;
@@ -507,7 +507,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
         addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${child.firstName} ${child.surname} has been entered in the family record.` });
         s.legacy.push({ id: child.id, name: fullName(child), relation: 'child', generation: 1, birthDay: child.birthDay, parentId: s.player.id });
-        ensureWill(sim);
+        ensureWill(sim, 'childbirth');
         break;
       }
       case 'correspondence':

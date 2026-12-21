@@ -881,7 +881,7 @@ export class Game {
 
     if (p.job && age >= retirementAge(sim)) this.push(retire(sim));
     else if (!p.job && !p.retired && age >= retirementAge(sim)) p.retired = true;
-    ensureWillOf(sim);
+    ensureWillOf(sim, 'age');
     recordAnnal(sim, age);
   }
 

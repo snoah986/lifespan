@@ -178,9 +178,14 @@ export function intestacyHeirs(sim: Sim): { id: string; weight: number }[] {
 }
 
 /** Draft a default will when the life hits a beat (marriage, a child, an age milestone) and none is signed yet. */
-export function ensureWill(sim: Sim): boolean {
+export type WillTrigger = 'age' | 'marriage' | 'childbirth';
+export function ensureWill(sim: Sim, trigger: WillTrigger = 'age'): boolean {
   const p = sim.state.player;
   if (p.will?.signedDay !== undefined) return false;
+  // A birthday only drafts a will once the life is old enough to plan ahead.
+  if (trigger === 'age' && playerAge(sim) < 30) return false;
+  // Skip lives with no real beneficiaries: no spouse, partner or living child.
+  if (intestacyHeirs(sim).length === 0) return false;
   const candidates: string[] = [];
   const spouse = Object.values(sim.state.npcs).find((npc) => isAlive(npc) && (npc.bond === 'spouse' || npc.bond === 'partner'));
   if (spouse) candidates.push(spouse.id);
