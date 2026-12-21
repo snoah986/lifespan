@@ -188,3 +188,11 @@ Did: connected sanctions, policy changes and crime events to `applyEconomyShock`
 Files: `src/systems/economy.ts`, `src/systems/economy.test.ts`, `src/paths/politics.ts`, `src/paths/crime.ts`, `src/paths/fraud.ts`, `src/systems/war.ts`, `src/systems/spy.ts`, `src/systems/royalty.ts`, `src/engine/anchors.ts`, `src/engine/events.ts`, docs.
 Checks: `npm run typecheck` exit 0; `npm test` 192 files / 1478 passed; `npm run validate:content` exit 0.
 Assumed: side-effect shocks stay silent in the Inbox (their ActionRecords are kept and linked with `causedBy` where the parent action has an id); national scope for sanctions/policy, player-city scope for crime.
+
+### 2026-12-21 — A-BUG-02 snitch risk save migration — REVIEW
+Did: exported `baseSnitchRisk` and added `resetStoredSnitchRisk(sim)` in `src/systems/npcMemory.ts`; `Game.load` now runs it after deserialising so old saves with inflated stored `snitchRisk` values get today's base risk instead of the compounded value. Added migration test in `src/engine/saveMigration.test.ts`.
+Files: `src/systems/npcMemory.ts`, `src/engine/game.ts`, `src/engine/saveMigration.test.ts`, docs.
+Checks: `npm run typecheck` exit 0; `npm test` 203 files / 1534 passed; `npm run validate:content` exit 0; focused tests 4/4.
+Assumed: only stored values are migrated; NPCs without a stored value already read the base risk, and loyalty/grudge/relationship/heat inputs are unchanged.
+Next: A-S-01.
+Fix: migration now runs once on saves without `snitchRiskMigrated` and marks the state; new lives start marked, so save → load → continue stays deterministic.

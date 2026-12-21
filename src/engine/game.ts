@@ -69,7 +69,7 @@ import { tickVices } from '../systems/vices';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
 import { auditStash } from '../systems/lifestyle';
-import { tickNpcMemory } from '../systems/npcMemory';
+import { resetStoredSnitchRisk, tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
 import { footballBirthday, footballView, joinFootball, leaveFootball, resolveFootballChoice, setDoubleUp, setTrainingFocus, tickFootball, type FootballView, type TrainingFocus } from '../systems/football';
 import {
@@ -224,7 +224,9 @@ export class Game {
   }
 
   static load(json: string, content: LoadedContent, opts: GameOptions = {}): Game {
-    return new Game(deserialiseState(json), content, opts);
+    const game = new Game(deserialiseState(json), content, opts);
+    resetStoredSnitchRisk(game.sim);
+    return game;
   }
 
   save(): string {

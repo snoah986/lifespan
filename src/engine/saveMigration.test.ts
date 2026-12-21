@@ -4,6 +4,7 @@ import { createLifeState } from './creation';
 import { Game } from './game';
 import { money, sub } from './money';
 import { purchasePlan, takeMortgage, tickHousing } from '../systems/housing';
+import { baseSnitchRisk } from '../systems/npcMemory';
 
 const content = loadContentDir('content');
 
@@ -30,6 +31,21 @@ describe('legacy save migration across authored systems', () => {
     expect(loaded.business?.positions[0]).toMatchObject({ assetId: 'legacy_company', shares: 1, currentValue: money('GBP', 10_000n) });
     expect(loaded.justiceLedger).toEqual([]);
     expect(loaded.politics).toEqual({ bills: [] });
+  });
+
+  it('resets inflated stored snitch risk from old saves to the base value', () => {
+    const game = Game.start(createLifeState('legacy-snitch-save', { year: 2000 }, content), content);
+    const npc = Object.values(game.state.npcs).find((n) => n.relation) ?? Object.values(game.state.npcs)[0]!;
+    const expected = baseSnitchRisk(game.sim, npc);
+    npc.snitchRisk = 95;
+    const raw = JSON.parse(game.save());
+    delete raw.snitchRiskMigrated;
+    const loaded = Game.load(JSON.stringify(raw), content).state;
+    expect(loaded.npcs[npc.id]!.snitchRisk).toBe(expected);
+    // A save written by the current version keeps its own stored risk.
+    npc.snitchRisk = 70;
+    const current = Game.load(game.save(), content).state;
+    expect(current.npcs[npc.id]!.snitchRisk).toBe(70);
   });
 
   it('gives a mortgage from before the housing update a term, a rate and a clean history', () => {

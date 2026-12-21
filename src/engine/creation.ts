@@ -168,6 +168,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free', city: City): GameSta
     sessions: [],
     anchorLog: [],
     headlines: [],
+    snitchRiskMigrated: true,
     world: {},
     business: { companies: [], positions: [] },
     politics: { bills: [] },

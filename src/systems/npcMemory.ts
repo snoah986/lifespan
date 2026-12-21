@@ -18,7 +18,7 @@ export function snitchRiskOf(sim: Sim, npc: Npc): number {
 }
 
 /** What loyalty, grudges, the heat and how they feel about you say right now, before neglect or a favour moves it. */
-function baseSnitchRisk(sim: Sim, npc: Npc): number {
+export function baseSnitchRisk(sim: Sim, npc: Npc): number {
   const crime = paths(sim).crime;
   const heat = crime.active ? crime.heat : 0;
   return clamp(Math.round((100 - loyaltyOf(npc)) * 0.7 + npc.grudge * 1.2 + heat * 0.15 - npc.relationship * 0.2), 0, 100);
@@ -61,6 +61,15 @@ export function investInNpc(sim: Sim, npcId: string): string {
   npc.lastMemoryDay = sim.state.day;
   log(sim, { kind: 'system', title: `Time bought with ${npc.firstName}`, text: 'A favour, a loan, a weekend paid for. It is not friendship, but it is remembered as one.', significance: 2, npcIds: [npc.id], eventId: 'npc_invest' });
   return `${npc.firstName} remembers this. Loyalty rises; the chance they talk falls.`;
+}
+
+/** Save migration: older saves stored snitch risk that only ever climbed. Reset each stored value to today's base. */
+export function resetStoredSnitchRisk(sim: Sim): void {
+  if (sim.state.snitchRiskMigrated) return;
+  for (const npc of Object.values(sim.state.npcs)) {
+    if (npc.snitchRisk !== undefined) npc.snitchRisk = baseSnitchRisk(sim, npc);
+  }
+  sim.state.snitchRiskMigrated = true;
 }
 
 /** Twice-yearly drift: loyalty hardens, resentment ferments, and heat gives the nervous somewhere to talk. */
