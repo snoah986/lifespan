@@ -174,6 +174,37 @@ export interface TravelState {
   denied?: string;
 }
 
+/** A named object with a provenance record (DESIGN.md §10.3, A-M2-05). */
+export type HeirloomKind = 'ring' | 'watch' | 'jewellery' | 'medal' | 'book' | 'tool' | 'furniture' | 'tape' | 'badge' | 'vehicle' | 'weapon' | 'other';
+export interface HeirloomEvent {
+  day: Day;
+  /** How it came to this owner or what happened to it. */
+  kind: 'made' | 'bought' | 'gifted' | 'inherited' | 'bequeathed' | 'pawned' | 'sold' | 'lost' | 'stolen' | 'recovered' | 'event';
+  /** Owner after the event. */
+  ownerId: string;
+  ownerName: string;
+  /** Giver or previous owner, for gifted / inherited / bequeathed. */
+  fromId?: string;
+  fromName?: string;
+  /** Short note or content id for what happened (e.g. 'wedding', 'promotion', 'will', 'estate', 'no_heir'). */
+  note?: string;
+}
+export interface Heirloom {
+  id: string;
+  name: string;
+  kind: HeirloomKind;
+  /** Cash value if sold or pawned today. */
+  value: Money;
+  ownerId: string;
+  ownerName: string;
+  /** Day it entered the family. */
+  since: Day;
+  /** Every owner and what happened, oldest first. */
+  provenance: HeirloomEvent[];
+  /** Who the current owner wants it to go to in the will (specific bequest). */
+  bequestTo?: string;
+}
+
 /** Memoirs, docuseries and the heir hand-off (systems/memoir.ts). */
 export interface MemoirState {
   works: { kind: 'memoir' | 'docuseries'; title: string; day: Day; earned: Money }[];
@@ -551,6 +582,8 @@ export interface LegacyRecord {
   properties?: { kind: string; value: Money }[];
   rivals?: { id: string; name: string; grudge: number }[];
   inheritedTitle?: string;
+  /** Named heirlooms this person received or held (A-M2-05). */
+  heirloomIds?: string[];
 }
 
 /** One property in the player's portfolio (src/world/property.ts). */
@@ -800,6 +833,8 @@ export interface GameState {
   travel?: TravelState;
   /** Memoirs, docuseries and the groomed heir. */
   memoir?: MemoirState;
+  /** Named objects with a provenance record, passed through wills (systems/heirlooms.ts, A-M2-05). */
+  heirlooms?: Heirloom[];
   /** Consequences waiting for their day (engine/lifeEvents.ts). */
   delayedCallbacks?: {
     id: string;

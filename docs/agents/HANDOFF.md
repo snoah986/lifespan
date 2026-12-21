@@ -213,3 +213,11 @@ Systems implementation is on branch `codex/business-redesign` in its own worktre
 
 Freebuff can keep the existing UI calls: public signatures are preserved. The shared action record and Inbox can be read with `actionFlow(sim)` / `actionInbox(sim)` from `src/engine/actions.ts`. Notable-person contract offers remain the separate A-BZ-04 milestone; no contract UI should call `src/minigames/` directly or create a second business ledger.
 
+### 2026-12-21 — A-M2-05 heirlooms (for B and C)
+For B (`src/ui/`):
+- `state.heirlooms?: Heirloom[]` (`src/engine/state.ts`): each has `id`, `name`, `kind` (`ring | watch | jewellery | medal | book | tool | furniture | tape | badge | vehicle | weapon | other`), `value` (`Money`), `ownerId`, `ownerName`, `since`, `provenance` (oldest first: `day`, `kind` (`made | bought | gifted | inherited | bequeathed | pawned | sold | lost | stolen | recovered | event`), `ownerId`, `ownerName`, optional `fromId`, `fromName`, `note`) and optional `bequestTo`.
+- Use `playerHeirlooms(sim)` from `src/systems/heirlooms.ts` for the player's objects; `HEIRLOOM_KIND_LABELS` maps kinds to plain words. `bequeathHeirloom(sim, heirloomId, toId?)` sets/clears the will bequest and returns one sentence; `willPreview(sim).heirlooms` lists each item with `toId`/`toName`.
+- Chronicle/Desk: `recordHeirloomEvent` adds history rows; `LegacyRecord.heirloomIds` lists the ids each heir received.
+For C (`content/`):
+- Events and grammar can read `{{heirloom.name}}`, `{{heirloom.kind}}`, `{{heirloom.owner}}`, `{{heirloom.owners}}` (number of provenance rows) and `{{heirloom.value}}`. The engine creates one family keepsake at birth and a wedding ring on marriage; a content `heirloom` effect for event-created objects would be a new contract and needs the owner's approval.
+

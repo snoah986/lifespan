@@ -16,7 +16,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-M2-02 | M2 | A | Wills as a real life beat; intestacy from the laws pack | DONE | feat/a-m2-02-wills |
 | A-M2-03 | M2 | A | Descendants simulated as full NPCs (â‰¥ 1.2 per life) | TODO | |
 | A-M2-04 | M2 | A | World State passes to the heir | TODO | |
-| A-M2-05 | M2 | A | Heirlooms with a history | TODO | |
+| A-M2-05 | M2 | A | Heirlooms with a history | REVIEW | feat/a-m2-05-heirlooms |
 | A-M2-06 | M2 | A | Contacts & Leverage book on the favour/grudge ledger | TODO | |
 | A-M2-07 | M2 | A | Causality across generations | TODO | |
 | A-M2-08 | M2 | A | Sealed ancestor folder in the save | TODO | |
