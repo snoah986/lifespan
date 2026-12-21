@@ -8,6 +8,7 @@ import { addMoney, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
 import { multiply, neg } from '../engine/money';
 import { paths } from '../paths/paths';
 import type { Npc } from '../engine/state';
+import { recordLeverage, syncContacts } from './contacts';
 
 export function loyaltyOf(npc: Npc): number {
   return npc.loyalty ?? clamp(Math.round(50 + npc.relationship * 0.4 - npc.grudge * 1.5 + npc.favour * 2), 0, 100);
@@ -59,6 +60,8 @@ export function investInNpc(sim: Sim, npcId: string): string {
   npc.favour = clamp(npc.favour + 1, 0, 20);
   npc.snitchRisk = Math.max(0, snitchRiskOf(sim, npc) - 10);
   npc.lastMemoryDay = sim.state.day;
+  recordLeverage(sim, npc.id, 'favour', 1, 'Time bought and remembered', 'invest');
+  syncContacts(sim);
   log(sim, { kind: 'system', title: `Time bought with ${npc.firstName}`, text: 'A favour, a loan, a weekend paid for. It is not friendship, but it is remembered as one.', significance: 2, npcIds: [npc.id], eventId: 'npc_invest' });
   return `${npc.firstName} remembers this. Loyalty rises; the chance they talk falls.`;
 }
@@ -88,6 +91,7 @@ export function tickNpcMemory(sim: Sim): void {
     npc.snitchRisk = clamp(risk, 0, 100);
     npc.arc = arcOf(npc) === 'drifting' ? undefined : (arcOf(npc) as Npc['arc']);
   }
+  syncContacts(sim);
   const informant = innerCircle(sim).find((npc) => npc.snitchRisk !== undefined && npc.snitchRisk >= 65 && npc.relationship < 30);
   if (informant && crime.active && crime.heat >= 25 && sim.rng.events.chance(0.22)) {
     informant.arc = 'informant';

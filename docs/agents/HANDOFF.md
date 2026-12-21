@@ -213,3 +213,9 @@ Systems implementation is on branch `codex/business-redesign` in its own worktre
 
 Freebuff can keep the existing UI calls: public signatures are preserved. The shared action record and Inbox can be read with `actionFlow(sim)` / `actionInbox(sim)` from `src/engine/actions.ts`. Notable-person contract offers remain the separate A-BZ-04 milestone; no contract UI should call `src/minigames/` directly or create a second business ledger.
 
+### 2026-12-21 — A-M2-06 Contacts & Leverage book (for B)
+- `state.contacts?: ContactsBookState` (`src/engine/state.ts`): `contacts` (npc id → `ContactRecord` with `npcId`, `name`, `relation`, optional `knownFor` (public occupation or relation), `favour`, `grudge`, `alive`, dates, `leverage: LeverageEntry[]`), `calledIn`, `dirtFound`, plus cooldown maps. Hidden traits are never stored in it.
+- `contactRows(sim, { sort?: 'name' | 'favour' | 'grudge' | 'leverage', includeDead?: boolean })` in `src/systems/contacts.ts` returns the book rows (`npcId`, `name`, `relation`, `knownFor?`, `favour`, `grudge`, `alive`, unspent `leverage`, `leverageCount`, `lastTouchedDay?`, `metDay?`). `favour` is what they owe the player; `grudge` is what they hold against the player.
+- Actions (each returns an `ActionResolution` with `outcome?.text` and files an Inbox entry): `callInFavour(sim, npcId)`, `digForDirt(sim, npcId)`, `useLeverage(sim, npcId, leverageId?)`. They resolve through `life.*` in the shared action flow; read `resolution.outcome?.ok`, `.outcome` (`favour_called`, `dirt_found`, `nothing_found`, `leverage_used`, `refused`) and `.text`.
+- `LEVERAGE_KIND_LABELS` maps leverage kinds to plain words; `recordLeverage` adds rows from other systems.
+
