@@ -213,3 +213,8 @@ Systems implementation is on branch `codex/business-redesign` in its own worktre
 
 Freebuff can keep the existing UI calls: public signatures are preserved. The shared action record and Inbox can be read with `actionFlow(sim)` / `actionInbox(sim)` from `src/engine/actions.ts`. Notable-person contract offers remain the separate A-BZ-04 milestone; no contract UI should call `src/minigames/` directly or create a second business ledger.
 
+### 2026-12-21 — A-M2-07 cross-generation causality (for B)
+- `state.ancestors?: AncestorRecord[]` (`src/engine/state.ts`) holds each dead ancestor's key public events (`id`, `day`, `age`, `kind`, `title`, `text`, `significance`, optional `eventId`, `npcIds`, `causes`). `buildChronicle(state)` now also returns `ancestors` and its `causality[].causes[]` rows may carry `ancestor` (name) and `generation` when the cause is an ancestor's event. Existing cause rows are unchanged.
+- `ChronicleView.tsx` can show `x.ancestor` when present and list `c.ancestors` in a family-record section; no engine call is needed beyond `buildChronicle`.
+- `resolvePath` reads `ancestor.name`, `ancestor.relation`, `ancestor.generation`, `ancestor.events` for content conditions/text.
+

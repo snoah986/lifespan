@@ -3,6 +3,7 @@ import { createRngSet } from './rng';
 import { ageOf } from './sim';
 import { add, sub, zero, type Money } from './money';
 import { emptyPaths } from '../paths/types';
+import { recordAncestorHandover } from './ancestry';
 import type { GameState, Npc, Player } from './state';
 
 /** What already sits in the family's name and should not also be handed over as cash. */
@@ -75,6 +76,9 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   next.recentLifeEventIds = [...(state.recentLifeEventIds ?? state.lifeEvents?.recent ?? [])].slice(-48);
   next.delayedCallbacks = [];
   next.annals = [];
+  // Keep the ancestor's key events and causes so the new life's Chronicle links back to them (A-M2-07).
+  const ancestry = recordAncestorHandover(state);
+  next.ancestors = ancestry.ancestors;
   next.log = [{
     day: next.day,
     age: ageOf(player, next.day),
@@ -82,6 +86,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
     title: 'A new chapter',
     text: `${player.firstName} ${player.surname} takes over the family story. The house, savings and old rivals stay in the family; their share of the estate is already counted in what they hold.`,
     significance: 5,
+    ...(ancestry.causeIds.length ? { causes: ancestry.causeIds } : {}),
   }];
   return next;
 }

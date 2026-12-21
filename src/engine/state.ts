@@ -553,6 +553,39 @@ export interface LegacyRecord {
   inheritedTitle?: string;
 }
 
+/** One cause from an ancestor's life, kept for the cross-generation Chronicle (engine/ancestry.ts, A-M2-07). */
+export interface AncestorMemoryCause {
+  interaction: string;
+  day: Day;
+  age: number;
+  npc: string;
+}
+/** One key event from an ancestor's life: public log data and its own causes, never hidden traits. */
+export interface AncestorEvent {
+  /** Stable cause id for cross-generation links (`anc_<ancestorId>_<index>`). */
+  id: string;
+  day: Day;
+  age: number;
+  kind: LogEntry['kind'];
+  title: string;
+  text: string;
+  significance: number;
+  eventId?: string;
+  npcIds?: string[];
+  causes?: AncestorMemoryCause[];
+}
+/** A dead ancestor's record, carried into the next generation's save. */
+export interface AncestorRecord {
+  id: string;
+  name: string;
+  relation: string;
+  /** Generation in the dynasty (0 = founder). */
+  generation: number;
+  diedDay?: Day;
+  age?: number;
+  events: AncestorEvent[];
+}
+
 /** One property in the player's portfolio (src/world/property.ts). */
 export interface OwnedProperty {
   id: string;
@@ -846,6 +879,8 @@ export interface GameState {
   /** A world-bridge minigame session in progress (engine/bridges.ts). Cleared on load. */
   openBridgeSession?: { spec: BridgeSpec; sessionId: string; archetype: string };
   legacy: LegacyRecord[];
+  /** Dead ancestors' key events for cross-generation causality (A-M2-07). */
+  ancestors?: AncestorRecord[];
   /** One snapshot per birthday for the analytics views (engine/annals.ts); absent in older saves. */
   annals?: AnnalSnapshot[];
   /** Recent cross-system ripples (engine/ripples.ts), newest last. */
