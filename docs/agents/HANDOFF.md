@@ -224,4 +224,9 @@ For B (`src/ui/`):
 - Chronicle/Desk: `recordHeirloomEvent` adds history rows; `LegacyRecord.heirloomIds` lists the ids each heir received.
 For C (`content/`):
 - Events and grammar can read `{{heirloom.name}}`, `{{heirloom.kind}}`, `{{heirloom.owner}}`, `{{heirloom.owners}}` (number of provenance rows) and `{{heirloom.value}}`. The engine creates one family keepsake at birth and a wedding ring on marriage; a content `heirloom` effect for event-created objects would be a new contract and needs the owner's approval.
+### 2026-12-21 — A-M2-06 Contacts & Leverage book (for B)
+- `state.contacts?: ContactsBookState` (`src/engine/state.ts`): `contacts` (npc id → `ContactRecord` with `npcId`, `name`, `relation`, optional `knownFor` (public occupation or relation), `favour`, `grudge`, `alive`, dates, `leverage: LeverageEntry[]`), `calledIn`, `dirtFound`, plus cooldown maps. Hidden traits are never stored in it.
+- `contactRows(sim, { sort?: 'name' | 'favour' | 'grudge' | 'leverage', includeDead?: boolean })` in `src/systems/contacts.ts` returns the book rows (`npcId`, `name`, `relation`, `knownFor?`, `favour`, `grudge`, `alive`, unspent `leverage`, `leverageCount`, `lastTouchedDay?`, `metDay?`). `favour` is what they owe the player; `grudge` is what they hold against the player.
+- Actions (each returns an `ActionResolution` with `outcome?.text` and files an Inbox entry): `callInFavour(sim, npcId)`, `digForDirt(sim, npcId)`, `useLeverage(sim, npcId, leverageId?)`. They resolve through `life.*` in the shared action flow; read `resolution.outcome?.ok`, `.outcome` (`favour_called`, `dirt_found`, `nothing_found`, `leverage_used`, `refused`) and `.text`.
+- `LEVERAGE_KIND_LABELS` maps leverage kinds to plain words; `recordLeverage` adds rows from other systems.
 

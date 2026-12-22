@@ -241,6 +241,47 @@ export interface Heirloom {
   bequestTo?: string;
 }
 
+/** Contacts & Leverage book (systems/contacts.ts, A-M2-06). Hidden traits are never stored here. */
+export type LeverageKind = 'favour' | 'grudge' | 'secret' | 'blackmail' | 'bribe' | 'shared_history';
+export interface LeverageEntry {
+  id: string;
+  kind: LeverageKind;
+  /** 1–5: how strong the hold is. */
+  weight: number;
+  /** Plain words for what is held; never a hidden trait. */
+  label: string;
+  day: Day;
+  /** Where it came from: action kind, event id or `ledger`. */
+  source: string;
+  /** Day it was spent; unspent while absent. */
+  usedDay?: Day;
+}
+export interface ContactRecord {
+  npcId: string;
+  name: string;
+  /** Public role or relation in plain words (occupation, bond, relation), never a hidden trait. */
+  knownFor?: string;
+  relation: string;
+  /** Mirrors `Npc.favour`: what they owe the player, 0–20. */
+  favour: number;
+  /** Mirrors `Npc.grudge`: what they hold against the player, 0–20. */
+  grudge: number;
+  alive: boolean;
+  metDay?: Day;
+  lastTouchedDay?: Day;
+  leverage: LeverageEntry[];
+}
+export interface ContactsBookState {
+  contacts: Record<string, ContactRecord>;
+  seq: number;
+  /** Last day a favour was called in from each contact. */
+  lastCalledDay?: Record<string, Day>;
+  /** Last day dirt was dug on each contact. */
+  lastDugDay?: Record<string, Day>;
+  calledIn: number;
+  dirtFound: number;
+}
+
 /** Memoirs, docuseries and the heir hand-off (systems/memoir.ts). */
 export interface MemoirState {
   works: { kind: 'memoir' | 'docuseries'; title: string; day: Day; earned: Money }[];
@@ -879,6 +920,8 @@ export interface GameState {
   family?: FamilyState;
   /** Named objects with a provenance record, passed through wills (systems/heirlooms.ts, A-M2-05). */
   heirlooms?: Heirloom[];
+  /** Contacts & Leverage book, built on the favour/grudge ledger (A-M2-06). */
+  contacts?: ContactsBookState;
   /** Consequences waiting for their day (engine/lifeEvents.ts). */
   delayedCallbacks?: {
     id: string;

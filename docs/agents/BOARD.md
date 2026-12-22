@@ -17,7 +17,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-M2-03 | M2 | A | Descendants simulated as full NPCs (≥ 1.2 per life) | REVIEW | feat/a-m2-03-descendants |
 | A-M2-04 | M2 | A | World State passes to the heir | REVIEW | feat/a-m2-04-world-state-to-heir |
 | A-M2-05 | M2 | A | Heirlooms with a history | REVIEW | feat/a-m2-05-heirlooms |
-| A-M2-06 | M2 | A | Contacts & Leverage book on the favour/grudge ledger | TODO | |
+| A-M2-06 | M2 | A | Contacts & Leverage book on the favour/grudge ledger | REVIEW | feat/a-m2-06-contacts-leverage |
 | A-M2-07 | M2 | A | Causality across generations | TODO | |
 | A-M2-08 | M2 | A | Sealed ancestor folder in the save | TODO | |
 | A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | TODO | |
