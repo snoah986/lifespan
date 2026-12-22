@@ -172,7 +172,17 @@ function candidates(sim: Sim, role: Role, taken: Set<string>): Npc[] {
   }
 }
 
-function createForRole(sim: Sim, role: Role): Npc | undefined {
+/** True when some outcome of this event makes the role the player's partner. */
+function courts(ev: EventDef, roleId: string): boolean {
+  return ev.choices.some((c) => c.outcomes.some((o) => o.effects.some((e) => e.type === 'bond' && e.role === roleId && (e.bond === 'partner' || e.bond === 'spouse'))));
+}
+
+/** Somebody the player could plausibly fall for: near their age, and an adult whenever the player is one. */
+function nearInAge(age: number, theirs: number): boolean {
+  return age < 18 ? theirs < 18 && Math.abs(theirs - age) <= 1 : theirs >= Math.max(18, age - 10) && theirs <= age + 10;
+}
+
+function createForRole(sim: Sim, role: Role, courted: boolean): Npc | undefined {
   const rng = sim.rng.npc;
   const age = playerAge(sim);
   const peerAge = Math.max(0, age + rng.int(-1, 1));
@@ -201,9 +211,9 @@ function createForRole(sim: Sim, role: Role): Npc | undefined {
         ? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(32, 60)), context: 'work', occupation: sim.state.player.retired ? 'former manager' : undefined, isBoss: true })
         : undefined;
     case 'neighbour':
-      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, adultAge), context: 'neighbourhood' });
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, courted ? Math.max(age < 18 ? 0 : 18, peerAge) : adultAge), context: 'neighbourhood' });
     case 'new_person':
-      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age < 18 ? peerAge : rng.int(18, 70)), context: 'other' });
+      return createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, age < 18 ? peerAge : courted ? rng.int(Math.max(18, age - 7), age + 7) : rng.int(18, 70)), context: 'other' });
     default:
       return undefined; // family, partners, nemeses etc. are never invented to fill a role
   }
@@ -222,9 +232,10 @@ export function castRoles(sim: Sim, ev: EventDef, preset: Record<string, string>
       taken.add(baby.id);
       continue;
     }
-    const pool = candidates(sim, role, taken).filter((n) => check(sim, role.when, { ...roles, [role.id]: n.id }));
+    const courted = role.select !== 'partner' && role.select !== 'ex_partner' && courts(ev, role.id);
+    const pool = candidates(sim, role, taken).filter((n) => check(sim, role.when, { ...roles, [role.id]: n.id }) && (!courted || nearInAge(playerAge(sim), ageOf(n, sim.state.day))));
     let chosen: Npc | undefined = pool.length > 0 ? sim.rng.events.pick(pool) : undefined;
-    if (!chosen && (role.createIfMissing || role.select === 'new_person')) chosen = createForRole(sim, role);
+    if (!chosen && (role.createIfMissing || role.select === 'new_person')) chosen = createForRole(sim, role, courted);
     if (!chosen) return undefined;
     roles[role.id] = chosen.id;
     taken.add(chosen.id);

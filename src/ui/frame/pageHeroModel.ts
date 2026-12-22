@@ -94,24 +94,13 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         faces: [],
       };
     case 'people': {
-      const sorted = [...people].filter((n) => n.bond !== 'acquaintance' || Math.abs(n.relationship) >= 20).sort(byFeeling);
-      const warm = people.filter((n) => n.relationship >= 40).length;
-      const cold = people.filter((n) => n.relationship <= -20).length;
       const family = people.filter((n) => n.relation !== undefined).length;
-      const closest = [...people].sort((a, b) => b.relationship - a.relationship)[0];
-      const coldest = [...people].sort((a, b) => a.relationship - b.relationship)[0];
-      const lost = Object.values(s.npcs).filter((n) => !isAlive(n)).length;
       return {
         kicker: 'People',
         title: 'Your circle',
-        line: `${count(people.length, 'person', 'people')} in your life, ${family} of them family. ${count(warm, 'thinks', 'think')} well of you; ${cold === 0 ? 'nobody holds a grudge you know of' : `${cold} ${cold === 1 ? "doesn't" : "don't"}`}.`,
-        facts: [
-          { label: 'Closest', value: closest ? name(closest) : 'no one yet', tone: 'good' },
-          { label: 'Coolest towards you', value: coldest && coldest.relationship < 0 ? name(coldest) : 'no one', tone: coldest && coldest.relationship < 0 ? 'bad' : 'neutral' },
-          { label: 'On your side', value: String(warm), tone: 'good' },
-          { label: 'Lost', value: String(lost) },
-        ],
-        faces: sorted.slice(0, 10).map((n) => n.id),
+        line: family === 0 ? 'Friends, colleagues, and the ones who would rather not see you.' : 'Family, friends, and the ones who would rather not see you.',
+        facts: [],
+        faces: [],
       };
     }
     case 'family': {

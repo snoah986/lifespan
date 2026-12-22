@@ -2694,11 +2694,6 @@ em.down { color: var(--bad); }
   vertical-align: -0.05em;
 }
 
-.network svg {
-  max-width: 22rem;
-  margin: 0 auto;
-}
-
 .timeline {
   margin: 0.4rem 0 0.8rem;
 }
@@ -2781,16 +2776,6 @@ em.down { color: var(--bad); }
 }
 
 /* Analytics (Analytics.tsx) */
-.web-trends {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
-}
-
-.web-trends .spark {
-  height: 1.8rem;
-}
-
 .legacy-recap {
   background: var(--bg-raised);
   color: var(--ink);

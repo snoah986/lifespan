@@ -753,20 +753,6 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .frame-page .lock-note { padding: 1rem 1.2rem; border-radius: var(--radius-lg); border: 1px dashed var(--line-strong); background: rgba(0, 0, 0, 0.18); }
 .frame-page .empty { padding: 2rem; text-align: center; font-family: var(--serif); font-style: italic; color: var(--ink-faint); border: 1px dashed var(--line); border-radius: var(--radius-lg); }
 
-/* People as cards: the inner circle with loyalty in words, then everyone else in a grid of faces. */
-.circle-cards { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 0.8rem; }
-.circle-cards li { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'face id' 'facts facts' 'act act'; gap: 0.7rem 0.9rem; align-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); border-radius: var(--radius-lg); }
-.circle-cards li > .portrait, .circle-cards li > button:first-child { grid-area: face; }
-.circle-card-id { grid-area: id; display: flex; flex-direction: column; min-width: 0; }
-.circle-card-id .person-link { text-align: left; font-size: 1.05rem; }
-.circle-card-id .meta { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.circle-card-facts { grid-area: facts; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0; }
-.circle-card-facts div { padding: 0.5rem 0.7rem; border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
-.circle-card-facts dt { font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
-.circle-card-facts dd { margin: 0.2rem 0 0; font-family: var(--serif); font-size: 1rem; }
-.circle-card-facts .tone-good dd { color: var(--good); } .circle-card-facts .tone-bad dd { color: var(--bad); }
-.circle-card-act { grid-area: act; justify-self: start; padding: 0.4rem 0.9rem; background: none; border: 1px solid var(--accent-line); border-radius: var(--radius); color: var(--accent); font: inherit; font-size: 0.88rem; cursor: pointer; }
-.circle-card-act:hover, .circle-card-act:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 
 .frame-page .people-group { margin: 1.6rem 0 0; }
 .frame-page .people-group > h3 { display: flex; align-items: baseline; gap: 0.9rem; margin: 0 0 0.8rem; font-family: var(--serif); font-weight: 400; font-size: 1.4rem; text-transform: none; letter-spacing: 0; color: var(--ink); }
