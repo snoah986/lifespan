@@ -8,7 +8,7 @@
  * same after a save and a load, and stay on the market for three months.
  */
 import { dayFromYmd, yearOfDay, ymdFromDay, type Day } from '../engine/calendar';
-import { formatMoney, fromMajor, multiply, ratio, toMajor, type Money } from '../engine/money';
+import { DECIMAL_DAY, formatMoney, fromMajor, multiply, ratio, toMajor, type Money } from '../engine/money';
 import { createRng, type RandomStream } from '../engine/rng';
 import type { Sim } from '../engine/sim';
 import { STREETS } from '../data/streets';
@@ -100,8 +100,10 @@ const STEPS = [0.01, 0.025, 0.05, 0.125, 0.25, 0.5, 1, 5, 10, 25, 50, 100, 250, 
 function tidy(value: Money, day: Day, share: number): Money {
   const major = toMajor(value, day);
   if (major <= 0) return value;
-  let step = STEPS[0]!;
-  for (const s of STEPS) if (s <= major * share) step = s;
+  // Nobody asked for odd pence: before Decimal Day the smallest step is sixpence.
+  const steps = value.currency === 'GBP' && day < DECIMAL_DAY ? STEPS.filter((s) => s >= 0.025) : STEPS;
+  let step = steps[0]!;
+  for (const s of steps) if (s <= major * share) step = s;
   return fromMajor(value.currency, Math.max(step, Math.round(major / step) * step), day);
 }
 

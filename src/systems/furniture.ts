@@ -190,14 +190,14 @@ export function buyFurniture(sim: Sim, roomId: string, modelId: string): { ok: b
   const price = furniturePrice(sim, model);
   s.player.money = sub(s.player.money, price);
   const old = home.furniture.find((f) => f.room === room.id && FURNITURE[f.model]?.slot === model.slot);
+  if (old) delete old.room;
+  home.furniture.push({ id: `f${home.seq++}`, model: model.id, room: room.id, bought: s.day, paid: price, condition: 100 });
   let after = '';
   if (old) {
-    delete old.room;
     arrange(sim);
     const where = old.room ? roomsOf(placeOf(s), s).find((r) => r.id === old.room) : undefined;
     after = ` The ${FURNITURE[old.model]!.name.toLowerCase()} goes ${where ? `to the ${where.label.toLowerCase()}` : 'into storage'}.`;
   }
-  home.furniture.push({ id: `f${home.seq++}`, model: model.id, room: room.id, bought: s.day, paid: price, condition: 100 });
   return { ok: true, message: `${model.name}, ${formatMoney(price, { date: s.day })}. ${model.line}${after}` };
 }
 

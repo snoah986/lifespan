@@ -70,8 +70,10 @@ export function dealApplicants(sim: Sim, propertyId: string, record: LetRecord):
     const age = rng.int(22, 58);
     const last = surname(region, rng);
     const pays = rng.weighted<PayHabit>([{ item: 'steady', weight: 6 }, { item: 'late', weight: 3 }, { item: 'patchy', weight: 2 }]);
+    let first = givenName(region, sex, year - age, rng, last);
+    for (let k = 0; k < 6 && out.some((a) => a.firstName === first); k++) first = givenName(region, sex, year - age, rng, last);
     out.push({
-      firstName: givenName(region, sex, year - age, rng, last), surname: last, sex, age,
+      firstName: first, surname: last, sex, age,
       occupation: workOf(rng, d.city, classOf(d.city, d.area), sex, year), household: rng.pick(homes), habit: rng.pick(HABITS), reference: rng.pick(REFERENCES[pays]), pays,
     });
   }

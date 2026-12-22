@@ -85,6 +85,7 @@ function doWork(sim: Sim, d: Dwelling, id: WorkId, tenant: boolean): Outcome {
   if (offer.blocker) return no(offer.blocker);
   addMoney(sim, neg(offer.cost));
   Object.assign(d, afterWork(d, id));
+  if (id === 'decorate' || id === 'refurbish') d.papered = yearOfDay(sim.state.day);
   return { ok: true, message: `${offer.line} It costs ${show(sim, offer.cost)}.` };
 }
 
@@ -153,7 +154,7 @@ export function lodgerGoes(sim: Sim): Outcome {
 
 const NOISY = ['practises the trombone', 'has the television on for the whole street', 'puts up shelves at night', 'is teaching a dog to sing'] as const;
 
-function newNeighbour(sim: Sim, key: string, from: number, to: number): { npc: Npc; habit: string } {
+function newNeighbour(sim: Sim, key: string, from: number, to: number, taken: readonly string[] = []): { npc: Npc; habit: string } {
   const rng = streamFor(sim, key);
   const s = sim.state;
   const place = placeOf(s).dwelling;
@@ -165,7 +166,9 @@ function newNeighbour(sim: Sim, key: string, from: number, to: number): { npc: N
     sex, surname: last, birthDay: s.day - Math.round(age * 365.25) - rng.int(0, 300), bond: 'acquaintance', context: 'neighbourhood',
     occupation: age >= 66 ? 'retired' : workOf(rng, place.city, classOf(place.city, place.area), sex, yearOfDay(s.day)), relationship: rng.int(-4, 10),
   });
-  npc.firstName = givenName(region, sex, yearOfDay(npc.birthDay), rng, last);
+  // Two Davids over one fence is realism; it is also confusing.
+  const near = new Set([...household(s).map((h) => h.npc.firstName), ...taken, s.player.firstName]);
+  for (let i = 0; i < 6; i++) { npc.firstName = givenName(region, sex, yearOfDay(npc.birthDay), rng, last); if (!near.has(npc.firstName)) break; }
   return { npc, habit: rng.pick(HABITS) };
 }
 
@@ -182,8 +185,10 @@ export function knockNextDoor(sim: Sim): Outcome {
   if (neighboursOf(s).length) return no('You have met.');
   const home = homeOf(sim);
   const rng = streamFor(sim, `next-door:${place.dwelling.id}`);
+  const met: string[] = [];
   const people = [0, 1].map((i) => {
-    const { npc, habit } = newNeighbour(sim, `neighbour:${place.dwelling.id}:${i}`, 28, 78);
+    const { npc, habit } = newNeighbour(sim, `neighbour:${place.dwelling.id}:${i}`, 28, 78, met);
+    met.push(npc.firstName);
     const noisy = rng.chance(0.3);
     return { npcId: npc.id, habit: noisy ? rng.pick(NOISY) : habit, noisy };
   });

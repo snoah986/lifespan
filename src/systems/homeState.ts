@@ -17,7 +17,7 @@ import { FURNITURE, inOwnRoom, itemWorks, starterItems } from './furniture';
 type Housing = NonNullable<GameState['player']['assets']>['housing'];
 
 export function homeOf(sim: Sim): HomeState {
-  return (sim.state.home ??= { furniture: [], lets: {}, seq: 0 });
+  return (sim.state.home ??= { who: sim.state.player.id, furniture: [], lets: {}, seq: 0 });
 }
 
 const living = (s: GameState): Npc[] => Object.values(s.npcs).filter(isAlive);
@@ -366,6 +366,10 @@ export function settleHome(sim: Sim): void {
   const housing = s.player.assets?.housing;
   if (!housing) return;
   for (const property of s.property?.owned ?? []) ensureLet(sim, property);
+  if (s.home && s.home.who !== s.player.id) {
+    if (s.home.who) for (const key of ['past', 'warmed', 'carry', 'lastVisit', 'lastPurchaseMonth', 'neighbours'] as const) delete s.home[key];
+    s.home.who = s.player.id;
+  }
   const basis = basisOf(housing);
   const home = s.home;
   if (!basis) {

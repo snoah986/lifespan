@@ -32,6 +32,8 @@ export interface Dwelling {
   condition: number;
   /** Work done that stays done. */
   works: WorkId[];
+  /** The year the walls were last papered, when the player had it done. */
+  papered?: number;
   /** Comes with the landlord's furniture. */
   furnished?: boolean;
   /** A room the housing authority found in a hurry. */
@@ -148,6 +150,8 @@ export interface PastHome {
 }
 
 export interface HomeState {
+  /** Whose home record this is; an heir keeps the house and the furniture, not the parent's old addresses. */
+  who?: string;
   /** The home signed for or owned; absent while living with family or in a room nobody wrote down. */
   dwelling?: Dwelling;
   basis?: 'own' | 'private' | 'council';

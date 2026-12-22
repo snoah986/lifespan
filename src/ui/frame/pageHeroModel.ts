@@ -3,7 +3,7 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
-import { household, placeOf } from '../../systems/homeState';
+import { placeOf } from '../../systems/homeState';
 import { frontPageHeadline } from '../../engine/anchors';
 import { yearOfDay } from '../../engine/calendar';
 import { estateValue } from '../../engine/annals';
@@ -224,7 +224,7 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
           ...(h && mine && h.mortgageBalance.units > 0n ? [money(s, 'Still owed', h.mortgageBalance)] : []),
           ...(owned ? [{ label: 'Homes you let', value: String(owned) }] : []),
         ],
-        faces: household(s).slice(0, 6).map((x) => x.npc.id),
+        faces: [],
       };
     }
     case 'business': {

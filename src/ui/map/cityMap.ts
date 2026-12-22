@@ -6,9 +6,10 @@
  * This is a life sim's map, not a strategy map: it answers "where could I live, where are my people, where is my
  * business, where is it dangerous, what is near".
  */
+import { rentText } from '../../systems/homeMarket';
 import type { Game } from '../../engine/game';
 import type { Money } from '../../engine/money';
-import { formatMoney } from '../../engine/money';
+
 import { yearOfDay } from '../../engine/calendar';
 import { ageOf, isAlive } from '../../engine/sim';
 import type { City } from '../../world/historyTypes';
@@ -190,7 +191,7 @@ export function cityMap(game: Game): CityMap {
       x: pos.x,
       y: pos.y,
       rent: rents[i]!,
-      rentText: `${formatMoney(rents[i]!, { date: s.day })} a week`,
+      rentText: rentText(rents[i]!, city, s.day),
       values: {
         live: rentRel,
         people: Math.min(1, (people[d.name]?.length ?? 0) / 4),
@@ -199,7 +200,7 @@ export function cityMap(game: Game): CityMap {
         services: Math.max(0, Math.min(1, (pr.transitBp + pr.opportunityBp + 600) / 4000)),
       },
       words: [
-        { label: 'Rent', value: `${formatMoney(rents[i]!, { date: s.day })} a week` },
+        { label: 'Rent', value: `${rentText(rents[i]!, city, s.day)} for a room` },
         { label: 'Transport', value: word(pr.transitBp, ['poor', 'patchy', 'good', 'excellent']) },
         { label: 'Work within reach', value: word(pr.opportunityBp, ['scarce', 'some', 'plenty', 'a great deal']) },
         { label: 'Streets', value: word(pr.crimeExposureBp, ['quiet', 'mostly quiet', 'rough in places', 'rough']) },
