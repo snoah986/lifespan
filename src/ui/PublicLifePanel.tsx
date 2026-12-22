@@ -89,6 +89,7 @@ function KnownPage({ game, onChange, onPlay, onPage = () => {} }: PageProps) {
   const path = s.player.paths.fame;
   const accounts = liveAccounts(game.sim);
   const apps = platformsNow(game.sim);
+  const online = deviceAbilities(game.sim).has('internet');
   const nextMove = path.lastActionDay !== undefined && s.day - path.lastActionDay < ACTION_COOLDOWN_DAYS ? path.lastActionDay + ACTION_COOLDOWN_DAYS : undefined;
   const groups = PUBLIC_LIFE_TABS.find((t) => t.id === tab)!.groups;
   const hasGroup = path.active && game.pathActions().some((a) => a.path === 'fame' && (groups as readonly string[]).includes(a.group ?? '') && a.id !== 'fame_start');
@@ -96,10 +97,10 @@ function KnownPage({ game, onChange, onPlay, onPage = () => {} }: PageProps) {
     <div className="public-life">
       <FrontPage game={game} />
       {!isKnown(game.sim) && <p className="fl-lede">That was a while ago. People still say your name, but as a question.</p>}
-      {(accounts.length > 0 || (apps.length > 0 && deviceAbilities(game.sim).has('internet'))) && (
+      {(accounts.length > 0 || apps.length > 0) && (
         <p className="fl-social-link">
-          <button data-nav type="button" onClick={() => onPage('social')}>
-            {accounts.length ? `Your apps: ${accounts.map((a) => `${platformById(game.sim, a.platformId)?.name}, ${following(a.followers)}`).join(' · ')}` : `You are not on ${apps.slice(0, 2).map((p) => p.name).join(' or ')}. See the apps`}
+          <button data-nav type="button" onClick={() => onPage(accounts.length || online ? 'social' : 'shop')}>
+            {accounts.length ? `Your apps: ${accounts.map((a) => `${platformById(game.sim, a.platformId)?.name}, ${following(a.followers)}`).join(' · ')}` : `You are not on ${apps.slice(0, 2).map((p) => p.name).join(' or ')}. ${online ? 'See the apps' : 'Look for a phone or computer'}`}
           </button>
         </p>
       )}
