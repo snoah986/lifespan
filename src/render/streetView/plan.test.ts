@@ -140,3 +140,60 @@ describe('street planning', () => {
     expect(plan.buildings.find((building) => building.location.id === 'home')?.neighbour).toBeNull();
   });
 });
+
+describe('city and era plan cues', () => {
+  const cityProps = (
+    city: StreetViewProps['neighbourhood']['city'],
+    era: StreetViewProps['era'] = '2020s',
+  ): StreetViewProps =>
+    props({
+      era,
+      year: era === '1950s' ? 1955 : 2024,
+      neighbourhood: { name: 'X', wealth: 0.5, decay: 0.2, city },
+    });
+
+  const terraces = (plan: ReturnType<typeof createStreetPlan>) =>
+    plan.buildings.filter((building) => building.style === 'terrace');
+
+  it('builds stoops and fire escapes in New York, balconies in Berlin, plain terraces in London', () => {
+    const london = createStreetPlan(cityProps('london'), stream());
+    const newYork = createStreetPlan(cityProps('new_york'), stream());
+    const berlin = createStreetPlan(cityProps('berlin'), stream());
+
+    expect(terraces(london).length).toBeGreaterThan(0);
+    expect(terraces(london).every((b) => !b.hasStoop && !b.hasBalcony && !b.hasFireEscape)).toBe(true);
+    expect(terraces(newYork).every((b) => b.hasStoop && !b.hasBalcony)).toBe(true);
+    expect(terraces(newYork).some((b) => b.hasFireEscape)).toBe(true);
+    expect(terraces(berlin).every((b) => b.hasBalcony && !b.hasStoop)).toBe(true);
+    expect(new Set(terraces(london).map((b) => b.heightFactor))).not.toEqual(
+      new Set(terraces(newYork).map((b) => b.heightFactor)),
+    );
+  });
+
+  it('is deterministic per city and stream, and changes with the city', () => {
+    for (const city of ['london', 'new_york', 'berlin'] as const) {
+      expect(createStreetPlan(cityProps(city), stream())).toEqual(
+        createStreetPlan(cityProps(city), stream()),
+      );
+    }
+    const a = createStreetPlan(cityProps('london'), stream());
+    const b = createStreetPlan(cityProps('berlin'), stream());
+    expect(a).not.toEqual(b);
+    expect(a.buildings.some((building) => building.hasBalcony)).toBe(false);
+    expect(b.buildings.some((building) => building.hasBalcony)).toBe(true);
+    expect(a.buildings.map((building) => building.heightFactor)).not.toEqual(
+      b.buildings.map((building) => building.heightFactor),
+    );
+  });
+
+  it('shows shop neon only in later eras', () => {
+    const oldShop = createStreetPlan(cityProps('london', '1950s'), stream()).buildings.find(
+      (building) => building.style === 'shop',
+    );
+    const newShop = createStreetPlan(cityProps('london', '2020s'), stream()).buildings.find(
+      (building) => building.style === 'shop',
+    );
+    expect(oldShop?.hasNeon).toBe(false);
+    expect(newShop?.hasNeon).toBe(true);
+  });
+});

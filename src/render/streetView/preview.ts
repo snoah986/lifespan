@@ -19,6 +19,7 @@ import streetView, { DEFAULT_LOCATIONS } from './index';
 
 const host = document.querySelector<HTMLDivElement>('#host');
 const eraSelect = document.querySelector<HTMLSelectElement>('#era');
+const citySelect = document.querySelector<HTMLSelectElement>('#city');
 const seasonSelect = document.querySelector<HTMLSelectElement>('#season');
 const weatherSelect = document.querySelector<HTMLSelectElement>('#weather');
 const wealthInput = document.querySelector<HTMLInputElement>('#wealth');
@@ -31,6 +32,7 @@ const selectedOutput = document.querySelector<HTMLElement>('#selected');
 if (
   !host ||
   !eraSelect ||
+  !citySelect ||
   !seasonSelect ||
   !weatherSelect ||
   !wealthInput ||
@@ -45,6 +47,7 @@ if (
 
 const hostElement: HTMLDivElement = host;
 const eraElement: HTMLSelectElement = eraSelect;
+const cityElement: HTMLSelectElement = citySelect;
 const seasonElement: HTMLSelectElement = seasonSelect;
 const weatherElement: HTMLSelectElement = weatherSelect;
 const wealthElement: HTMLInputElement = wealthInput;
@@ -56,18 +59,39 @@ const selectedElement: HTMLElement = selectedOutput;
 
 let instance: StreetViewHandle | null = null;
 
+/** Representative year per era, so shops and neon follow the chosen decade. */
+const ERA_YEARS: Record<Era, number> = {
+  '1940s': 1948,
+  '1950s': 1955,
+  '1960s': 1965,
+  '1970s': 1975,
+  '1980s': 1985,
+  '1990s': 1995,
+  '2000s': 2005,
+  '2010s': 2015,
+  '2020s': 2025,
+  future: 2035,
+};
+
 function currentProps(): StreetViewProps {
   const curtains = curtainsElement.checked ? 'open' : 'closed';
+  const era = eraElement.value as Era;
+  const city = cityElement.value as StreetViewProps['neighbourhood']['city'];
+  const names: Record<string, string> = {
+    london: 'Shepherd’s Bush',
+    new_york: 'Brooklyn',
+    berlin: 'Kreuzberg',
+  };
   return {
-    era: eraElement.value as Era,
+    era,
     season: seasonElement.value as Season,
     weather: weatherElement.value as Weather,
-    year: 1974,
+    year: ERA_YEARS[era] ?? 1974,
     neighbourhood: {
-      name: 'Shepherd’s Bush',
+      name: names[city] ?? 'Shepherd’s Bush',
       wealth: Number(wealthElement.value) / 100,
       decay: Number(decayElement.value) / 100,
-      city: 'london',
+      city,
     },
     home: { locationId: 'home', condition: Number(conditionElement.value) / 100 },
     neighbours: [
@@ -163,6 +187,7 @@ requestAnimationFrame(pollGamepads);
 /* ---------------------------------------------------------------- controls */
 
 eraElement.addEventListener('change', refresh);
+cityElement.addEventListener('change', refresh);
 seasonElement.addEventListener('change', refresh);
 weatherElement.addEventListener('change', refresh);
 wealthElement.addEventListener('input', refresh);

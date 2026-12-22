@@ -5,6 +5,7 @@
  * 24-bit RGB number; buildings, cars and pedestrians are coloured from here, never from images.
  */
 import type { Era, Season, Weather } from '../../contracts/render';
+import type { City } from '../../world/historyTypes';
 
 export interface EraPalette {
   readonly id: Era;
@@ -55,6 +56,8 @@ export interface EraPalette {
 }
 
 export interface ResolvedPalette extends EraPalette {
+  /** City the street belongs to; changes walls, street furniture and road markings. */
+  readonly city: City;
   readonly sky: number;
   readonly skyLow: number;
   readonly cloud: number;
@@ -85,6 +88,72 @@ export const ERAS: readonly Era[] = [
 
 export const SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 export const WEATHERS: readonly Weather[] = ['clear', 'overcast', 'rain', 'snow'];
+export const STREET_CITIES: readonly City[] = ['london', 'new_york', 'berlin'];
+
+/** City tints mixed lightly over the era palette so each decade keeps its identity. London is the base look. */
+interface CityTint {
+  readonly wall: number;
+  readonly wallAlt: number;
+  readonly brick: number;
+  readonly trim: number;
+  readonly door: number;
+  readonly pavement: number;
+  readonly road: number;
+  readonly awning: number;
+  readonly sign: number;
+  readonly accent: number;
+  readonly extraCars: readonly number[];
+}
+
+export const CITY_TINTS: Readonly<Record<City, CityTint | null>> = {
+  london: null,
+  new_york: {
+    wall: 0xb08260,
+    wallAlt: 0xc6a07a,
+    brick: 0x8f5440,
+    trim: 0x3f5a4a,
+    door: 0x5a3526,
+    pavement: 0xa1988c,
+    road: 0x44413d,
+    awning: 0x2f6b4f,
+    sign: 0x24302a,
+    accent: 0xe0b23a,
+    extraCars: [0xe0b23a, 0x2a2a2a],
+  },
+  berlin: {
+    wall: 0xd2ccbc,
+    wallAlt: 0xb4ac9a,
+    brick: 0x8a6a55,
+    trim: 0x4a4f56,
+    door: 0x46525e,
+    pavement: 0x9c9a94,
+    road: 0x464645,
+    awning: 0xc9782a,
+    sign: 0x2a2d30,
+    accent: 0xd9902a,
+    extraCars: [0xd8d2c0, 0x6a7f8a, 0xc9782a],
+  },
+};
+
+function cityPalette(base: EraPalette, city: City): EraPalette {
+  const tint = CITY_TINTS[city] ?? null;
+  if (!tint) return base;
+  const t = 0.42;
+  return {
+    ...base,
+    wall: mix(base.wall, tint.wall, t),
+    wallAlt: mix(base.wallAlt, tint.wallAlt, t),
+    brick: mix(base.brick, tint.brick, t),
+    trim: mix(base.trim, tint.trim, t),
+    door: mix(base.door, tint.door, t),
+    pavement: mix(base.pavement, tint.pavement, t),
+    road: mix(base.road, tint.road, t),
+    awning: mix(base.awning, tint.awning, t),
+    sign: mix(base.sign, tint.sign, t),
+    accent: mix(base.accent, tint.accent, 0.65),
+    carColors: [...base.carColors.map((color) => mix(color, tint.wall, 0.18)), ...tint.extraCars],
+  };
+}
 
 const INK = 0x14100c;
 
@@ -611,13 +680,14 @@ export const WEATHER_LOOKS: Readonly<Record<Weather, WeatherLook>> = {
   snow: { sky: 0xc9d3d8, skyLow: 0xe8eded, mixSky: 0.45, mixLow: 0.7, cloud: 0.85, brightness: 0.94, rain: 0 },
 };
 
-export function resolvePalette(era: Era, season: Season, weather: Weather): ResolvedPalette {
-  const base = ERA_PALETTES[era] ?? ERA_PALETTES['2020s'];
+export function resolvePalette(era: Era, season: Season, weather: Weather, city: City = 'london'): ResolvedPalette {
+  const base = cityPalette(ERA_PALETTES[era] ?? ERA_PALETTES['2020s'], city);
   const seasonLook = SEASON_LOOKS[season] ?? SEASON_LOOKS.summer;
   const weatherLook = WEATHER_LOOKS[weather] ?? WEATHER_LOOKS.clear;
 
   return {
     ...base,
+    city,
     sky: weatherLook.mixSky > 0 ? mix(base.sky, weatherLook.sky, weatherLook.mixSky) : base.sky,
     skyLow:
       weatherLook.mixLow > 0 ? mix(base.skyLow, weatherLook.skyLow, weatherLook.mixLow) : base.skyLow,

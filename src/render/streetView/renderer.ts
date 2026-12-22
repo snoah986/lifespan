@@ -41,13 +41,16 @@ import {
   drawBuilding,
   drawCar,
   drawFarSkyline,
+  drawHydrant,
   drawLampPost,
   drawPedestrian,
+  drawPhoneBox,
   drawPostBox,
   drawRoad,
   drawSky,
   drawTree,
   drawWeather,
+  drawWheelieBin,
   type DrawContext,
   type Flake,
 } from './art';
@@ -99,6 +102,7 @@ function propsSignature(props: StreetViewProps): string {
     props.season,
     props.weather,
     props.year,
+    props.neighbourhood.city,
     props.neighbourhood.wealth.toFixed(3),
     props.neighbourhood.decay.toFixed(3),
     props.home.condition.toFixed(3),
@@ -169,7 +173,7 @@ export class StreetView implements StreetViewHandle {
 
     const measured = this.measure();
     this.layout = computeSceneLayout(measured.width, measured.height);
-    this.palette = resolvePalette(props.era, props.season, props.weather);
+    this.palette = resolvePalette(props.era, props.season, props.weather, props.neighbourhood.city);
 
     // The only two draws on the injected stream: the street's structure, then the actor seed.
     this.plan = createStreetPlan(props, callbacks.rng);
@@ -398,7 +402,7 @@ export class StreetView implements StreetViewHandle {
   private rebuild(structureChanged: boolean): void {
     if (!this.app) return;
 
-    this.palette = resolvePalette(this.props.era, this.props.season, this.props.weather);
+    this.palette = resolvePalette(this.props.era, this.props.season, this.props.weather, this.props.neighbourhood.city);
     this.ctx = createDrawContext(this.palette, this.layout, this.props);
 
     if (structureChanged) {
@@ -459,9 +463,30 @@ export class StreetView implements StreetViewHandle {
       drawLampPost(this.propLayer, ctx, x);
     }
 
-    // Post box near the bus stop.
+    // Post box near the bus stop in the city's own livery.
     const busStop = street.buildings.find((building) => building.style === 'busStop');
     if (busStop) drawPostBox(this.propLayer, ctx, busStop.x + busStop.width * 0.92);
+
+    // City street furniture: phone kiosks, hydrants and wheelie bins.
+    const city = palette.city;
+    if (palette.props.phoneBox) {
+      for (let x = layout.slotWidth * 0.78; x < street.worldWidth; x += layout.slotWidth * 2.4) {
+        drawPhoneBox(this.propLayer, ctx, x);
+      }
+    }
+    if (city === 'new_york') {
+      for (let x = layout.slotWidth * 0.62; x < street.worldWidth; x += layout.slotWidth * 1.7) {
+        drawHydrant(this.propLayer, ctx, x);
+      }
+    }
+    if (palette.props.wheelieBins) {
+      street.buildings.forEach((building, index) => {
+        if (building.style === 'park' || building.style === 'busStop') return;
+        const binX = building.x + building.width * 0.07;
+        drawWheelieBin(this.propLayer, ctx, binX, index);
+        if (city === 'berlin') drawWheelieBin(this.propLayer, ctx, binX + 18 * s, index + 1);
+      });
+    }
 
     // Parked cars (era-shaped, deterministic colours from the building seeds).
     const carWidth = layout.height * 0.092;
