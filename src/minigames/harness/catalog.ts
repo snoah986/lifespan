@@ -241,6 +241,8 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
     skins: skins([
       { id: 'football_park', jobId: 'footballer', label: 'Edge of the box', palette: '1960s', year: 1962 },
       { id: 'football_stadium', jobId: 'footballer', label: 'Edge of the box', palette: '1990s', year: 1994 },
+    ]),
+  },
   {
     archetype: 'athletic_match',
     moduleId: 'athletic_match',
@@ -255,6 +257,8 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'distance_race_1980s', jobId: 'runner', label: 'Distance runner', palette: '1980s' },
       { id: 'sprint_meet_2000s', jobId: 'athlete', label: 'Track sprinter', palette: '2000s' },
       { id: 'boxing_night_2020s', jobId: 'boxer', label: 'Boxing bout', palette: '2020s' },
+    ]),
+  },
   {
     archetype: 'training_circuit',
     moduleId: 'training_circuit',
