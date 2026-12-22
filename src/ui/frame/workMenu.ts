@@ -6,49 +6,51 @@
 import { careerById } from '../../data/careers';
 import { playerAge } from '../../engine/sim';
 import type { Game } from '../../engine/game';
-import { entryBlocked } from '../../notable/engine';
-import { NOTABLE_CAREERS } from '../../notable/careers';
-import { NOTABLE_CAREER_IDS, type NotableCareerId } from '../../notable/types';
+import { joinBlocker } from '../../paths/effects';
+import { currentOffice } from '../../paths/politics';
 import { militaryRules } from '../../systems/military';
 import { byRegion } from '../../world/countries';
-import type { CommitmentKind } from '../../systems/week';
+import { roomFor, type CommitmentKind } from '../../systems/week';
 import type { PageDef, PageId } from './sections';
 
 /** Where each part of the week is run from. */
 export const COMMITMENT_PAGE: Record<CommitmentKind, PageId> = {
   school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', course: 'school',
-  job: 'career', military: 'service', intelligence: 'spy', law: 'law', founder: 'founder', studio: 'fame', finance: 'finance',
+  job: 'career', military: 'service', intelligence: 'spy', law: 'law', founder: 'business', studio: 'studio',
   politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business',
 };
 
 /** Careers whose page lives in another section get a link here while they are what you do. */
-const LINKED: readonly CommitmentKind[] = ['law', 'founder', 'studio', 'finance', 'politics', 'fame', 'crime', 'business'];
-
-const DOOR_LABEL: Record<NotableCareerId, string> = {
-  service: 'Join the armed forces or intelligence', footballer: 'Try for the pro game', politician: 'Enter politics', lawyer: 'Go into law',
-  founder: 'Pitch a start-up', finance: 'Enter the markets', studio: 'Go into music or film', royalty: 'Step into royal life', syndicate: 'Build an underworld crew',
-};
+const LINKED: readonly CommitmentKind[] = ['law', 'founder', 'studio', 'politics', 'fame', 'crime', 'business'];
 
 export interface Door {
-  id: NotableCareerId;
+  /** The page where it is really done. */
+  page: PageId;
   label: string;
   what: string;
   /** Set when the only thing in the way is time. */
   noRoom?: string;
 }
 
-/** Big careers the player could try for today. Ones closed for any reason but a full week are not shown. */
+/** Big things the player could start today, each opening the page where it happens. Closed ones are not shown. */
 export function openDoors(game: Game): Door[] {
-  if (playerAge(game.sim) < 16) return [];
+  const s = game.state;
+  const sim = game.sim;
+  const age = playerAge(sim);
   const out: Door[] = [];
-  for (const id of NOTABLE_CAREER_IDS) {
-    // Football is reached by playing it, on the Football page.
-    if (id === 'footballer') continue;
-    const reason = entryBlocked(game.sim, id);
-    const noRoom = reason?.startsWith('No room') ? reason : undefined;
-    if (reason && !noRoom) continue;
-    out.push({ id, label: DOOR_LABEL[id], what: NOTABLE_CAREERS[id].blurb, ...(noRoom ? { noRoom } : {}) });
-  }
+  const add = (open: boolean, kind: Exclude<CommitmentKind, 'school'>, door: Door, replaces?: CommitmentKind) => {
+    if (!open) return;
+    const noRoom = roomFor(sim, kind, { replaces });
+    out.push(noRoom ? { ...door, noRoom } : door);
+  };
+  if (s.player.retired) return out;
+  const serving = Boolean(s.service?.active || s.player.paths.military.active || s.player.paths.intelligence.active);
+  add(!serving && !joinBlocker(sim, 'military'), 'military', { page: 'service', label: 'Join the armed forces', what: 'A uniform, a posting and a pension. It replaces your job.' }, 'job');
+  add(age >= 18 && !currentOffice(s) && !s.politics?.campaign && !s.politics?.regime, 'politics', { page: 'politics', label: 'Stand for office', what: 'A council seat is open to anyone who will knock on the doors.' });
+  add(age >= 18 && !s.law?.active && !s.law?.disbarred && !s.player.flags.includes('disbarred'), 'law', { page: 'law', label: 'Go into law', what: 'Start at the bottom of a set of chambers, with somebody else’s cases.' }, s.player.job?.careerId === 'lawyer' ? 'job' : undefined);
+  add(age >= 18 && !s.venture?.active, 'founder', { page: 'business', label: 'Found a start-up', what: 'A name, a product and about two weeks’ pay to incorporate.' });
+  add(age >= 18 && !s.studio?.active, 'studio', { page: 'studio', label: 'Open a label or a studio', what: 'Eight weeks’ pay buys a lease, a lawyer and a first slate.' });
+  add(!joinBlocker(sim, 'fame'), 'fame', { page: 'fame', label: 'Get yourself noticed', what: 'Music, acting, or whatever people will watch this year.' });
   return out;
 }
 

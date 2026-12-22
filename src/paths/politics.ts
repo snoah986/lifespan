@@ -342,6 +342,51 @@ function closeTerm(p: ResolvedPolitics, day: Day, officeId: string): void {
   if (open) open.to = day;
 }
 
+/** Years between votes for a seat. Everything not listed runs its country's usual term. */
+const TERM_YEARS: Record<string, number> = { us_state_rep: 2, us_congress: 2, us_senator: 6 };
+const NATIONAL_TERM: Record<PoliticsCountry, number> = { UK: 5, US: 4, DE: 4 };
+const termDays = (office: PoliticalOffice): number => Math.round((TERM_YEARS[office.id] ?? (office.rank > 0 ? NATIONAL_TERM[office.country] : 4)) * 365.25);
+
+/** The day the held seat is next fought, or undefined for appointments, regimes and people with no seat. */
+export function nextVoteDay(s: GameState): Day | undefined {
+  const held = s.politics?.office;
+  const office = officeById(held?.officeId);
+  if (!held || !office || office.entry !== 'election' || s.politics?.regime) return undefined;
+  if (held.nextVote !== undefined) return held.nextVote;
+  // Seats won before votes were kept count on in whole terms from the day they were won.
+  const term = termDays(office);
+  return held.from + term * (Math.floor(Math.max(0, s.day - held.from) / term) + 1);
+}
+
+/** How likely the voters are to keep the holder of a seat. */
+export function holdOdds(s: GameState): number {
+  const { approval, party, scandal } = politicsState(s).standing;
+  return clamp(0.6 + (approval - 45) / 70 + (party - 40) / 500 - scandal / 220, 0.05, 0.96);
+}
+
+/** The seat is up. The voters keep you or they do not. */
+function defendSeat(sim: Sim, office: PoliticalOffice): string {
+  const s = sim.state;
+  const p = politicsOf(sim);
+  const held = p.office!;
+  if (sim.rng.political.chance(holdOdds(s))) {
+    held.nextVote = s.day + termDays(office);
+    p.standing.credibility = clamp(p.standing.credibility + 4, 0, 100);
+    p.standing.party = clamp(p.standing.party + 3, 0, 100);
+    const text = `The voters send you back as ${office.title}. The speech is short and the night is long.`;
+    log(sim, { kind: 'milestone', title: `Re-elected: ${office.title}`, text, significance: 4, eventId: 'politics_election' });
+    return text;
+  }
+  closeTerm(p, s.day, office.id);
+  p.office = undefined;
+  if (s.player.office && s.player.office.office === office.historyOffice) s.player.office = undefined;
+  p.standing.credibility = clamp(p.standing.credibility - 3, 0, 100);
+  p.standing.rivals += 1;
+  const text = `The voters choose somebody else as ${office.title}. You thank the volunteers and clear your desk by Friday.`;
+  log(sim, { kind: 'milestone', title: `Voted out: ${office.title}`, text, significance: 5, eventId: 'politics_election' });
+  return text;
+}
+
 function installOffice(sim: Sim, office: PoliticalOffice, party: string): HeldOffice {
   const s = sim.state;
   const p = politicsOf(sim);
@@ -351,6 +396,7 @@ function installOffice(sim: Sim, office: PoliticalOffice, party: string): HeldOf
     party,
     from: s.day,
     ...(office.portfolio ? { portfolio: office.portfolio } : {}),
+    ...(office.entry === 'election' ? { nextVote: s.day + termDays(office) } : {}),
   };
   p.office = held;
   (p.terms ??= []).push({ officeId: office.id, party, from: s.day });
@@ -1038,6 +1084,13 @@ function tickPoliticsNow(sim: Sim): string[] {
 
   live.standing.approval = clamp(live.standing.approval + Math.round((45 - live.standing.approval) * 0.12), 0, 100);
   if (live.standing.scandal > 0) live.standing.scandal = Math.max(0, live.standing.scandal - 2);
+
+  const vote = nextVoteDay(s);
+  const seat = currentOffice(s);
+  if (vote !== undefined && seat && live.office) {
+    if (s.day >= vote) notes.push(defendSeat(sim, seat));
+    else live.office.nextVote = vote;
+  }
 
   for (const war of s.world?.wars ?? []) {
     if (war.endedDay !== undefined) continue;

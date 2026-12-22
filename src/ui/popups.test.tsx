@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import type { Card } from '../engine/state';
 import { PriorityTransmission } from './shell/Shell';
 import { isPriorityTransmission } from './shell/domains';
-import { entryOutlook, resultText } from './notable/Overlays';
 
 // B-PT-04: one opaque presentation per event, plain words instead of raw scout and board scores.
 describe('pop-ups and transmissions (B-PT-04)', () => {
@@ -40,20 +39,5 @@ describe('pop-ups and transmissions (B-PT-04)', () => {
     );
     expect(html).toContain('You play this');
     expect(html).not.toContain('>Played<');
-  });
-
-  it('turns a scout projection into words and keeps the figures in the tooltip', () => {
-    const low = entryOutlook(65, 62, 74, 88);
-    const mid = entryOutlook(78, 62, 74, 88);
-    const high = entryOutlook(90, 62, 74, 88);
-    expect(entryOutlook(40, 62, 74, 88).word).toBe('a long shot this time');
-    expect(low.word).toBe('likely to get through the door');
-    expect(mid.word).toBe('a strong case for the fast track');
-    expect(high.word).toBe('a real chance at the top rung');
-    expect(high.exact).toBe('Projected 90 · pass 62 · fast track 74 · elite 88');
-  });
-
-  it('strips the raw (Score N.) tail from result text', () => {
-    expect(resultText('You are through to the next round. (Score 88.)')).toBe('You are through to the next round.');
   });
 });

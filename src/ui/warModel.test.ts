@@ -190,14 +190,14 @@ describe('war screen model (B-WS-05)', () => {
 });
 
 describe('war screen wiring (B-WS-05)', () => {
-  it('puts the War page in the rail and renders the war panel there', () => {
+  it('keeps War reachable as a tab on Politics, not as its own menu line', () => {
     const g = adult('war-rail');
     const pages = visiblePages(g.state, { later: [], imprisoned: false });
     expect(pages.has('war')).toBe(true);
     const play = readFileSync(join(__dirname, 'Play.tsx'), 'utf8');
-    expect(play).toContain('<WarPanel');
+    expect(play).toContain("activePage === 'war'");
     const sections = readFileSync(join(__dirname, 'frame/sections.ts'), 'utf8');
-    expect(sections).toContain("{ id: 'war', label: 'War' }");
+    expect(sections).not.toContain("{ id: 'war', label: 'War' }");
     const takeover = readFileSync(join(__dirname, 'frame/PathTakeover.tsx'), 'utf8');
     expect(takeover).toContain("'war'");
   });

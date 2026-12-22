@@ -33,6 +33,7 @@ import {
   officeChoices,
   officePowers,
   politicsCountry,
+  nextVoteDay,
   politicsState,
   purgeRivals,
   resignOffice,
@@ -45,9 +46,12 @@ import {
   type DefenceOrder,
   type LobbyGroup,
 } from '../paths/politics';
-import { Action, ButtonRow, Field, Group, LockNote, Meter, PanelHead, Pill, Pills, adultReason } from './kit';
+import { Action, ButtonRow, Facts, Field, Group, LockNote, Meter, PanelHead, Pill, Pills, adultReason } from './kit';
 import { byCountry } from '../world/countries';
 import { PartyPanel } from './PartyPanel';
+import { WarPanel } from './WarPanel';
+import type { PageId } from './frame/sections';
+import { formatDate } from '../engine/calendar';
 
 const DEFENCE_ORDERS: { id: DefenceOrder; label: string; hint: string }[] = [
   { id: 'recruit', label: 'Recruit', hint: '+4,000 troops, more budget, readiness dips.' },
@@ -59,20 +63,14 @@ const DEFENCE_ORDERS: { id: DefenceOrder; label: string; hint: string }[] = [
   { id: 'budget_down', label: 'Give some back', hint: 'A peace dividend, and a colder officer corps.' },
 ];
 
-export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game: Game; onChange: () => void; onBridge: (spec: BridgeSpec) => void; onAutoBridge: (spec: BridgeSpec) => void }) {
-  if (game.age < 18) return (
-    <div className="youth-command-board">
-      <PanelHead kicker="Politics · Heir prep" title="Learn before you lead" />
-      <div className="board-grid">
-        <Group title="Youth council"><p>Build a record at school and in your neighbourhood. Office, campaigns and political deals open at 18.</p></Group>
-        <Group title="What opens later"><p>Local office · elections · bills · cabinet work</p></Group>
-      </div>
-    </div>
-  );
+type PoliticsTab = 'seat' | 'laws' | 'people' | 'power';
+
+export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, onAutoBridge }: { game: Game; war?: boolean; onPage?: (page: PageId) => void; onChange: () => void; onBridge: (spec: BridgeSpec) => void; onAutoBridge: (spec: BridgeSpec) => void }) {
   const s = game.state;
   const p = politicsState(s);
   const country = politicsCountry(s);
   const [note, setNote] = useState<string>();
+  const [picked, setPicked] = useState<PoliticsTab>('seat');
   const [area, setArea] = useState<BillArea>('housing');
   const [direction, setDirection] = useState<BillDirection>('tenants');
   const [lobby, setLobby] = useState<LobbyGroup>('unions');
@@ -101,49 +99,30 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
     onChange();
   };
 
+  const tabs: { id: PoliticsTab | 'war'; label: string }[] = [{ id: 'seat', label: office ? 'Your seat' : 'Getting elected' }];
+  if (!age && (canBill || p.bills.length > 0)) tabs.push({ id: 'laws', label: drafts.length ? `Laws (${drafts.length})` : 'Laws' });
+  if (!age) tabs.push({ id: 'people', label: 'People & deals' });
+  if (!age && (p.regime || canAttemptCoup(game.sim))) tabs.push({ id: 'power', label: p.regime ? 'Your rule' : 'Seizing power' });
+  tabs.push({ id: 'war', label: liveWars.length ? `War (${liveWars.length})` : 'War' });
+  const tab = war ? 'war' : tabs.some((x) => x.id === picked) ? picked : 'seat';
+
   return (
     <div className="politics-panel">
-      <PanelHead kicker="Politics" title={office ? office.title : campaign ? 'On the stump' : p.regime ? 'Emergency powers' : 'The ladder'}>
-        <Pills>
-          {office && <Pill label="Approval" value={`${Math.round(p.standing.approval)}%`} tone={p.standing.approval >= 50 ? 'good' : p.standing.approval < 30 ? 'bad' : 'neutral'} />}
-          {office && <Pill label="Party" value={`${Math.round(p.standing.party)}`} tone={p.standing.party >= 50 ? 'good' : p.standing.party < 25 ? 'bad' : 'neutral'} />}
-          {p.standing.scandal > 0 && <Pill label="Scandal" value={`${Math.round(p.standing.scandal)}`} tone={p.standing.scandal >= 40 ? 'bad' : 'neutral'} />}
-          {campaign && <Pill label="Support" value={`${Math.round(campaign.support)}%`} tone={campaign.support >= 50 ? 'good' : 'neutral'} />}
-          <Pill label="Bills" value={`${drafts.length} draft · ${passed} passed`} />
-          {p.regime && <Pill value="Dictatorship" tone="bad" />}
-        </Pills>
-      </PanelHead>
-      {note && <p className="shift-note">{note}</p>}
-      {age && <LockNote title="Not yet">{age} Until then, politics is something that happens on the news.</LockNote>}
+      <SeatCard game={game} />
+      <div className="family-subtabs" role="tablist" aria-label="Politics">
+        {tabs.map((x) => (
+          <button key={x.id} data-nav type="button" role="tab" aria-selected={tab === x.id} className={`seg${tab === x.id ? ' active' : ''}`} onClick={() => {
+            if (x.id !== 'war') setPicked(x.id);
+            if ((x.id === 'war') !== war) onPage?.(x.id === 'war' ? 'war' : 'politics');
+          }}>
+            {x.label}
+          </button>
+        ))}
+      </div>
+      {note && <p className="shift-note" role="status">{note}</p>}
+      {age && tab === 'seat' && <LockNote title="Not yet">{age} Until then, politics is something that happens on the news.</LockNote>}
 
-      {!age && office && (
-        <Group title={`${office.title} · ${p.office?.party ?? 'Independent'}`} meta={<span className="chips">{officePowerTags(office).map((tag) => <span className="chip" key={tag}>{tag}</span>)}</span>} tone="active">
-          <Meter label="Approval" value={p.standing.approval} tone={p.standing.approval >= 50 ? 'good' : 'accent'} word={`${Math.round(p.standing.approval)}%`} />
-          <Meter label="Party standing" value={p.standing.party} tone="accent" word={`${Math.round(p.standing.party)}`} />
-          <p className="meta">{office.note} You sit for {office.seat === 'cabinet' ? 'a cabinet table' : office.seat}; {chamberName(s)} decides the rest.</p>
-          <ButtonRow>
-            <button data-nav type="button" disabled={Boolean(lock)} onClick={() => { const result = bribeOfficial(game.sim, 'official'); apply(result.text); }}>
-              Buy access · 24 weeks' pay
-            </button>
-            <button data-nav type="button" disabled={Boolean(lock)} title="A bought judge throws out the next charge against you or your people, once." onClick={() => { const result = bribeOfficial(game.sim, 'judge'); apply(result.text); }}>
-              Pay a judge · 24 weeks' pay{s.ventures?.bribed.judges ? ` · ${s.ventures.bribed.judges} on the payroll` : ''}
-            </button>
-            <button
-              data-nav
-              type="button"
-              disabled={Boolean(lock)}
-              onClick={() => {
-                const result = resignOffice(game.sim);
-                apply(result);
-              }}
-            >
-              Resign
-            </button>
-          </ButtonRow>
-        </Group>
-      )}
-
-      {!age && campaign && (
+      {tab === 'seat' && !age && campaign && (
         <Group title={`${campaign.office} · ${campaign.district}`} meta={campaign.party ?? campaign.funding} tone="active">
           <Meter label="Support" value={campaign.support} tone={campaign.support >= 50 ? 'good' : 'accent'} word={`${Math.round(campaign.support)}%`} />
           <Meter label="Ground game" value={campaign.groundGame} tone="accent" />
@@ -192,8 +171,8 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
         </Group>
       )}
 
-      {!age && !p.regime && (!office || choices.length > 0) && (
-        <Group title="The next rung" meta={office ? 'Go higher without giving up your seat; lose, and you keep it' : `${byCountry(country, { UK: 'Wards, Westminster and the cabinet', US: 'Districts, states and the cabinet', DE: 'Districts, the Abgeordnetenhaus, the Bundestag and the cabinet' })}`} collapsible open={!office}>
+      {tab === 'seat' && !age && !p.regime && (!office || choices.length > 0) && (
+        <Group title="The next rung" meta={office ? 'Go higher without giving up your seat; lose, and you keep it' : `${byCountry(country, { UK: 'Wards, Westminster and the cabinet', US: 'Districts, states and the cabinet', DE: 'Districts, the Abgeordnetenhaus, the Bundestag and the cabinet' })}`} >
           {choices.length === 0 && <p className="meta">No seat is open to you yet. Build credibility, a party base, or the money to buy one.</p>}
           {choices.map(({ office: option, gate }) => (
             <div className="gate-row" key={option.id}>
@@ -258,7 +237,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
         </Group>
       )}
 
-      {!age && office && powers.includes('defence') && (
+      {tab === 'war' && !age && office && powers.includes('defence') && (
         <Group title="The ministry" meta="Recruitment, kit and the budget line" collapsible open>
           <div className="fields">
             <Field label="Order">
@@ -296,7 +275,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
         </Group>
       )}
 
-      {!age && powers.includes('war') && (
+      {tab === 'war' && !age && powers.includes('war') && (
         <Group title="War and the world" meta={`Tension ${Math.round(s.world?.tension ?? 20)} · ${liveWars.length} war${liveWars.length === 1 ? '' : 's'}`} collapsible open={liveWars.length > 0}>
           <div className="fields">
             <Field label="Country">
@@ -348,7 +327,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
         </Group>
       )}
 
-      {!age && (p.regime || canAttemptCoup(game.sim)) && (
+      {tab === 'power' && !age && (p.regime || canAttemptCoup(game.sim)) && (
         <Group title={p.regime ? 'Emergency powers' : 'The unthinkable'} meta={p.regime ? 'Martial law, purges and the loyalty of the army' : `Coup readiness ${coupReadiness(game.sim)}`} collapsible open={Boolean(p.regime)}>
           {!p.regime && <p className="meta">The army, the street and the money decide whether it works. Readiness comes from loyalty, unrest, a crew of scale and funds.</p>}
           {p.regime && (
@@ -392,7 +371,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
         </Group>
       )}
 
-      {!age && canBill && (
+      {tab === 'laws' && !age && canBill && (
         <Group title="Draft a bill" meta="It changes a live system, not just the mood" collapsible open={drafts.length === 0}>
           <div className="fields">
             <Field label="Area">
@@ -459,7 +438,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
         </Group>
       )}
 
-      {p.bills
+      {tab === 'laws' && p.bills
         .slice()
         .reverse()
         .map((bill) => {
@@ -514,7 +493,7 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
           );
         })}
 
-      {!age && canBill && drafts.length > 0 && (
+      {tab === 'laws' && !age && canBill && drafts.length > 0 && (
         <Group title="Work the corridors" meta="A favour spent is a vote earned, and a favour owed" collapsible>
           <ButtonRow>
             {LOBBY_GROUPS.map((group) => (
@@ -536,8 +515,71 @@ export function PoliticsPanel({ game, onChange, onBridge, onAutoBridge }: { game
         </Group>
       )}
 
-      {!age && <PartyPanel game={game} onChange={onChange} />}
+      {tab === 'people' && office && (
+        <Group title="Favours" meta="Each one is a crime somebody else knows about">
+          <div className="acts">
+            <Action label="Buy access" hint="24 weeks’ pay. An official remembers your name at the right moment." reason={lock} onClick={() => apply(bribeOfficial(game.sim, 'official').text)} />
+            <Action label="Pay a judge" hint={`24 weeks’ pay. The next charge against you or your people is thrown out, once.${s.ventures?.bribed.judges ? ` ${s.ventures.bribed.judges} on the payroll.` : ''}`} reason={lock} onClick={() => apply(bribeOfficial(game.sim, 'judge').text)} />
+          </div>
+        </Group>
+      )}
+      {tab === 'people' && <PartyPanel game={game} onChange={onChange} />}
+      {tab === 'seat' && !age && office && (
+        <ButtonRow>
+          <button data-nav type="button" disabled={Boolean(lock)} onClick={() => apply(resignOffice(game.sim))}>Resign as {office.title}</button>
+        </ButtonRow>
+      )}
+      {tab === 'war' && <WarPanel game={game} onChange={onChange} />}
 
     </div>
+  );
+}
+
+const MOOD = (n: number) => (n >= 65 ? 'They like you' : n >= 50 ? 'They mostly like you' : n >= 38 ? 'They are not sure about you' : n >= 25 ? 'They are tired of you' : 'They want you gone');
+const PARTY_MOOD = (n: number) => (n >= 60 ? 'Behind you' : n >= 35 ? 'Watching you' : 'Looking for somebody else');
+
+/** The top of the page: the office really held (or the nearest one), the next vote, and what is waiting. */
+export function SeatCard({ game }: { game: Game }) {
+  const s = game.state;
+  const p = politicsState(s);
+  const office = currentOffice(s);
+  const vote = nextVoteDay(s);
+  const drafts = p.bills.filter((bill) => bill.status === 'draft');
+  const wars = (s.world?.wars ?? []).filter((w) => w.endedDay === undefined);
+  const first = !office && !p.campaign && !p.regime && game.age >= 18 ? officeChoices(game.sim).find((c) => c.office.entry === 'election' && c.gate.open)?.office : undefined;
+  const title = p.regime ? 'You rule without a ballot' : office ? office.title : p.campaign ? `Standing for ${p.campaign.office}` : 'You hold no office';
+  const line = p.regime
+    ? `In power since ${formatDate(p.regime.since)}.`
+    : office
+      ? `${p.office?.party ?? 'Independent'}, in office since ${formatDate(p.office!.from)}. ${office.note}`
+      : p.campaign
+        ? `${p.campaign.district}, ${p.campaign.party ?? 'Independent'}.`
+        : first
+          ? `The nearest open seat: ${first.title}. ${first.note}`
+          : game.age < 18 ? 'You can stand from 18.' : 'No seat is open to you yet.';
+  const facts: [string, string][] = [];
+  if (p.campaign) facts.push(['Next vote', 'When you call the count']);
+  else if (vote !== undefined) facts.push(['Next vote', formatDate(vote)]);
+  else if (office) facts.push(['Next vote', 'None. You serve until you are moved']);
+  if (office) facts.push(['The voters', MOOD(p.standing.approval)]);
+  if (office && p.office?.party !== 'Independent') facts.push(['Your party', PARTY_MOOD(p.standing.party)]);
+  if (office && p.standing.scandal >= 20) facts.push(['The papers', p.standing.scandal >= 50 ? 'Running a story about you' : 'Asking questions']);
+  const desk = [
+    ...drafts.map((bill) => `${bill.title}: waiting for its vote`),
+    ...wars.map((w) => `War with ${WAR_COUNTRIES.find((c) => c.id === w.targetId)?.name ?? 'an enemy'}: ${w.casualties.toLocaleString('en-GB')} dead`),
+    ...(vote !== undefined && vote - s.day <= 365 ? ['Your seat is up within the year'] : []),
+  ];
+  return (
+    <section className="seat-card" aria-label="Your place in politics">
+      <h2>{title}</h2>
+      <p>{line}</p>
+      {facts.length > 0 && <Facts rows={facts} />}
+      {desk.length > 0 && (
+        <>
+          <h3>On your desk</h3>
+          <ul>{desk.map((d) => <li key={d}>{d}</li>)}</ul>
+        </>
+      )}
+    </section>
   );
 }

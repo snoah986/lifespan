@@ -24,7 +24,6 @@ import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickF
 import { launderingRate } from './crimeScale';
 import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence, resolveArrest, resolveParole, resolveScoreCall, startPrison, tickCrimeDepth, tickPrison, trialCard, trialModifiers } from './crime';
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
-import { consumeCareerPathEdge } from '../systems/notableCareers';
 import { byRegion, cityName, type Region } from '../world/countries';
 import { registerActionHandler, resolveAction } from '../engine/actions';
 import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../systems/investigation';
@@ -225,14 +224,12 @@ export interface PathPerformance {
   played: boolean;
   masteryGain: number;
   incidents: string[];
-  /** A prepared tactical edge, consumed by the next matching notable path move. */
-  tacticalBonus?: number;
 }
 
 /** A success roll; a played session moves the odds by how well it went. */
 export function roll(sim: Sim, odds: number, perf?: PathPerformance): boolean {
   if (!perf) return sim.rng.events.chance(odds);
-  const p = clamp(odds + (perf.score - 0.5) * 0.8 - (perf.completed ? 0 : 0.2) + (perf.tacticalBonus ?? 0), 0.03, 0.97);
+  const p = clamp(odds + (perf.score - 0.5) * 0.8 - (perf.completed ? 0 : 0.2), 0.03, 0.97);
   return sim.rng.events.chance(p);
 }
 
@@ -810,12 +807,10 @@ export function runPathAction(sim: Sim, id: string, perf?: PathPerformance): Car
   const view = listPathActions(sim).find((v) => v.id === id);
   if (!view?.available) return [];
   const def = allActions().find((a) => a.id === id)!;
-  const tacticalBonus = consumeCareerPathEdge(sim, def.path);
-  const effectivePerf = tacticalBonus > 0 ? { ...(perf ?? { score: 0.5, completed: true, played: false, masteryGain: 0, incidents: [] }), tacticalBonus } : perf;
-  const cards = def.run(sim, effectivePerf);
+  const cards = def.run(sim, perf);
   const path = sim.state.player.paths[def.path];
   if (!def.free) path.lastActionDay = sim.state.day;
-  if (effectivePerf) cards.push(...applyIncidents(sim, def.path, effectivePerf));
+  if (perf) cards.push(...applyIncidents(sim, def.path, perf));
   const promotion = maybePromote(sim, def.path, true);
   return promotion ? [...cards, promotion] : cards;
 }

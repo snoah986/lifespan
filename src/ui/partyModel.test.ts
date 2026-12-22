@@ -182,8 +182,7 @@ describe('party screen wiring (B-WS-06)', () => {
   it('renders the party and ruler panel inside the Politics page', () => {
     const g = adult('party-wiring');
     const html = renderToStaticMarkup(createElement(PoliticsPanel, { game: g, onChange: () => {}, onBridge: () => {}, onAutoBridge: () => {} }));
-    expect(html).toContain('Find your own party');
-    expect(html).toContain('Two roads to power');
+    expect(html).toContain('People &amp; deals');
     const source = readFileSync(join(__dirname, 'PoliticsPanel.tsx'), 'utf8');
     expect(source).toContain('<PartyPanel game={game} onChange={onChange} />');
   });

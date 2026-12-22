@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
 import './midnight.css';
-import './notable.css';
 import './frame/theme.css';
 import './frame/frame.css';
 import { applyUiSettings, readUiSettings } from './frame/uiSettings';

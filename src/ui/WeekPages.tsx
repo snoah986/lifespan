@@ -4,7 +4,6 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
-import type { NotableCareerId } from '../notable/types';
 import { JOB_HOURS, type Commitment } from '../systems/week';
 import type { Intensity } from '../minigames/types';
 import { Market } from './CareerPanel';
@@ -159,7 +158,7 @@ export function JobMarketPage({ game, onChange }: { game: Game; onChange: () => 
   );
 }
 
-export function DoorsPage({ game, onPick }: { game: Game; onPick: (id: NotableCareerId) => void }) {
+export function DoorsPage({ game, onPage }: { game: Game; onPage: (p: PageId) => void }) {
   const doors = openDoors(game);
   return (
     <div className="week-page">
@@ -168,7 +167,7 @@ export function DoorsPage({ game, onPick }: { game: Game; onPick: (id: NotableCa
       </PanelHead>
       <WeekBar game={game} />
       <div className="acts">
-        {doors.map((d) => <Action key={d.id} label={d.label} hint={d.what} reason={d.noRoom ?? (game.blocked ? 'Answer the card first.' : undefined)} onClick={() => onPick(d.id)} />)}
+        {doors.map((d) => <Action key={d.page} label={d.label} hint={d.what} reason={d.noRoom} onClick={() => onPage(d.page)} />)}
       </div>
       {doors.length === 0 && <p className="meta">Nothing open right now.</p>}
     </div>

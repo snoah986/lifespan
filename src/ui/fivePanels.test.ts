@@ -8,10 +8,10 @@ import { multiply } from '../engine/money';
 import { royalBirth } from '../systems/royalty';
 import { startLawCareer } from '../systems/law';
 import { startVenture } from '../systems/venture';
-import { startService } from '../systems/service';
 import { RoyaltyPanel } from './RoyaltyPanel';
 import { LawPanel } from './LawPanel';
-import { EmpirePanel } from './EmpirePanel';
+import { StudioPanel } from './StudioPanel';
+import { VenturePanel } from './VenturePanel';
 import { PartnerPanel } from './PartnerPanel';
 import { WorldPanel } from './WorldPanel';
 import { PoliticsPanel } from './PoliticsPanel';
@@ -35,7 +35,7 @@ describe('the new panels render', () => {
     const politics = renderToStaticMarkup(createElement(PoliticsPanel, { game: youth, onChange: () => {}, onBridge: () => {}, onAutoBridge: () => {} }));
     expect(crown).toContain('Heir prep');
     expect(crown).not.toContain('Palace intrigue');
-    expect(politics).toContain('Learn before you lead');
+    expect(politics).toContain('You can stand from 18.');
     expect(politics).not.toContain('Bribe');
     expect(politics).not.toContain('Declare war');
   });
@@ -60,17 +60,14 @@ describe('the new panels render', () => {
     expect(html).toContain('Trainee solicitor');
   });
 
-  it('renders all three empire sub-tabs', () => {
-    const game = adult('ui-empire');
-    const html = renderToStaticMarkup(createElement(EmpirePanel, { game, onChange: () => {} }));
-    expect(html).toContain('Build something that outlives the job');
-    expect(html).toContain('Tech');
-    expect(html).toContain('Film &amp; Music');
+  it('gives the start-up and the label their own pages', () => {
+    const game = adult('ui-venture');
+    expect(renderToStaticMarkup(createElement(VenturePanel, { game, onChange: () => {} }))).toContain('No company yet');
     startVenture(game.sim, 'Test Labs', 'a product', true);
-    expect(renderToStaticMarkup(createElement(EmpirePanel, { game, onChange: () => {} }))).toContain('Founder equity');
-    const serviceGame = adult('ui-empire-service');
-    startService(serviceGame.sim, 'army');
-    expect(renderToStaticMarkup(createElement(EmpirePanel, { game: serviceGame, onChange: () => {} }))).toContain('Operations');
+    const html = renderToStaticMarkup(createElement(VenturePanel, { game, onChange: () => {} }));
+    expect(html).toContain('Test Labs');
+    expect(html).toContain('Your share');
+    expect(renderToStaticMarkup(createElement(StudioPanel, { game, onChange: () => {} }))).toContain('No label, no studio');
   });
 
   it('gates the partner hub until there is a partner', () => {

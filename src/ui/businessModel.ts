@@ -1,5 +1,6 @@
-import { fromMajor, multiply, type Money } from '../engine/money';
+import { multiply, type Money } from '../engine/money';
 import type { Sim } from '../engine/sim';
+import { ventureSummary } from '../systems/venture';
 
 export interface FounderHolding {
   name: string;
@@ -9,24 +10,17 @@ export interface FounderHolding {
   value: Money;
 }
 
-const FOUNDER_STAGES = ['Pre-seed', 'Seed', 'Series A', 'Series B', 'IPO / exit'] as const;
-
-/** Read the notable Founder Console stake for Business and net-worth displays without duplicating saved state. */
+/** The player's start-up (systems/venture.ts) as a holding, for Business and net worth. */
 export function founderHolding(sim: Sim): FounderHolding | undefined {
-  const track = sim.state.notable?.tracks.founder;
-  if (!track?.active) return undefined;
-  const equityPct = Math.max(0, Math.min(100, track.metrics.equity ?? 0));
-  if (equityPct <= 0) return undefined;
-  const amountInPounds = Math.max(0, Math.round((track.metrics.valuation ?? 0) * 1_000_000));
-  const valuationGBP = fromMajor('GBP', amountInPounds, sim.state.day);
-  const valuation = valuationGBP.currency === sim.state.player.money.currency
-    ? valuationGBP
-    : sim.economy.convert(valuationGBP, sim.state.player.money.currency, sim.state.day);
+  const v = sim.state.venture;
+  if (!v?.active || v.equityPct <= 0) return undefined;
+  const weekly = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+  const valuation = multiply(weekly, v.valuationWeeks);
   return {
-    name: 'Founder Console startup',
-    stage: FOUNDER_STAGES[Math.max(0, Math.min(FOUNDER_STAGES.length - 1, track.tier))]!,
+    name: v.name,
+    stage: ventureSummary(sim.state)?.stage ?? 'Idea',
     valuation,
-    equityPct,
-    value: multiply(valuation, equityPct / 100),
+    equityPct: v.equityPct,
+    value: multiply(valuation, v.equityPct / 100),
   };
 }

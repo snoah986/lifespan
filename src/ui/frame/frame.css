@@ -482,14 +482,8 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
   --path-display: var(--sans); --path-weight: 700; --path-case: uppercase; --path-tracking: 0.06em;
 }
 /* Founder: late-night terminal teal. */
-.frame.path-founder {
-  --accent: #4fd1c5; --bg-raised: #0f1c1e; --bg-elev: #142628; --bg-sunk: #091214;
-  --path-bg-solid: #0a1517; --path-bg: radial-gradient(circle, rgba(79, 209, 197, 0.06) 1px, transparent 1.5px) 0 0 / 22px 22px, #0a1517;
-  --path-banner: linear-gradient(135deg, #123a3a, #0b1b1d);
-  --path-display: ui-monospace, 'Cascadia Mono', Consolas, monospace; --path-weight: 600; --path-numbers: ui-monospace, Consolas, monospace;
-}
 /* Finance: amber screens on black. */
-.frame.path-finance {
+.frame.path-studio {
   --accent: #ffb000; --bg-raised: #121108; --bg-elev: #1a180c; --bg-sunk: #080805;
   --path-bg-solid: #0a0906; --path-bg: #0a0906;
   --path-banner: linear-gradient(180deg, #221d08, #0d0c06);
@@ -804,3 +798,13 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .week-list button:disabled { cursor: not-allowed; opacity: 0.55; }
 .week-drop.sure { color: var(--bad); border-color: var(--bad); }
 .week-confirm { display: flex; gap: 0.5rem; }
+
+/* Politics: the seat really held, and the next vote. */
+.seat-card { display: grid; gap: 0.7rem; margin-bottom: 1.4rem; padding: 1.6rem 1.8rem; background: var(--bg-raised); border: 1px solid var(--accent-line); border-radius: var(--radius); }
+.seat-card h2, .seat-card h3, .seat-card p, .seat-card ul { margin: 0; }
+.seat-card h2 { font-size: 1.9rem; }
+.seat-card ul { padding-left: 1.1rem; }
+
+/* The open tab has to look open. */
+.family-subtabs [role='tab'][aria-selected='true'], .business-tabs [role='tab'][aria-selected='true'] { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
+.politics-panel .family-subtabs { margin-bottom: 1rem; }

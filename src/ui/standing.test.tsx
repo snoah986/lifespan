@@ -76,11 +76,10 @@ describe('tappable street (B-S-05)', () => {
 });
 
 describe('dead-end sweep (B-S-04)', () => {
-  it('gives every page in the rail a render branch and every empty page a sentence', () => {
+  it('gives every page in the rail a render branch', () => {
     const play = readFileSync(join(__dirname, 'Play.tsx'), 'utf8');
     for (const page of SECTIONS.flatMap((s) => s.pages)) {
       expect(play, page.id).toContain(`'${page.id}'`);
     }
-    expect(play).toMatch(/Nothing here yet\./);
   });
 });

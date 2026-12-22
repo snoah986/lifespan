@@ -52,18 +52,12 @@ import { RoyaltyPanel } from './RoyaltyPanel';
 import { LawPanel } from './LawPanel';
 import { MilitaryPanel } from './MilitaryPanel';
 import { SpyPanel } from './SpyPanel';
-import { WarPanel } from './WarPanel';
-import { EmpirePanel } from './EmpirePanel';
+import { StudioPanel } from './StudioPanel';
 import { FootballWorkspace } from './FootballWorkspace';
 import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/Shell';
 import { isPriorityTransmission } from './shell/domains';
-import { NotableWorkspace } from './notable/workspaces';
-import { NotableEntryScene, NotableOutreachTransmission, NotableScenarioOverlay } from './notable/Overlays';
 import { workMenu } from './frame/workMenu';
 import { ClubsPage, DoorsPage, JobMarketPage, TodayPage } from './WeekPages';
-import { activeCareerForTab } from '../notable/engine';
-import type { NotableCareerId } from '../notable/types';
-import { NOTABLE_CAREER_LIST } from '../notable/careers';
 import { Rail } from './frame/Rail';
 import { Clock } from './frame/Clock';
 import { Feed } from './frame/Feed';
@@ -74,7 +68,7 @@ import { Portrait } from './frame/Portrait';
 import { StatWordView, YouPanel, subjectOf } from './frame/YouPanel';
 import { AudioSettings } from '../audio/AudioSettings';
 import { playSfx, startMusicBed, stopMusicBed } from '../audio/audio';
-import { SECTIONS, sectionOf, visiblePages, visibleSections, type PageId } from './frame/sections';
+import { SECTIONS, sectionOf, visiblePages, visibleSections, quietPages, type PageId } from './frame/sections';
 import { statWord } from './frame/words';
 import { youPageAccess } from './lifeGates';
 import { MapMode } from './map/MapMode';
@@ -89,8 +83,8 @@ interface ActiveShift {
   kind: 'shift' | 'path' | 'bridge';
 }
 
-type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'founder' | 'finance' | 'phone' | 'social' | 'shop';
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', founder: 'Founder', finance: 'Finance', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', empire: 'Empire', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
+type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'studio' | 'phone' | 'social' | 'shop';
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', studio: 'Label & studio', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
 
 const PAGE_LABEL: Record<PageId, string> = {
   ...Object.fromEntries(SECTIONS.flatMap((s) => s.pages.map((p) => [p.id, p.label]))),
@@ -103,19 +97,16 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const [page, setPage] = useState<PageId>('feed');
   const [wideBusiness, setWideBusiness] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
-  const [entryCareer, setEntryCareer] = useState<NotableCareerId>();
   const [actionToast, setActionToast] = useState<string>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const refresh = useCallback(() => {
-    game.checkNotableOutreach();
     setTick((t) => t + 1);
     void saves.write(saveIdFor(game.state.seed), game.save());
   }, [game]);
 
   // One weekly check when the desk first opens, so a life already above the threshold hears from a scout.
   useEffect(() => {
-    if (game.checkNotableOutreach()) setTick((t) => t + 1);
   }, [game]);
 
   // Sound (B-S-01): a quiet era bed while playing, cues on cards and choices.
@@ -134,7 +125,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const pages = visiblePages(s, { later: later.map((l) => l.tab as PageId), imprisoned, work: reach });
   // A page opened from Today shows in the menu while you are on it.
   const visiting = menu.more.find((x) => x.id === page);
-  const sections = visibleSections(pages, visiting ? [...menu.pages, visiting] : menu.pages);
+  const sections = visibleSections(pages, visiting ? [...menu.pages, visiting] : menu.pages, new Set([...quietPages(s)].filter((x) => x !== page)));
   // "Later in life" and custody live under You; they are reachable from the rail's foot and the feed.
   const activePage: PageId = pages.has(page) ? page : imprisoned ? 'custody' : 'feed';
   const section = sectionOf(activePage);
@@ -146,9 +137,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   };
   const card = game.currentCard;
   useEffect(() => { if (card?.id) playSfx('card'); }, [card?.id]);
-  const activeNotable = activeCareerForTab(game.sim, activePage);
-  // Keep the normal layout while an entry scene is open, so its result (rank, tier, rejection) is actually seen.
-  const notableMode = Boolean(activeNotable) && !card && !entryCareer;
   const priorityCard = isPriorityTransmission(card) ? card : undefined;
   useQuickJumpHotkey(() => setJumpOpen(true), !jumpOpen);
   // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
@@ -314,12 +302,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const note = shiftNote ?? advanceNote;
   const pageBody = (
     <>
-      {!notableMode && <PageHero game={game} page={activePage} />}
-      {!notableMode && <NotableDoorStrip game={game} page={activePage} onPick={setEntryCareer} />}
-      {notableMode && activeNotable ? (
-            <NotableWorkspace game={game} id={activeNotable} onChange={refresh} />
-          ) : (
-            <>
+      <PageHero game={game} page={activePage} />
               {activePage === 'feed' && (
                 <Feed
                   game={game}
@@ -348,7 +331,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'today' && <TodayPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'clubs' && <ClubsPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} />}
-              {activePage === 'doors' && <DoorsPage game={game} onPick={setEntryCareer} />}
+              {activePage === 'doors' && <DoorsPage game={game} onPage={changePage} />}
               {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'phone' && <PhonePage game={game} onChange={refresh} />}
@@ -359,13 +342,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
               {activePage === 'property' && <PropertyPanel game={game} onChange={refresh} />}
               {activePage === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
-              {activePage === 'politics' && <PoliticsPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+              {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
               {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
               {activePage === 'service' && <MilitaryPanel game={game} onChange={refresh} />}
               {activePage === 'spy' && <SpyPanel game={game} onChange={refresh} />}
-              {activePage === 'war' && <WarPanel game={game} onChange={refresh} />}
-              {activePage === 'empire' && <EmpirePanel game={game} onChange={refresh} />}
+              {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
               {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
               {activePage === 'world' && <WorldPanel game={game} />}
@@ -375,9 +357,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
               {activePage === 'help' && <GlossaryPage />}
               {activePage === 'later' && <LaterInLife items={later} age={game.age} />}
-              {(activePage === 'founder' || activePage === 'finance') && !activeNotable && <p className="empty">Nothing here yet.</p>}
-            </>
-          )}
     </>
   );
 
@@ -471,26 +450,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           <PriorityTransmission card={priorityCard} playable={(choiceId) => Boolean(game.cardSession(choiceId))} onChoose={chooseOrPlay} onContinue={acknowledge} />
         </div>
       )}
-      {game.state.notable?.outreach && !card && <NotableOutreachTransmission game={game} onChange={refresh} onClose={refresh} />}
-      {notableMode && activeNotable && game.state.notable?.scenarios?.[activeNotable] && <NotableScenarioOverlay game={game} id={activeNotable} onChange={refresh} onClose={refresh} />}
-      {entryCareer && !card && <NotableEntryScene game={game} id={entryCareer} onChange={refresh} onClose={() => setEntryCareer(undefined)} />}
       <QuickJump open={jumpOpen} tabs={railOrder} labels={PAGE_LABEL} onClose={() => setJumpOpen(false)} onGo={changePage} />
     </div>
     </ProfilesProvider>
   );
-}
-
-const NOTABLE_DOORS: Partial<Record<PageId, NotableCareerId[]>> = {
-  service: ['service'], politics: ['politician'], law: ['lawyer'],
-  business: ['founder', 'finance'], founder: ['founder'], finance: ['finance'], fame: ['studio'],
-  crown: ['royalty'], crime: ['syndicate'],
-};
-
-function NotableDoorStrip({ game, page, onPick }: { game: Game; page: PageId; onPick: (id: NotableCareerId) => void }) {
-  const doors = NOTABLE_DOORS[page];
-  if (!doors?.length) return null;
-  const labels: Partial<Record<NotableCareerId, string>> = { service: 'Join the armed forces or intelligence', footballer: 'Try for the pro game', politician: 'Enter politics', lawyer: 'Go into law', founder: 'Pitch a start-up', finance: 'Enter the markets', studio: 'Go into music or film', royalty: 'Step into royal life', syndicate: 'Build an underworld crew' };
-  return <section className="notable-context-doors"><span>Big career doors</span>{doors.map((id) => <button key={id} data-nav disabled={Boolean(game.notableEntryBlocked(id))} title={game.notableEntryBlocked(id)} onClick={() => onPick(id)}>{labels[id] ?? NOTABLE_CAREER_LIST.find((entry) => entry.id === id)?.label}</button>)}</section>;
 }
 
 /** What waits for later: the adult tabs, when they open and what lives there. */

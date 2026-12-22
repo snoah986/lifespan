@@ -7,7 +7,6 @@ import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { CAREERS } from '../data/careers';
-import { NOTABLE_CAREER_IDS } from '../notable/types';
 
 type Variant = string | { text: string; years?: { from?: number; to?: number }; region?: string };
 type GrammarFile = { kind: string; id: string; rules: Record<string, Variant[]> };
@@ -23,7 +22,7 @@ const health = loadGrammar('life_pages_health.yaml');
 
 const requiredCareerIds = new Set<string>([
   ...CAREERS.map((c) => c.id),
-  ...NOTABLE_CAREER_IDS,
+  'footballer', 'service', 'politician', 'lawyer', 'founder', 'studio', 'royalty', 'syndicate', 'finance',
 ]);
 
 function variantText(v: Variant): string {

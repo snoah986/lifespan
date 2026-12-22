@@ -11,7 +11,6 @@ import type { RngState, RngStreamName } from './rng';
 import type { Intensity } from '../minigames/types';
 import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
-import type { NotableState } from '../notable/types';
 import type { City, Country } from '../world/historyTypes';
 import { currencyOfCountry, neighbourhoodsOf, type Region } from '../world/countries';
 import { yearOfDay } from './calendar';
@@ -140,27 +139,6 @@ export interface DepthState {
   reviews?: Record<number, string>;
   /** Next position id. */
   seq: number;
-}
-
-export type NotableCareerId = 'football' | 'military' | 'politics' | 'law' | 'tech' | 'music_film' | 'royalty' | 'syndicate' | 'finance';
-export type CareerTacticalEdge = 'precision' | 'command' | 'public' | 'casework' | 'prototype' | 'rollout' | 'duty' | 'quiet' | 'numbers';
-
-/** Shared progression controls for notable-career entry, training load and the next tactical scenario. */
-export interface NotableCareerProgress {
-  load: number;
-  readiness: number;
-  lastTrainingDay?: Day;
-  lastAttemptDay?: Day;
-  rejectedUntil?: Day;
-  setbacks: number;
-  entryTier?: 1 | 2 | 3;
-  tacticalEdge?: CareerTacticalEdge;
-  edgeSetDay?: Day;
-}
-
-export interface CareerDevelopmentState {
-  careers: Partial<Record<NotableCareerId, NotableCareerProgress>>;
-  outreachSeen: NotableCareerId[];
 }
 
 /** Where the player is based; offshore hubs are bolt-holes rather than simulated cities (systems/travel.ts). */
@@ -936,8 +914,6 @@ export interface GameState {
   worldEconomyTickMonth?: number;
   /** Cumulative month progress for each saved economy shock. */
   worldEconomyShockProgress?: Record<string, number>;
-  /** The nine notable careers: entry, load, edges and board state (notable/engine.ts). */
-  notable?: NotableState;
   /** Tech founder company (systems/venture.ts). */
   venture?: VentureState;
   /** Label or film studio (systems/studio.ts). */
@@ -969,8 +945,6 @@ export interface GameState {
   lifestyle?: LifestyleState;
   /** Late-game stakes, monthly beats and their cool-downs (engine/depth.ts and the systems it calls). */
   depth?: DepthState;
-  /** Notable-career training, entry attempts and recruiter contacts (absent in older saves). */
-  careerDevelopment?: CareerDevelopmentState;
   /** Current base and relocation history. */
   travel?: TravelState;
   /** Memoirs, docuseries and the groomed heir. */
@@ -1124,7 +1098,7 @@ export interface CampaignState {
 }
 
 export interface PoliticalTerm { officeId: string; party: string; from: Day; to?: Day; }
-export interface HeldOffice { officeId: string; party: string; from: Day; portfolio?: Portfolio; }
+export interface HeldOffice { officeId: string; party: string; from: Day; portfolio?: Portfolio; /** When an elected seat is next fought (paths/politics.ts). */ nextVote?: Day; }
 export interface PoliticsStanding { credibility: number; approval: number; party: number; scandal: number; rivals: number; }
 export interface PoliticsForces { troops: number; readiness: number; morale: number; /** How much the officer corps would follow an unlawful order. */ loyalty: number; /** Defence budget in weeks of average earnings. */ budgetWeeks: number; }
 export interface RegimeState { kind: 'dictatorship'; since: Day; martialLaw: boolean; purges: number; }
@@ -1453,6 +1427,18 @@ export function serialiseState(state: GameState): string {
   return JSON.stringify(state, (_k, v: unknown) => (typeof v === 'bigint' ? { $bigint: v.toString() } : v));
 }
 
+/**
+ * Older saves carry two career scoreboards (`notable`, `careerDevelopment`) that never touched the real systems. They
+ * are gone (docs/POLITICS_REDESIGN.md). The one trace worth undoing is the fame a made-up politician was handed.
+ */
+function dropInventedCareers(state: GameState): void {
+  const old = state as GameState & { notable?: { tracks?: Record<string, { active?: boolean } | undefined> }; careerDevelopment?: unknown };
+  const fame = state.player.paths.fame;
+  if (old.notable?.tracks?.politician?.active && fame.active && !fame.lane && fame.rank === 0 && !fame.works?.length) fame.active = false;
+  delete old.notable;
+  delete old.careerDevelopment;
+}
+
 export function deserialiseState(json: string): GameState {
   const state = JSON.parse(json, (_k, v: unknown) =>
     v !== null && typeof v === 'object' && '$bigint' in v ? BigInt((v as { $bigint: string }).$bigint) : v,
@@ -1535,6 +1521,7 @@ export function deserialiseState(json: string): GameState {
   state.openBridgeSession = undefined;
   state.legacy ??= [{ id: state.player.id, name: `${state.player.firstName} ${state.player.surname}`, relation: 'founder', generation: 0, birthDay: state.player.birthDay }];
   state.player.paths = migratePaths(state.player.paths);
+  dropInventedCareers(state);
   const zero: Money = { currency: currencyOfCountry(state.country), units: 0n };
   state.player.assets ??= {
     housing: { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 },

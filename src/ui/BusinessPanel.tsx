@@ -21,6 +21,7 @@ import { equityOf } from '../systems/wealth';
 import { ButtonRow, Facts, Field, Group, LockNote, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
 import { cityName, countryOfCity } from '../world/countries';
 import { founderHolding } from './businessModel';
+import { VenturePanel } from './VenturePanel';
 
 const SECTORS: BusinessCompany['sector'][] = ['hospitality', 'retail', 'franchise', 'media', 'tech', 'logistics', 'finance', 'property'];
 const SECTOR_LABELS: Record<BusinessCompany['sector'], string> = {
@@ -182,16 +183,13 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
           ) : (
             <>
             {owned.map((c, i) => <CompanyCard key={c.id} open={i === 0} game={game} c={c} lock={lock} marketStake={marketStake} run={run} />)}
-            {startup && <Group title={startup.name} meta={`${startup.stage} · run from Start a business`} tone="active">
-              <Facts rows={[
-                ['Company value', cashOf(game, local(startup.valuation))],
-                ['Your share', `${startup.equityPct.toFixed(1)}%`],
-                ['Your stake', cashOf(game, local(startup.value))],
-              ]} />
-              <p className="meta">This is your Founder Console company. Run releases, funding rounds and board choices from Start a business.</p>
-            </Group>}
             </>
           )}
+          {!age && (startup ? <VenturePanel game={game} onChange={onChange} /> : (
+            <Group title="Found a software start-up" meta="Raise money, give away shares, sell up" collapsible>
+              <VenturePanel game={game} onChange={onChange} />
+            </Group>
+          ))}
           <BossCalls game={game} owned={owned} lock={lock} marketStake={marketStake} run={run} />
           {passive.length > 0 && (
             <Group title="Shares you own but do not run" meta={`${passive.length}`} collapsible>

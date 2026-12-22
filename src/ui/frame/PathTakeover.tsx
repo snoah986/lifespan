@@ -5,16 +5,15 @@
  */
 import type { ReactNode } from 'react';
 import type { Game } from '../../engine/game';
-import { notableCareer } from '../../notable/careers';
-import { notableIdForTab } from '../../notable/engine';
 import { rankTitle } from '../../paths/types';
+import { lawRankName } from '../../systems/law';
 import { militarySummary } from '../../systems/military';
 import { canPlanWar } from '../../systems/war';
 import { branchWord } from '../militaryModel';
 import { statWord } from './words';
 import type { PageId } from './sections';
 
-export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'spy', 'war', 'founder', 'finance', 'empire', 'cases']);
+export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'spy', 'war', 'studio', 'cases']);
 
 interface Banner {
   kicker: string;
@@ -33,21 +32,18 @@ const FALLBACK: Record<string, { kicker: string; title: string; line: string }> 
   service: { kicker: 'In uniform', title: 'Service', line: 'Orders, postings and the people beside you.' },
   spy: { kicker: 'Intelligence', title: 'The station', line: 'Taskings from the wars, the year you live in and the countries that keep everyone awake.' },
   war: { kicker: 'War', title: 'The campaign room', line: 'A theatre map, a war aim and a plan for each month.' },
-  founder: { kicker: 'The start-up', title: 'The founder’s desk', line: 'A cap table, a burn rate and a runway that gets shorter.' },
-  finance: { kicker: 'The floor', title: 'Trading & the City', line: 'A P&L, a compliance officer and a number by Friday.' },
-  empire: { kicker: 'Holdings', title: 'The empire', line: 'Everything you own, and everything that owns a piece of you.' },
+  studio: { kicker: 'Music and film', title: 'Label & studio', line: 'Sign them, release them, answer the phone when it goes wrong.' },
   cases: { kicker: 'The file room', title: 'Cases', line: 'Charges, investigations and what they found.' },
 };
 
 export function pathBanner(game: Game, page: PageId): Banner {
   const s = game.state;
   const base = FALLBACK[page] ?? { kicker: 'A path', title: page, line: '' };
-  const id = notableIdForTab(page);
-  const def = id ? notableCareer(id) : undefined;
-  const track = id ? s.notable?.tracks?.[id] : undefined;
-  if (def && track?.active) {
-    return { kicker: def.kicker, title: def.title, line: def.blurb, pills: def.telemetry(track, s).slice(0, 5), active: true };
-  }
+  if (page === 'politics' && (s.politics?.office || s.politics?.campaign || s.politics?.regime || s.politics?.party)) return { ...base, pills: [], active: true };
+  if (page === 'law' && s.law?.active) return { ...base, line: `${lawRankName(s, s.law.rank)} at ${s.law.firm}.`, pills: [], active: true };
+  if (page === 'studio' && s.studio?.active) return { ...base, title: s.studio.name, pills: [], active: true };
+  if (page === 'crown' && s.royalty?.active) return { ...base, pills: [], active: true };
+  if (page === 'football' && s.player.football && !s.player.football.stopped) return { ...base, line: s.player.football.club, pills: [], active: true };
   if (page === 'crime' && s.player.paths.crime.active) {
     const heat = statWord('heat', s.player.paths.crime.heat, 'Heat');
     return { ...base, line: rankTitle('crime', s.player.paths.crime, s.region), pills: [{ label: 'Police heat', value: heat.word, tone: heat.tone }], active: true };
@@ -95,7 +91,7 @@ export function pathBanner(game: Game, page: PageId): Banner {
     const open = (s.justiceLedger ?? []).filter((c) => c.status === 'charged' || c.status === 'investigating').length;
     return { ...base, pills: [{ label: 'Open', value: open === 0 ? 'none' : String(open), tone: open ? 'warn' : undefined }], active: open > 0 };
   }
-  return { ...base, line: def ? `${def.blurb} Not part of this life yet.` : base.line, pills: [], active: false };
+  return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };
 }
 
 export function PathTakeover({ game, page, onExit, children }: { game: Game; page: PageId; onExit: () => void; children: ReactNode }) {

@@ -7,7 +7,6 @@ import { multiply } from './money';
 import { ageRuleReason, minimumAge } from './ageRules';
 import { joinBlocker } from '../paths/effects';
 import { schemeBlocker, schemeDef } from '../paths/fraud';
-import { entryBlocked } from '../notable/engine';
 import { useVice } from '../systems/vices';
 import { buyVehicle } from '../systems/vehicles';
 import { careerPowerMove, quickGigsFor, takeQuickGig } from '../systems/careerOverview';
@@ -55,8 +54,7 @@ describe('A-PT-02: one age rule per thing', () => {
     expect(joinBlocker(life('age-crime-13', 13).sim, 'crime')).toBeDefined();
     expect(joinBlocker(life('age-crime-14', 14).sim, 'crime')).toBeUndefined();
 
-    expect(entryBlocked(life('age-synd-17', 17).sim, 'syndicate')).toBe('Opens at 18.');
-    expect(entryBlocked(life('age-synd-18', 18).sim, 'syndicate')).toBeUndefined();
+    expect(minimumAge(life('age-synd-18', 18).sim, 'crimeOrganised')).toBe(18);
 
     const fraud = schemeDef('tax_grant')!;
     const twenty = life('age-fraud-20', 20);

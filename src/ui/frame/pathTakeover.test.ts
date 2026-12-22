@@ -14,7 +14,7 @@ describe('path takeovers', () => {
       const b = pathBanner(game, page);
       expect(b.title.length).toBeGreaterThan(0);
       expect(b.kicker.length).toBeGreaterThan(0);
-      if (!b.active && page !== 'empire' && page !== 'cases') expect(b.line).toContain('Not part of this life yet');
+      if (!b.active && page !== 'cases') expect(b.line).toContain('Not part of this life yet');
     }
   });
 

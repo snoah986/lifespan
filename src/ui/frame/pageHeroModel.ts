@@ -225,7 +225,10 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       };
     }
     case 'business': {
-      const companies = s.business?.companies ?? [];
+      const companies = [
+        ...(s.venture?.active ? [{ sector: 'start-up', name: s.venture.name }] : []),
+        ...(s.business?.companies ?? []).filter((c) => c.status !== 'exited'),
+      ];
       return {
         kicker: 'Money & home',
         title: 'Business',
