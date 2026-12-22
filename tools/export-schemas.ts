@@ -13,7 +13,7 @@ import { MinigameInputSchema, MinigameResultSchema } from '../src/minigames/type
 import { ActionOutcomeSchema, ActionRequestSchema, InboxEntrySchema } from '../src/contracts/actions';
 import { CourtCaseSchema, IncidentDraftSchema, IncidentSchema } from '../src/contracts/incidents';
 import { CityEconomySchema, EconomyShockSchema } from '../src/contracts/economy';
-import { SportEventSchema, SwipeMomentContextSchema } from '../src/contracts/sport';
+import { SportCareerStateSchema, SportEventSchema, SwipeMomentContextSchema } from '../src/contracts/sport';
 import { FameDeltaSchema } from '../src/contracts/fame';
 import { ChapterRecordSchema, DoorRecordSchema } from '../src/contracts/lifePages';
 
@@ -33,6 +33,7 @@ const targets: Record<string, z.ZodType> = {
   'economy.city': CityEconomySchema,
   'economy.shock': EconomyShockSchema,
   'sport.event': SportEventSchema,
+  'sport.state': SportCareerStateSchema,
   'sport.swipe_context': SwipeMomentContextSchema,
   'fame.delta': FameDeltaSchema,
   'life.door': DoorRecordSchema,

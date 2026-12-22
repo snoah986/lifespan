@@ -52,6 +52,7 @@ import { LawPage } from './LawPage';
 import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
 import { FootballPage } from './FootballPage';
+import { SportCareerPage } from './SportCareerPage';
 import { Jump, useJumpHotkey } from './frame/Jump';
 import { workMenu } from './frame/workMenu';
 import { LifeStoryPage } from './LifeStoryPage';
@@ -78,7 +79,7 @@ interface ActiveShift {
   module: MinigameModule<HTMLElement>;
   input: MinigameInput;
   rng: RandomStream;
-  kind: 'shift' | 'path' | 'bridge';
+  kind: 'shift' | 'path' | 'bridge' | 'sport';
 }
 
 /** A key moment of a football match being played on the pitch (systems/footballMoments.ts). */
@@ -186,6 +187,15 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       if (!begun) return;
       setShiftNote(undefined);
       setShift({ module: found.module, ...begun, kind: 'bridge' });
+    });
+  };
+  const startSportMoment = () => {
+    const begun = game.beginSportMatch();
+    if (!begun) return;
+    void findPlayable(['athletic_match']).then((found) => {
+      if (!found) { setShiftNote(game.resolveSportMatch()); refresh(); return; }
+      setShiftNote(undefined);
+      setShift({ module: found.module, ...begun, kind: 'sport' });
     });
   };
   const autoBridge = (spec: BridgeSpec) => {
@@ -309,7 +319,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 
   if (shift) {
     return (
-      <MinigameErrorBoundary key={shift.input.sessionId} onFailure={() => shift.kind === 'bridge' ? game.cancelBridgeSession() : shift.kind === 'path' ? game.cancelPathSession() : game.cancelShift()}>
+      <MinigameErrorBoundary key={shift.input.sessionId} onFailure={() => shift.kind === 'bridge' ? game.cancelBridgeSession() : shift.kind === 'path' ? game.cancelPathSession() : shift.kind === 'sport' ? game.resolveSportMatch() : game.cancelShift()}>
       <MinigameHost
         module={shift.module}
         input={shift.input}
@@ -317,17 +327,18 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         onFinish={(result) => {
           let note: string;
           try {
-            note = shift.kind === 'bridge' ? game.recordBridgeSession(result) : shift.kind === 'path' ? game.recordPathSession(result) : game.recordShift(result);
+            note = shift.kind === 'bridge' ? game.recordBridgeSession(result) : shift.kind === 'path' ? game.recordPathSession(result) : shift.kind === 'sport' ? game.resolveSportMatch(result) : game.recordShift(result);
           } catch (e) {
             console.error('invalid minigame result', e);
             if (shift.kind === 'bridge') game.cancelBridgeSession();
             else if (shift.kind === 'path') game.cancelPathSession();
+            else if (shift.kind === 'sport') game.resolveSportMatch();
             else game.cancelShift();
             note = 'The session could not be counted (the minigame returned an invalid result).';
           }
           endShift(note, shift.kind);
         }}
-        onAbandon={() => endShift(shift.kind === 'bridge' ? game.abandonBridgeSession() : shift.kind === 'path' ? game.abandonPathSession() : game.abandonShift(), shift.kind)}
+        onAbandon={() => endShift(shift.kind === 'bridge' ? game.abandonBridgeSession() : shift.kind === 'path' ? game.abandonPathSession() : shift.kind === 'sport' ? game.resolveSportMatch() : game.abandonShift(), shift.kind)}
       />
       </MinigameErrorBoundary>
     );
@@ -373,6 +384,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'social' && <SocialPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'shop' && <ShopPage game={game} onChange={refresh} />}
               {activePage === 'football' && <FootballPage game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'sport' && <SportCareerPage game={game} onChange={refresh} onPlay={startSportMoment} />}
               {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
               {activePage === 'property' && <HomePage game={game} onChange={refresh} />}

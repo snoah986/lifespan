@@ -62,7 +62,7 @@ import { autoPathPerformance, pathSessionDef, pathSessionInput, recordSession } 
 import { recordCounterfactual } from './anchors';
 import { careerDoors, onEducationTransition, pathEducationBoost, type CareerDoor } from './pipelines';
 import { listSchoolActions, recordEducationChange, takeSchoolAction, type SchoolActionView } from './schooling';
-import { MinigameResultSchema, capAutoResolve, gradeForScore, type MinigameArchetype } from '../minigames/types';
+import { MinigameInputSchema, MinigameResultSchema, autoResolveScore, capAutoResolve, gradeForScore, type MinigameArchetype } from '../minigames/types';
 import { tickBusinesses } from '../world/business';
 import { recordAnnal } from './annals';
 import { monthlyRipples } from './ripples';
@@ -89,6 +89,7 @@ import { recordMoment } from '../systems/footballMoments';
 import { tickManager } from '../systems/footballManager';
 import { migrateFootball } from '../systems/footballMigration';
 import { footballPage, footballView, type FootballPageView, type FootballView } from '../systems/footballView';
+import { availableSports, sportAction, sportCareerView, startSport, tickSport, type SportCareerAction, type SportId } from '../systems/sportCareer';
 import { publicMonthly } from '../systems/publicMonth';
 import { FAME_CARD_PREFIX, resolveFameCard } from '../systems/pressLayer';
 import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
@@ -371,6 +372,60 @@ export class Game {
     // Walking away from the top game asks what comes next, however you do it.
     if (action === 'leave' && said && senior) this.push(retireCard(this.sim, this.state.player.football!));
     return said;
+  }
+
+  /** Non-football sport careers share one save-safe engine and one screen. */
+  sportCareer() { return sportCareerView(this.sim); }
+  sportOptions() { return availableSports(this.sim); }
+  startSport(id: SportId): string | undefined {
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
+    return startSport(this.sim, id);
+  }
+  sportAction(action: SportCareerAction, arg?: string): string | undefined {
+    if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
+    return sportAction(this.sim, action, arg);
+  }
+
+  /** Starts a skippable athletic_match key moment using visible body stats only. */
+  beginSportMatch(): { input: MinigameInput; rng: RandomStream } | undefined {
+    const career = this.state.sport;
+    if (this.state.ended || this.blocked || inPrison(this.sim) || !career?.career || career.career.stage === 'retired' || career.career.injury?.weeksRemaining) return undefined;
+    const sessionId = `sport-${career.sportId}-${this.state.day}`;
+    career.career.openMatchId = sessionId;
+    const input = MinigameInputSchema.parse({
+      sessionId, archetype: 'athletic_match',
+      skin: { id: `sport_${career.sportId}_${Math.floor(yearOfDay(this.state.day) / 10) * 10}s`, jobId: career.sportId, label: `${career.sportId.replace(/_/g, ' ')} key moment`, palette: `${Math.floor(yearOfDay(this.state.day) / 10) * 10}s` },
+      intensity: 'standard', difficulty: Math.max(0.12, Math.min(0.85, 0.55 - (career.career.form - 50) / 150)), year: yearOfDay(this.state.day), city: this.state.city,
+      attributes: { fitness: this.state.player.attributes.fitness, coordination: this.state.player.attributes.coordination, stamina: this.state.player.attributes.stamina },
+      targetDurationSec: 45, params: { sportId: career.sportId, form: career.career.form },
+    });
+    return { input, rng: createRng(`${this.state.seed}:${sessionId}`, 'minigame') };
+  }
+  /** Finish or skip a sport moment; both routes settle through the same capped resolver. */
+  resolveSportMatch(raw?: unknown): string {
+    const career = this.state.sport;
+    const progress = career?.career;
+    const sessionId = progress?.openMatchId;
+    if (!career || !progress || !sessionId) return 'There is no sport moment waiting.';
+    const session = this.beginSportMatchInput(sessionId);
+    const result = raw === undefined
+      ? capAutoResolve(session, autoResolveScore(session, ['fitness', 'coordination', 'stamina'], this.sim.rng.minigame), { masteryGain: 0 })
+      : MinigameResultSchema.parse(raw);
+    if (result.sessionId !== sessionId || result.archetype !== 'athletic_match') throw new Error('result is not for the open sport moment');
+    progress.openMatchId = undefined;
+    const won = result.completed && result.score >= 0.6;
+    progress.season.appearances += 1;
+    if (won) progress.season.wins += 1; else progress.season.losses += 1;
+    progress.form = Math.max(0, Math.min(100, progress.form + (won ? 4 : -3)));
+    const line = result.autoResolved ? 'You skipped the key moment. It was settled from your current game.' : result.completed ? (won ? 'A strong key moment lifted your form.' : 'The key moment got away from you; form takes a knock.') : 'You left the key moment early; form takes a knock.';
+    career.events.push({ id: `${career.sportId}-${this.state.day}-moment-${career.events.length}`, day: this.state.day, sportId: career.sportId, kind: won ? 'win' : 'loss', personId: 'player', text: line });
+    if (career.events.length > 120) career.events.splice(0, career.events.length - 120);
+    return line;
+  }
+  private beginSportMatchInput(sessionId: string): MinigameInput {
+    const career = this.state.sport!;
+    const year = yearOfDay(this.state.day);
+    return MinigameInputSchema.parse({ sessionId, archetype: 'athletic_match', skin: { id: `sport_${career.sportId}`, jobId: career.sportId, label: 'Sport key moment', palette: `${Math.floor(year / 10) * 10}s` }, intensity: 'standard', difficulty: 0.5, year, city: this.state.city, attributes: { fitness: this.state.player.attributes.fitness, coordination: this.state.player.attributes.coordination, stamina: this.state.player.attributes.stamina }, targetDurationSec: 45, params: { sportId: career.sportId } });
   }
 
   /** Open the next key moment of the match on the card, to be played by hand. */
@@ -752,6 +807,7 @@ export class Game {
       // A start-up that has listed becomes an ordinary company, before the companies' own month.
       migrateLegacyVentureToBusiness(sim);
       tickBusinesses(sim, monthIndex(from) + m + 1);
+      for (const message of tickSport(sim, monthIndex(from) + m + 1)) log(sim, { kind: 'milestone', title: 'Your sport career changed', text: message, significance: 2 });
       monthlyRipples(sim);
       tickIncidentInvestigations(sim);
       lawMonthly(sim);

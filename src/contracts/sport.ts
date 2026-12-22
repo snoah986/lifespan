@@ -173,6 +173,74 @@ export interface SportCareerState {
   events: SportEvent[];
   /** After playing: the route taken (coaching, punditry, business, management…). */
   afterRoute?: string;
+  /** Optional shared season state. Added without changing the original save shape. */
+  career?: SportCareerProgressSchemaType;
+  /** Optional details that only apply to a particular sport. */
+  discipline?: SportDisciplineRecordSchemaType;
 }
+
+/** Persistent progress shared by non-football sports and future sport packs. */
+export const SportCareerProgressSchema = z.strictObject({
+  stage: z.enum(['grassroots', 'trial', 'amateur', 'college', 'professional', 'retired']),
+  seasonYear: z.int().min(1900).max(2200),
+  form: z.int().min(0).max(100),
+  trainingLoad: z.int().min(0).max(100),
+  injury: z.strictObject({ kind: z.string(), severity: z.int().min(1).max(5), weeksRemaining: z.int().min(0), longTermDamage: z.int().min(0).max(100) }).optional(),
+  season: z.strictObject({ appearances: z.int().min(0), wins: z.int().min(0), losses: z.int().min(0), income: z.string() }),
+  openMatchId: z.string().optional(),
+  management: z.strictObject({
+    role: z.enum(['coach', 'manager']),
+    clubName: z.string(),
+    style: z.enum(['fast_break', 'balanced', 'defensive']),
+    boardSupport: z.int().min(0).max(100),
+    fanMood: z.int().min(0).max(100),
+    record: z.strictObject({ played: z.int().min(0), won: z.int().min(0), lost: z.int().min(0) }),
+    squad: z.array(z.strictObject({ id: z.string(), name: z.string(), age: z.int().min(16).max(60), role: z.string(), rating: z.int().min(1).max(20), morale: z.int().min(0).max(100) })),
+    sackings: z.int().min(0),
+  }).optional(),
+  retirementReason: z.string().optional(),
+});
+export type SportCareerProgressSchemaType = z.infer<typeof SportCareerProgressSchema>;
+
+/** Details for sports whose career records cannot fit the shared football-style contract. */
+export const SportDisciplineRecordSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('boxing'), phase: z.enum(['amateur', 'professional']), weightClass: z.string(), promoterName: z.string().optional(),
+    amateurBouts: z.int().min(0), proBouts: z.int().min(0), wins: z.int().min(0), losses: z.int().min(0), draws: z.int().min(0),
+    ranking: z.int().min(0).optional(), titles: z.array(z.string()), cumulativeDamage: z.int().min(0).max(100), concussions: z.int().min(0),
+  }),
+  z.strictObject({
+    kind: z.literal('athletics'), events: z.array(PackIdSchema), personalBests: z.record(z.string(), z.number().positive()),
+    championships: z.array(z.strictObject({ name: z.string(), year: YearSchema, result: z.enum(['gold', 'silver', 'bronze', 'finalist']) })),
+  }),
+  z.strictObject({
+    kind: z.literal('basketball'), route: z.enum(['school', 'college', 'draft', 'professional', 'free_agent']),
+    collegeName: z.string().optional(), draftYear: YearSchema.optional(), draftRound: z.int().min(1).max(2).optional(), draftPick: z.int().min(1).max(60).optional(),
+    trades: z.int().min(0), freeAgencyMoves: z.int().min(0),
+  }),
+  z.strictObject({
+    kind: z.literal('rugby_union'), amateur: z.boolean(), clubMoves: z.int().min(0), internationalCaps: z.int().min(0),
+  }),
+  z.strictObject({ kind: z.literal('handball'), clubMoves: z.int().min(0), nationalTeamCaps: z.int().min(0) }),
+]);
+export type SportDisciplineRecordSchemaType = z.infer<typeof SportDisciplineRecordSchema>;
+
+/** Save/load contract for one shared sport career. Existing fields remain required exactly as before. */
+export const SportCareerStateSchema = z.strictObject({
+  sportId: PackIdSchema,
+  positionId: PackIdSchema.optional(),
+  skills: z.record(z.string(), z.int().min(1).max(20)),
+  potentialHidden: z.int().min(1).max(20),
+  contract: z.strictObject({
+    clubId: z.string(), role: z.enum(['youth', 'scholar', 'squad', 'first_team', 'manager', 'coach']),
+    weeklyWage: z.strictObject({ currency: z.enum(['GBP', 'USD', 'DEM']), units: z.bigint() }),
+    fromDay: z.int(), untilDay: z.int(), releaseClause: z.strictObject({ currency: z.enum(['GBP', 'USD', 'DEM']), units: z.bigint() }).optional(), onLoanFrom: z.string().optional(),
+  }).optional(),
+  agentNpcId: z.string().optional(),
+  isMainCareer: z.boolean(), mainSinceDay: z.int().optional(),
+  clubs: z.array(z.strictObject({ id: z.string(), name: z.string(), city: z.enum(['london', 'new_york', 'berlin']), country: CountrySchema, competitionId: z.string(), colours: z.tuple([z.string(), z.string()]) })),
+  events: z.array(SportEventSchema), afterRoute: z.string().optional(),
+  career: SportCareerProgressSchema.optional(), discipline: SportDisciplineRecordSchema.optional(),
+});
 
 export const SPORT_MAIN_CAREER_SHARE_BP = 5000;

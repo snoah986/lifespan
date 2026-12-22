@@ -164,6 +164,7 @@ function marketClosed(sim: Sim): string | undefined {
 
 /** Every career in the era, listed at the highest rung the player could apply for (or its entry rung if none). */
 export function jobMarket(sim: Sim): JobMarketView {
+  if (sim.state.sport?.isMainCareer) return { closedReason: `${sim.state.sport.sportId.replace(/_/g, ' ')} is your main job now. Sport decisions are on the Sport page.`, waitDays: 0, vacancies: [] };
   const s = sim.state;
   const year = yearOfDay(s.day);
   const last = s.eventHistory.job_application?.at(-1);

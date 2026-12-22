@@ -1,0 +1,732 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "sportId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "positionId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "skills": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      }
+    },
+    "potentialHidden": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "clubId": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "youth",
+            "scholar",
+            "squad",
+            "first_team",
+            "manager",
+            "coach"
+          ]
+        },
+        "weeklyWage": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "USD",
+                "DEM"
+              ]
+            },
+            "units": {}
+          },
+          "required": [
+            "currency",
+            "units"
+          ],
+          "additionalProperties": false
+        },
+        "fromDay": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "untilDay": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "releaseClause": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string",
+              "enum": [
+                "GBP",
+                "USD",
+                "DEM"
+              ]
+            },
+            "units": {}
+          },
+          "required": [
+            "currency",
+            "units"
+          ],
+          "additionalProperties": false
+        },
+        "onLoanFrom": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "clubId",
+        "role",
+        "weeklyWage",
+        "fromDay",
+        "untilDay"
+      ],
+      "additionalProperties": false
+    },
+    "agentNpcId": {
+      "type": "string"
+    },
+    "isMainCareer": {
+      "type": "boolean"
+    },
+    "mainSinceDay": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "clubs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "enum": [
+              "london",
+              "new_york",
+              "berlin"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "US",
+              "DE"
+            ]
+          },
+          "competitionId": {
+            "type": "string"
+          },
+          "colours": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "city",
+          "country",
+          "competitionId",
+          "colours"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "day": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "sportId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "goal",
+              "assist",
+              "try",
+              "basket",
+              "win",
+              "loss",
+              "rating",
+              "transfer_rumour",
+              "transfer",
+              "loan",
+              "injury",
+              "red_card",
+              "signing",
+              "debut",
+              "dropped",
+              "trophy",
+              "call_up",
+              "retired",
+              "sacked",
+              "appointed"
+            ]
+          },
+          "personId": {
+            "type": "string"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "competitionId": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "sportId",
+          "kind",
+          "personId",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "afterRoute": {
+      "type": "string"
+    },
+    "career": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "grassroots",
+            "trial",
+            "amateur",
+            "college",
+            "professional",
+            "retired"
+          ]
+        },
+        "seasonYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "form": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "trainingLoad": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "injury": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "weeksRemaining": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "longTermDamage": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "kind",
+            "severity",
+            "weeksRemaining",
+            "longTermDamage"
+          ],
+          "additionalProperties": false
+        },
+        "season": {
+          "type": "object",
+          "properties": {
+            "appearances": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "wins": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "losses": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "income": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "appearances",
+            "wins",
+            "losses",
+            "income"
+          ],
+          "additionalProperties": false
+        },
+        "openMatchId": {
+          "type": "string"
+        },
+        "management": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "enum": [
+                "coach",
+                "manager"
+              ]
+            },
+            "clubName": {
+              "type": "string"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "fast_break",
+                "balanced",
+                "defensive"
+              ]
+            },
+            "boardSupport": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "fanMood": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "record": {
+              "type": "object",
+              "properties": {
+                "played": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "won": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "lost": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "played",
+                "won",
+                "lost"
+              ],
+              "additionalProperties": false
+            },
+            "squad": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "age": {
+                    "type": "integer",
+                    "minimum": 16,
+                    "maximum": 60
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "morale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "age",
+                  "role",
+                  "rating",
+                  "morale"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "sackings": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "role",
+            "clubName",
+            "style",
+            "boardSupport",
+            "fanMood",
+            "record",
+            "squad",
+            "sackings"
+          ],
+          "additionalProperties": false
+        },
+        "retirementReason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "seasonYear",
+        "form",
+        "trainingLoad",
+        "season"
+      ],
+      "additionalProperties": false
+    },
+    "discipline": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "boxing"
+            },
+            "phase": {
+              "type": "string",
+              "enum": [
+                "amateur",
+                "professional"
+              ]
+            },
+            "weightClass": {
+              "type": "string"
+            },
+            "promoterName": {
+              "type": "string"
+            },
+            "amateurBouts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "proBouts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "wins": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "losses": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "draws": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "ranking": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "titles": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cumulativeDamage": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "concussions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "phase",
+            "weightClass",
+            "amateurBouts",
+            "proBouts",
+            "wins",
+            "losses",
+            "draws",
+            "titles",
+            "cumulativeDamage",
+            "concussions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "athletics"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "personalBests": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "championships": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "year": {
+                    "type": "integer",
+                    "minimum": 1900,
+                    "maximum": 2200
+                  },
+                  "result": {
+                    "type": "string",
+                    "enum": [
+                      "gold",
+                      "silver",
+                      "bronze",
+                      "finalist"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "year",
+                  "result"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "events",
+            "personalBests",
+            "championships"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "basketball"
+            },
+            "route": {
+              "type": "string",
+              "enum": [
+                "school",
+                "college",
+                "draft",
+                "professional",
+                "free_agent"
+              ]
+            },
+            "collegeName": {
+              "type": "string"
+            },
+            "draftYear": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "draftRound": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "draftPick": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            },
+            "trades": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "freeAgencyMoves": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "route",
+            "trades",
+            "freeAgencyMoves"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rugby_union"
+            },
+            "amateur": {
+              "type": "boolean"
+            },
+            "clubMoves": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "internationalCaps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "amateur",
+            "clubMoves",
+            "internationalCaps"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "handball"
+            },
+            "clubMoves": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "nationalTeamCaps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind",
+            "clubMoves",
+            "nationalTeamCaps"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "sportId",
+    "skills",
+    "potentialHidden",
+    "isMainCareer",
+    "clubs",
+    "events"
+  ],
+  "additionalProperties": false
+}
