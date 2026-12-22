@@ -11,7 +11,6 @@ import { netWorth } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
 import { dedupePeople, friendStanding, relationLabel } from './people';
 import { householdNetWorth } from './estate';
-import { careerReceipts } from './careerOverview';
 
 const content = loadContentDir('content');
 
@@ -22,15 +21,6 @@ function game(seed: string): Game {
 }
 
 describe('state that sticks (A-PT-08)', () => {
-  it('a conviction and an arrest count as turning points, not zero', () => {
-    const g = game('turning-points');
-    log(g.sim, { kind: 'system', title: 'Arrested', text: 'Charged and bailed.', significance: 4, eventId: 'path_arrest' });
-    log(g.sim, { kind: 'system', title: 'A record follows you', text: 'The conviction goes on file.', significance: 4, eventId: 'justice_record' });
-    const receipts = careerReceipts(g.sim);
-    expect(receipts.turningPoints.length).toBeGreaterThanOrEqual(2);
-    expect(receipts.turningPoints.some((entry) => entry.title === 'A record follows you')).toBe(true);
-  });
-
   it('a letter marked read stays read across a clock step and a save/load', () => {
     const g = game('letters-read');
     addCorrespondence(g.sim, { kind: 'letter', sender: 'Town hall', subject: 'A letter', body: 'Read me once.' });

@@ -139,23 +139,17 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         return {
           kicker: 'Work',
           title: p.retired ? 'Retired' : 'Not working',
-          line: p.retired ? 'The work is done. The days are yours.' : age < 16 ? 'Work is a few years off yet.' : 'No job at the moment. The listings are below.',
+          line: p.retired ? 'The work is done. The days are yours.' : age < 16 ? 'Work is a few years off yet.' : 'No job at the moment.',
           facts: [money(s, 'In hand', p.money)],
           faces: colleagues.slice(0, 6).map((n) => n.id),
         };
-      const boss = colleagues.find((n) => n.isBoss);
-      const perf = Math.round(job.performance * 100);
+      const boss = colleagues.find((n) => n.isBoss && n.metDay >= job.startDay) ?? colleagues.find((n) => n.isBoss);
       return {
         kicker: 'Work',
         title: jobTitle!,
         line: `${count(yearsSince(s, job.startDay), 'year')} in the job, ${count(yearsSince(s, job.levelSince), 'year')} at this grade.${boss ? ` ${name(boss)} is the boss.` : ''}`,
-        facts: [
-          { label: 'Grade', value: ['Junior', 'Senior', 'Top of the ladder'][job.level]! },
-          word('level', perf, 'Going'),
-          ...(boss ? [word('opinion', boss.relationship, 'The boss thinks you are')] : []),
-          { label: 'Colleagues you know', value: String(colleagues.length) },
-        ],
-        faces: colleagues.slice(0, 8).map((n) => n.id),
+        facts: [],
+        faces: [],
       };
     }
     case 'school': {

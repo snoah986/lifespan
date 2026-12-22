@@ -104,6 +104,6 @@ describe('Work & school menu', () => {
 
   it('can reach every work page at some point in a life', () => {
     const work = SECTIONS.find((s) => s.id === 'work')!.pages.map((p) => p.id);
-    expect(work).toEqual(expect.arrayContaining(['today', 'school', 'clubs', 'football', 'career', 'service', 'market', 'doors']));
+    expect(work).toEqual(expect.arrayContaining(['today', 'school', 'clubs', 'football', 'career', 'service', 'market']));
   });
 });

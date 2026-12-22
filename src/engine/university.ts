@@ -193,8 +193,8 @@ export function assessCourse(sim: Sim, course: CourseDef): { requirements: Requi
     }
   }
   reqs.push({ label: byRegion(region, { us: 'High school diploma', uk: 'A-levels', de: 'Abitur' }), detail: p.education.level >= 2 ? 'Passed' : 'Not passed', met: p.education.level >= 2, hard: true });
-  reqs.push({ label: 'Intelligence', detail: `${course.minIntelligence}+ wanted · yours ${p.attributes.intelligence}`, met: p.attributes.intelligence >= course.minIntelligence, hard: false });
-  reqs.push({ label: 'School grades', detail: `${major.minGrades}+ wanted · yours ${Math.round(sc.grades)}`, met: sc.grades >= major.minGrades, hard: false });
+  reqs.push({ label: 'Intelligence', detail: p.attributes.intelligence >= course.minIntelligence ? 'Quick enough' : 'The work may be beyond you', met: p.attributes.intelligence >= course.minIntelligence, hard: false });
+  reqs.push({ label: 'School grades', detail: sc.grades >= major.minGrades ? 'Good enough' : 'Lower than they usually take', met: sc.grades >= major.minGrades, hard: false });
   const exams = academic >= bar + 1.5 ? 'Strong' : academic >= bar ? 'Good enough' : 'Below the usual offer';
   reqs.push({ label: byRegion(region, { us: 'Grades and test scores', uk: 'Exam results', de: 'Abitur average (Numerus clausus)' }), detail: exams, met: academic >= bar, hard: false });
   const clubs = course.clubs.filter((c) => sc.clubs[c] !== undefined);

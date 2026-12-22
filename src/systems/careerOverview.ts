@@ -1,160 +1,74 @@
 /**
- * The Career tab's model: promotion and poach meters, the side-path spotlight, the receipts/reputation ledger and the
- * four on-the-job power plays. Pure (except for the moves, which change the job and write to the log), so the UI reads
- * the same numbers the tests do.
+ * The job you have: how it is going in words, who you work with, one thing to do about it a month, your working life so
+ * far, and cash-in-hand work between jobs. The monthly work itself is systems/career.ts.
  */
 import { YEAR, pace, tooSoon } from '../engine/pace';
 import { minimumAge, type AgeRuleId } from '../engine/ageRules';
-import { yearOfDay, yearsBetween } from '../engine/calendar';
+import { ymdFromDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { multiply } from '../engine/money';
-import { clamp, playerAge, type Sim } from '../engine/sim';
+import { clamp, isAlive, playerAge, withArticle, type Sim } from '../engine/sim';
+import type { Npc } from '../engine/state';
 import { careerById } from '../data/careers';
-import { LEVEL_EXPERIENCE_YEARS } from './career';
-import { PATH_LABELS, rankTitle } from '../paths/types';
+import { LEVEL_EXPERIENCE_YEARS, PROMOTION_MIN_YEARS, PROMOTION_THRESHOLD, peopleAtWork, workBoss } from './career';
 import { awe, pay } from '../paths/paths';
 
-export interface CareerMeter {
-  /** 0–100. */
-  value: number;
-  label: string;
-  hint: string;
+/** How the work is going, and what stands between here and the next title. Sentences: the page shows no scores. */
+export interface WorkStanding {
+  doing: string;
+  next: string;
+  /** The month the yearly review falls in. */
+  review: string;
 }
 
-const READY = 75;
-
-export function promotionMeter(sim: Sim): CareerMeter {
-  const job = sim.state.player.job;
-  if (!job) return { value: 0, label: 'No role', hint: 'Take a job and the meter starts moving.' };
-  const months = sim.state.player.experience?.[job.careerId] ?? 0;
-  const yearsAtLevel = yearsBetween(job.levelSince, sim.state.day);
-  const nextRung = LEVEL_EXPERIENCE_YEARS[Math.min(2, job.level + 1)] ?? 6;
-  const experienceShare = nextRung > 0 ? Math.min(1, months / (nextRung * 12)) : 1;
-  const value = clamp(Math.round(job.performance * 65 + Math.min(1, yearsAtLevel / 3) * 20 + experienceShare * 15), 0, 100);
-  const label = job.level >= 2 ? 'Top of the ladder' : value >= READY ? 'Ready now' : value >= 50 ? 'Building' : value >= 25 ? 'Early days' : 'Not yet';
-  const hint = job.level >= 2
-    ? 'You are at the top grade. A poach or a new employer is how you go higher.'
-    : value >= READY
-      ? 'Another good review and the next rung is yours.'
-      : `Strong reviews and time in the role move it: ${Math.max(0, Math.ceil(nextRung - months / 12))} year(s) of experience still short.`;
-  return { value, label, hint };
-}
-
-export function poachMeter(sim: Sim): CareerMeter {
-  const job = sim.state.player.job;
-  if (!job) return { value: 0, label: 'Not on the market', hint: 'Employers watch people who are already working.' };
-  const mastery = Math.min(1, job.mastery / 20);
-  const value = clamp(Math.round(mastery * 60 + job.performance * 30 + (job.level / 2) * 10), 0, 100);
-  const label = value >= 70 ? 'Being watched' : value >= 40 ? 'On the radar' : 'Unknown';
-  const hint = value >= 70
-    ? 'Rivals and recruiters have your name. A move now would come with a better title.'
-    : value >= 40
-      ? 'Word is getting round. Keep the record clean and the offers will come.'
-      : 'Do good, visible work and other employers start to notice.';
-  return { value, label, hint };
-}
-
-export interface CareerSpotlight {
-  id: 'military' | 'intelligence';
-  name: string;
-  title: string;
-  heatLabel: string;
-  heat: number;
-  standing: number;
-  deployments: number;
-  missions: number;
-  clearance?: number;
-  cover?: 'none' | 'civilian' | 'deep';
-  decorations: string[];
-}
-
-/** The one side path worth showing on Overview (crime and fame have their own tabs). */
-export function careerSpotlight(sim: Sim): CareerSpotlight | undefined {
-  const p = sim.state.player;
-  for (const id of ['military', 'intelligence'] as const) {
-    const path = p.paths[id];
-    if (!path.active) continue;
-    return {
-      id,
-      name: PATH_LABELS[id].name,
-      title: rankTitle(id, path, sim.state.region),
-      heatLabel: PATH_LABELS[id].heat,
-      heat: path.heat,
-      standing: path.standing,
-      deployments: path.deployments ?? 0,
-      missions: path.missions ?? 0,
-      clearance: path.clearance,
-      cover: path.cover,
-      decorations: path.decorations ?? [],
-    };
+export function workStanding(sim: Sim): WorkStanding | undefined {
+  const s = sim.state;
+  const job = s.player.job;
+  const career = job && careerById(job.careerId);
+  if (!job || !career) return undefined;
+  const boss = workBoss(sim);
+  const them = boss?.firstName ?? 'The people upstairs';
+  const doing = job.performance >= 0.7
+    ? `You are very good at this, and ${boss ? `${them} knows it` : 'they know it'}.`
+    : job.performance > PROMOTION_THRESHOLD ? 'You do the job properly, and nobody has to check it.'
+      : job.performance >= 0.3 ? `You are getting by. ${them} ${boss ? 'has' : 'have'} started checking your work.`
+        : `It is going badly. ${job.monthsPoor >= 3 ? 'You could lose the job over it.' : 'People have noticed.'}`;
+  let next: string;
+  if (job.level >= 2) next = 'There is no higher job than this one here.';
+  else {
+    const title = career.titles[(job.level + 1) as 1 | 2].toLowerCase();
+    const trade = LEVEL_EXPERIENCE_YEARS[(job.level + 1) as 1 | 2] - (s.player.experience?.[job.careerId] ?? 0) / 12;
+    const wait = Math.max(trade, PROMOTION_MIN_YEARS - (s.day - job.levelSince) / 365.25);
+    next = wait > 0.1
+      ? `They make nobody ${withArticle(title)} until they have done ${wait > 1.5 ? `about ${Math.round(wait)} more years` : wait > 0.75 ? 'another year' : 'a few more months'}.`
+      : job.performance > PROMOTION_THRESHOLD ? `You are next in line to be ${withArticle(title)}. Now somebody has to leave.` : `You have done the years to be ${withArticle(title)}, but not the work.`;
   }
-  return undefined;
+  return { doing, next, review: MONTH_NAMES[ymdFromDay(job.startDay).month - 1]! };
 }
 
-export interface CareerReceipt {
-  day: number;
-  age: number;
-  title: string;
-  text: string;
-  eventId?: string;
-}
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-export interface CareerReceipts {
-  timeline: CareerReceipt[];
-  turningPoints: CareerReceipt[];
-  /** 0–100: what a prospective employer or a boss reads about you. */
-  reputation: number;
-  reputationWord: string;
-  interviewNote: string;
-  flags: string[];
-}
+export const workmates = (sim: Sim): Npc[] => peopleAtWork(sim).filter((n) => !n.isBoss);
 
-const TIMELINE_TITLES = ['New job', 'Promotion', 'Let Go', 'Retirement'];
+const TIMELINE_TITLES = ['New job', 'Promotion', 'Let Go', 'Retirement', 'Pay rise'];
 
-export function careerReceipts(sim: Sim): CareerReceipts {
-  const logEntries = sim.state.log;
-  const timeline = logEntries
-    .filter((entry) => TIMELINE_TITLES.includes(entry.title))
-    .slice(-24)
-    .reverse()
-    .map((entry) => ({ day: entry.day, age: entry.age, title: entry.title, text: entry.text }));
-  const TURNING = ['career_', 'path_arrest', 'path_trial', 'justice_', 'crime_', 'fine_'];
-  const turningPoints = logEntries
-    .filter((entry) => {
-      const id = entry.eventId ?? '';
-      return TURNING.some((prefix) => id.startsWith(prefix)) || entry.title === 'A record follows you' || entry.title === 'Notice of sentence';
-    })
-    .slice(-14)
-    .reverse()
-    .map((entry) => ({ day: entry.day, age: entry.age, title: entry.title, text: entry.text, eventId: entry.eventId }));
-  const promotions = timeline.filter((entry) => entry.title === 'Promotion').length;
-  const sackings = timeline.filter((entry) => entry.title === 'Let Go').length;
-  const raises = turningPoints.filter((entry) => entry.eventId === 'career_raise').length;
-  const flags = sim.state.player.flags.filter((flag) => ['criminal_record', 'expelled', 'gross_misconduct', 'informer', 'went_legit'].includes(flag));
-  const reputation = clamp(50 + promotions * 8 + raises * 5 - sackings * 18 - flags.length * 6, 0, 100);
-  const reputationWord = reputation >= 75 ? 'Well thought of' : reputation >= 50 ? 'Solid' : reputation >= 30 ? 'Patchy' : 'A risk';
-  const interviewNote = reputation >= 75
-    ? 'Interviews open on your record: people arrive already wanting to hire you.'
-    : flags.includes('criminal_record')
-      ? 'A background check finds the record. Expect questions, and some doors quietly closing.'
-      : sackings > 0
-        ? 'A gap and an exit reason to explain. The story matters as much as the reason.'
-        : 'A clean record and a short story. Nothing to explain away.';
-  return { timeline, turningPoints, reputation, reputationWord, interviewNote, flags };
+/** Jobs, rises and exits, oldest first. */
+export function workingLife(sim: Sim): { day: number; age: number; title: string; text: string }[] {
+  return sim.state.log.filter((e) => TIMELINE_TITLES.includes(e.title)).map((e) => ({ day: e.day, age: e.age, title: e.title, text: e.text }));
 }
 
 export type CareerMove = 'overtime' | 'take_credit' | 'cover' | 'raise';
 
 export const CAREER_MOVES: Record<CareerMove, { label: string; hint: string }> = {
-  overtime: { label: 'Work overtime and all-nighters', hint: 'More visible output, more stress, less sleep.' },
-  take_credit: { label: 'Take the credit', hint: 'The boss remembers who presented it. The colleague remembers too.' },
-  cover: { label: 'Cover for a colleague', hint: 'A favour banked. It costs you a little shine now.' },
-  raise: { label: 'Push for a raise', hint: 'A meeting, a number and your record on the table.' },
+  overtime: { label: 'Stay late', hint: 'The work gets noticed. So do you, at home, by not being there.' },
+  take_credit: { label: 'Take the credit', hint: 'The boss remembers who presented it. So does whoever did it.' },
+  cover: { label: 'Cover for a colleague', hint: 'They will owe you one. It costs you a little now.' },
+  raise: { label: 'Ask for a raise', hint: 'Once a year. How you have been doing is most of the answer.' },
 };
 
 /** One move a month, and one pay talk a year (undefined = go ahead). */
 export function careerMoveBlocker(sim: Sim, move: CareerMove): string | undefined {
-  return (move === 'raise' ? tooSoon(sim, 'career_raise', YEAR) : undefined) ?? tooSoon(sim, 'career_move');
+  return (move === 'raise' ? tooSoon(sim, 'career_raise', YEAR) : undefined) ?? (tooSoon(sim, 'career_move') && 'You have had your one for this month.');
 }
 
 /**
@@ -172,8 +86,8 @@ export function careerPowerMove(sim: Sim, move: CareerMove): string {
   if (move === 'raise') pace(sim, 'career_raise', YEAR);
   const career = careerById(job.careerId);
   const role = career ? career.titles[job.level] : 'your job';
-  const boss = Object.values(s.npcs).find((n) => n.isBoss && n.deathDay === undefined && n.context === 'work');
-  const colleague = Object.values(s.npcs).find((n) => !n.isBoss && n.deathDay === undefined && n.context === 'work');
+  const boss = workBoss(sim);
+  const colleague = workmates(sim)[0];
   let text: string;
   switch (move) {
     case 'overtime':
@@ -215,8 +129,8 @@ export function careerPowerMove(sim: Sim, move: CareerMove): string {
       } else {
         p.stress = clamp(p.stress + 4, 0, 100);
         if (boss) boss.relationship = clamp((boss.relationship ?? 0) - 3, -100, 100);
-        text = 'You make the case, with numbers, in the right meeting. The answer is a sentence about budgets and a promise to look at it in April.';
-        log(sim, { kind: 'system', title: 'Career move', text: 'Asked for a raise and was put off until April.', significance: 2, eventId: 'career_raise_refused' });
+        text = 'You make the case, with numbers, in the right meeting. The answer is a sentence about budgets and a promise to look at it next year.';
+        log(sim, { kind: 'system', title: 'Career move', text: 'Asked for a raise and was put off for a year.', significance: 2, eventId: 'career_raise_refused' });
       }
       break;
     }
@@ -276,9 +190,4 @@ export function takeQuickGig(sim: Sim, id: QuickGig['id']): string {
   (p.experience ??= {})['odd_jobs'] = (p.experience['odd_jobs'] ?? 0) + 1;
   log(sim, { kind: 'system', title: 'A day’s work', text: `${gig.label}: paid at the end, no questions and no pension.`, significance: 1, eventId: 'career_gig' });
   return `${gig.label}. The money is in your hand before you take your coat off.`;
-}
-
-/** When the last receipt happened, for the timeline's "since" line. */
-export function receiptYear(day: number): number {
-  return yearOfDay(day);
 }

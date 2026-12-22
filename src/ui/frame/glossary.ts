@@ -41,7 +41,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
   { term: 'Moment', group: 'You', text: 'A smaller event that still leaves a mark on the story.' },
   { term: 'Wildcard', group: 'You', text: 'A shock that does not come twice, often catching an adult off guard.' },
   { term: 'Public life', group: 'Fame and crime', text: 'The fame screen: press, deals, beefs, nights out and the story you sell.' },
-  { term: 'Doors', group: 'Work and money', text: 'Career chances that open from something that happened, who opened them and when they close.' },
+  { term: 'Put forward', group: 'Work and money', text: 'Someone you know gave your name for a job. It waits on the Job market page for a few weeks.' },
   { term: 'Welfare', group: 'World', text: 'State support for people with little or no income, set by the era and country.' },
   { term: 'Food bank', group: 'World', text: 'A place giving free groceries to people who cannot cover the basics.' },
   { term: 'Rent', group: 'Work and money', text: 'Weekly or monthly payment for living in a home you do not own.' },

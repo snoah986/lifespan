@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CAREER_TABS, CRIME_TABS, careerTabLabel, crimeTabForGroup, crimeTabLabel } from './tabs';
+import { CRIME_TABS, crimeTabForGroup, crimeTabLabel } from './tabs';
 import { PUBLIC_LIFE_TABS } from './PublicLifePanel';
 
 describe('career and crime sub-tab navigation', () => {
@@ -16,14 +16,6 @@ describe('career and crime sub-tab navigation', () => {
     expect(groups).toContain('Inner circle');
     expect(groups).toContain('Deals and empire');
   });
-
-  it('keeps Career to three focused tabs (the job market has its own page)', () => {
-    expect(CAREER_TABS.map((t) => t.id)).toEqual(['overview', 'receipts']);
-    expect(CAREER_TABS.map((t) => t.label)).toEqual(['Overview', 'Receipts & Reputation']);
-    for (const tab of CAREER_TABS) expect(tab.hint.length).toBeGreaterThan(10);
-    expect(careerTabLabel('receipts')).toBe('Receipts & Reputation');
-  });
-
 
   it('routes every crime action group into one of the four crime sub-tabs', () => {
     expect(CRIME_TABS.map((t) => t.id)).toEqual(['scores', 'crew', 'supply', 'heat', 'laundry']);

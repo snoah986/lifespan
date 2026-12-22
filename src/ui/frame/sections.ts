@@ -11,7 +11,7 @@ export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'public' 
 export type PageId =
   | 'feed' | 'inbox' | 'you' | 'log' | 'lifestyle' | 'health'
   | 'people' | 'family'
-  | 'today' | 'clubs' | 'market' | 'doors' | 'career' | 'school' | 'fame' | 'phone' | 'social'
+  | 'today' | 'clubs' | 'market' | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
   | 'crime' | 'politics' | 'crown' | 'law' | 'war' | 'cases' | 'football' | 'service' | 'studio'
   | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
@@ -33,7 +33,7 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }, { id: 'inbox', label: 'Inbox' }] },
   { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
-  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'today', label: 'Today' }, { id: 'school', label: 'School' }, { id: 'clubs', label: 'Clubs' }, { id: 'football', label: 'Football' }, { id: 'career', label: 'Career' }, { id: 'service', label: 'Service & intelligence' }, { id: 'market', label: 'Job market' }, { id: 'doors', label: 'Doors' }] },
+  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'today', label: 'Today' }, { id: 'school', label: 'School' }, { id: 'clubs', label: 'Clubs' }, { id: 'football', label: 'Football' }, { id: 'career', label: 'Career' }, { id: 'service', label: 'Service & intelligence' }, { id: 'market', label: 'Job market' }] },
   { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'shop', label: 'Shop' }] },
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'studio', label: 'Label & studio' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
@@ -90,7 +90,7 @@ function canGoOnline(s: GameState): boolean {
   return Boolean(s.phone && /smartphone|keyboard/.test(s.phone.deviceId)) || Boolean(s.shop?.owned.some((id) => id === 'laptop' || id === 'tablet'));
 }
 
-/** Pages a life can open but does not need in the menu: found under Doors until they are part of it. */
+/** Pages a life can open but does not need in the menu: found under Job market until they are part of it. */
 export function quietPages(s: GameState): Set<PageId> {
   const out = new Set<PageId>();
   if (!s.studio?.active) out.add('studio');
