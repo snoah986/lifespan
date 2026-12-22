@@ -231,3 +231,10 @@ Files: `src/engine/anchors.ts`, `src/engine/anchors.test.ts`, `src/ui/WorldPanel
 Checks: `npm run typecheck` exit 0; `npm test` 203 files / 1534 passed; `npm run validate:content` exit 0; observer pending on PR branch.
 Assumed: headlines can be out of order or dated after today in migrated/legacy saves; the engine helper is the single front-page lookup for UI callers.
 Next: A-BUG-02, A-S-01.
+### 2026-12-21 — A-BUG-02 snitch risk save migration — REVIEW
+Did: exported `baseSnitchRisk` and added `resetStoredSnitchRisk(sim)` in `src/systems/npcMemory.ts`; `Game.load` now runs it after deserialising so old saves with inflated stored `snitchRisk` values get today's base risk instead of the compounded value. Added migration test in `src/engine/saveMigration.test.ts`.
+Files: `src/systems/npcMemory.ts`, `src/engine/game.ts`, `src/engine/saveMigration.test.ts`, docs.
+Checks: `npm run typecheck` exit 0; `npm test` 203 files / 1534 passed; `npm run validate:content` exit 0; focused tests 4/4.
+Assumed: only stored values are migrated; NPCs without a stored value already read the base risk, and loyalty/grudge/relationship/heat inputs are unchanged.
+Next: A-S-01.
+Fix: migration now runs once on saves without `snitchRiskMigrated` and marks the state; new lives start marked, so save → load → continue stays deterministic.

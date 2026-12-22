@@ -872,6 +872,8 @@ export interface GameState {
   anchorLog?: AnchorRecord[];
   /** Newspaper headlines about the world: divergences and the history that did not happen. */
   headlines?: Headline[];
+  /** Set once the snitch-risk save migration has run (older saves lack it). */
+  snitchRiskMigrated?: boolean;
   /** Downstream world reactions to broken anchors, and the war room (worldView.ts reads them). */
   world?: {
     crackdownCity?: City;
