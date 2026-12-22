@@ -1,0 +1,18 @@
+{
+  "kind":"sport","id":"handball","sportId":"handball","name":"Handball","countries":["DE"],
+  "skills":[
+    {"id":"handball_throw","label":"Throwing","group":"technical","feeds":{"coordination":6000,"strength":4000},"words":[{"min":1,"word":"Throws from too far out"},{"min":5,"word":"Finds the target sometimes"},{"min":9,"word":"Throws off the back foot"},{"min":13,"word":"Hits the near post"}]},
+    {"id":"handball_passing","label":"Passing and reading","group":"tactical","feeds":{"intelligence":6000,"coordination":4000},"words":[{"min":1,"word":"Misses the open player"},{"min":5,"word":"Finds the safe pass"},{"min":9,"word":"Feeds the pivot"},{"min":13,"word":"Moves the defence first"}]},
+    {"id":"handball_defence","label":"Defending","group":"physical","feeds":{"strength":5000,"fitness":5000},"words":[{"min":1,"word":"Arrives late to the block"},{"min":5,"word":"Gets in the way"},{"min":9,"word":"Sets the wall"},{"min":13,"word":"Reads the cross and closes it"}]},
+    {"id":"handball_transition","label":"Transition","group":"physical","feeds":{"fitness":6000,"stamina":4000},"words":[{"min":1,"word":"Gets caught walking back"},{"min":5,"word":"Tracks the fast break"},{"min":9,"word":"Recovers in transition"},{"min":13,"word":"Turns defence into a break"}]}
+  ],
+  "positions":[{"id":"handball_back","label":"Back court","keySkills":["handball_throw","handball_passing"]},{"id":"handball_wing","label":"Wing","keySkills":["handball_transition","handball_throw"]},{"id":"handball_pivot","label":"Pivot","keySkills":["handball_defence","handball_passing"]}],
+  "ageCurve":[{"age":12,"yearlyChangeBp":800},{"age":20,"yearlyChangeBp":300},{"age":26,"yearlyChangeBp":0},{"age":33,"yearlyChangeBp":-500},{"age":39,"yearlyChangeBp":-1000}],
+  "competitions":[
+    {"id":"german_handball_field","name":"German field handball championship","country":"DE","tier":3,"level":"amateur","from":1949,"to":1965,"seasonMonths":[4,5,6,7,8],"fixturesPerSeason":12,"sources":[{"title":"Wer ist der Deutsche Handballbund (DHB)?","publisher":"DHB","url":"https://www.dhb.de/verband/ueber-uns/wer-ist-der-deutsche-handballbund"}],"confidence":"high"},
+    {"id":"german_hbl_north_south","name":"Handball-Bundesliga North and South","country":"DE","tier":1,"level":"professional","from":1966,"to":1971,"seasonMonths":[10,11,12,1,2,3,4],"fixturesPerSeason":14,"sources":[{"title":"Die Gründung der Handball-Bundesliga","publisher":"Handball-Bundesliga","url":"https://www.opel-hbl.de/de/hbl/content/die-gr%C3%BCndung-der-handball-bundesliga-aus-der-not-geboren"}],"confidence":"high"},
+    {"id":"german_hbl_indoor","name":"Handball-Bundesliga","country":"DE","tier":1,"level":"professional","from":1972,"seasonMonths":[9,10,11,12,1,2,3,4,5,6],"fixturesPerSeason":20,"sources":[{"title":"Wer ist der Deutsche Handballbund (DHB)?","publisher":"DHB","url":"https://www.dhb.de/verband/ueber-uns/wer-ist-der-deutsche-handballbund"}],"confidence":"medium"}
+  ],
+  "transferRules":[{"id":"handball_club_contract","country":"DE","mechanism":"transfer","from":1966,"note":"German handball uses club moves and contracts, not a player draft.","sources":[{"title":"Wer ist der Deutsche Handballbund (DHB)?","publisher":"DHB","url":"https://www.dhb.de/verband/ueber-uns/wer-ist-der-deutsche-handballbund"}],"confidence":"medium"}],
+  "keyMoments":[{"id":"handball_shot","kind":"throw","label":"Find the angle","skills":["handball_throw","handball_passing"],"defenders":2},{"id":"handball_seven_metre","kind":"seven_metre","label":"Take the seven-metre throw","skills":["handball_throw"],"defenders":0}]
+}

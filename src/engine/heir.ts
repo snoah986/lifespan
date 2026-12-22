@@ -108,6 +108,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   // A parent's love life does not pass to their child.
   delete next.partner;
   delete next.dateApp;
+  delete next.sport;
   delete next.teenLove;
   // Their own book, and their own offers.
   delete next.chapters;

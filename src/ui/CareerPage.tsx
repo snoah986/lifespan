@@ -41,6 +41,13 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
   const mate = mates[0];
   const life = workingLife(sim);
   const locked = game.blocked || s.ended ? 'Answer the card in front of you first.' : undefined;
+  const sport = s.sport && s.sport.sportId !== 'football' && s.sport.isMainCareer ? s.sport : undefined;
+  if (sport?.career?.stage === 'professional' && sport.contract) return <div className="career-page">
+    <section className="career-now"><p className="career-doing">Professional {sport.sportId.replace(/_/g, ' ')} player · {sport.clubs[0]?.name}</p><p>Your sport now pays more than your other work. Your old job is part-time unless you choose to leave it.</p><p className="meta">{formatMoney(sport.contract.weeklyWage, { date: s.day })} a week from sport, before tax.</p><button data-nav type="button" onClick={() => onPage('sport')}>Go to Sport</button></section>
+  </div>;
+  if (sport?.career?.management && sport.contract) return <div className="career-page">
+    <section className="career-now"><p className="career-doing">{sport.career.management.role} · {sport.career.management.clubName}</p><p>Your results, squad and board are on the Sport page.</p><p className="meta">{formatMoney(sport.contract.weeklyWage, { date: s.day })} a week.</p><button data-nav type="button" onClick={() => onPage('sport')}>Go to Sport</button></section>
+  </div>;
   const label: Record<CareerMove, string> = {
     overtime: CAREER_MOVES.overtime.label,
     cover: mate ? `Cover for ${mate.firstName}` : CAREER_MOVES.cover.label,

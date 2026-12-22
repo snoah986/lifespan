@@ -1,0 +1,21 @@
+{
+  "kind":"sport","id":"athletics","sportId":"athletics","name":"Athletics","countries":["UK"],
+  "skills":[
+    {"id":"athletics_start","label":"Start","group":"technical","feeds":{"coordination":6000,"stressTolerance":4000},"words":[{"min":1,"word":"Leaves after everyone else"},{"min":5,"word":"Gets moving on the gun"},{"min":9,"word":"Fast to full stride"},{"min":13,"word":"Wins the first few metres"}]},
+    {"id":"athletics_pace","label":"Pace","group":"physical","feeds":{"fitness":6000,"stamina":4000},"words":[{"min":1,"word":"Starts too fast, fades"},{"min":5,"word":"Holds a steady rhythm"},{"min":9,"word":"Holds form through the line"},{"min":13,"word":"Kicks with 200 to go"}]},
+    {"id":"athletics_technique","label":"Event technique","group":"technical","feeds":{"coordination":7000,"intelligence":3000},"words":[{"min":1,"word":"Still finding the movement"},{"min":5,"word":"Gets the basics right"},{"min":9,"word":"Repeats a clean attempt"},{"min":13,"word":"Makes small changes count"}]},
+    {"id":"athletics_recovery","label":"Recovery","group":"mental","feeds":{"stamina":5000,"resilience":5000},"words":[{"min":1,"word":"Wears out between rounds"},{"min":5,"word":"Gets ready for another go"},{"min":9,"word":"Recovers between rounds"},{"min":13,"word":"Looks fresh in the final"}]}
+  ],
+  "positions":[{"id":"athletics_track","label":"Track events","keySkills":["athletics_start","athletics_pace"]},{"id":"athletics_field","label":"Field events","keySkills":["athletics_technique","athletics_recovery"]}],
+  "ageCurve":[{"age":12,"yearlyChangeBp":800},{"age":20,"yearlyChangeBp":300},{"age":26,"yearlyChangeBp":0},{"age":34,"yearlyChangeBp":-450},{"age":42,"yearlyChangeBp":-900}],
+  "competitions":[
+    {"id":"athletics_olympics","name":"Olympic Games athletics","country":"UK","tier":1,"level":"international","from":1912,"seasonMonths":[7,8],"fixturesPerSeason":3,"sources":[{"title":"History of the World Athletics Championships","publisher":"World Athletics","url":"https://www.worldathletics.org/en/competitions/world-athletics-championships/world-athletics-championships-beijing-2027-7216591/history-of-the-event"}],"confidence":"high"},
+    {"id":"athletics_world_championships","name":"World Athletics Championships","country":"UK","tier":1,"level":"international","from":1983,"seasonMonths":[8,9],"fixturesPerSeason":3,"sources":[{"title":"History of the World Athletics Championships","publisher":"World Athletics","url":"https://www.worldathletics.org/en/competitions/world-athletics-championships/world-athletics-championships-beijing-2027-7216591/history-of-the-event"}],"confidence":"high"},
+    {"id":"athletics_diamond_league","name":"Diamond League","country":"UK","tier":2,"level":"professional","from":2010,"seasonMonths":[5,6,7,8,9],"fixturesPerSeason":4,"sources":[{"title":"Competitions","publisher":"World Athletics","url":"https://worldathletics.org/Competition"}],"confidence":"high"}
+  ],
+  "transferRules":[
+    {"id":"athletics_club_entry","country":"UK","mechanism":"scholarship","from":1912,"note":"Athletes join a training group or earn support; no club buys an athlete or charges a transfer fee.","sources":[{"title":"About UK Athletics","publisher":"UK Athletics","url":"https://careers.ukathletics.org.uk/"}],"confidence":"medium"},
+    {"id":"athletics_sponsor_support","country":"UK","mechanism":"free_agency","from":1980,"note":"Prize money and sponsor support can follow results; there is no team transfer market.","sources":[{"title":"History of the World Athletics Championships","publisher":"World Athletics","url":"https://www.worldathletics.org/en/competitions/world-athletics-championships/world-athletics-championships-beijing-2027-7216591/history-of-the-event"}],"confidence":"low"}
+  ],
+  "keyMoments":[{"id":"athletics_sprint_start","kind":"sprint_start","label":"Get away cleanly","skills":["athletics_start","athletics_pace"],"defenders":0},{"id":"athletics_throw","kind":"throw","label":"Make the attempt","skills":["athletics_technique"],"defenders":0}]
+}

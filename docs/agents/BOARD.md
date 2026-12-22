@@ -103,12 +103,12 @@ Claude Code's contracts. Social app and fame overlay wait for the fame rework su
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
 | X-SP-01 | Sports | X | Contracts: sport skills, sport pack schema (skills, age curve, fixtures, transfer rules, key moments), swipe minigame archetype, sport event stream | DONE | |
-| A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | PARTIAL | claude/pensive-ptolemy-tp1kae: football only (football*.ts); other sports still use the old school and fame code |
-| A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
-| A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
-| A-SP-05 | Sports | A | Transfers full flow: rumour â†’ bid â†’ negotiation â†’ agent and terms â†’ medical â†’ signing; agent NPC; push / block; loans, free agency | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
-| A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
-| A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
+| A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | REVIEW | codex/sports-all: shared non-football engine and boxing, rugby union, basketball, athletics, handball packs; football files untouched |
+| A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | REVIEW | codex/sports-all: sport income switches main/side, updates Career and Job Market; career transition notice |
+| A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | REVIEW | codex/sports-all: words-based skills, hidden potential, noisy scout estimate, monthly form/load/injury and sport age curves |
+| A-SP-05 | Sports | A | Transfers full flow: rumour → bid → negotiation → agent and terms → medical → signing; agent NPC; push / block; loans, free agency | TODO | codex/sports-all has direct club/promoter moves and basketball free agency; multi-step rumour/bid/medical flow remains |
+| A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | REVIEW | codex/sports-all: coach/manager routes, squad, tactics, recruitment, monthly results and board/fan pressure; squad transfers remain simple |
+| A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | REVIEW | codex/sports-all: coach, manager, pundit, sport-business, comeback and sacking routes |
 | B-SP-01 | Sports | B | Sport screen, matchday-programme look, player view (Me, Club, Training, Contract, Media, Life, Pathway); replaces FootballPanel / FootballWorkspace / Pitch & Locker Room | TODO | |
 | B-SP-02 | Sports | B | Swipe key-moment minigame module (mouse, touch, gamepad), football setups, chained moments, skippable | TODO | |
 | B-SP-03 | Sports | B | Swipe setups for rugby, basketball, handball; athletics timing; boxing openings | TODO | |

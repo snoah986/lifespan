@@ -18,7 +18,7 @@ import { clamp, playerAge, type Sim } from '../engine/sim';
 import type { Intensity } from '../minigames/types';
 
 export type CommitmentKind =
-  | 'school' | 'club' | 'band' | 'team' | 'earning' | 'football' | 'football_post' | 'course'
+  | 'school' | 'club' | 'band' | 'team' | 'earning' | 'football' | 'sport' | 'football_post' | 'course'
   | 'job' | 'military' | 'intelligence' | 'law' | 'founder' | 'studio' | 'politics' | 'fame' | 'crime' | 'royalty' | 'business';
 
 export interface Commitment {
@@ -31,7 +31,7 @@ export interface Commitment {
 
 /** Hours a week each new commitment asks for when it starts. */
 export const START_HOURS = {
-  club: 2, band: 5, team: 4, earning: 6, football: 6, course: 8,
+  club: 2, band: 5, team: 4, earning: 6, football: 6, sport: 8, course: 8,
   job: 40, military: 50, intelligence: 45, law: 45, founder: 45, studio: 30, politics: 15, fame: 6, crime: 15, royalty: 20, business: 10, football_post: 40,
 } as const satisfies Record<Exclude<CommitmentKind, 'school'>, number>;
 
@@ -78,13 +78,18 @@ export function commitments(sim: Sim): Commitment[] {
   const f = p.football && !p.football.stopped ? p.football : undefined;
   // Top-division football that does not pay a living takes evenings and Saturdays, not the working week.
   if (f) add('football', f.club, FOOTBALL_HOURS[f.tier === 4 && f.me && !f.me.fullTime ? 2 : f.tier] + (f.doubleUp && inSchool(sim) ? 4 : 0));
+  if (s.sport && s.sport.sportId !== 'football' && (s.sport.career?.stage !== 'retired' || s.sport.career.management)) {
+    const hours = s.sport.career?.management || (s.sport.career?.stage === 'professional' && s.sport.isMainCareer) ? 40 : 8;
+    add('sport', s.sport.career?.management?.clubName ?? s.sport.clubs[0]?.name ?? s.sport.sportId, hours);
+  }
   const post = p.football?.stopped ? p.football.after?.manager : undefined;
   if (post?.contract) add('football_post', post.role === 'manager' ? 'Managing the club' : 'Coaching the under-18s', post.role === 'manager' ? 50 : 40);
 
   const law = Boolean(s.law?.active);
   if (p.job && !(law && p.job.careerId === 'lawyer')) {
     const career = careerById(p.job.careerId);
-    add('job', career?.titles[p.job.level] ?? 'Your job', JOB_HOURS[p.job.intensity]);
+    const hours = s.sport?.isMainCareer ? Math.min(28, JOB_HOURS[p.job.intensity]) : JOB_HOURS[p.job.intensity];
+    add('job', career?.titles[p.job.level] ?? 'Your job', hours);
   }
   if (law) add('law', 'Your law practice', START_HOURS.law);
   if (p.paths.intelligence.active) add('intelligence', 'Intelligence work', START_HOURS.intelligence);

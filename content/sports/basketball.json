@@ -1,0 +1,20 @@
+{
+  "kind":"sport","id":"basketball","sportId":"basketball","name":"Basketball","countries":["US"],
+  "skills":[
+    {"id":"basketball_shooting","label":"Shooting","group":"technical","feeds":{"coordination":7000,"stressTolerance":3000},"words":[{"min":1,"word":"Hopes the shot goes in"},{"min":5,"word":"Makes the open ones"},{"min":9,"word":"Pulls up off the dribble"},{"min":13,"word":"Gets a clean look under pressure"}]},
+    {"id":"basketball_passing","label":"Passing and reading","group":"tactical","feeds":{"intelligence":6000,"coordination":4000},"words":[{"min":1,"word":"Misses the help defender"},{"min":5,"word":"Finds the safe pass"},{"min":9,"word":"Sees the help defender"},{"min":13,"word":"Creates the right shot for someone else"}]},
+    {"id":"basketball_defence","label":"Defence","group":"physical","feeds":{"fitness":5000,"coordination":5000},"words":[{"min":1,"word":"Gets beaten on the first step"},{"min":5,"word":"Stays between player and hoop"},{"min":9,"word":"Closes out under control"},{"min":13,"word":"Protects the rim and stays in front"}]},
+    {"id":"basketball_finishing","label":"Finishing","group":"physical","feeds":{"strength":5000,"coordination":5000},"words":[{"min":1,"word":"Avoids the contact"},{"min":5,"word":"Gets to the hoop"},{"min":9,"word":"Finishes through contact"},{"min":13,"word":"Runs the floor and finishes strong"}]}
+  ],
+  "positions":[{"id":"basketball_guard","label":"Guard","keySkills":["basketball_shooting","basketball_passing"]},{"id":"basketball_forward","label":"Forward","keySkills":["basketball_finishing","basketball_defence"]},{"id":"basketball_centre","label":"Centre","keySkills":["basketball_defence","basketball_finishing"]}],
+  "ageCurve":[{"age":12,"yearlyChangeBp":800},{"age":20,"yearlyChangeBp":300},{"age":28,"yearlyChangeBp":0},{"age":34,"yearlyChangeBp":-500},{"age":40,"yearlyChangeBp":-1100}],
+  "competitions":[
+    {"id":"ncaa_basketball_tournament","name":"NCAA Division I tournament","country":"US","tier":2,"level":"college","from":1939,"seasonMonths":[3,4],"fixturesPerSeason":6,"sources":[{"title":"March Madness history","publisher":"NCAA.com","url":"https://www.ncaa.com/news/basketball-men/article/2023-03-08/march-madness-history-comprehensive-guide-mens-tournament"}],"confidence":"high"},
+    {"id":"nba","name":"National Basketball Association","country":"US","tier":1,"level":"professional","from":1946,"seasonMonths":[10,11,12,1,2,3,4,5,6],"fixturesPerSeason":30,"sources":[{"title":"About The NBA","publisher":"NBA","url":"https://www.nba.com/news/about"}],"confidence":"high"}
+  ],
+  "transferRules":[
+    {"id":"basketball_draft","country":"US","mechanism":"draft","from":1947,"note":"Pro teams can select eligible players in the draft; the one-year college route applies from the 2006 draft.","sources":[{"title":"The one-and-done era of NBA basketball","publisher":"Encyclopaedia Britannica","url":"https://www.britannica.com/sports/The-One-and-Done-Era-of-NBA-Basketball"}],"confidence":"high"},
+    {"id":"basketball_trade","country":"US","mechanism":"trade","from":1946,"note":"Players can move between pro teams in trades or free agency; there is no transfer fee ladder like football.","sources":[{"title":"About The NBA","publisher":"NBA","url":"https://www.nba.com/news/about"}],"confidence":"medium"}
+  ],
+  "keyMoments":[{"id":"basketball_three_pointer","kind":"three_pointer","label":"Take the open three","skills":["basketball_shooting"],"defenders":1},{"id":"basketball_layup","kind":"layup","label":"Finish at the hoop","skills":["basketball_finishing"],"defenders":2,"keeper":true}]
+}

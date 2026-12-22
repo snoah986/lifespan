@@ -1,0 +1,20 @@
+{
+  "kind":"sport","id":"boxing","sportId":"boxing","name":"Boxing","countries":["UK"],
+  "skills":[
+    {"id":"boxing_footwork","label":"Footwork","group":"physical","feeds":{"coordination":6000,"fitness":4000},"words":[{"min":1,"word":"Stands still when the bell goes"},{"min":5,"word":"Finds a way out of trouble"},{"min":9,"word":"Moves before the other boxer sets"},{"min":13,"word":"Keeps the feet under pressure"}]},
+    {"id":"boxing_guard","label":"Guard and defence","group":"technical","feeds":{"coordination":5000,"stressTolerance":5000},"words":[{"min":1,"word":"Leaves the chin open"},{"min":5,"word":"Sees some shots coming"},{"min":9,"word":"Makes the other boxer miss"},{"min":13,"word":"Defends without losing position"}]},
+    {"id":"boxing_punching","label":"Punching","group":"technical","feeds":{"strength":6000,"coordination":4000},"words":[{"min":1,"word":"Swings wide"},{"min":5,"word":"Finds the gloves"},{"min":9,"word":"Picks clean openings"},{"min":13,"word":"Makes every clean shot count"}]},
+    {"id":"boxing_calm","label":"Ring calm","group":"mental","feeds":{"stressTolerance":7000,"intelligence":3000},"words":[{"min":1,"word":"Rushes after a miss"},{"min":5,"word":"Listens between rounds"},{"min":9,"word":"Sticks to the plan"},{"min":13,"word":"Sees the finish before it opens"}]}
+  ],
+  "positions":[{"id":"boxing_fighter","label":"Boxer","keySkills":["boxing_guard","boxing_punching","boxing_footwork"]}],
+  "ageCurve":[{"age":12,"yearlyChangeBp":900},{"age":20,"yearlyChangeBp":400},{"age":27,"yearlyChangeBp":0},{"age":34,"yearlyChangeBp":-700},{"age":42,"yearlyChangeBp":-1400}],
+  "competitions":[
+    {"id":"england_amateur_boxing","name":"England amateur championships","country":"UK","tier":3,"level":"amateur","from":1900,"seasonMonths":[1,2,3,4,5,6,9,10,11],"fixturesPerSeason":6,"sources":[{"title":"Our History","publisher":"England Boxing","url":"https://www.englandboxing.org/about/our-history?s="}],"confidence":"high"},
+    {"id":"british_professional_boxing","name":"British professional circuit","country":"UK","tier":2,"level":"professional","from":1919,"seasonMonths":[1,2,3,4,5,6,9,10,11,12],"fixturesPerSeason":4,"sources":[{"title":"Rules and Regulations 2026","publisher":"British Boxing Board of Control","url":"http://www.bbbofc.com/build/documents/Rules_and_Regulations_2026.pdf"}],"confidence":"medium"}
+  ],
+  "transferRules":[
+    {"id":"boxing_amateur_club","country":"UK","mechanism":"transfer","from":1900,"note":"Amateur boxers move between gyms; no transfer fee is shown.","sources":[{"title":"Competitions Overview","publisher":"England Boxing","url":"https://www.englandboxing.org/competitions/competitions-overview/"}],"confidence":"medium"},
+    {"id":"boxing_pro_promoter","country":"UK","mechanism":"promoter","from":1900,"note":"Professional bouts are arranged through licensed promoters and managers.","sources":[{"title":"Rules and Regulations 2026","publisher":"British Boxing Board of Control","url":"http://www.bbbofc.com/build/documents/Rules_and_Regulations_2026.pdf"}],"confidence":"high"}
+  ],
+  "keyMoments":[{"id":"boxing_opening","kind":"punch_combo","label":"Read the opening","skills":["boxing_guard","boxing_punching","boxing_calm"],"defenders":1}]
+}

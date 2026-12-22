@@ -15,7 +15,7 @@ import type { PageDef, PageId } from './sections';
 
 /** Where each part of the week is run from. */
 export const COMMITMENT_PAGE: Record<CommitmentKind, PageId> = {
-  school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', football_post: 'football', course: 'school',
+  school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', sport: 'sport', football_post: 'football', course: 'school',
   job: 'career', military: 'service', intelligence: 'service', law: 'law', founder: 'business', studio: 'studio',
   politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business',
 };
