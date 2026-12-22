@@ -34,7 +34,7 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
   { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'today', label: 'Today' }, { id: 'school', label: 'School' }, { id: 'clubs', label: 'Clubs' }, { id: 'football', label: 'Football' }, { id: 'career', label: 'Career' }, { id: 'service', label: 'Service & intelligence' }, { id: 'market', label: 'Job market' }] },
-  { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'shop', label: 'Shop' }] },
+  { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Money' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'shop', label: 'Shop' }] },
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'studio', label: 'Label & studio' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
   { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Your case' }] },

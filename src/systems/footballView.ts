@@ -191,7 +191,7 @@ function fixtureView(sim: Sim, season: Season, pending: boolean, age: number): F
 }
 
 function resultView(sim: Sim, m: OwnMatch, i: number): ResultView {
-  const scored = [m.goals ? `${m.goals} goal${m.goals > 1 ? 's' : ''}` : '', m.assists ? `set up ${m.assists}` : ''].filter(Boolean).join(', ');
+  const scored = [m.goals ? `${m.goals} goal${m.goals > 1 ? 's' : ''}` : '', m.assists ? `${m.goals ? 'set up' : 'Set up'} ${m.assists}` : ''].filter(Boolean).join(', ');
   return {
     key: `${m.day}-${m.comp}-${i}`,
     date: formatDate(m.day, sim.state.region),

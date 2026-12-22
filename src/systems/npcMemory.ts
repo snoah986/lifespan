@@ -7,7 +7,7 @@ import { log } from '../engine/events';
 import { addYears, type Day } from '../engine/calendar';
 import { pace, tooSoon } from '../engine/pace';
 import { createRng } from '../engine/rng';
-import { ageOf, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
+import { ageOf, clamp, isAlive, playerAge, personSeed, type Sim } from '../engine/sim';
 import { inPrison, paths } from '../paths/paths';
 import { commitments, weekHours } from './week';
 import type { Npc } from '../engine/state';
@@ -106,7 +106,7 @@ export function spendTime(sim: Sim, npcId: string): string {
   npc.lastMemoryDay = sim.state.day;
   sim.state.player.stress = clamp(sim.state.player.stress - 2, 0, 100);
   const kind = before < 0 ? 'cold' : playerAge(sim) < 13 ? 'young' : npc.relation ? 'family' : 'friend';
-  return createRng(`${sim.state.seed}:visit:${npc.id}:${sim.state.day}`, 'text').pick([...TOGETHER[kind]]);
+  return createRng(`${sim.state.seed}:visit:${personSeed(npc)}:${sim.state.day}`, 'text').pick([...TOGETHER[kind]]);
 }
 
 /** Save migration: older saves stored snitch risk that only ever climbed. Reset each stored value to today's base. */

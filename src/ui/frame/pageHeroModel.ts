@@ -170,33 +170,10 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         faces: [],
       };
     }
-    case 'desk': {
-      const unread = s.inbox.filter((c) => !c.read).length;
-      return {
-        kicker: 'Money & home',
-        title: 'Accounts & post',
-        line: unread ? `${count(unread, 'letter')} waiting to be opened.` : 'The post is all read.',
-        facts: [money(s, 'In hand', p.money), money(s, 'Worth', estateValue(s)), { label: 'Unread', value: String(unread), tone: unread > 20 ? 'warn' : 'neutral' }],
-        faces: [],
-      };
-    }
-    case 'inbox': {
-      const results = s.actions?.inbox ?? [];
-      const unreadResults = results.filter((i) => !i.read).length;
-      const unreadLetters = s.inbox.filter((c) => !c.read).length;
-      const waiting = unreadResults + unreadLetters;
-      return {
-        kicker: 'Inbox',
-        title: 'What came back',
-        line: results.length + s.inbox.length === 0 ? 'Nothing has arrived yet. Results from your actions and letters land here.' : waiting ? `${count(waiting, 'thing')} waiting to be read: ${count(unreadResults, 'action result')} and ${count(unreadLetters, 'letter')}.` : 'Everything is read. Your action results and letters stay here.',
-        facts: [
-          { label: 'New results', value: String(unreadResults), tone: unreadResults ? 'warn' : 'neutral' },
-          { label: 'Unread letters', value: String(unreadLetters), tone: unreadLetters ? 'warn' : 'neutral' },
-          { label: 'In all', value: String(results.length + s.inbox.length) },
-        ],
-        faces: [],
-      };
-    }
+    case 'desk':
+      return { kicker: 'Money & home', title: 'Money', line: p.money.units < 0n ? 'You are overdrawn.' : 'What comes in, what goes out, and what you have put by.', facts: [money(s, 'In hand', p.money), money(s, 'Worth, all told', estateValue(s))], faces: [] };
+    case 'inbox':
+      return { kicker: 'Feed', title: 'Inbox', line: 'The post, and what came of the things you did.', facts: [], faces: [] };
     case 'property': {
       const h = p.assets?.housing;
       const owned = s.property?.owned?.length ?? 0;

@@ -53,7 +53,7 @@ describe('feed', () => {
     expect(items.length).toBeGreaterThan(0);
     for (let i = 1; i < items.length; i++) expect(items[i - 1]!.day).toBeGreaterThanOrEqual(items[i]!.day);
     const letter = items.find((i) => i.id === 'post-test-letter');
-    expect(letter).toMatchObject({ kind: 'letter', unread: true, page: 'desk', section: 'money' });
+    expect(letter).toMatchObject({ kind: 'letter', unread: true, page: 'inbox', section: 'feed' });
   });
 
   it('says how long ago in plain words', () => {

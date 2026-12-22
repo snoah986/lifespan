@@ -6,6 +6,7 @@ import { formatMoney } from '../../engine/money';
 import { buyReason, contractMonthly, EFFECT_WORDS, giftReason, goodsIn, phoneReason, phonesIn, priceNow, shopsNow, type Device, type Good, type Shop } from '../../systems/goods';
 import { hasStatus, STATUS_ITEMS } from '../../systems/lifestyle';
 import { weeksPay } from '../../systems/publicMoney';
+import { Garage } from '../Garage';
 import { Group } from '../kit';
 import { Do, Note, useAct } from './parts';
 
@@ -68,6 +69,7 @@ export function ShopPage({ game, onChange }: { game: Game; onChange: () => void 
           <ul className="fl-ways">{STATUS_ITEMS.map((i) => { const price = weeksPay(sim, i.weeks); return <li key={i.id}><div><strong>{i.label}</strong><p>{i.hint}</p></div><Do label={`Buy, ${cash(price)}`} reason={locked ?? (hasStatus(sim, i.id) ? 'You already have one.' : s.player.money.units < price.units ? 'You haven’t got that.' : undefined)} onClick={() => act('buy_status', { item: i.id })} /></li>; })}</ul>
         </Group>
       )}
+      <Garage game={game} onChange={onChange} />
     </div>
   );
 }

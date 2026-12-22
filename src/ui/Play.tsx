@@ -32,9 +32,9 @@ import { findMinigame, findPlayable } from './minigames';
 import { MinigameHost } from './MinigameHost';
 import { advanceSummary } from './frame/advanceNote';
 import { MinigameErrorBoundary } from './MinigameErrorBoundary';
-import { Desk } from './Desk';
+import { MoneyPage } from './MoneyPage';
+import { inboxCount } from './inboxModel';
 import { InboxPanel } from './InboxPanel';
-import { unreadActionInboxCount } from '../engine/actions';
 import { PathSummary } from './PathsPanel';
 import { UpdatesPanel } from './UpdatesPanel';
 import { inPrison } from '../paths/paths';
@@ -90,7 +90,7 @@ interface ActiveMoment {
 }
 
 type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'studio' | 'phone' | 'social' | 'shop';
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', property: 'Home', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', studio: 'Label & studio', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', property: 'Home', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', studio: 'Label & studio', cases: 'Cases', world: 'World', desk: 'Money', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
 
 const PAGE_LABEL: Record<PageId, string> = {
   ...Object.fromEntries(SECTIONS.flatMap((s) => s.pages.map((p) => [p.id, p.label]))),
@@ -336,8 +336,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   }
 
   const badges: Partial<Record<PageId, number>> = {
-    desk: s.inbox.filter((i) => !i.read).length,
-    inbox: unreadActionInboxCount(game.sim),
+    inbox: inboxCount(game.sim),
     today: game.week().over ? 1 : 0,
     cases: (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length,
   };
@@ -393,7 +392,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'inbox' && <InboxPanel game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'desk' && <Desk game={game} onChange={refresh} />}
+              {activePage === 'desk' && <MoneyPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
               {activePage === 'help' && <GlossaryPage />}
               {activePage === 'later' && <LaterInLife items={later} age={game.age} />}

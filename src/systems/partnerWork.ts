@@ -4,7 +4,7 @@
  */
 import { yearOfDay } from '../engine/calendar';
 import { createRng } from '../engine/rng';
-import { ageOf, type Sim } from '../engine/sim';
+import { ageOf, personSeed, type Sim } from '../engine/sim';
 import { money, multiply, type Money } from '../engine/money';
 import type { Npc, PartnerState } from '../engine/state';
 import { CAREERS } from '../data/careers';
@@ -27,7 +27,7 @@ const PATH_JOBS: Partial<Record<NonNullable<Npc['lifePath']>, readonly string[]>
 export function workFor(sim: Sim, n: Npc): NpcWork {
   const age = ageOf(n, sim.state.day);
   const year = yearOfDay(sim.state.day);
-  const rng = createRng(`${sim.state.seed}:work:${n.id}`, 'npc');
+  const rng = createRng(`${sim.state.seed}:work:${personSeed(n)}`, 'npc');
   const rung = (rng.next() + Math.max(0, age - 24) / 14) | 0;
   const known = n.occupation && CAREERS.find((c) => c.titles.some((t) => t.toLowerCase() === n.occupation!.toLowerCase()));
   if (n.occupation) {
@@ -52,7 +52,7 @@ export function partnerJob(sim: Sim, partner: Npc): NonNullable<PartnerState['wo
   const kept = sim.state.partner?.npcId === partner.id ? sim.state.partner.work : undefined;
   if (kept) return ageOf(partner, sim.state.day) >= 66 && kept.status !== 'home' ? { ...kept, status: 'retired' } : kept;
   const work = workFor(sim, partner);
-  const rng = createRng(`${sim.state.seed}:works:${partner.id}`, 'npc');
+  const rng = createRng(`${sim.state.seed}:works:${personSeed(partner)}`, 'npc');
   const outside = partner.sex !== 'female' || rng.chance(worksOutside(yearOfDay(sim.state.day)));
   return { ...work, status: ageOf(partner, sim.state.day) >= 66 ? 'retired' : outside ? 'full' : 'home' };
 }

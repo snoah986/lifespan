@@ -46,12 +46,22 @@ export function weeklyCosts(sim: Sim): Money {
 
 /** The weekly account with a given housing bill: what the next home would leave, before anything is signed. */
 export function weeklyCostsWith(sim: Sim, housing: Money, signed = Boolean(sim.state.home?.dwelling)): Money {
+  return costLines(sim, housing, signed).reduce((sum, line) => add(sum, line.weekly), money(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day).currency, 0n));
+}
+
+export interface AccountLine {
+  label: string;
+  weekly: Money;
+}
+
+/** Where the money goes each week, line by line. */
+function costLines(sim: Sim, housing: Money, signed: boolean): AccountLine[] {
   const p = sim.state.player;
   const age = playerAge(sim);
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
-  if (age < 16 || (p.education.stage !== 'finished' && p.education.stage !== 'university')) return money(awe.currency, 0n);
+  if (age < 16 || (p.education.stage !== 'finished' && p.education.stage !== 'university')) return [];
   // The state houses and feeds prisoners; service accommodation is cheap.
-  if (inPrison(sim)) return money(awe.currency, 0n);
+  if (inPrison(sim)) return [];
   const service = serviceWage(sim) !== undefined;
   const income = weeklyIncome(sim);
   const children = Object.values(sim.state.npcs).filter((n) => n.relation === 'child' && isAlive(n) && n.birthDay > sim.state.day - 18 * 365).length;
@@ -71,7 +81,31 @@ export function weeklyCostsWith(sim: Sim, housing: Money, signed = Boolean(sim.s
   const carCost = assets?.vehicle ? add(assets.vehicle.weeklyPayment, assets.vehicle.weeklyUpkeep) : money(awe.currency, 0n);
   const taxBp = Math.max(0, sim.state.policyModifiers.incomeTaxBp + hubTaxReliefBp(sim));
   const tax = multiply(income, taxBp / 10_000);
-  return add(add(add(add(add(housing, compare(lifestyle, floor) > 0 ? lifestyle : floor), childCost), vehicleCost), carCost), tax);
+  return [
+    { label: p.assets?.housing.tenure === 'mortgaged' ? 'Mortgage' : 'Rent and board', weekly: housing },
+    { label: 'Food, bills and everything else', weekly: compare(lifestyle, floor) > 0 ? lifestyle : floor },
+    { label: children === 1 ? 'Your child' : 'Your children', weekly: childCost },
+    { label: 'The car', weekly: add(vehicleCost, carCost) },
+    { label: 'Extra tax', weekly: tax },
+  ];
+}
+
+const own = (sim: Sim): string => {
+  const p = sim.state.player;
+  return p.job ? (offSick(sim) ? 'Sick pay' : 'Your wage') : serviceWage(sim) ? 'Service pay' : p.retired ? 'State pension' : p.education.stage === 'university' ? 'Student money' : 'Out-of-work benefit';
+};
+
+/** The household's week on one page: what comes in, what goes out, what is left. Same sums as the account itself. */
+export function householdAccount(sim: Sim): { in: AccountLine[]; out: AccountLine[]; left: Money } {
+  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
+  const some = (l: AccountLine) => l.weekly.units !== 0n;
+  const coming = inPrison(sim) ? [] : [
+    { label: own(sim), weekly: baseIncome(sim, awe) },
+    { label: 'Football wage', weekly: footballWage(sim.state) },
+    { label: 'Royalties, fees and service pensions', weekly: pathExtraIncome(sim) },
+    { label: 'Your partner’s wage', weekly: partnerWeeklyIncome(sim) },
+  ];
+  return { in: coming.filter(some), out: costLines(sim, housingWeeklyDue(sim), Boolean(sim.state.home?.dwelling)).filter(some), left: sub(weeklyIncome(sim), weeklyCosts(sim)) };
 }
 
 /**
@@ -158,6 +192,25 @@ export function contribute(sim: Sim, pot: 'savings' | 'indexFund' | 'pensionPot'
   if (!assets || amount.units <= 0n || sim.state.player.money.units < amount.units) return false;
   sim.state.player.money = sub(sim.state.player.money, amount);
   assets[pot] = add(assets[pot], amount);
+  return true;
+}
+
+/** The age a private pension can be opened. */
+export const PENSION_AGE = 55;
+
+export function withdrawBlocker(sim: Sim, pot: 'savings' | 'indexFund' | 'pensionPot'): string | undefined {
+  const assets = sim.state.player.assets;
+  if (!assets || assets[pot].units <= 0n) return 'There is nothing in it.';
+  return pot === 'pensionPot' && playerAge(sim) < PENSION_AGE ? `Locked until you are ${PENSION_AGE}.` : undefined;
+}
+
+/** Take money back out; whatever is there if that is less. */
+export function withdraw(sim: Sim, pot: 'savings' | 'indexFund' | 'pensionPot', amount: Money): boolean {
+  if (withdrawBlocker(sim, pot) || amount.units <= 0n) return false;
+  const assets = sim.state.player.assets!;
+  const out = min(amount, assets[pot]);
+  assets[pot] = sub(assets[pot], out);
+  sim.state.player.money = add(sim.state.player.money, out);
   return true;
 }
 

@@ -5,7 +5,7 @@
  */
 import { addYears, yearOfDay } from '../engine/calendar';
 import { bearChild, log } from '../engine/events';
-import { addMoney, ageOf, birthDayForAge, clamp, createNpc, isAlive, playerAge, type Sim } from '../engine/sim';
+import { addMoney, ageOf, birthDayForAge, clamp, createNpc, isAlive, playerAge, personSeed, type Sim } from '../engine/sim';
 import { money, multiply, neg, type Money } from '../engine/money';
 import { pace, tooSoon } from '../engine/pace';
 import { createRng, type RandomStream } from '../engine/rng';
@@ -194,7 +194,7 @@ function newWish(sim: Sim, partner: Npc, p: PartnerState, rng: RandomStream): vo
   if (p.work?.status === 'home' && youngest(sim) > 3) ask('work', 300);
   if (partner.bond === 'partner' && together > 900) ask('marry', 540);
   if (p.living === 'together' && together > 1200) {
-    const area = createRng(`${s.seed}:kin:${partner.id}:${s.city}`, 'npc').pick(Object.values(neighbourhoodsOf(s.city, yearOfDay(s.day))).flat());
+    const area = createRng(`${s.seed}:kin:${personSeed(partner)}:${s.city}`, 'npc').pick(Object.values(neighbourhoodsOf(s.city, yearOfDay(s.day))).flat());
     if (area !== s.player.neighbourhood && !s.player.flags.includes(`moved_for_${partner.id}`)) ask('near_family', 1000, area);
   }
   ask('time', 150);
@@ -464,7 +464,7 @@ export function partnerMonthly(sim: Sim): void {
   const p = recordFor(sim, partner);
   p.work = partnerJob(sim, partner);
   partner.occupation ??= p.work.title;
-  const rng = createRng(`${s.seed}:partner:${partner.id}:${s.day}`, 'npc');
+  const rng = createRng(`${s.seed}:partner:${personSeed(partner)}:${s.day}`, 'npc');
   childrenTick(sim, partner);
   settleWishes(sim, partner, p);
   for (const w of (p.wishes ?? []).filter((x) => x.by < s.day)) {

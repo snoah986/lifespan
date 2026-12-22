@@ -131,8 +131,8 @@ export function buildFeed(s: GameState, limit = 40): FeedItem[] {
       kind: 'letter',
       title: c.subject,
       text: c.body,
-      section: 'money',
-      page: 'desk',
+      section: 'feed',
+      page: 'inbox',
       label: `${LETTER_LABEL[c.kind] ?? 'Post'} from ${c.sender}`,
       unread: !c.read,
     });

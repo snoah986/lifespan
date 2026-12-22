@@ -8,7 +8,7 @@ import { surname as familyName, givenName } from '../data/names';
 import { pace, tooSoon } from '../engine/pace';
 import { multiply, neg, type Money } from '../engine/money';
 import { createRng, type RandomStream } from '../engine/rng';
-import { addMoney, ageOf, clamp, type Sim } from '../engine/sim';
+import { addMoney, ageOf, clamp, personSeed, type Sim } from '../engine/sim';
 import { log } from '../engine/events';
 import type { AttributeId } from '../engine/attributes';
 import type { Npc } from '../engine/state';
@@ -42,7 +42,7 @@ export function childAge(sim: Sim, child: Npc): number {
 }
 
 const cap = (t: string): string => t[0]!.toUpperCase() + t.slice(1);
-const roll = (sim: Sim, child: Npc, key: string): RandomStream => createRng(`${sim.state.seed}:child:${child.id}:${key}`, 'text');
+const roll = (sim: Sim, child: Npc, key: string): RandomStream => createRng(`${sim.state.seed}:child:${personSeed(child)}:${key}`, 'text');
 
 interface Love {
   words: string;
