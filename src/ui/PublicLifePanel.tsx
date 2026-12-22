@@ -1,4 +1,5 @@
 /** Fame / Public Life: a small set of focused rooms for work, deals, feuds and the people closest to the star. */
+import { athleteForm } from '../systems/footballPay';
 import { dealsOpen } from '../engine/earlyLife';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
@@ -48,7 +49,8 @@ export function PublicLifePanel({ game, onChange, onPlay }: { game: Game; onChan
   if (path.active && s.politics?.campaign) dynamicRipples.push(path.brandImage === 'outlaw'
     ? `Your ${s.politics.campaign.district} campaign gets a crowd from your name, but your outlaw image is costing support.`
     : `Your name is helping the ${s.politics.campaign.district} campaign reach more people. A public row can drag support back down.`);
-  if (path.active && s.player.job?.careerId === 'athlete') dynamicRipples.push(s.player.job.performance < 0.35
+  const form = athleteForm(s);
+  if (path.active && form !== undefined) dynamicRipples.push(form < 0.35
     ? 'Your form is dipping. The club may bench you, and sponsors are watching the same headlines.'
     : 'Your match form and your public image share the headlines. Big wins can lift your fans and sponsor offers.');
   if (path.lane === 'sports' && s.politics?.campaign) dynamicRipples.push(path.brandImage === 'outlaw'

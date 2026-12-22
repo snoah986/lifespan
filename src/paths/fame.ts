@@ -13,6 +13,7 @@
  *  - Awards season once a year: a nomination for last year's best work, attend or not, win or lose.
  * Pure: no DOM or React. Rolls use the `events` stream, names the `text` stream, people the `npc` stream.
  */
+import { athleteForm, nudgeAthlete } from '../systems/footballPay';
 import { addYears, yearOfDay, yearsBetween } from '../engine/calendar';
 import { log } from '../engine/events';
 import { mediaDistributionAt } from '../world/historicalRuntime';
@@ -148,6 +149,8 @@ const TITLES: Record<string, readonly string[]> = {
   video: ['A Week in My Life', 'Trying Every Bus Route', 'Reading Your Letters', 'The Kitchen Experiment', 'Answering the Hard Questions'],
 };
 
+const FOOTBALL_OWNS = new Set(['fame_big_match', 'fame_season', 'fame_transfer']);
+
 const MOVES: readonly MoveDef[] = [
   // Music
   { id: 'fame_single', lane: 'music', rank: 0, label: () => 'Record and release a single', hint: 'Three minutes, one shot at the radio.', work: { kind: 'single', royaltyWeeks: 0.3 }, fee: 0.4, standing: 14, heat: 3 },
@@ -216,10 +219,10 @@ function runMove(sim: Sim, m: MoveDef, perf?: PathPerformance): Card[] {
   f.love = clamp((f.love ?? 50) + (hit ? 4 : flop ? -3 : 1), 0, 100);
   f.credibility = clamp((f.credibility ?? 55) + (m.work ? 1 : 0), 0, 100);
   let sportsFallout = '';
-  if (m.lane === 'sports' && s.player.job?.careerId === 'athlete') {
-    if (hit) s.player.job.performance = clamp(s.player.job.performance + 0.04, 0, 1);
+  if (m.lane === 'sports' && athleteForm(s) !== undefined) {
+    if (hit) nudgeAthlete(s, 0.04);
     else if (f.heat >= 50 || f.brandImage === 'outlaw') {
-      s.player.job.performance = clamp(s.player.job.performance - 0.06, 0, 1);
+      nudgeAthlete(s, -0.06);
       pay(sim, multiply(awe(sim), -0.5));
       sportsFallout = ' The club fines you and leaves you on the bench next match.';
     }
@@ -280,7 +283,7 @@ export function fameDeepActions(): ActionDef[] {
     blocker: (sim) => {
       if (lane !== 'sports') return undefined;
       const sc = sim.state.player.schooling;
-      const sporty = Object.values(sc?.sports ?? {}).some((r) => r.level >= 3) || sim.state.player.attributes.fitness >= 14 || sim.state.player.job?.careerId === 'athlete';
+      const sporty = Object.values(sc?.sports ?? {}).some((r) => r.level >= 3) || sim.state.player.attributes.fitness >= 14 || athleteForm(sim.state) !== undefined;
       return sporty ? undefined : 'Needs a sporting record or real fitness.';
     },
     run: (sim) => {
@@ -295,7 +298,8 @@ export function fameDeepActions(): ActionDef[] {
     group: 'Work',
     label: m.label,
     hint: m.hint,
-    show: (sim: Sim) => active(sim) && fame(sim).lane === m.lane && fame(sim).rank >= Math.max(0, m.rank - 1),
+    // A footballer's matches, contract and transfers are the Football page's business.
+    show: (sim: Sim) => active(sim) && !(FOOTBALL_OWNS.has(m.id) && sim.state.player.football?.me) && fame(sim).lane === m.lane && fame(sim).rank >= Math.max(0, m.rank - 1),
     blocker: (sim: Sim) => (fame(sim).rank < m.rank ? 'Needs a bigger name first.' : m.contract && (fame(sim).contracts ?? []).some((c) => c.kind === m.contract!.kind && c.until > sim.state.day) ? 'Already under contract.' : undefined),
     run: (sim: Sim, perf?: PathPerformance) => runMove(sim, m, perf),
   }));

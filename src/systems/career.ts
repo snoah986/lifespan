@@ -2,6 +2,7 @@
  * Careers & work for Milestone 1: job search cards, monthly work sessions (minigame or auto-resolve), promotion,
  * dismissal, retirement. Wages come from the economy (multiples of average weekly earnings).
  */
+import { athleteJobIsFootball, footballBarsJobs } from './footballPay';
 import { roomFor } from './week';
 import { yearOfDay, yearsBetween } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
@@ -44,6 +45,7 @@ export function eligibleCareers(sim: Sim): CareerDef[] {
   return CAREERS.filter(
     (c) =>
       age >= c.minAge &&
+      !(c.id === 'athlete' && athleteJobIsFootball(sim.state)) &&
       p.education.level >= c.qualification &&
       (c.years?.from === undefined || year >= c.years.from) &&
       (c.years?.to === undefined || year <= c.years.to) &&
@@ -62,7 +64,7 @@ export function retirementAge(sim: Sim): number {
 export function canLookForWork(sim: Sim): boolean {
   const p = sim.state.player;
   const age = playerAge(sim);
-  return !p.job && !p.retired && !pathOccupied(sim) && !roomFor(sim, 'job') && p.education.stage === 'finished' && age >= 15 && age < retirementAge(sim);
+  return !p.job && !p.retired && !footballBarsJobs(sim.state) && !pathOccupied(sim) && !roomFor(sim, 'job') && p.education.stage === 'finished' && age >= 15 && age < retirementAge(sim);
 }
 
 function wageText(sim: Sim, c: CareerDef, level: 0 | 1 | 2): string {

@@ -1,41 +1,49 @@
 /**
- * Football from U6: a grassroots club, school and cup fixtures, one-tap weekly training, matchday choices and scout
- * trials up the ladder (top grassroots → non-league → academy → professional).
+ * Football from U6: a named club, a real fixture list and table, training, matchday choices and scout trials up the
+ * ladder (top grassroots → non-league → academy → professional).
  *
- * - The club runs on its own: every step plays the fixtures that fell in it, trains the chosen focus and rolls for
- *   knocks. One fixture per step becomes a matchday card with a real choice.
- * - A standout game with enough scouting buzz brings a trial card. Pay follows age and era: nothing (kit and lifts)
- *   for young children, expenses at an academy, a scholarship stipend at 16–17, part-time wages in senior
- *   non-league, and a professional contract through the athlete career.
+ * - Every step plays the fixtures that fell in it (footballSeason.ts) with the player in them (footballMatch.ts). One
+ *   of them may stop for a matchday card; its result goes into the same table.
+ * - A standout game with enough scouting buzz brings a trial card from a named club. Pay follows age and era: nothing
+ *   (kit and lifts) for young children, expenses or a stipend at an academy, part-time wages in senior non-league,
+ *   and a professional contract. The contract is the living: football never opens an ordinary job.
  * - Setbacks are real: knocks, longer injuries, missed trials, and the retained list (released, then rebuilding).
- * - Women's football is modelled as it was paid and organised at the time (expenses, not wages, before the
- *   professional era), never as a stat penalty.
+ * - Women's football is modelled as it was paid and organised at the time, never as a stat penalty.
  *
- * Pure: no DOM or React. Rolls only while the player is in football (`events` for play, `health` for knocks), so a
- * life without football rolls exactly as before. Reads visible attributes only.
+ * Pure: no DOM or React. Rolls only while the player is in football, so a life without it rolls exactly as before.
+ * Results are keyed to the season; training and trials use `events`, knocks use `health`. Reads visible attributes.
  */
 import { roomFor } from './week';
-import { careerBeat, moodOf, nudgeClub, roleOf, trustOf, type Role } from './footballCareer';
+import { careerBeat } from './footballCareer';
+import { transferTick, loanEnds, contractExpires } from './footballTransfers';
+import { afterMatch, nudgeClub, openingScore, ownMatch, rate, roleOf, scoreLine, type Approach } from './footballMatch';
+import { ATTITUDES, averageWage, clubLabel, ensureFootball, findClub, promise, refreshYouthPay, seasonFor, signContract, sportEvent, tierOf, trainSkills, trialStandard, wageAt } from './footballCore';
+import { clubById, competitionOf, keyed, ladderAt } from './footballClubs';
+import { currentSetting, keyFixture, nextDay, nextFixture, ownFixture, playNext, seasonOver, tableOf, weekday, type OwnFixture } from './footballSeason';
+import { SCHOOL_NAMES } from './footballNames';
+import { momentGoals, planMoments } from './footballMoments';
+import { ageBracket, closedLadder, tierLabel, tierPay, type FootballTier } from './footballWords';
+import { retireCard } from './footballAfter';
+import type { FootballClub, OwnMatch } from './footballTypes';
 import { FAILING_GRADES, streetBar } from '../engine/earlyLife';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log, systemCard } from '../engine/events';
-import { currencySymbol, formatMoney, multiply, type Money } from '../engine/money';
-import { yearOfDay } from '../engine/calendar';
-import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
+import { formatMoney } from '../engine/money';
+import { clamp, playerAge, type Sim } from '../engine/sim';
 import type { Card, CardChoice, FixtureStakes, FootballLife } from '../engine/state';
 import { schooling } from '../engine/schooling';
-import { startJob } from './career';
 import { joinFameLane } from '../paths/fame';
 import { inPrison } from '../paths/paths';
-import { byRegion, currencyOfCountry } from '../world/countries';
+
+export { ageBracket, ladderNote, tierLabel, tierPay, type FootballTier } from './footballWords';
 
 export type TrainingFocus = FootballLife['focus'];
-export type FootballTier = FootballLife['tier'];
 
 /** Youngest and oldest ages to join a club. */
 export const FOOTBALL_MIN_AGE = 5;
 export const FOOTBALL_MAX_JOIN_AGE = 25;
 const RETIRE_AGE = 36;
+const PRO_RETIRE_AGE = 39;
 /** Fatigue at or above this counts like a knock at a trial: you go tired or you miss it. */
 export const EXHAUSTED = 80;
 
@@ -43,114 +51,16 @@ type TrainedAttr = keyof FootballLife['progress'];
 
 export const TRAINING: Record<TrainingFocus, { label: string; hint: string; attr?: TrainedAttr; load: number; form: number }> = {
   finishing: { label: 'Finishing', hint: 'Shots after practice. Sharper touch; legs get tired.', attr: 'coordination', load: 3, form: 1.2 },
+  passing: { label: 'Passing', hint: 'Wall passes until the wall complains. First touch comes with it.', attr: 'coordination', load: 2, form: 0.9 },
   pace: { label: 'Pace', hint: 'Sprints and hill runs. Faster; more knocks.', attr: 'fitness', load: 4, form: 0.6 },
   composure: { label: 'Composure', hint: 'Pressure drills. Calmer on the ball; less tiring.', attr: 'stressTolerance', load: 2, form: 0.8 },
   engine: { label: 'Engine', hint: 'Laps and box-to-box. More stamina; heavy legs.', attr: 'stamina', load: 5, form: 0.5 },
   rest: { label: 'Rest', hint: 'Recover. Fatigue drops; form slips a little.', load: -6, form: -0.4 },
 };
 
-const TIER_PLACES = {
-  london: ['Hackney', 'Peckham', 'Walthamstow', 'Ealing', 'Lewisham', 'Brixton', 'Tottenham', 'Croydon', 'Wembley', 'Bermondsey'],
-  new_york: ['Queens', 'Bronx', 'Flatbush', 'Astoria', 'Harlem', 'Bay Ridge', 'Jamaica', 'Bushwick', 'Inwood', 'Red Hook'],
-} as const;
-const GRASS_SUFFIX = ['Rangers', 'Rovers', 'Colts', 'Juniors', 'Athletic', 'Wanderers', 'Celtic', 'Town'];
-
-function places(sim: Sim): readonly string[] {
-  return sim.state.city === 'new_york' ? TIER_PLACES.new_york : TIER_PLACES.london;
-}
-
-const female = (sim: Sim) => sim.state.player.sex === 'female';
-
-/**
- * Before 1971 the FA barred women's teams from its members' grounds; before Title IX (1972) American schools and
- * colleges had almost no girls' or women's soccer. A girl can play and shine, but there is no ladder above the best
- * local side. A structural fact of the era, not a rating penalty.
- */
-function closedLadder(sim: Sim): boolean {
-  return female(sim) && yearOfDay(sim.state.day) < byRegion(sim.state.region, { us: 1972, uk: 1971, de: 1971 });
-}
-
-export function ladderNote(sim: Sim): string | undefined {
-  if (!closedLadder(sim)) return undefined;
-  return byRegion(sim.state.region, {
-    us: 'No school or college soccer for girls yet. Title IX arrives in 1972.',
-    uk: 'The FA bars women’s teams from league grounds until 1971. The best local side is as far as it goes, for now.',
-    de: 'Since 1955 the DFB has barred its clubs from fielding women’s teams; the ban lasts until October 1970. The best informal side is as far as it goes, for now.',
-  });
-}
-const year = (sim: Sim) => yearOfDay(sim.state.day);
-
 export function football(sim: Sim): FootballLife | undefined {
   const f = sim.state.player.football;
   return f && !f.stopped ? f : undefined;
-}
-
-/** "U9", "U14", "Senior". */
-export function ageBracket(age: number): string {
-  return age >= 18 ? 'Senior' : `U${clamp(age + 1, 6, 18)}`;
-}
-
-/** What a tier is called for this player, here and now. */
-export function tierLabel(sim: Sim, tier: FootballTier): string {
-  const y = year(sim);
-  switch (tier) {
-    case 0:
-      return byRegion(sim.state.region, { us: 'Rec league', uk: 'Grassroots', de: 'Kreisliga' });
-    case 1:
-      return byRegion(sim.state.region, { us: 'Travel team', uk: 'Top grassroots', de: 'Top amateur side' });
-    case 2:
-      return byRegion(sim.state.region, { us: 'Semi-pro', uk: 'Non-league', de: 'Oberliga' });
-    case 3:
-      if (female(sim)) return byRegion(sim.state.region, { us: y >= 1990 ? 'Elite girls’ club' : 'Regional girls’ squad', uk: y >= 1998 ? 'Girls’ centre of excellence' : 'County girls’ squad', de: 'Regional girls’ squad' });
-      return byRegion(sim.state.region, { us: y >= 2007 ? 'Pro academy' : 'Development squad', uk: y >= 1998 ? 'Academy' : 'Schoolboy forms', de: y >= 2002 ? 'Youth academy (NLZ)' : 'Youth team' });
-    case 4:
-      return 'Professional';
-  }
-}
-
-/** Weekly pay as a share of average earnings, and the plain-words line for it. */
-export function tierPay(sim: Sim, tier: FootballTier, age = playerAge(sim)): { share: number; line: string } {
-  const y = year(sim);
-  const proWomen = y >= byRegion(sim.state.region, { us: 2013, uk: 2018, de: 1990 });
-  const sym = currencySymbol(currencyOfCountry(sim.state.country), sim.state.day);
-  const zero = sym.length > 1 ? `${sym} 0` : `${sym}0`;
-  if (tier <= 1) return { share: 0, line: age < 12 ? `${zero} · free kit and lifts to away games` : `${zero} · kit and match fees covered` };
-  if (tier === 2) {
-    if (age < 16) return { share: 0, line: `${zero} · travel paid` };
-    if (age < 18) return { share: 0.03, line: 'Travel expenses' };
-    return female(sim) && !proWomen ? { share: 0.02, line: 'Expenses only, as the women’s game paid then' } : { share: 0.12, line: 'Part-time wage, cash on a Saturday' };
-  }
-  if (tier === 3) {
-    if (age < 12) return { share: 0, line: `${zero} · kit, boots and travel covered` };
-    if (age < 16) return { share: 0.02, line: 'Pocket money · kit and travel covered' };
-    if (sim.state.region === 'us') return { share: 0.02, line: 'Expenses · college scouts at every game' };
-    return female(sim) && !proWomen ? { share: 0.02, line: 'Expenses · no scholarship wage yet in the women’s game' } : { share: 0.18, line: y >= 1983 ? 'Scholarship stipend, weekly' : 'Apprentice wage, weekly' };
-  }
-  return { share: 0, line: female(sim) && !proWomen ? 'Semi-pro terms · a day job still needed' : 'Professional contract' };
-}
-
-export function weeklyAverage(sim: Sim): Money {
-  const s = sim.state;
-  return sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day);
-}
-
-export function clubName(sim: Sim, tier: FootballTier): string {
-  const rng = sim.rng.events;
-  const place = rng.pick(places(sim));
-  const girls = female(sim) && playerAge(sim) < 18;
-  switch (tier) {
-    case 0:
-      return `${place} ${rng.pick(GRASS_SUFFIX)}${girls ? ' Girls' : ''}`;
-    case 1:
-      return `${place} ${rng.pick(['Elite', 'Academy FC', 'Sporting', 'United'])}${girls ? ' Girls' : ''}`;
-    case 2:
-      if (sim.state.region === 'de') return `${rng.pick(['SV', 'FC', 'SC', 'VfB', 'TSV'])} ${place}${female(sim) ? ' (women)' : ''}`;
-      return `${place} ${sim.state.region === 'us' ? 'FC' : rng.pick(['Town', 'Borough', 'Athletic'])}${female(sim) ? ' Women' : ''}`;
-    case 3:
-      return byRegion(sim.state.region, { us: `a ${tierLabel(sim, 3).toLowerCase()} in ${place}`, uk: `a professional club’s ${tierLabel(sim, 3).toLowerCase()}`, de: `a professional club’s ${tierLabel(sim, 3).toLowerCase()}` });
-    case 4:
-      return 'a professional club';
-  }
 }
 
 /**
@@ -198,7 +108,7 @@ export function joinFootball(sim: Sim): string | undefined {
   const before = s.player.football;
   const f: FootballLife = {
     tier: 0,
-    club: clubName(sim, 0),
+    club: '',
     joinedDay: s.day,
     focus: 'finishing',
     doubleUp: false,
@@ -214,8 +124,10 @@ export function joinFootball(sim: Sim): string | undefined {
     releases: before?.releases ?? 0,
     progress: {},
     recent: [],
+    ...(before?.me ? { me: { ...before.me, contract: undefined, fullTime: false, story: undefined } } : {}),
   };
   s.player.football = f;
+  ensureFootball(sim, f);
   syncSchoolSport(sim, f);
   const age = playerAge(sim);
   push(f, `Signed for ${f.club} (${ageBracket(age)}).`);
@@ -229,6 +141,23 @@ export function setTrainingFocus(sim: Sim, focus: TrainingFocus): string | undef
   f.focus = focus;
   return `${TRAINING[focus].label}: ${TRAINING[focus].hint}`;
 }
+
+export function setAttitude(sim: Sim, attitude: keyof typeof ATTITUDES): string | undefined {
+  const f = football(sim);
+  if (!f || !ATTITUDES[attitude]) return undefined;
+  ensureFootball(sim, f).attitude = attitude;
+  return `${ATTITUDES[attitude].label}: ${ATTITUDES[attitude].hint}`;
+}
+
+/** Children try everything. From 18 the club has you down as one thing. */
+export function setPosition(sim: Sim, id: string): string | undefined {
+  const f = football(sim);
+  const pos = sim.content.sports.find((p) => p.sportId === 'football')?.positions.find((p) => p.id === id);
+  if (!f || !pos || positionLocked(sim)) return undefined;
+  ensureFootball(sim, f).positionId = id;
+  return `${pos.label}. The coach writes it on the back of his hand.`;
+}
+export const positionLocked = (sim: Sim): string | undefined => (playerAge(sim) >= 18 && (football(sim)?.tier ?? 0) >= 2 ? 'Settled: at this level the club picks the position.' : undefined);
 
 /** Whether school and cup fixtures are open to the player (in school, old enough for a school team). */
 export function schoolFixturesOpen(sim: Sim): boolean {
@@ -248,9 +177,19 @@ export function setDoubleUp(sim: Sim, on: boolean): string | undefined {
 export function leaveFootball(sim: Sim, reason = 'Hung up the boots.'): string | undefined {
   const f = football(sim);
   if (!f) return undefined;
+  if (f.season && f.season.matches.some((m) => m.rating !== undefined)) recordSeason(sim, f);
   f.stopped = { day: sim.state.day, reason };
   f.matchday = undefined;
   f.offer = undefined;
+  f.season = undefined;
+  if (f.me) {
+    f.me.contract = undefined;
+    f.me.fullTime = false;
+    f.me.story = undefined;
+    sportEvent(sim, f.me, 'retired', `${reason} ${f.apps} games, ${f.goals} goals.`);
+  }
+  // An older save may still hold the office-style athlete job football used to open.
+  if (sim.state.player.job?.careerId === 'athlete') sim.state.player.job = undefined;
   log(sim, { kind: 'milestone', title: 'Stopped playing', text: `${reason} ${f.apps} games, ${f.goals} goals.`, significance: 2, eventId: 'football_stop' });
   return `${reason} ${f.apps} games, ${f.goals} goals.`;
 }
@@ -258,41 +197,46 @@ export function leaveFootball(sim: Sim, reason = 'Hung up the boots.'): string |
 // ---------------------------------------------------------------------------------------------------------------------
 // Simulation
 
-/** Match rating out of 10 from visible attributes, form, fatigue and the level being played at. */
-function matchRating(sim: Sim, f: FootballLife, swing = 1): number {
-  const a = sim.state.player.attributes;
-  const base = ((a.fitness + a.coordination + a.stamina + a.stressTolerance) / 4 - 1) / 19;
-  const age = playerAge(sim);
-  // Each tier up is a stronger league; age cancels some of it out for children (everyone is small at U8).
-  const level = f.tier * (age < 12 ? 0.25 : 0.45);
-  const rng = sim.rng.events;
-  const noise = (rng.next() + rng.next() + rng.next() - 1.5) * 1.6 * swing;
-  return clamp(5.6 + (base - 0.45) * 6 + (f.form - 50) / 28 - f.fatigue / 70 - level + noise, 3, 10);
+/** Moved abroad since the last match: the old contract ends at the border and a local side takes you in. */
+function settleAbroad(sim: Sim, f: FootballLife): void {
+  const club = clubById(sim.state, f.clubId);
+  if (!club || club.country === sim.state.country) return;
+  const me = f.me!;
+  const from = f.club;
+  me.contract = undefined;
+  me.fullTime = false;
+  me.story = undefined;
+  f.contract = undefined;
+  f.season = undefined;
+  f.matchday = undefined;
+  if (f.tier === 3) f.tier = 1;
+  const next = findClub(sim, f.tier, { key: 'abroad', at: promise(sim, me) }) ?? findClub(sim, 1, { key: 'abroad' })!;
+  if (next.kind === 'local' && f.tier > 1) f.tier = 1;
+  f.clubId = next.id;
+  ensureFootball(sim, f);
+  if (f.tier >= 2) signContract(sim, f, { years: 1 });
+  me.transfers.push({ day: sim.state.day, from, to: f.club, kind: 'free' });
+  log(sim, { kind: 'milestone', title: `Signed for ${f.club}`, text: `${from} is a flight away now. ${f.club} find you a peg.`, significance: 2, eventId: 'football_abroad' });
 }
 
-function scoreGoals(sim: Sim, rating: number): number {
-  if (rating < 6.5) return 0;
-  const rng = sim.rng.events;
-  return (rng.chance((rating - 6) / 5) ? 1 : 0) + (rating >= 8.5 && rng.chance(0.4) ? 1 : 0);
-}
-
-const OPPONENTS = ['Dynamo', 'Albion', 'Villa', 'Park Rangers', 'Saints', 'City', 'Wanderers', 'Hotspurs'];
-
-/** Advance football over a step. Returns any cards (matchday, a knock). */
+/** Advance football over a step. Returns any cards (matchday, a knock, a trial, a bid). */
 export function tickFootball(sim: Sim, days: number): Card[] {
   const f = football(sim);
   if (!f || inPrison(sim)) return [];
   const s = sim.state;
   const age = playerAge(sim);
-  if (age >= RETIRE_AGE) {
+  if (age >= (f.tier === 4 ? PRO_RETIRE_AGE : RETIRE_AGE)) {
+    const pro = f.tier === 4;
     leaveFootball(sim, 'Retired: the knees voted first.');
-    return [];
+    return pro ? [retireCard(sim, f)] : [];
   }
-  // Professionals are paid by the athlete career; the football life still runs their matchdays and career beats.
-  const paidByCareer = f.tier === 4 && s.player.job?.careerId === 'athlete';
+  if (f.me) settleAbroad(sim, f);
+  const me = ensureFootball(sim, f);
   if (f.doubleUp && !schoolFixturesOpen(sim)) f.doubleUp = false;
 
+  const from = s.day - days;
   const weeks = days / 7;
+  const fitFrom = from + f.outDays;
   const outWeeks = Math.min(weeks, f.outDays / 7);
   f.outDays = Math.max(0, f.outDays - days);
   const active = weeks - outWeeks;
@@ -302,73 +246,180 @@ export function tickFootball(sim: Sim, days: number): Card[] {
   // Training and recovery.
   // Fatigue settles towards where the week's load meets recovery (~25 on finishing, ~55 on engine while doubling
   // up, 0 on rest or when injured), exponentially, so a term-long step lands in the same place as 17 weekly ones.
-  const load = active > 0 ? (t.load + (f.doubleUp ? 1.5 : 0)) * (active / weeks) : 0;
+  const load = active > 0 ? Math.max(f.focus === 'rest' ? -6 : 0.5, t.load + ATTITUDES[me.attitude].load + (f.doubleUp ? 1.5 : 0)) * (active / weeks) : 0;
   const settle = Math.exp(-0.12 * weeks);
   const fatigueTarget = clamp(load / 0.12, 0, 100);
   f.fatigue = clamp(fatigueTarget + (f.fatigue - fatigueTarget) * settle, 0, 100);
   if (t.attr && active > 0) {
     const youngBoost = age < 16 ? 1.2 : age > 26 ? 0.6 : 1;
-    const gain = active * 0.03 * youngBoost * (f.tier >= 3 ? 1.25 : 1);
+    const gain = active * 0.03 * youngBoost * (f.tier >= 3 ? 1.25 : 1) * (me.attitude === 'coast' ? 0.5 : 1);
     const banked = (f.progress[t.attr] ?? 0) + gain;
     const whole = Math.floor(banked);
     f.progress[t.attr] = banked - whole;
     if (whole > 0) s.player.attributes[t.attr] = clamp(s.player.attributes[t.attr] + whole, 1, 20);
   }
+  trainSkills(sim, f, me, days, weeks > 0 ? active / weeks : 0);
+  if (f.tier >= 2 && active > 0) nudgeClub(f, { trust: (me.attitude === 'graft' ? 0.12 : me.attitude === 'coast' ? -0.2 : 0) * active });
+  if (me.attitude === 'graft' && active > 0) s.player.stress = clamp(s.player.stress + active * 0.04, 0, 100);
   // Schoolwork pays for the extra fixtures and heavy weeks.
   const sc = s.player.schooling;
   if (sc && schoolFixturesOpen(sim) && active > 0) {
-    const pressure = (f.doubleUp ? 0.12 : 0) + (f.focus === 'rest' ? 0 : 0.04);
+    const pressure = (f.doubleUp ? 0.12 : 0) + (f.focus === 'rest' ? 0 : 0.04) + (me.attitude === 'graft' ? 0.03 : 0);
     sc.grades = clamp(sc.grades - pressure * active, 0, 100);
     if (f.doubleUp) s.player.stress = clamp(s.player.stress + active * 0.15, 0, 100);
   }
 
+  // The fixtures that fell in this step: ours, and everybody else's.
+  const feature = playUpTo(sim, f, s.day, from, fitFrom);
+
   // Knocks: fatigue, doubling up and hard sessions raise the odds.
-  if (active > 0) {
-    const perWeek = 0.003 + f.fatigue / 100 * 0.012 + (f.doubleUp ? 0.003 : 0) + (f.focus === 'pace' || f.focus === 'engine' ? 0.0015 : 0);
+  if (active > 0 && f.outDays === 0) {
+    const perWeek = 0.003 + (f.fatigue / 100) * 0.012 + (f.doubleUp ? 0.003 : 0) + (f.focus === 'pace' || f.focus === 'engine' ? 0.0015 : 0);
     if (sim.rng.health.chance(1 - Math.pow(1 - perWeek, active))) cards.push(...knock(sim, f, false));
   }
 
-  // Fixtures that fell in this step.
-  if (active > 0 && f.outDays === 0) {
-    const rng = sim.rng.events;
-    const expect = (n: number) => Math.floor(n) + (rng.chance(n - Math.floor(n)) ? 1 : 0);
-    const minutes = roleOf(f) === 'bench' ? 0.4 : roleOf(f) === 'rotation' ? 0.75 : 1;
-    const games = Math.min(30, expect(active * 0.72 * minutes) + (f.doubleUp ? expect(active * 0.35) : 0));
-    let best = 0;
-    for (let i = 0; i < games; i++) {
-      const rating = matchRating(sim, f);
-      best = Math.max(best, rating);
-      f.apps++;
-      f.goals += scoreGoals(sim, rating);
-      f.form = clamp(f.form + (rating - 6.3) * 0.9, 0, 100);
-      f.buzz = clamp(f.buzz + Math.max(0, rating - 6.8) * (f.doubleUp ? 2 : 1.5), 0, 100);
-      if (rating >= 8) f.standouts++;
-    }
-    if (games > 0) push(f, `${games} game${games === 1 ? '' : 's'} · best ${best.toFixed(1)}`);
+  if (feature.played) {
     // Scouts watch ordinary weekends too: a big game with the buzz already up brings a trial without a matchday card.
-    if (best >= 8.6 && f.buzz >= 45) {
+    if (feature.best >= 8.4 && f.buzz >= 45 && f.tier !== 4 && !(f.tier === 2 && feature.best < 8.8)) {
       const trial = offerTrial(sim, f);
       if (trial) cards.push(trial);
     }
-    // The featured fixture: one real choice. Younger players see one most steps; older ones every few weeks.
-    const chance = age < 13 ? 1 : age < 18 ? 0.55 : 0.2;
-    if (games > 0 && !f.matchday && !f.offer && !cards.some((c) => c.eventId === 'football_trial') && rng.chance(chance)) cards.push(matchdayCard(sim, f));
   }
+  if (feature.fixture && !f.offer && f.outDays === 0 && !cards.length) cards.push(matchdayCard(sim, f, feature.fixture));
+
   f.buzz = clamp(f.buzz * Math.pow(0.97, weeks), 0, 100);
   // Form drifts back towards a level set by the training focus; injuries knock it down.
-  const formTarget = 50 + t.form * 8 - (outWeeks > 0 ? 10 : 0) + ((f.mood ?? 60) - 60) / 8;
+  const formTarget = 50 + t.form * 6 - (outWeeks > 0 ? 10 : 0) + ((f.mood ?? 60) - 60) / 8;
   f.form = clamp(formTarget + (f.form - formTarget) * Math.exp(-0.08 * weeks), 0, 100);
 
-  // Pay.
-  const pay = tierPay(sim, f.tier, age);
-  if (pay.share > 0 && active > 0 && !paidByCareer) addMoney(sim, multiply(weeklyAverage(sim), pay.share * active * (f.contract?.wageMult ?? 1)));
-  // Contracts, bids, slumps, rivals and being dropped: one career beat now and then (footballCareer.ts).
-  if (!cards.length) {
-    const beat = careerBeat(sim, f, days);
-    if (beat) cards.push(beat);
+  if (f.season && seasonOver(f.season)) cards.push(...endSeason(sim, f));
+  // Contracts, bids, slumps, rivals and being dropped: one thing at a time, now and then.
+  if (!cards.length && !f.stopped) {
+    const expiry = contractExpires(sim, f);
+    const next = expiry ?? transferTick(sim, f, days) ?? careerBeat(sim, f, days);
+    if (next) cards.push(next);
   }
   return cards;
 }
+
+/** Play everything due by `day`. The last of our own matches may be left for a card. */
+function playUpTo(sim: Sim, f: FootballLife, day: number, from: number, fitFrom: number): { played: number; best: number; fixture?: OwnFixture } {
+  const s = sim.state;
+  const age = playerAge(sim);
+  let best = 0;
+  let played = 0;
+  let fixture: OwnFixture | undefined;
+  // A card that never got its answer: the game went ahead without the drama.
+  if (f.matchday) f.matchday = undefined;
+  const season = f.season;
+  if (season) {
+    for (let due = nextDay(season); due !== undefined && due <= day; due = nextDay(season)) {
+      const next = nextFixture(season);
+      if (next && next.day <= day && next.day >= fitFrom && !f.offer && lastBefore(f, next, day)) {
+        const key = keyFixture(season, next);
+        const senior = age >= 18;
+        const often = !senior ? (age < 13 ? 1 : 0.5) : f.tier >= 2 ? (key ? 0.75 : 0.04) : key ? 0.3 : 0.02;
+        if (keyed(sim, `feature:${season.id}:${next.day}`).chance(often)) {
+          fixture = next;
+          break;
+        }
+      }
+      const m = playNext(sim, season, ownMatch(sim, f, due >= fitFrom));
+      if (m?.rating !== undefined) {
+        played++;
+        best = Math.max(best, m.rating);
+        afterMatch(sim, f, m, { form: 0.9, buzz: 1.6, trust: 1 });
+      }
+    }
+  }
+  // School matches: midweek, against named schools, on top of the club.
+  if (f.doubleUp && season) {
+    for (let d = Math.floor(Math.max(from + 1, fitFrom)); d <= day; d++) {
+      if (weekday(d) !== 3) continue;
+      const rng = keyed(sim, `school:${d}`);
+      if (!rng.chance(0.35)) continue;
+      const rating = rate(sim, f, rng, 1);
+      const gf = Math.max(0, Math.round((rating - 5.2) * 0.9 + rng.next() * 1.6 - 0.4));
+      const ga = rng.int(0, 3);
+      const goals = Array.from({ length: gf }).filter(() => rng.chance(0.33)).length;
+      const m: OwnMatch = { day: d, comp: 'school', opponent: rng.pick(SCHOOL_NAMES[s.city]), home: rng.chance(0.5), gf, ga, rating: Math.round(rating * 10) / 10, goals, assists: 0, won: gf > ga };
+      season.matches.push(m);
+      season.matches.sort((a, b) => a.day - b.day);
+      played++;
+      best = Math.max(best, m.rating!);
+      afterMatch(sim, f, m, { form: 0.7, buzz: 2.2, trust: 0 });
+    }
+  }
+  return { played, best, fixture };
+}
+
+/** No other match of ours falls between this one and `day`. */
+function lastBefore(f: FootballLife, next: OwnFixture, day: number): boolean {
+  const season = f.season!;
+  if (next.comp === 'league' && season.cup && season.cup.day <= day) return false;
+  for (let r = next.comp === 'cup' ? season.scores.length : next.round + 1; r < season.days.length && season.days[r]! <= day; r++) if (ownFixture(season, r)) return false;
+  return true;
+}
+
+/** Close the book on a season: the line in your record, and what the club won or lost. */
+function recordSeason(sim: Sim, f: FootballLife): ReturnType<typeof tableOf> {
+  const season = f.season!;
+  const me = f.me!;
+  const table = tableOf(season);
+  const position = table.findIndex((r) => r.clubId === season.own) + 1;
+  const done = season.scores.length === season.days.length;
+  const played = season.matches.filter((m) => m.rating !== undefined);
+  const outcome = !done ? undefined : position === 1 ? 'champions' : position <= season.up ? 'promoted' : season.down && position > table.length - season.down ? 'relegated' : undefined;
+  me.seasons.push({
+    year: season.startYear, club: f.club, clubId: season.own, league: season.name, position, of: table.length,
+    apps: played.length, goals: played.reduce((n, m) => n + (m.goals ?? 0), 0), ...(outcome ? { outcome } : {}),
+  });
+  if (me.seasons.length > 40) me.seasons.shift();
+  return table;
+}
+
+function endSeason(sim: Sim, f: FootballLife): Card[] {
+  const season = f.season!;
+  const me = f.me!;
+  const table = recordSeason(sim, f);
+  const record = me.seasons.at(-1)!;
+  const club = clubById(sim.state, season.own)!;
+  const senior = season.kind === 'league';
+  if (record.outcome) {
+    const word = record.outcome === 'champions' ? `Champions: ${f.club}` : record.outcome === 'promoted' ? `Promoted with ${f.club}` : `Relegated with ${f.club}`;
+    const text = `${record.league}, ${ordinalPlace(record.position)} of ${record.of}. You played ${record.apps}, scored ${record.goals}.`;
+    sportEvent(sim, me, record.outcome === 'relegated' ? 'loss' : 'trophy', `${word}. ${text}`, { clubId: club.id });
+    log(sim, { kind: 'milestone', title: word, text, significance: senior ? 3 : 1, eventId: 'football_season' });
+    nudgeClub(f, { mood: record.outcome === 'relegated' ? -8 : 8 });
+  }
+  push(f, `${season.startYear}: ${ordinalPlace(record.position)} of ${record.of}`);
+  const next = season.startYear + 1;
+  if (club.competitionId || senior) {
+    const before = competitionOf(sim, club);
+    ladderAt(sim, club.country, club.ladder, next, club.id, senior ? { level: season.level, order: table.map((r) => r.clubId) } : undefined);
+    const after = competitionOf(sim, club);
+    if (senior && after && before) {
+      const tier = tierOf(after);
+      f.tier = tier;
+      const paid = after.level === 'professional';
+      if (me.contract && (paid !== (before.level === 'professional') || after.tier < before.tier)) {
+        // A new division is a new wage: up with the club, or part-time when the league stops paying.
+        me.contract.weeklyWage = wageAt(sim, f, club);
+        const was = me.fullTime;
+        me.fullTime = tier === 4 && paid;
+        if (was && !me.fullTime) log(sim, { kind: 'event', title: 'Part-time football', text: `${f.club} cannot pay full-time wages at this level. Your contract says so now.`, significance: 3, eventId: 'football_part_time' });
+        else if (!was && me.fullTime) becomePro(sim, f);
+      }
+    }
+  }
+  const back = loanEnds(sim, f);
+  f.season = undefined;
+  f.season = seasonFor(sim, f, clubById(sim.state, f.clubId)!, next);
+  if (f.tier <= 1 || f.tier === 3) f.club = clubLabel(sim, f, clubById(sim.state, f.clubId)!);
+  return back ? [back] : [];
+}
+
+export const ordinalPlace = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
 function knock(sim: Sim, f: FootballLife, inGame: boolean): Card[] {
   const rng = sim.rng.health;
@@ -379,24 +430,28 @@ function knock(sim: Sim, f: FootballLife, inGame: boolean): Card[] {
   const p = sim.state.player;
   if (serious) p.health = clamp(p.health - 2, 0, 100);
   const what = serious ? rng.pick(['a torn hamstring', 'a broken wrist', 'ankle ligaments', 'a stress fracture']) : rng.pick(['a dead leg', 'a tight hamstring', 'a rolled ankle', 'a whack on the shin']);
+  if (f.me) sportEvent(sim, f.me, 'injury', `Out for about ${Math.round(days / 7)} weeks with ${what}.`, { clubId: f.clubId, value: days });
   const weeks = Math.round(days / 7);
   push(f, `Out: ${what} (${weeks} wk)`);
   if (!serious) return [];
   return [systemCard(sim, 'football_injury', { title: 'Injured', body: `${what[0]!.toUpperCase()}${what.slice(1)}. Out for about ${weeks} weeks. The team plays on without you.`, category: 'health', interrupt: 'danger', significance: 2 })];
 }
 
-function matchdayCard(sim: Sim, f: FootballLife): Card {
-  const rng = sim.rng.events;
-  const comp: 'league' | 'school' | 'cup' = f.doubleUp && rng.chance(0.4) ? (rng.chance(0.4) ? 'cup' : 'school') : rng.chance(0.15) ? 'cup' : 'league';
-  const opponent = `${rng.pick(places(sim))} ${rng.pick(OPPONENTS)}`;
-  const knockVariant = rng.chance(0.22);
-  f.matchday = { opponent, comp, knock: knockVariant };
+function matchdayCard(sim: Sim, f: FootballLife, next: OwnFixture): Card {
+  const season = f.season!;
+  const at = currentSetting(sim, season)!;
+  const rng = keyed(sim, `card:${season.id}:${season.own}:${next.day}`);
+  const opponent = at.opponent.name;
+  const key = keyFixture(season, next);
+  const comp = next.comp;
   const age = playerAge(sim);
-  const what = comp === 'cup' ? 'Cup tie' : comp === 'school' ? 'School match' : `${ageBracket(age)} league`;
-  if (knockVariant) {
+  const what = comp === 'cup' ? `${season.cup!.name}, ${next.note!.toLowerCase()}` : season.name;
+  const where = next.home ? 'at home' : `away at ${at.opponent.ground}`;
+  if (!key && rng.chance(0.2)) {
+    f.matchday = { opponent, comp, knock: true, score: [0, 0] };
     return systemCard(sim, 'football_matchday', {
-      title: `Matchday: ${what} v ${opponent}`,
-      body: 'Twenty minutes in, a late tackle. It hurts. The coach looks over.',
+      title: `Matchday: ${opponent}`,
+      body: `${what}, ${where}. Twenty minutes in, a late tackle. It hurts. The coach looks over.`,
       category: 'leisure',
       interrupt: 'people',
       choices: [
@@ -405,26 +460,33 @@ function matchdayCard(sim: Sim, f: FootballLife): Card {
       ],
     });
   }
-  // Stakes and the state of the game decide which call is on the table.
-  const stakes: FixtureStakes = (f.tier >= 3 || (f.tier === 2 && age >= 17)) && rng.chance(f.tier === 4 ? 0.3 : 0.15) ? 'big_stage' : rng.chance(0.18) ? 'derby' : comp === 'cup' ? 'cup' : 'league';
-  const scenario = rng.pick(['level', 'leading', 'chasing'] as const);
-  f.matchday.stakes = stakes;
-  f.matchday.scenario = scenario;
-  const label = stakes === 'derby' ? `Derby v ${opponent}` : stakes === 'big_stage' ? `Big stage v ${opponent}` : `${what} v ${opponent}`;
-  const moment = scenario === 'leading' ? 'One up with fifteen to go.' : scenario === 'chasing' ? 'One down at half-time.' : 'Level, and the game is opening up.';
-  const crowd = stakes === 'derby' ? 'Their lot have been singing about you all week.' : stakes === 'big_stage' ? 'Cameras, a full stand, your name on the teamsheet.' : f.buzz >= 30 ? 'Someone with a notebook is on the touchline.' : 'Cold morning, half-time oranges, parents shouting.';
+  // How the game stands when it comes to you, and what is riding on it.
+  const minute = key ? 60 : 45;
+  const score = openingScore({ ...at, rng }, minute);
+  const scenario = score[0] > score[1] ? 'leading' : score[0] < score[1] ? 'chasing' : 'level';
+  const stakes: FixtureStakes = key === 'derby' ? 'derby' : key === 'cup' ? 'cup' : f.tier === 4 && key ? 'big_stage' : comp === 'cup' ? 'cup' : 'league';
+  f.matchday = { opponent, comp, knock: false, stakes, scenario, score, ...(key ? { key, moments: { plan: planMoments(sim, f, key, `${season.id}:${next.day}`), results: [] } } : {}) };
+  const stands = `${score[0]}–${score[1]}`;
+  const moment = scenario === 'leading' ? `${stands} up ${key ? 'with half an hour to go' : 'at half-time'}.` : scenario === 'chasing' ? `${stands} down ${key ? 'with half an hour to go' : 'at half-time'}.` : `${stands} ${key ? 'on the hour' : 'at half-time'}, and the game is opening up.`;
+  const crowd =
+    key === 'derby' ? 'The one everybody has been talking about all week.'
+    : key === 'run_in' ? `The table is tight and there are ${season.days.length - season.scores.length} left to play.`
+    : key === 'cup' ? 'One of these sides goes home tonight and stays there.'
+    : f.buzz >= 30 ? 'Someone with a notebook is on the touchline.'
+    : age < 16 ? 'Cold morning, half-time oranges, parents shouting.' : 'A thin crowd, a decent pitch, a tannoy nobody can follow.';
   const third: CardChoice =
     scenario === 'leading'
       ? { id: 'sit_deep', label: 'Protect the lead', hint: 'Sit deep, kill the clock. The manager loves it; the scouts yawn.', tags: ['+Manager trust', '-Scout buzz', 'Late-goal risk'] }
-      : scenario === 'level' && stakes !== 'league'
+      : scenario === 'level' && key
         ? { id: 'set_piece', label: 'Play for the big moment', hint: 'Wait for the free kick, the corner, the one chance. Hero or villain.', tags: ['++Buzz if it lands', '-Dressing room if not'] }
         : { id: 'press_high', label: 'Press high', hint: 'Win it back in their half. Chances come; so do cramp and late tackles.', tags: ['+Win chance', '+Fatigue', '+Knock risk'] };
   return systemCard(sim, 'football_matchday', {
-    title: `Matchday: ${label}`,
-    body: `${crowd} ${moment}`,
+    title: `${key === 'derby' ? 'Derby' : 'Matchday'}: ${f.club} v ${opponent}`,
+    body: `${what}, ${where}. ${crowd} ${moment}`,
     category: 'leisure',
     interrupt: 'people',
     choices: [
+      ...(key ? [{ id: 'moments', label: 'Take the big moments yourself', hint: `${f.matchday.moments!.plan.length} chances fall to you. Play them, or let your ability decide.`, tags: ['On your boots', '++Buzz if they land'] }] : []),
       { id: 'teamplay', label: 'Play for the team', hint: 'Pass, press, track back. Solid game, coach trusts you.', tags: ['+Form', '+Manager trust'] },
       { id: 'spotlight', label: 'Go for the stats', hint: 'Shoot on sight. Highlight reel or a howler.', tags: ['+Scout buzz', '+Howler risk', '-Dressing room'] },
       third,
@@ -432,17 +494,16 @@ function matchdayCard(sim: Sim, f: FootballLife): Card {
   });
 }
 
-/** Trial odds: ability, form and freshness against the size of the step up. */
-function trialChance(sim: Sim, f: FootballLife, to: FootballTier, hurt: boolean): number {
-  const a = sim.state.player.attributes;
-  const base = ((a.fitness + a.coordination + a.stamina + a.stressTolerance) / 4 - 1) / 19;
-  // Each rung is harder to win than the last: the professional trial is the hardest door in the game.
-  const skip = ((to === 3 && f.tier === 0) || (to === 4 && f.tier <= 2) ? 0.12 : 0) + (to === 4 ? 0.12 : 0);
-  return clamp(0.3 + base * 0.6 + (f.form - 50) / 200 + f.buzz / 500 - f.fatigue / 300 - to * 0.06 - skip - (hurt ? 0.2 : 0), 0.03, 0.85);
+/** Trial odds: what you look like becoming, form and freshness, against the club that is watching. */
+function trialChance(sim: Sim, f: FootballLife, to: FootballTier, club: FootballClub, hurt: boolean): number {
+  const gap = promise(sim, f.me!) - trialStandard(sim, to, club);
+  const x = gap * 1.1 - 0.35 + (f.form - 50) / 45 - f.fatigue / 160 - (hurt ? 0.9 : 0) - (to === 4 ? 0.5 : 0);
+  return clamp(1 / (1 + Math.exp(-x)), 0.03, 0.88);
 }
 
 function offerTrial(sim: Sim, f: FootballLife): Card | undefined {
   const age = playerAge(sim);
+  const me = f.me!;
   const next = nextRung(sim, f.tier, age);
   if (next === undefined || f.offer || (f.nextTrialDay !== undefined && sim.state.day < f.nextTrialDay)) return undefined;
   // Scouts ask around: a caution or a name the police know closes the door until it cools.
@@ -450,7 +511,11 @@ function offerTrial(sim: Sim, f: FootballLife): Card | undefined {
   const rng = sim.rng.events;
   // A big buzz can skip a rung: straight from the park to an academy, while the player is young.
   const to = (f.tier === 0 && age >= 8 && age < 14 && f.buzz >= 70 && rng.chance(0.35) ? 3 : next) as 1 | 2 | 3 | 4;
-  f.offer = { tier: to, club: clubName(sim, to) };
+  const club = findClub(sim, to, { key: 'trial', not: f.clubId, at: promise(sim, me) + (to === 4 ? 0.4 : 0) });
+  if (!club) return undefined;
+  // Nobody from a professional club drives out for a player they cannot use.
+  if (to === 4 && promise(sim, me) < trialStandard(sim, to, club) - 0.8) return undefined;
+  f.offer = { tier: to, club: clubLabel(sim, { tier: to }, club), clubId: club.id };
   f.trials++;
   f.nextTrialDay = sim.state.day + 365;
   const pay = tierPay(sim, to, age);
@@ -459,50 +524,78 @@ function offerTrial(sim: Sim, f: FootballLife): Card | undefined {
   if (lateKnock) f.outDays = sim.rng.health.int(7, 14);
   const spent = f.fatigue >= EXHAUSTED;
   const hurt = f.outDays > 0 || spent;
+  const odds = Math.round(trialChance(sim, f, to, club, hurt) * 100);
+  const comp = competitionOf(sim, club);
   return systemCard(sim, 'football_trial', {
-    title: `Scout trial: ${tierLabel(sim, to)}`,
-    body: `${f.offer.club} want a look at you. ${pay.line}.${lateKnock ? ' Then you turn an ankle in training on Thursday.' : f.outDays > 0 ? ' You are still carrying a knock.' : spent ? ' You are running on empty: too many games, not enough sleep.' : ''}`,
+    title: `Scout trial: ${f.offer.club}`,
+    body: `${f.offer.club}${to === 1 ? '' : comp ? ` (${to === 3 ? `their first team is in the ${comp.name}` : comp.name})` : ''} want a look at you. ${pay.line}.${lateKnock ? ' Then you turn an ankle in training on Thursday.' : f.outDays > 0 ? ' You are still carrying a knock.' : spent ? ' You are running on empty: too many games, not enough sleep.' : ''}`,
     category: 'leisure',
     interrupt: 'people',
     choices: hurt
       ? [
-          { id: 'go_hurt', label: f.outDays > 0 ? 'Go anyway, strapped up' : 'Go anyway, tired', hint: 'Worse odds. Could end in an injury.', tags: ['-Trial odds', '+Knock risk'] },
+          { id: 'go_hurt', label: f.outDays > 0 ? 'Go anyway, strapped up' : 'Go anyway, tired', hint: `${odds}% chance, roughly. Could end in an injury.`, tags: ['-Trial odds', '+Knock risk'] },
           { id: 'miss', label: 'Miss it', hint: 'They might not call back.', tags: ['-Scout buzz', '+Rest'] },
         ]
       : [
-          { id: 'go', label: 'Go to the trial', hint: `${Math.round(trialChance(sim, f, to, false) * 100)}% chance, roughly.`, tags: [`${Math.round(trialChance(sim, f, to, false) * 100)}% odds`, 'Step up a level'] },
-          { id: 'stay', label: 'Stay with your mates', hint: 'No pressure. The buzz fades.', tags: ['-Scout buzz', '+Social'] },
+          { id: 'go', label: 'Go to the trial', hint: `${odds}% chance, roughly.`, tags: [`${odds}% odds`, 'Step up a level'] },
+          { id: 'stay', label: `Stay at ${f.club}`, hint: 'No pressure. The buzz fades.', tags: ['-Scout buzz', '+Social'] },
         ],
   });
 }
 
-export function moveUp(sim: Sim, f: FootballLife, to: FootballTier, club: string): string {
+/** Football becomes the living: the fame lane opens, and an ordinary job is handed back. */
+export function becomePro(sim: Sim, f: FootballLife): void {
+  const p = sim.state.player;
+  if (!p.paths.fame.active || p.paths.fame.lane !== 'sports') joinFameLane(sim, 'sports', `Signed professional forms with ${f.club}.`);
+  if (p.job && f.me?.fullTime) {
+    const athlete = p.job.careerId === 'athlete';
+    p.job = undefined;
+    if (!athlete) log(sim, { kind: 'milestone', title: 'Handed in your notice', text: `Football pays now. The job goes back to somebody who wants it.`, significance: 2, eventId: 'football_notice' });
+  }
+}
+
+/** Join a named club at a rung. The one way a player changes level by trial or offer. */
+export function moveUp(sim: Sim, f: FootballLife, to: FootballTier, club: FootballClub): string {
   const from = f.tier;
+  const me = f.me!;
+  const left = f.club;
   f.tier = to;
-  f.club = club;
+  f.clubId = club.id;
   f.buzz = Math.round(f.buzz * 0.3);
+  f.trust = 50;
+  f.mood = 55;
+  f.season = undefined;
+  me.contract = undefined;
+  ensureFootball(sim, f);
+  me.transfers.push({ day: sim.state.day, from: left, to: f.club, kind: 'youth' });
+  if (to >= 2 && !(to === 3 && playerAge(sim) < 12)) signContract(sim, f, { years: to === 4 ? 2 : 1 });
   syncSchoolSport(sim, f);
   const age = playerAge(sim);
   const pay = tierPay(sim, to, age);
-  log(sim, { kind: 'milestone', title: `Signed: ${tierLabel(sim, to)}`, text: `${club}, ${ageBracket(age)}. ${pay.line}.`, significance: to >= 3 ? 4 : 3, eventId: 'football_signed' });
-  push(f, `Signed: ${tierLabel(sim, to)}`);
-  if (to === 4) {
-    joinFameLane(sim, 'sports', 'Signed professional forms.');
-    startJob(sim, 'athlete', 1);
-  } else if (to === 3 && from < 3) {
-    addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender: 'Head of youth development', subject: 'Welcome', body: `Training is Tuesday and Thursday, games on Sunday. ${pay.line}. Bring shin pads and a parent.` });
+  const signed = f.me!.contract;
+  const wage = signed && signed.weeklyWage.units > 0n ? ` ${formatMoney(signed.weeklyWage, { date: sim.state.day })} a week.` : '';
+  log(sim, { kind: 'milestone', title: `Signed: ${to === 4 && !f.me!.fullTime ? 'Top division, part-time' : tierLabel(sim, to)}`, text: `${f.club}, ${ageBracket(age)}. ${pay.line}.${wage}`, significance: to >= 3 ? 4 : 3, eventId: 'football_signed' });
+  push(f, `Signed: ${f.club}`);
+  sportEvent(sim, me, 'signing', `Signed for ${f.club}.`, { clubId: club.id });
+  if (to === 4) becomePro(sim, f);
+  else if (to === 3 && from < 3) {
+    addCorrespondence(sim, { kind: correspondenceKind(sim, 'letter'), sender: `Head of youth development, ${club.name}`, subject: 'Welcome', body: `Training is Tuesday and Thursday, games on Sunday. ${pay.line}. Bring shin pads and a parent.` });
   }
-  return `You're in. ${club}. ${pay.line}.`;
+  return `You're in. ${f.club}. ${pay.line}.${wage}`;
 }
 
+const dropTo = (tier: FootballTier): FootballTier => (tier === 4 ? 2 : tier >= 2 ? 1 : 0) as FootballTier;
+
 export function release(sim: Sim, f: FootballLife, why: string): Card {
+  ensureFootball(sim, f);
   f.releases++;
-  const down = Math.max(0, f.tier - 2) as FootballTier;
+  const down = dropTo(f.tier);
   f.offer = undefined;
-  push(f, 'Released');
+  f.matchday = undefined;
+  push(f, `Released by ${f.club}`);
   return systemCard(sim, 'football_release', {
-    title: 'Released',
-    body: `${why} ${tierLabel(sim, f.tier)} let you go.`,
+    title: `Released by ${f.club}`,
+    body: `${why} ${f.club} let you go.`,
     category: 'leisure',
     interrupt: 'people',
     significance: 3,
@@ -517,6 +610,7 @@ export function release(sim: Sim, f: FootballLife, why: string): Card {
 export function footballBirthday(sim: Sim): Card[] {
   const f = football(sim);
   if (!f || inPrison(sim)) return [];
+  const me = ensureFootball(sim, f);
   const age = playerAge(sim);
   const sc = schooling(sim);
   const rec = (sc.sports.football ??= { level: 0, seasons: 0 });
@@ -525,20 +619,24 @@ export function footballBirthday(sim: Sim): Card[] {
   const rng = sim.rng.events;
   if (age < 18 && f.tier !== 2 && f.tier !== 3) sc.truanciesAtBirthday = sc.record.truancies;
   if (f.tier === 3 && age >= 18) {
-    const a = sim.state.player.attributes;
-    const base = ((a.fitness + a.coordination + a.stamina + a.stressTolerance) / 4 - 1) / 19;
-    if (f.form >= 50 && rng.chance(clamp(0.18 + (base - 0.5) * 1.2 + f.buzz / 300, 0.05, 0.6))) {
-      f.offer = { tier: 4, club: 'a professional club' };
+    // The retained list: your own club if you look like making it, a smaller named one if you nearly do.
+    const mine = clubById(sim.state, f.clubId)!;
+    const seen = promise(sim, me) + (f.form - 50) / 60 + f.buzz / 200;
+    const ownComp = competitionOf(sim, mine);
+    const club = ownComp && tierOf(ownComp) === 4 && seen >= trialStandard(sim, 4, mine) - 0.2 ? mine : findClub(sim, 4, { key: 'retained', not: mine.id, at: seen });
+    const odds = club ? clamp(0.5 + (seen - trialStandard(sim, 4, club) - 0.3) * 0.35, 0.02, 0.9) : 0;
+    if (club && f.form >= 45 && rng.chance(odds)) {
+      f.offer = { tier: 4, club: club.name, clubId: club.id };
       const pay = tierPay(sim, 4, age);
       return [
         systemCard(sim, 'football_pro', {
-          title: 'Pro contract offer',
-          body: `The academy want to keep you. ${pay.line}. Two years, and then it is up to you.`,
+          title: `Contract offer: ${club.name}`,
+          body: `${club === mine ? `${mine.name} want to keep you` : `${mine.name} are letting you go, but ${club.name} rang the same afternoon`}. ${pay.line}. ${formatMoney(wageAt(sim, { ...f, tier: 4 }, club, 4), { date: sim.state.day })} a week for two years, and then it is up to you.`,
           category: 'leisure',
           interrupt: 'people',
           significance: 4,
           choices: [
-            { id: 'sign', label: 'Sign it', hint: 'Football is the job now.', tags: ['+Wage', '+Fame', 'Career: athlete'] },
+            { id: 'sign', label: 'Sign it', hint: 'Football is the job now.', tags: ['+Wage', '+Fame', 'Full-time football'] },
             { id: 'study', label: 'Turn it down for study', hint: 'A degree lasts longer than hamstrings.', tags: ['Football ends', 'Study path'] },
           ],
         }),
@@ -553,10 +651,27 @@ export function footballBirthday(sim: Sim): Card[] {
     if (f.tier === 3 && (sc.grades < FAILING_GRADES || truantYear >= 3) && rng.chance(0.6)) {
       return [release(sim, f, sc.grades < FAILING_GRADES ? 'The education officer reads your school report.' : 'Too many days off school on the register.')];
     }
-    const risk = 0.08 + (f.form < 45 ? 0.2 : 0) + (f.outDays > 30 ? 0.15 : 0) - f.buzz / 500;
+    const risk = 0.08 + (f.form < 45 ? 0.2 : 0) + (f.outDays > 30 ? 0.15 : 0) - f.buzz / 500 + (promise(sim, me) < 11.5 ? 0.12 : 0);
     if (rng.chance(clamp(risk, 0.02, 0.5))) return [release(sim, f, f.outDays > 30 ? 'Too long on the treatment table.' : 'Not growing fast enough, they say.')];
-  }
+    refreshYouthPay(sim, f);
+  } else if (f.tier === 2 && age === 18) signContract(sim, f, { years: 1 });
+  if (f.tier === 4 && age >= 34) return [retireCard(sim, f, true)];
   return [];
+}
+
+/** Finish the fixture on the card with the way the player chose to play it. */
+function finishMatch(sim: Sim, f: FootballLife, choiceId: string, how: Approach): OwnMatch | undefined {
+  const season = f.season;
+  if (!season) return undefined;
+  const score = f.matchday?.score ?? [0, 0];
+  const minute = f.matchday?.knock ? 20 : f.matchday?.key ? 60 : 45;
+  const day = nextFixture(season)?.day;
+  // Rounds with no match of ours in between (a bye) are played first.
+  for (let guard = 0; guard < 4; guard++) {
+    const m = playNext(sim, season, (at) => ownMatch(sim, f, true, { ...how, from: score, left: 1 - minute / 90 })({ ...at, rng: keyed(sim, `play:${season.id}:${season.own}:${day}:${choiceId}`) }));
+    if (m) return m;
+  }
+  return undefined;
 }
 
 /** Resolve a football card. Returns the outcome text and any follow-up cards (a trial after a standout game). */
@@ -567,95 +682,110 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
   switch (card.eventId) {
     case 'football_matchday': {
       const md = f.matchday;
-      f.matchday = undefined;
-      if (!md || f.stopped) return { text: 'The game went ahead without you.', cards: [] };
+      if (!md || f.stopped) {
+        f.matchday = undefined;
+        return { text: 'The game went ahead without you.', cards: [] };
+      }
+      const me = ensureFootball(sim, f);
       const cards: Card[] = [];
-      let rating: number;
+      const big = md.stakes === 'big_stage' ? 1.3 : md.stakes === 'derby' ? 1.15 : 1;
+      const APPROACH: Record<string, Approach> = {
+        sub_off: { fixed: 5.8 },
+        play_through: { swing: 1.4, bonus: -0.3 },
+        spotlight: { swing: 1.7 * big, bonus: 0.2, risk: 1.12 },
+        press_high: { swing: 1.2 * big, bonus: 0.2, attack: 1.2, risk: 1.1 },
+        sit_deep: { swing: 0.5, bonus: 0.1, attack: 0.55, risk: 0.7 },
+        set_piece: { swing: 2 * big },
+        teamplay: { swing: 0.6, bonus: 0.25, attack: 1.05 },
+        moments: { swing: 1.1 * big },
+      };
+      const how: Approach = { ...(APPROACH[choiceId] ?? APPROACH.teamplay!) };
+      if (choiceId === 'moments' && md.moments) how.moments = momentGoals(sim, f);
+      const m = finishMatch(sim, f, choiceId, how);
+      const chances = md.moments?.results ?? [];
+      f.matchday = undefined;
+      if (!m || m.rating === undefined) return { text: 'Rain stops play. The fixture is lost to the weather.', cards };
+      const rating = m.rating;
+      afterMatch(sim, f, m, { form: 1.5, buzz: (md.comp === 'league' ? 5.5 : 7) * (choiceId === 'spotlight' ? 1.4 : choiceId === 'sit_deep' ? 0.5 : 1) * (md.stakes === 'big_stage' ? 1.5 : 1), trust: 1.5 });
+      const said = rating.toFixed(1);
       let text: string;
-      const swing = md.stakes === 'big_stage' ? 1.3 : md.stakes === 'derby' ? 1.15 : 1;
-      let buzzMult = 1;
-      if (choiceId === 'sub_off') {
-        rating = 5.5;
-        f.form = clamp(f.form - 2, 0, 100);
-        text = 'Off at twenty minutes. Ice, a bag of crisps, no harm done.';
-      } else if (choiceId === 'play_through') {
-        rating = matchRating(sim, f, 1.6) - 0.3;
-        if (sim.rng.health.chance(0.35)) {
-          cards.push(...knock(sim, f, true));
-          text = `You stay on and limp through it (${rating.toFixed(1)}). It's worse in the morning.`;
-        } else text = rating >= 7.5 ? `You stay on and run it off. ${rating.toFixed(1)}: the touchline noticed.` : `You stay on but it shows. ${rating.toFixed(1)}.`;
-      } else if (choiceId === 'spotlight') {
-        rating = matchRating(sim, f, 1.8 * swing) + 0.2;
-        text = rating >= 8 ? `Shot on sight and it paid off. ${rating.toFixed(1)}, highlights material.` : rating < 5.5 ? `Every shot went in the car park. ${rating.toFixed(1)}. The coach says nothing, loudly.` : `Some hits, some misses. ${rating.toFixed(1)}.`;
-        nudgeClub(f, { mood: rating >= 8 ? 1 : -3, trust: rating < 5.5 ? -3 : 0 });
-      } else if (choiceId === 'press_high') {
-        rating = matchRating(sim, f, 1.2 * swing) + 0.3;
-        f.fatigue = clamp(f.fatigue + 8, 0, 100);
-        nudgeClub(f, { trust: 2, mood: 1 });
-        if (sim.rng.health.chance(0.12)) {
-          cards.push(...knock(sim, f, true));
-          text = `You press until your hamstring files a complaint (${rating.toFixed(1)}).`;
-        } else text = rating >= 7.5 ? `You hunt in packs and they crack. ${rating.toFixed(1)}.` : `All running, not much end product. ${rating.toFixed(1)}, and legs like lead.`;
-      } else if (choiceId === 'sit_deep') {
-        rating = matchRating(sim, f, 0.5) + 0.1;
-        buzzMult *= 0.5;
-        if (rng.chance(0.2)) {
-          nudgeClub(f, { trust: -3, mood: -3 });
-          f.form = clamp(f.form - 3, 0, 100);
-          text = `Ninety-first minute: they equalise from a ball you should have cleared. ${rating.toFixed(1)}.`;
-        } else {
-          nudgeClub(f, { trust: 4 });
-          text = `Ten men behind the ball and the clock does the rest. ${rating.toFixed(1)}. The manager points at you.`;
+      switch (choiceId) {
+        case 'sub_off':
+          f.form = clamp(f.form - 2, 0, 100);
+          text = `Off at twenty minutes. Ice, a bag of crisps, no harm done. ${said}.`;
+          break;
+        case 'play_through':
+          if (sim.rng.health.chance(0.35)) {
+            cards.push(...knock(sim, f, true));
+            text = `You stay on and limp through it (${said}). It's worse in the morning.`;
+          } else text = rating >= 7.5 ? `You stay on and run it off. ${said}: the touchline noticed.` : `You stay on but it shows. ${said}.`;
+          break;
+        case 'spotlight':
+          nudgeClub(f, { mood: rating >= 8 ? 1 : -3, trust: rating < 5.5 ? -3 : 0 });
+          text = rating >= 8 ? `Shot on sight and it paid off. ${said}, highlights material.` : rating < 5.5 ? `Every shot went in the car park. ${said}. The coach says nothing, loudly.` : `Some hits, some misses. ${said}.`;
+          break;
+        case 'press_high':
+          f.fatigue = clamp(f.fatigue + 8, 0, 100);
+          nudgeClub(f, { trust: 2, mood: 1 });
+          if (sim.rng.health.chance(0.12)) {
+            cards.push(...knock(sim, f, true));
+            text = `You press until your hamstring files a complaint (${said}).`;
+          } else text = rating >= 7.5 ? `You hunt in packs and they crack. ${said}.` : `All running, not much end product. ${said}, and legs like lead.`;
+          break;
+        case 'sit_deep': {
+          const held = m.gf > m.ga;
+          nudgeClub(f, held ? { trust: 4 } : { trust: -3, mood: -3 });
+          text = held ? `Ten men behind the ball and the clock does the rest. ${said}. The manager points at you.` : `Too deep, too long, and they find a way through. ${said}.`;
+          break;
         }
-      } else if (choiceId === 'set_piece') {
-        rating = matchRating(sim, f, 2.2 * swing);
-        if (rating >= 7.5) {
-          f.buzz = clamp(f.buzz + 10, 0, 100);
-          nudgeClub(f, { trust: 3, mood: 4 });
-          text = `The free kick. Top corner. ${rating.toFixed(1)}, and the moment people will describe wrongly for years.`;
-        } else {
-          rating -= 0.5;
-          nudgeClub(f, { mood: -2 });
-          text = `The big moment came and went over the bar. ${rating.toFixed(1)}.`;
+        case 'set_piece':
+          if (rating >= 7.5) {
+            f.buzz = clamp(f.buzz + 10, 0, 100);
+            nudgeClub(f, { trust: 3, mood: 4 });
+            text = (m.goals ?? 0) > 0 ? `The one chance, and you take it. ${said}, and people will describe it wrongly for years.` : `Everything good comes through you. ${said}.`;
+          } else {
+            nudgeClub(f, { mood: -2 });
+            text = `The big moment came and went. ${said}.`;
+          }
+          break;
+        case 'moments': {
+          const landed = chances.filter((c) => c.success).length;
+          if (landed === chances.length && landed > 0) f.buzz = clamp(f.buzz + 8, 0, 100);
+          text = `${landed === 0 ? 'None of your chances comes off' : landed === chances.length ? 'Every chance that falls to you comes off' : `${landed} of your ${chances.length} chances come off`}. ${said}.`;
+          break;
         }
-      } else {
-        rating = matchRating(sim, f, 0.6) + 0.3;
-        f.form = clamp(f.form + 2, 0, 100);
-        nudgeClub(f, { trust: 3, mood: 2 });
-        text = rating >= 7.5 ? `Ran the midfield. ${rating.toFixed(1)}, and the coach shook your hand.` : `Tidy, honest, unspectacular. ${rating.toFixed(1)}.`;
+        default:
+          f.form = clamp(f.form + 2, 0, 100);
+          nudgeClub(f, { trust: 3, mood: 2 });
+          text = rating >= 7.5 ? `You run the game. ${said}, and the coach shakes your hand.` : `Tidy, honest, unspectacular. ${said}.`;
       }
       // The occasion: a derby swings the dressing room, the big stage swings everything.
-      if (md.stakes === 'derby') {
-        nudgeClub(f, { mood: rating >= 7 ? 4 : -4 });
-        text += rating >= 7 ? ' Derby won, and the group chat is unbearable.' : ' A derby lost. Monday is long.';
-      } else if (md.stakes === 'big_stage') {
-        sim.state.player.stress = clamp(sim.state.player.stress + 4, 0, 100);
-        buzzMult *= 1.5;
-        if (sim.state.player.paths.fame.active) sim.state.player.paths.fame.reputation = clamp((sim.state.player.paths.fame.reputation ?? 50) + (rating >= 7.5 ? 2 : rating < 5.5 ? -2 : 0), 0, 100);
+      if (md.stakes === 'derby') nudgeClub(f, { mood: m.won ? 4 : m.gf === m.ga ? 0 : -4 });
+      else if (md.stakes === 'big_stage') {
+        const p = sim.state.player;
+        p.stress = clamp(p.stress + 4, 0, 100);
+        if (p.paths.fame.active) p.paths.fame.reputation = clamp((p.paths.fame.reputation ?? 50) + (rating >= 7.5 ? 2 : rating < 5.5 ? -2 : 0), 0, 100);
       }
-      const goals = scoreGoals(sim, rating);
-      f.apps++;
-      f.goals += goals;
-      if (goals) text += goals === 2 ? ' Two goals.' : ' A goal.';
-      f.form = clamp(f.form + (rating - 6.3) * 1.5, 0, 100);
-      f.buzz = clamp(f.buzz + Math.max(0, rating - 6.5) * (md.comp === 'league' ? 6 : 8) * (choiceId === 'spotlight' ? 1.4 : 1) * buzzMult, 0, 100);
-      push(f, `${md.stakes === 'derby' ? 'Derby' : md.stakes === 'big_stage' ? 'Big stage' : md.comp === 'cup' ? 'Cup' : md.comp === 'school' ? 'School' : 'League'} v ${md.opponent}: ${rating.toFixed(1)}`);
-      if (rating >= 7.8) {
-        f.standouts++;
-        if (f.buzz >= 25 || rating >= 9.2) {
-          const trial = offerTrial(sim, f);
-          if (trial) cards.push(trial);
-        }
+      const goals = m.goals ?? 0;
+      text = `${f.club} ${scoreLine(m)} against ${m.opponent}${m.note?.includes('penalties') ? ` (${m.note.split(', ').at(-1)})` : ''}. ${text}${goals ? (goals === 1 ? ' A goal.' : goals === 2 ? ' Two goals.' : ` ${goals} goals.`) : ''}`;
+      push(f, `${md.stakes === 'derby' ? 'Derby' : md.comp === 'cup' ? 'Cup' : 'League'} v ${m.opponent}: ${m.gf}–${m.ga}`);
+      if (rating >= 7.8 && !me.fullTime && (f.buzz >= 25 || rating >= 9.2)) {
+        const trial = offerTrial(sim, f);
+        if (trial) cards.push(trial);
       }
+      if (f.season && seasonOver(f.season)) cards.push(...endSeason(sim, f));
       return { text, cards };
     }
     case 'football_trial': {
       const offer = f.offer;
       f.offer = undefined;
       if (!offer || f.stopped) return { text: 'The offer lapsed.', cards: [] };
+      const me = ensureFootball(sim, f);
+      const club = clubById(sim.state, offer.clubId) ?? findClub(sim, offer.tier, { key: 'late', at: promise(sim, me) });
+      if (!club) return { text: 'The offer lapsed.', cards: [] };
       if (choiceId === 'stay') {
         f.buzz = Math.round(f.buzz * 0.6);
-        push(f, 'Turned down a trial');
+        push(f, `Turned down ${offer.club}`);
         return { text: `You stay at ${f.club}. Your mates are pleased. The scout's number stays in a drawer.`, cards: [] };
       }
       if (choiceId === 'miss') {
@@ -663,30 +793,50 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
         f.buzz = Math.round(f.buzz * 0.5);
         push(f, 'Missed a trial');
         log(sim, { kind: 'system', title: 'Missed a trial', text: `Injured on the day ${offer.club} wanted to see you.`, significance: 2, eventId: 'football_trial_missed' });
-        return { text: 'You miss it. They say they will call. Maybe they will.', cards: [] };
+        return { text: `You miss it. ${offer.club} say they will call. Maybe they will.`, cards: [] };
       }
       const hurt = choiceId === 'go_hurt';
       if (hurt && sim.rng.health.chance(0.3)) f.outDays += sim.rng.health.int(14, 42);
-      if (rng.chance(trialChance(sim, f, offer.tier, hurt))) return { text: moveUp(sim, f, offer.tier, offer.club), cards: [] };
+      if (rng.chance(trialChance(sim, f, offer.tier, club, hurt))) return { text: moveUp(sim, f, offer.tier, club), cards: [] };
       f.buzz = Math.round(f.buzz * 0.5);
       f.form = clamp(f.form - 3, 0, 100);
-      push(f, `Trial: not this time`);
-      return { text: `Not this time. "Keep working," they say. Back to ${f.club} on Saturday.`, cards: [] };
+      push(f, `${offer.club}: not this time`);
+      return { text: `Not this time. "Keep working," they say at ${offer.club}. Back to ${f.club} on Saturday.`, cards: [] };
     }
     case 'football_pro': {
       const offer = f.offer;
       f.offer = undefined;
-      if (choiceId === 'sign' && offer) return { text: moveUp(sim, f, 4, offer.club), cards: [] };
+      if (choiceId === 'sign' && offer) {
+        const me = ensureFootball(sim, f);
+        const club = clubById(sim.state, offer.clubId) ?? findClub(sim, 4, { key: 'late-pro', at: promise(sim, me) });
+        if (club) return { text: moveUp(sim, f, 4, club), cards: [] };
+      }
       leaveFootball(sim, 'Chose study over a contract.');
       return { text: 'You turn it down. The coach calls it brave, then wrong, then brave again.', cards: [] };
     }
     case 'football_release': {
-      if (choiceId === 'quit') return { text: leaveFootball(sim, 'Released, and done.') ?? '', cards: [] };
-      const down = Math.max(0, f.tier - 2) as FootballTier;
-      f.tier = down;
-      f.club = clubName(sim, down);
+      if (choiceId === 'quit') {
+        const pro = f.tier === 4;
+        return { text: leaveFootball(sim, 'Released, and done.') ?? '', cards: pro ? [retireCard(sim, f)] : [] };
+      }
+      if (f.stopped) return { text: 'Football is behind you now.', cards: [] };
+      if (sim.state.player.job?.careerId === 'athlete') sim.state.player.job = undefined;
+      const me = ensureFootball(sim, f);
+      const from = f.club;
+      f.tier = dropTo(f.tier);
+      me.contract = undefined;
+      me.fullTime = false;
+      me.story = undefined;
+      f.contract = undefined;
+      f.season = undefined;
+      const club = findClub(sim, f.tier, { key: 'rebuild', not: f.clubId, at: promise(sim, me) }) ?? findClub(sim, (f.tier = 1), { key: 'rebuild', not: f.clubId })!;
+      f.clubId = club.id;
+      ensureFootball(sim, f);
+      if (f.tier >= 2) signContract(sim, f, { years: 1 });
+      me.transfers.push({ day: sim.state.day, from, to: f.club, kind: 'free' });
       f.form = 50;
       f.buzz = 10;
+      f.trust = 60;
       push(f, `Rebuilding at ${f.club}`);
       log(sim, { kind: 'system', title: 'Rebuilding', text: `Released, then straight back to it at ${f.club}.`, significance: 2, eventId: 'football_rebuild' });
       return { text: `${f.club} snap you up. More minutes, and a chip on your shoulder.`, cards: [] };
@@ -695,39 +845,8 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
   return { text: '', cards: [] };
 }
 
-export interface FootballView {
-  joined: boolean;
-  canJoin?: string;
-  club?: string;
-  tier?: FootballTier;
-  tierLabel?: string;
-  bracket: string;
-  pay?: string;
-  focus?: TrainingFocus;
-  doubleUp?: boolean;
-  schoolOpen: boolean;
-  form?: number;
-  fatigue?: number;
-  buzz?: number;
-  outWeeks?: number;
-  apps: number;
-  goals: number;
-  standouts: number;
-  recent: string[];
-  stopped?: string;
-  /** Why the ladder stops here, when the era closes it. */
-  ladderNote?: string;
-  /** Why scouts won't call right now (police heat, a caution, exhaustion), in one line. */
-  trialBar?: string;
-  /** Paid football: manager trust, dressing-room mood, role, contract and rival. */
-  trust?: number;
-  mood?: number;
-  role?: Role;
-  contract?: string;
-  rival?: string;
-}
-
-function trialBar(sim: Sim, f: FootballLife | undefined): string | undefined {
+/** Why scouts won't call right now (police heat, a caution, exhaustion), in one line. */
+export function trialBar(sim: Sim, f: FootballLife | undefined): string | undefined {
   if (!f || f.stopped) return undefined;
   const street = streetBar(sim);
   if (street) return `No scout trials: ${street.split(': ')[1] ?? street}`;
@@ -735,32 +854,4 @@ function trialBar(sim: Sim, f: FootballLife | undefined): string | undefined {
   return undefined;
 }
 
-/** Everything the panel shows, in plain words. */
-export function footballView(sim: Sim): FootballView {
-  const raw = sim.state.player.football;
-  const f = football(sim);
-  const age = playerAge(sim);
-  const base = { bracket: ageBracket(age), schoolOpen: schoolFixturesOpen(sim), apps: raw?.apps ?? 0, goals: raw?.goals ?? 0, standouts: raw?.standouts ?? 0, recent: raw?.recent ?? [] };
-  if (!f) return { ...base, joined: false, canJoin: canJoinFootball(sim), ...(raw?.stopped ? { stopped: raw.stopped.reason } : {}) };
-  const pay = tierPay(sim, f.tier, age);
-  const weekly = pay.share > 0 ? ` (about ${formatMoney(multiply(weeklyAverage(sim), pay.share), { date: sim.state.day })} a week)` : '';
-  return {
-    ...base,
-    joined: true,
-    club: f.club,
-    tier: f.tier,
-    tierLabel: tierLabel(sim, f.tier),
-    pay: `${pay.line}${weekly}`,
-    focus: f.focus,
-    doubleUp: f.doubleUp,
-    form: Math.round(f.form),
-    fatigue: Math.round(f.fatigue),
-    buzz: Math.round(f.buzz),
-    outWeeks: Math.ceil(f.outDays / 7),
-    ...(ladderNote(sim) ? { ladderNote: ladderNote(sim) } : {}),
-    ...(trialBar(sim, f) ? { trialBar: trialBar(sim, f) } : {}),
-    ...(f.tier >= 2 ? { trust: Math.round(trustOf(f)), mood: Math.round(moodOf(f)), role: roleOf(f) } : {}),
-    ...(f.contract ? { contract: `${f.contract.minutes ? 'Minutes promised' : f.contract.wageMult > 1 ? 'Top wage' : 'Standard'} · until ${yearOfDay(f.contract.until)}` } : {}),
-    ...(f.rival ? { rival: f.rival.name } : {}),
-  };
-}
+export { averageWage, roleOf };

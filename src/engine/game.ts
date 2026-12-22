@@ -72,8 +72,12 @@ import { tickHousing } from '../systems/housing';
 import { auditStash } from '../systems/lifestyle';
 import { resetStoredSnitchRisk, tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
-import { footballBirthday, footballView, joinFootball, leaveFootball, resolveFootballChoice, setDoubleUp, setTrainingFocus, tickFootball, type FootballView, type TrainingFocus } from '../systems/football';
-import { resolveCareerBeat } from '../systems/footballCareer';
+import { footballBirthday, leaveFootball, tickFootball } from '../systems/football';
+import { footballDo, openMoment, resolveFootballCard, type FootballActionId, type MomentSession } from '../systems/footballActions';
+import { recordMoment } from '../systems/footballMoments';
+import { tickManager } from '../systems/footballManager';
+import { migrateFootball } from '../systems/footballMigration';
+import { footballPage, footballView, type FootballPageView, type FootballView } from '../systems/footballView';
 import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
 import { withTags } from './choiceTags';
 import { sealLegacy, transferHeir } from '../systems/memoir';
@@ -203,6 +207,7 @@ export class Game {
   static load(json: string, content: LoadedContent, opts: GameOptions = {}): Game {
     const game = new Game(deserialiseState(json), content, opts);
     resetStoredSnitchRisk(game.sim);
+    migrateFootball(game.sim);
     return game;
   }
 
@@ -319,21 +324,27 @@ export class Game {
     return footballView(this.sim);
   }
 
-  /** One-tap football moves: join a club, set the weekly focus, toggle school fixtures, or stop. */
-  footballAction(action: 'join' | 'focus' | 'double_up' | 'club_only' | 'leave', focus?: TrainingFocus): string | undefined {
+  /** Everything on the Football page, read from state. */
+  footballPage(): FootballPageView {
+    return footballPage(this.sim);
+  }
+
+  /** The buttons on the Football page (systems/footballActions.ts). Returns the line to show, or undefined if it can't be done. */
+  footballAction(action: FootballActionId, arg?: string): string | undefined {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
-    switch (action) {
-      case 'join':
-        return joinFootball(this.sim);
-      case 'focus':
-        return focus ? setTrainingFocus(this.sim, focus) : undefined;
-      case 'double_up':
-        return setDoubleUp(this.sim, true);
-      case 'club_only':
-        return setDoubleUp(this.sim, false);
-      case 'leave':
-        return leaveFootball(this.sim);
-    }
+    return footballDo(this.sim, action, arg);
+  }
+
+  /** Open the next key moment of the match on the card, to be played by hand. */
+  beginMoment(): MomentSession | undefined {
+    const card = this.currentCard;
+    return card && !card.outcome && card.eventId === 'football_matchday' && card.choices.some((c) => c.id === 'moments') ? openMoment(this.sim) : undefined;
+  }
+
+  /** Hand back a played moment. After the last one the match is finished and its card answered. */
+  recordMoment(raw: unknown): { text: string; more: boolean } {
+    const r = recordMoment(this.sim, raw);
+    return r.more ? r : { text: `${r.text} ${this.choose('moments')}`, more: false };
   }
 
   /** The job market: every career's vacancy at the rung within reach, with requirements, pay and odds. */
@@ -730,7 +741,7 @@ export class Game {
     }
 
     // 5b. Football: training, fixtures, knocks, and a matchday card now and then.
-    this.push(...tickFootball(sim, stepDays));
+    this.push(...tickFootball(sim, stepDays), ...tickManager(sim, stepDays));
 
     // 6. Random content events (Poisson, at most two per step)
     const stepYears = stepDays / 365.25;
@@ -1024,30 +1035,19 @@ export class Game {
         onEducationTransition(sim, before);
         return text;
       }
-      case 'football_matchday':
-      case 'football_trial':
-      case 'football_pro':
-      case 'football_release': {
-        const { text, cards } = resolveFootballChoice(sim, card, choiceId);
-        this.push(...cards);
-        return text;
-      }
-      case 'football_contract':
-      case 'football_transfer':
-      case 'football_slump':
-      case 'football_rival':
-      case 'football_dropped': {
-        const { text, cards } = resolveCareerBeat(sim, card, choiceId);
-        this.push(...cards);
-        return text;
-      }
       case 'job_search':
         if (choiceId.startsWith('job:')) return startJob(sim, choiceId.slice(4));
         return write(sim, '{{@keep_looking_line}}');
-      default:
+      default: {
+        const football = resolveFootballCard(sim, card, choiceId);
+        if (football) {
+          this.push(...football.cards);
+          return football.text;
+        }
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);
         if (POWER_CARDS.has(card.eventId)) return resolvePowerChoice(sim, card, choiceId);
         return card.eventId.startsWith('path_') ? resolvePathChoice(sim, card, choiceId) : '';
+      }
     }
   }
 }

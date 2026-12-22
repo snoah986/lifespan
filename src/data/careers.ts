@@ -194,7 +194,7 @@ export const CAREERS: readonly CareerDef[] = [
     archetype: 'training_circuit',
     attributes: ['fitness', 'coordination', 'stamina'],
     skin: 'training_ground',
-    advert: 'Trial offer from a professional club. Scouts have been watching.',
+    advert: 'Trial offer: athletics, cricket, boxing, whatever you are best at. Scouts have been watching.',
     opens: { sportLevel: 4 },
   },
   {

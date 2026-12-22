@@ -11,11 +11,12 @@ import { currentOffice } from '../../paths/politics';
 import { militaryRules } from '../../systems/military';
 import { byRegion } from '../../world/countries';
 import { roomFor, type CommitmentKind } from '../../systems/week';
+import { footballIsLiving } from '../../systems/footballPay';
 import type { PageDef, PageId } from './sections';
 
 /** Where each part of the week is run from. */
 export const COMMITMENT_PAGE: Record<CommitmentKind, PageId> = {
-  school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', course: 'school',
+  school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', football_post: 'football', course: 'school',
   job: 'career', military: 'service', intelligence: 'spy', law: 'law', founder: 'business', studio: 'studio',
   politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business',
 };
@@ -77,12 +78,12 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   } else if (kinds.has('course')) pages.push({ id: 'school', label: 'Night course' });
   else if (stage === 'finished') more.push({ id: 'school', label: 'Learning', hint: age >= 18 ? 'Your school record, and courses for adults.' : 'Your school record.' });
 
-  if (kinds.has('football')) pages.push({ id: 'football', label: 'Football' });
+  if (kinds.has('football') || kinds.has('football_post')) pages.push({ id: 'football', label: 'Football' });
   else if (age >= 5 && (age <= 25 || p.football)) more.push({ id: 'football', label: 'Football', hint: p.football ? 'Your playing record.' : 'Join a local club.' });
 
   const careerOpen = !later.includes('career');
   if (kinds.has('job') && p.job) pages.push({ id: 'career', label: careerById(p.job.careerId)?.titles[p.job.level] ?? 'Your job' });
-  else if (careerOpen && age >= 16) more.push({ id: 'career', label: 'Work record', hint: 'Past jobs, reputation and what an interview asks about.' });
+  else if (careerOpen && age >= 16 && !footballIsLiving(s)) more.push({ id: 'career', label: 'Work record', hint: 'Past jobs, reputation and what an interview asks about.' });
 
   const oldEnough = age >= militaryRules(game.sim).minAge;
   if (kinds.has('military')) pages.push({ id: 'service', label: 'In uniform' });
