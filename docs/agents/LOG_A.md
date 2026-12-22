@@ -188,3 +188,10 @@ Did: connected sanctions, policy changes and crime events to `applyEconomyShock`
 Files: `src/systems/economy.ts`, `src/systems/economy.test.ts`, `src/paths/politics.ts`, `src/paths/crime.ts`, `src/paths/fraud.ts`, `src/systems/war.ts`, `src/systems/spy.ts`, `src/systems/royalty.ts`, `src/engine/anchors.ts`, `src/engine/events.ts`, docs.
 Checks: `npm run typecheck` exit 0; `npm test` 192 files / 1478 passed; `npm run validate:content` exit 0.
 Assumed: side-effect shocks stay silent in the Inbox (their ActionRecords are kept and linked with `causedBy` where the parent action has an id); national scope for sanctions/policy, player-city scope for crime.
+
+### 2026-12-21 — A-M2-03 descendants as full NPCs — REVIEW
+Did: made grandchildren and later descendants full NPCs (createNpc with parent link) instead of legacy-only rows; added a placeholder fertility curve in `birthday()` (player's partnered life, ages 20-40, ~6%/year, capped at 3 children) and descendant reproduction (~8%/year, up to 2 children per parent, ages 22-42) across generations. Extended `FamilyRelation` and `LegacyRecord.relation` with grandchild/great_grandchild/descendant. Beneficiary options now include descendant relations. No frozen contracts edited.
+Files: `src/engine/game.ts`, `src/engine/state.ts`, `src/systems/estate.ts`, docs.
+Checks: `npm run typecheck` exit 0; `npm test` 203 files / 1533 passed; `npm run validate:content` exit 0; observer (50 lives, seed demo) `Legacy records: 1.44 descendants per life · wills: 92.0%`.
+Assumed: placeholder fertility until C-M2-02 delivers sourced fertility by decade; fertility logged as gap in AUDIT_M2.md.
+Next: A-M2-04 World State to heir.

@@ -47,7 +47,7 @@ export interface Person {
 }
 
 export type Bond = 'family' | 'friend' | 'partner' | 'spouse' | 'ex_partner' | 'acquaintance';
-export type FamilyRelation = 'mother' | 'father' | 'sibling' | 'child' | 'grandparent';
+export type FamilyRelation = 'mother' | 'father' | 'sibling' | 'child' | 'grandchild' | 'great_grandchild' | 'descendant' | 'grandparent';
 export type MetContext = 'family' | 'school' | 'work' | 'neighbourhood' | 'romance' | 'other';
 /** Public standing used by the dating filters and the match pool. */
 export type SocialStatus = 'commoner' | 'comfortable' | 'wealthy' | 'celebrity' | 'royalty';
@@ -534,7 +534,7 @@ export interface ImmigrationStatus {
 export interface LegacyRecord {
   id: string;
   name: string;
-  relation: 'founder' | 'ancestor' | 'child' | 'grandchild' | 'sibling' | 'spouse';
+  relation: 'founder' | 'ancestor' | 'child' | 'grandchild' | 'great_grandchild' | 'descendant' | 'sibling' | 'spouse';
   generation: number;
   birthDay: Day;
   parentId?: string;
