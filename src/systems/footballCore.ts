@@ -13,6 +13,7 @@ import { clamp, playerAge, type Sim } from '../engine/sim';
 import type { FootballLife } from '../engine/state';
 import type { SportEvent, SportPack } from '../contracts/sport';
 import type { Country } from '../world/historyTypes';
+import { FOOTBALL_RULES } from './footballCountries';
 import {
   adoptClub, bell, clubById, clubByName, clubsWhere, competitionOf, competitionsOf, ensureWorld, footballPack, isHome, keyed, ladderAt, ladderFrom, ladderOf,
   levelStandard, type Competition,
@@ -273,7 +274,7 @@ export function wageAt(sim: Sim, f: FootballLife, club: FootballClub, tier = f.t
     const gap = f.me ? ability(sim, f.me) - levelStandard(club.country, club.ladder, comp) : 0;
     const year = yearOfDay(s.day);
     // Under England's maximum wage nobody earned more than the maximum, however good.
-    const capped = club.country === 'UK' && year < 1961;
+    const capped = year < FOOTBALL_RULES[club.country].maximumWageUntil;
     share = wageShare(club.country, club.ladder, comp.tier, year) * clamp(Math.exp(gap * 0.3), 0.55, capped ? 1 : 2.4) * (age < 18 ? 0.35 : age < 21 ? 0.65 : 1);
   } else share = tierPay(sim, tier === 4 ? 2 : tier, age).share * (tier === 4 ? 2 : 1);
   return wholeMoney(multiply(averageWage(sim), share), s.day);

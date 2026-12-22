@@ -13,6 +13,7 @@ import type { GameState } from '../engine/state';
 import { cityName, homeCityOf } from '../world/countries';
 import type { City, Country } from '../world/historyTypes';
 import type { SportPack } from '../contracts/sport';
+import { FOOTBALL_RULES, inYear } from './footballCountries';
 import { CLUB_SEEDS, LOCAL_PLACES, LOCAL_SUFFIX } from './footballNames';
 import type { FootballClub, Ladder, LeagueWorld, PointsRule } from './footballTypes';
 
@@ -28,7 +29,7 @@ export const bell = (rng: RandomStream): number => (rng.next() + rng.next() + rn
 export const ladderOf = (sim: Sim): Ladder => (sim.state.player.sex === 'female' ? 'women' : 'men');
 
 /** The first year there were organised divisions for this ladder. */
-export const ladderFrom = (country: Country, ladder: Ladder): number => (ladder === 'men' ? 1945 : country === 'US' ? 1972 : 1971);
+export const ladderFrom = (country: Country, ladder: Ladder): number => (ladder === 'men' ? 1945 : FOOTBALL_RULES[country].womenFrom);
 
 /** Every division of a ladder in a season that started in `year`, top first. */
 export function competitionsOf(sim: Pick<Sim, 'content'>, country: Country, ladder: Ladder, year: number): Competition[] {
@@ -48,31 +49,22 @@ export const teamsIn = (c: Competition): number => TEAMS[c.id] ?? Math.round(c.f
 /** Divisions that only take clubs from the home region. */
 const REGIONAL = /^(uk_m3_south|uk_m5_southern|uk_m6_|de_m1_oberliga|de_m2_amateurliga|de_m2_regionalliga|de_m3_amateurliga|de_m3_oberliga|de_m3_regionalliga|de_m4_|us_m1_asl|us_m2_cosmopolitan|us_m3_|de_w1_berlin|de_w2_landesliga|us_w1_none|us_w1_w_league)/;
 
-export const pointsRule = (country: Country, year: number): PointsRule => {
-  if (country === 'UK') return year >= 1981 ? 'three' : 'two';
-  if (country === 'DE') return year >= 1995 ? 'three' : 'two';
-  return year >= 1968 && year <= 1984 ? 'six_bonus' : year >= 1985 ? 'three' : 'two';
-};
+export const pointsRule = (country: Country, year: number): PointsRule => inYear(FOOTBALL_RULES[country].points, year);
 
 /** How good an average side is at a level, on the 1–20 skill scale. */
 export function levelStandard(country: Country, ladder: Ladder, comp: Competition): number {
   if (ladder === 'women') return (comp.level === 'professional' ? 15.2 : comp.level === 'semi_pro' ? 13.2 : 11.4) - (comp.tier - 1) * 1.6;
-  if (country === 'UK') return [16.6, 15.3, 14.2, 13.3, 12.2, 11][comp.tier - 1] ?? 10.5;
-  if (country === 'DE') return comp.id === 'de_m1_oberliga' ? 14 : comp.id === 'de_m2_amateurliga' ? 11.4 : ([16.6, 15.2, 13.6, 11.8][comp.tier - 1] ?? 11) - (comp.level === 'amateur' ? 1.2 : 0);
-  return comp.level === 'professional' ? 15 - (comp.tier - 1) * 1.6 : comp.level === 'semi_pro' ? 12.2 : 10.8;
+  return FOOTBALL_RULES[country].men(comp);
 }
 
 /** [clubs up into the level above, clubs down out of this level]. */
 function moves(country: Country, ladder: Ladder, tier: number, year: number): number {
   // How many go down from `tier` to `tier + 1` (and the same number come up).
-  if (country === 'US') return 0;
+  const rules = FOOTBALL_RULES[country];
+  if (!rules.open) return 0;
   if (ladder === 'women') return 1;
-  if (country === 'DE') return tier === 1 ? (year < 1974 ? 2 : 3) : tier === 2 ? (year < 1963 ? 2 : 3) : 2;
-  if (tier === 1) return year < 1973 ? 2 : 3;
-  if (tier === 2) return year < 1958 ? 1 : year < 1973 ? 2 : 3;
-  if (tier === 3) return year < 1958 ? 0 : 4;
-  if (tier === 4) return year < 1986 ? 0 : year < 2002 ? 1 : 2;
-  return 2;
+  const steps = rules.menMoves[tier - 1];
+  return steps ? inYear(steps, year) : rules.otherMoves;
 }
 export const upFrom = (country: Country, ladder: Ladder, tier: number, year: number): number => (tier <= 1 ? 0 : moves(country, ladder, tier - 1, year));
 export const downFrom = (country: Country, ladder: Ladder, tier: number, year: number, levels: number): number => (tier >= levels ? 0 : moves(country, ladder, tier, year));
@@ -107,7 +99,7 @@ function makeClub(country: Country, city: City, ladder: Ladder, kind: FootballCl
     colours: [COLOURS[a]!, COLOURS[b]!],
     ladder,
     kind,
-    ground: kind === 'local' ? `${name.split(' ')[0]} ${country === 'DE' ? 'Sportplatz' : country === 'US' ? 'Park Field' : 'Recreation Ground'}` : GROUNDS[country][(h >>> 4) % GROUNDS[country].length]!,
+    ground: kind === 'local' ? `${name.split(' ')[0]} ${FOOTBALL_RULES[country].localGround}` : GROUNDS[country][(h >>> 4) % GROUNDS[country].length]!,
     strength,
     past: [],
   };
@@ -202,7 +194,7 @@ export function ensureWorld(sim: Sim, country: Country = sim.state.country): Lea
       LOCAL_PLACES[city].forEach((place, i) => {
         const word = suffixes[(start + i) % suffixes.length]!;
         const base = city === 'berlin' ? `${word} ${place}` : `${place} ${word}`;
-        const name = ladder === 'women' ? `${base} ${city === 'berlin' ? 'Frauen' : city === 'new_york' ? 'Women' : 'Ladies'}` : base;
+        const name = ladder === 'women' ? `${base} ${FOOTBALL_RULES[country].localWomen}` : base;
         const club = makeClub(country, city, ladder, 'local', name, (kind === 'strong' ? 9.4 : 7.8) + bell(rng) * 0.5);
         world.clubs[club.id] = club;
         world.local[ladder].push(club.id);
@@ -257,7 +249,7 @@ function rollLadder(sim: Sim, world: LeagueWorld, country: Country, ladder: Ladd
     finished[i + 1] = [...down, ...finished[i + 1]!.slice(n)];
   }
   // Last season's stragglers in the lowest division make way for sides from outside, but not the club we follow.
-  if (country !== 'US' && rest.length > 2 && finished.length > 0) {
+  if (FOOTBALL_RULES[country].open && rest.length > 2 && finished.length > 0) {
     const last = finished.length - 1;
     const out = finished[last]!.slice(-2).filter((id) => id !== keep);
     finished[last] = finished[last]!.filter((id) => !out.includes(id));

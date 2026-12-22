@@ -17,6 +17,7 @@ import type { Country } from '../world/historyTypes';
 import type { SportPack } from '../contracts/sport';
 import { clubById, competitionOf, footballPack, levelStandard } from './footballClubs';
 import { ability, averageWage, ensureFootball, findClub, signContract, sportEvent, tierOf, wageAt, type Terms } from './footballCore';
+import { FOOTBALL_RULES } from './footballCountries';
 import { wageShare } from './footballPay';
 import { nudgeClub, roleOf, trustOf } from './footballMatch';
 import { becomePro, push, release } from './football';
@@ -24,8 +25,11 @@ import type { AgentKind, FootballAgent, FootballCareer, FootballClub } from './f
 
 type TransferRule = SportPack['transferRules'][number];
 
-/** The Bosman ruling. */
-const BOSMAN = dayFromYmd(1995, 12, 15);
+/** Whether a club could still ask a fee for a player whose contract was up (until the Bosman ruling, in Europe). */
+function feeAfterContract(sim: Sim, country: Country): boolean {
+  const until = FOOTBALL_RULES[country].feeAfterContractUntil;
+  return until !== undefined && sim.state.day < dayFromYmd(...until);
+}
 
 export function ruleFor(sim: Sim, mechanism: 'transfer' | 'loan' | 'free_agency', country: Country = sim.state.country): TransferRule | undefined {
   const y = yearOfDay(sim.state.day);
@@ -48,7 +52,7 @@ export const AGENTS: Record<AgentKind, { label: string; line: string; cutBp: num
 };
 
 /** Agents were barred or simply unknown to most players before the 1970s. */
-const agentsFrom = (country: Country): number => (country === 'US' ? 1970 : 1975);
+const agentsFrom = (country: Country): number => FOOTBALL_RULES[country].agentsFrom;
 
 export function ensureAgent(sim: Sim, me: FootballCareer): FootballAgent | undefined {
   if (me.agent) return me.agent;
@@ -195,7 +199,7 @@ function termsCard(sim: Sim, f: FootballLife, club: FootballClub, lead: string):
   const me = f.me!;
   const agent = ensureAgent(sim, me);
   const mult = agent ? AGENTS[agent.kind].wage : 1;
-  const capped = club.country === 'UK' && yearOfDay(sim.state.day) < 1961;
+  const capped = yearOfDay(sim.state.day) < FOOTBALL_RULES[club.country].maximumWageUntil;
   const base = multiply(wageAt(sim, { ...f, tier: tierOf(competitionOf(sim, club)) }, club), capped ? 1 : mult);
   me.story = { ...(me.story ?? { toClubId: club.id, loan: false, day: sim.state.day, pushing: false }), stage: 'terms', wage: base };
   const clause = yearOfDay(sim.state.day) >= 1996 && me.story.fee;
@@ -322,13 +326,13 @@ export function contractExpires(sim: Sim, f: FootballLife): Card | undefined {
     return undefined;
   }
   const year = yearOfDay(s.day);
-  if (club.country === 'UK' && year < 1963 && wanted) {
+  if (year < FOOTBALL_RULES[club.country].retainedUntil && wanted) {
     signContract(sim, f, { years: 1 });
     log(sim, { kind: 'event', title: 'Retained', text: `${club.name} have put you on the retained list for another year. You were not asked. Nobody is.`, significance: 2, eventId: 'football_retained' });
     return undefined;
   }
   me.story = undefined;
-  const feeDue = club.country !== 'US' && s.day < BOSMAN;
+  const feeDue = feeAfterContract(sim, club.country);
   const suitors: FootballClub[] = [];
   for (const shift of [0.6, 0, -0.9]) {
     const to = suitor(sim, f, ability(sim, me) + shift);
@@ -369,7 +373,7 @@ export function resolveTransferChoice(sim: Sim, c: Card, choiceId: string): { te
       return { text: `Two more years at ${f.club}. The groundsman seems pleased.`, cards: [] };
     }
     if (!to) return { text: '', cards: [release(sim, f, 'The contract is up.')] };
-    const feeDue = to.country !== 'US' && sim.state.day < BOSMAN;
+    const feeDue = feeAfterContract(sim, to.country);
     const line = completeMove(sim, f, { club: to, kind: feeDue ? 'transfer' : 'free', ...(feeDue ? { fee: quoted(sim, multiply(valuation(sim, f, to), 0.6)) } : {}), terms: { years: 2 } });
     return { text: `${line} New shirt, same boots.`, cards: [] };
   }
@@ -423,7 +427,7 @@ export function resolveTransferChoice(sim: Sim, c: Card, choiceId: string): { te
         nudgeClub(f, { trust: 2 });
         return { text: `You hand the pen back. ${club.name} are polite about it for almost a minute.`, cards: [] };
       }
-      const capped = club.country === 'UK' && yearOfDay(sim.state.day) < 1961;
+      const capped = yearOfDay(sim.state.day) < FOOTBALL_RULES[club.country].maximumWageUntil;
       const x = capped ? 1 : choiceId === 'terms_money' ? 1.18 : choiceId === 'terms_long' ? 0.95 : 1;
       story.wage = round(sim, multiply(story.wage ?? wageAt(sim, f, club), x));
       story.years = choiceId === 'terms_money' ? 2 : choiceId === 'terms_long' ? 4 : 3;

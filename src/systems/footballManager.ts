@@ -11,6 +11,7 @@ import { yearOfDay } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, fromMajor, multiply, toMajor, type Money } from '../engine/money';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
+import { FOOTBALL_RULES } from './footballCountries';
 import type { Card, FootballLife } from '../engine/state';
 import { inPrison } from '../paths/paths';
 import { bell, clubById, clubsWhere, competitionOf, keyed, ladderAt, levelStandard, ladderOf } from './footballClubs';
@@ -283,7 +284,7 @@ function managerOffers(sim: Sim, f: FootballLife, m: ManagerLife): FootballClub[
   // Standing: what you have won, how long you have done it, and a playing name.
   const best = Math.min(5, ...(f.me?.seasons ?? []).filter((x) => x.outcome === 'champions' || x.outcome === 'promoted').map(() => 3));
   const standing = experienceWord(m.experience) * 2 + m.trophies.length * 0.8 + (f.me && f.apps > 300 ? 0.5 : 0) - m.sackings * 0.7;
-  const top = clamp(Math.round((country === 'UK' ? 4.4 : 2.6) - standing), 1, 6);
+  const top = clamp(Math.round(FOOTBALL_RULES[country].managerStart - standing), 1, 6);
   const now = competitionOf(sim, clubById(sim.state, m.clubId))?.tier ?? 9;
   const pool = clubsWhere(sim, country, ladder, (c) => c.tier >= Math.min(top, best) && (m.role === 'coach' || c.tier < now || !m.contract)).filter((c) => c.id !== m.clubId);
   const tier = Math.min(...pool.map((c) => competitionOf(sim, c)!.tier));

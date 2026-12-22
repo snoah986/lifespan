@@ -54,6 +54,56 @@ events:
               - {type: path, path: fame, standing: 6, heat: 8}
               - {type: attribute, attribute: charisma, delta: 1}
 
+  - id: ff_captains_lift
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 38}
+    weight: 1
+    oncePerLife: true
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "A lift to training"
+    body: "A new signing lives two streets away, does not drive, and has worked out what time your car leaves."
+    choices:
+      - id: give_the_lift
+        label: "Leave ten minutes earlier"
+        outcomes:
+          - text: "By spring you know everything about a town you have never visited, and there is always a coffee in the cup holder."
+            effects:
+              - {type: stat, target: football.mood, delta: 6}
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: lend_the_timetable
+        label: "Hand over a bus timetable"
+        outcomes:
+          - text: "It is a good timetable. It is mentioned at the Christmas party, twice."
+            effects:
+              - {type: stat, target: football.mood, delta: -4}
+
+  - id: ff_hospital_visit
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 1
+    cooldownYears: 4
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The children’s ward"
+    body: "The club sends four players to the hospital every December. This year one of the four is you, and a boy with a drip stand wants to know why you missed that chance in October."
+    choices:
+      - id: stay_all_afternoon
+        label: "Stay all afternoon"
+        outcomes:
+          - text: "You explain the chance three times, with a satsuma as the ball. He is not convinced. You go back in January without the photographer."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 5}
+              - {type: path, path: fame, standing: 2}
+      - id: photo_and_go
+        label: "Do the photograph and go"
+        outcomes:
+          - text: "The picture is on page thirty. You are looking at the door in it."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -2}
+
   - id: ff_injection_offer
     category: health
     tags: ["#FOOTBALL_FAME"]

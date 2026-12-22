@@ -13,6 +13,7 @@ import type { RandomStream } from '../engine/rng';
 import { clamp, type Sim } from '../engine/sim';
 import type { Country } from '../world/historyTypes';
 import { clubById, downFrom, ensureWorld, keyed, ladderAt, pointsRule, upFrom, type Competition } from './footballClubs';
+import { FOOTBALL_RULES } from './footballCountries';
 import type { FootballClub, Ladder, OwnMatch, PointsRule, Season } from './footballTypes';
 
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -191,8 +192,11 @@ const CUP: Record<Country, { name: string; rounds: { name: string; at: number }[
   US: { name: 'Open Cup', rounds: [{ name: 'First round', at: 0.2 }, { name: 'Second round', at: 0.35 }, { name: 'Round of 16', at: 0.5 }, { name: 'Quarter-final', at: 0.63 }, { name: 'Semi-final', at: 0.78 }, { name: 'Final', at: 1.03 }] },
 };
 
-const cupEntry = (country: Country, level: number): number => (country === 'UK' && level <= 2 ? 2 : country === 'US' && level === 1 ? 1 : 0);
-const cupExists = (club: FootballClub, year: number): boolean => (club.ladder === 'men' ? club.country !== 'DE' || year >= 1952 : club.country === 'UK' || (club.country === 'DE' && year >= 1980));
+const cupEntry = (country: Country, level: number): number => {
+  const [round, levels] = FOOTBALL_RULES[country].cupEntry;
+  return level <= levels ? round : 0;
+};
+const cupExists = (club: FootballClub, year: number): boolean => year >= FOOTBALL_RULES[club.country].cupFrom[club.ladder];
 
 function clubCountry(sim: Sim, season: Season): Country {
   return clubById(sim.state, season.own)?.country ?? sim.state.country;
@@ -347,8 +351,8 @@ function points(rule: PointsRule, gf: number, ga: number): number {
 
 /** Goal average decided ties until 1976 in England and 1969 in Germany. */
 export function tieBreak(season: Season): 'average' | 'difference' {
-  const country = season.own.slice(0, 2);
-  return (country === 'uk' && season.startYear < 1976) || (country === 'de' && season.startYear < 1969) ? 'average' : 'difference';
+  const country = season.own.slice(0, 2).toUpperCase() as Country;
+  return season.startYear < FOOTBALL_RULES[country].goalAverageUntil ? 'average' : 'difference';
 }
 
 export function tableOf(season: Season): TableRow[] {
@@ -406,6 +410,7 @@ export function keyFixture(season: Season, f: OwnFixture): 'derby' | 'cup' | 'ru
 /** When contracts signed for `years` seasons run out. */
 export function contractEnd(country: Country, day: Day, years: number): Day {
   const y = yearOfDay(day);
-  const end = country === 'US' ? dayFromYmd(y, 11, 30) : dayFromYmd(y, 6, 30);
+  const [month, date] = FOOTBALL_RULES[country].contractEnd;
+  const end = dayFromYmd(y, month, date);
   return addYears(end > day + 90 ? end : addYears(end, 1), years - 1);
 }
