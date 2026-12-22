@@ -61,6 +61,18 @@ describe('shared sports careers', () => {
     expect(pro.state.sport?.contract).toBeDefined();
   });
 
+  it('routes US basketball through school, college and the modern draft', () => {
+    const g = at('basketball-draft', 18, 2006, 'new_york');
+    expect(g.startSport('basketball')).toMatch(/took you on/i);
+    strong(g);
+    expect(g.sportAction('trial')).toMatch(/college place/i);
+    expect(g.state.sport?.discipline).toMatchObject({ kind: 'basketball', route: 'college' });
+    g.state.day = dayFromIso('2026-06-01'); g.state.player.birthDay = dayFromIso('2007-06-01');
+    expect(g.sportAction('trial')).toMatch(/professional place/i);
+    expect(g.state.sport?.discipline).toMatchObject({ kind: 'basketball', route: 'professional', draftYear: 2026 });
+    if (g.state.sport?.discipline?.kind === 'basketball') expect(g.state.sport.discipline.draftPick).toBeGreaterThan(0);
+  });
+
   it('loads the original sport state shape without the newly optional career and discipline fields', () => {
     const g = at('sport-legacy-save', 20, 2018);
     g.startSport('boxing');
