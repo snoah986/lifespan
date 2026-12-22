@@ -136,6 +136,8 @@ export interface FootballCareer extends Omit<SportCareerState, 'clubs'> {
   /** What training has added, by skill. */
   drilled: Record<string, number>;
   seasons: SeasonRecord[];
+  /** The end of last season, until this one has results of its own. */
+  lastResults?: OwnMatch[];
   transfers: TransferRecord[];
   agent?: FootballAgent;
   formerAgents?: string[];

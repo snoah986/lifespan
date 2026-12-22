@@ -16,6 +16,7 @@ import { Portrait } from './Portrait';
 import { subjectOf } from './YouPanel';
 import { statWord } from './words';
 import { useProfiles } from './Profiles';
+import { clubWords } from '../../systems/footballClubs';
 import { sentenceCaseTitle } from './textCase';
 
 /** What the life looked like the moment before a choice, so the aftermath can say what changed. */
@@ -128,7 +129,7 @@ export function Decision({
           {turn && !card.outcome && <em> · turning point: {turn}</em>}
         </p>
         <h1 id="decision-title" className="decision-title">
-          {sentenceCaseTitle(card.title)}
+          {sentenceCaseTitle(card.title, clubWords(s, card.title))}
         </h1>
         {note && !card.outcome && <p className="decision-note">{note}</p>}
         {people.length > 0 && (

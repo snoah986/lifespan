@@ -113,7 +113,7 @@ function makeClub(country: Country, city: City, ladder: Ladder, kind: FootballCl
   };
 }
 
-const isHome = (country: Country, ladder: Ladder, club: FootballClub): boolean => HOME[country][ladder].has(club.name);
+export const isHome = (country: Country, ladder: Ladder, club: FootballClub): boolean => HOME[country][ladder].has(club.name);
 const homeSet = (country: Country, ladder: Ladder) => new Set(CLUB_SEEDS[country][ladder].filter((c) => c.home).map((c) => c.name));
 const HOME: Record<Country, Record<Ladder, Set<string>>> = {
   UK: { men: homeSet('UK', 'men'), women: homeSet('UK', 'women') },
@@ -202,7 +202,7 @@ export function ensureWorld(sim: Sim, country: Country = sim.state.country): Lea
       LOCAL_PLACES[city].forEach((place, i) => {
         const word = suffixes[(start + i) % suffixes.length]!;
         const base = city === 'berlin' ? `${word} ${place}` : `${place} ${word}`;
-        const name = ladder === 'women' ? `${base} ${city === 'berlin' ? 'Mädchen & Frauen' : 'Girls & Ladies'}` : base;
+        const name = ladder === 'women' ? `${base} ${city === 'berlin' ? 'Frauen' : city === 'new_york' ? 'Women' : 'Ladies'}` : base;
         const club = makeClub(country, city, ladder, 'local', name, (kind === 'strong' ? 9.4 : 7.8) + bell(rng) * 0.5);
         world.clubs[club.id] = club;
         world.local[ladder].push(club.id);
@@ -282,6 +282,13 @@ export function clubById(state: GameState, id: string | undefined): FootballClub
 
 export function clubByName(state: GameState, country: Country, name: string): FootballClub | undefined {
   return Object.values(state.footballWorld?.[country]?.clubs ?? {}).find((c) => c.name === name);
+}
+
+/** The words of any club named in a line of text, so a headline can keep their capitals. */
+export function clubWords(state: GameState, text: string): ReadonlySet<string> {
+  const words = new Set<string>();
+  for (const world of Object.values(state.footballWorld ?? {})) for (const c of Object.values(world?.clubs ?? {})) if (text.includes(c.name)) for (const w of c.name.split(' ')) words.add(w);
+  return words;
 }
 
 /** The division a club is in now. */

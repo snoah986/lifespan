@@ -14,7 +14,8 @@ const KEEP = new Set([
   'Mum', 'Dad', 'Nan', 'Gran', 'God',
 ]);
 
-export function sentenceCaseTitle(title: string): string {
+/** `proper`: words that are names in this title (a football club's, say) and keep their capitals. */
+export function sentenceCaseTitle(title: string, proper?: ReadonlySet<string>): string {
   const trimmed = title.trim();
   if (!trimmed) return title;
   let first = true;
@@ -27,7 +28,7 @@ export function sentenceCaseTitle(title: string): string {
         return part;
       }
       const core = part.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
-      if (!core || KEEP.has(core)) return part;
+      if (!core || KEEP.has(core) || proper?.has(core)) return part;
       if (core.length > 1 && core === core.toUpperCase()) return part;
       if (/[a-z][A-Z]/.test(core)) return part;
       if (/^[A-Z][a-z]*$/.test(core) || /^[A-Z][a-z]*-[a-z]+$/.test(core)) {

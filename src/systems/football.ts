@@ -431,6 +431,7 @@ function endSeason(sim: Sim, f: FootballLife): Card[] {
     }
   }
   const back = loanEnds(sim, f);
+  me.lastResults = season.matches.slice(-6);
   f.season = undefined;
   f.season = seasonFor(sim, f, clubById(sim.state, f.clubId)!, next);
   if (f.tier <= 1 || f.tier === 3) f.club = clubLabel(sim, f, clubById(sim.state, f.clubId)!);
@@ -438,6 +439,8 @@ function endSeason(sim: Sim, f: FootballLife): Card[] {
 }
 
 export const ordinalPlace = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+
+const weeksOf = (days: number): string => (Math.round(days / 7) <= 1 ? 'a week' : `${Math.round(days / 7)} weeks`);
 
 function knock(sim: Sim, f: FootballLife, inGame: boolean): Card[] {
   const rng = sim.rng.health;
@@ -448,11 +451,11 @@ function knock(sim: Sim, f: FootballLife, inGame: boolean): Card[] {
   const p = sim.state.player;
   if (serious) p.health = clamp(p.health - 2, 0, 100);
   const what = serious ? rng.pick(['a torn hamstring', 'a broken wrist', 'ankle ligaments', 'a stress fracture']) : rng.pick(['a dead leg', 'a tight hamstring', 'a rolled ankle', 'a whack on the shin']);
-  if (f.me) sportEvent(sim, f.me, 'injury', `Out for about ${Math.round(days / 7)} weeks with ${what}.`, { clubId: f.clubId, value: days });
+  if (f.me) sportEvent(sim, f.me, 'injury', `Out for about ${weeksOf(days)} with ${what}.`, { clubId: f.clubId, value: days });
   const weeks = Math.round(days / 7);
   push(f, `Out: ${what} (${weeks} wk)`);
   if (!serious) return [];
-  return [systemCard(sim, 'football_injury', { title: 'Injured', body: `${what[0]!.toUpperCase()}${what.slice(1)}. Out for about ${weeks} weeks. The team plays on without you.`, category: 'health', interrupt: 'danger', significance: 2 })];
+  return [systemCard(sim, 'football_injury', { title: 'Injured', body: `${what[0]!.toUpperCase()}${what.slice(1)}. Out for about ${weeksOf(days)}. The team plays on without you.`, category: 'health', interrupt: 'danger', significance: 2 })];
 }
 
 function matchdayCard(sim: Sim, f: FootballLife, next: OwnFixture): Card {

@@ -18,6 +18,7 @@ import { PersonLink, useProfiles } from './Profiles';
 import { FeedGlyph, glyphFor, glyphLabel, glyphSection, type GlyphId } from './FeedGlyph';
 import { statWord } from './words';
 import { relationLabel } from './dossier';
+import { clubWords } from '../../systems/footballClubs';
 import { sentenceCaseTitle } from './textCase';
 import { StreetPlaces } from '../StreetPlaces';
 
@@ -133,7 +134,7 @@ function FeedCard({ game, item, index, expanded, onToggle, onPage }: { game: Gam
               {sinceLabel(item.day, s.day)}
             </span>
           </span>
-          <strong className="feed-item-title">{sentenceCaseTitle(item.title)}</strong>
+          <strong className="feed-item-title">{sentenceCaseTitle(item.title, clubWords(s, item.title))}</strong>
           <span className="feed-item-text">{parts.setup}</span>
         </button>
         {parts.choice && (

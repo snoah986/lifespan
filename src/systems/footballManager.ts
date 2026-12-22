@@ -92,12 +92,16 @@ function namesFor(sim: Sim): { first: readonly string[]; last: readonly string[]
 
 const INITIALS = 'ABCDEFGHJKLMNPRSTW';
 
-function recruit(sim: Sim, club: FootballClub, pos: SquadPlayer['pos'], young: boolean): SquadPlayer {
+function recruit(sim: Sim, club: FootballClub, pos: SquadPlayer['pos'], young: boolean, squad: readonly SquadPlayer[]): SquadPlayer {
   const rng = sim.rng.events;
   const { last } = namesFor(sim);
   const comp = competitionOf(sim, club);
   const level = comp ? levelStandard(club.country, club.ladder, comp) : club.strength;
-  return { name: `${INITIALS[rng.int(0, INITIALS.length - 1)]}. ${last.length ? rng.pick(last) : 'Marsh'}`, age: young ? rng.int(17, 21) : rng.int(20, 32), pos, quality: Math.round(clamp(club.strength * 0.5 + level * 0.5 + bell(rng) * 1.2 - (young ? 0.8 : 0), 4, 20) * 10) / 10 };
+  const surname = last.length ? rng.pick(last) : 'Marsh';
+  const at = rng.int(0, INITIALS.length - 1);
+  // Two of the same name in one dressing room get different initials.
+  const initial = Array.from({ length: INITIALS.length }, (_, i) => INITIALS[(at + i) % INITIALS.length]!).find((x) => !squad.some((p) => p.name === `${x}. ${surname}`)) ?? 'A';
+  return { name: `${initial}. ${surname}`, age: young ? rng.int(17, 21) : rng.int(20, 32), pos, quality: Math.round(clamp(club.strength * 0.5 + level * 0.5 + bell(rng) * 1.2 - (young ? 0.8 : 0), 4, 20) * 10) / 10 };
 }
 
 /** The best eleven for the shape, and how good they are. */
@@ -117,7 +121,7 @@ export function eleven(m: ManagerLife): { players: SquadPlayer[]; quality: numbe
 /** A player's quality in words, against the division. */
 export function qualityWord(quality: number, level: number): string {
   const gap = quality - level;
-  return gap >= 1.6 ? 'too good for this division' : gap >= 0.6 ? 'one of the better ones' : gap >= -0.6 ? 'holds his own' : gap >= -1.6 ? 'struggles at this level' : 'out of depth';
+  return gap >= 1.6 ? 'too good for this division' : gap >= 0.6 ? 'one of the better ones' : gap >= -0.6 ? 'holds their own' : gap >= -1.6 ? 'struggles at this level' : 'out of depth';
 }
 
 function summer(sim: Sim, m: ManagerLife, club: FootballClub): void {
@@ -127,7 +131,7 @@ function summer(sim: Sim, m: ManagerLife, club: FootballClub): void {
     .filter((p) => p.age < 36 && !rng.chance(0.12));
   for (const pos of new Set(SQUAD)) {
     const want = SQUAD.filter((x) => x === pos).length;
-    while (m.squad.filter((p) => p.pos === pos).length < want) m.squad.push(recruit(sim, club, pos, rng.chance(0.4)));
+    while (m.squad.filter((p) => p.pos === pos).length < want) m.squad.push(recruit(sim, club, pos, rng.chance(0.4), m.squad));
   }
 }
 

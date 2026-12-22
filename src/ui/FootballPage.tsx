@@ -102,7 +102,7 @@ function Matches({ v, short, busy, act }: { v: FootballPageView; short: ReturnTy
         {v.manager && !v.table && <Post m={v.manager} busy={busy} act={act} />}
       </div>
       <div>
-        <Section title="Last results">
+        <Section title={v.oldResults ? 'How last season ended' : 'Last results'}>
           {v.results.length === 0 ? <p className="prog-quiet">Nothing played yet this season.</p> : (
             <ol className="prog-results">
               {v.results.map((r) => (
@@ -160,6 +160,7 @@ function Seasons({ v }: { v: FootballPageView }) {
 const place = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 
 function LeagueTable({ t }: { t: TableView }) {
+  const started = t.rows.some((r) => r.played > 0);
   return (
     <Section title={t.name} aside={t.season}>
       <div className="prog-table-wrap">
@@ -174,8 +175,8 @@ function LeagueTable({ t }: { t: TableView }) {
           </thead>
           <tbody>
             {t.rows.map((r) => (
-              <tr key={r.clubId} className={`${r.you ? 'you' : ''} ${r.zone ?? ''}`} aria-current={r.you || undefined}>
-                <td>{r.position}</td><th scope="row">{r.name}</th>
+              <tr key={r.clubId} className={`${r.you ? 'you' : ''} ${started ? r.zone ?? '' : ''}`} aria-current={r.you || undefined}>
+                <td>{started ? r.position : ''}</td><th scope="row">{r.name}</th>
                 <td>{r.played}</td><td>{r.won}</td><td>{r.drawn}</td><td>{r.lost}</td>
                 <td className="wide">{r.goalsFor}</td><td className="wide">{r.goalsAgainst}</td><td>{r.spread}</td><td className="pts">{r.points}</td>
               </tr>

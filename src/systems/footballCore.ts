@@ -14,7 +14,7 @@ import type { FootballLife } from '../engine/state';
 import type { SportEvent, SportPack } from '../contracts/sport';
 import type { Country } from '../world/historyTypes';
 import {
-  adoptClub, bell, clubById, clubByName, clubsWhere, competitionOf, competitionsOf, ensureWorld, footballPack, keyed, ladderAt, ladderFrom, ladderOf,
+  adoptClub, bell, clubById, clubByName, clubsWhere, competitionOf, competitionsOf, ensureWorld, footballPack, isHome, keyed, ladderAt, ladderFrom, ladderOf,
   levelStandard, type Competition,
 } from './footballClubs';
 import { ageBracket, academyName, closedLadder, tierPay } from './footballWords';
@@ -172,7 +172,11 @@ export function findClub(sim: Sim, tier: number, opts: { not?: string; key: stri
   else clubs = clubsWhere(sim, country, ladder, (c) => tierOf(c) === tier);
   clubs = clubs.filter((c) => c.id !== opts.not);
   if (!clubs.length) return undefined;
-  if (tier === 3) return rng.pick(clubs);
+  // Youngsters sign near home when home has a club with a youth side.
+  if (tier === 3) {
+    const near = clubs.filter((c) => isHome(country, ladder, c));
+    return rng.pick(near.length ? near : clubs);
+  }
   // Senior clubs: the best division that would seriously look at this player.
   const at = opts.at;
   if (at !== undefined) {

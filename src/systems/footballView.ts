@@ -132,6 +132,8 @@ export interface FootballPageView {
   tabs: { id: FootballTab; label: string }[];
   next?: FixtureView;
   results: ResultView[];
+  /** The results shown are from the end of last season: this one has not started. */
+  oldResults?: boolean;
   table?: TableView;
   /** How you are, in words. */
   self: { label: string; word: string; tone: 'good' | 'bad' | 'neutral' }[];
@@ -262,10 +264,13 @@ export function footballPage(sim: Sim): FootballPageView {
   const club = clubById(s, managing ? managing.clubId : f.clubId);
   const comp = competitionOf(sim, club);
   const age = playerAge(sim);
+  const old = !season?.matches.length && !managing && Boolean(me?.lastResults?.length);
+  const played = old ? me!.lastResults! : season?.matches ?? [];
   const view: FootballPageView = {
     ...empty,
     ...(club ? { club: { ...face(sim, club.id), name: managing ? club.name : f.club, town: club.ground, ground: club.ground, division: season?.name ?? comp?.name ?? '' } } : {}),
-    results: (season?.matches ?? []).slice(-6).reverse().map((m, i) => resultView(sim, m, i)),
+    ...(old ? { oldResults: true } : {}),
+    results: played.slice(-6).reverse().map((m, i) => resultView(sim, m, i)),
     ...(season ? { next: fixtureView(sim, season, Boolean(f.matchday), age), table: tableView(sim, season) } : {}),
   };
   if (managing) {
