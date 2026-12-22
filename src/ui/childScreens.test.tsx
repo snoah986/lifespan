@@ -27,7 +27,6 @@ describe('child-appropriate You page (B-PT-05)', () => {
     expect(baby.showAttributes).toBe(false);
     expect(baby.showVices).toBe(false);
     expect(baby.showLegacy).toBe(false);
-    expect(baby.showCharts).toBe(false);
 
     const teen = youPageAccess(15);
     expect(teen.stage).toBe('adolescence');

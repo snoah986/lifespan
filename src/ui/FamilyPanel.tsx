@@ -1,27 +1,19 @@
 /**
- * Love tab: the dating app (filters, shortlist, like/date/propose), hands-on parenting for school-age children, and the
- * will editor. Three sub-tabs keep each on one clean screen; nothing here needs a second window.
+ * Love & family: meeting someone (DatingPage), the partner, hands-on parenting for school-age children, and the will.
+ * Tabs appear when they apply to this life.
  */
 import { willOpen } from '../engine/earlyLife';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatMoney } from '../engine/money';
 import { beneficiaryOptions, makeWill, willPreview, CHARITY_ID } from '../systems/estate';
-import {
-  STATUS_LABEL,
-  ageOfCandidate,
-  askOnDate,
-  browseDating,
-  candidateWealth,
-  candidatesOf,
-  datingState,
-  likeCandidate,
-  proposeTo,
-  setDatingFilters,
-} from '../systems/dating';
+import { playerAge } from '../engine/sim';
+import { partnerOf } from '../systems/dating';
 import { PARENTING_FOCUS, childAge, childrenOf, coachChild, type LifePath } from '../systems/parenting';
+import { clearDebtBlocker, clearFamilyDebt, familyDebt } from '../systems/family';
+import { DatingPage } from './DatingPage';
 import { PartnerPanel } from './PartnerPanel';
-import { Action, Group, PanelHead, Pill, Pills } from './kit';
+import { Action, Group, Pill, Pills } from './kit';
 
 type FamilyTab = 'dating' | 'partner' | 'children' | 'will';
 const SUB_TABS: { id: FamilyTab; label: string }[] = [
@@ -35,18 +27,23 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
   const [tab, setTab] = useState<FamilyTab>('dating');
   const s = game.state;
   // A will is for adults: until 18 it waits under "Later in life".
-  const subTabs = SUB_TABS.filter((entry) => entry.id !== 'will' || willOpen(game.sim));
-  const shown: FamilyTab = subTabs.some((entry) => entry.id === tab) ? tab : 'dating';
+  // Dating starts at 16; a partner's tab exists while there is a partner, and dating steps aside for it.
+  const age = playerAge(game.sim);
+  const partner = partnerOf(game.sim);
+  const subTabs = SUB_TABS.filter((entry) =>
+    entry.id === 'will' ? willOpen(game.sim) : entry.id === 'dating' ? age >= 16 && !partner : entry.id === 'partner' ? Boolean(partner) : age >= 18 || childrenOf(game.sim).length > 0,
+  );
+  const shown: FamilyTab | undefined = subTabs.some((entry) => entry.id === tab) ? tab : subTabs[0]?.id;
   const money = (value: Parameters<typeof formatMoney>[0]) => formatMoney(value, { date: s.day });
   return (
     <div className="family-workspace">
-      <PanelHead kicker="Love" title="Who you love, what you leave">
+      {shown === 'will' && (
         <Pills>
-          <Pill label="Children" value={String(childrenOf(game.sim).length)} />
           <Pill label="Estate" value={money(willPreview(game.sim).estate)} tone="accent" />
-          {willOpen(game.sim) && <Pill label="Will" value={willPreview(game.sim).signed ? 'Signed' : 'Not signed'} tone={willPreview(game.sim).signed ? 'good' : 'bad'} />}
+          <Pill label="Will" value={willPreview(game.sim).signed ? 'Signed' : 'Not signed'} tone={willPreview(game.sim).signed ? 'good' : 'bad'} />
         </Pills>
-      </PanelHead>
+      )}
+      {subTabs.length === 0 && <p className="meta">Family is the people you were given. They are in Your circle; the rest comes later.</p>}
       <div className="family-subtabs" role="tablist" aria-label="Love and family">
         {subTabs.map((entry) => (
           <button
@@ -61,118 +58,16 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
           </button>
         ))}
       </div>
-      {shown === 'dating' && <Dating game={game} onChange={onChange} />}
+      {shown === 'dating' && <DatingPage game={game} onChange={onChange} />}
       {shown === 'partner' && <PartnerPanel game={game} onChange={onChange} />}
       {shown === 'children' && <Children game={game} onChange={onChange} />}
-      {shown === 'will' && <Will game={game} onChange={onChange} />}
-    </div>
-  );
-}
-
-function Dating({ game, onChange }: { game: Game; onChange: () => void }) {
-  const s = game.state;
-  const [note, setNote] = useState<string>();
-  const filters = datingState(game.sim).filters;
-  const candidates = candidatesOf(game.sim);
-  const money = (value: Parameters<typeof formatMoney>[0]) => formatMoney(value, { date: s.day });
-  const update = (patch: Parameters<typeof setDatingFilters>[1]) => {
-    setDatingFilters(game.sim, patch);
-    onChange();
-  };
-  const browse = () => {
-    const result = browseDating(game.sim);
-    setNote(result.note);
-    onChange();
-  };
-  const act = (id: string, action: 'like' | 'date' | 'propose') => {
-    setNote(action === 'like' ? likeCandidate(game.sim, id) : action === 'date' ? askOnDate(game.sim, id) : proposeTo(game.sim, id));
-    onChange();
-  };
-  return (
-    <div className="dating-app">
-      <Group title="Filters" meta={`${filters.minAge}–${filters.maxAge}`} collapsible open>
-        <div className="dating-filters">
-          <label>
-            Age from
-            <input
-              type="number"
-              min={18}
-              max={90}
-              value={filters.minAge}
-              onChange={(event) => update({ minAge: Math.max(18, Number(event.target.value) || 18) })}
-            />
-          </label>
-          <label>
-            to
-            <input
-              type="number"
-              min={18}
-              max={95}
-              value={filters.maxAge}
-              onChange={(event) => update({ maxAge: Math.min(95, Number(event.target.value) || 18) })}
-            />
-          </label>
-          <label>
-            Wealth, weeks
-            <input
-              type="number"
-              min={0}
-              max={500}
-              step={1}
-              value={filters.minWealthWeeks}
-              onChange={(event) => update({ minWealthWeeks: Math.max(0, Number(event.target.value) || 0) })}
-            />
-          </label>
-          <label>
-            Status
-            <select value={filters.status} onChange={(event) => update({ status: event.target.value as typeof filters.status })}>
-              <option value="any">Any status</option>
-              {(['commoner', 'comfortable', 'wealthy', 'celebrity', 'royalty'] as const).map((status) => (
-                <option key={status} value={status}>
-                  {STATUS_LABEL[status]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <p className="meta">Wealthier and famous matches only appear once your own life would plausibly meet them. Royalty is the last door to open.</p>
-        <button data-nav type="button" className="opening-apply" onClick={browse}>
-          {candidates.length ? 'Refresh the shortlist' : 'Browse the shortlist'}
-        </button>
-      </Group>
-      {note && <p className="shift-note">{note}</p>}
-      {candidates.length === 0 ? (
-        <p className="meta">No one on the screen yet. Set the filters and browse.</p>
-      ) : (
-        <div className="dating-list">
-          {candidates.map((npc) => {
-            const status = npc.socialStatus ?? 'commoner';
-            return (
-              <article className="dating-card" key={npc.id}>
-                <div>
-                  <strong>
-                    {npc.firstName} {npc.surname}
-                  </strong>
-                  <span className="meta"> · {ageOfCandidate(game.sim, npc)} · {STATUS_LABEL[status]}</span>
-                </div>
-                <p className="meta">{npc.occupation ?? 'works for a living'} · {candidateWealth(npc)}</p>
-                <p className="meta">Interested: {Math.max(0, Math.min(100, npc.relationship))}%</p>
-                <div className="dating-actions">
-                  <button data-nav type="button" className="link" onClick={() => act(npc.id, 'like')}>
-                    Like
-                  </button>
-                  <button data-nav type="button" className="link" onClick={() => act(npc.id, 'date')}>
-                    Ask out (half a week's pay)
-                  </button>
-                  <button data-nav type="button" className="link" onClick={() => act(npc.id, 'propose')}>
-                    Propose
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+      {shown === 'will' && familyDebt(s).units > 0n && (
+        <Group title="What the family still owes" meta={money(familyDebt(s))} collapsible open>
+          <p className="meta">It came with the name. The creditors take a twentieth of your cash each month until it is gone.</p>
+          <Action label="Pay it all off" hint={money(familyDebt(s))} reason={clearDebtBlocker(s)} onClick={() => { clearFamilyDebt(game.sim); onChange(); }} />
+        </Group>
       )}
+      {shown === 'will' && <Will game={game} onChange={onChange} />}
     </div>
   );
 }

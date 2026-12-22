@@ -15,7 +15,6 @@ export interface YouPageAccess {
   showAttributes: boolean;
   showVices: boolean;
   showLegacy: boolean;
-  showCharts: boolean;
   showPaths: boolean;
 }
 
@@ -31,7 +30,6 @@ export function youPageAccess(age: number): YouPageAccess {
     showAttributes: !child,
     showVices: !minor,
     showLegacy: !minor,
-    showCharts: !minor,
     showPaths: !minor,
   };
 }

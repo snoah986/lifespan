@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
+import { formatDate } from '../engine/calendar';
 import { politicsState } from '../paths/politics';
 import {
   ROYAL_DECREES,
@@ -87,7 +88,7 @@ export function RoyaltyPanel({ game, onChange }: { game: Game; onChange: () => v
           <Pill label="Rank" value={r.rank === 'heir' ? `Heir #${r.successionRank ?? '—'}` : r.rank} tone="accent" />
           <Pill label="Powers" value={r.powers === 'ruling' ? 'Ruling' : 'Ceremonial'} tone={r.powers === 'ruling' ? 'bad' : 'neutral'} />
           <Pill label="Treasury" value={`${r.treasuryWeeks.toFixed(0)}w`} />
-          {r.regency && <Pill value={`Regency to ${r.regency.untilDay}`} tone="warn" />}
+          {r.regency && <Pill value={`Regency until ${formatDate(r.regency.untilDay)}`} tone="warn" />}
           {r.abdicatedDay && <Pill value="Abdicated" tone="bad" />}
         </Pills>
       </PanelHead>

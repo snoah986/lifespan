@@ -39,13 +39,15 @@ import { royalTick } from '../systems/royalty';
 import { lawTick } from '../systems/law';
 import '../systems/lawLadder';
 import '../systems/lawBench';
-import '../systems/spy';
 import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
+import { careerDoorsMonthly } from '../systems/careerDoors';
+import { chaptersMonthly, closeChapters } from './chapters';
+import { familyDebtMonthly } from '../systems/family';
+import { dateAppMonthly } from '../systems/dateApp';
 import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
-import { serviceTick } from '../systems/service';
-import { militaryTick } from '../systems/military';
+import { convertOldService, uniformMonthly } from '../systems/uniform';
 import { warTick } from '../systems/war';
 import { cityEconomyOf, economyTick, ensureWorldEconomy } from '../systems/economy';
 import { warHistoryTick } from '../systems/warHistory';
@@ -79,6 +81,8 @@ import { recordMoment } from '../systems/footballMoments';
 import { tickManager } from '../systems/footballManager';
 import { migrateFootball } from '../systems/footballMigration';
 import { footballPage, footballView, type FootballPageView, type FootballView } from '../systems/footballView';
+import { publicMonthly } from '../systems/publicMonth';
+import { FAME_CARD_PREFIX, resolveFameCard } from '../systems/pressLayer';
 import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
 import { withTags } from './choiceTags';
 import { sealLegacy, transferHeir } from '../systems/memoir';
@@ -209,6 +213,7 @@ export class Game {
     const game = new Game(deserialiseState(json), content, opts);
     resetStoredSnitchRisk(game.sim);
     migrateFootball(game.sim);
+    convertOldService(game.state);
     return game;
   }
 
@@ -719,10 +724,16 @@ export class Game {
       warTick(sim);
       economyTick(sim);
       partnerMonthly(sim);
+      dateAppMonthly(sim);
+      familyDebtMonthly(sim);
+      careerDoorsMonthly(sim, monthIndex(from) + m + 1);
+      uniformMonthly(sim, monthIndex(from) + m + 1);
+      chaptersMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
       this.push(...monthlyDepth(sim));
       this.push(...monthlyPower(sim));
+      this.push(...publicMonthly(sim));
       this.push(...tickFines(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
     }
@@ -873,8 +884,6 @@ export class Game {
     authoritarianTick(sim);
     tickMacro(sim);
     royalTick(sim);
-    serviceTick(sim);
-    militaryTick(sim);
     const policyHealth = Math.round(s.policyModifiers.healthBp / 2000);
     const policyStress = Math.round(s.policyModifiers.welfareBp / 2500);
     if (policyHealth !== 0) p.health = clamp(p.health + policyHealth, 0, 100);
@@ -985,8 +994,8 @@ export class Game {
 
   /**
    * Divide the estate on death. Only living heirs inherit (the will's, else the living children), the estate is
-   * split exactly (the remainder goes to the first heir), and debts are never passed on: an estate in the red
-   * is written off.
+   * split exactly (the remainder goes to the first heir). Debt beyond what the kept home and property carry themselves
+   * passes on as family debt.
    */
   private settleEstate(): void {
     settleEstateOf(this.sim);
@@ -1000,6 +1009,7 @@ export class Game {
     p.deathCause = cause;
     sealLegacy(sim);
     recordAnnal(sim, playerAge(sim));
+    closeChapters(sim);
     s.ended = true;
     this.settleEstate();
     transferHeir(sim);
@@ -1049,6 +1059,7 @@ export class Game {
           this.push(...football.cards);
           return football.text;
         }
+        if (card.eventId.startsWith(FAME_CARD_PREFIX)) return resolveFameCard(sim, card, choiceId);
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);
         if (POWER_CARDS.has(card.eventId)) return resolvePowerChoice(sim, card, choiceId);
         return card.eventId.startsWith('path_') ? resolvePathChoice(sim, card, choiceId) : '';

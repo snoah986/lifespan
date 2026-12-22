@@ -23,6 +23,17 @@ function leaver(seed: string, age: number, level: 0 | 1 | 2 | 3, school: Partial
 const ids = (g: Game) => eligibleCareers(g.sim).map((c) => c.id);
 
 describe('degree → career pipelines', () => {
+  it('lets a conviction clear after the current record-spending period', () => {
+    const game = leaver('spent-record-door', 22, 3, { major: 'law' }, 2026);
+    game.state.player.flags.push('criminal_record');
+    const old = { caseId: 'old-law-case', crimeType: 'fraud', city: 'london' as const, year: 2019,
+      perpetratorIds: [game.state.player.id], stolenAmount: game.state.player.money, forensicClues: ['invoice trail'], witnessIds: [], status: 'convicted' as const };
+    game.state.justiceLedger = [old];
+    expect(careerDoor(game.sim, careerById('lawyer')!).open).toBe(true);
+    game.state.justiceLedger = [{ ...old, caseId: 'recent-law-case', year: 2025 }];
+    expect(careerDoor(game.sim, careerById('lawyer')!).reasons).toContain('Closed by a criminal record');
+  });
+
   it('a degree opens its professions and nothing else', () => {
     const law = leaver('law', 22, 3, { major: 'law' });
     expect(ids(law)).toContain('lawyer');

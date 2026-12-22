@@ -39,7 +39,10 @@ describe('generation handover', () => {
     state.justiceLedger = [{ caseId: 'old-case', crimeType: 'fraud', city: 'london', year: 2020,
       perpetratorIds: [parentId], stolenAmount: pounds(50), forensicClues: [], witnessIds: [], status: 'convicted' }];
 
+    state.partner = { living: 'together', finances: 'joint', prenup: false, strain: 40, sharedHomeWeeks: 3, incomeWeeks: 1 };
+
     const next = continueAsHeir(state, child.id);
+    expect(next.partner).toBeUndefined();
     expect(next.player.id).toBe(child.id);
     expect(next.player.firstName).toBe('Casey');
     expect(next.player.money).toEqual(pounds(1100));

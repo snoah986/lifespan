@@ -22,7 +22,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-M2-08 | M2 | A | Sealed ancestor folder in the save | DONE | feat/a-m2-08-sealed-ancestor-folder |
 | A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | DONE | fix/a-bug-01-courier-front-page |
 | A-BUG-02 | Standing | A | Save migration resets inflated snitch risk | DONE | fix/a-bug-02-snitch-risk |
-| A-M2-09 | M2 | A | Family debt fixes: a net-negative estate is recorded as family debt while the heir also keeps the mortgaged home and property that caused it (counted twice); debt left after the handover is never paid during the heir's life, only at the next death | TODO | heir.ts, estate.ts, family.ts |
+| A-M2-09 | M2 | A | Family debt fixes: a net-negative estate is recorded as family debt while the heir also keeps the mortgaged home and property that caused it (counted twice); debt left after the handover is never paid during the heir's life, only at the next death | DONE | heir.ts, estate.ts, family.ts |
 | A-S-01 | Standing | A | Post the list of events that never fire (500 lives) in HANDOFF for C | TODO | |
 | B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | DONE | feat/b-round2 |
 | B-S-02 | Standing | B | Saves screen | DONE | feat/b-round2 |
@@ -126,32 +126,32 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
 | X-FM-01 | Fame | X | Contracts: fame layer, device and platform packs, social model, item and shop packs, press model + schemas | DONE | |
-| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | TODO | |
-| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | TODO | |
-| A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | TODO | |
-| A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | TODO | |
-| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | TODO | |
-| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | TODO | |
-| B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | TODO | |
-| B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | TODO | |
-| B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | TODO | |
-| B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | TODO | |
-| B-FM-05 | Fame | B | Chronicle legacy page | TODO | |
+| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | DONE | fameLayer.ts |
+| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | PARTIAL | left: hacking, police search, lag, leaks from a stolen phone |
+| A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | DONE | socialLife.ts |
+| A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | DONE | goods.ts |
+| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | PARTIAL | left: rumour planting, phone-hacking plots |
+| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | PARTIAL | left: acting and author/TV lanes |
+| B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | PARTIAL | left: lock screen, notifications, cracks |
+| B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | PARTIAL | left: analytics |
+| B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | DONE |  |
+| B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | PARTIAL | headline strip done; left: frame by tier, live reactions |
+| B-FM-05 | Fame | B | Chronicle legacy page | PARTIAL | a section, not a page yet |
 | C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | DONE | content/c-round2 |
-| C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | TODO | |
-| C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | TODO | |
+| C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | DONE | content/fame |
+| C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | PARTIAL | left: obituaries, more comment variety |
 
 ## Life pages (Notable careers, You pages, Lifestyle) â€” see docs/LIFE_PAGES_REDESIGN.md
 
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
 | X-LP-01 | Life pages | X | Contracts: door record, chapter record + schemas | DONE | |
-| A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | TODO | |
-| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | TODO | |
-| B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | TODO | |
+| A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | DONE | claude/pensive-ptolemy-tp1kae (careerDoors.ts: a named person puts you up for a job) |
+| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | IN PROGRESS | chapters done; moving abroad still to build |
+| B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | DONE | claude/pensive-ptolemy-tp1kae (with A-LP-01) |
 | B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | DONE | feat/b-round2 |
 | B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | DONE | feat/b-round2 |
-| B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | TODO | |
+| B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | DONE | claude/pensive-ptolemy-tp1kae (LifeStoryPage) |
 | B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | DONE | feat/b-round2 |
 | C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | DONE | content/c-round2 |
 
@@ -173,7 +173,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | DONE | merged by X |
 | A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy (`systems/economy.ts` is the single owner of seeding and the tick; business shocks are applied by `world/cityEconomy.ts` only) | DONE | merged by X |
 | A-WS-12 | World | A | Read the world packs once C fills them: `warHistory.ts` anchors from `content.warAnchors`, `politicsParty.ts` franchise/terms from `content.electionRules`, military ranks and courts from `military_ranks`/`court_ladders`; keep the built-in tables as fallback. Remove names from `RUNTIME_GRAMMAR_ROOTS` as handlers call C-WS-03 rules | BLOCKED(C-WS-04..06) | |
-| A-WS-13 | Politics | A | Player-facing action for the yearly overthrow check (`authoritarian_check`) so the ruler's pressures panel can offer "face the risk" (B handoff) | TODO | |
+| A-WS-13 | Politics | A | Player-facing action for the yearly overthrow check (`authoritarian_check`) so the ruler's pressures panel can offer "face the risk" (B handoff) | DONE | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 · bench follow-up PR #30 |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | REVIEW | feat/b-ws-03 PR #31 |
@@ -222,7 +222,7 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | TODO | |
 | A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | TODO | |
 | A-PV-02 | Careers | A | Time budget or exclusivity across notable careers; Career page counts notable careers as work (15, 16) | TODO | |
-| A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | TODO | jobMarket.ts:135 |
+| A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | DONE | jobMarket.ts:135 |
 | A-PV-04 | Engine | A | Action limits per day/week for operations, posts and purchases; costly choices disabled when you can't pay (6, 20, 21) | TODO | |
 | A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | TODO | |
 | A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | TODO | |
@@ -235,3 +235,5 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | C-PV-03 | Content | C | "Just a nudge!" (letting agent emails a PDF) fired in 1967; gate it to the email era | TODO | found taking README screenshots |
 | CX-PV-05 | Business | Codex | Founder Console startup appears under Business and in net worth (52) | DONE | Business page only; the header and Accounts net worth are B-PV-01 |
 
+
+- 2026-12-22: page review done; "Service & intelligence" is one page on the paid career (systems/uniform.ts); the second forces career and the Spy page are gone.

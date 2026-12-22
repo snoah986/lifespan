@@ -5,6 +5,10 @@
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { JOB_HOURS, type Commitment } from '../systems/week';
+import { declineDoor, offeredDoors, takeDoor } from '../systems/careerDoors';
+import { Portrait } from './frame/Portrait';
+import { PersonLink } from './frame/Profiles';
+import { subjectOf } from './frame/YouPanel';
 import type { Intensity } from '../minigames/types';
 import { Market } from './CareerPanel';
 import { ActionRow } from './SchoolPanel';
@@ -157,18 +161,41 @@ export function JobMarketPage({ game, onChange }: { game: Game; onChange: () => 
   );
 }
 
-export function DoorsPage({ game, onPage }: { game: Game; onPage: (p: PageId) => void }) {
+export function DoorsPage({ game, onChange, onPage }: { game: Game; onChange: () => void; onPage: (p: PageId) => void }) {
+  const [note, setNote] = useState<string>();
   const doors = openDoors(game);
+  const offers = offeredDoors(game.sim);
+  const busy = game.blocked ? 'Answer the card in front of you first.' : undefined;
+  const answer = (text: string) => {
+    setNote(text);
+    onChange();
+  };
   return (
     <div className="week-page">
       <PanelHead kicker="Work" title="Doors open to you">
-        <p className="meta">Big careers you could try for now. Each one is most of a week.</p>
+        <p className="meta">Jobs people have put you up for, and big careers you could try for now.</p>
       </PanelHead>
+      {note && <p className="shift-note" role="status">{note}</p>}
+      {offers.map((d) => (
+        <section key={d.id} className="door-offer">
+          <Portrait who={subjectOf(game.state.npcs[d.openerId]!, game.state.day)} size={56} />
+          <div>
+            <h3>{d.title}</h3>
+            <p className="meta"><PersonLink id={d.openerId}>{d.opener}</PersonLink> put your name forward. {d.daysLeft > 14 ? `Open for about ${Math.round(d.daysLeft / 7)} more weeks.` : 'It closes any day now.'}</p>
+            <p>{d.text}</p>
+            <div className="acts">
+              <Action label="Take it" hint={game.state.player.job ? 'You start straight away, and leave the job you have.' : 'You start straight away. No interview.'} reason={busy ?? d.blocked} onClick={() => answer(takeDoor(game.sim, d.id))} />
+              <Action label="Say no, kindly" hint="It may come round again in a few years." reason={busy} onClick={() => answer(declineDoor(game.sim, d.id))} />
+            </div>
+          </div>
+        </section>
+      ))}
+      {offers.length > 0 && doors.length > 0 && <h3 className="drawer-sub">Bigger things you could start</h3>}
       <WeekBar game={game} />
       <div className="acts">
         {doors.map((d) => <Action key={d.page} label={d.label} hint={d.what} reason={d.noRoom} onClick={() => onPage(d.page)} />)}
       </div>
-      {doors.length === 0 && <p className="meta">Nothing open right now.</p>}
+      {doors.length + offers.length === 0 && <p className="meta">Nothing open right now.</p>}
     </div>
   );
 }

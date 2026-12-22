@@ -6,6 +6,7 @@ import { multiply, money } from '../engine/money';
 import { createNpc } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { CHARITY_ID, beneficiaryOptions, makeWill, settleEstate, willPreview } from './estate';
+import { clearFamilyDebt, familyDebt, familyDebtMonthly, recordFamilyDebt } from './family';
 import { coachChild } from './parenting';
 
 const content = loadContentDir('content');
@@ -104,5 +105,43 @@ describe('estate: the will editor', () => {
     settleEstate(game.sim);
     expect(child.inheritance).toBeUndefined();
     expect(game.state.family?.debt).toEqual(money(game.state.player.money.currency, 5000000n));
+  });
+
+  it('counts a home loan once: it goes with the home, only the rest becomes family debt', () => {
+    const settle = (seed: string, cash: bigint) => {
+      const { game } = parentOf(seed);
+      const s = game.state;
+      const gbp = (units: bigint) => money('GBP', units);
+      s.player.money = gbp(cash);
+      s.player.assets = {
+        housing: { tenure: 'mortgaged', homeValue: gbp(1_000_000n), mortgageBalance: gbp(5_000_000n), rateType: 'fixed', yearsLeft: 20 },
+        savings: gbp(0n), indexFund: gbp(0n), pensionPot: gbp(0n), lastValuationDay: s.day,
+      };
+      delete s.property;
+      settleEstate(game.sim);
+      return familyDebt(s).units;
+    };
+    expect(settle('estate-loan-once', 0n)).toBe(0n);
+    expect(settle('estate-loan-overdrawn', -300_000n)).toBe(300_000n);
+  });
+
+  it('is paid down a little each month, or all at once, and never pushes anyone below nothing', () => {
+    const { game } = parentOf('estate-debt-paid');
+    const s = game.state;
+    s.player.money = money('GBP', 1_000_000n);
+    recordFamilyDebt(s, money('GBP', 200_000n));
+    familyDebtMonthly(game.sim);
+    expect(familyDebt(s).units).toBe(150_000n);
+    expect(s.player.money.units).toBe(950_000n);
+    s.player.money = money('GBP', 0n);
+    familyDebtMonthly(game.sim);
+    expect(familyDebt(s).units).toBe(150_000n);
+    clearFamilyDebt(game.sim);
+    expect(familyDebt(s).units).toBe(150_000n);
+    s.player.money = money('GBP', 150_000n);
+    clearFamilyDebt(game.sim);
+    expect(familyDebt(s).units).toBe(0n);
+    expect(s.player.money.units).toBe(0n);
+    expect(s.log.some((entry) => entry.eventId === 'family_debt_paid')).toBe(true);
   });
 });

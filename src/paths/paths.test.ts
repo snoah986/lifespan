@@ -9,7 +9,8 @@ import type { Condition } from '../engine/conditionTypes';
 import { canLookForWork, startJob } from '../systems/career';
 import { weeklyCosts, weeklyIncome } from '../systems/finance';
 import { deserialiseState, serialiseState } from '../engine/state';
-import { listPathActions, resolvePathChoice, runPathAction, tickPaths, yearlyPaths } from './paths';
+import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
+import { listPathActions, resolvePathChoice, resolveTrialSession, runPathAction, tickPaths, yearlyPaths } from './paths';
 import { migratePaths } from './types';
 import { CAREERS } from '../data/careers';
 
@@ -57,6 +58,16 @@ describe('save migration', () => {
 });
 
 describe('crime', () => {
+  it('does not convict a player when a trial has neither evidence nor witnesses', () => {
+    const game = adult('trial-needs-evidence');
+    const caseFile = recordCrimeCase(game.sim, { crimeType: 'robbery' });
+    setCaseStatus(game.sim, caseFile.caseId, 'charged');
+    const text = resolveTrialSession(game.sim, { verdict: 'convicted', sentenceMultiplier: 1 }, false);
+    expect(text).toMatch(/no evidence or witness/i);
+    expect(caseFile.status).toBe('acquitted');
+    expect(game.state.player.flags).not.toContain('criminal_record');
+    expect(game.state.player.paths.crime.convictions ?? 0).toBe(0);
+  });
   it('builds a stash and heat, launders it for less, and enforces one move a month', () => {
     const game = adult('crime-basic');
     act(game, 'crime_join');

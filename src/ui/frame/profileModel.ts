@@ -79,10 +79,13 @@ function feelTone(v: number): ProfilePerson['feel'] {
   return v >= 40 ? 'good' : v <= -25 ? 'bad' : v < 15 ? 'warn' : 'neutral';
 }
 
+/** 1 for the person you share your life with, so they always come first. */
+const isPartner = (n: { bond: string }): number => (n.bond === 'spouse' || n.bond === 'partner' ? 1 : 0);
+
 export function peopleWhoMatter(state: Game['state']): ProfilePerson[] {
   return Object.values(state.npcs)
     .filter((n) => isAlive(n) && (n.relation || n.bond !== 'acquaintance' || Math.abs(n.relationship) >= 20))
-    .sort((a, b) => Math.abs(b.relationship) - Math.abs(a.relationship) || a.id.localeCompare(b.id))
+    .sort((a, b) => isPartner(b) - isPartner(a) || Math.abs(b.relationship) - Math.abs(a.relationship) || a.id.localeCompare(b.id))
     .slice(0, 5)
     .map((n) => ({
       id: n.id,

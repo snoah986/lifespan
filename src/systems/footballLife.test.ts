@@ -4,7 +4,9 @@ import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { toMajor } from '../engine/money';
 import type { Card, FootballLife } from '../engine/state';
+import { log } from '../engine/events';
 import { startJob } from './career';
+import { fameLayerMonthly } from './fameLayer';
 import { weeklyIncome } from './finance';
 import { football, leaveFootball, moveUp, resolveFootballChoice, tickFootball } from './football';
 import { startCoaching } from './footballManager';
@@ -344,6 +346,21 @@ describe('football: after playing', () => {
       }
       expect(m.sackings).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('football: in public', () => {
+  it('a title won in the top game becomes a public story; a part-timer’s move stays local', () => {
+    const { g } = joined('fl-fame', 24, 4);
+    fameLayerMonthly(g.sim);
+    log(g.sim, { kind: 'milestone', title: `Champions: ${g.state.player.football!.club}`, text: 'First of twenty.', significance: 3, eventId: 'football_season' });
+    fameLayerMonthly(g.sim);
+    expect(g.state.publicLife!.stories.some((x) => x.tag === 'sport_trophy')).toBe(true);
+    const semi = joined('fl-fame-semi', 24, 2).g;
+    fameLayerMonthly(semi.sim);
+    log(semi.sim, { kind: 'milestone', title: 'Transfer: Somewhere Town', text: '', significance: 3, eventId: 'football_transfer' });
+    fameLayerMonthly(semi.sim);
+    expect(semi.state.fameLayer!.reach.national).toBeLessThan(5);
   });
 });
 

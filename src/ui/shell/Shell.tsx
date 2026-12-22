@@ -130,11 +130,7 @@ export function WorkspaceHeader({
     { label: 'Cases won', value: `${s.law?.wins ?? 0} / ${(s.law?.wins ?? 0) + (s.law?.losses ?? 0)}` },
     { label: 'Chambers', value: s.law?.firm ?? 'No chambers' },
     { label: 'Standing', value: `${Math.round(s.law?.reputation ?? 0)}%` },
-  ] : activeTab === 'empire' ? s.service?.active ? [
-    { label: 'Branch / rank', value: `${s.service.branch} · ${s.service.rank}` },
-    { label: 'Unit readiness', value: `${Math.round(s.service.morale)}%` },
-    { label: 'Operational load', value: `${Math.round(s.service.intel)}%` },
-  ] : s.venture?.status === 'operating' ? [
+  ] : activeTab === 'empire' ? s.venture?.status === 'operating' ? [
     { label: 'Company stage', value: s.venture.stage.toUpperCase() },
     { label: 'Runway', value: `${Math.max(0, Math.round(s.venture.raisedWeeks + s.venture.valuationWeeks - s.venture.mrrWeeks))} weeks` },
     { label: 'Founder stake', value: `${Math.round(s.venture.equityPct)}%` },

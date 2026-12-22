@@ -1,0 +1,175 @@
+# Headlines about the player's own life. Every one is attached to something that really happened in the save.
+# {name} {surname} {first} {district} {what} and the story's own words ({club} {work} {office} {crime} {business}
+# {goals} {skill} {brand} {post}) are filled in by src/systems/fameLayer.ts; a variant whose words are missing is skipped.
+kind: grammar
+id: headlines_life
+rules:
+  press_label_local: ["From the {{uk:local|us:metro}} pages", "Page seven", "Around town"]
+  press_label_tabloid: ["Exclusive", "Pictures inside", "Our reporter writes", "Full story, pages four and five"]
+  press_label_broadsheet: ["Home news", "In brief", "From our correspondent"]
+  press_label_radio: ["On the evening bulletin", "Read out at six"]
+  press_label_tv: ["On the evening news", "Second item, after the weather", "Studio report"]
+  press_label_online: ["Most read", "Trending now", "Updated an hour ago"]
+
+  headline_local_talent:
+    - "One to watch: {first} {surname} of {district}"
+    - "{district} teenager has a gift for {skill}"
+    - "Proud day for {district} as {name} steps up"
+  headline_sport_scouted:
+    - "Scouts take notes on {district}’s {surname}"
+    - "{surname}, {age}, has the men with notebooks interested"
+    - "Who is {name}? The scouts already know"
+  headline_sport_signed:
+    - "{club} sign {surname}"
+    - "{district} to {club}: {surname} gets the call"
+    - "{surname}, {age}, puts pen to paper with {club}"
+    - "“I’ve dreamt of this”: {surname} signs for {club}"
+  headline_sport_transfer:
+    - "{surname} on the move to {club}"
+    - "{club} land {surname}"
+    - "Bags packed: {surname} joins {club}"
+    - "{club} pay up for {surname}"
+  headline_sport_goals:
+    - "{surname} can’t stop scoring: {goals} for {club}"
+    - "{goals} and counting for {club}’s {surname}"
+    - "{club} fans have a new song, and it rhymes with {surname}"
+    - "Another one from {surname} as {club} march on"
+  headline_sport_big_game:
+    - "{surname} rises to it"
+    - "The day belonged to {surname}"
+    - "{what}"
+  headline_sport_bad_day:
+    - "{surname} unhappy at {club}"
+    - "Questions for {surname}"
+    - "What now for {surname} and {club}?"
+  headline_sport_trophy:
+    - "{surname} gets both hands on it"
+    - "Silver for {surname}"
+    - "{what}: {surname} has the medal to prove it"
+  headline_work_out:
+    - "New from {name}: {work}"
+    - "{work}: {surname} is back"
+    - "Out this week: {work} by {name}"
+    - "{surname} on {work}: “It took long enough”"
+  headline_work_hit:
+    - "{work} is everywhere, and so is {surname}"
+    - "{surname} strikes gold with {work}"
+    - "You have heard {work}. This is who made it"
+    - "Nobody saw {work} coming. {surname} says they did"
+  headline_work_flop:
+    - "What went wrong with {work}?"
+    - "{surname}’s {work} meets a cold house"
+    - "{work}: a polite silence"
+  headline_tour:
+    - "{surname} takes it on the road"
+    - "House full for {surname}"
+  headline_award:
+    - "And the winner is {surname}"
+    - "{surname} takes the prize"
+    - "From {district} to the podium: {name} honoured"
+    - "{surname} thanks their mother, twice"
+  headline_breakthrough:
+    - "Everybody is suddenly talking about {name}"
+    - "Who is {name}, and why do we care?"
+    - "{surname}: this is only the start"
+    - "The year of {surname}"
+    - "From {district} to all this: the rise of {name}"
+  headline_viral_post:
+    - "Everyone has seen {surname}’s post by now"
+    - "“{post}”: the line that went round the world"
+    - "{first} {surname} went to bed unknown"
+    - "How {name} took over your screen this week"
+  headline_online_row:
+    - "{surname} in online row"
+    - "Fans turn on {surname} over post"
+    - "“{post}”: {surname} under fire"
+  headline_deleted_post:
+    - "{surname} deletes post. The internet had not"
+    - "Gone, but screenshotted: what {surname} took down"
+    - "“{post}”: the post {surname} hoped you missed"
+  headline_candidate:
+    - "{name} throws a hat in the ring"
+    - "{district}’s {surname} to stand"
+    - "{surname} wants your vote"
+  headline_elected:
+    - "{surname} is in: {office}"
+    - "Meet your new {office}: {name}"
+    - "{surname} takes the oath as {office}"
+    - "{office}: {surname} gets the job"
+  headline_lost_office:
+    - "{surname} out"
+    - "End of the road for {surname}"
+    - "Boxes on the pavement: {surname} leaves {office}"
+  headline_statecraft:
+    - "{what}: {surname} addresses the country"
+    - "{surname} says there was no choice"
+    - "{what}"
+  headline_royal_event:
+    - "{what}: crowds from first light"
+    - "The palace confirms: {what}"
+    - "{name}: a nation looks on"
+  headline_charged:
+    - "{name}, {age}, charged with {crime}"
+    - "{district} resident faces court over {crime}"
+    - "{surname} charged"
+  headline_convicted:
+    - "Guilty: {name}, {age}, over {crime}"
+    - "{surname} sent down for {crime}"
+    - "“I’m sorry” comes late for {surname}, guilty of {crime}"
+  headline_cleared:
+    - "{surname} walks free"
+    - "Not guilty: {name} cleared"
+    - "“I just want to go home”: {surname} cleared of {crime}"
+  headline_notorious:
+    - "Have you seen {name}?"
+    - "{surname}: the name behind the headlines"
+    - "{what}: inside the {surname} story"
+  headline_scandal:
+    - "The trouble with {surname}"
+    - "{surname}: the questions nobody is answering"
+    - "Friends of {surname} “worried”"
+    - "{what}"
+  headline_resurfaced:
+    - "Remember this? {surname}’s past comes back"
+    - "It was years ago. It is back: {surname} faces old questions"
+    - "“{post}”: what {surname} wrote then"
+  headline_beef:
+    - "{surname} is not making friends"
+    - "Gloves off: {surname} hits back"
+  headline_business_news:
+    - "Doors open at {business}"
+    - "{district}’s {surname} goes it alone with {business}"
+    - "{business}: new name on the parade"
+  headline_business_big:
+    - "{surname} cashes in"
+    - "{business} makes {surname} a name in the business pages"
+    - "The deal that made {surname}"
+  headline_service_honour:
+    - "{district} honours one of its own"
+    - "{surname} given command"
+  headline_lottery_win:
+    - "{district} winner: “I went to work the next day”"
+    - "It’s {surname}: lottery winner steps forward"
+  headline_good_cause:
+    - "{surname} rolls up sleeves for {district}"
+    - "The {surname} we don’t hear about"
+  headline_interview_good:
+    - "{first} {surname}, at home and off guard"
+    - "“I still take the bus”: {surname} talks"
+    - "{surname}: “I was never as interesting as you made me”"
+  headline_interview_bad:
+    - "{surname} walks out of interview"
+    - "“Next question”: {surname} has a bad afternoon"
+    - "The {surname} interview, and the silence in the middle of it"
+  headline_apology:
+    - "{surname} says sorry"
+    - "“I got it wrong”: {surname}"
+  headline_caught_lying:
+    - "{surname} said it wasn’t true. It was"
+    - "The denial that lasted a week"
+  headline_private_life:
+    - "{surname}: {what}"
+    - "Friends confirm news for {first} {surname}"
+  headline_selling_out:
+    - "{surname} is the new face of {brand}"
+    - "Would you buy it because {surname} did? {brand} thinks so"

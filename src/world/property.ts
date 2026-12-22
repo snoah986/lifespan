@@ -10,14 +10,14 @@ import { log, systemCard } from '../engine/events';
 import { add, multiply, money, neg, sub, zero, type Money } from '../engine/money';
 import { newId, type Sim } from '../engine/sim';
 import type { Card, OwnedProperty } from '../engine/state';
-import { mortgageWeeklyPayment } from '../systems/finance';
+import { mortgageWeeklyPayment, weeklyIncome } from '../systems/finance';
 import { policyRateBp } from './cycles';
 
 export const PROPERTY_KINDS = {
-  flat: { label: 'One-bed flat', hint: 'Small, easy to let, slow to grow.', priceWeeks: 60, rentWeeks: 0.55, costsWeeks: 0.12 },
-  house: { label: 'Three-bed house', hint: 'The family let. Steady rent, steady repairs.', priceWeeks: 110, rentWeeks: 0.95, costsWeeks: 0.18 },
-  hmo: { label: 'Three-flat HMO', hint: 'More rooms, more rent, more headaches.', priceWeeks: 200, rentWeeks: 1.85, costsWeeks: 0.45 },
-  commercial: { label: 'Shop with a flat above', hint: 'A business tenant and a lease. Good years and empty ones.', priceWeeks: 160, rentWeeks: 1.5, costsWeeks: 0.32 },
+  flat: { label: 'One-bed flat', hint: 'Small, easy to let, slow to grow.', priceWeeks: 60, houseShare: 0.55, annualYield: 0.05, costShare: 0.2 },
+  house: { label: 'Three-bed house', hint: 'The family let. Steady rent, steady repairs.', priceWeeks: 110, houseShare: 1, annualYield: 0.05, costShare: 0.2 },
+  hmo: { label: 'Three-flat HMO', hint: 'More rooms, more rent, more headaches.', priceWeeks: 200, houseShare: 1.5, annualYield: 0.06, costShare: 0.28 },
+  commercial: { label: 'Shop with a flat above', hint: 'A business tenant and a lease. Good years and empty ones.', priceWeeks: 160, houseShare: 1.25, annualYield: 0.06, costShare: 0.25 },
 } as const;
 
 export type PropertyKind = keyof typeof PROPERTY_KINDS;
@@ -114,26 +114,49 @@ export function portfolioView(sim: Sim): PropertyPortfolioView {
 export function depositFor(sim: Sim, kind: PropertyKind): Money {
   const price = propertyPrice(sim, kind);
   const agent = sim.state.player.job?.careerId === 'estate_agent' ? 0.02 * ((sim.state.player.job?.level ?? 0) + 1) : 0;
-  return multiply(price, DEPOSIT_PCT - agent);
+  const standardDeposit = multiply(price, DEPOSIT_PCT - agent);
+  const availableLoan = mortgageCapacity(sim);
+  const standardLoan = sub(price, standardDeposit);
+  return availableLoan.units < standardLoan.units ? sub(price, availableLoan) : standardDeposit;
+}
+
+function mortgageCapacity(sim: Sim): Money {
+  const currency = sim.state.player.money.currency;
+  const average = inPurse(sim, awe(sim));
+  const income = weeklyIncome(sim);
+  const annual = multiply(income.units > average.units ? income : average, 52);
+  const limit = multiply(annual, 4.5);
+  const borrowed = (sim.state.property?.owned ?? []).reduce((sum, property) => add(sum, inPurse(sim, property.mortgage)), zero(currency));
+  return limit.units > borrowed.units ? sub(limit, borrowed) : zero(currency);
 }
 
 export function propertyPrice(sim: Sim, kind: PropertyKind): Money {
-  return inPurse(sim, multiply(awe(sim), PROPERTY_KINDS[kind].priceWeeks));
+  const definition = PROPERTY_KINDS[kind];
+  const cityHome = sim.economy.averageHousePrice(sim.state.country, sim.state.day, sim.state.city);
+  return inPurse(sim, cityHome ? multiply(cityHome, definition.houseShare) : multiply(awe(sim), definition.priceWeeks));
+}
+
+function rentAndCosts(sim: Sim, kind: PropertyKind, price: Money): { rent: Money; costs: Money } {
+  const definition = PROPERTY_KINDS[kind];
+  const rent = multiply(price, definition.annualYield / 52);
+  return { rent: inPurse(sim, rent), costs: multiply(rent, definition.costShare) };
 }
 
 /** What a purchase would look like on the balance sheet before you commit (same math as an owned row). */
 export function estimateProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'variable' = 'variable', mode: 'mortgage' | 'cash' = 'mortgage'): PropertyRow {
   const price = propertyPrice(sim, kind);
   const definition = PROPERTY_KINDS[kind];
+  const flow = rentAndCosts(sim, kind, price);
+  const standardDeposit = mode === 'cash' ? price : depositFor(sim, kind);
   return propertyCashflow(sim, {
     id: 'estimate',
     kind,
     value: price,
-    mortgage: mode === 'cash' ? zero(price.currency) : multiply(price, 1 - DEPOSIT_PCT),
+    mortgage: mode === 'cash' ? zero(price.currency) : sub(price, standardDeposit),
     rateType,
     ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
-    rentWeekly: inPurse(sim, multiply(awe(sim), definition.rentWeeks)),
-    costsWeekly: inPurse(sim, multiply(awe(sim), definition.costsWeeks)),
+    rentWeekly: flow.rent,
+    costsWeekly: flow.costs,
     bought: sim.state.day,
   });
 }
@@ -142,8 +165,16 @@ export function buyProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'v
   const p = sim.state.player;
   const price = propertyPrice(sim, kind);
   const deposit = mode === 'cash' ? price : depositFor(sim, kind);
+  const month = monthOrdinal(sim.state.day);
+  const ledger = propertyLedger(sim);
+  if (ledger.lastPurchaseMonth === month) return 'One property deal per month. Come back next month.';
   if (p.money.units < deposit.units) return mode === 'cash' ? 'Not enough cash to buy it outright.' : 'Not enough for the deposit.';
+  if (mode === 'mortgage') {
+    const mortgage = sub(price, deposit);
+    if (mortgage.units > mortgageCapacity(sim).units) return 'The bank will not lend that much against your income. Try a smaller place or a bigger deposit.';
+  }
   const definition = PROPERTY_KINDS[kind];
+  const flow = rentAndCosts(sim, kind, price);
   const property: OwnedProperty = {
     id: newId(sim, 'prop'),
     kind,
@@ -151,11 +182,12 @@ export function buyProperty(sim: Sim, kind: PropertyKind, rateType: 'fixed' | 'v
     mortgage: mode === 'cash' ? zero(price.currency) : sub(price, deposit),
     rateType,
     ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
-    rentWeekly: inPurse(sim, multiply(awe(sim), definition.rentWeeks)),
-    costsWeekly: inPurse(sim, multiply(awe(sim), definition.costsWeeks)),
+    rentWeekly: flow.rent,
+    costsWeekly: flow.costs,
     bought: sim.state.day,
   };
-  propertyLedger(sim).owned.push(property);
+  ledger.owned.push(property);
+  ledger.lastPurchaseMonth = month;
   sim.state.player.money = sub(p.money, deposit);
   log(sim, { kind: 'milestone', title: 'Property bought', text: `A ${definition.label.toLowerCase()} for ${definition.priceWeeks} weeks of earnings, ${mode === 'cash' ? 'paid in full' : `${Math.round(DEPOSIT_PCT * 100)}% down`}.`, significance: 3, eventId: 'property_bought' });
   return mode === 'cash'

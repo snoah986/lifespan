@@ -35,6 +35,7 @@ events:
     weight: 2
     interrupt: danger
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 1975}
     title: "The tabloid has a photograph"
     body: "A photograph from a private party is on a Sunday front page. The caption is inaccurate in a way that is worse than the truth."
     choices:
@@ -61,6 +62,7 @@ events:
     weight: 1
     interrupt: danger
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 2010}
     title: "A needle before kick-off"
     body: "The physio can inject the ankle and you can play. It will not make it worse tonight. It may make it worse in three years."
     choices:
@@ -86,6 +88,7 @@ events:
     age: {min: 18, max: 45}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 1990}
     title: "A boot deal and a club deal"
     body: "Your personal boot sponsor and the club’s kit sponsor are competitors. Both contracts have exclusivity clauses and both lawyers are smiling."
     choices:
@@ -112,6 +115,7 @@ events:
     weight: 1
     oncePerLife: true
     when: {path: "player.football.tier", op: ">=", value: 3}
+    years: {from: 2000}
     title: "The call-up"
     body: "The national coach has named you in the squad. The flight is on Sunday and the club has already started talking about ‘load management’."
     choices:
@@ -137,6 +141,7 @@ events:
     age: {min: 18, max: 45}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 1965}
     title: "The away end turns"
     body: "A poor run has made you the face of it. The away end has a song about you and it is not affectionate."
     choices:
@@ -161,6 +166,7 @@ events:
     age: {min: 18, max: 40}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 2010}
     title: "A sixteen-year-old arrives"
     body: "The club has signed a sixteen-year-old who is faster than everyone and knows it. He has taken your locker and half your minutes."
     choices:
@@ -235,6 +241,7 @@ events:
     age: {min: 18, max: 45}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 2010}
     title: "The pundit has a theory"
     body: "A former player turned pundit says you ‘do not fancy it on a cold night’. The clip is everywhere by Monday."
     choices:
@@ -286,6 +293,7 @@ events:
     age: {min: 19, max: 40}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 2006}
     title: "A betting company calls"
     body: "A gambling firm offers a six-figure sum for your face on a campaign. The club has a similar deal and the health warnings are in 9-point type."
     choices:
@@ -311,6 +319,7 @@ events:
     age: {min: 18, max: 40}
     weight: 2
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 2010}
     title: "Six cities in nine days"
     body: "The fixture list has you in six cities in nine days. The physio says the numbers on your GPS vest are ‘concerning’."
     choices:
@@ -337,6 +346,7 @@ events:
     age: {min: 16, max: 45}
     weight: 2
     when: {path: "player.football.tier", op: ">=", value: 1}
+    years: {from: 2013}
     title: "A post from 2014"
     body: "An old post has resurfaced. You were fifteen and it was a joke then, in a way it is not now."
     choices:
@@ -361,6 +371,7 @@ events:
     age: {min: 18, max: 40}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 2000}
     title: "The new sports scientist"
     body: "The club has hired a sports scientist who wants to change your programme: fewer heavy lifts, more sprint exposure, a sleep diary."
     choices:
@@ -386,6 +397,7 @@ events:
     age: {min: 16, max: 40}
     weight: 2
     when: {path: "player.football.tier", op: ">=", value: 1}
+    years: {from: 1950}
     title: "Derby week"
     body: "The city has split in two. Someone has painted something unrepeatable on the training ground wall and the manager has cancelled days off."
     choices:
@@ -412,6 +424,7 @@ events:
     oncePerLife: true
     interrupt: danger
     when: {path: "player.football.tier", op: ">=", value: 1}
+    years: {from: 1999}
     title: "The conversation at the academy"
     body: "The academy manager wants a word. He has a folder with your name on it and the word ‘pathway’ appears four times in the first two minutes."
     choices:
@@ -437,6 +450,7 @@ events:
     age: {min: 18, max: 40}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 1995}
     title: "The kit launch"
     body: "The club wants you front and centre for the new third kit, which is a colour nobody asked for. The shoot is at 7am and the brief says ‘playful’."
     choices:
@@ -538,6 +552,7 @@ events:
     age: {min: 18, max: 45}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 2005}
     title: "The tunnel camera"
     body: "The broadcast captures you refusing to shake hands. It is the only clip anyone will show for a week."
     choices:
@@ -561,6 +576,7 @@ events:
     age: {min: 20, max: 45}
     weight: 1
     when: {path: "player.football.tier", op: ">=", value: 2}
+    years: {from: 2018}
     title: "The naming-rights vote"
     body: "The club is selling the stadium’s name to a crypto exchange. The supporters’ trust wants a say and has the numbers to embarrass the board."
     choices:

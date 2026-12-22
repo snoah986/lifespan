@@ -10,6 +10,7 @@ events:
     weight: 2
     cooldownYears: 1
     when: {path: "politics.office.from", op: ">=", value: 0}
+    years: {from: 2015}
     title: "The group chat has screenshots"
     body: "A private parliamentary group chat has been screenshotted. Your message is the one being quoted: three words, no context, entirely deniable and already everywhere."
     choices:
@@ -34,6 +35,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 85}
     weight: 2
+    years: {from: 1985}
     title: "The ballot returns"
     body: "A union has voted for industrial action on an 84% turnout. The first strike date is a Monday, which is not an accident."
     choices:
@@ -59,6 +61,7 @@ events:
     age: {min: 25, max: 85}
     weight: 1
     oncePerLife: true
+    years: {from: 1973}
     title: "A bank needs a decision by midnight"
     body: "A mid-sized bank is hours from failing. The regulator wants a guarantee. The Treasury wants a fig leaf. The markets want a sentence they can read."
     choices:
@@ -110,6 +113,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 1
+    years: {from: 1995}
     title: "The sanctions list"
     body: "A new sanctions package is ready. It targets twelve individuals, three banks and a shipping company registered in a jurisdiction that will object loudly."
     choices:
@@ -135,6 +139,7 @@ events:
     weight: 1
     interrupt: danger
     when: {path: "politics.office.from", op: ">=", value: 0}
+    years: {from: 1970}
     title: "A defence contractor’s dinner"
     body: "The contractor wants a private room, a short menu and a conversation about the next procurement round. He mentions a consultancy role for ‘after public life’."
     choices:
@@ -186,6 +191,7 @@ events:
     weight: 2
     cooldownYears: 1
     when: {path: "politics.office.from", op: ">=", value: 0}
+    years: {from: 1990}
     title: "The question you did not prepare for"
     body: "The opposition has found a constituent whose case is small, specific and impossible to answer with a statistic. The chamber goes quiet for the reply."
     choices:
@@ -210,6 +216,7 @@ events:
     age: {min: 28, max: 85}
     weight: 1
     when: {path: "politics.office.from", op: ">=", value: 0}
+    years: {from: 1965}
     title: "A reshuffle, by rumour"
     body: "The lobby has you moving to a department you did not ask for. Nobody has told you anything, which is itself information."
     choices:
@@ -283,6 +290,7 @@ events:
     age: {min: 25, max: 85}
     weight: 1
     when: {path: "politics.office.from", op: ">=", value: 0}
+    years: {from: 2000}
     title: "A donation with a foreign address"
     body: "The party treasurer flags a six-figure donation routed through a company incorporated overseas. The paperwork is technically compliant and ethically foggy."
     choices:
@@ -307,6 +315,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 1
+    years: {from: 2010}
     title: "A contract with no competition"
     body: "A £400m contract was awarded to a company with three employees and a director who donated to the party. The auditors have noticed."
     choices:
@@ -330,6 +339,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 1
+    years: {from: 2005}
     title: "The fiscal hole"
     body: "The forecast has moved £22bn against you in six weeks. The budget is in nine days and the options are all unpopular in different electorates."
     choices:
@@ -406,6 +416,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 1
+    years: {from: 1980}
     title: "A permanent secretary resigns"
     body: "The most senior civil servant in the department has walked out, citing ‘concerns’. Their resignation letter is four paragraphs and the fourth is devastating."
     choices:
@@ -428,6 +439,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 22, max: 85}
     weight: 1
+    years: {from: 1965}
     title: "A deal on the table"
     body: "The union will call off next week’s action for a 4.2% offer and a review of shift patterns. The Treasury has authorised 3.6%."
     choices:
@@ -451,6 +463,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 1
+    years: {from: 2012}
     title: "The force is short"
     body: "The chief constable says the force is 300 officers below establishment and violent crime is up in two boroughs. The precept decision is yours."
     choices:
@@ -475,6 +488,7 @@ events:
     age: {min: 25, max: 85}
     weight: 1
     when: {path: "politics.office.from", op: ">=", value: 0}
+    years: {from: 1990}
     title: "The planning bill"
     body: "The bill would force councils to release green-belt land for 300,000 homes. Your own constituency association has already written to object."
     choices:
@@ -499,6 +513,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 2
+    years: {from: 2023}
     title: "The AI bill"
     body: "The bill would license frontier models above a compute threshold. The companies say it will push research abroad; the safety groups say the threshold is already too high."
     choices:
@@ -522,6 +537,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 22, max: 85}
     weight: 1
+    years: {from: 2019}
     title: "The price cap"
     body: "Wholesale gas has doubled again. The regulator can raise the cap, and the government can absorb the difference for six months."
     choices:
@@ -545,6 +561,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 1
+    years: {from: 2010}
     title: "Small boats, big numbers"
     body: "Arrivals are up 40% year on year. The reception centre is over capacity and the hotel bill is now a line item in the local news."
     choices:
@@ -569,6 +586,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 1
+    years: {from: 2010}
     title: "The protocol row"
     body: "A border arrangement agreed three years ago is not working. Renegotiating it would break a treaty; upholding it would break a promise."
     choices:
@@ -596,6 +614,7 @@ events:
     oncePerLife: true
     interrupt: danger
     when: {path: "politics.office.from", op: ">=", value: 0}
+    years: {from: 1975}
     title: "The letters have gone in"
     body: "Enough letters have been submitted to trigger a confidence vote. The ballot is secret and the whips’ count is three short."
     choices:

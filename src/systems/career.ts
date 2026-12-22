@@ -7,7 +7,7 @@ import { roomFor } from './week';
 import { yearOfDay, yearsBetween } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply } from '../engine/money';
-import { birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim } from '../engine/sim';
+import { birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim, withArticle } from '../engine/sim';
 import type { Card } from '../engine/state';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { pathOccupied } from '../paths/paths';
@@ -107,7 +107,7 @@ export function startJob(sim: Sim, careerId: string, atLevel?: 0 | 1 | 2): strin
   const rng = sim.rng.npc;
   createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(35, 58)), context: 'work', isBoss: true });
   for (let i = 0; i < 2; i++) createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(17, 55)), context: 'work' });
-  log(sim, { kind: 'milestone', title: 'New job', text: `Started work as a ${c.titles[level].toLowerCase()}.`, significance: 3 });
+  log(sim, { kind: 'milestone', title: 'New job', text: `Started work as ${withArticle(c.titles[level].toLowerCase())}.`, significance: 3 });
   addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: 'Personnel office', subject: 'Appointment confirmed', body: `Your appointment as ${c.titles[level].toLowerCase()} is confirmed. Your first day is today.` });
   return write(sim, `{{@first_day_at_work}}`);
 }

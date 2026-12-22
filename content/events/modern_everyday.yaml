@@ -9,6 +9,7 @@ events:
     age: {min: 18, max: 85}
     weight: 3
     cooldownYears: 1
+    years: {from: 1990}
     title: "The renewal offer"
     body: "The landlord’s renewal offer is 11% higher, with a note about ‘market conditions’. The flat has not changed and neither has the street."
     choices:
@@ -39,6 +40,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 75}
     weight: 2
+    years: {from: 2010}
     title: "The video takes off"
     body: "A clip you posted of your side hustle has 400,000 views. The comments want commissions, the DMs want a link, and the platform wants a bank account."
     choices:
@@ -65,6 +67,7 @@ events:
     age: {min: 18, max: 70}
     weight: 2
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 2000}
     title: "Someone else’s project"
     body: "A colleague has started presenting your work in meetings you are not invited to. The slides have your data and their name in the footer."
     choices:
@@ -95,6 +98,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 85}
     weight: 2
+    years: {from: 2005}
     title: "The shared account"
     body: "A delivery, a subscription and a round of drinks have all come out of the joint account. Your partner thinks the split should be 50/50. You earn 60% of the household income."
     choices:
@@ -127,6 +131,7 @@ events:
     weight: 2
     cooldownYears: 2
     interrupt: danger
+    years: {from: 1970}
     title: "A call at 2am"
     body: "A relative is in A&E. The consultant wants to speak to family. The last train has gone and the taxi quote is absurd."
     choices:
@@ -175,6 +180,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 22, max: 55}
     weight: 1
+    years: {from: 1990}
     title: "The nursery invoice"
     body: "The nursery fee has gone up again. When you divide the monthly cost by the hours it buys, the number is worse than your own hourly rate."
     choices:
@@ -199,6 +205,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 70}
     weight: 2
+    years: {from: 2014}
     title: "The app changes the rate"
     body: "A notification explains the new earnings structure. It is three paragraphs long, uses the word ‘opportunity’ twice and cuts the per-job rate by 9%."
     choices:
@@ -254,6 +261,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 85}
     weight: 1
+    years: {from: 2012}
     title: "The care rota"
     body: "A parent needs help now: shopping, appointments, the admin that keeps a life running. The family group chat has produced a rota with your name on most of it."
     choices:
@@ -303,6 +311,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 60}
     weight: 1
+    years: {from: 1990}
     title: "A wedding in another country"
     body: "A close friend is getting married abroad. The flights, the hotel and the gift add up to more than a month’s disposable income."
     choices:
@@ -327,6 +336,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 22, max: 80}
     weight: 1
+    years: {from: 2012}
     title: "Eight months of ‘we should’"
     body: "You and a close friend have been saying ‘we should’ since spring. The chat is now mostly shared links and no plans."
     choices:
@@ -349,6 +359,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 85}
     weight: 1
+    years: {from: 2005}
     title: "The bank that is not the bank"
     body: "An automated call says there is suspicious activity and asks you to confirm your details. The voice is calm and the number looks local."
     choices:
@@ -373,6 +384,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 85}
     weight: 1
+    years: {from: 2010}
     title: "The renewal you did not ask for"
     body: "The car insurance has auto-renewed at a price 40% above last year. The letter arrived after the renewal date, on purpose."
     choices:
@@ -420,6 +432,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 45}
     weight: 1
+    years: {from: 1995}
     title: "The rent is too much"
     body: "The numbers no longer work. Moving back in with family would clear the debt in eight months and cost something less measurable."
     choices:
@@ -446,6 +459,7 @@ events:
     age: {min: 20, max: 65}
     weight: 2
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 2021}
     title: "Three days in the office"
     body: "The policy is now three days a week on site. The commute is ninety minutes each way and the office has fewer desks than people."
     choices:
@@ -470,6 +484,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 85}
     weight: 2
+    years: {from: 2010}
     title: "The weekly shop"
     body: "The same basket costs £18 more than it did last year. The receipt is a short, itemised essay on inflation."
     choices:
@@ -492,6 +507,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 55}
     weight: 1
+    years: {from: 1985}
     title: "The school gate clique"
     body: "The playground has a social order as rigid as any office. A parent you have never spoken to invites your child to a party with a dress code."
     choices:
@@ -515,6 +531,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 70}
     weight: 1
+    years: {from: 1990}
     title: "A weekend of favours"
     body: "Three people need three small things: a lift, a bit of DIY, a look at a CV. Each takes an hour; together they take the weekend."
     choices:
@@ -539,6 +556,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 85}
     weight: 1
+    years: {from: 2005}
     title: "Out of contract"
     body: "The phone contract ended eight months ago and the bill doubled quietly. The provider offers an upgrade you do not need."
     choices:
@@ -563,6 +581,7 @@ events:
     age: {min: 18, max: 70}
     weight: 1
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 1980}
     title: "The season ticket"
     body: "The annual season ticket has risen again. The monthly direct debit is now a line item you mention when people ask how you are."
     choices:
@@ -587,6 +606,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 85}
     weight: 1
+    years: {from: 2012}
     title: "A birthday nobody planned"
     body: "A family birthday is in four days. The group chat assumed someone else was organising it. That someone else assumed the same."
     choices:
@@ -634,6 +654,7 @@ events:
     age: {min: 18, max: 65}
     weight: 1
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 1985}
     title: "A recruiter, out of nowhere"
     body: "A recruiter has a role that pays 15% more and is two grades up. The interview is on Thursday and your current employer does not know."
     choices:
@@ -657,6 +678,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 22, max: 60}
     weight: 1
+    years: {from: 2010}
     title: "The mortgage in principle"
     body: "The bank will lend you a number that would have bought a house five years ago. The broker says it is ‘competitive’."
     choices:
@@ -704,6 +726,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 75}
     weight: 1
+    years: {from: 2017}
     title: "The side income"
     body: "The side work has added up to more than the trading allowance. There is a form, a deadline and a penalty for not knowing about either."
     choices:
@@ -758,6 +781,7 @@ events:
     age: {min: 20, max: 65}
     weight: 2
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 2022}
     title: "Doing the minimum"
     body: "You have stopped volunteering, stopped staying late and stopped caring about the slide deck. The work still gets done. The performance review notices the change."
     choices:
@@ -782,6 +806,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 85}
     weight: 1
+    years: {from: 1975}
     title: "Four nights, off-season"
     body: "A cheap week appears: flights and a flat, off-season, on a coast that will be either bracing or closed."
     choices:
@@ -806,6 +831,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 85}
     weight: 1
+    years: {from: 1960}
     title: "Sunday lunch turns political"
     body: "Someone says something at the table that everyone else decides not to let pass. The roast is getting cold and the argument is not."
     choices:
@@ -847,6 +873,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 85}
     weight: 1
+    years: {from: 2005}
     title: "The fare to see family"
     body: "A return ticket to see family costs more than the weekend will. The algorithm knows you have to travel and prices accordingly."
     choices:

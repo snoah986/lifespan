@@ -169,6 +169,24 @@ describe('football: scouts, trials and pay', () => {
 });
 
 describe('football: setbacks and the professional route', () => {
+  it('ends the athlete job when a pro is released to a lower tier or retires', () => {
+    const g = child('fb-pro-release', 22);
+    g.footballAction('join');
+    const f = g.state.player.football!;
+    f.tier = 4;
+    startJob(g.sim, 'athlete', 1);
+    g.state.queue.push(release(g.sim, f, 'The club has changed direction.'));
+    expect(g.choose('rebuild')).toMatch(/snap you up/);
+    expect(g.state.player.job).toBeUndefined();
+    expect(g.football()).toMatchObject({ joined: true, tier: 2 });
+    g.state.player.education.stage = 'finished';
+    expect(canLookForWork(g.sim)).toBe(true);
+
+    startJob(g.sim, 'athlete', 1);
+    leaveFootball(g.sim, 'Retired after one last season.');
+    expect(g.state.player.job).toBeUndefined();
+  });
+
   it('released players can rebuild lower down, or stop', () => {
     const g = child('fb-release', 15);
     g.footballAction('join');
@@ -222,24 +240,6 @@ describe('football: setbacks and the professional route', () => {
       signed = true;
     }
     expect(signed).toBe(true);
-  });
-
-  it('being released or retiring hands back an athlete job football opened', () => {
-    const g = child('fb-handoff', 20, { sex: 'male' });
-    g.footballAction('join');
-    g.state.player.education.stage = 'finished';
-    const f = g.state.player.football!;
-    f.tier = 4;
-    startJob(g.sim, 'athlete', 1);
-    g.state.queue.push(release(g.sim, f, 'The club has changed direction.'));
-    expect(g.choose('rebuild')).toMatch(/snap you up/);
-    expect(g.state.player.job).toBeUndefined();
-    expect(g.football()).toMatchObject({ joined: true, tier: 2 });
-    expect(canLookForWork(g.sim)).toBe(true);
-    g.acknowledge();
-    startJob(g.sim, 'athlete', 1);
-    leaveFootball(g.sim, 'Retired after one last season.');
-    expect(g.state.player.job).toBeUndefined();
   });
 
   it('a knock before a trial offers the hard choice, and missing it is recorded', () => {

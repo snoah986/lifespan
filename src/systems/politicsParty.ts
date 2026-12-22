@@ -83,7 +83,20 @@ function refreshPressures(sim: Sim, auth: AuthoritarianState): void {
   const economy = clamp(Math.round(35 + (s.worldEconomy?.shocks.length ?? 0) * 2 + (s.policyModifiers.unrestBp > 500 ? 15 : 0) - p.forces.readiness * 0.08), 0, 100);
   const foreignPressure = clamp(Math.round((s.world?.tension ?? 20) * 0.55 + (s.world?.sanctions?.length ?? 0) * 12 + c.decrees * 0.1), 0, 100);
   auth.pressures = { unrest, eliteSplit, armyLoyalty, economy, foreignPressure };
-  auth.risk = clamp(Math.round(unrest * 0.25 + eliteSplit * 0.25 + (100 - armyLoyalty) * 0.2 + economy * 0.15 + foreignPressure * 0.15), 0, 100);
+  auth.risk = clamp(Math.round(unrest * 0.25 + eliteSplit * 0.25 + (100 - armyLoyalty) * 0.2 + economy * 0.15 + foreignPressure * 0.15 - (facedLately(sim, auth) ? FACED_RELIEF : 0)), 0, 100);
+}
+
+/** Facing the crowd and keeping the chair quiets things for a year. */
+const FACED_DAYS = 365;
+const FACED_RELIEF = 12;
+const facedLately = (sim: Sim, auth: AuthoritarianState): boolean => auth.faced !== undefined && sim.state.day - auth.faced < FACED_DAYS;
+
+/** Why the ruler cannot face the crowd now (undefined = they can). */
+export function faceRiskBlocker(sim: Sim): string | undefined {
+  const p = sim.state.politics;
+  if (!p?.regime) return 'You do not rule without a ballot.';
+  if (p.authoritarian && facedLately(sim, p.authoritarian)) return 'You did this within the last year. Twice looks nervous.';
+  return undefined;
 }
 
 export function authoritarianState(sim: Sim): { active: boolean; controls: AuthoritarianState['controls']; pressures: AuthoritarianState['pressures']; risk: number } | undefined {
@@ -287,10 +300,13 @@ const controlHandler: ActionHandler = (sim, request): ActionOutcome => {
   };
 };
 
-const checkHandler: ActionHandler = (sim, _request, rng): ActionOutcome => {
+const checkHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
   const s = sim.state;
   const p = politicsOf(sim);
   if (!p.regime) return { ok: false, outcome: 'not_authoritarian', text: 'No authoritarian regime is in power.', tags: ['politics', 'authoritarian', 'none'] };
+  const byChoice = request.origin === 'player_choice';
+  const why = byChoice ? faceRiskBlocker(sim) : undefined;
+  if (why) return refuse('too_soon', why);
   const auth = ensureAuthoritarian(sim);
   refreshPressures(sim, auth);
   const odds = clamp(auth.risk / 400, 0.03, 0.35);
@@ -316,6 +332,13 @@ const checkHandler: ActionHandler = (sim, _request, rng): ActionOutcome => {
       tags: ['politics', 'authoritarian', 'overthrown'],
       data: { risk: auth.risk, unrest: pr.unrest, eliteSplit: pr.eliteSplit, armyLoyalty: pr.armyLoyalty, economy: pr.economy, foreignPressure: pr.foreignPressure },
     };
+  }
+  if (byChoice) {
+    auth.faced = s.day;
+    refreshPressures(sim, auth);
+    const text = 'You walk out in front of them with no script and no coat. Somebody shouts, then more people shout at the shouting. You are still in the chair, and for a year nobody will want to be first to try it.';
+    log(sim, { kind: 'milestone', title: 'You faced the crowd', text, significance: 4, eventId: 'politics_faced' });
+    return { ok: true, outcome: 'regime_survives', text, tags: ['politics', 'authoritarian', 'survives'], data: { risk: auth.risk } };
   }
   const text = `The regime survives. Pressures: unrest ${pr.unrest}, elite split ${pr.eliteSplit}, army loyalty ${pr.armyLoyalty}, economy ${pr.economy}, foreign pressure ${pr.foreignPressure}. Risk ${auth.risk}%.`;
   return {
@@ -397,6 +420,19 @@ export function extendAuthoritarianControl(sim: Sim, control: AuthoritarianContr
     actor: { type: 'player' },
     origin: 'player_choice',
     inputs: { control },
+    stream: 'political',
+    refs: {},
+  });
+}
+
+/** Step out and settle it now: the same roll as the yearly check, by choice. Survive it and the risk drops for a year. */
+export function faceTheRisk(sim: Sim) {
+  return resolveAction(sim, {
+    system: 'politics',
+    kind: 'authoritarian_check',
+    actor: { type: 'player' },
+    origin: 'player_choice',
+    inputs: {},
     stream: 'political',
     refs: {},
   });

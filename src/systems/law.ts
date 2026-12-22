@@ -5,6 +5,7 @@
  * Case checks use the isolated `legal` stream. Bribes and tampering are real options with real consequences: money now,
  * ethics and exposure later, and a disbarment at the end of it.
  */
+import { pace } from '../engine/pace';
 import { roomFor } from './week';
 import { log } from '../engine/events';
 import { addMoney, clamp, newId, playerAge, type Sim } from '../engine/sim';
@@ -86,10 +87,10 @@ export function startLawCareer(sim: Sim): { ok: boolean; text: string } {
   if (s.player.flags.includes('disbarred')) return { ok: false, text: 'A disbarred lawyer does not practise again.' };
   const full = roomFor(sim, 'law', { replaces: s.player.job?.careerId === 'lawyer' ? 'job' : undefined });
   if (full) return { ok: false, text: full };
-  const firm = byRegion(s.region, { uk: 'Fountain Court Chambers', us: 'Hudson & Mercer LLP', de: 'Kanzlei Brandt & Kessler' });
+  const firm = byRegion(s.region, { uk: 'Quill Court Chambers', us: 'Hudson & Mercer LLP', de: 'Kanzlei Brandt & Kessler' });
   s.law = { active: true, rank: 0, firm, reputation: 45, ethics: 80, wins: 0, losses: 0, retainerWeeks: 0.6, disbarred: false, bribeExposure: 0 };
   s.player.flags.push('lawyer');
-  log(sim, { kind: 'milestone', title: 'Called to the bar', text: `You join ${firm} as a ${lawRankName(s, 0)}. The first case is a filing cabinet.`, significance: 3, eventId: 'law_start' });
+  log(sim, { kind: 'milestone', title: 'Started in the law', text: `You join ${firm} as a ${lawRankName(s, 0)}. The first case is a filing cabinet.`, significance: 3, eventId: 'law_start' });
   return { ok: true, text: `You are a ${lawRankName(s, 0)} at ${firm}.` };
 }
 
@@ -124,6 +125,8 @@ export function takeLawCase(sim: Sim, kind: LegalCaseKind): { ok: boolean; text:
   if (!law) return { ok: false, text: 'You are not in practice.' };
   if (law.activeCase) return { ok: false, text: 'Finish the case on your desk first.' };
   if (law.rank >= 3) return { ok: false, text: 'A judge does not appear as counsel.' };
+  const soon = pace(sim, 'law_case');
+  if (soon) return { ok: false, text: soon };
   const kindOf = (incidentKind: IncidentKind): LegalCaseKind =>
     incidentKind === 'business_misconduct'
       ? 'corporate'

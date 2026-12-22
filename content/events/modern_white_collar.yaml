@@ -10,6 +10,7 @@ events:
     weight: 2
     cooldownYears: 2
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 1998}
     title: "An email from a quiet desk"
     body: "A junior analyst has copied a spreadsheet to a personal drive and wants to talk off-site. They say the numbers in the board pack do not reconcile."
     choices:
@@ -35,6 +36,7 @@ events:
     age: {min: 25, max: 80}
     weight: 1
     oncePerLife: true
+    years: {from: 2000}
     title: "The offshore account is frozen"
     body: "A compliance notice arrives from an island jurisdiction: temporary hold, pending review, no estimated date. The balance is not small."
     choices:
@@ -59,6 +61,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 75}
     weight: 2
+    years: {from: 2014}
     title: "The exchange pauses withdrawals"
     body: "A message on the exchange’s status page says withdrawals are ‘temporarily paused for maintenance’. The token is down 41% and the founder has stopped posting."
     choices:
@@ -84,6 +87,7 @@ events:
     age: {min: 25, max: 80}
     weight: 2
     cooldownYears: 3
+    years: {from: 1960}
     title: "A hostile bid, at a premium"
     body: "A competitor has gone public with an offer for the company: a premium on Friday’s price, a promise of ‘synergies’, and a timetable measured in days."
     choices:
@@ -111,6 +115,7 @@ events:
     weight: 1
     oncePerLife: true
     interrupt: danger
+    years: {from: 1988}
     title: "A brown envelope from the SFO"
     body: "The Serious Fraud Office wants documents, devices and an interview under caution. The letter is two pages and the last paragraph is the one that matters."
     choices:
@@ -138,6 +143,7 @@ events:
     weight: 1
     oncePerLife: true
     interrupt: danger
+    years: {from: 2010}
     title: "The SEC calls"
     body: "A staff attorney in New York wants to discuss ‘certain disclosures’ made to investors in the last fiscal year. The call is scheduled, not requested."
     choices:
@@ -189,6 +195,7 @@ events:
     age: {min: 22, max: 75}
     weight: 2
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 1950}
     title: "The auditor’s sample"
     body: "The auditor has picked twelve transactions, and three of them are the ones you would have picked. She asks for supporting documents by Friday."
     choices:
@@ -235,6 +242,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 80}
     weight: 2
+    years: {from: 2018}
     title: "The app stops working"
     body: "A fintech with eight million customers has suspended payments. Your salary landed there this morning. The support chat is a bot with a queue."
     choices:
@@ -259,6 +267,7 @@ events:
     age: {min: 22, max: 70}
     weight: 1
     oncePerLife: true
+    years: {from: 1999}
     title: "The down round"
     body: "The lead investor will fund another six months, but at a valuation 60% below the last round. The term sheet includes a full ratchet."
     choices:
@@ -285,6 +294,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 80}
     weight: 1
+    years: {from: 2005}
     title: "A short seller’s report"
     body: "Forty pages, ninety footnotes and a title with your company’s name in it. The first paragraph calls the business model ‘accounting with extra steps’."
     choices:
@@ -310,6 +320,7 @@ events:
     age: {min: 22, max: 75}
     weight: 2
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 1960}
     title: "The expenses sweep"
     body: "Finance is going through twelve months of receipts. There are dinners on there that were not entirely business, and one hotel that definitely was not."
     choices:
@@ -334,6 +345,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 80}
     weight: 1
+    years: {from: 2010}
     title: "The relationship manager calls"
     body: "Your bank wants to ‘review the facility’ after a year of drawings. The manager is friendly in the way people are before they reduce a limit."
     choices:
@@ -358,6 +370,7 @@ events:
     age: {min: 22, max: 75}
     weight: 2
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 2023}
     title: "The efficiency programme"
     body: "A consultancy has produced a deck about ‘AI-enabled headcount optimisation’. Your team appears on slide eleven, under a heading with a smiling robot."
     choices:
@@ -382,6 +395,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 24, max: 75}
     weight: 1
+    years: {from: 2015}
     title: "The sustainability report"
     body: "Marketing wants to call the fund ‘net zero aligned’. The underlying holdings include two of the largest emitters in Europe."
     choices:
@@ -406,6 +420,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 80}
     weight: 1
+    years: {from: 1970}
     title: "A perfectly legal structure"
     body: "An adviser offers a scheme with three companies, one trust and a very confident opinion letter. The saving is real; the reasoning is aggressive."
     choices:
@@ -430,6 +445,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 80}
     weight: 1
+    years: {from: 2000}
     title: "Minutes in the wrong inbox"
     body: "Board minutes have been circulated to a distribution list that includes a journalist’s address. Nobody has noticed yet except you."
     choices:
@@ -452,6 +468,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 22, max: 70}
     weight: 2
+    years: {from: 1998}
     title: "Eighteen months of runway"
     body: "The spreadsheet says eighteen months. The spreadsheet assumes three hires, no churn and a renewal that has not been signed."
     choices:
@@ -476,6 +493,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 24, max: 75}
     weight: 1
+    years: {from: 2002}
     title: "The regulator’s hotline"
     body: "Someone inside the firm has already called the regulator. You are asked, informally, whether you knew about the revenue recognition change."
     choices:
@@ -500,6 +518,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 25, max: 80}
     weight: 1
+    years: {from: 1975}
     title: "The sterling position"
     body: "A rate decision is due at noon. Your book is positioned for a cut, and the morning papers have started using the word ‘emergency’."
     choices:
@@ -525,6 +544,7 @@ events:
     age: {min: 30, max: 80}
     weight: 1
     oncePerLife: true
+    years: {from: 1985}
     title: "The exit package"
     body: "The board would like you to leave quietly. The package is generous, conditional on a non-disclosure agreement that covers more than the terms of departure."
     choices:
@@ -551,6 +571,7 @@ events:
     age: {min: 25, max: 80}
     weight: 1
     when: {path: "player.employed", op: "==", value: true}
+    years: {from: 1995}
     title: "A round-trip invoice"
     body: "A supplier invoice has been paid, and the same amount has come back as a ‘consulting credit’ from a company with no website."
     choices:
@@ -575,6 +596,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 28, max: 80}
     weight: 1
+    years: {from: 1990}
     title: "The pension deficit"
     body: "The scheme actuary puts the deficit at a number with nine figures. The company can fund it, restructure it, or sell the division that carries it."
     choices:
@@ -624,6 +646,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 22, max: 80}
     weight: 2
+    years: {from: 1987}
     title: "The open"
     body: "The market opens gap-down on a headline from overseas. Your stops are close and the liquidity is not where the screen says it is."
     choices:

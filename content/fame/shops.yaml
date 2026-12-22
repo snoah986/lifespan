@@ -1,0 +1,26 @@
+# Parody shops by era and kind of neighbourhood. None sells furniture or homes: the Home page does that.
+kind: shops
+id: shops_by_era
+shops:
+  - { id: ldn_bramleys, name: Bramley & Vane, kind: department, cities: [london], neighbourhoods: [middle, upper], from: 1945, to: 2020, itemKinds: [clothing, shoes, watch, jewellery, gift, music, book], priceBp: 11500 }
+  - { id: ldn_pattersons, name: Patterson’s, kind: high_street, cities: [london], from: 1945, to: 2008, itemKinds: [clothing, shoes, music, game, book, gift, phone], priceBp: 9500 }
+  - { id: ldn_market, name: The Saturday market, kind: market, cities: [london], neighbourhoods: [working, middle], from: 1945, itemKinds: [clothing, shoes, food, gift, music], priceBp: 7000 }
+  - { id: ldn_corner, name: Okafor & Daughters, kind: corner_shop, cities: [london], from: 1958, itemKinds: [food, gift, phone], priceBp: 11000 }
+  - { id: ldn_cycle, name: Tanner’s Cycles & Second-hand, kind: second_hand, cities: [london], from: 1945, itemKinds: [bike, music, book, watch, jewellery], priceBp: 6500 }
+  - { id: ldn_electric, name: Voltage, kind: electronics, cities: [london], from: 1972, itemKinds: [phone, computer, game, music, watch], priceBp: 10000 }
+  - { id: ldn_boutique, name: Maison Quill, kind: boutique, cities: [london], neighbourhoods: [upper], from: 1965, itemKinds: [clothing, shoes, watch, jewellery], priceBp: 16000 }
+  - { id: uk_catalogue, name: The Fireside catalogue, kind: catalogue, cities: [london], from: 1950, to: 2009, itemKinds: [clothing, shoes, game, bike, gift, music], priceBp: 11000 }
+  - { id: nyc_halpern, name: Halpern’s Fifth, kind: department, cities: [new_york], neighbourhoods: [middle, upper], from: 1945, itemKinds: [clothing, shoes, watch, jewellery, gift, music, book], priceBp: 12000 }
+  - { id: nyc_fivedime, name: Dell’s Five & Dime, kind: high_street, cities: [new_york], from: 1945, to: 1997, itemKinds: [clothing, shoes, music, game, book, gift], priceBp: 8500 }
+  - { id: nyc_bodega, name: Bodega Milagros, kind: corner_shop, cities: [new_york], from: 1950, itemKinds: [food, gift, phone], priceBp: 11000 }
+  - { id: nyc_pawn, name: Three Balls Pawn, kind: second_hand, cities: [new_york], neighbourhoods: [working, middle], from: 1945, itemKinds: [bike, music, book, watch, jewellery], priceBp: 6500 }
+  - { id: nyc_circuit, name: Circuit Barn, kind: electronics, cities: [new_york], from: 1972, itemKinds: [phone, computer, game, music, watch], priceBp: 9800 }
+  - { id: nyc_kicks, name: Block & Lace, kind: boutique, cities: [new_york], from: 1978, itemKinds: [shoes, clothing], priceBp: 12000 }
+  - { id: ber_kaufhof, name: Kaufhaus Lindner, kind: department, cities: [berlin], neighbourhoods: [middle, upper], from: 1948, itemKinds: [clothing, shoes, watch, jewellery, gift, music, book], priceBp: 11500 }
+  - { id: ber_laden, name: Laden Krüger, kind: high_street, cities: [berlin], from: 1945, itemKinds: [clothing, shoes, music, game, book, gift, phone], priceBp: 9500 }
+  - { id: ber_markt, name: The Turkish market on the canal, kind: market, cities: [berlin], neighbourhoods: [working, middle], from: 1968, itemKinds: [clothing, food, gift, shoes], priceBp: 7000 }
+  - { id: ber_floh, name: The Sunday flea market, kind: second_hand, cities: [berlin], from: 1950, itemKinds: [bike, music, book, watch, jewellery, clothing], priceBp: 6000 }
+  - { id: ber_spaeti, name: Späti Zwölf, kind: corner_shop, cities: [berlin], from: 1990, itemKinds: [food, gift, phone], priceBp: 11500 }
+  - { id: ber_technik, name: Technik Adler, kind: electronics, cities: [berlin], from: 1970, itemKinds: [phone, computer, game, music, watch], priceBp: 10000 }
+  - { id: telephone_office, name: The telephone office, kind: high_street, cities: [london, new_york, berlin], from: 1945, to: 1999, itemKinds: [phone], priceBp: 10000 }
+  - { id: riverbend, name: Riverbend Online, kind: online, cities: [london, new_york, berlin], from: 1999, itemKinds: [phone, computer, game, music, watch, book, clothing, shoes, gift, bike], priceBp: 9000 }

@@ -5,6 +5,7 @@
  * window; firing, preventing or changing a war breaks its World State anchor. Once the timeline has changed, new wars
  * can start from high tension. Every order resolves through the shared action flow and files an Inbox entry.
  */
+import { commandsForces } from './uniform';
 import { breakAnchor } from '../engine/anchors';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { yearOfDay } from '../engine/calendar';
@@ -111,7 +112,7 @@ function anchorForAnchorId(anchorId: string): HistoricalWarAnchor | undefined {
 export function canShapeHistory(sim: Sim): boolean {
   if (playerAge(sim) < 18) return false;
   const s = sim.state;
-  return Boolean(s.politics?.office || s.politics?.regime || s.service?.command || (s.service?.active && s.service.rank >= 3));
+  return Boolean(s.politics?.office || s.politics?.regime || commandsForces(s));
 }
 
 function targetFor(anchor: HistoricalWarAnchor): WarCountry {
