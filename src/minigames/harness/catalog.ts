@@ -382,6 +382,18 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'mill_maintenance_1980s', jobId: 'maintenance_electrician', label: 'Maintenance electrician', palette: '1980s' },
       { id: 'site_electrician_2000s', jobId: 'site_electrician', label: 'Site electrician', palette: '2000s' },
       { id: 'server_floor_2020s', jobId: 'data_centre_engineer', label: 'Data centre engineer', palette: '2020s' },
+    archetype: 'legal_argument',
+    moduleId: 'legal_argument',
+    name: 'Legal Argument',
+    blurb: 'Match the right point of law and the right piece of evidence to each challenge before the clock runs out.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, analytical: 14, publicSpeaking: 14, languageAptitude: 13 },
+    skins: skins([
+      { id: 'magistrates_1950s', jobId: 'solicitor', label: 'Duty solicitor', palette: '1950s' },
+      { id: 'legal_aid_1970s', jobId: 'solicitor', label: 'Legal aid solicitor', palette: '1970s' },
+      { id: 'commercial_1980s', jobId: 'barrister', label: 'Commercial counsel', palette: '1980s' },
+      { id: 'tribunal_2000s', jobId: 'solicitor', label: 'Employment lawyer', palette: '2000s' },
+      { id: 'digital_2020s', jobId: 'solicitor', label: 'Data lawyer', palette: '2020s' },
     ]),
   },
 ];
