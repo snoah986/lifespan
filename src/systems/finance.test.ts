@@ -3,7 +3,8 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { add, multiply } from '../engine/money';
-import { buyHome, contribute, homePrice, homePurchase, mortgageWeeklyPayment, sellHome } from './finance';
+import { buyHome, contribute, homePrice, homePurchase, mortgageWeeklyPayment, sellHome, tickFinance, weeklyCosts, weeklyIncome } from './finance';
+import { startJob } from './career';
 
 const content = loadContentDir('content');
 
@@ -48,5 +49,19 @@ describe('household balance sheet', () => {
     const deal = homePurchase(game.sim, 'fixed');
     const weekly = mortgageWeeklyPayment(deal.mortgage, 600, 25);
     expect(deal.monthly.units).toBe(multiply(weekly, 52 / 12).units);
+  });
+
+  it('pays inherited family debt from a small share of positive income', () => {
+    const game = Game.start(createLifeState('finance-family-debt', { year: 1980 }, content), content);
+    game.state.player.birthDay = game.state.day - 25 * 365;
+    game.state.player.education.stage = 'finished';
+    startJob(game.sim, 'factory_worker', 1);
+    const net = weeklyIncome(game.sim).units - weeklyCosts(game.sim).units;
+    expect(net).toBeGreaterThan(0n);
+    game.state.family = { reputation: 50, tags: [], debt: { currency: game.state.player.money.currency, units: net * 100n }, handovers: [] };
+    const cashBefore = game.state.player.money.units;
+    tickFinance(game.sim, 4);
+    expect(game.state.family.debt.units).toBe(net * 100n - net * 4n / 10n);
+    expect(game.state.player.money.units).toBeGreaterThan(cashBefore);
   });
 });

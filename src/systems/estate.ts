@@ -242,8 +242,16 @@ export function settleEstate(sim: Sim): void {
   if (heirs.length === 0) return;
   const estate = add(netWorth(p), portfolioNetWorth(sim));
   if (estate.units <= 0n) {
-    if (estate.units < 0n) recordFamilyDebt(s, { currency: estate.currency, units: -estate.units });
-    addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: 'The debts outweighed what was left. The estate has been wound up; the unpaid balance passes with the family name to the next generation, debts included.' });
+    if (estate.units < 0n) {
+      recordFamilyDebt(s, { currency: estate.currency, units: -estate.units });
+      // Insolvent estates cannot hand the secured assets to the heir and also pass on the same shortfall.
+      // The home, vehicle, savings and investment property are sold or claimed by creditors at settlement.
+      sim.state.player.assets = undefined;
+      if (sim.state.property) sim.state.property.owned = [];
+    }
+    addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: estate.units < 0n
+      ? 'The debts outweighed what was left. Creditors claimed the home and other assets; the unpaid balance passes with the family name as family debt.'
+      : 'There was nothing left to divide. The estate has been wound up.' });
     return;
   }
   const weights = heirEntries.map((entry) => Math.max(1, entry.weight));

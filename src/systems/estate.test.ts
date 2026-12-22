@@ -104,5 +104,6 @@ describe('estate: the will editor', () => {
     settleEstate(game.sim);
     expect(child.inheritance).toBeUndefined();
     expect(game.state.family?.debt).toEqual(money(game.state.player.money.currency, 5000000n));
+    expect(game.state.player.assets).toBeUndefined();
   });
 });

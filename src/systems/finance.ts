@@ -179,6 +179,20 @@ export function tickFinance(sim: Sim, weeks: number): void {
   if (weeks <= 0) return;
   const net = sub(weeklyIncome(sim), weeklyCosts(sim));
   addMoney(sim, multiply(net, weeks));
+  // Unpaid family debt is a real household obligation: use a modest share of surplus income,
+  // while never taking cash below zero or charging interest behind the player's back.
+  const family = sim.state.family;
+  if (family && family.debt.units > 0n && net.units > 0n && family.debt.currency === sim.state.player.money.currency) {
+    const available = sim.state.player.money.units > 0n ? sim.state.player.money.units : 0n;
+    const scheduled = multiply(net, Math.min(weeks, 52) * 0.1).units;
+    const paid = [family.debt.units, available, scheduled].reduce((smallest, value) => value < smallest ? value : smallest);
+    if (paid > 0n) {
+      family.debt = { currency: family.debt.currency, units: family.debt.units - paid };
+      addMoney(sim, { currency: family.debt.currency, units: -paid });
+      const legacy = sim.state.legacy.find((member) => member.id === sim.state.player.id);
+      if (legacy) legacy.familyDebt = family.debt;
+    }
+  }
   const assets = sim.state.player.assets;
   if (assets) {
     const oldCpi = sim.economy.priceIndex(sim.state.country, assets.lastValuationDay);
