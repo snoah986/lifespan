@@ -89,7 +89,7 @@ describe('Work & school menu', () => {
   it('shows a child school and clubs, never the forces, spying or doors', () => {
     const pages = ids(life(8));
     expect(pages).toEqual(['today', 'school', 'clubs']);
-    expect(workMenu(life(8)).more.map((p) => p.id)).toEqual(['football']);
+    expect(workMenu(life(8)).more.map((p) => p.id)).toEqual(['football', 'sport']);
   });
 
   it('names an adult’s job, and links a career that lives in another section', () => {

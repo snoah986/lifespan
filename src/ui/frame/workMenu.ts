@@ -80,6 +80,10 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   if (kinds.has('football') || kinds.has('football_post')) pages.push({ id: 'football', label: 'Football' });
   else if (age >= 5 && (age <= 25 || p.football)) more.push({ id: 'football', label: 'Football', hint: p.football ? 'Your playing record.' : 'Join a local club.' });
 
+  const sport = s.sport && s.sport.sportId !== 'football' ? s.sport : undefined;
+  if (kinds.has('sport')) pages.push({ id: 'sport', label: 'Sport' });
+  else if (sport || (age >= 8 && age <= 35)) more.push({ id: 'sport', label: 'Other sports', hint: sport ? 'Your sporting record.' : 'Boxing, rugby, athletics and more.' });
+
   const careerOpen = !later.includes('career');
   if (kinds.has('job') && p.job) pages.push({ id: 'career', label: careerById(p.job.careerId)?.titles[p.job.level] ?? 'Your job' });
   else if (careerOpen && age >= 16) more.push({ id: 'career', label: 'Work record', hint: 'Every job you have had.' });

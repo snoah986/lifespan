@@ -8,6 +8,7 @@ import type { StreetLocationKind, StreetViewProps } from '../../contracts/render
 import type { SceneLayout } from './layout';
 import type { ResolvedPalette } from './palette';
 import type { PlacedBuilding, PlacedStreet } from './plan';
+import { byCity } from '../../world/countries';
 
 export interface DrawContext {
   readonly palette: ResolvedPalette;
@@ -71,6 +72,30 @@ function mixToward(a: number, b: number, t: number): number {
 }
 
 /** Distant London rooftops, chimneys, a gasometer and a spire. Parallaxed by the renderer. */
+/** How tall distant blocks stand, by decade: low roofs first, tower blocks later, hero towers last. */
+function eraSkylineScale(era: LayoutEra): number {
+  switch (era) {
+    case '1940s':
+    case '1950s':
+      return 1;
+    case '1960s':
+    case '1970s':
+      return 1.5;
+    case '1980s':
+    case '1990s':
+      return 2;
+    case '2000s':
+    case '2010s':
+    case '2020s':
+      return 2.5;
+    case 'future':
+      return 3.1;
+  }
+}
+
+type LayoutEra = ResolvedPalette['id'];
+
+/** Distant city rooftops, towers and landmarks, keyed by city and era. Parallaxed by the renderer. */
 export function drawFarSkyline(
   g: Graphics,
   ctx: DrawContext,
@@ -81,6 +106,8 @@ export function drawFarSkyline(
   const span = Math.max(layout.width * 2.2, street.worldWidth * 0.75);
   const base = layout.horizonY + layout.height * 0.015;
   const unit = layout.height * 0.035;
+  const scale = eraSkylineScale(th.id);
+  const city = th.city;
   let seed = skylineSeed | 0;
   const next = (): number => {
     seed = (seed * 1664525 + 1013904223) | 0;
@@ -88,49 +115,146 @@ export function drawFarSkyline(
   };
 
   for (let x = -layout.width * 0.1; x < span; x += unit * (1.4 + next() * 1.6)) {
-    const height = unit * (1.4 + next() * 4.2);
-    const width = unit * (1.6 + next() * 2.4);
+    const height = unit * (1.4 + next() * 4.2) * scale;
+    const width = unit * (1.6 + next() * 2.4) * (byCity(city, { london: 1, new_york: 0.85, berlin: 1 }));
     g.rect(x, base - height, width, height).fill({
       color: next() > 0.5 ? th.farBuilding : th.farBuildingAlt,
       alpha: 0.9,
     });
-    // Roof line and chimney.
+    // Roof line.
     g.rect(x, base - height, width, Math.max(2, unit * 0.12)).fill({ color: th.roofDark, alpha: 0.5 });
-    if (next() > 0.55) {
-      g.rect(x + width * 0.68, base - height - unit * 0.7, width * 0.14, unit * 0.7).fill({
-        color: th.farBuildingAlt,
-      });
+    const roofRoll = next();
+    switch (city) {
+      case 'london': {
+        // Chimneys and the odd pitched roof.
+        if (roofRoll > 0.55) {
+          g.rect(x + width * 0.68, base - height - unit * 0.7, width * 0.14, unit * 0.7).fill(
+            { color: th.farBuildingAlt },
+          );
+        }
+        if (roofRoll < 0.22) {
+          g.poly([x, base - height, x + width / 2, base - height - unit * 0.9, x + width, base - height]).fill({
+            color: th.roofDark,
+            alpha: 0.55,
+          });
+        }
+        break;
+      }
+      case 'new_york': {
+        // Water towers and stepped setbacks on the taller blocks.
+        if (roofRoll > 0.72) {
+          g.rect(x + width * 0.3, base - height - unit * 0.9, width * 0.36, unit * 0.6).fill({
+            color: th.roofDark,
+            alpha: 0.8,
+          });
+          g.rect(x + width * 0.46, base - height - unit * 0.3, width * 0.05, unit * 0.3).fill({
+            color: th.farBuilding,
+          });
+        }
+        if (roofRoll < 0.2 && height > unit * 4) {
+          g.rect(x + width * 0.2, base - height - unit * 0.5, width * 0.6, unit * 0.5).fill({
+            color: th.farBuildingAlt,
+            alpha: 0.9,
+          });
+        }
+        break;
+      }
+      default: {
+        // Berlin: flat roofs, chimneys and the odd Plattenbau slab.
+        if (roofRoll > 0.7) {
+          g.rect(x + width * 0.6, base - height - unit * 0.5, width * 0.12, unit * 0.5).fill({
+            color: th.farBuildingAlt,
+          });
+        }
+          if (roofRoll < 0.16) {
+          g.rect(x - unit * 0.2, base - height + unit * 0.4, width + unit * 0.4, Math.max(2, unit * 0.14)).fill({
+            color: th.roofDark,
+            alpha: 0.45,
+          });
+        }
+        break;
+      }
     }
   }
 
-  // Gasometer.
-  const gx = span * 0.42;
-  g.rect(gx, base - unit * 4.4, unit * 5.2, unit * 4.4).fill({ color: th.farBuildingAlt, alpha: 0.85 });
-  g.ellipse(gx + unit * 2.6, base - unit * 4.4, unit * 2.6, unit * 0.6).fill({
-    color: th.farBuilding,
-    alpha: 0.9,
-  });
-  for (let i = 1; i < 4; i += 1) {
-    g.rect(gx, base - unit * 4.4 + (unit * 4.4 * i) / 4, unit * 5.2, Math.max(1, unit * 0.1)).fill({
-      color: th.farBuilding,
-      alpha: 0.5,
-    });
+  switch (city) {
+    case 'london': {
+      // Gasometer (industrial era) or observation wheel (later era).
+      if (th.id === '1940s' || th.id === '1950s' || th.id === '1960s' || th.id === '1970s' || th.id === '1980s') {
+        const gx = span * 0.42;
+        g.rect(gx, base - unit * 4.4, unit * 5.2, unit * 4.4).fill({ color: th.farBuildingAlt, alpha: 0.85 });
+        g.ellipse(gx + unit * 2.6, base - unit * 4.4, unit * 2.6, unit * 0.6).fill({
+          color: th.farBuilding,
+          alpha: 0.9,
+        });
+        for (let i = 1; i < 4; i += 1) {
+          g.rect(gx, base - unit * 4.4 + (unit * 4.4 * i) / 4, unit * 5.2, Math.max(1, unit * 0.1)).fill({
+            color: th.farBuilding,
+            alpha: 0.5,
+          });
+        }
+      } else {
+        const wx = span * 0.42;
+        const wr = unit * 3.4;
+        g.circle(wx, base - wr, wr).stroke({ width: Math.max(2, unit * 0.18), color: th.farBuilding, alpha: 0.7 });
+        for (let i = 0; i < 8; i += 1) {
+          const a = (Math.PI * 2 * i) / 8;
+          g.moveTo(wx, base - wr).lineTo(wx + Math.cos(a) * wr, base - wr + Math.sin(a) * wr).stroke({ width: Math.max(1, unit * 0.08), color: th.farBuildingAlt, alpha: 0.6 });
+        }
+      }
+      // Church spire.
+      const sx = span * 0.78;
+      g.poly([
+        sx,
+        base,
+        sx + unit * 1.1,
+        base - unit * 6.4,
+        sx + unit * 2.2,
+        base,
+      ]).fill({ color: th.farBuilding, alpha: 0.95 });
+      g.rect(sx + unit * 0.55, base - unit * 2.6, unit * 1.1, unit * 2.6).fill({
+        color: th.farBuildingAlt,
+        alpha: 0.95,
+      });
+      break;
+    }
+    case 'new_york': {
+      // A tall hero tower with a stepped crown, plus a crane for later eras.
+      const hx = span * 0.46;
+      const hh = unit * (5.5 + scale * 1.5);
+      g.rect(hx, base - hh, unit * 2.4, hh).fill({ color: th.farBuilding, alpha: 0.95 });
+      g.rect(hx + unit * 0.4, base - hh - unit * 0.9, unit * 1.6, unit * 0.9).fill({ color: th.farBuildingAlt, alpha: 0.95 });
+      g.rect(hx + unit * 0.8, base - hh - unit * 1.6, unit * 0.8, unit * 0.7).fill({ color: th.farBuilding, alpha: 0.95 });
+      g.rect(hx + unit * 1.14, base - hh - unit * 2.6, unit * 0.14, unit * 1.0).fill({ color: th.farBuildingAlt });
+      if (th.id === '1970s' || th.id === '1980s' || th.id === '1990s' || th.id === '2000s' || th.id === '2010s' || th.id === '2020s') {
+        const cx = span * 0.24;
+        const ch = unit * 8;
+        g.moveTo(cx, base).lineTo(cx, base - ch).stroke({ width: Math.max(2, unit * 0.14), color: th.roofDark, alpha: 0.8 });
+        g.moveTo(cx, base - ch).lineTo(cx + unit * 5, base - ch + unit * 0.8).stroke({ width: Math.max(1.4, unit * 0.1), color: th.roofDark, alpha: 0.8 });
+        g.moveTo(cx + unit * 4.4, base - ch + unit * 0.72).lineTo(cx + unit * 4.4, base - ch + unit * 2.4).stroke({ width: Math.max(1, unit * 0.07), color: th.roofDark, alpha: 0.7 });
+      }
+      break;
+    }
+    default: {
+      // Berlin: TV tower with sphere and spire, plus a low wall/tower line.
+      const tx = span * 0.42;
+      const thH = unit * (7 + scale * 1.4);
+      g.rect(tx, base - thH, Math.max(2, unit * 0.34), thH).fill({ color: th.farBuildingAlt, alpha: 0.95 });
+      g.circle(tx + unit * 0.17, base - thH * 0.72, unit * 1.05).fill({ color: th.farBuilding, alpha: 0.95 });
+      g.poly([
+        tx + unit * 0.17,
+        base - thH - unit * 1.8,
+        tx,
+        base - thH,
+        tx + unit * 0.34,
+        base - thH,
+      ]).fill({ color: th.farBuildingAlt, alpha: 0.95 });
+      // A second lower TV mast too.
+      const mx = span * 0.72;
+      g.rect(mx, base - unit * 6, Math.max(1.4, unit * 0.16), unit * 6).fill({ color: th.farBuilding, alpha: 0.85 });
+      break;
+    }
   }
-
-  // Church spire.
-  const sx = span * 0.78;
-  g.poly([
-    sx,
-    base,
-    sx + unit * 1.1,
-    base - unit * 6.4,
-    sx + unit * 2.2,
-    base,
-  ]).fill({ color: th.farBuilding, alpha: 0.95 });
-  g.rect(sx + unit * 0.55, base - unit * 2.6, unit * 1.1, unit * 2.6).fill({
-    color: th.farBuildingAlt,
-    alpha: 0.95,
-  });
 }
 
 /* ------------------------------------------------------------------- road */
@@ -165,10 +289,49 @@ export function drawRoad(g: Graphics, ctx: DrawContext, spanWidth?: number): voi
     g.rect(x, laneY, 54 * s, 4 * s).fill({ color: th.roadLine, alpha: 0.7 });
   }
 
-  // Double yellow line by the kerb (London).
-  const yellow = 0xd8b13a;
-  g.rect(0, layout.roadY + 10 * s, span, 2.4 * s).fill({ color: yellow, alpha: 0.55 });
-  g.rect(0, layout.roadY + 15 * s, span, 2.4 * s).fill({ color: yellow, alpha: 0.55 });
+  // City road markings: double yellow by the kerb (London), yellow centre pair (New York), tram rails (Berlin).
+  const yellow = byCity(th.city, { london: 0xd8b13a, new_york: 0xe0b23a, berlin: 0xd8b13a });
+  switch (th.city) {
+    case 'london': {
+      g.rect(0, layout.roadY + 10 * s, span, 2.4 * s).fill({ color: yellow, alpha: 0.55 });
+      g.rect(0, layout.roadY + 15 * s, span, 2.4 * s).fill({ color: yellow, alpha: 0.55 });
+      break;
+    }
+    case 'new_york': {
+      const midY = layout.roadY + (layout.height - layout.roadY) * 0.44;
+      g.rect(0, midY - 5 * s, span, 2.4 * s).fill({ color: yellow, alpha: 0.7 });
+      g.rect(0, midY + 3 * s, span, 2.4 * s).fill({ color: yellow, alpha: 0.7 });
+      // White kerb line and a zebra crossing every few slots.
+      g.rect(0, layout.roadY + 6 * s, span, 2 * s).fill({ color: 0xe8e4d8, alpha: 0.35 });
+      for (let x = 180 * s; x < span; x += 640 * s) {
+        for (let i = 0; i < 7; i += 1) {
+          g.rect(x + i * 14 * s, layout.roadY + (layout.height - layout.roadY) * 0.08, 7 * s, (layout.height - layout.roadY) * 0.8).fill({
+            color: 0xe8e4d8,
+            alpha: 0.42,
+          });
+        }
+      }
+      break;
+    }
+    default: {
+      // Berlin: tram rails and a cycle strip.
+      const railY = layout.roadY + (layout.height - layout.roadY) * 0.58;
+      g.rect(0, railY, span, 1.6 * s).fill({ color: 0xb8bcc0, alpha: 0.55 });
+      g.rect(0, railY + 16 * s, span, 1.6 * s).fill({ color: 0xb8bcc0, alpha: 0.55 });
+      const cycleY = layout.roadY + (layout.height - layout.roadY) * 0.18;
+      g.rect(0, cycleY, span, 2.4 * s).fill({ color: th.accent, alpha: 0.35 });
+      for (let x = 0; x < span; x += 300 * s) {
+        g.rect(x, cycleY + 6 * s, 36 * s, 2 * s).fill({ color: th.roadLine, alpha: 0.4 });
+      }
+      break;
+    }
+  }
+  // Future lanes glow faintly along the road.
+  if (th.id === 'future') {
+    const glowY = layout.roadY + (layout.height - layout.roadY) * 0.62;
+    g.rect(0, glowY, span, 1.6 * s).fill({ color: th.accent, alpha: 0.45 });
+    g.rect(0, glowY + 10 * s, span, 1.2 * s).fill({ color: th.accent, alpha: 0.25 });
+  }
 
   // Drain covers.
   for (let x = 160 * s; x < span; x += 420 * s) {
@@ -241,37 +404,106 @@ function drawTerrace(g: Graphics, ctx: DrawContext, b: PlacedBuilding): void {
   const condition = b.condition;
   const grime = (1 - condition) * 0.2;
 
-  // Front garden wall and railings.
   const gardenH = layout.pavementY - base;
-  g.rect(x + w * 0.03, base, w * 0.94, Math.max(6, gardenH)).fill({ color: th.brick, alpha: 0.9 });
-  g.rect(x + w * 0.03, base, w * 0.94, Math.max(2, 2.4 * s)).fill({ color: th.mortar, alpha: 0.7 });
-  for (let rx = x + w * 0.06; rx < x + w * 0.94; rx += 7 * s) {
-    g.rect(rx, base - 13 * s, Math.max(1, 1.4 * s), 13 * s).fill({ color: th.ink, alpha: 0.65 });
+
+  // Front garden wall and railings (London), stoop (New York), or railed frontage (Berlin).
+  switch (th.city) {
+    case 'new_york': {
+      // Brownstone stoop: four widening stone steps from the door down to the pavement.
+      const stoopW = w * 0.24;
+      const stoopX = x + w * 0.12;
+      for (let step = 0; step < 4; step += 1) {
+        const sy = base + (gardenH * step) / 4;
+        const inset = step * w * 0.012;
+        g.rect(stoopX - inset, sy, stoopW + inset * 2, Math.max(3, gardenH / 4)).fill({
+          color: th.trim,
+        }).stroke({ width: 1.6 * s, color: th.ink });
+      }
+      // Low areaway railings either side of the stoop.
+      for (let rx = x + w * 0.03; rx < x + w * 0.12; rx += 7 * s) {
+        g.rect(rx, base - 12 * s, Math.max(1, 1.4 * s), 12 * s).fill({ color: th.ink, alpha: 0.65 });
+      }
+      for (let rx = x + w * 0.88; rx < x + w * 0.97; rx += 7 * s) {
+        g.rect(rx, base - 12 * s, Math.max(1, 1.4 * s), 12 * s).fill({ color: th.ink, alpha: 0.65 });
+      }
+      g.rect(x + w * 0.03, base - 14 * s, w * 0.09, 2 * s).fill({ color: th.ink, alpha: 0.65 });
+      g.rect(x + w * 0.88, base - 14 * s, w * 0.09, 2 * s).fill({ color: th.ink, alpha: 0.65 });
+      break;
+    }
+    default: {
+      g.rect(x + w * 0.03, base, w * 0.94, Math.max(6, gardenH)).fill({ color: th.brick, alpha: 0.9 });
+      g.rect(x + w * 0.03, base, w * 0.94, Math.max(2, 2.4 * s)).fill({ color: th.mortar, alpha: 0.7 });
+      for (let rx = x + w * 0.06; rx < x + w * 0.94; rx += 7 * s) {
+        g.rect(rx, base - 13 * s, Math.max(1, 1.4 * s), 13 * s).fill({ color: th.ink, alpha: 0.65 });
+      }
+      g.rect(x + w * 0.06, base - 15 * s, w * 0.88, 2 * s).fill({ color: th.ink, alpha: 0.65 });
+      switch (th.city) {
+        case 'berlin': {
+          // Clipped hedge along the front garden.
+          for (let hx = x + w * 0.1; hx < x + w * 0.9; hx += 11 * s) {
+            g.circle(hx, base + gardenH * 0.35, 4.5 * s).fill({ color: th.foliageDark, alpha: 0.8 });
+          }
+          break;
+        }
+        default: {
+        }
+      }
+      break;
+    }
   }
-  g.rect(x + w * 0.06, base - 15 * s, w * 0.88, 2 * s).fill({ color: th.ink, alpha: 0.65 });
 
   // Body.
   g.rect(x, top, w, h).fill({ color: wall }).stroke({ width: inkWidth(ctx, 3.2), color: th.ink });
+  // Berlin Altbau stucco band over the ground floor; New York brownstone stone course.
+  switch (th.city) {
+    case 'berlin': {
+      g.rect(x, top + h * 0.52, w, h * 0.045).fill({ color: th.wallAlt, alpha: 0.9 });
+      break;
+    }
+    case 'new_york': {
+      g.rect(x, top + h * 0.5, w, h * 0.035).fill({ color: th.trim, alpha: 0.55 });
+      break;
+    }
+    default: {
+    }
+  }
 
-  // Brick courses.
+  // Brick courses (lighter on stucco and stone).
   const course = Math.max(6, h * 0.035);
   for (let cy = top + course; cy < base - 2; cy += course) {
     g.rect(x + 1.5 * s, cy, w - 3 * s, Math.max(0.8, 1.1 * s)).fill({
       color: th.mortar,
-      alpha: 0.4,
+      alpha: byCity(th.city, { london: 0.4, new_york: 0.22, berlin: 0.22 }),
     });
   }
 
   if (grime > 0.02) g.rect(x, top, w, h).fill({ color: 0x241a12, alpha: grime });
 
-  // Roof.
-  const roofH = Math.max(16, h * 0.17);
-  g.poly([x - 6 * s, top, x + w / 2, top - roofH, x + w + 6 * s, top])
-    .fill({ color: th.roof })
-    .stroke({ width: inkWidth(ctx, 3.4), color: th.ink });
-  g.moveTo(x + w * 0.18, top - roofH * 0.55)
-    .lineTo(x + w * 0.82, top - roofH * 0.55)
-    .stroke({ width: 2 * s, color: th.roofDark, alpha: 0.7 });
+  // Roof: London pitched, New York flat cornice, Berlin shallow pitch.
+  const roofH = byCity(th.city, { london: Math.max(16, h * 0.17), new_york: Math.max(9, h * 0.06), berlin: Math.max(12, h * 0.11) });
+  switch (th.city) {
+    case 'new_york': {
+      g.rect(x - 5 * s, top - roofH, w + 10 * s, roofH).fill({ color: th.roof }).stroke({ width: inkWidth(ctx, 3.4), color: th.ink });
+      g.rect(x - 2 * s, top - roofH * 0.45, w + 4 * s, Math.max(1.4, roofH * 0.22)).fill({ color: th.trim, alpha: 0.85 });
+      break;
+    }
+    case 'berlin': {
+      g.poly([x - 4 * s, top, x + w / 2, top - roofH, x + w + 4 * s, top])
+        .fill({ color: th.roof })
+        .stroke({ width: inkWidth(ctx, 3.4), color: th.ink });
+      g.rect(x - 2 * s, top - 3 * s, w + 4 * s, 5 * s).fill({ color: th.wallAlt }).stroke({ width: 1.4 * s, color: th.ink });
+      break;
+    }
+    default: {
+      g.poly([x - 6 * s, top, x + w / 2, top - roofH, x + w + 6 * s, top])
+        .fill({ color: th.roof })
+        .stroke({ width: inkWidth(ctx, 3.4), color: th.ink });
+      g.moveTo(x + w * 0.18, top - roofH * 0.55)
+        .lineTo(x + w * 0.82, top - roofH * 0.55)
+        .stroke({ width: 2 * s, color: th.roofDark, alpha: 0.7 });
+      break;
+    }
+  }
 
   // Chimney.
   if (b.hasChimney) {
@@ -366,6 +598,25 @@ function drawTerrace(g: Graphics, ctx: DrawContext, b: PlacedBuilding): void {
       width: 1.6 * s,
       color: th.ink,
     });
+    switch (th.city) {
+      case 'new_york': {
+        // Stone lintel above the window.
+        g.rect(wx - 3 * s, wy - 5 * s, ww + 6 * s, 4 * s).fill({ color: th.trim, alpha: 0.9 }).stroke({
+          width: 1.2 * s,
+          color: th.ink,
+          alpha: 0.7,
+        });
+        break;
+      }
+      case 'berlin': {
+        // Fold-back shutters either side of the frame.
+        g.rect(wx - 6 * s, wy, 4 * s, wh).fill({ color: th.wallAlt, alpha: 0.9 }).stroke({ width: 1.1 * s, color: th.ink, alpha: 0.7 });
+        g.rect(wx + ww + 2 * s, wy, 4 * s, wh).fill({ color: th.wallAlt, alpha: 0.9 }).stroke({ width: 1.1 * s, color: th.ink, alpha: 0.7 });
+        break;
+      }
+      default: {
+      }
+    }
     if (fancy && condition < 0.45) {
       // Boarded over.
       g.rect(wx, wy, ww, wh).fill({ color: th.mortar, alpha: 0.92 }).stroke({
@@ -459,6 +710,38 @@ function drawTerrace(g: Graphics, ctx: DrawContext, b: PlacedBuilding): void {
     }
   }
 
+  // New York iron fire escape: two platforms and a zig-zag stair over the window column.
+  if (b.hasFireEscape) {
+    const fx = x + w * 0.58;
+    const fw = winW * 1.3;
+    const platformY = [upperY + winH + 3 * s, groundY + winH + 3 * s];
+    for (let i = 0; i < platformY.length; i += 1) {
+      const py = platformY[i]!;
+      g.rect(fx, py, fw, 3.4 * s).fill({ color: th.ink, alpha: 0.85 });
+      g.rect(fx, py - 13 * s, fw, 1.8 * s).fill({ color: th.ink, alpha: 0.75 });
+      for (let bar = 0; bar < 5; bar += 1) {
+        g.rect(fx + (bar * fw) / 4, py - 13 * s, Math.max(1, 1.2 * s), 13 * s).fill({ color: th.ink, alpha: 0.7 });
+      }
+    }
+    if (platformY.length === 2) {
+      const a = platformY[1]!;
+      const bY = platformY[0]!;
+      g.moveTo(fx + fw * 0.2, a).lineTo(fx + fw * 0.8, bY).stroke({ width: 2 * s, color: th.ink, alpha: 0.75 });
+    }
+  }
+
+  // Berlin Altbau balcony with iron railing in front of the upper window.
+  if (b.hasBalcony) {
+    const bx = x + w * 0.58;
+    const balW = winW * 1.28;
+    const balY = upperY + winH - 6 * s;
+    g.rect(bx - 4 * s, balY, balW + 8 * s, 4 * s).fill({ color: th.wallAlt }).stroke({ width: 1.4 * s, color: th.ink });
+    for (let bar = 0; bar < 6; bar += 1) {
+      g.rect(bx - 2 * s + (bar * (balW + 4 * s)) / 5, balY - 13 * s, Math.max(1, 1.3 * s), 13 * s).fill({ color: th.ink, alpha: 0.75 });
+    }
+    g.rect(bx - 4 * s, balY - 15 * s, balW + 8 * s, 2.4 * s).fill({ color: th.ink, alpha: 0.8 });
+  }
+
   if (th.weather === 'snow') {
     g.poly([x - 6 * s, top, x + w / 2, top - roofH, x + w + 6 * s, top]).fill({
       color: th.snow,
@@ -507,6 +790,23 @@ function drawShop(g: Graphics, ctx: DrawContext, b: PlacedBuilding): void {
       color: SIGN_INK,
       alpha: 0.92,
     });
+  }
+  // Late-era neon strip (1980s onward), a small glow above the fascia.
+  if (b.hasNeon) {
+    g.roundRect(x + w * 0.08, fasciaY - h * 0.06, w * 0.84, h * 0.038, 2 * s).fill({
+      color: th.accent,
+      alpha: 0.85,
+    });
+    g.rect(x + w * 0.1, fasciaY - h * 0.06, w * 0.8, 1.4 * s).fill({ color: 0xffffff, alpha: 0.35 });
+  }
+  // City shopfront cue: New York roll-down security shutter beside the window (closed at night).
+  switch (th.city) {
+    case 'new_york': {
+      g.rect(x + w * 0.74, fasciaY + fasciaH * 0.4, w * 0.03, h * 0.34).fill({ color: th.trim, alpha: 0.8 });
+      break;
+    }
+    default: {
+    }
   }
 
   // Awning.
@@ -691,6 +991,25 @@ function drawPark(g: Graphics, ctx: DrawContext, b: PlacedBuilding): void {
     alpha: 0.8,
   });
 
+  // City park cues: Berlin pond, New York basketball hoop.
+  switch (th.city) {
+    case 'berlin': {
+      g.ellipse(x + w * 0.28, layout.pavementY - 11 * s, w * 0.12, 8 * s).fill({ color: th.window, alpha: 0.75 }).stroke({ width: 1.4 * s, color: th.ink });
+      g.ellipse(x + w * 0.24, layout.pavementY - 13 * s, w * 0.04, 2 * s).fill({ color: 0xffffff, alpha: 0.3 });
+      break;
+    }
+    case 'new_york': {
+      const hoopX = x + w * 0.2;
+      const hoopY = base - 34 * s;
+      g.rect(hoopX, hoopY, 2.2 * s, 32 * s).fill({ color: th.ink });
+      g.rect(hoopX - 8 * s, hoopY - 6 * s, 18 * s, 10 * s).fill({ color: SIGN_INK }).stroke({ width: 1.4 * s, color: th.ink });
+      g.circle(hoopX + 1 * s, hoopY + 5 * s, 3 * s).stroke({ width: 1.2 * s, color: 0xb0332b });
+      break;
+    }
+    default: {
+    }
+  }
+
   // Railings.
   const railY = layout.pavementY - 22 * s;
   for (let rx = x + w * 0.03; rx < x + w * 0.97; rx += 8 * s) {
@@ -750,11 +1069,29 @@ function drawBusStop(g: Graphics, ctx: DrawContext, b: PlacedBuilding): void {
   const px = x + w * 0.1;
   g.rect(px, base - layout.height * 0.16, 3.4 * s, layout.height * 0.16).fill({ color: th.ink });
   const signY = base - layout.height * 0.16;
-  g.circle(px + 1.7 * s, signY, 15 * s).fill({ color: 0xc0392b }).stroke({
+  const signColour = byCity(th.city, { london: 0xc0392b, new_york: 0x2f5a8a, berlin: 0x2f8a4a });
+  g.circle(px + 1.7 * s, signY, 15 * s).fill({ color: signColour }).stroke({
     width: inkWidth(ctx, 2.2),
     color: th.ink,
   });
   g.rect(px - 11 * s, signY - 3 * s, 25 * s, 6 * s).fill({ color: SIGN_INK });
+  switch (th.city) {
+    case 'berlin': {
+      // Berlin "H" stop mark on a yellow disc.
+      g.circle(px + 1.7 * s, signY, 10 * s).fill({ color: th.accent, alpha: 0.9 });
+      g.rect(px - 7 * s, signY - 6 * s, 3 * s, 12 * s).fill({ color: 0x2f5a2f });
+      g.rect(px + 4 * s, signY - 6 * s, 3 * s, 12 * s).fill({ color: 0x2f5a2f });
+      g.rect(px - 4 * s, signY - 1.4 * s, 8 * s, 2.8 * s).fill({ color: 0x2f5a2f });
+      break;
+    }
+    case 'new_york': {
+      g.rect(px + 6 * s, signY - 18 * s, 16 * s, 9 * s).fill({ color: SIGN_INK }).stroke({ width: 1.4 * s, color: th.ink });
+      g.rect(px + 8 * s, signY - 15.5 * s, 12 * s, 2 * s).fill({ color: 0x2f5a8a });
+      break;
+    }
+    default: {
+    }
+  }
   // Timetable.
   g.rect(px + 9 * s, signY + 18 * s, 12 * s, 20 * s).fill({ color: SIGN_INK }).stroke({
     width: 1.6 * s,
@@ -858,10 +1195,72 @@ export function drawPostBox(g: Graphics, ctx: DrawContext, x: number): void {
   const s = ctx.scale;
   const base = layout.pavementY + (layout.roadY - layout.pavementY) * 0.5;
   const h = layout.height * 0.07;
+  const colour = byCity(th.city, { london: 0xb0332b, new_york: 0x2f5a4a, berlin: 0xd9b23a });
   g.roundRect(x - 12 * s, base - h, 24 * s, h, 8 * s)
-    .fill({ color: 0xb0332b })
+    .fill({ color: colour })
     .stroke({ width: inkWidth(ctx, 2.2), color: th.ink });
   g.rect(x - 8 * s, base - h * 0.72, 16 * s, 3 * s).fill({ color: th.ink, alpha: 0.6 });
+}
+
+/** Phone box / kiosk: red London call box, New York booth, or Berlin yellow kiosk. */
+export function drawPhoneBox(g: Graphics, ctx: DrawContext, x: number): void {
+  const { palette: th, layout } = ctx;
+  const s = ctx.scale;
+  const base = layout.pavementY + (layout.roadY - layout.pavementY) * 0.32;
+  const h = layout.height * 0.135;
+  const w = h * 0.42;
+  const colour = byCity(th.city, { london: 0xb5332b, new_york: 0x2f4a5a, berlin: 0xd9b23a });
+  g.rect(x - w / 2, base - h, w, h).fill({ color: colour }).stroke({ width: inkWidth(ctx, 2.4), color: th.ink });
+  // Glazed panes in a 2x3 grid.
+  const paneW = w * 0.34;
+  const paneH = h * 0.18;
+  for (let row = 0; row < 3; row += 1) {
+    for (let col = 0; col < 2; col += 1) {
+      g.rect(
+        x - w * 0.38 + col * (paneW + w * 0.12),
+        base - h * 0.86 + row * (paneH + h * 0.06),
+        paneW,
+        paneH,
+      ).fill({ color: th.window, alpha: 0.85 });
+    }
+  }
+  // Crown / roof cap.
+  g.roundRect(x - w * 0.56, base - h - h * 0.1, w * 1.12, h * 0.12, 2 * s).fill({ color: shadeInk(colour) }).stroke({ width: inkWidth(ctx, 2.2), color: th.ink });
+  // Small sign plate.
+  g.rect(x - w * 0.3, base - h * 0.96, w * 0.6, h * 0.07).fill({ color: SIGN_INK, alpha: 0.9 });
+}
+
+/** Wheelie bin for the 1990s onward. */
+export function drawWheelieBin(g: Graphics, ctx: DrawContext, x: number, variant = 0): void {
+  const { palette: th, layout } = ctx;
+  const s = ctx.scale;
+  const base = layout.pavementY + (layout.roadY - layout.pavementY) * 0.66;
+  const h = layout.height * 0.045;
+  const w = h * 0.62;
+  const colours = th.city === 'berlin' ? [0x2f5a3a, 0x2f4a6a, 0x3a3a3a] : [0x2f4a3a, 0x3a3f44, 0x4a5a2f];
+  const colour = colours[variant % colours.length] ?? 0x2f4a3a;
+  g.roundRect(x - w / 2, base - h, w, h, 1.5 * s).fill({ color: colour }).stroke({ width: 1.6 * s, color: th.ink });
+  g.rect(x - w * 0.56, base - h - h * 0.14, w * 1.12, h * 0.16).fill({ color: shadeInk(colour) }).stroke({ width: 1.4 * s, color: th.ink });
+  g.circle(x + w * 0.36, base, h * 0.12).fill({ color: th.ink });
+}
+
+/** New York fire hydrant on the pavement. */
+export function drawHydrant(g: Graphics, ctx: DrawContext, x: number): void {
+  const { palette: th, layout } = ctx;
+  const s = ctx.scale;
+  const base = layout.pavementY + (layout.roadY - layout.pavementY) * 0.3;
+  const h = layout.height * 0.036;
+  g.rect(x - 2.2 * s, base - h, 4.4 * s, h).fill({ color: 0xb03a30 }).stroke({ width: 1.4 * s, color: th.ink });
+  g.rect(x - 5.5 * s, base - h * 0.62, 11 * s, 2.4 * s).fill({ color: 0xb03a30 }).stroke({ width: 1.2 * s, color: th.ink });
+  g.ellipse(x, base - h, 3.4 * s, 2.6 * s).fill({ color: 0xc9c2b0 }).stroke({ width: 1.4 * s, color: th.ink });
+  g.rect(x - 6 * s, base - 1.6 * s, 12 * s, 2 * s).fill({ color: th.kerb });
+}
+
+function shadeInk(colour: number): number {
+  const r = Math.round(((colour >> 16) & 0xff) * 0.72);
+  const gg = Math.round(((colour >> 8) & 0xff) * 0.72);
+  const b = Math.round((colour & 0xff) * 0.72);
+  return (r << 16) | (gg << 8) | b;
 }
 
 export function drawCar(

@@ -6,6 +6,7 @@ import { dayFromIso, yearOfDay } from '../engine/calendar';
 import { MONTH, YEAR, pace, tooSoon } from '../engine/pace';
 import type { SportCareerState, SportEvent, SportPack } from '../contracts/sport';
 import { roomFor } from './week';
+import { byCountry, currencyOfCountry } from '../world/countries';
 
 export type SportId = 'rugby_union' | 'athletics' | 'boxing' | 'handball' | 'basketball';
 export type SportCareerAction = 'join' | 'train' | 'rest' | 'trial' | 'turn_pro' | 'transfer' | 'free_agency' | 'choose_event' | 'retire' | 'coach' | 'pundit' | 'business' | 'return' | 'manage' | 'tactic_fast' | 'tactic_balanced' | 'tactic_defensive' | 'team_talk' | 'recruit';
@@ -61,7 +62,7 @@ export function availableSports(sim: Sim): { id: SportId; label: string; availab
     const age = playerAge(sim);
     const hasPack = sim.content.sports.some((pack) => pack.sportId === id);
     const allowed = id === 'boxing' ? age >= 10 : age >= 8;
-    return { id, teamSport: TEAM_SPORTS.has(id), label: sportNames[id], available: atHome && allowed && hasPack, note: !hasPack ? 'This sport is not open yet.' : !atHome ? `This route is based in ${country === 'UK' ? 'the UK' : country === 'DE' ? 'Germany' : 'the US'}.` : !allowed ? `You can start at age ${id === 'boxing' ? 10 : 8}.` : id === 'boxing' ? 'Start as an amateur. Pro bouts open at 18.' : 'Local training and trials are open.' };
+    return { id, teamSport: TEAM_SPORTS.has(id), label: sportNames[id], available: atHome && allowed && hasPack, note: !hasPack ? 'This sport is not open yet.' : !atHome ? `This route is based in ${byCountry(country, { UK: 'the UK', DE: 'Germany', US: 'the US' })}.` : !allowed ? `You can start at age ${id === 'boxing' ? 10 : 8}.` : id === 'boxing' ? 'Start as an amateur. Pro bouts open at 18.' : 'Local training and trials are open.' };
   });
 }
 
@@ -386,7 +387,7 @@ export function sportCareerView(sim: Sim) {
   const level = stage === 'professional' ? 'professional' : stage === 'college' ? 'college' : 'amateur';
   const competition = pack?.competitions.filter((x) => x.level === level && x.from <= currentYear && (x.to === undefined || x.to >= currentYear)).sort((a, b) => a.tier - b.tier)[0];
   const skills = pack?.skills.map((s) => ({ label: s.label, words: [...s.words].filter((w) => w.min <= (c.skills[s.id] ?? 1)).at(-1)?.word ?? s.words[0]!.word })) ?? [];
-  const country = c.contract?.weeklyWage.currency ?? (sim.state.country === 'US' ? 'USD' : sim.state.country === 'DE' ? 'DEM' : 'GBP');
+  const country = c.contract?.weeklyWage.currency ?? currencyOfCountry(sim.state.country);
   const mean = averageSkill(c);
   const estimate = clamp(Math.round(mean + rngFor(sim, c.sportId, `estimate:${sim.state.day}`).int(-3, 3)), 1, 20);
   const scoutEstimate = estimate < 8 ? 'A scout would want more time to judge.' : estimate < 12 ? 'A scout sees a possible route, with plenty to prove.' : estimate < 16 ? 'A scout sees a real chance, but could be wrong.' : 'A scout sees top-level promise, but could be wrong.';

@@ -5,6 +5,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { dayFromIso } from '../engine/calendar';
 import { Game } from '../engine/game';
+import { workMenu } from './frame/workMenu';
 import { SportCareerPage } from './SportCareerPage';
 
 const content = loadContentDir('content');
@@ -17,6 +18,12 @@ function game(city: 'london' | 'new_york' | 'berlin' = 'london') {
 const html = (g: Game) => renderToStaticMarkup(createElement(SportCareerPage, { game: g, onChange: () => {}, onPlay: () => {} }));
 
 describe('Sport page', () => {
+  it('can be reached: from Today before you start, and from the menu once you play', () => {
+    const g = game();
+    expect(workMenu(g).more.map((p) => p.id)).toContain('sport');
+    g.startSport('boxing');
+    expect(workMenu(g).pages.map((p) => p.id)).toContain('sport');
+  });
   it('offers only home-country sports and separates an entry action from management', () => {
     const uk = html(game());
     expect(uk).toContain('Rugby union'); expect(uk).toContain('Boxing'); expect(uk).toContain('Handball'); expect(uk).toContain('based in Germany');

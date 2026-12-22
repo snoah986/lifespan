@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { ERA_IDS, eraFromYear, type Era } from '../../contracts/render';
-import { ERAS, ERA_PALETTES, SEASONS, WEATHERS, luminance, resolvePalette } from './palette';
+import {
+  CITY_TINTS,
+  ERAS,
+  ERA_PALETTES,
+  SEASONS,
+  STREET_CITIES,
+  WEATHERS,
+  luminance,
+  resolvePalette,
+} from './palette';
 
 describe('era palettes', () => {
   it('has a palette for every era, and none invented', () => {
@@ -72,5 +81,41 @@ describe('season and weather', () => {
     expect(resolvePalette('2020s', 'spring', 'overcast')).toEqual(
       resolvePalette('2020s', 'spring', 'overcast'),
     );
+  });
+});
+
+describe('city looks', () => {
+  it('defaults to London and matches the three-argument call', () => {
+    expect(STREET_CITIES).toEqual(['london', 'new_york', 'berlin']);
+    expect(resolvePalette('1970s', 'summer', 'clear')).toEqual(
+      resolvePalette('1970s', 'summer', 'clear', 'london'),
+    );
+    expect(resolvePalette('1970s', 'summer', 'clear').city).toBe('london');
+    expect(CITY_TINTS.london).toBeNull();
+  });
+
+  it('gives each city its own walls, paving and accent in every era', () => {
+    for (const era of ERAS) {
+      const looks = STREET_CITIES.map((city) => resolvePalette(era, 'autumn', 'overcast', city));
+      expect(looks.map((p) => p.city)).toEqual([...STREET_CITIES]);
+      expect(new Set(looks.map((p) => p.wall)).size).toBe(3);
+      expect(new Set(looks.map((p) => p.pavement)).size).toBe(3);
+      expect(new Set(looks.map((p) => p.accent)).size).toBeGreaterThanOrEqual(2);
+      expect(looks[0]!.id).toBe(era);
+      expect(looks[0]!.wall).toBe(ERA_PALETTES[era].wall);
+      expect(looks[1]!.carColors.length).toBeGreaterThan(looks[0]!.carColors.length);
+    }
+  });
+
+  it('keeps every city palette legible and deterministic', () => {
+    for (const era of ERAS) {
+      for (const city of STREET_CITIES) {
+        for (const weather of WEATHERS) {
+          const palette = resolvePalette(era, 'winter', weather, city);
+          expect(luminance(palette.ink)).toBeLessThan(luminance(palette.sign) + 0.001);
+          expect(resolvePalette(era, 'winter', weather, city)).toEqual(palette);
+        }
+      }
+    }
   });
 });

@@ -159,3 +159,5 @@ export const isNationalLeaderOffice = (office: string): boolean => Object.values
 export const byRegion = <T>(region: Region, values: Readonly<Record<Region, T>>): T => values[region];
 /** Pick wording or data by country (institutions, offices, laws). Same rule as `byRegion`. */
 export const byCountry = <T>(country: Country, values: Readonly<Record<Country, T>>): T => values[country];
+/** Pick a look or wording by city. Same rule as `byRegion`. */
+export const byCity = <T>(city: City, values: Readonly<Record<City, T>>): T => values[city];
