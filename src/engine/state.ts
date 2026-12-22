@@ -22,6 +22,7 @@ import type { CourtCase, Incident } from '../contracts/incidents';
 import type { WorldEconomyState } from '../contracts/economy';
 import type { SportCareerState } from '../contracts/sport';
 import type { CrimeWorldState } from '../contracts/crime';
+import type { StreetState } from '../world/streetState';
 import type { FameLayerState, InventoryItem, PressState, SocialState } from '../contracts/fame';
 import type { ChapterRecord, DoorRecord } from '../contracts/lifePages';
 
@@ -902,6 +903,8 @@ export interface GameState {
   sport?: SportCareerState;
   /** Areas, turf cells and crews (contracts/crime.ts). */
   crimeWorld?: CrimeWorldState;
+  /** The street layer's own records: crew people, places lived, ties and aftermath (world/streetState.ts). */
+  streets?: StreetState;
   /** Fame as a layer on everything (contracts/fame.ts). */
   fameLayer?: FameLayerState;
   social?: SocialState;

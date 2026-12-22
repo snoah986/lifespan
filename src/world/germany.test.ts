@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYABLE_CITIES, cityProfile, countryProfile, isNationalLeaderOffice, neighbourhoodsOf, textVariantOf } from './countries';
-import { neighbourhoodProfile } from './neighbourhoods';
+import { neighbourhoodProfile as profile } from './neighbourhoods';
+import { historicalArea } from './areas';
 import { officeLadder } from '../paths/politicsOffices';
 import { givenName, surname } from '../data/names';
 import { createRngSet } from '../engine/rng';
@@ -58,6 +59,8 @@ describe('Germany', () => {
     expect(neighbourhoodsOf('berlin', 1975).working).not.toContain('Prenzlauer Berg');
     expect(neighbourhoodsOf('berlin', 1991).working).toContain('Prenzlauer Berg');
     expect(neighbourhoodsOf('berlin').working).toContain('Friedrichshain');
+    const content = loadContentDir('content');
+    const neighbourhoodProfile = (city: 'berlin', name: string, year: number, laws: string[] = []) => profile(city, name, year, laws, undefined, historicalArea(content, city, name, year));
     expect(neighbourhoodProfile('berlin', 'Kreuzberg', 1980).rentBp).toBeLessThan(0);
     expect(neighbourhoodProfile('berlin', 'Kreuzberg', 2015).rentBp).toBeGreaterThan(neighbourhoodProfile('berlin', 'Kreuzberg', 1980).rentBp);
     const capped = neighbourhoodProfile('berlin', 'Kreuzberg', 2020, ['de_berlin_rent_cap_2020']);

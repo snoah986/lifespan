@@ -1,0 +1,131 @@
+/**
+ * Everything the street layer keeps in a save beside the contract state (`GameState.crimeWorld`): the people crews are
+ * made of, where the player has lived, and the player's own ties, choices and aftermath. One optional field on
+ * GameState (`streets`), so saves from before it load unchanged.
+ *
+ * Crew members the player has never met live here as light records rather than as full NPCs: a city has a few dozen of
+ * them and they must not crowd the life's own people. Meeting one turns the record into an ordinary NPC (world/crews.ts
+ * `meetPerson`). Records are never deleted (AGENTS.md invariant 5).
+ *
+ * Pure: types and small readers only.
+ */
+import type { Day } from '../engine/calendar';
+import type { Money } from '../engine/money';
+import type { City } from './historyTypes';
+
+export interface StreetPerson {
+  id: string;
+  firstName: string;
+  surname: string;
+  sex: 'female' | 'male';
+  birthDay: Day;
+  deathDay?: Day;
+  /** A relative of the player's, through an aunt or uncle. */
+  cousin?: boolean;
+  /** Set once the player has met them: the full person in `GameState.npcs`. */
+  npcId?: string;
+}
+
+/** Something that happened on the streets, for the screen and the map. */
+export interface StreetNews {
+  day: Day;
+  text: string;
+  district: string;
+  crewId?: string;
+  /** 1 (talk) … 3 (a funeral). */
+  weight: 1 | 2 | 3;
+}
+
+/** The player's place in a crew. */
+export interface CrewTie {
+  crewId: string;
+  /** Index into the crew's rank ladder. */
+  rank: number;
+  joinedDay: Day;
+  /** How it began, for the Chronicle and the wording. */
+  how: 'groomed' | 'asked' | 'built_ties' | 'legacy';
+  /** Jobs done for them: what "tests passed" counts. */
+  tests: number;
+  leftDay?: Day;
+  /** Why it ended. */
+  leftHow?: string;
+}
+
+/** A child being drawn in. Written as what it is; there is a way out at every stage. */
+export interface Grooming {
+  crewId: string;
+  /** The older one doing it (NPC id). */
+  byId: string;
+  startedDay: Day;
+  /** 1 kindness, 2 a favour, 3 a debt that was arranged. */
+  stage: 1 | 2 | 3;
+  nextDay: Day;
+}
+
+export interface KnifeState {
+  carrying: boolean;
+  sinceDay?: Day;
+  /** Convictions for possession, with the day of the offence: the repeat minimum counts them. */
+  convictions: Day[];
+  /** People the player has hurt or lost: they stay in the world. */
+  victims: { npcId: string; day: Day; died: boolean; by: 'player' | 'other'; district: string }[];
+}
+
+/** The drill / rap way out (paths/musicExit.ts). */
+export interface MusicExitState {
+  sceneId: string;
+  /** Rung on the scene's ladder. */
+  rung: number;
+  /** 0–100. */
+  craft: number;
+  following: number;
+  releases: { day: Day; title: string; theme: string; result: 'nothing' | 'local' | 'moved' | 'broke_out' }[];
+  startedDay: Day;
+  lastReleaseDay?: Day;
+  /** The street stopped calling: the way out held. */
+  outDay?: Day;
+}
+
+export interface StreetState {
+  city: City;
+  /** Calendar year the areas and crews were last brought up to. */
+  year: number;
+  /** Month index of the last monthly pass. */
+  month: number;
+  nextId: number;
+  people: Record<string, StreetPerson>;
+  news: StreetNews[];
+  /** Years in a row a cell has been bad enough for a crew to form. */
+  pressureYears: Record<string, number>;
+  /** What the player's own acts have done to a district, in basis points; fades yearly. Key: `city:district`. */
+  push: Record<string, { violence: number; youth: number }>;
+  /** Days lived in each district. Key: `city:district`. */
+  lived: Record<string, number>;
+  /** Districts lived in before sixteen. Same key. */
+  grewUp: string[];
+  ties: CrewTie[];
+  grooming?: Grooming;
+  /** Crews the player has turned down or walked away from: when. */
+  refused: Record<string, Day>;
+  /** Money the player was told they owe a crew. */
+  debt?: { crewId: string; amount: Money; sinceDay: Day; arranged: boolean };
+  knife?: KnifeState;
+  music?: MusicExitState;
+  /** Who vouched for the player, per crew. */
+  vouched: Record<string, string>;
+  /** Crews served time beside. */
+  insideWith: string[];
+  /** Last day each kind of street card came up. */
+  last: Record<string, Day>;
+  /** 0–100: how careful the player has learned to be about where they walk. Shown in words only. */
+  wary: number;
+}
+
+export const districtKey = (city: City, district: string): string => `${city}:${district}`;
+
+export function newStreetState(city: City, year: number, month: number): StreetState {
+  return {
+    city, year, month, nextId: 1, people: {}, news: [], pressureYears: {}, push: {}, lived: {}, grewUp: [], ties: [],
+    refused: {}, vouched: {}, insideWith: [], last: {}, wary: 0,
+  };
+}

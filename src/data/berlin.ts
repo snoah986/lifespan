@@ -28,13 +28,6 @@ export const BERLIN_NEIGHBOURHOODS_FROM: Readonly<Record<string, number>> = {
   Friedrichshain: 1990,
 };
 
-/**
- * Localities with a sourced gentrification story: Kreuzberg ("one of the poorest areas of West Berlin … since
- * reunification in 1990 it has undergone significant gentrification"), Friedrichshain and Prenzlauer Berg (after the
- * fall of the Wall), Neukölln's Reuterkiez (de.wikipedia "Gentrifizierung"; no start year given, so it shares 1990).
- */
-export const BERLIN_GENTRIFYING: ReadonlySet<string> = new Set(['Kreuzberg', 'Friedrichshain', 'Prenzlauer Berg', 'Neukölln']);
-
 
 /**
  * Parents' jobs in West Berlin, in English. The Siemens works gave Siemensstadt its name, and the BVG ran the
