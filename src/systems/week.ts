@@ -9,6 +9,7 @@
  *
  * No RNG and no money here.
  */
+import { royalJobBlocker, worksForTheCrown } from './court';
 import { careerById } from '../data/careers';
 import { TERM_DAYS } from '../engine/calendar';
 import { log } from '../engine/events';
@@ -97,7 +98,7 @@ export function commitments(sim: Sim): Commitment[] {
   // A professional's fame is the football itself; a studio career's is the studio.
   else if (p.paths.fame.active && !(f && f.tier === 4)) add('fame', 'Public life', START_HOURS.fame + p.paths.fame.rank * 6);
   if (p.paths.crime.active) add('crime', 'The street', START_HOURS.crime + p.paths.crime.rank * 3);
-  if (s.royalty?.active) add('royalty', 'Royal duties', playerAge(sim) >= 18 ? START_HOURS.royalty : 3);
+  if (worksForTheCrown(s)) add('royalty', 'Royal duties', playerAge(sim) >= 18 ? START_HOURS.royalty : 3);
   const firms = (s.business?.companies ?? []).filter((c) => c.playerManaged && c.status === 'operating').length;
   if (firms > 0) add('business', firms === 1 ? 'Your business' : `Your ${firms} businesses`, Math.min(30, firms * START_HOURS.business));
 
@@ -130,6 +131,8 @@ export function weekView(sim: Sim): WeekView {
  * and `replaces` names what it would take the place of (a new job replaces the old one).
  */
 export function roomFor(sim: Sim, kind: Exclude<CommitmentKind, 'school'>, opts: { hours?: number; replaces?: CommitmentKind; id?: string } = {}): string | undefined {
+  const palace = kind === 'job' ? royalJobBlocker(sim.state) : undefined;
+  if (palace) return palace;
   const { items, free, total } = weekView(sim);
   // Before school there is no week to fill; age rules keep small children out of things.
   if (total === 0) return undefined;

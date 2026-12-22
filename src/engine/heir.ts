@@ -4,6 +4,7 @@ import { ageOf } from './sim';
 import { add, zero, type Money } from './money';
 import { emptyPaths } from '../paths/types';
 import { settleFamilyHandover } from '../systems/family';
+import { handOverCourt } from '../systems/court';
 import { recordAncestorHandover } from './ancestry';
 import { MAX_SEALED_ANCESTORS, buildSealedFolder, sealedAncestorsOf } from '../systems/ancestorFolder';
 import type { GameState, Npc, Player } from './state';
@@ -69,6 +70,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
 
   const next = structuredClone(state);
   const child = structuredClone(heir) as Npc;
+  handOverCourt(next, heirId);
   const inheritance = child.inheritance ?? { currency: state.player.money.currency, units: 0n };
   const kept = keptAssetValue(state, inheritance);
   // Wealth, debts, grudges, favours, the family name's standing and the neighbourhood pass down here (A-M2-04).

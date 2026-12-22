@@ -17,6 +17,7 @@ function life(age: number, stage: Game['state']['player']['education']['stage'] 
   g.state.queue = [];
   g.state.player.birthDay = g.state.day - Math.round(age * 365.25) - 1;
   g.state.player.education.stage = stage;
+  if (age >= 22) g.state.player.education.level = 3;
   return g;
 }
 const ids = (g: Game) => workMenu(g).pages.map((p) => p.id);
@@ -64,7 +65,7 @@ describe('the week', () => {
     const calm = g.state.player.stress;
     weekTick(g.sim);
     expect(g.state.player.stress).toBe(calm);
-    g.state.law = { active: true, rank: 0, firm: 'x', reputation: 45, ethics: 80, wins: 0, losses: 0, retainerWeeks: 0.6, disbarred: false, bribeExposure: 0 };
+    g.state.law = { active: true, rank: 0, firm: 'x', reputation: 45, ethics: 80, wins: 0, losses: 0, disbarred: false, bribeExposure: 0 };
     expect(g.week().over).toBe(true);
     weekTick(g.sim);
     expect(g.state.player.stress).toBeGreaterThan(calm);
@@ -103,6 +104,6 @@ describe('Work & school menu', () => {
 
   it('can reach every work page at some point in a life', () => {
     const work = SECTIONS.find((s) => s.id === 'work')!.pages.map((p) => p.id);
-    expect(work).toEqual(expect.arrayContaining(['today', 'school', 'clubs', 'football', 'career', 'service', 'market', 'doors']));
+    expect(work).toEqual(expect.arrayContaining(['today', 'school', 'clubs', 'football', 'career', 'service', 'market']));
   });
 });

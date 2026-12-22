@@ -112,7 +112,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   }
   const skill = skillOf(sim, c);
   const bar = LEVEL_SKILL_BAR[level];
-  reqs.push({ label: 'Skills', detail: `${bar}+ wanted · yours ${Math.round(skill * 10) / 10}`, met: skill >= bar, hard: false });
+  reqs.push({ label: 'Skills', detail: skill >= bar ? 'Good enough' : bar - skill > 3 ? 'Well short of what they want' : 'A little short of what they want', met: skill >= bar, hard: false });
   const record = p.flags.includes('criminal_record');
   const convictions = (s.justiceLedger ?? []).filter((item) => item.perpetratorIds.includes(p.id) && ['convicted', 'paroled'].includes(item.status));
   const recordSpent = record && convictions.length > 0 && convictions.every((item) => recordSpentNow(sim, item));

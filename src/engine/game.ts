@@ -36,9 +36,9 @@ import { tickPolitics } from '../paths/politics';
 import { runDueActions } from './actions';
 import { tickMacro } from '../world/cycles';
 import { royalTick } from '../systems/royalty';
-import { lawTick } from '../systems/law';
-import '../systems/lawLadder';
-import '../systems/lawBench';
+import { courtMonthly, foundCourt } from '../systems/court';
+import { lawMonthly } from '../systems/law';
+import { benchMonthly } from '../systems/lawBench';
 import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
 import { careerDoorsMonthly } from '../systems/careerDoors';
@@ -214,6 +214,7 @@ export class Game {
     resetStoredSnitchRisk(game.sim);
     migrateFootball(game.sim);
     convertOldService(game.state);
+    foundCourt(game.sim);
     return game;
   }
 
@@ -719,8 +720,9 @@ export class Game {
       this.push(...tickPaths(sim));
       tickBusinesses(sim, monthIndex(from) + m + 1);
       monthlyRipples(sim);
-      lawTick(sim);
       tickIncidentInvestigations(sim);
+      lawMonthly(sim);
+      benchMonthly(sim);
       warTick(sim);
       economyTick(sim);
       partnerMonthly(sim);
@@ -728,6 +730,7 @@ export class Game {
       familyDebtMonthly(sim);
       careerDoorsMonthly(sim, monthIndex(from) + m + 1);
       uniformMonthly(sim, monthIndex(from) + m + 1);
+      courtMonthly(sim);
       chaptersMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);

@@ -6,14 +6,12 @@ import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { royalBirth } from '../systems/royalty';
-import { startLawCareer } from '../systems/law';
 import { startVenture } from '../systems/venture';
-import { RoyaltyPanel } from './RoyaltyPanel';
-import { LawPanel } from './LawPanel';
+import { CrownPage } from './CrownPage';
 import { StudioPanel } from './StudioPanel';
 import { VenturePanel } from './VenturePanel';
 import { PartnerPanel } from './PartnerPanel';
-import { WorldPanel } from './WorldPanel';
+import { NewspaperPage } from './NewspaperPage';
 import { PoliticsPanel } from './PoliticsPanel';
 
 const content = loadContentDir('content');
@@ -31,33 +29,27 @@ describe('the new panels render', () => {
     const youth = Game.start(createLifeState('ui-youth-powers', { year: 2020 }, content), content);
     youth.state.player.birthDay = youth.state.day - 15 * 365;
     royalBirth(youth.sim);
-    const crown = renderToStaticMarkup(createElement(RoyaltyPanel, { game: youth, onChange: () => {} }));
+    const crown = renderToStaticMarkup(createElement(CrownPage, { game: youth, onChange: () => {} }));
     const politics = renderToStaticMarkup(createElement(PoliticsPanel, { game: youth, onChange: () => {}, onBridge: () => {}, onAutoBridge: () => {} }));
-    expect(crown).toContain('Heir prep');
-    expect(crown).not.toContain('Palace intrigue');
+    expect(crown).toContain('Your days');
+    expect(crown).not.toContain('Behind the scenes');
+    expect(crown).not.toContain('Give up your place');
     expect(politics).toContain('You can stand from 18.');
     expect(politics).not.toContain('Bribe');
     expect(politics).not.toContain('Declare war');
   });
 
-  it('shows the claim-a-throne gate without a crown, and the full court with one', () => {
+  it('says who is royal without a crown, and shows the family with one', () => {
     const plain = adult('ui-crown-none');
-    expect(renderToStaticMarkup(createElement(RoyaltyPanel, { game: plain, onChange: () => {} }))).toContain('No throne, yet');
+    expect(renderToStaticMarkup(createElement(CrownPage, { game: plain, onChange: () => {} }))).toContain('You are not royal');
     const royal = adult('ui-crown');
     royalBirth(royal.sim);
-    const html = renderToStaticMarkup(createElement(RoyaltyPanel, { game: royal, onChange: () => {} }));
-    expect(html).toContain('Royal duties');
-    expect(html).toContain('Legitimacy');
-    expect(html).toContain('Palace intrigue');
-  });
-
-  it('renders the law ladder and its case workspace', () => {
-    const game = adult('ui-law');
-    expect(renderToStaticMarkup(createElement(LawPanel, { game, onChange: () => {} }))).toContain('Join a chambers');
-    startLawCareer(game.sim);
-    const html = renderToStaticMarkup(createElement(LawPanel, { game, onChange: () => {} }));
-    expect(html).toContain('Take a case');
-    expect(html).toContain('Trainee solicitor');
+    const html = renderToStaticMarkup(createElement(CrownPage, { game: royal, onChange: () => {} }));
+    expect(html).toContain(' reigns');
+    expect(html).toContain('The line to the throne');
+    expect(html).toContain('Step back from duties');
+    expect(html).not.toContain('Legitimacy');
+    expect(html).not.toContain('Take the throne');
   });
 
   it('gives the start-up and the label their own pages', () => {
@@ -84,11 +76,11 @@ describe('the new panels render', () => {
     expect(renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }))).toContain('Divorce');
   });
 
-  it('surfaces the living economy in the world tab', () => {
+  it('reads as a newspaper: prices, who runs things, no basis points', () => {
     const game = adult('ui-world');
-    const html = renderToStaticMarkup(createElement(WorldPanel, { game }));
-    expect(html).toContain('The economy');
-    expect(html).toContain('Boom');
-    expect(html).toContain('Confidence');
+    const html = renderToStaticMarkup(createElement(NewspaperPage, { game }));
+    expect(html).toContain('What things cost');
+    expect(html).toContain('Prime Minister');
+    expect(html).not.toMatch(/\dbp|Confidence/);
   });
 });

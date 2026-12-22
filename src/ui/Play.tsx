@@ -3,9 +3,9 @@
  * hold at the top, and every decision taken full screen over the street. Only VISIBLE attributes are ever shown here
  * (AGENTS.md invariant 6).
  */
-import { WorldPanel } from './WorldPanel';
+import { NewspaperPage } from './NewspaperPage';
 import { SchoolPanel } from './SchoolPanel';
-import { CareerPanel } from './CareerPanel';
+import { CareerPage } from './CareerPage';
 import { CrimePanel } from './CrimePanel';
 import { PublicLifePanel } from './PublicLifePanel';
 import { HeadlineStrip } from './fame/HeadlineStrip';
@@ -43,14 +43,14 @@ import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
 import { BusinessPanel } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
-import { CasesPanel } from './CasesPanel';
+import { YourCase } from './YourCase';
 import { Action, Group, PanelHead, Pill, Pills } from './kit';
 import { PeopleWeb } from './Analytics';
 import { ObjectivesBox, RivalWatch, StageColumns } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
-import { RoyaltyPanel } from './RoyaltyPanel';
-import { LawPanel } from './LawPanel';
+import { CrownPage } from './CrownPage';
+import { LawPage } from './LawPage';
 import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
 import { FootballPage } from './FootballPage';
@@ -58,7 +58,7 @@ import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/She
 import { isPriorityTransmission } from './shell/domains';
 import { workMenu } from './frame/workMenu';
 import { LifeStoryPage } from './LifeStoryPage';
-import { ClubsPage, DoorsPage, JobMarketPage, TodayPage } from './WeekPages';
+import { ClubsPage, JobMarketPage, TodayPage } from './WeekPages';
 import { Rail } from './frame/Rail';
 import { Clock } from './frame/Clock';
 import { Feed } from './frame/Feed';
@@ -269,6 +269,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     () => focusFirst(priorityCard ? '.transmission [data-nav]' : card ? '.decision [data-nav][data-autofocus], .decision [data-nav]' : '.clock-face', true),
     [card?.id, card?.outcome, priorityCard?.id],
   );
+  /** What the menu calls a page now: the job's own title, "University", "Work record". */
+  const menuNames: Record<string, string> = Object.fromEntries([...sections.flatMap((sec) => sec.pages), ...menu.more].map((x) => [x.id, x.label]));
   const railOrder = sections.flatMap((sec) => sec.pages.map((p) => p.id));
   useNav(
     {
@@ -371,9 +373,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'family' && <FamilyPanel game={game} onChange={refresh} />}
               {activePage === 'today' && <TodayPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'clubs' && <ClubsPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} />}
-              {activePage === 'doors' && <DoorsPage game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} />}
+              {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'career' && <CareerPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} />}
               {activePage === 'phone' && <PhonePage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'social' && <SocialPage game={game} onChange={refresh} onPage={changePage} />}
@@ -384,13 +385,13 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'property' && <PropertyPanel game={game} onChange={refresh} />}
               {activePage === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-              {activePage === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
-              {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
+              {activePage === 'crown' && <CrownPage game={game} onChange={refresh} />}
+              {activePage === 'law' && <LawPage game={game} onChange={refresh} onBridge={startBridge} />}
               {activePage === 'service' && <ServicePage game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
-              {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+              {activePage === 'cases' && <YourCase game={game} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
-              {activePage === 'world' && <WorldPanel game={game} />}
+              {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'inbox' && <InboxPanel game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <Desk game={game} onChange={refresh} />}
@@ -448,7 +449,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         <header className="frame-top">
           <div className="frame-crumb">
             <span className="frame-crumb-section">{SECTIONS.find((x) => x.id === section)?.label}</span>
-            {activePage !== 'feed' && <span className="frame-crumb-page">{PAGE_LABEL[activePage]}</span>}
+            {activePage !== 'feed' && <span className="frame-crumb-page">{menuNames[activePage] ?? PAGE_LABEL[activePage]}</span>}
           </div>
           <Clock
             date={formatDate(s.day, s.region)}
@@ -491,7 +492,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           <PriorityTransmission card={priorityCard} playable={(choiceId) => Boolean(game.cardSession(choiceId))} onChoose={chooseOrPlay} onContinue={acknowledge} />
         </div>
       )}
-      <QuickJump open={jumpOpen} tabs={[...new Set([...railOrder, ...menu.more.map((x) => x.id)])]} labels={PAGE_LABEL} onClose={() => setJumpOpen(false)} onGo={changePage} />
+      <QuickJump open={jumpOpen} tabs={[...new Set([...railOrder, ...menu.more.map((x) => x.id)])]} labels={{ ...PAGE_LABEL, ...menuNames }} onClose={() => setJumpOpen(false)} onGo={changePage} />
     </div>
     </ProfilesProvider>
   );

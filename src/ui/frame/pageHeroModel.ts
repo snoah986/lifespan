@@ -152,23 +152,17 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         return {
           kicker: 'Work',
           title: p.retired ? 'Retired' : 'Not working',
-          line: p.retired ? 'The work is done. The days are yours.' : age < 16 ? 'Work is a few years off yet.' : 'No job at the moment. The listings are below.',
+          line: p.retired ? 'The work is done. The days are yours.' : age < 16 ? 'Work is a few years off yet.' : 'No job at the moment.',
           facts: [money(s, 'In hand', p.money)],
           faces: colleagues.slice(0, 6).map((n) => n.id),
         };
-      const boss = colleagues.find((n) => n.isBoss);
-      const perf = Math.round(job.performance * 100);
+      const boss = colleagues.find((n) => n.isBoss && n.metDay >= job.startDay) ?? colleagues.find((n) => n.isBoss);
       return {
         kicker: 'Work',
         title: jobTitle!,
         line: `${count(yearsSince(s, job.startDay), 'year')} in the job, ${count(yearsSince(s, job.levelSince), 'year')} at this grade.${boss ? ` ${name(boss)} is the boss.` : ''}`,
-        facts: [
-          { label: 'Grade', value: ['Junior', 'Senior', 'Top of the ladder'][job.level]! },
-          word('level', perf, 'Going'),
-          ...(boss ? [word('opinion', boss.relationship, 'The boss thinks you are')] : []),
-          { label: 'Colleagues you know', value: String(colleagues.length) },
-        ],
-        faces: colleagues.slice(0, 8).map((n) => n.id),
+        facts: [],
+        faces: [],
       };
     }
     case 'school': {
@@ -250,20 +244,6 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         title: 'Business',
         line: companies.length ? `${count(companies.length, 'company', 'companies')} with your name on the papers.` : 'Nothing with your name over the door. Yet.',
         facts: [{ label: 'Companies', value: String(companies.length) }, ...companies.slice(0, 3).map((c) => ({ label: c.sector.replace(/_/g, ' '), value: c.name }))],
-        faces: [],
-      };
-    }
-    case 'world': {
-      const latest = frontPageHeadline(s) ?? [...s.log].reverse().find((l) => l.kind === 'history' && l.day <= s.day);
-      const bent = s.annals?.at(-1)?.divergences ?? 0;
-      return {
-        kicker: 'The world',
-        title: `${cityName(s.city)}, ${yearOfDay(s.day)}`,
-        line: latest ? `Latest: ${latest.title}.` : 'A quiet year in the papers.',
-        facts: [
-          { label: 'Year', value: String(yearOfDay(s.day)) },
-          { label: 'History', value: bent ? `bent ${count(bent, 'time')}` : 'running as written', tone: bent ? 'warn' : 'neutral' },
-        ],
         faces: [],
       };
     }

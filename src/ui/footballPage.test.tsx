@@ -7,7 +7,7 @@ import { Game } from '../engine/game';
 import { moveUp } from '../systems/football';
 import { findClub } from '../systems/footballCore';
 import { footballPage } from '../systems/footballView';
-import { CareerPanel } from './CareerPanel';
+import { CareerPage } from './CareerPage';
 import { FootballPage } from './FootballPage';
 import { sentenceCaseTitle } from './frame/textCase';
 import { clubWords } from '../systems/footballClubs';
@@ -45,7 +45,7 @@ describe('Football page', () => {
 
   it('a professional’s Career page is football: no boss, colleagues, shifts or other firms', () => {
     const g = at(22, 4);
-    const html = renderToStaticMarkup(createElement(CareerPanel, { game: g, onChange: () => {}, onPage: () => {} } as never));
+    const html = renderToStaticMarkup(createElement(CareerPage, { game: g, onChange: () => {}, onPage: () => {} } as never));
     expect(html).toContain(g.state.player.football!.club.replace(/'/g, '&#x27;').replace(/&(?!#)/g, '&amp;'));
     expect(html).not.toMatch(/colleague|your boss|shift|poach|headhunt/i);
     expect(page(g)).toMatch(/Contract/);

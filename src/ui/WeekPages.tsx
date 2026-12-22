@@ -1,6 +1,6 @@
 /**
- * Work & school pages built around the week: Today (where the hours go, and what to put down), Clubs, Job market and
- * Doors. The rules live in systems/week.ts; this only shows them and calls the Game.
+ * Work & school pages built around the week: Today (where the hours go, and what to put down), Clubs and the Job
+ * market. The rules live in systems/week.ts; this only shows them and calls the Game.
  */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
@@ -10,7 +10,9 @@ import { Portrait } from './frame/Portrait';
 import { PersonLink } from './frame/Profiles';
 import { subjectOf } from './frame/YouPanel';
 import type { Intensity } from '../minigames/types';
-import { Market } from './CareerPanel';
+import { quickGigsFor, takeQuickGig } from '../systems/careerOverview';
+import { formatMoney, multiply } from '../engine/money';
+import { JobMarket } from './Openings';
 import { ActionRow } from './SchoolPanel';
 import { Action, Group, PanelHead } from './kit';
 import { COMMITMENT_PAGE, openDoors, workMenu } from './frame/workMenu';
@@ -151,20 +153,12 @@ export function ClubsPage({ game, onChange, onPage }: { game: Game; onChange: ()
   );
 }
 
-export function JobMarketPage({ game, onChange }: { game: Game; onChange: () => void }) {
-  return (
-    <div className="week-page">
-      <PanelHead kicker="Work" title="Job market" />
-      <WeekBar game={game} />
-      <Market game={game} onChange={onChange} />
-    </div>
-  );
-}
-
-export function DoorsPage({ game, onChange, onPage }: { game: Game; onChange: () => void; onPage: (p: PageId) => void }) {
+/** Job market: names put forward for you, the adverts, a day's cash work, and the bigger changes a life could make. */
+export function JobMarketPage({ game, onChange, onPage }: { game: Game; onChange: () => void; onPage: (p: PageId) => void }) {
   const [note, setNote] = useState<string>();
   const doors = openDoors(game);
   const offers = offeredDoors(game.sim);
+  const gigs = game.state.player.job || game.state.player.retired ? [] : quickGigsFor(game.sim);
   const busy = game.blocked ? 'Answer the card in front of you first.' : undefined;
   const answer = (text: string) => {
     setNote(text);
@@ -172,9 +166,7 @@ export function DoorsPage({ game, onChange, onPage }: { game: Game; onChange: ()
   };
   return (
     <div className="week-page">
-      <PanelHead kicker="Work" title="Doors open to you">
-        <p className="meta">Jobs people have put you up for, and big careers you could try for now.</p>
-      </PanelHead>
+      <WeekBar game={game} />
       {note && <p className="shift-note" role="status">{note}</p>}
       {offers.map((d) => (
         <section key={d.id} className="door-offer">
@@ -190,12 +182,21 @@ export function DoorsPage({ game, onChange, onPage }: { game: Game; onChange: ()
           </div>
         </section>
       ))}
-      {offers.length > 0 && doors.length > 0 && <h3 className="drawer-sub">Bigger things you could start</h3>}
-      <WeekBar game={game} />
-      <div className="acts">
-        {doors.map((d) => <Action key={d.page} label={d.label} hint={d.what} reason={d.noRoom} onClick={() => onPage(d.page)} />)}
-      </div>
-      {doors.length + offers.length === 0 && <p className="meta">Nothing open right now.</p>}
+      <JobMarket game={game} onChange={onChange} />
+      {gigs.length > 0 && (
+        <Group title="A day’s cash" meta="Once a week">
+          <div className="acts">
+            {gigs.map((g) => <Action key={g.id} label={g.label} hint={`${g.hint} ${formatMoney(multiply(game.sim.economy.averageWeeklyEarnings(game.state.country, game.state.day), g.pay), { date: game.state.day })}.`} reason={busy} onClick={() => answer(takeQuickGig(game.sim, g.id))} />)}
+          </div>
+        </Group>
+      )}
+      {doors.length > 0 && (
+        <Group title="Bigger changes">
+          <div className="acts">
+            {doors.map((d) => <Action key={d.page} label={d.label} hint={d.what} reason={d.noRoom} onClick={() => onPage(d.page)} />)}
+          </div>
+        </Group>
+      )}
     </div>
   );
 }

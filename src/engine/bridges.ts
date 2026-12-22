@@ -19,6 +19,7 @@
  *
  * Pure: no DOM, React or PixiJS; modules are never imported — only the contract in src/minigames/types.ts.
  */
+import { caseOdds, hearing, hearingBlocker } from '../systems/law';
 import { yearOfDay } from './calendar';
 import { log } from './events';
 import { openCases, setCaseStatus } from './justiceLedger';
@@ -56,12 +57,15 @@ function financialRegulator(sim: Sim): string {
 // ---------------------------------------------------------------------------------------------------------------------
 // Specs
 
-export type CaseMode = 'investigate' | 'defence' | 'prosecution' | 'civil';
+/** A case against the player: the criminal court, or a regulator's tribunal. */
+export type CaseMode = 'defence' | 'civil';
 export type MarketDeal = 'trade' | 'board' | 'ipo';
 
 /** What a bridge session is about. Plain JSON, so an open session survives a save round-trip. */
 export type BridgeSpec =
   | { kind: 'case'; caseId: string; mode: CaseMode }
+  /** A hearing in a case on the player's own desk (systems/law.ts). */
+  | { kind: 'brief'; caseId: string }
   | { kind: 'market'; target: { kind: 'company' | 'asset'; id: string }; deal: MarketDeal }
   | { kind: 'buyout'; listingId: string }
   | { kind: 'venture'; listingId: string }
@@ -99,11 +103,10 @@ export function cardSessionDef(eventId: string, choiceId: string): CardSessionDe
 }
 
 const CASE_ATTRS: Record<CaseMode, VisibleAttributeId[]> = {
-  investigate: ['analytical', 'memory', 'courage'],
   defence: ['publicSpeaking', 'intelligence', 'stressTolerance'],
-  prosecution: ['publicSpeaking', 'analytical', 'assertiveness'],
   civil: ['analytical', 'intelligence', 'publicSpeaking'],
 };
+const BRIEF_ATTRS: VisibleAttributeId[] = ['publicSpeaking', 'analytical', 'assertiveness'];
 const MARKET_ATTRS: VisibleAttributeId[] = ['mathAptitude', 'analytical', 'stressTolerance'];
 const DEAL_ATTRS: VisibleAttributeId[] = ['analytical', 'charisma', 'assertiveness'];
 const DEBATE_ATTRS: VisibleAttributeId[] = ['publicSpeaking', 'charisma', 'humour'];
@@ -207,16 +210,14 @@ export function bridgeUnavailable(sim: Sim, spec: BridgeSpec): string | undefine
       const c = caseById(sim, spec.caseId);
       if (!c) return 'No such case file.';
       const mine = playerIsSuspect(sim, c);
-      if ((spec.mode === 'investigate' || spec.mode === 'prosecution') && playerAge(sim) < 18) return 'Too young to work a case.';
-      if ((spec.mode === 'investigate' || spec.mode === 'prosecution') && s.player.paths.crime.busy === 'prison') return 'Not from a cell.';
-      if (spec.mode === 'investigate') return mine ? 'You cannot investigate yourself.' : c.status === 'unsolved' || c.status === 'investigating' ? undefined : 'The investigation is closed.';
-      if (spec.mode === 'prosecution') return mine ? 'You cannot prosecute yourself.' : c.status === 'charged' ? undefined : 'Nobody has been charged.';
       if (c.status !== 'charged') return 'There is no hearing listed.';
       if (!mine) return 'This is not your case to defend.';
       if (s.queue.some((q) => q.eventId === 'path_trial' || q.eventId === 'path_arrest')) return 'Your trial is already listed: answer the court first.';
       if (spec.mode === 'civil' && !CIVIL_CRIME.test(c.crimeType)) return 'This is a criminal matter.';
       return undefined;
     }
+    case 'brief':
+      return hearingBlocker(sim, spec.caseId);
     case 'market': {
       if (spec.target.kind === 'asset') return publicAssets(sim).some((a) => a.id === spec.target.id) ? undefined : 'No such market.';
       const c = s.business?.companies.find((x) => x.id === spec.target.id);
@@ -252,7 +253,8 @@ export function bridgeUnavailable(sim: Sim, spec: BridgeSpec): string | undefine
 export function bridgeArchetype(spec: BridgeSpec): MinigameArchetype {
   switch (spec.kind) {
     case 'case':
-      return spec.mode === 'investigate' ? 'heist_ops' : 'courtroom_trial';
+    case 'brief':
+      return 'courtroom_trial';
     case 'market':
     case 'buyout':
     case 'venture':
@@ -269,7 +271,9 @@ export function bridgeArchetype(spec: BridgeSpec): MinigameArchetype {
 export function bridgeLabel(spec: BridgeSpec): string {
   switch (spec.kind) {
     case 'case':
-      return { investigate: 'The investigation', defence: 'Your trial', prosecution: 'The prosecution', civil: 'The tribunal' }[spec.mode];
+      return { defence: 'Your trial', civil: 'The tribunal' }[spec.mode];
+    case 'brief':
+      return 'The hearing';
     case 'market':
       return spec.deal === 'ipo' ? 'The IPO roadshow' : spec.deal === 'board' ? 'The board meeting' : 'The market session';
     case 'buyout':
@@ -316,12 +320,6 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
       };
       const major = caseIsMajor(sim, c);
       const evidence = c.forensicClues.length + c.witnessIds.length;
-      if (spec.mode === 'investigate') {
-        return baseInput(sim, { sessionId, archetype: 'heist_ops', skin: 'detective_case', jobId: byRegion(sim.state.region, { uk: 'met_detective', us: 'nypd_detective', de: 'kripo_detective' }), label, attributes: CASE_ATTRS.investigate, seconds: stakeSeconds(major), difficulty: 0.55 - evidence * 0.05 + (major ? 0.1 : 0), params: { caseId: c.caseId, mode: 'investigate' }, context });
-      }
-      if (spec.mode === 'prosecution') {
-        return baseInput(sim, { sessionId, archetype: 'courtroom_trial', skin: 'prosecution_brief', jobId: byRegion(sim.state.region, { uk: 'crown_prosecution', us: 'district_attorney', de: 'de_public_prosecutor' }), label, attributes: CASE_ATTRS.prosecution, seconds: stakeSeconds(major), difficulty: 0.5 - evidence * 0.04, params: { caseId: c.caseId, mode: 'prosecution' }, context });
-      }
       const civil = spec.mode === 'civil';
       return baseInput(sim, {
         sessionId,
@@ -335,6 +333,38 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
         mastery: crime.mastery,
         params: { caseId: c.caseId, mode: spec.mode, defence: crime.defence ?? 0 },
         context,
+      });
+    }
+    case 'brief': {
+      const c = s.law!.cases!.find((y) => y.id === spec.caseId)!;
+      const court = s.courtCases?.find((y) => y.id === c.courtCaseId);
+      const civil = c.kind === 'civil' || c.kind === 'corporate';
+      const prosecuting = c.side === 'prosecution';
+      return baseInput(sim, {
+        sessionId,
+        archetype: 'courtroom_trial',
+        skin: civil ? 'civil_regulatory' : prosecuting ? 'prosecution_brief' : 'criminal_defense',
+        jobId: prosecuting ? byRegion(s.region, { uk: 'crown_prosecution', us: 'district_attorney', de: 'de_public_prosecutor' }) : byRegion(s.region, { uk: 'crown_defence_barrister', us: 'sdny_defense', de: 'de_defence_lawyer' }),
+        label,
+        attributes: BRIEF_ATTRS,
+        seconds: stakeSeconds(c.stake !== 'small'),
+        // The work already done on the file is what makes the hearing easier.
+        difficulty: 1 - caseOdds(sim, c),
+        params: { caseId: c.id, mode: c.side },
+        context: {
+          caseId: c.id,
+          caseLabel: `${c.title}: ${personName(sim, c.clientNpcId ?? '')}`,
+          crimeType: c.charge,
+          suspectId: c.clientNpcId ?? 'unknown',
+          suspectName: personName(sim, c.clientNpcId ?? ''),
+          witnessIds: [],
+          witnesses: [],
+          forensicClues: c.prep.includes('papers') ? c.evidence.map((e) => e.label) : [],
+          city: s.city,
+          year: yearOfDay(s.day),
+          crew: [],
+          status: court?.status ?? 'trial',
+        },
       });
     }
     case 'market': {
@@ -428,8 +458,7 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
 function autoVerdict(spec: BridgeSpec, score: number): MinigameVerdict | undefined {
   if (spec.kind === 'card' && spec.eventId === 'path_parole') return score >= 0.5 ? 'paroled' : 'denied';
   if (spec.kind === 'card' && spec.eventId === 'path_trial') return score >= 0.52 ? 'acquitted' : score >= 0.36 ? 'settled' : 'convicted';
-  if (spec.kind !== 'case' || spec.mode === 'investigate') return undefined;
-  if (spec.mode === 'prosecution') return score >= 0.48 ? 'convicted' : score >= 0.34 ? 'settled' : 'acquitted';
+  if (spec.kind !== 'case') return undefined;
   if (spec.mode === 'civil') return score >= 0.58 ? 'acquitted' : score >= 0.32 ? 'settled' : 'convicted';
   return score >= 0.52 ? 'acquitted' : score >= 0.36 ? 'settled' : 'convicted';
 }
@@ -484,44 +513,6 @@ function applyCase(sim: Sim, spec: Extract<BridgeSpec, { kind: 'case' }>, r: Min
   const s = sim.state;
   const c = caseById(sim, spec.caseId)!;
   applyReputation(sim, r.reputationDelta ?? (r.score - 0.5) * 0.4);
-  if (spec.mode === 'investigate') {
-    const solved = (r.metrics.caseOpened ?? r.metrics.success ?? (r.score >= 0.34 ? 1 : 0)) > 0 || r.score >= 0.6;
-    if (!solved) {
-      if (c.status === 'unsolved') setCaseStatus(sim, c.caseId, 'investigating');
-      return 'The trail goes cold for now. The file stays open on your desk.';
-    }
-    const clue = r.incidents.find((x) => !c.forensicClues.includes(x) && x !== 'busted');
-    if (clue) c.forensicClues.push(clue.replace(/_/g, ' '));
-    if (c.status === 'unsolved') {
-      setCaseStatus(sim, c.caseId, 'investigating');
-      return 'The pieces start to fit. You have a suspect, and the suspect does not yet know it.';
-    }
-    setCaseStatus(sim, c.caseId, 'charged');
-    for (const id of c.perpetratorIds) {
-      const npc = s.npcs[id];
-      if (npc) npc.grudge = clamp((npc.grudge ?? 0) + 2, 0, 10);
-    }
-    log(sim, { kind: 'milestone', title: 'Charges brought', text: `The ${c.crimeType.replace(/_/g, ' ')} file goes to the prosecutors with a name on it.`, significance: 3, eventId: 'case_charged' });
-    return 'Warrant, arrest, interview, charge. The file goes upstairs with your name on the front of it.';
-  }
-  if (spec.mode === 'prosecution') {
-    const v = verdictOf(r, r.score >= 0.5 ? 'convicted' : 'acquitted');
-    if (v === 'convicted') {
-      const years = Math.max(1, Math.round(2 * clamp(r.sentenceMultiplier ?? 1, 0.25, 5)));
-      setCaseStatus(sim, c.caseId, 'convicted', { sentenceYears: years, recordIds: [`record_${c.caseId}`] });
-      for (const id of c.perpetratorIds) {
-        const npc = s.npcs[id];
-        if (npc) npc.grudge = clamp((npc.grudge ?? 0) + 3, 0, 10);
-      }
-      return `Guilty. The judge passes a sentence of ${years} year${years === 1 ? '' : 's'}, and somebody in the public gallery looks at you for a long time.`;
-    }
-    if (v === 'settled') {
-      setCaseStatus(sim, c.caseId, 'settled', { sentenceYears: 0 });
-      return 'The defence offers a plea to a lesser charge and you take it. Not the headline you wanted, but a result.';
-    }
-    setCaseStatus(sim, c.caseId, 'acquitted');
-    return 'Not guilty. The defendant walks out past you without a glance.';
-  }
   if (spec.mode === 'civil') {
     const v = verdictOf(r, r.score >= 0.5 ? 'acquitted' : 'settled');
     if (v === 'acquitted') {
@@ -666,6 +657,9 @@ export function applyBridgeResult(sim: Sim, spec: BridgeSpec, result: MinigameRe
   switch (spec.kind) {
     case 'case':
       text = applyCase(sim, spec, result);
+      break;
+    case 'brief':
+      text = hearing(sim, spec.caseId, 'fight', result.metrics.won !== undefined ? result.metrics.won > 0 : result.score >= 0.5).text;
       break;
     case 'market':
       text = applyMarket(sim, spec, result);

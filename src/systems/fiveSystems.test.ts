@@ -8,15 +8,14 @@ import { greenlight, signTalent, startStudio, studioMonthly } from './studio';
 import {
   abdicate,
   claimThrone,
-  coronate,
   marryIntoRoyalty,
   royalBirth,
   royalTick,
   suspendParliament,
 } from './royalty';
+import { courtMonthly } from './court';
 import type { RoyaltyState } from '../engine/state';
 import { homePrice } from './finance';
-import { chooseTactic, resolveLawCase, reviewEvidence, startLawCareer, takeLawCase } from './law';
 import { dateNight, divorce, moveIn, partnerWeeklyIncome, setFinances, setPrenup } from './partner';
 import { CYCLE_LABELS, macroState, policyRateBp, tickMacro } from '../world/cycles';
 import { proposeTo } from './dating';
@@ -50,22 +49,14 @@ function politicsFor(game: Game): void {
 afterEach(() => vi.restoreAllMocks());
 
 describe('royalty', () => {
-  it('puts a royal birth in the line with visible rivals, and a minor gets a regency', () => {
+  it('puts a royal birth in a real family, behind real people', () => {
     const game = adult('royal-birth');
     const state = royalBirth(game.sim);
     expect(state.active).toBe(true);
-    expect(state.successionRank).toBeGreaterThanOrEqual(2);
-    expect(state.line?.length).toBe(3);
+    expect(state.court?.monarchId).not.toBe(game.state.player.id);
+    expect(state.successionRank).toBeGreaterThanOrEqual(1);
+    expect(state.line?.every((entry) => entry.id === game.state.player.id || game.state.npcs[entry.id!])).toBe(true);
     expect(state.powers).toBe('ceremonial');
-
-    game.state.player.birthDay = game.state.day - Math.round(10 * 365.25);
-    const result = coronate(game.sim);
-    expect(result.ok).toBe(true);
-    expect(game.state.royalty?.rank).toBe('monarch');
-    expect(game.state.royalty?.regency?.untilDay).toBeGreaterThan(game.state.day);
-    game.state.day = (game.state.royalty?.regency?.untilDay ?? game.state.day) + 1;
-    royalTick(game.sim);
-    expect(game.state.royalty?.regency).toBeUndefined();
   });
 
   it('marries into the house with a prenup and a consort title', () => {
@@ -101,8 +92,10 @@ describe('royalty', () => {
     const game = adult('royal-autocracy');
     politicsFor(game);
     royalBirth(game.sim);
-    coronate(game.sim);
     const s = game.state;
+    for (const npc of Object.values(s.npcs)) if (s.royalty!.court!.kin.some((k) => k.id === npc.id)) npc.deathDay = s.day;
+    courtMonthly(game.sim);
+    expect(s.royalty?.rank).toBe('monarch');
     s.player.birthDay = s.day - Math.round(40 * 365.25);
     const r = s.royalty as RoyaltyState;
     r.loyalistPressure = 70;
@@ -117,34 +110,6 @@ describe('royalty', () => {
     expect(abdicate(game.sim).ok).toBe(true);
     expect(s.royalty?.rank).toBe('royal');
     expect(s.royalty?.autocracy).toBeUndefined();
-  });
-});
-
-describe('playable law cases', () => {
-  it('works evidence, tactic, witness and leverage into a verdict', () => {
-    const game = adult('law-case');
-    const s = game.state;
-    expect(startLawCareer(game.sim).ok).toBe(true);
-    expect(takeLawCase(game.sim, 'criminal').ok).toBe(true);
-    const c = s.law!.activeCase!;
-    expect(c.evidence.length).toBe(4);
-    expect(reviewEvidence(game.sim, c.evidence[0]!.id).ok).toBe(true);
-    expect(reviewEvidence(game.sim, c.evidence[1]!.id).ok).toBe(true);
-    expect(chooseTactic(game.sim, 'trial').ok).toBe(true);
-    const before = s.player.money.units;
-    vi.spyOn(game.sim.rng.legal, 'next').mockReturnValue(0);
-    const verdict = resolveLawCase(game.sim);
-    expect(verdict.ok).toBe(true);
-    expect(s.law?.wins).toBe(1);
-    expect(s.law?.activeCase?.stage).toBe('closed');
-    expect(s.player.money.units).toBeGreaterThan(before);
-  });
-
-  it('refuses a plea in a civil case', () => {
-    const game = adult('law-civil');
-    startLawCareer(game.sim);
-    takeLawCase(game.sim, 'civil');
-    expect(chooseTactic(game.sim, 'plea').ok).toBe(false);
   });
 });
 

@@ -1,0 +1,98 @@
+/** The job you have: how it is going, the people there, one thing to do about it this month, and every job before it. */
+import { useState } from 'react';
+import type { Game } from '../engine/game';
+import { yearOfDay } from '../engine/calendar';
+import { formatMoney } from '../engine/money';
+import { fullName, weeklyWage } from '../engine/sim';
+import { workBoss } from '../systems/career';
+import { CAREER_MOVES, careerMoveBlocker, careerPowerMove, workStanding, workingLife, workmates, type CareerMove } from '../systems/careerOverview';
+import { footballIsLiving, footballIsMain, footballJob, footballWage } from '../systems/footballPay';
+import type { PageId } from './frame/sections';
+import { Portrait } from './frame/Portrait';
+import { PersonLink } from './frame/Profiles';
+import { subjectOf } from './frame/YouPanel';
+import { Action, Group } from './kit';
+import './career.css';
+
+/** Football is the living, or the better paid half of it: the work itself is on the Football page. */
+function FootballWork({ game, onPage }: { game: Game; onPage: (page: PageId) => void }) {
+  const s = game.state;
+  const work = footballJob(s);
+  if (!work) return null;
+  return (
+    <Group title={work.title} meta={work.club}>
+      <p className="meta">
+        Paid {formatMoney(footballWage(s), { date: s.day })} a week before tax, under contract until {work.until}. There is no office: matches, training and terms are on the Football page.
+      </p>
+      <Action label="Go to Football" hint="The next match, the table and your contract." onClick={() => onPage('football')} />
+    </Group>
+  );
+}
+
+const feeling = (n: number) => (n >= 50 ? 'On your side.' : n >= 15 ? 'You get on.' : n > -15 ? 'Civil, no more than that.' : n > -45 ? 'Does not trust you.' : 'Would be glad to see you go.');
+
+export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: () => void; onPage: (page: PageId) => void }) {
+  const [note, setNote] = useState<string>();
+  const { sim } = game;
+  const s = game.state;
+  const standing = workStanding(sim);
+  const boss = workBoss(sim);
+  const mates = workmates(sim);
+  const mate = mates[0];
+  const life = workingLife(sim);
+  const locked = game.blocked || s.ended ? 'Answer the card in front of you first.' : undefined;
+  const label: Record<CareerMove, string> = {
+    overtime: CAREER_MOVES.overtime.label,
+    cover: mate ? `Cover for ${mate.firstName}` : CAREER_MOVES.cover.label,
+    take_credit: mate ? `Take the credit for ${mate.firstName}’s work` : CAREER_MOVES.take_credit.label,
+    raise: CAREER_MOVES.raise.label,
+  };
+  return (
+    <div className="career-page">
+      {footballIsMain(s) && <FootballWork game={game} onPage={onPage} />}
+      {standing ? (
+        <section className="career-now">
+          <p className="career-doing">{standing.doing}</p>
+          <p>{standing.next}</p>
+          <p className="meta">{formatMoney(weeklyWage(sim), { date: s.day })} a week. Your review is every {standing.review}.</p>
+        </section>
+      ) : (
+        !s.player.retired && game.age >= 15 && !footballIsLiving(s) && <Action label="Look for work" hint="What is going, what it pays, and what they want." onClick={() => onPage('market')} />
+      )}
+
+      {note && <p className="result-note" role="status">{note}</p>}
+
+      {standing && (
+        <div className="career-cols">
+          <Group title="This month" meta="One of these a month">
+            <div className="acts">
+              {(['overtime', 'cover', 'take_credit', 'raise'] as const).map((id) => (
+                <Action key={id} label={label[id]} hint={CAREER_MOVES[id].hint} reason={locked ?? careerMoveBlocker(sim, id)} onClick={() => { setNote(careerPowerMove(sim, id)); onChange(); }} />
+              ))}
+            </div>
+          </Group>
+          {(boss || mates.length > 0) && (
+            <Group title="Who you work with">
+              <ul className="career-people">
+                {[...(boss ? [boss] : []), ...mates].slice(0, 6).map((n) => (
+                  <li key={n.id}>
+                    <Portrait who={subjectOf(n, s.day)} size={44} />
+                    <span><PersonLink id={n.id}>{fullName(n)}</PersonLink><span className="meta">{n.id === boss?.id ? 'Your boss. ' : ''}{feeling(n.relationship)}</span></span>
+                  </li>
+                ))}
+              </ul>
+            </Group>
+          )}
+        </div>
+      )}
+
+      {life.length > 0 && (
+        <Group title="Your working life">
+          <ol className="career-life">
+            {life.map((e, i) => <li key={`${e.day}-${i}`}><span className="meta">{yearOfDay(e.day)}, aged {e.age}</span><span>{e.text}</span></li>)}
+          </ol>
+        </Group>
+      )}
+    </div>
+  );
+}

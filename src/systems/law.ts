@@ -1,60 +1,58 @@
 /**
- * The legal career: a brisk ladder (trainee → associate → KC/partner → judge) and a case on the desk that is actually
- * worked — evidence to review, a tactic to choose, a witness to handle, leverage to weigh, then a verdict.
+ * The law as a working life: training by country, a wage, one to three cases with a named client and a hearing date, and
+ * a promotion that takes years. Cases come from the court lists, which only ever hold incidents that happened. Preparing a
+ * case uses the month; the hearing comes on its day whether the file is ready or not.
  *
- * Case checks use the isolated `legal` stream. Bribes and tampering are real options with real consequences: money now,
- * ethics and exposure later, and a disbarment at the end of it.
+ * Rolls use the `legal` stream; people come from `npc`. The bench is systems/lawBench.ts.
  */
-import { pace } from '../engine/pace';
-import { roomFor } from './week';
+import { registerActionHandler, resolveAction } from '../engine/actions';
+import { addYears, yearOfDay, ymdFromDay } from '../engine/calendar';
 import { log } from '../engine/events';
-import { addMoney, clamp, newId, playerAge, type Sim } from '../engine/sim';
-import { money, neg, type Money } from '../engine/money';
-import type { GameState, LawState, LegalCase, LegalCaseKind, LegalTactic } from '../engine/state';
-import { givenName, surname as randomSurname } from '../data/names';
-import { byRegion, type Region } from '../world/countries';
-import { fileIncident, investigateIncident } from './investigation';
-import type { IncidentKind } from '../contracts/incidents';
+import { setCaseStatus } from '../engine/justiceLedger';
+import { money, multiply, neg, type Money } from '../engine/money';
+import { pace, tooSoon, YEAR } from '../engine/pace';
+import { unspentRecord } from '../engine/pipelines';
+import { addMoney, birthDayForAge, clamp, createNpc, fullName, isAlive, newId, playerAge, withArticle, type Sim } from '../engine/sim';
+import type { GameState, LawRoute, LawState, LegalCase, LegalCaseKind, LegalPrep } from '../engine/state';
+import type { CourtCase, Incident, IncidentKind } from '../contracts/incidents';
+import { byRegion } from '../world/countries';
+import { evidenceStrength, fileIncident, investigateIncident } from './investigation';
+import { roomFor } from './week';
 
-export const LAW_RANKS: Record<Region, readonly string[]> = {
-  uk: ['Trainee solicitor', 'Associate', 'KC', 'Judge'],
-  us: ['Junior associate', 'Associate', 'Senior partner', 'Judge'],
-  de: ['Rechtsreferendar (trainee)', 'Rechtsanwalt', 'Partner', 'Judge'],
-};
+type Said = { ok: boolean; text: string };
+const no = (text: string): Said => ({ ok: false, text });
+const monthOf = (day: number) => { const d = ymdFromDay(day); return d.year * 12 + d.month; };
+const cap = (text: string) => text.replace(/^./, (ch) => ch.toUpperCase());
 
-export const LAW_RANK_HINTS: readonly string[] = [
-  'Evidence, filings and the photocopier. Every case is a chance to be noticed.',
-  'Your own caseload, your own clients, and the first serious retainers.',
-  'The cases with cameras outside. Your name on the door, or after it.',
-  'The bench. You no longer argue; you decide, and the arguments follow you home.',
+// ---------------------------------------------------------------------------------------------------------------------
+// Ways in
+
+interface RouteDef {
+  id: LawRoute;
+  region: GameState['region'];
+  label: string;
+  what: string;
+  firm: string;
+  ranks: readonly [string, string, string, string];
+  /** Years of paid training, after any unpaid lectures. */
+  years: number;
+  exam: string;
+}
+
+export const LAW_ROUTES: readonly RouteDef[] = [
+  { id: 'solicitor', region: 'uk', label: 'Train as a solicitor', what: 'Two years in an office learning the work, on a small wage. Clients, letters, and the lower courts.', firm: 'Marlow, Finch & Pell', ranks: ['Trainee solicitor', 'Solicitor', 'Partner', 'Judge'], years: 2, exam: 'the Law Society finals' },
+  { id: 'barrister', region: 'uk', label: 'Train as a barrister', what: 'One year following somebody better than you around the courts. Then you are paid by the case, or not at all.', firm: 'Quill Court Chambers', ranks: ['Pupil barrister', 'Barrister', 'KC', 'Judge'], years: 1, exam: 'the Bar finals' },
+  { id: 'attorney', region: 'us', label: 'Go to law school', what: 'Three years of tuition fees and then the bar exam. A firm takes you on once you have passed.', firm: 'Hudson & Mercer', ranks: ['Law student', 'Associate', 'Partner', 'Judge'], years: 0, exam: 'the bar exam' },
+  { id: 'rechtsanwalt', region: 'de', label: 'Start the Referendariat', what: 'Two years moving between courts and offices on a trainee wage, with the second state exam at the end.', firm: 'Brandt & Kessler', ranks: ['Rechtsreferendar', 'Rechtsanwalt', 'Partner', 'Judge'], years: 2, exam: 'the second state exam' },
 ];
 
-export const CASE_KINDS: { id: LegalCaseKind; label: string; hint: string }[] = [
-  { id: 'criminal', label: 'Criminal defence', hint: 'Legal aid money, real consequences, and a client who may be lying.' },
-  { id: 'civil', label: 'Civil claim', hint: 'A contract, a negligence claim, and a settlement that keeps everyone unhappy.' },
-  { id: 'corporate', label: 'Corporate', hint: 'A company with a problem, a retainer with your name on it, and discovery.' },
-  { id: 'political', label: 'Political', hint: 'A minister, an adviser, and a case that will be on the front page by Friday.' },
-  { id: 'cartel', label: 'Cartel', hint: 'The money is excellent. So is the risk of being seen taking it.' },
-];
+const defaultRoute = (s: GameState): LawRoute => byRegion(s.region, { uk: 'solicitor', us: 'attorney', de: 'rechtsanwalt' } as const);
+export const routeOf = (s: GameState): RouteDef => LAW_ROUTES.find((r) => r.id === (s.law?.route ?? defaultRoute(s)))!;
+export const lawRoutes = (s: GameState): RouteDef[] => LAW_ROUTES.filter((r) => r.region === s.region);
 
-const CHARGE_BY_KIND: Record<LegalCaseKind, string[]> = {
-  criminal: ['assault', 'fraud', 'burglary', 'perverting the course of justice'],
-  civil: ['breach of contract', 'professional negligence', 'defamation', 'unfair dismissal'],
-  corporate: ['insider trading', 'accounting fraud', 'antitrust', 'environmental liability'],
-  political: ['misconduct in public office', 'election fraud', 'leaking classified material', 'perjury'],
-  cartel: ['money laundering', 'drug trafficking', 'racketeering', 'conspiracy to supply'],
-};
-
-const EVIDENCE_POOL = [
-  'a witness statement that changes on the second reading',
-  'a bank transfer with no obvious purpose',
-  'a chain-of-custody gap',
-  'an email that was deleted and then found',
-  'a forensic report with a caveat on page nine',
-  'a second witness nobody has spoken to',
-  'a contract clause that says the opposite of the summary',
-  'a timestamp that cannot be right',
-];
+const TUITION_WEEKS_A_YEAR = 20;
+/** Weekly pay in weeks of average earnings, by rank. */
+const PAY_WEEKS = [0.75, 1.6, 2.9, 2.6] as const;
 
 function weeksMoney(sim: Sim, weeks: number): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
@@ -68,340 +66,607 @@ function spend(sim: Sim, weeks: number): boolean {
   return true;
 }
 
-export function lawOf(sim: Sim): LawState | undefined {
-  return sim.state.law;
-}
-
-export function lawView(s: GameState): LawState | undefined {
-  return s.law?.active ? s.law : undefined;
-}
+export const lawOf = (sim: Sim): LawState | undefined => sim.state.law;
+export const lawView = (s: GameState): LawState | undefined => (s.law?.active ? s.law : undefined);
 
 export function lawRankName(s: GameState, rank: number): string {
-  return LAW_RANKS[s.region][clamp(rank, 0, 3)]!;
+  const name = routeOf(s).ranks[clamp(rank, 0, 3)]!;
+  const year = yearOfDay(s.day);
+  // The senior rank is named for whoever is on the throne.
+  return name === 'KC' && year >= 1952 && year < 2022 ? 'QC' : name;
 }
 
-export function startLawCareer(sim: Sim): { ok: boolean; text: string } {
+/** Already doing the job through the ordinary market: the training is behind you, or part of it. */
+const lawyerJob = (s: GameState) => (s.player.job?.careerId === 'lawyer' ? s.player.job : undefined);
+
+/** Why this way in is shut (undefined = open). */
+export function lawBlocker(sim: Sim, route: LawRoute = defaultRoute(sim.state)): string | undefined {
   const s = sim.state;
-  if (s.law?.active) return { ok: false, text: 'You are already in practice.' };
-  if (playerAge(sim) < 18) return { ok: false, text: 'Law starts at 18.' };
-  if (s.player.flags.includes('disbarred')) return { ok: false, text: 'A disbarred lawyer does not practise again.' };
-  const full = roomFor(sim, 'law', { replaces: s.player.job?.careerId === 'lawyer' ? 'job' : undefined });
-  if (full) return { ok: false, text: full };
-  const firm = byRegion(s.region, { uk: 'Quill Court Chambers', us: 'Hudson & Mercer LLP', de: 'Kanzlei Brandt & Kessler' });
-  s.law = { active: true, rank: 0, firm, reputation: 45, ethics: 80, wins: 0, losses: 0, retainerWeeks: 0.6, disbarred: false, bribeExposure: 0 };
-  s.player.flags.push('lawyer');
-  log(sim, { kind: 'milestone', title: 'Started in the law', text: `You join ${firm} as a ${lawRankName(s, 0)}. The first case is a filing cabinet.`, significance: 3, eventId: 'law_start' });
-  return { ok: true, text: `You are a ${lawRankName(s, 0)} at ${firm}.` };
+  const p = s.player;
+  if (s.law?.active) return 'You are already in the law.';
+  if (s.law?.disbarred || p.flags.includes('disbarred')) return 'You were struck off. Nobody will have you back.';
+  if (p.paths.crime.busy === 'prison') return 'Not from a cell.';
+  if (unspentRecord(sim)) return 'Your criminal record shuts this door until it is spent.';
+  if (lawyerJob(s)) return undefined;
+  const lawDegree = p.schooling?.major === 'law' && p.education.level >= 3;
+  if (p.education.stage !== 'finished') return 'Finish your studies first.';
+  if (lawDegree) return undefined;
+  if (route === 'rechtsanwalt') return 'You need a law degree and the first state exam.';
+  if (p.education.level >= 3) return undefined;
+  if (route === 'solicitor' && yearOfDay(s.day) < 1990 && p.education.level >= 2) return undefined;
+  if (playerAge(sim) < 18) return 'You are too young.';
+  return route === 'solicitor' && yearOfDay(s.day) < 1990 ? 'You need A-levels to be articled to a firm, or a degree.' : 'You need a degree first.';
 }
 
-function clientFor(sim: Sim, kind: LegalCaseKind): { name: string; npcId?: string } {
+/** How long it takes from here, in words, and what it costs. */
+export function lawTerms(sim: Sim, route: LawRoute): string {
   const s = sim.state;
-  const living = Object.values(s.npcs).filter((npc) => npc.deathDay === undefined);
-  if (kind === 'cartel') {
-    const crew = living.find((npc) => npc.bond === 'friend' || npc.bond === 'ex_partner');
-    if (crew) return { name: `${crew.firstName} ${crew.surname}`, npcId: crew.id };
-  }
-  if (kind === 'political') {
-    const ally = living.find((npc) => npc.relationship >= 40 && !npc.nemesis);
-    if (ally) return { name: `${ally.firstName} ${ally.surname}`, npcId: ally.id };
-  }
-  const sex = sim.rng.legal.chance(0.5) ? 'female' : 'male';
-  const name = `${givenName(s.region, sex, 1970, sim.rng.legal)} ${randomSurname(s.region, sim.rng.legal)}`;
-  return { name };
+  if ((lawyerJob(s)?.level ?? 0) > 0) return 'You are qualified already. Take on cases of your own.';
+  const { lectures, years } = trainingYears(sim, route);
+  if (route === 'attorney') return 'Three years of fees, about twenty weeks’ pay a year.';
+  if (lectures) return `A year of conversion lectures without pay, then ${years === 1 ? 'one year' : `${years} years`} in training.`;
+  return years === 5 ? 'Five years’ articles, because you have no degree.' : years === 1 ? 'One year in training.' : `${years} years in training.`;
 }
 
-const INCIDENT_KIND_BY_LEGAL: Record<LegalCaseKind, IncidentKind> = {
-  criminal: 'theft',
-  civil: 'negligence',
-  corporate: 'business_misconduct',
-  political: 'corruption',
-  cartel: 'fraud',
-};
+function trainingYears(sim: Sim, route: LawRoute): { lectures: number; years: number } {
+  const p = sim.state.player;
+  const def = LAW_ROUTES.find((r) => r.id === route)!;
+  if (route === 'attorney') return { lectures: 3, years: 0 };
+  if (lawyerJob(sim.state)) return { lectures: 0, years: def.years };
+  if (p.education.level < 3) return { lectures: 0, years: 5 };
+  return { lectures: p.schooling?.major === 'law' ? 0 : 1, years: def.years };
+}
 
-/** Take a defence brief derived from a modelled incident; if the pool has none of this kind, model one first. */
-export function takeLawCase(sim: Sim, kind: LegalCaseKind): { ok: boolean; text: string } {
+export function startLawCareer(sim: Sim, route: LawRoute = defaultRoute(sim.state)): Said {
   const s = sim.state;
-  const law = lawOf(sim);
-  if (!law) return { ok: false, text: 'You are not in practice.' };
-  if (law.activeCase) return { ok: false, text: 'Finish the case on your desk first.' };
-  if (law.rank >= 3) return { ok: false, text: 'A judge does not appear as counsel.' };
-  const soon = pace(sim, 'law_case');
-  if (soon) return { ok: false, text: soon };
-  const kindOf = (incidentKind: IncidentKind): LegalCaseKind =>
-    incidentKind === 'business_misconduct'
-      ? 'corporate'
-      : incidentKind === 'negligence'
-        ? 'civil'
-        : incidentKind === 'corruption' || incidentKind === 'electoral_fraud' || incidentKind === 'abuse_of_power'
-          ? 'political'
-          : incidentKind === 'fraud' && kind === 'cartel'
-            ? 'cartel'
-            : 'criminal';
-  let courtCase = (s.courtCases ?? []).find((item) => {
-    if (item.defenceId || item.defendantIds.some((id) => id === s.player.id || id === 'player')) return false;
-    if (item.status !== 'filed' && item.status !== 'pre_trial') return false;
-    const incident = s.incidents?.find((entry) => entry.id === item.incidentId);
-    return Boolean(incident && kindOf(incident.kind) === kind);
-  });
-  if (!courtCase) {
-    const incidentDraft = fileIncident(
-      sim,
-      {
-        kind: INCIDENT_KIND_BY_LEGAL[kind],
-        place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country },
-        offenderIds: [newId(sim, 'npc')],
-        evidence: [
-          { kind: 'witness', strength: 50, heldBy: 'police', note: 'A witness statement taken at the scene.' },
-          { kind: 'document', strength: 35, heldBy: 'police', note: 'Paperwork gathered by the investigators.' },
-        ],
-        severity: kind === 'cartel' || kind === 'political' ? 4 : 2,
-        summary: `A reported ${kind} matter referred for investigation.`,
-        jurisdiction: 'police',
-      },
-      { actionId: 'law_case_offer' },
-    );
-    investigateIncident(sim, incidentDraft.id);
-    courtCase = (s.courtCases ?? []).find((item) => item.incidentId === incidentDraft.id);
+  const why = lawBlocker(sim, route);
+  if (why) return no(why);
+  const job = lawyerJob(s);
+  const full = roomFor(sim, 'law', { replaces: job ? 'job' : undefined });
+  if (full) return no(full);
+  const def = LAW_ROUTES.find((r) => r.id === route)!;
+  const qualified = (job?.level ?? 0) > 0;
+  const { lectures, years } = trainingYears(sim, route);
+  s.law = {
+    active: true, rank: qualified ? 1 : 0, route, firm: def.firm, reputation: 45, ethics: 80, wins: 0, losses: 0, disbarred: false, bribeExposure: 0, cases: [],
+    ...(qualified ? { qualifiedDay: s.day } : { training: { from: s.day, until: addYears(s.day, lectures + years), ...(lectures ? { lectures: addYears(s.day, lectures) } : {}), study: 0, fails: 0 } }),
+  };
+  if (job) s.player.job = undefined;
+  if (!s.player.flags.includes('lawyer')) s.player.flags.push('lawyer');
+  const text = qualified
+    ? `You keep the desk at ${s.law.firm} and start taking your own cases.`
+    : lectures ? `You start the lectures. ${route === 'attorney' ? 'The first bill arrives before the first book.' : `If you pass, ${s.law.firm} will train you.`}` : `${s.law.firm} takes you on. Your first case is a filing cabinet.`;
+  log(sim, { kind: 'milestone', title: qualified ? 'Your own cases' : 'Went into the law', text, significance: 3, eventId: 'law_start' });
+  return { ok: true, text };
+}
+
+/** Studying for the exam at the end of training: once a month, and four good months are about the limit. */
+export function studyBlocker(sim: Sim): string | undefined {
+  const t = sim.state.law?.training;
+  if (!t) return 'There is no exam to sit.';
+  return t.study >= 4 ? 'You know it as well as you are going to.' : tooSoon(sim, 'law_study');
+}
+
+export function studyLaw(sim: Sim): Said {
+  const why = studyBlocker(sim);
+  if (why) return no(why);
+  pace(sim, 'law_study');
+  const t = sim.state.law!.training!;
+  t.study += 1;
+  return { ok: true, text: ['Contract, evenings and weekends. It is all exceptions.', 'You can recite the leading cases now, and do, to people who did not ask.', 'Past papers against the clock. The clock wins, but only just.', 'You are ready, or as near as anybody gets.'][t.study - 1]! };
+}
+
+function sitExam(sim: Sim): void {
+  const s = sim.state;
+  const law = s.law!;
+  const t = law.training!;
+  const a = s.player.attributes;
+  const def = routeOf(s);
+  const chance = clamp(0.35 + (a.analytical + a.memory) * 0.01 + t.study * 0.12, 0.2, 0.96);
+  if (!sim.rng.legal.chance(chance)) {
+    t.fails += 1;
+    t.study = Math.max(0, t.study - 1);
+    t.until = s.day + 182;
+    notice(sim, `You failed ${def.exam}`, `You failed ${def.exam}. You can sit it again in six months${t.fails > 1 ? `. That is ${t.fails === 2 ? 'twice' : `${t.fails} times`} now` : ''}.`, 'bad');
+    return;
   }
-  if (!courtCase) return { ok: false, text: 'No case could be offered from the incident pool.' };
-  const incident = s.incidents!.find((entry) => entry.id === courtCase!.incidentId)!;
-  const charge = courtCase.charges[0] ?? incident.kind.replace(/_/g, ' ');
-  const stake: LegalCase['stake'] = courtCase.court === 'magistrates' ? 'small' : courtCase.court === 'crown' ? 'major' : 'high';
-  const feeWeeks = stake === 'high' ? 16 : stake === 'major' ? 7 : 2.5;
-  const evidence = incident.evidence.slice(0, 4).map((entry) => ({
-    id: entry.id,
-    label: entry.note || `${entry.kind} evidence`,
-    strength: clamp(Math.round(entry.strength / 30), 1, 3),
-    found: false,
-  }));
-  const fillers = ['The charge sheet', 'The defence statement', 'The court file'];
-  for (const label of fillers) {
-    if (evidence.length >= 4) break;
-    evidence.push({ id: newId(sim, 'lev'), label, strength: 1, found: false });
-  }
-  const defendantId = courtCase.defendantIds[0] ?? '';
-  const legalCase: LegalCase = {
+  delete law.training;
+  law.rank = 1;
+  law.qualifiedDay = s.day;
+  const text = `You passed ${def.exam}. You are ${withArticle(lawRankName(s, 1).toLowerCase())} at ${law.firm}${law.route === 'barrister' ? ', paid by the case' : ''}.`;
+  log(sim, { kind: 'milestone', title: `Qualified as ${withArticle(lawRankName(s, 1).toLowerCase())}`, text, significance: 4, eventId: 'law_qualified' });
+  notice(sim, `You passed ${def.exam}`, text, 'good');
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The court lists
+
+const NPC_CASE_WAIT = 120;
+
+/** What came before the courts here this month. People and places are made up; the kinds of trouble are not. */
+const LOCAL_MATTERS: readonly { kind: IncidentKind; severity: number; summary: string; evidence: readonly [string, string]; from?: number }[] = [
+  { kind: 'theft', severity: 2, summary: 'A lorry-load of cigarettes went missing between the depot and the shop. {name} was driving it.', evidence: ['The depot’s log, with one page in a different hand', 'A lad who says he helped unload it'] },
+  { kind: 'theft', severity: 2, summary: 'A till was short every Friday for three months. {name} worked Fridays.', evidence: ['The till rolls, kept in a biscuit tin', 'The owner, who has already decided'] },
+  { kind: 'violence', severity: 2, summary: 'A fight outside a pub on a Saturday night. One man broke a wrist, and {name} was still there when the police came.', evidence: ['Two statements that disagree about who started it', 'The hospital’s note on the wrist'] },
+  { kind: 'violence', severity: 3, summary: 'A landlord was hurt in an argument over the rent. {name} says he fell.', evidence: ['A neighbour who heard it through the wall', 'The doctor’s report'] },
+  { kind: 'fraud', severity: 3, summary: 'Eleven people paid a deposit on the same flat. {name} collected all eleven.', evidence: ['Eleven receipts in one handwriting', 'A bank book with the deposits in it'] },
+  { kind: 'fraud', severity: 3, summary: 'A charity for injured seamen could not name one injured seaman it had helped. {name} kept the accounts.', evidence: ['Two sets of accounts', 'A former volunteer with a good memory'] },
+  { kind: 'negligence', severity: 2, summary: 'A scaffold came down on a wet morning and a man lost his foot. {name} signed it off as safe.', evidence: ['The inspection form, dated the wrong day', 'The foreman, who warned them'] },
+  { kind: 'business_misconduct', severity: 3, summary: 'A factory had been running its waste into the canal at night. {name} managed the site.', evidence: ['A night watchman’s diary', 'The samples from the canal'] },
+  { kind: 'corruption', severity: 4, summary: 'Three council building contracts in a row went to the same brother-in-law. {name} chaired the committee.', evidence: ['The committee’s minutes', 'A holiday nobody can explain paying for'] },
+  { kind: 'theft', severity: 3, summary: 'A house was emptied while the family was at a funeral. {name} was found with the clock.', evidence: ['The clock', 'A dealer who keeps no records, and says so'] },
+  { kind: 'fraud', severity: 4, summary: 'An investment club paid everyone very well until the month it paid nobody. {name} ran it from a spare room.', evidence: ['A spreadsheet with a hidden column', 'Letters from forty-one members'], from: 1985 },
+  { kind: 'negligence', severity: 3, summary: 'A care home had two staff on for sixty residents the night of the fire. {name} set the rota.', evidence: ['The rota', 'The fire officer’s report'], from: 1970 },
+];
+
+function localMatter(sim: Sim): void {
+  const s = sim.state;
+  const recent = new Set((s.incidents ?? []).slice(-6).map((i) => i.summary.slice(0, 24)));
+  const pool = LOCAL_MATTERS.filter((m) => (m.from ?? 0) <= yearOfDay(s.day) && !recent.has(m.summary.slice(0, 24)) && (s.law!.rank > 0 || m.severity <= 2));
+  if (!pool.length) return;
+  const m = sim.rng.legal.pick(pool);
+  const accused = createNpc(sim, sim.rng.npc, { birthDay: birthDayForAge(sim, sim.rng.npc, sim.rng.npc.int(21, 58)), context: 'other', bond: 'acquaintance' });
+  accused.tier = 'background';
+  const sure = sim.rng.legal.int(20, 70);
+  const incident = fileIncident(sim, {
+    kind: m.kind,
+    place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country },
+    offenderIds: [accused.id],
+    evidence: [
+      { kind: 'document', strength: sure, heldBy: 'police', note: m.evidence[0] },
+      { kind: 'witness', strength: sim.rng.legal.int(15, 60), heldBy: 'police', note: m.evidence[1] },
+    ],
+    severity: m.severity,
+    summary: m.summary.replace('{name}', fullName(accused)),
+  }, { actionId: 'local_matter' });
+  investigateIncident(sim, incident.id);
+}
+
+const isPlayer = (s: GameState, id: string) => id === 'player' || id === s.player.id;
+export const incidentOf = (s: GameState, c: CourtCase): Incident | undefined => s.incidents?.find((i) => i.id === c.incidentId);
+
+function openCases(s: GameState): CourtCase[] {
+  return (s.courtCases ?? []).filter((c) => (c.status === 'filed' || c.status === 'pre_trial') && !c.judgeId && !c.defendantIds.some((id) => isPlayer(s, id)));
+}
+
+/** How many files one person can carry, and which courts they may stand up in. */
+export const caseLimit = (law: LawState): number => (law.rank === 0 ? 1 : law.rank === 1 ? 2 : law.rank === 2 ? 3 : 0);
+const mayAppear = (law: LawState, c: CourtCase) => law.rank === 2 || c.court === 'magistrates' || (law.rank === 1 && c.court === 'crown');
+
+/** Briefs that could come to this desk: open, nobody on the side yet, in a court this rank may appear in. */
+export function briefsOnOffer(sim: Sim): CourtCase[] {
+  const law = lawView(sim.state);
+  if (!law || law.rank >= 3 || law.training?.lectures && sim.state.day < law.training.lectures) return [];
+  return openCases(sim.state).filter((c) => !c.prosecutorId && !c.defenceId && mayAppear(law, c) && incidentOf(sim.state, c) && sim.state.day - c.filedDay < NPC_CASE_WAIT).slice(-3).reverse();
+}
+
+const kindOf = (kind: IncidentKind): LegalCaseKind =>
+  kind === 'business_misconduct' ? 'corporate' : kind === 'negligence' ? 'civil' : kind === 'corruption' || kind === 'electoral_fraud' || kind === 'abuse_of_power' ? 'political' : 'criminal';
+const stakeOf = (court: CourtCase['court']): LegalCase['stake'] => (court === 'magistrates' ? 'small' : court === 'crown' || court === 'military' ? 'major' : 'high');
+const FEE_WEEKS = { small: 1.5, major: 4, high: 10 } as const;
+
+export function takeBlocker(sim: Sim): string | undefined {
+  const law = lawView(sim.state);
+  if (!law) return 'You are not in practice.';
+  if (law.rank >= 3) return 'A judge does not appear for anybody.';
+  if (law.suspendedUntil && law.suspendedUntil > sim.state.day) return 'You are suspended.';
+  if ((law.cases ?? []).filter((c) => c.stage === 'review').length >= caseLimit(law)) return law.rank === 0 ? 'One file at a time while you are training.' : 'Your desk is full.';
+  return undefined;
+}
+
+export const feeFor = (sim: Sim, c: CourtCase): Money => weeksMoney(sim, FEE_WEEKS[stakeOf(c.court)] * (lawOf(sim)?.rank === 0 ? 0.2 : 1));
+
+export function takeCase(sim: Sim, courtCaseId: string, side: LegalCase['side']): Said {
+  const s = sim.state;
+  const why = takeBlocker(sim);
+  if (why) return no(why);
+  const law = s.law!;
+  const c = briefsOnOffer(sim).find((x) => x.id === courtCaseId);
+  const incident = c && incidentOf(s, c);
+  if (!c || !incident) return no('That case has gone to somebody else.');
+  const accusedId = c.defendantIds[0] ?? '';
+  const accused = s.npcs[accusedId];
+  const against = clamp(18 + evidenceStrength(incident) * 0.5, 15, 85);
+  const charge = c.charges[0] ?? incident.kind.replace(/_/g, ' ');
+  const opponent = opponentFor(sim, side);
+  const file: LegalCase = {
     id: newId(sim, 'casefile'),
-    title: `${charge.replace(/^./, (ch) => ch.toUpperCase())}: the file`,
-    client: personNameFor(s, defendantId),
-    ...(defendantId && defendantId !== s.player.id ? { clientNpcId: defendantId } : {}),
-    kind,
+    title: cap(charge),
+    client: side === 'prosecution' ? byRegion(s.region, { uk: 'the Crown', us: 'the People', de: 'the state' }) : accused ? fullName(accused) : 'the accused',
+    ...(accused ? { clientNpcId: accusedId } : {}),
+    opponentId: opponent.id,
+    kind: kindOf(incident.kind),
     charge,
-    stake,
-    evidence,
-    reviewed: [],
-    fee: weeksMoney(sim, feeWeeks),
+    stake: stakeOf(c.court),
+    evidence: incident.evidence.slice(0, 4).map((e) => ({ id: e.id, label: e.note || `${cap(e.kind)} evidence`, strength: e.strength })),
+    merit: Math.round(side === 'prosecution' ? against : 100 - against),
+    prep: [],
+    notes: [],
+    fee: feeFor(sim, c),
     stage: 'review',
     openedDay: s.day,
-    side: 'defence',
-    courtCaseId: courtCase.id,
+    hearingDay: s.day + { small: 45, major: 90, high: 170 }[stakeOf(c.court)],
+    side,
+    courtCaseId: c.id,
     incidentId: incident.id,
   };
-  courtCase.defenceId = s.player.id;
-  if (courtCase.status === 'filed') courtCase.status = 'pre_trial';
-  law.activeCase = legalCase;
-  log(sim, { kind: 'milestone', title: 'A new brief', text: `${legalCase.title}. The client is ${legalCase.client}; the charge is ${charge}.`, significance: 3, eventId: 'law_case' });
-  return { ok: true, text: `${legalCase.title} lands on your desk. ${stake === 'high' ? 'The press already has the charge sheet.' : 'The papers are thin, for now.'}` };
+  c.hearingDay = file.hearingDay;
+  c.status = 'pre_trial';
+  if (side === 'prosecution') { c.prosecutorId = s.player.id; c.defenceId = opponent.id; } else { c.defenceId = s.player.id; c.prosecutorId = opponent.id; }
+  law.cases = [...(law.cases ?? []).filter((x) => x.stage === 'review'), file];
+  return { ok: true, text: side === 'prosecution' ? `You are prosecuting. ${fullName(opponent)} is on the other side.` : `You are acting for ${file.client}. ${fullName(opponent)} is on the other side.` };
 }
 
-function personNameFor(s: GameState, id: string): string {
-  if (id === s.player.id || id === 'player') return `${s.player.firstName} ${s.player.surname}`;
-  const npc = s.npcs[id];
-  return npc ? `${npc.firstName} ${npc.surname}` : 'a client';
-}
-
-export function reviewEvidence(sim: Sim, evidenceId: string): { ok: boolean; text: string; strength?: number } {
-  const law = lawOf(sim);
-  const c = law?.activeCase;
-  if (!law || !c || c.stage !== 'review') return { ok: false, text: 'There is no case to review.' };
-  const item = c.evidence.find((entry) => entry.id === evidenceId);
-  if (!item) return { ok: false, text: 'No such evidence.' };
-  if (c.reviewed.includes(evidenceId)) return { ok: false, text: 'You have already been through that one.' };
-  if (c.reviewed.length >= 3) return { ok: false, text: 'There is no time to read another file before the hearing.' };
-  if (!spend(sim, 0.15)) return { ok: false, text: 'The copying and the investigator cost money you do not have.' };
-  item.found = true;
-  c.reviewed.push(evidenceId);
-  law.reputation = clamp(law.reputation + 1, 0, 100);
-  law.ethics = clamp(law.ethics + (item.strength >= 3 ? 1 : 0), 0, 100);
-  const text = item.strength >= 3 ? `${item.label}. It is as good as it looked in the index.` : item.strength === 2 ? `${item.label}. Useful, if you can put it in front of the right person.` : `${item.label}. Thin, and getting thinner.`;
-  return { ok: true, text, strength: item.strength };
-}
-
-export function chooseTactic(sim: Sim, tactic: LegalTactic): { ok: boolean; text: string } {
-  const law = lawOf(sim);
-  const c = law?.activeCase;
-  if (!law || !c) return { ok: false, text: 'There is no case.' };
-  if (tactic === 'plea' && c.kind !== 'criminal' && c.kind !== 'cartel') return { ok: false, text: 'There is no plea to enter in a civil matter.' };
-  c.tactic = tactic;
-  if (tactic === 'settle') return { ok: true, text: 'You open a settlement conversation. The other side pretends to be surprised.' };
-  if (tactic === 'plea') return { ok: true, text: 'You advise a plea. The client wants to know what it costs, and the answer is not only money.' };
-  return { ok: true, text: 'You set the case down for trial. The diary fills with the date.' };
-}
-
-export function handleWitness(sim: Sim, approach: 'call' | 'discredit' | 'skip'): { ok: boolean; text: string; tags: string[] } {
-  const law = lawOf(sim);
-  const c = law?.activeCase;
-  if (!law || !c) return { ok: false, text: 'There is no case.', tags: [] };
-  c.witness = approach;
-  if (approach === 'call') {
-    law.reputation = clamp(law.reputation + 2, 0, 100);
-    return { ok: true, text: 'You put the witness in the box and let them talk. It is a gamble with a transcript.', tags: ['Score +', 'Reputation +2'] };
-  }
-  if (approach === 'discredit') {
-    law.ethics = clamp(law.ethics - 4, 0, 100);
-    law.reputation = clamp(law.reputation + 1, 0, 100);
-    return { ok: true, text: 'You go after the witness’s character. It may work; it will be remembered.', tags: ['Score ++', 'Ethics −4'] };
-  }
-  return { ok: true, text: 'You leave the witness alone. Quiet, safe and sometimes the right answer.', tags: ['No risk'] };
-}
-
-export function useLeverage(sim: Sim, leverage: 'legal' | 'aggressive' | 'bribe'): { ok: boolean; text: string; tags: string[] } {
+/** The same few lawyers turn up again and again, and remember how it went last time. */
+function opponentFor(sim: Sim, side: LegalCase['side']) {
   const s = sim.state;
-  const law = lawOf(sim);
-  const c = law?.activeCase;
-  if (!law || !c) return { ok: false, text: 'There is no case.', tags: [] };
-  if (leverage === 'legal') {
-    if (!spend(sim, 0.6)) return { ok: false, text: 'The specialist opinion costs money you do not have.', tags: [] };
-    c.leverage = 'legal';
-    law.reputation = clamp(law.reputation + 1, 0, 100);
-    return { ok: true, text: 'You buy the expert opinion. It says what you need it to say, within the law.', tags: ['Score +', 'Cost 0.6 weeks'] };
-  }
-  if (leverage === 'aggressive') {
-    c.leverage = 'aggressive';
-    law.ethics = clamp(law.ethics - 3, 0, 100);
-    s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 3, 0, 100);
-    return { ok: true, text: 'You lean on the other side’s timetable. It works, and somebody makes a note.', tags: ['Score ++', 'Heat +3'] };
-  }
-  if (!spend(sim, 1.5)) return { ok: false, text: 'The envelope is heavier than your cash this week.', tags: [] };
-  c.leverage = 'bribe';
-  law.bribeExposure = clamp(law.bribeExposure + 12, 0, 100);
-  law.ethics = clamp(law.ethics - 10, 0, 100);
-  s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 6, 0, 100);
-  return { ok: true, text: 'Money changes hands in a way that leaves no receipt and one witness.', tags: ['Score +++', 'Ethics −10', 'Exposure +12'] };
+  const law = s.law!;
+  const known = (law.opponents ?? []).map((id) => s.npcs[id]).filter((n) => n && isAlive(n));
+  if (known.length >= 5 || (known.length && sim.rng.legal.chance(0.55))) return sim.rng.legal.pick(known)!;
+  const n = createNpc(sim, sim.rng.npc, { birthDay: birthDayForAge(sim, sim.rng.npc, sim.rng.npc.int(31, 60)), context: 'work', bond: 'acquaintance', relationship: 5, occupation: side === 'prosecution' ? 'Defence lawyer' : 'Prosecutor' });
+  law.opponents = [...known.map((x) => x!.id), n.id];
+  return n;
 }
 
-/** Try the case, settle it, or enter a plea. The roll is on the legal stream. */
-export function resolveLawCase(sim: Sim): { ok: boolean; text: string; tags: string[] } {
+// ---------------------------------------------------------------------------------------------------------------------
+// Preparing
+
+const PREP_A_MONTH = 2;
+
+export interface PrepOption { id: LegalPrep; label: string; hint: string; reason?: string; crooked?: boolean }
+
+export function prepLeft(sim: Sim): number {
+  const p = sim.state.law?.prep;
+  return PREP_A_MONTH - (p && p.month === monthOf(sim.state.day) ? p.done : 0);
+}
+
+export function prepOptions(sim: Sim, c: LegalCase): PrepOption[] {
   const s = sim.state;
-  const law = lawOf(sim);
-  const c = law?.activeCase;
-  if (!law || !c) return { ok: false, text: 'There is no case to resolve.', tags: [] };
-  if (!c.tactic) return { ok: false, text: 'Choose a tactic before the hearing.', tags: [] };
-  const evidence = c.evidence.filter((entry) => entry.found).reduce((sum, entry) => sum + entry.strength, 0);
-  const skills = (s.player.attributes.analytical + s.player.attributes.charisma + s.player.attributes.assertiveness) / 3;
-  let score = 0.28 + evidence * 0.055 + skills * 0.022 + law.reputation / 400;
-  if (c.tactic === 'trial') score += 0.1;
-  if (c.tactic === 'plea') score += 0.08;
-  if (c.witness === 'call') score += 0.06;
-  if (c.witness === 'discredit') score += 0.11;
-  if (c.leverage === 'legal') score += 0.09;
-  if (c.leverage === 'aggressive') score += 0.12;
-  if (c.leverage === 'bribe') score += 0.24;
-  score = clamp(score, 0.05, 0.95);
-  const stakeBp = c.stake === 'high' ? 12 : c.stake === 'major' ? 8 : 5;
-  const roll = sim.rng.legal.next();
-  const won = c.tactic === 'settle' ? roll < score + 0.08 : roll < score;
-  let result: NonNullable<LegalCase['result']> = won ? 'won' : 'lost';
-  if (c.tactic === 'settle') result = 'settled';
-  if (c.tactic === 'plea') result = 'plea';
+  const read = c.prep.includes('papers');
+  const who = c.clientNpcId ? s.npcs[c.clientNpcId] : undefined;
+  const base = c.stage !== 'review' ? 'The case is over.' : prepLeft(sim) <= 0 ? 'There is no time left this month.' : undefined;
+  const all: (PrepOption & { needsPapers?: boolean })[] = [
+    { id: 'papers', label: 'Read the papers', hint: 'All of them, including the ones at the back.' },
+    { id: 'client', label: c.side === 'defence' ? `Go and see ${who?.firstName ?? 'your client'}` : 'See the person who made the complaint', hint: c.side === 'defence' ? 'Hear it from them, and decide what you believe.' : 'They will be asked hard questions. Better from you first.' },
+    { id: 'witness', label: 'Find another witness', hint: 'Somebody saw something. They may not want to say so.', needsPapers: true },
+    { id: 'expert', label: 'Pay for an expert', hint: `A report from somebody with letters after their name. It comes out of your own pocket.`, needsPapers: true },
+    { id: 'lean', label: 'Lean on their witness', hint: 'A quiet visit. You could be reported for it.', needsPapers: true, crooked: true },
+    { id: 'bribe', label: 'Pay somebody to lose a page', hint: 'Three weeks’ pay, in cash. It would end your career.', needsPapers: true, crooked: true },
+  ];
+  return all.map(({ needsPapers, ...o }) => {
+    const reason = c.prep.includes(o.id) ? 'Done.' : base ?? (needsPapers && !read ? 'Read the papers first.' : undefined);
+    return { ...o, ...(reason ? { reason } : {}) };
+  });
+}
 
-  law.reputation = clamp(law.reputation + (won ? stakeBp / 2 : -stakeBp), 0, 100);
-  law.ethics = clamp(law.ethics + (c.leverage === 'bribe' ? -8 : 0) + (c.tactic === 'plea' ? -2 : 0), 0, 100);
-  if (won) law.wins += 1;
-  else law.losses += 1;
+const caseOf = (sim: Sim, id: string) => (sim.state.law?.cases ?? []).find((c) => c.id === id);
 
-  const fee = c.tactic === 'settle' ? money(c.fee.currency, c.fee.units / 2n) : c.tactic === 'plea' ? money(c.fee.currency, (c.fee.units * 3n) / 5n) : won ? c.fee : money(c.fee.currency, c.fee.units / 4n);
+export function prepare(sim: Sim, caseId: string, id: LegalPrep): Said {
+  const s = sim.state;
+  const law = lawView(s);
+  const c = caseOf(sim, caseId);
+  if (!law || !c) return no('There is no such file.');
+  const option = prepOptions(sim, c).find((o) => o.id === id);
+  if (!option || option.reason) return no(option?.reason ?? 'Not now.');
+  if (id === 'expert' && !spend(sim, 0.7)) return no('You cannot afford the report.');
+  if (id === 'bribe' && !spend(sim, 3)) return no('You do not have that much in cash.');
+  const month = monthOf(s.day);
+  law.prep = { month, done: PREP_A_MONTH - prepLeft(sim) + 1 };
+  c.prep.push(id);
+  const who = c.clientNpcId ? s.npcs[c.clientNpcId] : undefined;
+  const good = sim.rng.legal.chance(0.65);
+  let note: string;
+  switch (id) {
+    case 'papers':
+      note = `You have read everything. ${standingWords(c)}`;
+      break;
+    case 'client':
+      if (c.side === 'defence') {
+        note = c.merit < 40 ? `${who?.firstName ?? 'Your client'} did it, more or less, and stops just short of telling you so.` : c.merit < 60 ? `${who?.firstName ?? 'Your client'} has an answer for everything except the one thing you ask twice.` : `You believe ${who?.firstName ?? 'your client'}. That makes it harder to sleep, not easier.`;
+        if (who) who.relationship = clamp(who.relationship + 10, -100, 100);
+      } else note = c.merit >= 50 ? 'Clear, steady, and angry in the right places. A jury will like them.' : 'They change two details while you are there. You write both versions down.';
+      break;
+    case 'witness':
+      note = good ? 'You find somebody who saw it, and they agree to come.' : 'Three doors, two dogs and one man who saw nothing at all, he says, before you have asked.';
+      if (!good) c.noWitness = true;
+      break;
+    case 'expert':
+      note = 'The report runs to forty pages. Page thirty-one is the one you wanted.';
+      break;
+    case 'lean':
+      law.bribeExposure = clamp(law.bribeExposure + 25, 0, 100);
+      law.ethics = clamp(law.ethics - 14, 0, 100);
+      note = 'You do not threaten anybody. You mention the children’s school. The witness will not be coming.';
+      break;
+    case 'bribe':
+      law.bribeExposure = clamp(law.bribeExposure + 45, 0, 100);
+      law.ethics = clamp(law.ethics - 28, 0, 100);
+      note = 'An envelope, a clerk, a page that was never in the bundle. Two of you know.';
+      break;
+  }
+  c.notes.push(note);
+  return { ok: true, text: note };
+}
+
+const PREP_POINTS: Record<LegalPrep, number> = { papers: 8, client: 6, witness: 10, expert: 9, lean: 16, bribe: 28 };
+
+/** Chance of winning at the hearing: the facts, the work, and whoever stands up. Never shown as a number. */
+export function caseOdds(sim: Sim, c: LegalCase): number {
+  const a = sim.state.player.attributes;
+  const work = (Object.keys(PREP_POINTS) as LegalPrep[]).filter((id) => c.prep.includes(id) && !(id === 'witness' && c.noWitness)).reduce((sum, id) => sum + PREP_POINTS[id], 0);
+  const skill = ((a.analytical + a.publicSpeaking + a.assertiveness) / 3 - 10) * 1.6;
+  return clamp((c.merit * 0.7 + 8 + work + skill + ((sim.state.law?.reputation ?? 50) - 50) * 0.15) / 100, 0.05, 0.95);
+}
+
+export function standingWords(c: LegalCase): string {
+  if (!c.prep.includes('papers')) return 'You have not read the papers, so you do not know.';
+  return c.merit >= 65 ? 'On the facts alone, you should win.' : c.merit >= 50 ? 'The facts lean your way.' : c.merit >= 35 ? 'It could go either way, and the other side knows it.' : 'The facts are against you.';
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The hearing
+
+export const hearingDue = (s: GameState, c: LegalCase): boolean => c.stage === 'review' && s.day >= c.hearingDay;
+
+/** Why this hearing cannot be fought now; also what the playable session asks (engine/bridges.ts). */
+export function hearingBlocker(sim: Sim, caseId: string): string | undefined {
+  const c = caseOf(sim, caseId);
+  if (!lawView(sim.state) || !c || c.stage !== 'review') return 'There is no such hearing.';
+  return hearingDue(sim.state, c) ? undefined : 'The hearing is not until later.';
+}
+
+const SENTENCES = { small: [2, 24], major: [26, 150], high: [80, 420] } as const;
+
+export function sentenceText(weeks: number): string {
+  if (weeks < 9) return `${weeks} weeks`;
+  if (weeks < 52) return `${Math.round(weeks / 4.35)} months`;
+  const years = Math.round(weeks / 26) / 2;
+  const whole = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][Math.floor(years)] ?? String(Math.floor(years));
+  return years === 1 ? 'one year' : `${whole}${Number.isInteger(years) ? '' : ' and a half'} years`;
+}
+
+/** Stand up and argue it, agree terms with the other side, or send the junior. */
+export function hearing(sim: Sim, caseId: string, how: 'fight' | 'deal' | 'junior', won?: boolean): Said {
+  const s = sim.state;
+  const why = hearingBlocker(sim, caseId);
+  if (why && how !== 'deal') return no(why);
+  const c = caseOf(sim, caseId);
+  if (!c || c.stage !== 'review') return no('There is no such hearing.');
+  if (how === 'deal' && !c.prep.includes('papers')) return no('Read the papers before you offer terms.');
+  const law = s.law!;
+  const court = s.courtCases?.find((x) => x.id === c.courtCaseId);
+  const accused = c.clientNpcId ? s.npcs[c.clientNpcId] : undefined;
+  const name = accused ? fullName(accused) : 'The accused';
+  const odds = caseOdds(sim, c) - (how === 'junior' ? 0.15 : 0);
+  const victory = how === 'deal' ? undefined : won ?? sim.rng.legal.chance(odds);
+  const guilty = how === 'deal' ? c.merit < 80 || c.side === 'prosecution' : c.side === 'prosecution' ? victory! : !victory;
+  const [lo, hi] = SENTENCES[c.stake];
+  const money_ = c.kind === 'civil' || c.kind === 'corporate';
+  let weeks = guilty && !money_ ? sim.rng.legal.int(lo, hi) : 0;
+  if (how === 'deal') weeks = Math.ceil(weeks / 2);
+  const verdict: NonNullable<CourtCase['verdict']> = how === 'deal' ? (money_ ? 'settled' : 'plea') : guilty ? 'guilty' : 'not_guilty';
+
+  c.stage = 'closed';
+  c.result = how === 'deal' ? 'settled' : victory ? 'won' : 'lost';
+  const size = c.stake === 'high' ? 8 : c.stake === 'major' ? 5 : 3;
+  if (how !== 'deal') {
+    if (victory) law.wins += 1; else law.losses += 1;
+    law.reputation = clamp(law.reputation + (victory ? size : -Math.ceil(size * 0.7)), 0, 100);
+  }
+  const share = how === 'deal' ? 0.6 : how === 'junior' ? 0.5 : 1;
+  const fee = multiply(c.fee, share);
   addMoney(sim, fee);
 
-  let exposure = false;
-  if (c.leverage === 'bribe') {
-    exposure = sim.rng.legal.chance(0.28 + law.bribeExposure / 400);
-    if (exposure) {
-      law.ethics = clamp(law.ethics - 20, 0, 100);
-      law.reputation = clamp(law.reputation - 15, 0, 100);
-      s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 12, 0, 100);
-      law.bribeExposure = clamp(law.bribeExposure + 15, 0, 100);
-      if (law.bribeExposure >= 40 && sim.rng.legal.chance(0.45)) {
-        law.disbarred = true;
-        law.active = false;
-        s.player.flags.push('disbarred');
-        headline(sim, 'Struck off', `${s.player.firstName} ${s.player.surname} is struck off the roll after a tribunal into the handling of a case.`);
-      }
+  const fate = money_
+    ? guilty ? `${name} has to pay, and will be paying for some time.` : `${name} pays nothing.`
+    : weeks ? `${name} gets ${sentenceText(weeks)}.` : guilty ? `${name} is fined and goes home.` : `${name} goes home.`;
+  const lead = how === 'deal'
+    ? money_ ? 'You settle it in a corridor, ten minutes before the doors open.' : c.side === 'defence' ? 'They plead to something smaller.' : 'You take a plea to something smaller.'
+    : how === 'junior'
+      ? victory ? 'Your junior wins it, and is polite about it afterwards.' : 'Your junior loses it. You were not there, which is what the client will remember.'
+      : money_ ? (victory ? 'The judge finds for you.' : 'The judge finds against you, at length.')
+        : victory ? (c.side === 'defence' ? 'Not guilty.' : 'Guilty.') : c.side === 'defence' ? 'Guilty. You had expected it, and you had not said so.' : 'Not guilty. They walk out past you without a glance.';
+  c.outcome = `${lead} ${fate}`;
+
+  if (court) {
+    court.verdict = verdict;
+    court.status = 'closed';
+    court.ruling = `${verdict === 'not_guilty' ? `Acquitted of ${c.charge}.` : verdict === 'settled' ? `Settled on ${c.charge}.` : verdict === 'plea' ? `Pleaded guilty to a lesser charge.` : `Convicted of ${c.charge}.`} ${fate}`;
+    const incident = incidentOf(s, court);
+    if (incident) incident.status = 'tried';
+    if (court.justiceCaseId) setCaseStatus(sim, court.justiceCaseId, guilty ? 'convicted' : 'acquitted', weeks ? { sentenceYears: weeks / 52 } : undefined);
+  }
+  if (accused) {
+    if (c.side === 'defence') {
+      accused.relationship = clamp(accused.relationship + (victory ? 45 : how === 'deal' ? 5 : -20), -100, 100);
+      if (victory) accused.favour = clamp(accused.favour + 3, 0, 10);
+      else if (how !== 'deal' && !c.prep.length) accused.grudge = clamp(accused.grudge + 3, 0, 10);
+    } else if (guilty) accused.grudge = clamp(accused.grudge + (c.prep.includes('lean') ? 5 : 2), 0, 10);
+  }
+  // A lost case nobody prepared is a complaint waiting to be written.
+  if (how !== 'deal' && !victory && !c.prep.length) law.bribeExposure = clamp(law.bribeExposure + 15, 0, 100);
+  if (c.stake !== 'small' || c.result === 'won') {
+    log(sim, { kind: 'milestone', title: `${c.title}: ${c.result === 'won' ? 'won' : c.result === 'lost' ? 'lost' : 'agreed'}`, text: c.outcome, significance: c.stake === 'high' ? 4 : 2, eventId: 'law_verdict', ...(accused ? { npcIds: [accused.id] } : {}) });
+  }
+  return { ok: true, text: c.outcome };
+}
+
+export function clearLawCase(sim: Sim, caseId: string): void {
+  const law = sim.state.law;
+  if (law?.cases) law.cases = law.cases.filter((c) => c.id !== caseId || c.stage !== 'closed');
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Complaints
+
+export function answerComplaint(sim: Sim, how: 'admit' | 'fight' | 'ignore'): Said {
+  const s = sim.state;
+  const law = s.law;
+  if (!law?.complaint) return no('Nobody has complained about you.');
+  const by = s.npcs[law.complaint.byId];
+  const name = by ? fullName(by) : 'The complainant';
+  if (how === 'admit') {
+    addMoney(sim, neg(weeksMoney(sim, 4)));
+    law.suspendedUntil = s.day + 182;
+    law.reputation = clamp(law.reputation - 12, 0, 100);
+    law.bribeExposure = Math.round(law.bribeExposure / 3);
+    delete law.complaint;
+    const text = 'You own up. A fine, six months’ suspension, and your name in the back pages of the professional journal.';
+    log(sim, { kind: 'milestone', title: 'Suspended from practice', text, significance: 3, eventId: 'law_suspended' });
+    return { ok: true, text };
+  }
+  const chance = clamp(law.bribeExposure / 130 + (how === 'ignore' ? 0.2 : 0), 0.05, 0.85);
+  delete law.complaint;
+  if (sim.rng.legal.chance(chance)) {
+    strikeOff(sim, `${name}’s complaint is upheld.`);
+    return { ok: true, text: `The tribunal believes ${name}. You are struck off, and somebody comes for your door pass.` };
+  }
+  law.bribeExposure = Math.round(law.bribeExposure / 2);
+  if (by) by.grudge = clamp(by.grudge + 3, 0, 10);
+  return { ok: true, text: `The tribunal does not believe ${name}. You shake hands with your own lawyer and do not look round.` };
+}
+
+function strikeOff(sim: Sim, why: string): void {
+  const s = sim.state;
+  const law = s.law!;
+  law.active = false;
+  law.disbarred = true;
+  for (const c of law.cases ?? []) releaseCase(s, c);
+  law.cases = [];
+  if (!s.player.flags.includes('disbarred')) s.player.flags.push('disbarred');
+  const text = `${s.player.firstName} ${s.player.surname} is struck off. ${why}`;
+  (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title: 'Lawyer struck off', text });
+  log(sim, { kind: 'milestone', title: 'Struck off', text, significance: 5, eventId: 'law_struck_off' });
+}
+
+function releaseCase(s: GameState, c: LegalCase): void {
+  const court = s.courtCases?.find((x) => x.id === c.courtCaseId);
+  if (!court || c.stage !== 'review') return;
+  if (c.side === 'defence') delete court.defenceId; else delete court.prosecutorId;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Getting on
+
+export function promotionReady(sim: Sim): { ready: boolean; next: string; needs: string } {
+  const s = sim.state;
+  const law = s.law;
+  if (!law?.active || law.rank === 0 || law.rank >= 3) return { ready: false, next: '', needs: '' };
+  const next = lawRankName(s, law.rank + 1);
+  const years = law.qualifiedDay === undefined ? 0 : (s.day - law.qualifiedDay) / 365.25;
+  const [wantYears, wantWins, wantName] = law.rank === 1 ? [6, 5, 55] : [13, 10, 64];
+  const needs =
+    law.complaint || (law.suspendedUntil ?? 0) > s.day ? 'Not while there is a complaint against you.'
+      : years < wantYears! ? `They will not look at anybody with less than ${wantYears === 6 ? 'six' : 'thirteen'} years behind them.`
+        : law.wins < wantWins! ? 'You have not won enough cases that people remember.'
+          : law.reputation < wantName! ? 'Your name is not good enough yet.'
+            : law.ethics < 45 ? 'There is talk about how you win. Nobody will say it to you directly.' : '';
+  return { ready: !needs, next, needs };
+}
+
+export function promoteLawyer(sim: Sim): Said {
+  const s = sim.state;
+  const check = promotionReady(sim);
+  if (!check.ready) return no(check.needs || 'There is nothing to apply for.');
+  const soon = pace(sim, 'law_promotion', YEAR);
+  if (soon) return no(soon);
+  const law = s.law!;
+  if (!sim.rng.legal.chance(clamp(0.35 + (law.reputation - 50) * 0.012, 0.3, 0.9))) return { ok: true, text: `They thank you for applying to be ${withArticle(check.next)}. The letter is two lines long. You can try again next year.` };
+  law.rank += 1;
+  if (law.rank === 3) {
+    for (const c of law.cases ?? []) releaseCase(s, c);
+    law.cases = [];
+  }
+  const text = law.rank === 3 ? 'You no longer argue. You decide, and the arguments follow you home.' : 'Bigger cases, better chairs, and people who laugh before you have finished the joke.';
+  log(sim, { kind: 'milestone', title: `Made ${check.next}`, text, significance: 4, eventId: 'law_promotion' });
+  return { ok: true, text: `You are ${withArticle(check.next)}. ${text}` };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The month
+
+/** Pay for a month, or undefined when there is none. Barristers live on their fees, with a little duty work under it. */
+export function lawPay(sim: Sim): Money | undefined {
+  const law = lawView(sim.state);
+  const day = sim.state.day;
+  if (!law || (law.suspendedUntil ?? 0) > day || (law.training?.lectures ?? 0) > day) return undefined;
+  if (law.route === 'attorney' && law.rank === 0) return undefined;
+  const weeks = law.route === 'barrister' && law.rank > 0 && law.rank < 3 ? 0.7 : PAY_WEEKS[law.rank]!;
+  return weeksMoney(sim, (weeks * 52) / 12);
+}
+
+const QUIET: Record<LawRoute, readonly string[]> = {
+  solicitor: ['Two house sales, one will, and a boundary dispute about eleven inches of hedge.', 'A month of letters beginning “Further to ours of the 4th”.', 'Duty nights at the police station. Everybody was just walking past.'],
+  barrister: ['A month of adjournments. You have read the same novel on six different trains.', 'Three hearings, nine minutes in total.', 'The clerk says things will pick up. The clerk always says that.'],
+  attorney: ['Two hundred hours billed, all of it to somebody else’s case.', 'Closings, leases, and lunch at the desk.', 'Document review. You dream in footnotes.'],
+  rechtsanwalt: ['Tenancy disputes, mostly about stairwells.', 'A month of deadlines, each with its own stamp.', 'Two inheritances and a parking space.'],
+};
+
+/** A letter in the Inbox, through the shared flow. */
+function notice(sim: Sim, title: string, text: string, tone: 'neutral' | 'good' | 'bad' | 'warning', caseId?: string): void {
+  resolveAction(sim, { system: 'law', kind: 'notice', actor: { type: 'system', name: 'law' }, origin: 'monthly_tick', inputs: { title, text, tone }, stream: 'legal', refs: caseId ? { caseIds: [caseId] } : {} });
+}
+registerActionHandler('law', 'notice', (_sim, request) => {
+  const text = String(request.inputs.text ?? '');
+  return { ok: true, outcome: 'notice', text, inbox: { title: String(request.inputs.title ?? ''), text, tone: request.inputs.tone as 'neutral', importance: 4 }, tags: ['law'], ...(request.refs ? { refs: request.refs } : {}) };
+});
+
+export function lawMonthly(sim: Sim): void {
+  const s = sim.state;
+  courtsMonthly(sim);
+  const law = s.law;
+  if (!law?.active) return;
+  if (s.player.retired) {
+    for (const c of law.cases ?? []) releaseCase(s, c);
+    law.active = false;
+    law.cases = [];
+    return;
+  }
+  if (s.player.paths.crime.busy === 'prison') { strikeOff(sim, 'A lawyer with a prison sentence is not a lawyer.'); return; }
+  law.cases ??= [];
+  const pay = lawPay(sim);
+  if (pay) addMoney(sim, pay);
+  if (law.route === 'attorney' && law.training && s.day < (law.training.lectures ?? 0)) addMoney(sim, neg(weeksMoney(sim, TUITION_WEEKS_A_YEAR / 12)));
+  if (law.training && s.day >= law.training.until) sitExam(sim);
+
+  for (const c of law.cases) {
+    if (c.stage !== 'review') continue;
+    if (s.day >= c.hearingDay + 28) {
+      const said = hearing(sim, c.id, 'junior');
+      notice(sim, `${c.title}: your junior went`, `You were not there on the day. ${said.text}`, c.result === 'won' ? 'neutral' : 'bad', c.courtCaseId);
+    } else if (hearingDue(s, c)) notice(sim, `${c.title}: the hearing is now`, c.side === 'defence' ? `${c.client} is waiting outside the court for you.` : 'The court is waiting for you.', 'warning', c.courtCaseId);
+  }
+
+  if (law.complaint && s.day >= law.complaint.hearingDay) notice(sim, 'The tribunal met without you', answerComplaint(sim, 'ignore').text, 'bad');
+  if (!law.active) return;
+  if (!law.complaint && law.bribeExposure >= 12 && sim.rng.legal.chance(law.bribeExposure / 500)) {
+    const pool = (law.opponents ?? []).filter((id) => s.npcs[id] && isAlive(s.npcs[id]!));
+    if (pool.length) {
+      const by = s.npcs[sim.rng.legal.pick(pool)]!;
+      law.complaint = { byId: by.id, about: law.bribeExposure >= 40 ? 'interfering with a witness and a missing page' : law.ethics < 70 ? 'a visit to a witness' : 'a client who says you never opened the file', day: s.day, hearingDay: s.day + 90 };
+      notice(sim, 'A complaint about you', `${fullName(by)} has reported you over ${law.complaint.about}. The tribunal sits in three months.`, 'bad');
     }
   }
 
-  const outcome =
-    result === 'plea'
-      ? `A plea on reduced terms. The client gets a shorter sentence and a longer memory.`
-      : result === 'settled'
-        ? `A settlement, signed in a room without windows. Nobody wins, which is what a settlement is.`
-        : won
-          ? `The verdict comes back your way. The fee clears; the client shakes your hand.`
-          : `The verdict goes against you. The fee is reduced and the loss goes in the file with your name on it.`;
-  const tags = [`Fee ${won ? 'paid' : 'part-paid'}`, `Reputation ${won ? '+' : '−'}${stakeBp / 2}`];
-  if (exposure) tags.push('Bribe exposed');
-  if (law.disbarred) tags.push('Disbarred');
-
-  c.stage = 'closed';
-  c.result = result;
-  c.outcome = outcome;
-  law.lastCaseDay = s.day;
-  headline(sim, law.disbarred ? 'A career ends' : `${c.title}: ${result}`, outcome);
-  log(sim, { kind: 'milestone', title: `${c.title}: ${result}`, text: outcome, significance: c.stake === 'high' ? 5 : 3, eventId: 'law_verdict' });
-  if (law.disbarred) law.activeCase = undefined;
-  return { ok: true, text: outcome, tags };
+  const studying = (law.training?.lectures ?? 0) > s.day;
+  const waiting = law.rank >= 3 ? openCases(s).length : briefsOnOffer(sim).length;
+  if (!studying && waiting < 2 && sim.rng.legal.chance(law.rank >= 3 ? 0.7 : 0.45)) localMatter(sim);
+  law.note = law.cases.some((c) => c.stage === 'review') || law.rank >= 3 || law.training?.lectures && studying ? undefined : sim.rng.text.pick([...QUIET[routeOf(s).id]]);
+  law.reputation = clamp(law.reputation + (law.reputation < 45 ? 0.5 : 0), 0, 100);
 }
 
-export function clearLawCase(sim: Sim): void {
-  const law = lawOf(sim);
-  if (law) law.activeCase = undefined;
-}
-
-export function promotionReady(s: GameState): { ready: boolean; next: string; needs: string[] } {
-  const law = s.law;
-  if (!law) return { ready: false, next: '', needs: ['Join the profession'] };
-  const nextRank = Math.min(3, law.rank + 1);
-  const needs: string[] = [];
-  const winBar = nextRank === 1 ? 2 : nextRank === 2 ? 6 : 12;
-  const repBar = nextRank === 1 ? 48 : nextRank === 2 ? 60 : 70;
-  if (law.wins < winBar) needs.push(`${winBar - law.wins} more wins`);
-  if (law.reputation < repBar) needs.push(`Reputation ${repBar}`);
-  if (law.ethics < 35) needs.push('Ethics 35');
-  return { ready: needs.length === 0 && law.rank < 3, next: lawRankName(s, nextRank), needs };
-}
-
-export function promoteLawyer(sim: Sim): { ok: boolean; text: string } {
+/** Cases nobody the player knows is arguing are heard without them, on the evidence. */
+function courtsMonthly(sim: Sim): void {
   const s = sim.state;
-  const law = lawOf(sim);
-  if (!law) return { ok: false, text: 'You are not in practice.' };
-  const check = promotionReady(s);
-  if (!check.ready) return { ok: false, text: check.needs.join(', ') };
-  law.rank = Math.min(3, law.rank + 1);
-  law.retainerWeeks = law.rank === 3 ? 2.4 : law.rank === 2 ? 1.6 : 1;
-  s.player.flags.push(`law_rank_${law.rank}`);
-  log(sim, { kind: 'milestone', title: `Made ${lawRankName(s, law.rank)}`, text: `The rank is real, the door has your name on it, and the work gets harder.`, significance: 4, eventId: 'law_promotion' });
-  return { ok: true, text: `You are now ${lawRankName(s, law.rank)}.` };
+  const mine = new Set((s.law?.active ? s.law.cases ?? [] : []).filter((c) => c.stage === 'review').map((c) => c.courtCaseId));
+  for (const c of openCases(s)) {
+    if (mine.has(c.id) || s.day - c.filedDay < NPC_CASE_WAIT) continue;
+    const incident = incidentOf(s, c);
+    const guilty = sim.rng.legal.chance(clamp(0.18 + (incident ? evidenceStrength(incident) : 0) * 0.005, 0.15, 0.85));
+    c.verdict = guilty ? 'guilty' : 'not_guilty';
+    c.status = 'closed';
+    c.ruling = guilty ? `Convicted of ${c.charges[0] ?? 'the charge'}.` : `Acquitted of ${c.charges[0] ?? 'the charge'}.`;
+    if (incident) incident.status = 'tried';
+    if (c.justiceCaseId) setCaseStatus(sim, c.justiceCaseId, guilty ? 'convicted' : 'acquitted');
+  }
 }
-
-export function lawTick(sim: Sim): string[] {
-  const s = sim.state;
-  const law = lawOf(sim);
-  if (!law) return [];
-  const income = weeksMoney(sim, law.retainerWeeks);
-  addMoney(sim, income);
-  law.reputation = clamp(law.reputation + (law.wins > law.losses ? 1 : 0), 0, 100);
-  return [`Retainer paid: ${law.retainerWeeks.toFixed(1)} weeks.`];
-}
-
-function headline(sim: Sim, title: string, text: string): void {
-  sim.state.headlines ??= [];
-  sim.state.headlines.push({ day: sim.state.day, kind: 'divergence', title, text });
-}
-
-/** A compact status for the tab header. */
-export function lawSummary(s: GameState): { rank: string; reputation: number; ethics: number; wins: number; losses: number; disbarred: boolean } | undefined {
-  const law = lawView(s);
-  if (!law) return undefined;
-  return { rank: lawRankName(s, law.rank), reputation: law.reputation, ethics: law.ethics, wins: law.wins, losses: law.losses, disbarred: law.disbarred };
-}
-

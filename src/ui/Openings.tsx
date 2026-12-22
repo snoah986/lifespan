@@ -25,7 +25,10 @@ function oddsTone(odds: number): 'good' | 'warn' | 'bad' | 'neutral' {
   return odds >= 0.5 ? 'good' : odds >= 0.3 ? 'warn' : odds > 0 ? 'bad' : 'neutral';
 }
 
-function Requirements({ reqs }: { reqs: Req[] }) {
+/** Only what stands in the way is worth reading. */
+function Requirements({ reqs: all }: { reqs: Req[] }) {
+  const reqs = all.filter((r) => !r.met);
+  if (!reqs.length) return null;
   return (
     <ul className="req-list">
       {reqs.map((r) => (
@@ -50,7 +53,7 @@ function Opening({ title, sub, odds, reqs, button, reason, onApply, status }: { 
         {status ? (
           <Pill value={status.text} tone={status.tone} />
         ) : (
-          <Pill label="Odds" value={odds > 0 ? `${Math.round(odds * 100)}% · ${oddsWord(odds)}` : 'Closed'} tone={oddsTone(odds)} />
+          <Pill label="Chances" value={odds > 0 ? oddsWord(odds) : 'Closed'} tone={oddsTone(odds)} />
         )}
       </div>
       <Requirements reqs={reqs} />
@@ -69,9 +72,8 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
   const [showAll, setShowAll] = useState(false);
   if (game.age < 15 || game.state.player.retired) return null;
   const market = game.jobMarket();
-  // Notable careers have their own stat-linked entry scenes; they never appear as generic apply buttons.
-  const notableJobs = new Set(['athlete', 'lawyer', 'analyst', 'programmer', 'producer']);
-  const vacancies = market.vacancies.filter((v) => !notableJobs.has(v.career.id));
+  // Football and the law have their own pages and their own ways in.
+  const vacancies = market.vacancies.filter((v) => v.career.id !== 'athlete' && v.career.id !== 'lawyer');
   const s = game.state;
   const open = vacancies.filter((v) => v.eligible);
   const shown = showAll ? vacancies : open.length ? open : vacancies.slice(0, 4);
@@ -86,7 +88,7 @@ export function JobMarket({ game, onChange }: { game: Game; onChange: () => void
   return (
     <Group title={yearOfDay(s.day) >= 1995 ? 'Job market' : 'Situations vacant'} meta={`${open.length} within reach`} collapsible open>
       <p className="meta">
-        {market.closedReason ?? 'Routine work counts on your record month by month. Experience in a trade opens its senior posts. One application a month.'}
+        {market.closedReason ?? 'One application a month. Years in a trade open its better jobs.'}
       </p>
       {note && <p className="shift-note">{note}</p>}
       <ul className="openings">

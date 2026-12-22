@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import type { Game } from '../../engine/game';
 import { rankTitle } from '../../paths/types';
-import { lawRankName } from '../../systems/law';
+import { casesAgainstYou } from '../YourCase';
 import { canPlanWar } from '../../systems/war';
 import { servingAs } from '../../systems/uniform';
 import { statWord } from './words';
@@ -26,18 +26,18 @@ const FALLBACK: Record<string, { kicker: string; title: string; line: string }> 
   crime: { kicker: 'The other economy', title: 'The street', line: 'Nobody keeps minutes. Everybody keeps score.' },
   politics: { kicker: 'Public life', title: 'The chamber', line: 'A whip count, a constituency and a press office that never sleeps.' },
   crown: { kicker: 'The institution', title: 'The Crown', line: 'Duty first, and the papers second.' },
-  law: { kicker: 'Chambers', title: 'The bar', line: 'Every brief is a reputation on loan.' },
+  law: { kicker: 'Government & law', title: 'The law', line: 'Somebody else’s worst day, on your desk by nine.' },
   service: { kicker: 'In uniform', title: 'Service', line: 'Orders, postings and the people beside you.' },
   war: { kicker: 'War', title: 'The campaign room', line: 'A theatre map, a war aim and a plan for each month.' },
   studio: { kicker: 'Music and film', title: 'Label & studio', line: 'Sign them, release them, answer the phone when it goes wrong.' },
-  cases: { kicker: 'The file room', title: 'Cases', line: 'Charges, investigations and what they found.' },
+  cases: { kicker: 'Government & law', title: 'Your case', line: 'What they say you did, and what happens next.' },
 };
 
 export function pathBanner(game: Game, page: PageId): Banner {
   const s = game.state;
   const base = FALLBACK[page] ?? { kicker: 'A path', title: page, line: '' };
   if (page === 'politics' && (s.politics?.office || s.politics?.campaign || s.politics?.regime || s.politics?.party)) return { ...base, pills: [], active: true };
-  if (page === 'law' && s.law?.active) return { ...base, line: `${lawRankName(s, s.law.rank)} at ${s.law.firm}.`, pills: [], active: true };
+  if (page === 'law') return { ...base, pills: [], active: Boolean(s.law?.active) };
   if (page === 'studio' && s.studio?.active) return { ...base, title: s.studio.name, pills: [], active: true };
   if (page === 'crown' && s.royalty?.active) return { ...base, pills: [], active: true };
   if (page === 'crime' && s.player.paths.crime.active) {
@@ -57,10 +57,7 @@ export function pathBanner(game: Game, page: PageId): Banner {
       ],
     };
   }
-  if (page === 'cases') {
-    const open = (s.justiceLedger ?? []).filter((c) => c.status === 'charged' || c.status === 'investigating').length;
-    return { ...base, pills: [{ label: 'Open', value: open === 0 ? 'none' : String(open), tone: open ? 'warn' : undefined }], active: open > 0 };
-  }
+  if (page === 'cases') return { ...base, pills: [], active: casesAgainstYou(s).length > 0 };
   return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };
 }
 
