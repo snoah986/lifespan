@@ -10,7 +10,7 @@ import { formatMoney, multiply, type Money } from '../../engine/money';
 import { FURNITURE, SLOT_WORD, buyFurniture, familyThings, furnitureBlocker, furnitureFor, furniturePrice, inOwnRoom, moveFurniture, resaleValue, sellFurniture, wearWord, type FurnitureModel } from '../../systems/furniture';
 import { catchText, kindName, listings, openCatch, rentText } from '../../systems/homeMarket';
 import { LET_LOANS, buyToLet, buyToLive, letQuote, liveQuote, moveInBlocker, moveIntoOwned, rentListing, rentQuote, sellPresentHome, type BuyQuote, type Finance, type Leave } from '../../systems/homeMoves';
-import { bedroomsOf, comfortOf, placeOf, roomsOf } from '../../systems/homeState';
+import { GARDEN_WORD, bedroomsOf, comfortOf, placeOf, roomsOf } from '../../systems/homeState';
 import type { HomeListing } from '../../systems/homeTypes';
 import { housingView, remortgage } from '../../systems/housing';
 import { countryOfCity } from '../../world/countries';
@@ -235,7 +235,7 @@ export function ListingCard({ game, listing, children }: { game: Game; listing: 
       <div className="listing-body">
         <span className="listing-area">{d.area}</span>
         <strong>{d.address}</strong>
-        <span className="listing-kind">{kindName(d, year)}, {d.sqm} m², {d.builtYear}{d.garden ? `, ${d.city === 'new_york' ? 'yard' : 'garden'}` : ''}{beds > 1 && !/bedroom|room flat/i.test(kindName(d, year)) && !flat ? `, ${beds} bedrooms` : ''}</span>
+        <span className="listing-kind">{kindName(d, year)}, {d.sqm} m², {d.builtYear}{d.garden ? `, ${GARDEN_WORD[d.city]}` : ''}{beds > 1 && !/bedroom|room flat/i.test(kindName(d, year)) && !flat ? `, ${beds} bedrooms` : ''}</span>
         <p className="listing-catch">{catchText(d)}</p>
         <span className="home-price">{listing.tenure === 'rent' ? rentText(listing.rentWeekly, d.city, game.state.day) : roundly(game)(listing.price)}</span>
         <div className="deal-row">{children}</div>
@@ -330,7 +330,7 @@ export function LetMarket({ game, say }: { game: Game; say: Say }) {
           </ListingCard>
         ))}
       </div>
-      {year < rule.from && <p className="meta">{countryOfCity(s.city) === 'UK' ? 'Nobody lends against the rent yet: a landlord pays cash or borrows on their own income.' : 'No bank lends against the rent yet.'}</p>}
+      {year < rule.from && <p className="meta">{rule.early} A landlord pays cash or borrows on their own income.</p>}
     </Group>
   );
 }

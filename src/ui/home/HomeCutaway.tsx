@@ -3,6 +3,7 @@
  * and whatever is wrong with the place. An evening scene, lit from inside. Rooms can be clicked; the page also lists them
  * as ordinary buttons for keyboard and gamepad.
  */
+import type { City } from '../../world/historyTypes';
 import type { ReactNode } from 'react';
 import { ymdFromDay } from '../../engine/calendar';
 import type { GameState } from '../../engine/state';
@@ -160,9 +161,12 @@ export function HomeCutaway({ state, room, onRoom }: { state: GameState; room?: 
   );
 }
 
+const BRICK: Record<City, string> = { london: '#7c5442', new_york: '#6d4438', berlin: '#a58f6c' };
+const FIRE_ESCAPE: Record<City, boolean> = { london: false, new_york: true, berlin: false };
+
 /** A small front elevation for a listing: the right sort of building, with its catch showing where it can. */
-export function Facade({ kind, city, garden, tired, lit }: { kind: string; city: string; garden: boolean; tired?: boolean; lit?: boolean }) {
-  const brick = tired ? '#5a4a42' : city === 'berlin' ? '#a58f6c' : city === 'new_york' ? '#6d4438' : '#7c5442';
+export function Facade({ kind, city, garden, tired, lit }: { kind: string; city: City; garden: boolean; tired?: boolean; lit?: boolean }) {
+  const brick = tired ? '#5a4a42' : BRICK[city];
   const win = (x: number, y: number, on: boolean) => <g key={`${x}-${y}`}><rect x={x} y={y} width={9} height={12} fill={on ? '#ffd98a' : '#26303c'} stroke="#e8dfcc" strokeWidth={1.2} /><path d={`M${x + 4.5} ${y}v12`} stroke="#e8dfcc" strokeWidth={0.8} /></g>;
   if (kind === 'house' || kind === 'big_house') {
     const w = kind === 'house' ? 44 : 62;
@@ -172,5 +176,5 @@ export function Facade({ kind, city, garden, tired, lit }: { kind: string; city:
   const shop = kind === 'shop_flat';
   const tall = 4;
   const step = 60 / tall;
-  return <svg className="facade" viewBox="0 0 96 72" aria-hidden="true"><rect x={24} y={4} width={48} height={62} fill={brick} /><rect x={21} y={2} width={54} height={4} fill="#3c3230" />{Array.from({ length: tall }, (_, r) => (r === tall - 1 && shop ? null : [30, 43.5, 57].map((x, c) => win(x, 8 + r * step, (r === 1 && c === 1) || (Boolean(lit) && c === 0)))))}{shop && <><rect x={24} y={49} width={48} height={5} fill="#a4473a" /><rect x={28} y={55} width={24} height={11} fill="#ffd98a" /><rect x={57} y={55} width={9} height={11} fill="#26303c" /></>}{city === 'new_york' && !shop && <path d="M41 21h14M41 36h14M42 21l12 15M42 36l12 15M41 51h14" stroke="#22262b" strokeWidth={1.4} fill="none" />}<path d="M0 66H96" stroke="#4a5058" strokeWidth={2} /></svg>;
+  return <svg className="facade" viewBox="0 0 96 72" aria-hidden="true"><rect x={24} y={4} width={48} height={62} fill={brick} /><rect x={21} y={2} width={54} height={4} fill="#3c3230" />{Array.from({ length: tall }, (_, r) => (r === tall - 1 && shop ? null : [30, 43.5, 57].map((x, c) => win(x, 8 + r * step, (r === 1 && c === 1) || (Boolean(lit) && c === 0)))))}{shop && <><rect x={24} y={49} width={48} height={5} fill="#a4473a" /><rect x={28} y={55} width={24} height={11} fill="#ffd98a" /><rect x={57} y={55} width={9} height={11} fill="#26303c" /></>}{FIRE_ESCAPE[city] && !shop && <path d="M41 21h14M41 36h14M42 21l12 15M42 36l12 15M41 51h14" stroke="#22262b" strokeWidth={1.4} fill="none" />}<path d="M0 66H96" stroke="#4a5058" strokeWidth={2} /></svg>;
 }

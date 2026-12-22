@@ -7,6 +7,8 @@
  * Listings come from a stream named after the city, the slot and the quarter, so they never move another roll, are the
  * same after a save and a load, and stay on the market for three months.
  */
+// Loaded first on purpose: finance reaches the action registry through the paths, and the registry needs events ready.
+import '../engine/events';
 import { dayFromYmd, yearOfDay, ymdFromDay, type Day } from '../engine/calendar';
 import { DECIMAL_DAY, formatMoney, fromMajor, multiply, ratio, toMajor, type Money } from '../engine/money';
 import { createRng, type RandomStream } from '../engine/rng';
@@ -41,11 +43,17 @@ export const KINDS: Record<DwellingKind, KindDef> = {
   shop_flat: { price: 1.3, yieldBp: 55, sqm: [95, 130], bedrooms: 2, names: { london: 'Shop with a flat above', new_york: 'Store with an apartment above', berlin: 'Shop with a flat above' } },
 };
 
+const HOSTEL_NAME: Record<City, string> = { london: 'Room in a hostel', new_york: 'Room in a city shelter hotel', berlin: 'Room in a hostel' };
+/** What a kind of home was called before a given year. */
+const OLD_NAMES: Record<City, Partial<Record<DwellingKind, [before: number, name: string]>>> = {
+  london: { bedsit: [1985, 'Bedsit'], shared_house: [1975, 'Lodging house'] }, new_york: {}, berlin: {},
+};
+
 /** What the kind of home is called there and then: a studio was a bedsit until the agents got hold of it. */
 export function kindName(d: Pick<Dwelling, 'kind' | 'city' | 'hostel'>, year: number): string {
-  if (d.hostel) return d.city === 'new_york' ? 'Room in a city shelter hotel' : 'Room in a hostel';
-  if (d.kind === 'bedsit' && d.city === 'london' && year < 1985) return 'Bedsit';
-  if (d.kind === 'shared_house' && d.city === 'london' && year < 1975) return 'Lodging house';
+  if (d.hostel) return HOSTEL_NAME[d.city];
+  const old = OLD_NAMES[d.city][d.kind];
+  if (old && year < old[0]) return old[1];
   return KINDS[d.kind].names[d.city];
 }
 
@@ -68,14 +76,16 @@ export interface CatchDef {
 
 const FLATS: DwellingKind[] = ['bedsit', 'one_bed', 'two_bed'];
 
+const inCity = (words: Record<City, string>) => (c: City): string => words[c];
+
 export const CATCHES: Record<CatchId, CatchDef> = {
   plain: { text: 'No catch that anybody will admit to, and priced accordingly.', priceBp: 300, comfort: 2 },
-  railway: { text: (c) => (c === 'new_york' ? 'The elevated runs past the bedroom window. The 5:40 is punctual.' : 'The railway runs past the bedroom window. The 5.40 is punctual.'), priceBp: -700, comfort: -5 },
-  no_bath: { text: (c) => (c === 'new_york' ? 'The bathtub is in the kitchen and the toilet is down the hall.' : c === 'berlin' ? 'The lavatory is half a flight down and shared with the Schmidts.' : 'The lavatory is in the yard and the bath hangs on a nail.'), priceBp: -900, comfort: -9, to: 1972, kinds: ['one_bed', 'two_bed', 'house'], fix: 'bathroom' },
+  railway: { text: inCity({ london: 'The railway runs past the bedroom window. The 5.40 is punctual.', new_york: 'The elevated runs past the bedroom window. The 5:40 is punctual.', berlin: 'The S-Bahn runs past the bedroom window. The 5.40 is punctual.' }), priceBp: -700, comfort: -5 },
+  no_bath: { text: inCity({ london: 'The lavatory is in the yard and the bath hangs on a nail.', new_york: 'The bathtub is in the kitchen and the toilet is down the hall.', berlin: 'The lavatory is half a flight down and shared with the Schmidts.' }), priceBp: -900, comfort: -9, to: 1972, kinds: ['one_bed', 'two_bed', 'house'], fix: 'bathroom' },
   damp: { text: 'Damp in the back wall. The agent calls it character.', priceBp: -700, comfort: -7, condition: 48, fix: 'damp' },
   needs_work: { text: 'Needs everything doing. The last owner stopped in the middle of something.', priceBp: -1300, comfort: -8, condition: 22, tenure: 'sale', fix: 'refurbish' },
-  top_floor: { text: (c) => (c === 'new_york' ? 'Fifth-floor walk-up. The sofa will be the last thing you ever carry.' : 'Top floor, and the lift is a rumour.'), priceBp: -400, comfort: -3, kinds: FLATS },
-  pub: { text: (c) => (c === 'new_york' ? 'Over a bar with a jukebox and a loyal clientele.' : c === 'berlin' ? 'Above a corner Kneipe that does not believe in Sundays.' : 'Above a pub. You will know every closing time.'), priceBp: -500, comfort: -5, kinds: ['bedsit', 'one_bed', 'two_bed', 'room'] },
+  top_floor: { text: inCity({ london: 'Top floor, and the lift is a rumour.', new_york: 'Fifth-floor walk-up. The sofa will be the last thing you ever carry.', berlin: 'Top floor, and the lift is a rumour.' }), priceBp: -400, comfort: -3, kinds: FLATS },
+  pub: { text: inCity({ london: 'Above a pub. You will know every closing time.', new_york: 'Over a bar with a jukebox and a loyal clientele.', berlin: 'Above a corner Kneipe that does not believe in Sundays.' }), priceBp: -500, comfort: -5, kinds: ['bedsit', 'one_bed', 'two_bed', 'room'] },
   short_lease: { text: 'The lease is short, and the price knows it.', priceBp: -900, comfort: 0, from: 1965, cities: ['london'], kinds: FLATS, tenure: 'sale' },
   north_facing: { text: 'Faces north. The sun is something that happens to other people.', priceBp: -250, comfort: -2 },
   thin_walls: { text: 'The walls are thin. You will come to know next door’s views on most things.', priceBp: -300, comfort: -3, kinds: ['room', 'bedsit', 'one_bed', 'two_bed', 'house'] },
@@ -199,22 +209,32 @@ export function typicalDwelling(kind: DwellingKind, area: string, city: City, id
 
 const ORDINALS = ['Ground', 'First', 'Second', 'Third', 'Fourth', 'Fifth'];
 
-function writeAddress(rng: RandomStream, city: City, kind: DwellingKind, top: boolean): string {
-  const street = rng.pick(STREETS[city]);
-  const flat = kind === 'room' || kind === 'bedsit' || kind === 'one_bed' || kind === 'two_bed';
-  if (city === 'new_york') {
+/** How an address is written there: number and Apt, street and floor, or Flat and number. */
+const ADDRESS: Record<City, (rng: RandomStream, street: string, kind: DwellingKind, flat: boolean, top: boolean) => string> = {
+  new_york: (rng, street, kind, flat, top) => {
     const no = `${rng.int(11, 480)} ${street}`;
     if (kind === 'room') return `${no}, room ${rng.int(1, 9)}`;
     return flat ? `${no}, Apt ${top ? 5 : rng.int(1, 4)}${rng.pick(['A', 'B', 'C', 'D'])}` : no;
-  }
-  if (city === 'berlin') {
+  },
+  berlin: (rng, street, _kind, flat, top) => {
     const no = `${street} ${rng.int(2, 140)}`;
     return flat ? `${no}, ${top ? 'fourth' : (ORDINALS[rng.int(0, 3)]!).toLowerCase()} floor` : no;
-  }
-  const no = rng.int(2, 160);
-  if (kind === 'room') return `Room ${rng.int(1, 8)}, ${no} ${street}`;
-  return flat ? `Flat ${top ? rng.int(9, 14) : rng.int(1, 8)}, ${no} ${street}` : `${no} ${street}`;
+  },
+  london: (rng, street, kind, flat, top) => {
+    const no = rng.int(2, 160);
+    if (kind === 'room') return `Room ${rng.int(1, 8)}, ${no} ${street}`;
+    return flat ? `Flat ${top ? rng.int(9, 14) : rng.int(1, 8)}, ${no} ${street}` : `${no} ${street}`;
+  },
+};
+
+function writeAddress(rng: RandomStream, city: City, kind: DwellingKind, top: boolean): string {
+  const street = rng.pick(STREETS[city]);
+  const flat = kind === 'room' || kind === 'bedsit' || kind === 'one_bed' || kind === 'two_bed';
+  return ADDRESS[city](rng, street, kind, flat, top);
 }
+
+/** The share of two-bedroom flats with a garden of their own. */
+const GARDEN_FLATS: Record<City, number> = { london: 0.25, new_york: 0, berlin: 0 };
 
 function builtIn(rng: RandomStream, city: City, kind: DwellingKind, year: number): number {
   const spans: [number, number, number][] = city === 'berlin' ? [[1880, 1914, 5], [1950, 1972, 3], [1973, 1995, 1], [2000, 2025, 1]] : [[1870, 1914, 5], [1920, 1939, 3], [1955, 1975, 2], [1980, 2000, 1], [2003, 2025, kind === 'house' ? 1 : 2]];
@@ -240,7 +260,7 @@ export function dealDwelling(seed: string, key: string, at: { city: City; area: 
   const def = KINDS[at.kind];
   const theCatch = at.plain ? 'north_facing' : pickCatch(rng, catchesFor(at.city, at.area, at.kind, at.year, at.tenure), at.turn);
   const builtYear = builtIn(rng, at.city, at.kind, at.year);
-  const garden = at.kind === 'house' || at.kind === 'big_house' || (at.kind === 'two_bed' && at.city === 'london' && rng.chance(0.25));
+  const garden = at.kind === 'house' || at.kind === 'big_house' || (at.kind === 'two_bed' && GARDEN_FLATS[at.city] > 0 && rng.chance(GARDEN_FLATS[at.city]));
   return {
     id,
     kind: at.kind,

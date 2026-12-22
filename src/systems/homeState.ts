@@ -10,6 +10,7 @@ import { add, multiply, ratio, sub, zero, type Money } from '../engine/money';
 import { ageOf, isAlive, type Sim } from '../engine/sim';
 import type { GameState, Npc, OwnedProperty, Tenancy } from '../engine/state';
 import { neighbourhoodsOf } from '../world/countries';
+import type { City } from '../world/historyTypes';
 import type { DwellingKind, Dwelling, FurnitureItem, HomeState, LetRecord } from './homeTypes';
 import { KINDS, dealDwelling, dwellingPrice, dwellingRent, fitPrice, kindName, monthOf, openCatch, roomRent, socialRent } from './homeMarket';
 import { FURNITURE, inOwnRoom, itemWorks, starterItems } from './furniture';
@@ -51,12 +52,28 @@ const signed = (s: GameState): boolean => {
   return Boolean(h && (h.tenure !== 'renting' || h.tenancy));
 };
 
+/** The usual family home by class, and the areas where it is something else. */
+const FAMILY_KIND: Record<City, Record<'working' | 'middle' | 'upper', { kind: DwellingKind; areas?: readonly string[]; elsewhere?: DwellingKind }>> = {
+  london: { working: { kind: 'house' }, middle: { kind: 'house' }, upper: { kind: 'big_house' } },
+  new_york: { working: { kind: 'two_bed' }, middle: { kind: 'house', areas: ['Forest Hills', 'Bay Ridge', 'Park Slope', 'Flushing'], elsewhere: 'two_bed' }, upper: { kind: 'big_house' } },
+  berlin: { working: { kind: 'two_bed' }, middle: { kind: 'two_bed' }, upper: { kind: 'big_house', areas: ['Dahlem', 'Grunewald', 'Zehlendorf', 'Frohnau', 'Wannsee'], elsewhere: 'two_bed' } },
+};
+const CARE_LINE: Record<City, string> = {
+  london: 'A children’s home. Six beds to a room, a locker each, and a rota for everything.',
+  new_york: 'A foster home. The bed is yours for as long as the agency says so.',
+  berlin: 'A children’s home. Six beds to a room, a locker each, and a rota for everything.',
+};
+const SOCIAL_LINE: Record<City, string> = {
+  london: 'A council flat, with the rent book on a nail by the door.',
+  new_york: 'A city housing authority apartment, let by the month.',
+  berlin: 'A municipal flat, let by the month and swept on a rota.',
+};
+/** What a garden is called there. */
+export const GARDEN_WORD: Record<City, string> = { london: 'garden', new_york: 'yard', berlin: 'garden' };
+
 function familyKind(s: GameState): DwellingKind {
-  const cls = s.player.socialClass;
-  if (cls === 'upper') return s.city === 'berlin' && !['Dahlem', 'Grunewald', 'Zehlendorf', 'Frohnau', 'Wannsee'].includes(s.player.neighbourhood) ? 'two_bed' : 'big_house';
-  if (s.city === 'berlin') return 'two_bed';
-  if (cls === 'middle') return s.city === 'new_york' && !['Forest Hills', 'Bay Ridge', 'Park Slope', 'Flushing'].includes(s.player.neighbourhood) ? 'two_bed' : 'house';
-  return s.city === 'new_york' ? 'two_bed' : 'house';
+  const usual = FAMILY_KIND[s.city][s.player.socialClass];
+  return usual.areas && !usual.areas.includes(s.player.neighbourhood) ? usual.elsewhere! : usual.kind;
 }
 
 const deal = (s: GameState, name: string, kind: DwellingKind, tenure: 'rent' | 'sale' = 'sale', plain = true): Dwelling =>
@@ -77,13 +94,13 @@ function unsignedPlace(s: GameState): Omit<Place, 'title'> {
     const kin = living(s).find((n) => n.relation === 'grandparent') ?? living(s).find((n) => n.relation === 'sibling' && ageOf(n, s.day) >= 18);
     if (parent.length === 0 && kin) return { status: 'relative', dwelling: deal(s, `kin:${kin.id}`, 'two_bed'), furnish: 'own_room', line: `${kin.firstName} took you in. The box room was cleared for you.` };
     if (parent.length === 0) {
-      const line = s.city === 'new_york' ? 'A foster home. The bed is yours for as long as the agency says so.' : 'A children’s home. Six beds to a room, a locker each, and a rota for everything.';
+      const line = CARE_LINE[s.city];
       return { status: 'care', dwelling: deal(s, 'care', 'big_house'), furnish: 'none', line };
     }
     return { status: 'family', dwelling: deal(s, 'family', familyKind(s)), furnish: 'own_room', line: 'The family home.' };
   }
   if (!alone) {
-    const line = s.city === 'new_york' ? 'A city housing authority apartment, let by the month.' : s.city === 'berlin' ? 'A municipal flat, let by the month and swept on a rota.' : 'A council flat, with the rent book on a nail by the door.';
+    const line = SOCIAL_LINE[s.city];
     return { status: 'social', dwelling: deal(s, 'social', 'two_bed', 'rent'), furnish: 'all', line };
   }
   const line = s.player.education.stage === 'university' ? 'A student room: one bed, one desk, one ring to cook on.' : 'A rented room in somebody else’s house. Nothing signed, a week’s notice either way.';
@@ -143,7 +160,7 @@ export function roomsOf(place: Pick<Place, 'status' | 'dwelling'>, s?: GameState
   if (place.status === 'barracks') return [{ id: 'bunks', type: 'bunks', label: 'Bed space', floor: 0 }];
   const child = place.status === 'family' || place.status === 'relative';
   const attic: Room[] = d.works.includes('attic') ? [{ id: 'study', type: 'study', label: 'Attic room', floor: 2 }] : [];
-  const garden: Room[] = d.garden ? [{ id: 'garden', type: 'garden', label: d.city === 'new_york' ? 'Yard' : 'Garden', floor: 0 }] : [];
+  const garden: Room[] = d.garden ? [{ id: 'garden', type: 'garden', label: GARDEN_WORD[d.city].replace(/^./, (c) => c.toUpperCase()), floor: 0 }] : [];
   const yours = s && agePlayer(s) >= 18 ? 'Your old room' : 'Your room';
   const second: Room = child ? { id: 'bed_2', type: 'bed', label: yours, floor: 1, mine: true } : { id: 'bed_2', type: 'bed', label: 'Second bedroom', floor: 1 };
   const main: Room = { id: 'bed_main', type: 'bed', label: child ? (place.status === 'relative' ? 'Their bedroom' : 'Parents’ bedroom') : 'Bedroom', floor: 1 };

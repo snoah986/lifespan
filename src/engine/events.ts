@@ -761,7 +761,10 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           if (tenancy) {
             tenancy.rentWeekly = convert(tenancy.rentWeekly);
             tenancy.depositHeld = convert(tenancy.depositHeld);
+            tenancy.arrearsOwed = convert(tenancy.arrearsOwed);
           }
+          const loan = s.player.assets.housing.loan;
+          if (loan) loan.arrearsOwed = convert(loan.arrearsOwed);
           const vehicle = s.player.assets.vehicle;
           if (vehicle) {
             vehicle.weeklyPayment = convert(vehicle.weeklyPayment);

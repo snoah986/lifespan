@@ -14,7 +14,7 @@ import { givenName, surname } from '../data/names';
 import { parentOccupation, type SocialClass } from '../data/london';
 import { berlinParentOccupation } from '../data/berlin';
 import { countryOfCity, neighbourhoodsOf, regionOfCity } from '../world/countries';
-import type { City } from '../world/historyTypes';
+import type { City, Country } from '../world/historyTypes';
 import { macroState, policyRateBp } from '../world/cycles';
 import { monthlyPayment } from './finance';
 import { dwellingPrice, dwellingRent, inPurse, monthOf, rentText } from './homeMarket';
@@ -39,11 +39,16 @@ const REFERENCES: Record<PayHabit, readonly string[]> = {
 };
 const PAY_CHANCE: Record<PayHabit, number> = { steady: 0.995, late: 0.93, patchy: 0.8 };
 
+const WORK: Record<City, (cls: SocialClass, sex: 'female' | 'male', year: number, rng: RandomStream) => string> = {
+  london: parentOccupation,
+  berlin: berlinParentOccupation,
+  new_york: (_cls, _sex, _year, rng) => rng.pick(['nurse', 'teacher', 'shop worker', 'machinist', 'office clerk', 'transit worker', 'postal worker', 'line cook', 'bookkeeper', 'elevator mechanic']),
+};
+
 /** Ordinary work for somebody of a class, in a city and year. Shared by tenants, lodgers and neighbours. */
 export function workOf(rng: RandomStream, city: City, cls: SocialClass, sex: 'female' | 'male', year: number): string {
   for (let i = 0; i < 6; i++) {
-    const job = city === 'london' ? parentOccupation(cls, sex, year, rng) : city === 'berlin' ? berlinParentOccupation(cls, sex, year, rng)
-      : rng.pick(['nurse', 'teacher', 'shop worker', 'machinist', 'office clerk', 'transit worker', 'postal worker', 'line cook', 'bookkeeper', 'elevator mechanic']);
+    const job = WORK[city](cls, sex, year, rng);
     if (!/housewife|parent/.test(job)) return job;
   }
   return 'clerk';
@@ -166,6 +171,19 @@ function mend(sim: Sim, record: LetRecord, tenant: Tenant, cost: Money): void {
   delete tenant.repair;
 }
 
+/** Notice and rent rises for a sitting tenant, by country and year. Modelled on each country's rules, not quoted from them. */
+const TENANT_LAW: Record<Country, { notice: (year: number, years: number) => { months: number; why: string }; riseCap: (year: number) => number }> = {
+  UK: {
+    notice: (year) => (year < 1989 ? { months: 9, why: 'The Rent Acts are on their side: nine months, by way of the county court.' } : { months: 2, why: 'The law gives them two months.' }),
+    riseCap: (year) => (year < 1989 ? 0.1 : 0.25),
+  },
+  US: { notice: () => ({ months: 2, why: 'They have two months from the first of the month.' }), riseCap: () => 0.1 },
+  DE: {
+    notice: (_year, years) => (years >= 5 ? { months: 6, why: 'You must need it for yourself, and after five years they have six months.' } : { months: 3, why: 'You must need it for yourself, and they have three months.' }),
+    riseCap: () => 0.2,
+  },
+};
+
 /** How long the law gives a tenant once the owner wants the place back, in months. Modelled on each country's rules. */
 export function noticeMonths(sim: Sim, record: LetRecord): { months: number; why: string } {
   const country = countryOfCity(record.dwelling.city);
@@ -173,9 +191,7 @@ export function noticeMonths(sim: Sim, record: LetRecord): { months: number; why
   const behind = Boolean(tenant && tenant.owed.units > 0n && tenant.monthsMissed >= 2);
   const years = tenant ? (sim.state.day - tenant.since) / 365 : 0;
   if (behind) return { months: 2, why: 'They are behind with the rent, so a court gives them two months.' };
-  if (country === 'UK') return yearOfDay(sim.state.day) < 1989 ? { months: 9, why: 'The Rent Acts are on their side: nine months, by way of the county court.' } : { months: 2, why: 'The law gives them two months.' };
-  if (country === 'DE') return years >= 5 ? { months: 6, why: 'You must need it for yourself, and after five years they have six months.' } : { months: 3, why: 'You must need it for yourself, and they have three months.' };
-  return { months: 2, why: 'They have two months from the first of the month.' };
+  return TENANT_LAW[country].notice(yearOfDay(sim.state.day), years);
 }
 
 export function giveNotice(sim: Sim, id: string, wanted: boolean): Outcome {
@@ -200,10 +216,7 @@ export function giveNotice(sim: Sim, id: string, wanted: boolean): Outcome {
 
 /** The most a sitting tenant's rent can go up in one review, by country and era. Modelled. */
 export function riseCap(sim: Sim, record: LetRecord): number {
-  const country = countryOfCity(record.dwelling.city);
-  if (country === 'DE') return 0.2;
-  if (country === 'US') return 0.1;
-  return yearOfDay(sim.state.day) < 1989 ? 0.1 : 0.25;
+  return TENANT_LAW[countryOfCity(record.dwelling.city)].riseCap(yearOfDay(sim.state.day));
 }
 
 export function rentReview(sim: Sim, id: string): { to: Money; blocker?: string } | undefined {

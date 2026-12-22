@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { yearOfDay } from '../engine/calendar';
 import { createLifeState } from '../engine/creation';
+import { applyEffects } from '../engine/events';
 import { Game } from '../engine/game';
 import { continueAsHeir } from '../engine/heir';
 import { serialiseState } from '../engine/state';
@@ -13,6 +14,7 @@ import { FURNITURE, buyFurniture, furnitureBlocker, furnitureFor, moveFurniture,
 import { haveRound, houseWarming, improveHome, knockNextDoor, marksHere, neighboursOf, takeLodger, tickHomeLife, warmingOffer, worksFor } from './homeLife';
 import { dwellingPrice, dwellingRent, listings, yieldBp } from './homeMarket';
 import { buyToLet, buyToLive, letQuote, liveQuote, moveIntoOwned, rentListing, sellPresentHome } from './homeMoves';
+import { movePlayerHome } from './homeRelocate';
 import { comfortOf, household, placeOf, roomsOf, settleHome } from './homeState';
 import { ONE_A_MONTH, purchasePlan, rentHome, takeMortgage, tickHousing } from './housing';
 import { applicantsFor, chooseTenant, giveNotice, raiseRent, repairNow } from './lettings';
@@ -334,6 +336,46 @@ describe('homes you let', () => {
     month(g, 24);
     expect(p.mortgage.units).toBeLessThan(owed);
     expect(p.mortgage.units).toBeGreaterThan((owed * 80n) / 100n);
+  });
+});
+
+describe('movePlayerHome, for other systems', () => {
+  it('moves the household within the city, selling or keeping the old place', () => {
+    const g = life('relocate', 2005, { weeks: 4000 });
+    buyToLive(g.sim, find(g, 'sale', 'one_bed').id, 'cash');
+    buyFurniture(g.sim, 'living', 'piano');
+    const old = placeOf(g.state).dwelling;
+    expect(movePlayerHome(g.sim, { area: 'Atlantis' }).ok).toBe(false);
+    expect(placeOf(g.state).dwelling.id).toBe(old.id);
+    const out = movePlayerHome(g.sim, { area: 'Hackney', kind: 'two_bed', leave: 'keep', why: 'You move in with Ruth.' });
+    expect(out.ok).toBe(true);
+    expect(placeOf(g.state)).toMatchObject({ status: 'rented', dwelling: { area: 'Hackney', kind: 'two_bed' } });
+    expect(g.state.player.neighbourhood).toBe('Hackney');
+    expect(g.state.home!.lets[g.state.property!.owned[0]!.id]!.dwelling.address).toBe(old.address);
+    expect(g.state.home!.furniture.some((f) => f.model === 'piano')).toBe(true);
+    const id = g.state.home!.dwelling!.id;
+    expect(reload(g).state.home!.dwelling!.id).toBe(id);
+  });
+
+  it('houses somebody who has emigrated, sells what they owned, and finds a room for the penniless', () => {
+    const g = life('abroad', 2005, { weeks: 4000 });
+    buyToLive(g.sim, find(g, 'sale', 'one_bed').id, 'cash');
+    const { sim } = g;
+    applyEffects(sim, [{ type: 'emigrate', city: 'new_york' }], {});
+    expect(g.state.city).toBe('new_york');
+    expect(movePlayerHome(sim).ok).toBe(true);
+    const place = placeOf(g.state);
+    expect(place).toMatchObject({ status: 'rented', dwelling: { city: 'new_york' } });
+    expect(place.dwelling.area).toBe(g.state.player.neighbourhood);
+    expect(g.state.player.assets!.housing.tenancy!.rentWeekly.currency).toBe(g.state.player.money.currency);
+    expect(g.state.log.some((f) => f.title === 'The old home is sold')).toBe(true);
+    const poor = life('abroad-poor', 2005);
+    poor.state.player.money = zero('GBP');
+    expect(movePlayerHome(poor.sim).ok).toBe(true);
+    expect(placeOf(poor.state).dwelling.kind).toBe('room');
+    expect(poor.state.player.money.units).toBe(0n);
+    poor.state.player.birthDay = poor.state.day - 12 * 366;
+    expect(movePlayerHome(poor.sim).ok).toBe(false);
   });
 });
 

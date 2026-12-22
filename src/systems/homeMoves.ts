@@ -27,16 +27,16 @@ export interface Outcome { ok: boolean; message: string }
 export const BUYING_FEES: Record<Country, number> = { UK: 0.02, US: 0.025, DE: 0.09 };
 const SELLING_FEE = 0.03;
 
-export interface LetLoanRule { from: number; depositBp: number; name: string }
+export interface LetLoanRule { from: number; depositBp: number; name: string; /** Said before that year. */ early: string }
 /**
  * Loans written against the rent rather than the borrower's pay. British buy-to-let mortgages date from the letting
  * agents' and lenders' scheme of autumn 1996; before it a landlord paid cash or borrowed on their own income. American
  * and German banks lent to small landlords earlier, against a bigger stake. Deposits and the US and German years are modelled.
  */
 export const LET_LOANS: Record<Country, LetLoanRule> = {
-  UK: { from: 1997, depositBp: 2500, name: 'buy-to-let mortgage' },
-  US: { from: 1975, depositBp: 2500, name: 'investor mortgage' },
-  DE: { from: 1960, depositBp: 4000, name: 'landlord loan' },
+  UK: { from: 1997, depositBp: 2500, name: 'buy-to-let mortgage', early: 'Nobody writes buy-to-let mortgages yet. That starts in the late 1990s.' },
+  US: { from: 1975, depositBp: 2500, name: 'investor mortgage', early: 'No bank lends against the rent yet.' },
+  DE: { from: 1960, depositBp: 4000, name: 'landlord loan', early: 'No bank lends against the rent yet.' },
 };
 /** The rent has to cover the interest this many times over. */
 export const RENT_COVER = 1.25;
@@ -49,7 +49,7 @@ const isOwner = (sim: Sim): boolean => (housingOf(sim)?.tenure ?? 'renting') !==
 export const placeWords = (d: Dwelling, day: Day): string => `${kindName(d, yearOfDay(day)).toLowerCase()} at ${d.address}, ${d.area}`;
 
 /** Reasons nobody can sign anything today, whatever the home. */
-function signingBlock(sim: Sim): string | undefined {
+export function signingBlock(sim: Sim): string | undefined {
   if (sim.state.ended) return 'This life is over.';
   if (inPrison(sim)) return 'Not from in here.';
   if (playerAge(sim) < 18) return 'You have to be 18 to sign.';
@@ -68,7 +68,7 @@ export function leavingCash(sim: Sim, leave: Leave): Money {
   return sub(multiply(h.homeValue, 1 - SELLING_FEE), h.mortgageBalance);
 }
 
-function leaveHome(sim: Sim, leave: Leave): string {
+export function leaveHome(sim: Sim, leave: Leave): string {
   const s = sim.state;
   const h = housingOf(sim)!;
   const home = homeOf(sim);
@@ -219,7 +219,7 @@ export function letQuote(sim: Sim, listing: Pick<HomeListing, 'price' | 'rentWee
   if (finance === 'btl') {
     const rule = LET_LOANS[country];
     rateBp = letLoanRate(sim);
-    if (year < rule.from) blockers.push(country === 'UK' ? 'Nobody writes buy-to-let mortgages yet. That starts in the late 1990s.' : 'No bank lends against the rent yet.');
+    if (year < rule.from) blockers.push(rule.early);
     const byDeposit = multiply(price, 1 - (rule.depositBp - agent) / 10_000);
     const byRent = multiply(rentWeekly, 52 / (RENT_COVER - agent / 4000) / (rateBp / 10_000));
     loan = askingDown(min(byDeposit, byRent), s.day, price);
