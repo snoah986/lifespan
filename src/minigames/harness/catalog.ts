@@ -231,6 +231,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'precision_timing',
+    moduleId: 'precision_timing',
+    name: 'Precision Timing',
+    blurb: 'Steady hand, narrow band: steer the needle, brace the tremor and commit before the hand tires.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES },
+    skins: skins([
+      { id: 'surgery_theatre_1950s', jobId: 'surgeon', label: 'Surgeon', palette: '1950s' },
+      { id: 'craft_bench_1960s', jobId: 'joiner', label: 'Joiner', palette: '1960s' },
+      { id: 'machining_shop_1970s', jobId: 'machinist', label: 'Machinist', palette: '1970s' },
+      { id: 'craft_watch_1980s', jobId: 'watchmaker', label: 'Watchmaker', palette: '1980s' },
+      { id: 'electronics_bench_2000s', jobId: 'technician', label: 'Electronics technician', palette: '2000s' },
+      { id: 'surgery_theatre_2020s', jobId: 'surgeon', label: 'Surgeon', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
