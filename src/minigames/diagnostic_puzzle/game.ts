@@ -431,12 +431,12 @@ export class DiagnosticPuzzleGame implements MinigameHandle {
       font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`,
       color: p.text,
     });
-    const lines = this.wrapLines(ctx, this.skin.hint, header.w * 0.66, `${fonts.body}px Arial, sans-serif`);
+    const lines = this.wrapLines(ctx, this.skin.hint, header.w * 0.76, `${fonts.body}px Arial, sans-serif`);
     lines.slice(0, 2).forEach((line, index) => {
-      this.text(ctx, line, header.x, header.y + fonts.heading + fonts.small + 4 + index * (fonts.body + 4), {
+      this.text(ctx, line, header.x, header.y + fonts.heading + fonts.body + 4 + index * (fonts.body + 2), {
         font: `${fonts.body}px Arial, sans-serif`,
         color: p.dim,
-        maxWidth: header.w * 0.66,
+        maxWidth: header.w * 0.76,
       });
     });
 

@@ -20,6 +20,7 @@ import {
   CLAIM_BANK,
   FINDING_VERDICTS,
   findClaimTemplate,
+  type ClaimTemplate,
   type FindingVerdict,
   type VerificationClaim,
 } from './claims';
@@ -56,6 +57,8 @@ export const SOURCE_PACING: Readonly<Record<Intensity, { readMult: number }>> = 
 export type VerificationPhase = 'source' | 'verdict';
 
 export interface SourceConfig {
+  /** The year the session is set in: no exhibit is dated after it. */
+  readonly year: number;
   readonly difficulty: number;
   readonly intensity: Intensity;
   readonly sessionSeconds: number;
@@ -130,11 +133,12 @@ export function createSourceConfig(input: MinigameInput): SourceConfig {
   const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
   const target = Number.isFinite(input.targetDurationSec) ? input.targetDurationSec : 75;
   const sessionSeconds = Math.round(clamp(target, 15, 300));
-  const claimSeconds = clamp(Math.round(lerp(16, 10, difficulty) * SOURCE_PACING[intensity].readMult), 6, 30);
+  const claimSeconds = clamp(Math.round(lerp(22, 15, difficulty) * SOURCE_PACING[intensity].readMult), 6, 30);
   const reviewMs = Math.round(claimSeconds * 0.25 * 1000);
   const usable = Math.max(0, sessionSeconds * 1000 - LEAD_IN_MS);
-  const expectedClaims = Math.max(1, Math.floor(usable / (reviewMs + 800)));
+  const expectedClaims = Math.max(1, Math.floor(usable / (claimSeconds * 600 + 800)));
   return {
+    year: input.year,
     difficulty,
     intensity,
     sessionSeconds,
@@ -162,8 +166,27 @@ function claimWeight(id: string, difficulty: number): number {
   return template.truth === 'unverifiable' ? 0.4 + 1.2 * difficulty : 1;
 }
 
+const YEAR = /\b(1[89]\d\d|20\d\d)\b/g;
+
+const latestYear = (claim: ClaimTemplate): number =>
+  Math.max(0, ...[claim.statement, ...claim.sources.flatMap((s) => [s.title, s.text])].flatMap((text) => (text.match(YEAR) ?? []).map(Number)));
+
+/** Claims that can be put on the desk that year: all but the ones pinned to real inventions that have not happened yet. */
+export function claimsFor(year: number): string[] {
+  return CLAIM_BANK.filter((claim) => !claim.pinned || latestYear(claim) <= year).map((claim) => claim.id);
+}
+
+/** Every company here is invented, so a claim from the future moves back whole, keeping the gaps between its papers. */
+export function datedFor(claim: ClaimTemplate, year: number): ClaimTemplate {
+  const back = latestYear(claim) - year;
+  if (claim.pinned || back <= 0) return claim;
+  const move = (text: string): string => text.replace(YEAR, (found) => String(Number(found) - back));
+  const sources = claim.sources.map((s) => ({ ...s, title: move(s.title), text: move(s.text) }));
+  return { ...claim, statement: move(claim.statement), sources: [sources[0]!, sources[1]!, sources[2]!] };
+}
+
 function drawClaim(state: SourceState, rng: RandomStream): VerificationClaim {
-  if (state.deck.length === 0) state.deck = shuffled(CLAIM_BANK.map((claim) => claim.id), rng);
+  if (state.deck.length === 0) state.deck = shuffled(claimsFor(state.config.year), rng);
   const weights = state.deck.map((id) => claimWeight(id, state.config.difficulty));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   let roll = rng.next() * total;
@@ -176,7 +199,7 @@ function drawClaim(state: SourceState, rng: RandomStream): VerificationClaim {
     }
   }
   const id = state.deck.splice(picked, 1)[0]!;
-  const template = findClaimTemplate(id) ?? CLAIM_BANK[0]!;
+  const template = datedFor(findClaimTemplate(id) ?? CLAIM_BANK[0]!, state.config.year);
   const mixed = shuffled(template.sources.map((source, order) => ({ ...source, order })), rng);
   const keySource = mixed.findIndex((source) => Boolean(source.key));
   return {
@@ -209,7 +232,7 @@ export function createSourceState(config: SourceConfig, skin: SourceSkin, rng: R
     sourceSelection: 0,
     verdictSelection: 0,
     currentClaim: { id: '', statement: '', truth: 'unverifiable', sources: [], keySource: -1 },
-    deck: shuffled(CLAIM_BANK.map((claim) => claim.id), rng),
+    deck: shuffled(claimsFor(config.year), rng),
     stats: { filed: 0, verdictCorrect: 0, sourceCorrect: 0, overclaims: 0, underclaims: 0, timeouts: 0, qualitySum: 0, bestQuality: 0 },
     lastMessage: null,
     finished: false,

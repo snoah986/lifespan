@@ -127,7 +127,8 @@ export function createDiagnosticConfig(input: MinigameInput): DiagnosticConfig {
     150,
     Math.round((lerp(420, 300, difficulty) * pacing.commitCostMult) / 25) * 25,
   );
-  const caseTargetSeconds = Math.max(0.9, lerp(2.4, 1.8, difficulty) * pacing.caseTimeMult);
+  // A person reads two symptoms, runs two or three tests and decides: eight or nine seconds, not a script's two.
+  const caseTargetSeconds = Math.max(4, lerp(9.5, 7.5, difficulty) * pacing.caseTimeMult);
   const expectedCases = Math.max(1, Math.floor(sessionSeconds / caseTargetSeconds));
 
   return {

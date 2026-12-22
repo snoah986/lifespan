@@ -249,3 +249,10 @@ All on `claude/pensive-ptolemy-tp1kae`. Typechecked and looked at in the browser
 | War*, Label and studio*, Crime*, Prison*, Moving abroad*, jump box*, Profile*, Help*, Map people and labels* | DONE |
 | Lifestyle | REMOVED: parts moved to Shop, Crime and Public life |
 | Business | with Codex (A-BZ-02 to A-BZ-05) |
+
+## Minigames merged (22 Dec 2026)
+
+`precision_timing`, `diagnostic_puzzle`, `surveillance_monitor`, `placement_puzzle`, `source_verification` and `resource_management` are merged on `claude/pensive-ptolemy-tp1kae`, with scoring retuned to a person's pace and exhibits dated to the session's year. Their test files have not been re-run since the retune.
+
+- Used by jobs: electrician (precision), doctor and mechanic (diagnostic), journalist (source), nurse (resource).
+- Not used by any job yet: `surveillance_monitor` and `placement_puzzle`.

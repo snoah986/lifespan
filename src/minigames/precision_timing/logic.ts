@@ -110,6 +110,9 @@ export interface PrecisionSummary {
 
 /* ------------------------------------------------------------------ setup */
 
+/** What a person needs to bring the needle into the band before each cut. */
+const STEER_MS = 1900;
+
 export function createPrecisionConfig(input: MinigameInput): PrecisionConfig {
   const difficulty = clamp01(Number.isFinite(input.difficulty) ? input.difficulty : 0.5);
   const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
@@ -124,7 +127,7 @@ export function createPrecisionConfig(input: MinigameInput): PrecisionConfig {
   const nudgeSpeed = lerp(0.55, 0.68, difficulty) * pacing.nudgeMult;
   const nudgeStep = 0.05;
   const usable = Math.max(0, sessionSeconds * 1000 - LEAD_IN_MS);
-  const expectedTasks = Math.max(1, Math.floor((usable / commitMs) * 0.7));
+  const expectedTasks = Math.max(1, Math.floor(usable / (commitMs + STEER_MS)));
 
   return {
     difficulty,

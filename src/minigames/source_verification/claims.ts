@@ -19,6 +19,8 @@ export interface ClaimTemplate {
   readonly id: string;
   readonly statement: string;
   readonly truth: FindingVerdict;
+  /** Tied to when a real invention or rule arrived, so its dates never move. */
+  readonly pinned?: boolean;
   readonly sources: readonly [ClaimSourceTemplate, ClaimSourceTemplate, ClaimSourceTemplate];
 }
 
@@ -68,7 +70,7 @@ export const CLAIM_BANK: readonly ClaimTemplate[] = [
     statement: 'Marlowe Freight carried the first mail by road between Ashby and Fordham in 1956.',
     truth: 'verified',
     sources: [
-      { title: 'Post Office contract, 1956', text: 'Marlowe Freight is the sole road carrier for mail on the Ashby to Fordham route.', key: true },
+      { title: 'Post Office contract, 1956', text: 'Marlowe Freight is to carry mail by road from Ashby to Fordham; none has gone by road before.', key: true },
       { title: 'Rail timetable, 1956', text: 'Daily mail train calls at Ashby and Fordham.' },
       { title: 'Driver memoir, 1981', text: 'I drove the Fordham road run for Marlowe in the fifties, mostly parcels.' },
     ],
@@ -97,8 +99,9 @@ export const CLAIM_BANK: readonly ClaimTemplate[] = [
     id: 'drayton_loom_1911',
     statement: 'Drayton Mills installed its first electric loom in 1911.',
     truth: 'verified',
+    pinned: true,
     sources: [
-      { title: 'Works order, 4 February 1911', text: 'One electric loom ordered for installation in shed B.', key: true },
+      { title: 'Works log, 4 February 1911', text: 'Electric loom fitted and running in shed B, the first in the works.', key: true },
       { title: 'Catalogue, 1920', text: 'Drayton Mills operates forty looms, all electric.' },
       { title: 'Local paper, 1912', text: 'Drayton Mills reports a good year for cloth.' },
     ],
@@ -107,6 +110,7 @@ export const CLAIM_BANK: readonly ClaimTemplate[] = [
     id: 'pelham_smoking_1980',
     statement: 'Pelham Council banned smoking in its offices in 1980.',
     truth: 'verified',
+    pinned: true,
     sources: [
       { title: 'Council minute, 7 October 1980', text: 'Smoking prohibited in all council offices from 1 November 1980.', key: true },
       { title: 'Health leaflet, 1979', text: 'Staff are advised to think carefully about smoking.' },
@@ -137,6 +141,7 @@ export const CLAIM_BANK: readonly ClaimTemplate[] = [
     id: 'ashby_tram_1901',
     statement: 'Ashby’s first tram line ran in 1902.',
     truth: 'false',
+    pinned: true,
     sources: [
       { title: 'Town gazette, 14 October 1901', text: 'The first tram car ran from the depot to the market place today.', key: true },
       { title: 'Centenary booklet, 2002', text: 'Ashby celebrates a hundred years of trams.' },
@@ -167,6 +172,7 @@ export const CLAIM_BANK: readonly ClaimTemplate[] = [
     id: 'lamplight_sound_1931',
     statement: 'Lamplight Cinema was the first in Ashby to show sound films.',
     truth: 'false',
+    pinned: true,
     sources: [
       { title: 'Cinema licence, 1931', text: 'The Regent showed sound films from January 1931; Lamplight’s sound licence was granted in November 1931.', key: true },
       { title: 'Lamplight advert, 1932', text: 'Lamplight presents talking pictures every night.' },
