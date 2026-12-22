@@ -238,3 +238,6 @@ For C (`content/`):
 - Use `sealedAncestorList(state)` from `src/systems/ancestorFolder.ts` for the Desk list (newest first: `id`, `name`, `relation`, `generation`, `lifespan`, `sealedDay`, `readOnly`). Call `openSealedFolder(state, id)` to read one; it returns a copy, so render it read-only and never write back. `sealedAncestorsOf(state)` returns the raw saved folders.
 - The snapshot carries the same shapes as `buildChronicle(state)` (`Chronicle`), so existing Chronicle presentation pieces can render it with no changes.
 
+
+### 2026-12-22 — A-S-01 events that never fire (for C)
+- The list is in `docs/agents/NEVER_FIRING.md`. Start with its first section; the second is mostly events for paths the automated players seldom reach.

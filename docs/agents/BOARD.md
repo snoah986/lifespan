@@ -23,7 +23,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | DONE | fix/a-bug-01-courier-front-page |
 | A-BUG-02 | Standing | A | Save migration resets inflated snitch risk | DONE | fix/a-bug-02-snitch-risk |
 | A-M2-09 | M2 | A | Family debt fixes: a net-negative estate is recorded as family debt while the heir also keeps the mortgaged home and property that caused it (counted twice); debt left after the handover is never paid during the heir's life, only at the next death | DONE | heir.ts, estate.ts, family.ts |
-| A-S-01 | Standing | A | Post the list of events that never fire (500 lives) in HANDOFF for C | TODO | |
+| A-S-01 | Standing | A | Post the list of events that never fire (500 lives) in HANDOFF for C | DONE | claude/pensive-ptolemy-tp1kae (docs/agents/NEVER_FIRING.md) |
 | B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | DONE | feat/b-round2 |
 | B-S-02 | Standing | B | Saves screen | DONE | feat/b-round2 |
 | B-S-03 | Standing | B | Help glossary | DONE | feat/b-round2 |

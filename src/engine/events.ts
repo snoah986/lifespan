@@ -295,13 +295,19 @@ export function isPickable(sim: Sim, ev: EventDef): boolean {
   return isEligible(sim, ev) && inSeasonalWindow(ev.id, ev.title ?? '', sim.state.day);
 }
 
+/** A day in history comes round once: an event tied to a year or two beats the everyday ones while it lasts. */
+function nowOrNever(e: EventDef): number {
+  const span = e.years?.from !== undefined && e.years.to !== undefined ? e.years.to - e.years.from : undefined;
+  return span === undefined || span > 1 ? 1 : 12;
+}
+
 /** Pick and cast one eligible content event (excluding karma/nemesis, owned by the reappearance engine, and daily, owned by the pulse). */
 export function pickContentEvent(sim: Sim): { ev: EventDef; roles: Record<string, string> } | undefined {
   const pool = [...sim.content.events.values()].filter(
     (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && ev.category !== 'daily' && isPickable(sim, ev),
   );
   for (let attempt = 0; attempt < 4 && pool.length > 0; attempt++) {
-    const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight * anchorWeightBoost(sim.state, e.when) })));
+    const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight * anchorWeightBoost(sim.state, e.when) * nowOrNever(e) })));
     const roles = castRoles(sim, ev);
     if (roles) return { ev, roles };
     pool.splice(pool.indexOf(ev), 1);
