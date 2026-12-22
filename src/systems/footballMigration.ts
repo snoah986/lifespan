@@ -3,7 +3,7 @@
  *
  * - every football life gets a real named club ("a professional club" becomes one), a season and a contract;
  * - the office-style athlete job football used to open is handed back, and its wage becomes the football contract;
- * - cards already waiting are re-worded with the club's name.
+ * - cards already waiting are re-worded with the club's name, and retired story cards are taken out of the pile.
  *
  * Pure.
  */
@@ -16,6 +16,8 @@ export function migrateFootball(sim: Sim): void {
   const p = s.player;
   const f = p.football;
   if (!f || s.ended) return;
+  // Story cards about moves that never moved anybody are gone from the packs; one still waiting could never be answered.
+  s.queue = s.queue.filter((c) => c.outcome || !/^f[bf]_/.test(c.eventId) || sim.content.events.has(c.eventId));
   const old = !f.me;
   if (!old && f.stopped) return;
   if (old) {

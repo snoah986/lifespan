@@ -236,6 +236,13 @@ describe('football: saves', () => {
     expect(Game.load(back.save(), content).save()).toBe(back.save());
   });
 
+  it('a waiting story card that no longer exists does not block the save', () => {
+    const { g } = joined('fl-stale', 24, 4);
+    g.state.queue = [{ ...release(g), eventId: 'fb_deadline_call', source: 'content' as Card['source'] }];
+    const back = Game.load(g.save(), content);
+    expect(back.currentCard).toBeUndefined();
+  });
+
   it('an old Sunday-league save keeps the club it had', () => {
     const { g, f } = joined('fl-old-local', 9);
     Object.assign(f, { club: 'Thornbury Lions', clubId: undefined, me: undefined, season: undefined });
