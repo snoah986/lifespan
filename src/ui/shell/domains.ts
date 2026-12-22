@@ -188,7 +188,7 @@ export const DOMAINS: readonly DomainDef[] = [
         { label: 'Approval', value: pct(r.publicApproval), tone: r.publicApproval < 40 ? 'bad' : 'good', note: `Republican pressure ${Math.round(r.republicanPressure)}%` },
       ];
     },
-    alerts: (s) => (s.royalty?.scandals ?? 0) + ((s.royalty?.republicanPressure ?? 0) >= 60 ? 1 : 0),
+    alerts: (s) => (s.royalty?.scandals ? 1 : 0) + ((s.royalty?.republicanPressure ?? 0) >= 60 ? 1 : 0),
     keywords: ['royal', 'crown', 'throne', 'succession', 'king', 'queen', 'palace', 'royalty'],
   },
   {

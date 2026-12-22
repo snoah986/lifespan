@@ -187,20 +187,3 @@ export function Network({ nodes, centre }: { nodes: readonly NetNode[]; centre: 
   );
 }
 
-/** A horizontal timeline of dated marks (divergences, milestones) across a span of years. */
-export function Timeline({ from, to, marks }: { from: number; to: number; marks: readonly { year: number; label: string; tone: ChartTone }[] }) {
-  const span = Math.max(1, to - from);
-  return (
-    <div className="timeline" role="list">
-      <div className="timeline-axis">
-        <span>{from}</span>
-        <span>{to}</span>
-      </div>
-      <div className="timeline-track">
-        {marks.map((m, i) => (
-          <span key={`${m.year}-${i}`} role="listitem" className={`timeline-mark tone-${m.tone}`} style={{ left: `${Math.max(0, Math.min(100, ((m.year - from) / span) * 100))}%` }} title={`${m.year}: ${m.label}`} />
-        ))}
-      </div>
-    </div>
-  );
-}

@@ -53,7 +53,7 @@ const RULES: Partial<Record<DrawerTab, Rule>> = {
     what: 'Campaigns, bills and the back rooms.',
     inUse: (sim) => Boolean(sim.state.politics?.campaign ?? sim.state.politics?.office ?? sim.state.politics?.regime),
   },
-  crown: { age: 16, what: 'Succession, royal duties and the throne.', inUse: (sim) => Boolean(sim.state.royalty?.active) },
+  crown: { age: 16, what: 'The royal family, the line and the diary.', inUse: (sim) => Boolean(sim.state.royalty?.active) },
   law: { age: 18, what: 'The legal ladder and the case on your desk.', inUse: (sim) => Boolean(sim.state.law?.active) },
 };
 

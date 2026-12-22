@@ -9,6 +9,7 @@ import { byRegion } from '../world/countries';
 import { addMoney, ageOf, playerAge, type Sim } from '../engine/sim';
 import { addCorrespondence } from '../engine/desk';
 import { marryIntoRoyalty } from './royalty';
+import { royalMatchBlocker } from './court';
 import type { Npc, SocialStatus } from '../engine/state';
 
 export const STATUS_LABEL: Record<SocialStatus, string> = {
@@ -66,6 +67,8 @@ export function proposeBlocker(sim: Sim, npcId: string): string | undefined {
   if (npc.sex === s.player.sex && !sameSexUnion(sim)) return 'The law will not marry you. You can still make a life together.';
   if (s.day - (s.partner?.since ?? npc.metDay) < PROPOSE_DAYS) return 'It is early days. Give it half a year.';
   if (npc.relationship < PROPOSE_AT) return `${npc.firstName} is not ready for that question. Spend more time together.`;
+  const palace = royalMatchBlocker(sim, npcId);
+  if (palace) return palace;
   if (npc.socialStatus !== 'royalty' && s.player.money.units < ringCost(sim).units) return 'A ring worth asking with costs money you do not have.';
   return undefined;
 }
@@ -80,7 +83,7 @@ export function proposeTo(sim: Sim, npcId: string): string {
   if (why) return why;
   const s = sim.state;
   const npc = s.npcs[npcId]!;
-  if (npc.socialStatus === 'royalty') return marryIntoRoyalty(sim, npcId, s.partner?.prenup ?? false).text;
+  if (npc.socialStatus === 'royalty' && !s.royalty?.active) return marryIntoRoyalty(sim, npcId, s.partner?.prenup ?? false).text;
   addMoney(sim, neg(ringCost(sim)));
   npc.bond = 'spouse';
   npc.relationship = Math.min(100, npc.relationship + 10);

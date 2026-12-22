@@ -240,20 +240,6 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         faces: [],
       };
     }
-    case 'world': {
-      const latest = frontPageHeadline(s) ?? [...s.log].reverse().find((l) => l.kind === 'history' && l.day <= s.day);
-      const bent = s.annals?.at(-1)?.divergences ?? 0;
-      return {
-        kicker: 'The world',
-        title: `${cityName(s.city)}, ${yearOfDay(s.day)}`,
-        line: latest ? `Latest: ${latest.title}.` : 'A quiet year in the papers.',
-        facts: [
-          { label: 'Year', value: String(yearOfDay(s.day)) },
-          { label: 'History', value: bent ? `bent ${count(bent, 'time')}` : 'running as written', tone: bent ? 'warn' : 'neutral' },
-        ],
-        faces: [],
-      };
-    }
     default:
       return undefined;
   }

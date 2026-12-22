@@ -3,7 +3,7 @@
  * hold at the top, and every decision taken full screen over the street. Only VISIBLE attributes are ever shown here
  * (AGENTS.md invariant 6).
  */
-import { WorldPanel } from './WorldPanel';
+import { NewspaperPage } from './NewspaperPage';
 import { SchoolPanel } from './SchoolPanel';
 import { CareerPanel } from './CareerPanel';
 import { CrimePanel } from './CrimePanel';
@@ -49,7 +49,7 @@ import { PeopleWeb } from './Analytics';
 import { ObjectivesBox, RivalWatch, StageColumns } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
-import { RoyaltyPanel } from './RoyaltyPanel';
+import { CrownPage } from './CrownPage';
 import { LawPanel } from './LawPanel';
 import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
@@ -344,13 +344,13 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'property' && <PropertyPanel game={game} onChange={refresh} />}
               {activePage === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
-              {activePage === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
+              {activePage === 'crown' && <CrownPage game={game} onChange={refresh} />}
               {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
               {activePage === 'service' && <ServicePage game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
               {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
-              {activePage === 'world' && <WorldPanel game={game} />}
+              {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'inbox' && <InboxPanel game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <Desk game={game} onChange={refresh} />}

@@ -8,12 +8,12 @@ import { greenlight, signTalent, startStudio, studioMonthly } from './studio';
 import {
   abdicate,
   claimThrone,
-  coronate,
   marryIntoRoyalty,
   royalBirth,
   royalTick,
   suspendParliament,
 } from './royalty';
+import { courtMonthly } from './court';
 import type { RoyaltyState } from '../engine/state';
 import { homePrice } from './finance';
 import { chooseTactic, resolveLawCase, reviewEvidence, startLawCareer, takeLawCase } from './law';
@@ -50,22 +50,14 @@ function politicsFor(game: Game): void {
 afterEach(() => vi.restoreAllMocks());
 
 describe('royalty', () => {
-  it('puts a royal birth in the line with visible rivals, and a minor gets a regency', () => {
+  it('puts a royal birth in a real family, behind real people', () => {
     const game = adult('royal-birth');
     const state = royalBirth(game.sim);
     expect(state.active).toBe(true);
-    expect(state.successionRank).toBeGreaterThanOrEqual(2);
-    expect(state.line?.length).toBe(3);
+    expect(state.court?.monarchId).not.toBe(game.state.player.id);
+    expect(state.successionRank).toBeGreaterThanOrEqual(1);
+    expect(state.line?.every((entry) => entry.id === game.state.player.id || game.state.npcs[entry.id!])).toBe(true);
     expect(state.powers).toBe('ceremonial');
-
-    game.state.player.birthDay = game.state.day - Math.round(10 * 365.25);
-    const result = coronate(game.sim);
-    expect(result.ok).toBe(true);
-    expect(game.state.royalty?.rank).toBe('monarch');
-    expect(game.state.royalty?.regency?.untilDay).toBeGreaterThan(game.state.day);
-    game.state.day = (game.state.royalty?.regency?.untilDay ?? game.state.day) + 1;
-    royalTick(game.sim);
-    expect(game.state.royalty?.regency).toBeUndefined();
   });
 
   it('marries into the house with a prenup and a consort title', () => {
@@ -101,8 +93,10 @@ describe('royalty', () => {
     const game = adult('royal-autocracy');
     politicsFor(game);
     royalBirth(game.sim);
-    coronate(game.sim);
     const s = game.state;
+    for (const npc of Object.values(s.npcs)) if (s.royalty!.court!.kin.some((k) => k.id === npc.id)) npc.deathDay = s.day;
+    courtMonthly(game.sim);
+    expect(s.royalty?.rank).toBe('monarch');
     s.player.birthDay = s.day - Math.round(40 * 365.25);
     const r = s.royalty as RoyaltyState;
     r.loyalistPressure = 70;
