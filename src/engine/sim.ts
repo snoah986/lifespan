@@ -293,6 +293,20 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
     }
     case 'family':
       return parts[1] === 'surname' ? s.player.surname : undefined;
+    case 'heirloom': {
+      const items = s.heirlooms ?? [];
+      const item = items.find((entry) => entry.ownerId === s.player.id) ?? items.at(-1);
+      if (!item) return undefined;
+      switch (parts[1]) {
+        case undefined: return item;
+        case 'name': return item.name;
+        case 'kind': return item.kind;
+        case 'owner': return item.ownerName;
+        case 'owners': return item.provenance.length;
+        case 'value': return item.value;
+        default: return undefined;
+      }
+    }
     case 'neighbourhood':
       return parts[1] === 'name' ? s.player.neighbourhood : undefined;
     case 'city':

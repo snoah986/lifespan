@@ -4,7 +4,7 @@
  */
 import { dayFromYmd, yearOfDay, type Day } from './calendar';
 import { createRngSet, type RngStreamName } from './rng';
-import { money } from './money';
+import { money, multiply } from './money';
 import { ageOf, createNpc, createPerson, fullName, birthDayForAge, type Sim } from './sim';
 import { SAVE_VERSION, type GameState, type Npc, type Player, type Sex } from './state';
 import type { LoadedContent } from '../content/loader';
@@ -17,6 +17,7 @@ import { Economy } from '../world/economy';
 import type { City, Country } from '../world/historyTypes';
 import { emptyPaths } from '../paths/types';
 import { royalBirth } from '../systems/royalty';
+import { createHeirloom } from '../systems/heirlooms';
 
 /**
  * A new life can start in any of the era-decades the core already simulates: the fifties, the seventies, the nineties,
@@ -301,6 +302,22 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     state.legacy.push({ id: npc.id, name: fullName(npc), relation, generation, birthDay: npc.birthDay, parentId: state.player.id });
   }
   if (country === 'UK' && (opts.background === 'royal' || rng.creation.chance(0.02))) royalBirth(sim);
+  // One named family object comes into the world with the baby (A-M2-05).
+  const week = sim.economy.averageWeeklyEarnings(country, birthDay);
+  const keeper = parents[0];
+  const familyItem = socialClass === 'upper'
+    ? { name: 'Great-grandfather’s signet ring', kind: 'ring' as const, weeks: 4 }
+    : socialClass === 'middle'
+      ? { name: 'Grandmother’s pearl brooch', kind: 'jewellery' as const, weeks: 2 }
+      : { name: 'Brass pocket watch', kind: 'watch' as const, weeks: 1.5 };
+  createHeirloom(sim, {
+    name: familyItem.name,
+    kind: familyItem.kind,
+    value: multiply(week, familyItem.weeks),
+    how: 'gifted',
+    ...(keeper ? { fromId: keeper.id, fromName: `${keeper.firstName} ${keeper.surname}` } : {}),
+    note: 'family',
+  });
   for (const name of Object.keys(rng) as RngStreamName[]) state.rng[name] = rng[name].getState();
   return state;
 }

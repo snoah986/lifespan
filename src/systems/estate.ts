@@ -8,6 +8,7 @@ import { addCorrespondence } from '../engine/desk';
 import { isAlive, netWorth, playerAge, type Sim } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
 import { recordFamilyDebt } from './family';
+import { passHeirlooms, playerHeirlooms } from './heirlooms';
 
 
 export const CHARITY_ID = 'charity';
@@ -31,6 +32,8 @@ export interface WillPreview {
   signedDay?: number;
   estate: Money;
   rows: WillPreviewRow[];
+  /** Named heirlooms and who each is left to (A-M2-05). */
+  heirlooms?: { id: string; name: string; toId?: string; toName?: string }[];
   problem?: string;
 }
 
@@ -89,11 +92,21 @@ export function willPreview(sim: Sim): WillPreview {
       });
     });
   }
+  const heirlooms = playerHeirlooms(sim).map((item) => {
+    const to = item.bequestTo ? sim.state.npcs[item.bequestTo] : undefined;
+    return {
+      id: item.id,
+      name: item.name,
+      ...(item.bequestTo ? { toId: item.bequestTo } : {}),
+      ...(to ? { toName: `${to.firstName} ${to.surname}` } : {}),
+    };
+  });
   return {
     signed,
     ...(will?.signedDay !== undefined ? { signedDay: will.signedDay } : {}),
     estate,
     rows,
+    heirlooms,
     ...(estate.units <= 0n ? { problem: 'There is nothing to leave but debts, and they pass with the family name.' } : {}),
   };
 }
@@ -224,6 +237,8 @@ export function settleEstate(sim: Sim): void {
     heirEntries = intestacyHeirs(sim);
   }
   const heirs = heirEntries.map((entry) => entry.id);
+  // Named objects pass by specific bequest or with the estate, even when there is no cash left to divide.
+  passHeirlooms(sim, heirEntries);
   if (heirs.length === 0) return;
   const estate = add(netWorth(p), portfolioNetWorth(sim));
   if (estate.units <= 0n) {
