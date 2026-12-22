@@ -9,6 +9,7 @@ import { formatMoney, multiply, neg, zero, type Money } from '../engine/money';
 import type { Npc } from '../engine/state';
 import { stashTotal } from './lifestyle';
 import { willPreview } from './estate';
+import { readFamily } from './family';
 
 export type MemoirKind = 'memoir' | 'docuseries';
 
@@ -153,6 +154,14 @@ export interface HeirPacket {
   properties: { kind: string; value: Money }[];
   rivals: { id: string; name: string; grudge: number }[];
   groomed: boolean;
+  /** Standing of the family name, 0–100 (systems/family.ts). */
+  familyReputation: number;
+  /** Family tags and scandals carried by the name across generations. */
+  familyTags: string[];
+  /** Unpaid family debt the heir takes on. */
+  debts: Money;
+  /** Living people who owe the family a favour. */
+  favours: { id: string; name: string; favour: number }[];
 }
 
 /** What the chosen heir takes on, before or after the will is settled. */
@@ -167,7 +176,25 @@ export function heirPreview(sim: Sim): HeirPacket {
   const rivals = Object.values(s.npcs)
     .filter((npc) => npc.deathDay === undefined && npc.id !== child?.id && (npc.nemesis || npc.grudge > 0))
     .map((npc) => ({ id: npc.id, name: `${npc.firstName} ${npc.surname}`, grudge: npc.grudge }));
-  return { ...(child ? { heirId: child.id, name: `${child.firstName} ${child.surname}` } : {}), title, cash, stash: stashTotal(sim), properties, rivals, groomed: summary.groomed };
+  const favours = Object.values(s.npcs)
+    .filter((npc) => npc.deathDay === undefined && npc.id !== child?.id && npc.favour > 0)
+    .map((npc) => ({ id: npc.id, name: `${npc.firstName} ${npc.surname}`, favour: npc.favour }))
+    .sort((a, b) => b.favour - a.favour)
+    .slice(0, 12);
+  const family = readFamily(s);
+  return {
+    ...(child ? { heirId: child.id, name: `${child.firstName} ${child.surname}` } : {}),
+    title,
+    cash,
+    stash: stashTotal(sim),
+    properties,
+    rivals,
+    groomed: summary.groomed,
+    familyReputation: family.reputation,
+    familyTags: family.tags,
+    debts: family.debt,
+    favours,
+  };
 }
 
 export function heirCarryover(sim: Sim): HeirPacket {
@@ -192,6 +219,9 @@ export function transferHeir(sim: Sim): HeirPacket | undefined {
   record.properties = packet.properties;
   record.rivals = packet.rivals;
   record.inheritedTitle = packet.title;
+  record.familyStanding = packet.familyReputation;
+  record.familyTags = packet.familyTags;
+  record.familyDebt = packet.debts;
   return packet;
 }
 

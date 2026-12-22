@@ -174,6 +174,42 @@ export interface TravelState {
   denied?: string;
 }
 
+/** One row per generation handover: what passed beyond the cash and property (systems/family.ts, A-M2-04). */
+export interface FamilyHandover {
+  day: Day;
+  from: string;
+  to: string;
+  generation: number;
+  /** Cash the heir starts with after kept assets and inherited debts. */
+  wealth: Money;
+  /** House, savings, car, pension and property kept in the family. */
+  keptAssets: Money;
+  /** Unpaid debt passed on after any cash was applied to it. */
+  debts: Money;
+  /** Living people who resent the family name at the handover. */
+  grudges: { id: string; name: string; grudge: number }[];
+  /** Living people who owe the family a favour at the handover. */
+  favours: { id: string; name: string; favour: number }[];
+  /** Standing of the family name after this life, 0–100. */
+  reputation: number;
+  /** Family tags and scandals carried by the name across generations. */
+  tags: string[];
+  neighbourhood: string;
+  socialClass: SocialClass;
+}
+
+/** The family name across generations: standing, inherited tags, unpaid debt and the handover rows. */
+export interface FamilyState {
+  /** Standing of the family name, 0–100. 50 is unknown; high is respected, low is notorious. */
+  reputation: number;
+  /** Reputation tag ids plus family flags (`family_criminal_record`, `family_scandal`, `family_office`, …). */
+  tags: string[];
+  /** Unpaid debt the heir carries; cash inheritance pays it down first. */
+  debt: Money;
+  /** Handover rows, oldest first (newest kept). */
+  handovers: FamilyHandover[];
+}
+
 /** Memoirs, docuseries and the heir hand-off (systems/memoir.ts). */
 export interface MemoirState {
   works: { kind: 'memoir' | 'docuseries'; title: string; day: Day; earned: Money }[];
@@ -551,6 +587,12 @@ export interface LegacyRecord {
   properties?: { kind: string; value: Money }[];
   rivals?: { id: string; name: string; grudge: number }[];
   inheritedTitle?: string;
+  /** Family name standing when this person became the player (A-M2-04). */
+  familyStanding?: number;
+  /** Family tags and scandals this person inherited (A-M2-04). */
+  familyTags?: string[];
+  /** Unpaid debt this person carried at the handover (A-M2-04). */
+  familyDebt?: Money;
 }
 
 /** One property in the player's portfolio (src/world/property.ts). */
@@ -800,6 +842,8 @@ export interface GameState {
   travel?: TravelState;
   /** Memoirs, docuseries and the groomed heir. */
   memoir?: MemoirState;
+  /** The family name across generations: standing, tags, inherited debt and handover rows (A-M2-04). */
+  family?: FamilyState;
   /** Consequences waiting for their day (engine/lifeEvents.ts). */
   delayedCallbacks?: {
     id: string;

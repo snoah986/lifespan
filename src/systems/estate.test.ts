@@ -98,10 +98,11 @@ describe('estate: the will editor', () => {
     expect(willPreview(game.sim).rows).toHaveLength(0);
   });
 
-  it('writes off a negative estate without passing on debt', () => {
+  it('passes a negative estate to the next generation as family debt', () => {
     const { game, child } = parentOf('estate-debt');
     game.state.player.money = money(game.state.player.money.currency, -5000000n);
     settleEstate(game.sim);
     expect(child.inheritance).toBeUndefined();
+    expect(game.state.family?.debt).toEqual(money(game.state.player.money.currency, 5000000n));
   });
 });

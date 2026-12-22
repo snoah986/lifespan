@@ -1,12 +1,13 @@
 /**
  * Will and estate: a signed will names beneficiaries and their shares; the estate is cash plus housing equity plus the
- * property portfolio, minus nothing (debts die with the player). Children carry their coached attributes and path into
- * the legacy record, so the heir starts where the parenting left off.
+ * property portfolio. A shortfall does not vanish: it passes to the next generation as family debt (systems/family.ts).
+ * Children carry their coached attributes and path into the legacy record, so the heir starts where the parenting left off.
  */
 import { add, formatMoney, type Money } from '../engine/money';
 import { addCorrespondence } from '../engine/desk';
 import { isAlive, netWorth, playerAge, type Sim } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
+import { recordFamilyDebt } from './family';
 
 
 export const CHARITY_ID = 'charity';
@@ -93,7 +94,7 @@ export function willPreview(sim: Sim): WillPreview {
     ...(will?.signedDay !== undefined ? { signedDay: will.signedDay } : {}),
     estate,
     rows,
-    ...(estate.units <= 0n ? { problem: 'There is nothing to leave but debts, and debts die with you.' } : {}),
+    ...(estate.units <= 0n ? { problem: 'There is nothing to leave but debts, and they pass with the family name.' } : {}),
   };
 }
 
@@ -226,7 +227,8 @@ export function settleEstate(sim: Sim): void {
   if (heirs.length === 0) return;
   const estate = add(netWorth(p), portfolioNetWorth(sim));
   if (estate.units <= 0n) {
-    addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: 'The debts outweighed what was left. The estate has been wound up and nothing passes to the family, debts included.' });
+    if (estate.units < 0n) recordFamilyDebt(s, { currency: estate.currency, units: -estate.units });
+    addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: 'The debts outweighed what was left. The estate has been wound up; the unpaid balance passes with the family name to the next generation, debts included.' });
     return;
   }
   const weights = heirEntries.map((entry) => Math.max(1, entry.weight));
