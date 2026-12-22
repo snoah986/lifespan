@@ -2944,25 +2944,6 @@ em.down { color: var(--bad); }
 .boss-call { display: grid; gap: .3rem; padding: .7rem 0; border-top: 1px solid var(--line); }
 .boss-call:first-of-type { border-top: 0; }
 .boss-call p { margin: 0; color: var(--muted); font-size: .8rem; }
-.scout-row { display: grid; gap: .15rem; padding: .3rem 0; }
-.scout-row p { margin: 0 0 .3rem; }
-.school-tabs { position: static; top: auto; margin-top: .5rem; }
-.school-tabs button {
-  cursor: pointer;
-  border: 1px solid var(--line-strong);
-  background: var(--bg-elev);
-  color: var(--ink-dim);
-}
-.school-tabs button:hover {
-  color: var(--ink);
-  border-color: var(--accent-line);
-  background: var(--bg-hover);
-}
-.school-tabs button.active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--ink);
-}
 @media (max-width: 980px) {
   .bag-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

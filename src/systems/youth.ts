@@ -28,21 +28,21 @@ export const YOUTH_TRACKS: Record<YouthTrackId, YouthTrackDef> = {
   },
   academy: {
     id: 'academy',
-    label: 'Football / MMA academy',
+    label: 'Sport',
     hint: 'Training before school and a coach who does not praise effort, only improvement.',
     raises: ['fitness', 'coordination'],
     launch: 'A trial, a medical and a career that lives or dies by your body.',
   },
   street: {
     id: 'street',
-    label: 'Street / music hustle',
+    label: 'Music and the street',
     hint: 'Sell, perform, promote. The education is real; the timetable is not.',
     raises: ['charisma', 'creativity'],
     launch: 'A phone full of contacts and a name people have heard once.',
   },
   trades: {
     id: 'trades',
-    label: 'Trades / property',
+    label: 'A trade',
     hint: 'Tools, a van and the arithmetic of rent. Nobody claps; everybody needs a plumber.',
     raises: ['coordination', 'analytical'],
     launch: 'A trade, a deposit and an eye for a cheap house.',
@@ -82,14 +82,14 @@ export function chooseYouthTrack(sim: Sim, id: YouthTrackId): string {
     life.sports.football = { level: Math.max(1, life.sports.football?.level ?? 0), seasons: life.sports.football?.seasons ?? 0 };
   }
   log(sim, { kind: 'milestone', title: `Chose ${track.label}`, text: `${track.hint} The rest of school now has a shape.`, significance: 3, eventId: `youth_track_${id}` });
-  return `${track.label}: ${track.hint} Two moments will decide how it ends.`;
+  return `${track.label}: ${track.hint}`;
 }
 
 export function youthMomentOptions(sim: Sim): { id: 'push' | 'balance' | 'hustle'; label: string; hint: string }[] {
   const life = sim.state.player.schooling;
   const track = life?.youthTrack ? YOUTH_TRACKS[life.youthTrack] : undefined;
   return [
-    { id: 'push', label: 'Go all in', hint: `Double down on ${track?.label.toLowerCase() ?? 'the track'}. The best version of you, and very little else.` },
+    { id: 'push', label: 'Go all in', hint: `Put everything into it. The best version of you, and very little else.` },
     { id: 'balance', label: 'Keep a life', hint: 'Train or study, but keep friends, sleep and a Saturday. Nobody burns out.' },
     { id: 'hustle', label: 'Make it pay', hint: 'Turn the track into money now. Contacts, cash and a shortcut with sharp edges.' },
   ];

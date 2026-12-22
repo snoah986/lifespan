@@ -10,14 +10,14 @@
  */
 import { ymdFromDay, yearOfDay, type Day } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
-import { add, formatMoney, money, multiply, scale, sub, zero, type Money } from '../engine/money';
+import { add, formatMoney, multiply, scale, sub, zero, type Money } from '../engine/money';
 import { playerAge, type Sim } from '../engine/sim';
 import type { Card, HouseholdAssets, Tenancy } from '../engine/state';
-import { neighbourhoodProfile } from '../world/neighbourhoods';
-import { areaNow } from '../world/areas';
-import { cityEconomyOf } from './economy';
 import { policyRateBp } from '../world/cycles';
 import { homePurchase, housingWeeklyDue, monthlyPayment, mortgageWeeklyPayment, weeklyCosts, weeklyIncome } from './finance';
+import { askingPrice, dwellingRent, inPurse, rentText, roomRent, socialRent, typicalDwelling } from './homeMarket';
+import { councilHome, homeOf, placeOf } from './homeState';
+import { tickHomeLife } from './homeLife';
 
 type Housing = HouseholdAssets['housing'];
 
@@ -66,16 +66,24 @@ export function mortgageRateFor(sim: Sim, rateType: 'fixed' | 'variable'): numbe
   return rateType === 'fixed' ? bank + 150 : bank + 75;
 }
 
-/** Rent for a home in a given neighbourhood, from the city series and the street's own pressure. */
+/** The rent on a plain room in a neighbourhood, or on a council flat there: read off the one housing market. */
 export function rentFor(sim: Sim, neighbourhood = sim.state.player.neighbourhood, kind: 'private' | 'council' = 'private'): Money {
-  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
-  const local = sim.economy.weeklyRent(sim.state.country, sim.state.day, sim.state.city);
-  const profile = neighbourhoodProfile(sim.state.city, neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim), areaNow(sim, neighbourhood));
-  // A household rents a dwelling, not a street: a fifth of the local rent is this household's share.
-  const base = local === undefined ? multiply(awe, 0.18) : multiply(local, 0.2);
-  const pressured = multiply(base, Math.max(0.5, 1 + (sim.state.policyModifiers.housingCostBp + profile.rentBp) / 10_000));
-  return kind === 'council' ? multiply(pressured, 0.55) : pressured;
+  return kind === 'council' ? socialRent(sim, typicalDwelling('one_bed', neighbourhood, sim.state.city)) : roomRent(sim, neighbourhood);
 }
+
+/** Loans on homes that are let, where the lender counted the player's own income rather than the rent. */
+export function incomeLoans(sim: Sim): Money {
+  const currency = sim.state.player.money.currency;
+  return (sim.state.property?.owned ?? []).reduce(
+    (total, p) => (sim.state.home?.lets[p.id]?.finance === 'mortgage' ? add(total, inPurse(sim, p.mortgage)) : total),
+    zero(currency),
+  );
+}
+
+/** One completion a month: solicitors, surveyors and banks do not go any faster. */
+export const ONE_A_MONTH = 'You have already bought one place this month. The lawyers can only go so fast.';
+export const boughtThisMonth = (sim: Sim): boolean =>
+  [sim.state.home?.lastPurchaseMonth, sim.state.property?.lastPurchaseMonth].includes(monthOrdinal(sim.state.day));
 
 export interface HomePlan {
   price: Money;
@@ -95,12 +103,21 @@ export interface PlanOptions {
   rateType?: 'fixed' | 'variable';
   /** Cash put down beyond the lender's minimum; the loan is what is left of the price. */
   depositCash?: Money;
+  /** The home in question; the city's average home when absent. */
+  price?: Money;
+  area?: string;
+  /** Cash there will be on the day, when a home is being sold to pay for this one; includes nothing else owed. */
+  cash?: Money;
+  /** The present home is being sold or let as part of the same move. */
+  movingOn?: boolean;
+  /** Fees and duty due on top of the deposit. */
+  fees?: Money;
 }
 
 /** What a purchase would look like, and whether the lender and the deposit will allow it. */
 export function purchasePlan(sim: Sim, opts: PlanOptions = {}): HomePlan {
   const rateType = opts.rateType ?? 'variable';
-  const quote = homePurchase(sim, rateType);
+  const quote = homePurchase(sim, rateType, opts.price, opts.area);
   const housing = housingOf(sim);
   // The lender asks for a minimum; a household with savings can put more down and borrow less.
   const minDeposit = quote.deposit;
@@ -110,25 +127,34 @@ export function purchasePlan(sim: Sim, opts: PlanOptions = {}): HomePlan {
   const year = yearOfDay(sim.state.day);
   const multiple = incomeMultipleForYear(year);
   const income = annualIncome(sim);
-  const maxLoan = multiply(income, multiple);
+  // What is already borrowed against the same income comes off what can be borrowed again.
+  const room = sub(multiply(income, multiple), incomeLoans(sim));
+  const maxLoan = room.units > 0n ? room : zero(income.currency);
   const maxTermByAge = Math.max(1, LAST_PAYMENT_AGE - Math.max(0, playerAge(sim)));
   const termYears = Math.max(1, Math.min(opts.termYears ?? 25, maxTermByAge));
   const rateBp = mortgageRateFor(sim, rateType);
   const monthly = monthlyPayment(mortgage, rateBp, termYears * 12);
   const reasons: string[] = [];
-  if (housing && housing.tenure !== 'renting') reasons.push('You already own a home. Sell it or remortgage instead.');
+  if (housing && housing.tenure !== 'renting' && !opts.movingOn) reasons.push('You already own a home. Sell it or remortgage instead.');
+  if (boughtThisMonth(sim)) reasons.push(ONE_A_MONTH);
   if (inArrears(sim)) reasons.push('Arrears block new borrowing until they are cleared.');
-  if (sim.state.player.money.units < deposit.units) reasons.push('The deposit is more than you have in cash.');
-  if (mortgage.units > maxLoan.units) reasons.push(`The loan is over ${multiple}× household income.`);
+  const cash = opts.cash ?? sim.state.player.money;
+  const needed = opts.fees ? add(deposit, opts.fees) : deposit;
+  if (cash.units < needed.units) {
+    reasons.push(opts.price ? `You need ${show(sim, needed)} for the deposit${opts.fees ? ' and fees' : ''}. You are ${show(sim, sub(needed, cash))} short.` : 'The deposit is more than you have in cash.');
+  }
+  if (mortgage.units > maxLoan.units) {
+    reasons.push(opts.price ? `The loan is over ${multiple}× household income: ${show(sim, askingPrice(maxLoan, sim.state.day))} is the most a lender will write.` : `The loan is over ${multiple}× household income.`);
+  }
   // Affordability: the lender checks that the repayment fits what the household has left after its other outgoings.
   // Without this, a loan inside the income multiple could still cost more each month than the household can pay,
   // and the purchase would end in arrears and repossession within months.
-  if (mortgage.units > 0n && (!housing || housing.tenure === 'renting')) {
+  if (mortgage.units > 0n && (!housing || housing.tenure === 'renting' || opts.movingOn)) {
     const otherWeekly = sub(weeklyCosts(sim), housingWeeklyDue(sim));
     const spareMonthly = multiply(sub(weeklyIncome(sim), otherWeekly), 52 / 12);
     if (monthly.units > spareMonthly.units) reasons.push('The repayments would be more than you have left each month.');
   }
-  if (playerAge(sim) >= LAST_PAYMENT_AGE) reasons.push('No lender writes a mortgage past 75.');
+  if (mortgage.units > 0n && playerAge(sim) >= LAST_PAYMENT_AGE) reasons.push('No lender writes a mortgage past 75.');
   return {
     price: quote.price,
     deposit,
@@ -155,6 +181,7 @@ export function takeMortgage(sim: Sim, opts: PlanOptions = {}): { ok: boolean; m
   if (!plan.canBuy) return { ok: false, message: plan.reasons[0] ?? 'The lender says no.', plan };
   const housing = housingOf(sim)!;
   const rateType = opts.rateType ?? 'variable';
+  homeOf(sim).lastPurchaseMonth = monthOrdinal(sim.state.day);
   sim.state.player.money = sub(sim.state.player.money, plan.deposit);
   if (plan.mortgage.units <= 0n) {
     housing.tenure = 'owned';
@@ -195,6 +222,27 @@ export function takeMortgage(sim: Sim, opts: PlanOptions = {}): { ok: boolean; m
     message: `The keys are yours. The mortgage runs ${plan.termYears} years at ${(plan.rateBp / 100).toFixed(2)}%, and the first payment is due next month.`,
     plan,
   };
+}
+
+/**
+ * The offer with the lender's sum worked as a lender works it: inside the income multiple and what is left each month,
+ * with savings covering the rest where there are enough of them.
+ */
+export function planWithSavings(sim: Sim, opts: PlanOptions = {}): HomePlan {
+  const plan = purchasePlan(sim, opts);
+  if (opts.depositCash || plan.canBuy) return plan;
+  const spare = multiply(sub(weeklyIncome(sim), sub(weeklyCosts(sim), housingWeeklyDue(sim))), 52 / 12);
+  const none = zero(plan.price.currency);
+  const serviceable = plan.monthly.units > 0n && spare.units > 0n ? multiply(scale(plan.mortgage, spare.units, plan.monthly.units), 0.97) : none;
+  const loan = [plan.mortgage, plan.maxLoan, serviceable].reduce((least, m) => (m.units < least.units ? m : least));
+  const down = sub(plan.price, loan);
+  const cash = opts.cash ?? sim.state.player.money;
+  if (down.units <= plan.deposit.units || cash.units < (opts.fees ? add(down, opts.fees) : down).units) return plan;
+  return purchasePlan(sim, { ...opts, depositCash: down });
+}
+
+export function takeMortgageWithSavings(sim: Sim, rateType: 'fixed' | 'variable') {
+  return takeMortgage(sim, { rateType, depositCash: planWithSavings(sim, { rateType }).deposit });
 }
 
 /** Rent a home in a neighbourhood. Four weeks' rent is held as the deposit. */
@@ -293,7 +341,9 @@ export function moveHome(sim: Sim, neighbourhood: string): { ok: boolean; messag
   const housing = housingOf(sim);
   if (!housing) return { ok: false, message: 'No home to move from.' };
   if (housing.tenure !== 'renting') return { ok: false, message: 'Sell this home first: a move is a sale and a purchase, two sets of signatures.' };
-  const rentWeekly = rentFor(sim, neighbourhood);
+  // The same kind of home, somewhere else, at that street's rent.
+  const kind = sim.state.home?.basis === 'private' ? sim.state.home.dwelling?.kind ?? 'room' : 'room';
+  const rentWeekly = dwellingRent(sim, typicalDwelling(kind, neighbourhood, sim.state.city));
   const tenancy = housing.tenancy;
   const extra = tenancy ? sub(multiply(rentWeekly, 4), tenancy.depositHeld) : multiply(rentWeekly, 4);
   if (extra.units > 0n && sim.state.player.money.units < extra.units) {
@@ -302,7 +352,7 @@ export function moveHome(sim: Sim, neighbourhood: string): { ok: boolean; messag
   if (extra.units > 0n) sim.state.player.money = sub(sim.state.player.money, extra);
   sim.state.player.neighbourhood = neighbourhood;
   housing.tenancy = {
-    kind: tenancy?.kind ?? 'private',
+    kind: 'private',
     rentWeekly,
     depositHeld: multiply(rentWeekly, 4),
     arrearsWeeks: tenancy?.arrearsWeeks ?? 0,
@@ -313,21 +363,7 @@ export function moveHome(sim: Sim, neighbourhood: string): { ok: boolean; messag
   housing.history ??= { repossessions: 0, evictions: 0, moves: 0 };
   housing.history.moves += 1;
   log(sim, { kind: 'milestone', title: 'Moved house', text: `A new address, and the rent is now ${show(sim, rentWeekly)} a week.`, significance: 3, eventId: 'home_moved' });
-  return { ok: true, message: `The van is loaded by noon. The new street is ${neighbourhood}, the rent is ${show(sim, rentWeekly)} a week, and the commute starts from here.` };
-}
-
-/** The tenancy a household gets from the council after a repossession or an eviction. */
-function councilTenancy(sim: Sim): Tenancy {
-  const rentWeekly = rentFor(sim, sim.state.player.neighbourhood, 'council');
-  return {
-    kind: 'council',
-    rentWeekly,
-    depositHeld: zero(rentWeekly.currency),
-    arrearsWeeks: 0,
-    arrearsOwed: zero(rentWeekly.currency),
-    startedDay: sim.state.day,
-    neighbourhood: sim.state.player.neighbourhood,
-  };
+  return { ok: true, message: `The van is loaded by noon. The new place is in ${neighbourhood}, the rent is ${rentText(rentWeekly, sim.state.city, sim.state.day)}, and the commute starts from here.` };
 }
 
 export interface HousingView {
@@ -475,6 +511,12 @@ function settleMonth(sim: Sim): Card[] {
   return cards;
 }
 
+const HOUSING_OFFICE = { UK: 'The council', US: 'The housing authority', DE: 'The housing office' } as const;
+const found = (sim: Sim): string => {
+  const place = placeOf(sim.state);
+  return `a ${place.title.toLowerCase()} at ${place.dwelling.address}`;
+};
+
 /** The lender sells the house over the household's head, at whatever it fetches. */
 function repossess(sim: Sim): Card[] {
   const housing = housingOf(sim)!;
@@ -490,7 +532,7 @@ function repossess(sim: Sim): Card[] {
   housing.mortgageBalance = zero(currency);
   housing.loan = undefined;
   housing.yearsLeft = 0;
-  housing.tenancy = councilTenancy(sim);
+  housing.tenancy = councilHome(sim);
   housing.history ??= { repossessions: 0, evictions: 0, moves: 0 };
   housing.history.repossessions += 1;
   sim.state.player.stress = Math.min(100, sim.state.player.stress + 15);
@@ -501,7 +543,7 @@ function repossess(sim: Sim): Card[] {
       (shortfall.units > 0n
         ? `the difference of ${show(sim, shortfall)} is a debt in your name that does not go away.`
         : 'the sale leaves a little over, which the lender sends on.') +
-      ' You are in a council flat on the same street, and the mortgage book is closed.',
+      ` ${HOUSING_OFFICE[sim.state.country]} finds you ${found(sim)}, and the mortgage book is closed.`,
     category: 'money',
     interrupt: 'money',
     significance: 5,
@@ -516,7 +558,7 @@ function evict(sim: Sim): Card[] {
   const tenancy = housing.tenancy!;
   const owed = tenancy.arrearsOwed;
   const lostDeposit = tenancy.depositHeld;
-  housing.tenancy = councilTenancy(sim);
+  housing.tenancy = councilHome(sim);
   housing.history ??= { repossessions: 0, evictions: 0, moves: 0 };
   housing.history.evictions += 1;
   sim.state.player.stress = Math.min(100, sim.state.player.stress + 12);
@@ -525,7 +567,7 @@ function evict(sim: Sim): Card[] {
     title: 'Evicted',
     body: `Eight weeks behind on ${show(sim, owed)}, and the bailiffs come on a Tuesday morning. ` +
       `The deposit of ${show(sim, lostDeposit)} stays with the landlord against what you owe. ` +
-      `The council rehouses you in a flat at ${show(sim, housing.tenancy.rentWeekly)} a week, and your name is on the list.`,
+      `${HOUSING_OFFICE[sim.state.country]} finds you ${found(sim)} at ${rentText(housing.tenancy.rentWeekly, sim.state.city, sim.state.day)}, and your name is on the list.`,
     category: 'money',
     interrupt: 'money',
     significance: 5,
@@ -549,5 +591,6 @@ export function tickHousing(sim: Sim, weeks: number): Card[] {
   let settled = 0;
   for (let m = from; m <= month && settled < 600; m++, settled++) cards.push(...settleMonth(sim));
   housing.lastMonth = month;
+  tickHomeLife(sim);
   return cards;
 }

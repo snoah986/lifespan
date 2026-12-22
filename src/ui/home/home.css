@@ -1,0 +1,90 @@
+/* The Home page: the cutaway, the rooms, the market and the homes you let. Tokens from frame/theme.css only. */
+.home-page { display: grid; gap: 1rem; min-width: 0; }
+.home-page h3 { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; margin: 0 0 0.5rem; }
+.home-page h4 { font-family: var(--serif); font-size: 1.05rem; font-weight: 500; color: var(--ink-dim); margin: 1rem 0 0.5rem; }
+.home-page .good { color: color-mix(in srgb, var(--good) 75%, var(--ink)); }
+.home-page .bad { color: color-mix(in srgb, var(--bad) 70%, var(--ink)); }
+.home-note { margin: 0; padding: 0.7rem 0.95rem; border-left: 3px solid var(--good); background: var(--bg-elev); border-radius: 0 var(--radius) var(--radius) 0; font-family: var(--serif); font-size: 1.08rem; }
+.home-note.bad { border-left-color: var(--bad); color: var(--ink); }
+
+.home-stage { background: linear-gradient(#10141d, #171c27 70%, #14171c); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1rem 1rem 0.9rem; }
+.home-cutaway { display: block; width: 100%; max-height: 58vh; overflow: visible; margin: 0.4rem auto 0.8rem; }
+.home-cutaway.small { max-height: 38vh; }
+.home-cutaway .hc-room { cursor: pointer; }
+.home-cutaway .hc-edge { fill: none; stroke: transparent; stroke-width: 4; transition: stroke var(--t-fast) var(--ease); }
+.home-cutaway .hc-room:hover .hc-edge { stroke: rgba(242, 230, 196, 0.45); }
+.home-cutaway .hc-room.on .hc-edge { stroke: var(--focus); }
+.home-cutaway .worn, .fur-thumb.tired { filter: saturate(0.45) brightness(0.78); }
+
+.home-rooms { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.home-rooms button { padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink-dim); font: inherit; cursor: pointer; }
+.home-rooms button:hover { color: var(--ink); background: var(--bg-hover); }
+.home-rooms button.active { color: var(--ink); border-color: var(--accent-line); background: var(--accent-soft); }
+.home-filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; }
+
+.home-under { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.2rem 2rem; padding: 0 0.3rem; }
+.home-live ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.home-catch { font-family: var(--serif); font-style: italic; color: var(--ink-dim); margin: 0.6rem 0 0; }
+
+.fur-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.7rem; }
+.fur-card { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.8rem; align-items: center; padding: 0.6rem 0.8rem 0.6rem 0.5rem; border-radius: var(--radius); background: var(--bg-raised); border: 1px solid var(--line); }
+.fur-card > div { display: grid; gap: 0.2rem; justify-items: start; min-width: 0; }
+.fur-thumb { width: 6rem; height: 4.4rem; color: var(--ink); }
+.fur-theirs { opacity: 0.75; }
+.fur-shut .fur-thumb { opacity: 0.55; }
+.fur-sub, .listing-kind { color: var(--ink-dim); font-size: 0.88rem; }
+.fur-line { font-family: var(--serif); font-style: italic; color: var(--ink-dim); }
+.home-page .link { background: none; border: 0; padding: 0.1rem 0; color: var(--accent); font: inherit; cursor: pointer; text-align: left; }
+.home-page .link:hover { text-decoration: underline; }
+.fur-shop button, .let-applicant button, .deal > button { padding: 0.4rem 0.8rem; border-radius: 0.5rem; border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink); font: inherit; font-weight: 550; cursor: pointer; text-align: center; }
+.fur-shop button:hover:not(:disabled), .let-applicant button:hover, .deal > button:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--accent-line); }
+.fur-shop button:disabled, .deal > button:disabled { color: var(--ink-faint); cursor: not-allowed; }
+.deal > button.deal-main:not(:disabled) { background: var(--accent-soft); border-color: var(--accent-line); }
+
+.deal { display: grid; gap: 0.25rem; justify-items: start; align-content: start; min-width: 0; }
+.deal-note { font-size: 0.86rem; color: var(--ink-dim); max-width: 34ch; }
+.deal-all { display: grid; gap: 0.35rem; }
+.deal-all > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.deal-shut .deal-note, .fur-shut .deal-note { color: color-mix(in srgb, var(--warn) 60%, var(--ink)); }
+.deal-row { display: flex; flex-wrap: wrap; gap: 0.7rem 1.2rem; margin-top: 0.5rem; }
+.deal-col { display: grid; gap: 0.8rem; align-content: start; }
+
+.listing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr)); gap: 0.9rem; }
+.listing-card { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: 0.9rem 1rem; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); }
+.facade { width: 100%; max-width: 7.5rem; align-self: start; background: #161c29; border-radius: 0.5rem; }
+.listing-body { display: grid; align-content: start; gap: 0.15rem; min-width: 0; }
+.listing-body > strong, .let-card h3 { font-family: var(--serif); font-size: 1.2rem; font-weight: 550; margin: 0; }
+.listing-area { color: var(--accent); font-size: 0.9rem; }
+.listing-catch { font-family: var(--serif); font-style: italic; margin: 0.3rem 0; color: var(--ink-dim); }
+.home-price { font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.listing-rent { flex-basis: 100%; color: var(--ink-dim); font-size: 0.9rem; }
+
+.let-sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 1rem 2rem; }
+.let-sum > .facts { flex: 1 1 22rem; }
+.let-card { display: grid; gap: 1rem; padding: 1.1rem; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.let-card > header { display: grid; grid-template-columns: 7.5rem minmax(12rem, 1fr) minmax(14rem, 1.2fr); gap: 1rem; align-items: start; }
+.let-tenant { display: grid; grid-template-columns: auto minmax(14rem, 1fr) minmax(14rem, 1fr); gap: 1rem 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.let-who { display: grid; gap: 0.2rem; align-content: start; }
+.let-who p { margin: 0; }
+.let-who strong, .life-people strong, .let-applicant strong { font-family: var(--serif); font-size: 1.12rem; font-weight: 550; }
+.let-going { color: color-mix(in srgb, var(--warn) 65%, var(--ink)); }
+.let-empty { display: grid; gap: 0.8rem; padding-top: 1rem; border-top: 1px solid var(--line); justify-items: start; }
+.let-empty > p { margin: 0; }
+.let-applicants { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; width: 100%; }
+.let-applicant { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; }
+.let-applicant > div { display: grid; gap: 0.25rem; justify-items: start; align-content: start; }
+.let-applicant q { font-family: var(--serif); font-style: italic; }
+.let-card > footer { display: grid; gap: 0.5rem; }
+.let-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.let-notes span { color: var(--ink-dim); margin-right: 0.4rem; }
+
+.life-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.8rem 2.4rem; }
+.life-people { list-style: none; margin: 0 0 0.9rem; padding: 0; display: grid; gap: 0.8rem; }
+.life-people li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+.life-people li > div { display: grid; gap: 0.15rem; }
+.door-frame { width: 100%; max-width: 20rem; color: var(--ink-dim); display: block; }
+
+@media (max-width: 1100px) {
+  .let-card > header, .let-tenant { grid-template-columns: auto minmax(0, 1fr); }
+  .let-card > header > .facts, .let-tenant > .deal-col { grid-column: 1 / -1; }
+}

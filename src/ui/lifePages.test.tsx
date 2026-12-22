@@ -7,11 +7,12 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { ProfilePage } from './ProfilePage';
-import { HealthMindPage } from './HealthMindPage';
+import { HealthPage } from './HealthPage';
+import { feedHabit } from '../systems/vices';
 import { LifestylePanel, Parties } from './LifestylePanel';
 import { SECTIONS, sectionOf } from './frame/sections';
 import { comingLine, wishLines } from './frame/profileModel';
-import { addictionWord, fitnessWord, healthWord, paranoiaWord, stressWord } from './frame/healthWords';
+import { fitnessWord, healthWord, paranoiaLine, stressWord } from './frame/healthWords';
 
 const content = loadContentDir('content');
 
@@ -68,30 +69,30 @@ describe('Profile page (B-LP-02)', () => {
 });
 
 describe('Health and mind page (B-LP-03)', () => {
-  it('describes body, mind and addiction in words only', () => {
+  it('describes body and mind in words only', () => {
     expect(healthWord(90)).toBe('fit and well');
     expect(stressWord(80)).toBe('stretched thin');
-    expect(paranoiaWord(80)).toBe('watching every shadow');
-    expect(addictionWord(50)).toBe('heavy use');
+    expect(paranoiaLine(20)).toBeUndefined();
+    expect(paranoiaLine(60)).toMatch(/street/);
     expect(fitnessWord(16)).toBe('very fit');
   });
 
-  it('shows body, mind, doctors, therapy, vices and fitness to an adult', () => {
-    const html = renderToStaticMarkup(createElement(HealthMindPage, { game: lifeAtAge(30), onChange: () => {} }));
-    expect(html).toContain('Body');
-    expect(html).toContain('Mind');
-    expect(html).toContain('Doctors and therapy');
-    expect(html).toContain('Vices');
-    expect(html).toContain('Fitness:');
-    expect(html).not.toContain('Health 78/100');
+  it('offers a doctor and someone to talk to, and never a menu of vices', () => {
+    const game = lifeAtAge(30);
+    const page = () => renderToStaticMarkup(createElement(HealthPage, { game, onChange: () => {} }));
+    expect(page()).toContain('Your doctor');
+    expect(page()).toContain('Someone to talk to');
+    expect(page()).not.toMatch(/Habits|Paranoia|stem cell|night out|\/100/i);
+    feedHabit(game.sim, 'drink', 40);
+    expect(page()).toContain('Drinking');
+    expect(page()).toContain('Cut down');
   });
 
-  it('hides vices and adult recovery from a child', () => {
-    const html = renderToStaticMarkup(createElement(HealthMindPage, { game: lifeAtAge(7), onChange: () => {} }));
-    expect(html).toContain('Body');
-    expect(html).toContain('Mind');
-    expect(html).not.toContain('A big night out');
-    expect(html).not.toContain('Check into rehab');
+  it('shows a child only how they are', () => {
+    const html = renderToStaticMarkup(createElement(HealthPage, { game: lifeAtAge(7), onChange: () => {} }));
+    expect(html).toContain('health-now');
+    expect(html).not.toContain('Someone to talk to');
+    expect(html).not.toContain('Habits');
   });
 });
 

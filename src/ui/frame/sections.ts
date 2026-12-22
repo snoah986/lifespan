@@ -62,7 +62,7 @@ export interface Visibility {
  * "Later in life"; prison narrows everything to custody, people, the story and the post.
  */
 export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
-  if (v.imprisoned) return new Set<PageId>(['feed', 'inbox', 'custody', 'people', 'log', 'desk', 'settings']);
+  if (v.imprisoned) return new Set<PageId>(['feed', 'inbox', 'custody', 'people', 'log', 'desk', 'property', 'settings']);
   const out = new Set<PageId>();
   const adult = ageOf(s.player, s.day) >= 18;
   const gated: Partial<Record<PageId, boolean>> = {

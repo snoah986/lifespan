@@ -10,6 +10,7 @@ import { multiply } from '../engine/money';
 import { clamp, isAlive, playerAge, withArticle, type Sim } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { careerById } from '../data/careers';
+import { offSick } from './doctor';
 import { LEVEL_EXPERIENCE_YEARS, PROMOTION_MIN_YEARS, PROMOTION_THRESHOLD, peopleAtWork, workBoss } from './career';
 import { awe, pay } from '../paths/paths';
 
@@ -68,6 +69,7 @@ export const CAREER_MOVES: Record<CareerMove, { label: string; hint: string }> =
 
 /** One move a month, and one pay talk a year (undefined = go ahead). */
 export function careerMoveBlocker(sim: Sim, move: CareerMove): string | undefined {
+  if (offSick(sim)) return 'You are off sick.';
   return (move === 'raise' ? tooSoon(sim, 'career_raise', YEAR) : undefined) ?? (tooSoon(sim, 'career_move') && 'You have had your one for this month.');
 }
 

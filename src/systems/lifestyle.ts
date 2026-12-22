@@ -3,6 +3,7 @@
  * doors lead to rooms where power, fame and organised crime are introduced to each other. Hosting your own party is a
  * balance sheet of networking and kompromat against leaks, raids, lawsuits and RICO.
  */
+import { feedHabit } from './vices';
 import { log } from '../engine/events';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from '../engine/sim';
 import { add, formatMoney, multiply, neg, sub, zero, type Money } from '../engine/money';
@@ -284,6 +285,7 @@ export function attendParty(sim: Sim): string {
   state.clout = clamp(state.clout + 8 + tier * 4, 0, 100);
   state.blackmail = clamp(state.blackmail + 5 + tier * 3, 0, 100);
   s.player.happiness = clamp(s.player.happiness + 4, 0, 100);
+  feedHabit(sim, 'drink', 5);
   const risk = 0.03 + (tier >= 3 ? 0.08 : 0.02);
   const record: PartyRecord = { day: s.day, kind: 'attended', headline: 'An afterparty', guests, wildness: 1, outcome: 'clean' };
   if (sim.rng.events.chance(risk)) {
@@ -325,6 +327,7 @@ export function hostParty(sim: Sim, config: PartyConfig): string {
   state.blackmail = clamp(state.blackmail + (config.security === 'none' ? 4 : 10) + config.wildness * 4 + (config.guestTier === 'power' ? 6 : 0), 0, 100);
   s.player.happiness = clamp(s.player.happiness + 6, 0, 100);
   s.player.stress = clamp(s.player.stress - 8, 0, 100);
+  feedHabit(sim, config.wildness >= 3 ? 'pills' : 'drink', 3 + config.wildness * 3);
   const risk = partyRisk(sim, config);
   const record: PartyRecord = { day: s.day, kind: 'hosted', headline: `${PARTY_GUEST_LABELS[config.guestTier]} ${PARTY_VIBE_LABELS[config.vibe].toLowerCase()} party`, guests: guestCount, wildness: config.wildness, outcome: 'clean' };
   let text = `${guestCount} guests, ${PARTY_SECURITY_LABELS[config.security].toLowerCase()}, and a night that will be described differently by everyone there. Clout +${gain}.`;

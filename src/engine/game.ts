@@ -71,9 +71,12 @@ import { inPrison } from '../paths/paths';
 import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { ensureWill as ensureWillOf, settleEstate as settleEstateOf } from '../systems/estate';
-import { tickVices } from '../systems/vices';
+import { habitFromChoice, tickVices } from '../systems/vices';
+import { meetTeacher, teacherNotices } from '../systems/schoolLife';
+import { careTick } from '../systems/doctor';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
+import { settleHome } from '../systems/homeState';
 import { auditStash } from '../systems/lifestyle';
 import { resetStoredSnitchRisk, tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
@@ -213,6 +216,8 @@ export class Game {
     convertOldService(game.state);
     if (!game.state.streets && !game.state.ended) wakeStreets(game.sim);
     foundCourt(game.sim);
+    // Homes and lets on saves from before the Home page get their addresses here.
+    settleHome(game.sim);
     return game;
   }
 
@@ -257,6 +262,7 @@ export class Game {
     if (card.outcome) throw new Error('card already answered');
     if (!card.choices.some((c) => c.id === choiceId)) throw new Error(`"${choiceId}" is not a choice on this card`);
     const text = card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId);
+    if (card.source !== 'system') habitFromChoice(this.sim, card.eventId, choiceId);
     card.outcome = { choiceId, text };
     return text;
   }
@@ -320,6 +326,7 @@ export class Game {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
     const before = { stage: this.state.player.education.stage };
     const text = takeSchoolAction(this.sim, id, option);
+    if (text) teacherNotices(this.sim, id);
     onEducationTransition(this.sim, before);
     return text;
   }
@@ -667,6 +674,8 @@ export class Game {
     this.push(...tickDelayedCallbacks(sim));
     this.push(...tickProperties(sim));
     tickVices(sim);
+    careTick(sim);
+    meetTeacher(sim);
     tickNpcMemory(sim);
     auditStash(sim);
     finishYouth(sim);

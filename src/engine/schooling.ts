@@ -12,7 +12,7 @@ import { TERM_DAYS, yearOfDay, yearsBetween, type Day } from './calendar';
 import { log } from './events';
 import { multiply, money, UNITS_PER_MAJOR } from './money';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from './sim';
-import { buyHome } from '../systems/finance';
+import { takeMortgageWithSavings } from '../systems/housing';
 import { joinFameLane } from '../paths/fame';
 import type { VisibleAttributeId } from './attributes';
 import { sportsStageAt } from '../world/historicalRuntime';
@@ -912,8 +912,8 @@ const ACTIONS: readonly ActionDef[] = [
     run: (sim, _sc, option = 'variable') => {
       const rateType = option === 'fixed' ? 'fixed' : 'variable';
       if (!sim.state.player.assets || sim.state.player.assets.housing.tenure !== 'renting') return 'You already own a home.';
-      if (!buyHome(sim, rateType)) return 'The deposit is more than you have. Keep saving, or aim smaller.';
-      log(sim, { kind: 'milestone', title: 'Bought a home', text: `A mortgage on a place of your own, ${rateType} rate.`, significance: 4, eventId: 'school_home' });
+      const deal = takeMortgageWithSavings(sim, rateType);
+      if (!deal.ok) return `${deal.message} The Home page has smaller places.`;
       return 'You sign more papers than you have ever signed, and are handed a key that is actually yours.';
     },
   },

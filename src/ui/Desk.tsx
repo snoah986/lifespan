@@ -8,7 +8,8 @@ import type { Game } from '../engine/game';
 import { multiply, sub } from '../engine/money';
 import { netWorth } from '../engine/sim';
 import type { Correspondence } from '../engine/state';
-import { buyHome, contribute, homePurchase, sellHome } from '../systems/finance';
+import { contribute } from '../systems/finance';
+import { placeOf } from '../systems/homeState';
 import { VEHICLE_KINDS, buyVehicle, ownedVehicle, sellVehicle, vehicleQuote } from '../systems/vehicles';
 import { ButtonRow, Facts, Group, PanelHead, Pill, Pills, adultReason, cashOf, fundsReason } from './kit';
 
@@ -24,13 +25,10 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
   const [garageNote, setGarageNote] = useState<string>();
   const [affordableCarsOnly, setAffordableCarsOnly] = useState(true);
   const assets = s.player.assets!;
-  const purchase = homePurchase(game.sim);
   const car = ownedVehicle(game.sim);
   const contribution = multiply(game.sim.economy.averageWeeklyEarnings(s.country, s.day), 4);
   const fame = s.player.paths.fame;
-  const minor = adultReason(game, 18, 'Buying a home and investing');
-  const homeWhy = minor ?? fundsReason(game, purchase.deposit);
-  const cashHomeWhy = minor ?? fundsReason(game, purchase.price);
+  const minor = adultReason(game, 18, 'Saving and investing');
   const saveWhy = minor ?? fundsReason(game, contribution);
   const m = (x: Parameters<typeof cashOf>[1]) => cashOf(game, x);
   return (
@@ -49,33 +47,13 @@ export function Desk({ game, onChange }: { game: Game; onChange: () => void }) {
             ['Savings', m(assets.savings)],
             ['Index fund', m(assets.indexFund)],
             ['Pension', m(assets.pensionPot)],
-            ['Home', assets.housing.tenure === 'renting' ? 'Renting' : `${assets.housing.tenure} · ${m(assets.housing.homeValue)}`],
-            ...(assets.housing.tenure === 'renting' ? ([['Typical home', m(purchase.price)]] as [string, string][]) : ([['Mortgage', m(assets.housing.mortgageBalance)]] as [string, string][])),
+            ['Home', `${placeOf(s).title}${assets.housing.tenure === 'renting' ? '' : `, ${m(assets.housing.homeValue)}`}`],
+            ...(assets.housing.mortgageBalance.units > 0n ? ([['Mortgage', m(assets.housing.mortgageBalance)]] as [string, string][]) : []),
           ]}
         />
         {minor && <p className="meta">{minor}</p>}
         {!minor && (
           <>
-            {assets.housing.tenure === 'renting' ? (
-              <>
-                <h4>Buy a home</h4>
-                <Facts rows={[
-                  ['Price', m(purchase.price)],
-                  ['Deposit (10%)', m(purchase.deposit)],
-                  ['Monthly cost', `${m(purchase.monthly)}/mo`],
-                  ['Can buy now', minor ? minor : !homeWhy ? (cashHomeWhy ? 'Yes · deposit ready' : 'Yes · cash or mortgage') : `No · need ${m(sub(purchase.deposit, s.player.money))} more`],
-                ]} />
-                <ButtonRow>
-                  <button data-nav type="button" disabled={Boolean(cashHomeWhy)} title={cashHomeWhy} onClick={() => { buyHome(game.sim, 'cash'); onChange(); }}>Buy Cash</button>
-                  <button data-nav type="button" disabled={Boolean(homeWhy)} title={homeWhy} onClick={() => { buyHome(game.sim, 'variable'); onChange(); }}>Mortgage</button>
-                </ButtonRow>
-                <details className="sub-details"><summary data-nav>Details</summary><p className="meta">Buy outright or take the standard variable mortgage with a 10% deposit.</p></details>
-              </>
-            ) : (
-              <ButtonRow>
-                <button data-nav type="button" onClick={() => { sellHome(game.sim); onChange(); }}>Sell home</button>
-              </ButtonRow>
-            )}
             <h4>Put away {m(contribution)}</h4>
             <ButtonRow>
               <button data-nav type="button" disabled={Boolean(saveWhy)} title={saveWhy} onClick={() => { contribute(game.sim, 'savings', contribution); onChange(); }}>Savings</button>
