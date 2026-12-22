@@ -9,7 +9,8 @@ import { formatDate, yearOfDay } from './calendar';
 import { formatMoney } from './money';
 import { ageOf, fullName, isAlive, netWorth } from './sim';
 import { describeSchooling } from './schooling';
-import type { GameState, LogEntry, MemoryCard, Npc, SessionRecord } from './state';
+import { ancestorsOf } from './ancestry';
+import type { AncestorEvent, AncestorRecord, GameState, LogEntry, MemoryCard, Npc, SessionRecord } from './state';
 import { causeLabel } from '../systems/health';
 import type { PathState, PathsState } from '../paths/types';
 import { byRegion, type Region } from '../world/countries';
@@ -23,8 +24,8 @@ export interface ChronicleLink {
   /** The card that came back to the player. */
   title: string;
   day: number;
-  /** The earlier memories that caused it. */
-  causes: { interaction: string; day: number; age: number; npc: string }[];
+  /** The earlier memories that caused it, or an ancestor's event when `ancestor` is set. */
+  causes: { interaction: string; day: number; age: number; npc: string; ancestor?: string; generation?: number }[];
 }
 
 export interface Chronicle {
@@ -37,6 +38,8 @@ export interface Chronicle {
   memoryCards: MemoryCard[];
   hiddenTraits: { id: string; label: string; value: number }[];
   causality: ChronicleLink[];
+  /** Dead ancestors' key events and causes, carried across generations (A-M2-07). */
+  ancestors?: AncestorRecord[];
   people: { name: string; relation: string; alive: boolean; opinion: number; nemesis: boolean }[];
   legacyMap: { name: string; relation: string; generation: number; inherited?: string }[];
   score: { total: number; breakdown: { label: string; points: number }[] };
@@ -149,17 +152,78 @@ export function buildChronicle(state: GameState): Chronicle {
   ];
 
   const memById = new Map(state.memory.map((m) => [m.id, m]));
+  const ancestors = ancestorsOf(state);
+  const ancestorEvents = new Map<string, { event: AncestorEvent; ancestor: AncestorRecord }>();
+  const ancestorEventsByNpc = new Map<string, { event: AncestorEvent; ancestor: AncestorRecord }[]>();
+  for (const ancestor of ancestors) {
+    for (const event of ancestor.events) {
+      ancestorEvents.set(event.id, { event, ancestor });
+      for (const npcId of event.npcIds ?? []) {
+        const list = ancestorEventsByNpc.get(npcId) ?? ancestorEventsByNpc.set(npcId, []).get(npcId)!;
+        list.push({ event, ancestor });
+      }
+    }
+  }
+  const resolveCause = (id: string): ChronicleLink['causes'][number] | undefined => {
+    const memory = memById.get(id);
+    if (memory) {
+      const npc = state.npcs[memory.npcId];
+      return npc ? { interaction: memory.interaction, day: memory.day, age: memory.playerAge, npc: fullName(npc) } : undefined;
+    }
+    const prior = ancestorEvents.get(id);
+    if (prior) {
+      return {
+        interaction: prior.event.title,
+        day: prior.event.day,
+        age: prior.event.age,
+        npc: prior.ancestor.name,
+        ancestor: prior.ancestor.name,
+        generation: prior.ancestor.generation,
+      };
+    }
+    return undefined;
+  };
   const causality: ChronicleLink[] = state.log
     .filter((l) => l.causes && l.causes.length > 0)
     .map((l) => ({
       title: l.title,
       day: l.day,
       causes: l.causes!.flatMap((id) => {
-        const m = memById.get(id);
-        const npc = m && state.npcs[m.npcId];
-        return m && npc ? [{ interaction: m.interaction, day: m.day, age: m.playerAge, npc: fullName(npc) }] : [];
+        const resolved = resolveCause(id);
+        return resolved ? [resolved] : [];
       }),
-    }));
+    }))
+    .filter((link) => link.causes.length > 0);
+  // Present-day milestones that touch a person (or event) from an ancestor's life link back to that ancestor's event.
+  const linkedKeys = new Set(causality.map((link) => `${link.day}:${link.title}`));
+  for (const entry of state.log) {
+    if (entry.significance < 4) continue;
+    const key = `${entry.day}:${entry.title}`;
+    if (linkedKeys.has(key)) continue;
+    const matches = new Map<string, { event: AncestorEvent; ancestor: AncestorRecord }>();
+    for (const npcId of entry.npcIds ?? []) {
+      for (const match of ancestorEventsByNpc.get(npcId) ?? []) matches.set(match.event.id, match);
+    }
+    if (entry.eventId) {
+      for (const match of ancestorEvents.values()) {
+        if (match.event.eventId === entry.eventId) matches.set(match.event.id, match);
+      }
+    }
+    if (!matches.size) continue;
+    const causes = [...matches.values()]
+      .sort((a, b) => b.event.significance - a.event.significance || b.event.day - a.event.day)
+      .slice(0, 3)
+      .map(({ event, ancestor }) => ({
+        interaction: event.title,
+        day: event.day,
+        age: event.age,
+        npc: ancestor.name,
+        ancestor: ancestor.name,
+        generation: ancestor.generation,
+      }));
+    causality.push({ title: entry.title, day: entry.day, causes });
+    linkedKeys.add(key);
+  }
 
   const hiddenTraits = HIDDEN_ATTRIBUTE_IDS.map((id) => ({ id, label: attributeLabel(id), value: p.attributes[id] }));
 
@@ -200,6 +264,7 @@ export function buildChronicle(state: GameState): Chronicle {
     memoryCards: p.memoryCards,
     hiddenTraits,
     causality,
+    ...(ancestors.length ? { ancestors } : {}),
     people,
     legacyMap: state.legacy.map((member) => ({ name: member.name, relation: member.relation, generation: member.generation, ...(member.inherited ? { inherited: formatMoney(member.inherited, { date: end }) } : {}) })),
     score: { total, breakdown },
@@ -213,7 +278,17 @@ export function chronicleToText(c: Chronicle): string {
   for (const s of c.sections) out.push('', `## ${s.heading}`, ...s.paragraphs);
   if (c.causality.length) {
     out.push('', '## What came back');
-    for (const link of c.causality) out.push(`${link.title} ← ${link.causes.map((x) => `${x.interaction} (${x.npc}, age ${x.age})`).join('; ')}`);
+    for (const link of c.causality) {
+      out.push(`${link.title} ← ${link.causes.map((x) => `${x.interaction} (${x.npc}${x.ancestor ? `, an ancestor from generation ${(x.generation ?? 0) + 1}` : ''}, age ${x.age})`).join('; ')}`);
+    }
+  }
+  if (c.ancestors?.length) {
+    out.push('', '## Family record');
+    for (const ancestor of c.ancestors) {
+      const moments = ancestor.events.filter((event) => event.significance >= 4).slice(-5);
+      if (!moments.length) continue;
+      for (const event of moments) out.push(`${ancestor.name} (${yearOfDay(event.day)}, age ${event.age}): ${event.title}`);
+    }
   }
   out.push('', '## Who they really were');
   for (const t of c.hiddenTraits) out.push(`${t.label.padEnd(24)} ${t.value}`);

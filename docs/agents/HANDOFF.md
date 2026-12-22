@@ -229,4 +229,8 @@ For C (`content/`):
 - `contactRows(sim, { sort?: 'name' | 'favour' | 'grudge' | 'leverage', includeDead?: boolean })` in `src/systems/contacts.ts` returns the book rows (`npcId`, `name`, `relation`, `knownFor?`, `favour`, `grudge`, `alive`, unspent `leverage`, `leverageCount`, `lastTouchedDay?`, `metDay?`). `favour` is what they owe the player; `grudge` is what they hold against the player.
 - Actions (each returns an `ActionResolution` with `outcome?.text` and files an Inbox entry): `callInFavour(sim, npcId)`, `digForDirt(sim, npcId)`, `useLeverage(sim, npcId, leverageId?)`. They resolve through `life.*` in the shared action flow; read `resolution.outcome?.ok`, `.outcome` (`favour_called`, `dirt_found`, `nothing_found`, `leverage_used`, `refused`) and `.text`.
 - `LEVERAGE_KIND_LABELS` maps leverage kinds to plain words; `recordLeverage` adds rows from other systems.
+### 2026-12-21 — A-M2-07 cross-generation causality (for B)
+- `state.ancestors?: AncestorRecord[]` (`src/engine/state.ts`) holds each dead ancestor's key public events (`id`, `day`, `age`, `kind`, `title`, `text`, `significance`, optional `eventId`, `npcIds`, `causes`). `buildChronicle(state)` now also returns `ancestors` and its `causality[].causes[]` rows may carry `ancestor` (name) and `generation` when the cause is an ancestor's event. Existing cause rows are unchanged.
+- `ChronicleView.tsx` can show `x.ancestor` when present and list `c.ancestors` in a family-record section; no engine call is needed beyond `buildChronicle`.
+- `resolvePath` reads `ancestor.name`, `ancestor.relation`, `ancestor.generation`, `ancestor.events` for content conditions/text.
 

@@ -307,6 +307,18 @@ export function resolvePath(sim: Sim, roles: Record<string, string>, path: strin
         default: return undefined;
       }
     }
+    case 'ancestor': {
+      const last = s.ancestors?.at(-1);
+      if (!last) return undefined;
+      switch (parts[1]) {
+        case undefined: return last;
+        case 'name': return last.name;
+        case 'relation': return last.relation;
+        case 'generation': return last.generation;
+        case 'events': return last.events.length;
+        default: return undefined;
+      }
+    }
     case 'neighbourhood':
       return parts[1] === 'name' ? s.player.neighbourhood : undefined;
     case 'city':
