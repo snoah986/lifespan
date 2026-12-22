@@ -24,6 +24,7 @@ import { tickFinance, weeklyCosts } from '../systems/finance';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { areaNow } from '../world/areas';
 import { tickStreets } from '../world/streets';
+import { wakeStreets } from '../paths/streetLife';
 import { addCorrespondence } from './desk';
 import { add, formatMoney, multiply } from './money';
 import { givenName } from '../data/names';
@@ -205,6 +206,7 @@ export class Game {
   static load(json: string, content: LoadedContent, opts: GameOptions = {}): Game {
     const game = new Game(deserialiseState(json), content, opts);
     resetStoredSnitchRisk(game.sim);
+    if (!game.state.streets && !game.state.ended) wakeStreets(game.sim);
     return game;
   }
 
@@ -671,8 +673,8 @@ export class Game {
 
     // 1. Death
     const year = yearOfDay(to);
-    if (sim.rng.health.chance(stepMortality(p, year, ageBefore, stepDays))) {
-      this.die(pickCause(sim.rng.health, ageBefore, year));
+    if (sim.rng.health.chance(stepMortality(p, year, ageBefore, stepDays)) || s.streets?.fatal) {
+      this.die(s.streets?.fatal ?? pickCause(sim.rng.health, ageBefore, year));
       return;
     }
 

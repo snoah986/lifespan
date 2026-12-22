@@ -1,3 +1,4 @@
+import { recordCrimeCase } from '../engine/justiceLedger';
 import { describe, expect, it, vi } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
@@ -68,6 +69,7 @@ describe('incidents to court cases (A-WS-03)', () => {
     const crime = g.state.player.paths.crime;
     crime.heat = 100;
     crime.rank = 3;
+    recordCrimeCase(g.sim, { crimeType: 'burglary', forensicClues: ['trace evidence'] });
     let arrest;
     for (let i = 0; i < 200 && !arrest; i++) arrest = tickPaths(g.sim).find((card) => card.eventId === 'path_arrest');
     expect(arrest).toBeDefined();

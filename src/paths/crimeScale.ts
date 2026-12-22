@@ -116,6 +116,8 @@ export interface FactionDef {
   want: string;
 }
 
+/** Three slots for rivals. The names and words here are only what an old save shows until its first month passes: from then
+ * on each slot is a real crew of the city, with its own name and ground (paths/street.ts `syncRivals`). */
 export const FACTIONS: readonly FactionDef[] = [
   { id: 'kestrels', name: 'The Kestrels', strength: 'Fast street crews and a fleet of scooters', want: 'The corner trade and quick money' },
   { id: 'docks', name: 'Dockside Union', strength: 'Containers, cranes and customs paperwork', want: 'The import lanes and a quiet port' },
@@ -145,12 +147,20 @@ export function factionDiplomacy(path: PathState, factionId: string, day: Day): 
 
 export function factionsOf(path: PathState, day: Day = 0): FactionView[] {
   const relations = path.crimeScale?.factions ?? {};
-  return FACTIONS.map((f) => {
+  const rivals = path.crimeScale?.rivals;
+  return FACTIONS.filter((f) => !rivals || rivals[f.id]).map((slot) => {
+    const r = rivals?.[slot.id];
+    const f = r ? { id: slot.id, name: r.name, strength: `${r.people} people who matter, on ${r.ground}`, want: 'To be left alone on their own ground' } : slot;
     const relation = relations[f.id] ?? 0;
     const pact = path.crimeScale?.factionPacts?.[f.id];
     const activePact = pact && pact.until > day ? pact : undefined;
     return { ...f, relation, stance: factionStance(relation), diplomacy: factionDiplomacy(path, f.id, day), ...(activePact ? { pactUntil: activePact.until } : {}) };
   });
+}
+
+/** What a rival slot is called: the crew's own name. */
+export function rivalName(path: PathState, id: string): string {
+  return path.crimeScale?.rivals?.[id]?.name ?? FACTIONS.find((f) => f.id === id)?.name ?? 'a rival firm';
 }
 
 /** Two factions with a warm relationship form a coalition that closes the lanes to everyone else. */

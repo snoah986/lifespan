@@ -10,7 +10,7 @@ import { dayFromIso, ymdFromDay, yearOfDay, yearsBetween, type Day } from '../en
 import { log, systemCard } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { add, formatMoney, money, multiply, type Money } from '../engine/money';
-import { addMoney, clamp, newId, playerAge, write, type Sim } from '../engine/sim';
+import { addMoney, clamp, playerAge, write, type Sim } from '../engine/sim';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
@@ -18,7 +18,7 @@ import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, setCaseStatus } from '../engine/justiceLedger';
 import { addFine } from '../systems/fines';
-import { isYouth, offenceName, youthCourtName, youthDisposalName } from '../systems/youthJustice';
+import { offenceName } from '../systems/youthJustice';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
 import { launderingRate } from './crimeScale';
@@ -27,6 +27,9 @@ import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type P
 import { byRegion, cityName, type Region } from '../world/countries';
 import { registerActionHandler, resolveAction } from '../engine/actions';
 import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../systems/investigation';
+import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
+import { climbBlocker, firstJobHint, firstJobLabel, firstJobScene } from './street';
+import { resolveStreetCard, streetLifeActions, tickStreetLife } from './streetLife';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -249,7 +252,7 @@ export interface ActionDef {
   id: string;
   path: PathId;
   label: (sim: Sim) => string;
-  hint: string;
+  hint: string | ((sim: Sim) => string);
   /** Listed at all? */
   show: (sim: Sim) => boolean;
   /** Why it's greyed out, beyond the shared checks. */
@@ -275,11 +278,12 @@ const ACTIONS: ActionDef[] = [
   {
     id: 'crime_join',
     path: 'crime',
-    label: () => 'Do a small job for someone',
-    hint: 'Carry a parcel, keep a lookout, ask no questions. A first step into the trade.',
+    label: firstJobLabel,
+    hint: firstJobHint,
     show: notActive('crime'),
     blocker: (sim) => joinBlocker(sim, 'crime') ?? roomFor(sim, 'crime'),
     run: (sim, perf) => {
+      const scene = firstJobScene(sim);
       joinPath(sim, 'crime');
       const c = paths(sim).crime;
       c.operations++;
@@ -288,7 +292,7 @@ const ACTIONS: ActionDef[] = [
         addToStash(sim, c, take);
         c.successes++;
         nudge(c, { standing: progress(c, 22), heat: crimeHeat(sim, 6, perf) });
-        return [card(sim, 'path_crime', 'A small job', `A man in a {{car coat|sheepskin|leather jacket}} needed something moved and nobody asked what it was. It went where it was going, and ${cash(sim, take)} came back the other way, in notes that had been somewhere damp.`)];
+        return [card(sim, 'path_crime', 'A small job', `${scene} It went where it was going, and ${cash(sim, take)} came back the other way, in notes that had been somewhere damp.`)];
       }
       c.setbacks++;
       nudge(c, { standing: 8, heat: crimeHeat(sim, 14, perf) });
@@ -750,7 +754,7 @@ const ENTRY_ACTIONS = new Set(['crime_join', 'fame_start', 'military_enlist', 'm
 let ALL: ActionDef[] | undefined;
 /** The original actions plus deep crime (crime.ts), built once on first use. */
 function allActions(): ActionDef[] {
-  return (ALL ??= [...ACTIONS, ...crimeDeepActions(), ...fameDeepActions()]);
+  return (ALL ??= [...ACTIONS, ...crimeDeepActions(), ...fameDeepActions(), ...streetLifeActions()]);
 }
 
 export function listPathActions(sim: Sim): PathActionView[] {
@@ -767,7 +771,8 @@ export function listPathActions(sim: Sim): PathActionView[] {
     else reason = a.blocker?.(sim);
     // Entry moves say what in the player's schooling helps (pipelines.ts).
     const helped = ENTRY_ACTIONS.has(a.id) ? pathEducationBoost(sim, a.path).reasons : [];
-    const hint = helped.length ? `${a.hint} In your favour: ${helped.join(', ')}.` : a.hint;
+    const said = typeof a.hint === 'string' ? a.hint : a.hint(sim);
+    const hint = helped.length ? `${said} In your favour: ${helped.join(', ')}.` : said;
     views.push({ id: a.id, path: a.path, label: a.label(sim), hint, available: reason === undefined, reason, ...(a.group ? { group: a.group } : {}) });
   }
   return views;
@@ -822,6 +827,7 @@ function maybePromote(sim: Sim, id: PathId, immediateOnly = false): Card | undef
   const s = sim.state;
   const path = s.player.paths[id];
   if (!path.active || path.rank >= MAX_RANK || path.standing < 100) return undefined;
+  if (id === 'crime' && climbBlocker(sim, path.rank + 1)) return undefined;
   const board = id === 'military' || id === 'intelligence';
   if (board) {
     if (immediateOnly) return undefined; // promotion boards sit on their own schedule (the monthly tick)
@@ -861,6 +867,7 @@ function monthlyPathsNow(sim: Sim): Card[] {
   const push = (c: Card | undefined) => {
     if (c) cards.push(c);
   };
+  push(tickStreetLife(sim));
   if (inPrison(sim)) {
     push(tickCrime(sim));
     return cards;
@@ -945,38 +952,31 @@ function drifted(sim: Sim, id: 'crime' | 'fame'): boolean {
 function arrest(sim: Sim): Card {
   const s = sim.state;
   const c = paths(sim).crime;
+  const basis = evidenceAgainst(sim);
   c.arrests = (c.arrests ?? 0) + 1;
-  const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(s.player.id));
+  s.player.stress = clamp(s.player.stress + (canCharge(basis) ? 15 : 5), 0, 100);
+  if (!canCharge(basis)) {
+    // Suspicion is not a case. They ask, you say nothing, and by breakfast you are on the pavement (localJustice.ts).
+    nudge(c, { heat: -12 });
+    noteQuestioned(sim);
+    return card(sim, 'path_questioned', 'Helping with enquiries', 'Eleven hours in a room with a clock that has stopped. They know roughly what you do and can prove none of it, and both sides of the table are aware of that. You are let go before breakfast, without your shoelaces.', { significance: 2, interrupt: 'danger' });
+  }
+  const linkedCase = basis.item;
   if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'charged');
-  const offenceNameText = linkedCase ? undefined : offenceName(sim);
-  const incidentKind = incidentKindForCrime(linkedCase?.crimeType ?? offenceNameText ?? 'the offence');
-  const openIncident = (s.incidents ?? []).find(
-    (item) => item.offenderIds.includes(s.player.id) && (item.status === 'unreported' || item.status === 'reported') && !item.caseId && item.kind === incidentKind,
-  );
-  const arrestEvidence = evidenceFromClues(linkedCase?.forensicClues, linkedCase?.witnessIds);
-  if (openIncident) {
-    if (!openIncident.evidence.length) {
-      openIncident.evidence.push({
-        id: newId(sim, 'ev'),
-        kind: 'witness',
-        strength: 50,
-        heldBy: 'police',
-        note: 'A witness statement describing the offence.',
-      });
-    }
-    openIncident.status = 'reported';
-  } else {
-    if (!arrestEvidence.length) arrestEvidence.push({ kind: 'witness', strength: 50, heldBy: 'police', note: 'A witness statement describing the offence.' });
+  const kind = incidentKindForCrime(linkedCase?.crimeType ?? '');
+  const openIncident = basis.incidents.find((item) => !item.caseId && item.kind === kind) ?? basis.incidents.find((item) => !item.caseId);
+  if (openIncident) openIncident.status = openIncident.status === 'investigating' ? 'investigating' : 'reported';
+  else if (linkedCase && !basis.incidents.length) {
     fileIncident(
       sim,
       {
-        kind: incidentKind,
+        kind,
         place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country },
         offenderIds: [s.player.id],
-        witnessIds: linkedCase?.witnessIds ?? [],
-        evidence: arrestEvidence,
-        severity: linkedCase?.crimeType === 'heist' || linkedCase?.crimeType === 'armed_robbery' ? 4 : 3,
-        summary: `An arrest for ${linkedCase?.crimeType.replace(/_/g, ' ') ?? 'an offence'}: ${s.player.firstName} ${s.player.surname} was charged after an investigation.`,
+        witnessIds: linkedCase.witnessIds,
+        evidence: evidenceFromClues(linkedCase.forensicClues, linkedCase.witnessIds),
+        severity: linkedCase.crimeType === 'heist' || linkedCase.crimeType === 'armed_robbery' ? 4 : 3,
+        summary: `An arrest for ${offenceName(sim)}: ${s.player.firstName} ${s.player.surname} was charged after an investigation.`,
         jurisdiction: 'police',
       },
       { actionId: 'arrest' },
@@ -984,11 +984,11 @@ function arrest(sim: Sim): Card {
   }
   c.charge = Math.round(c.heat);
   c.defence = undefined;
-  s.player.stress = clamp(s.player.stress + 15, 0, 100);
   const offence = offenceName(sim);
-  const youth = isYouth(sim);
-  const court = youth ? youthCourtName(sim) : byRegion(s.region, { uk: "Magistrates' Court", us: 'Criminal Court of the City of New York', de: 'Amtsgericht Tiergarten' });
-  letter(sim, byRegion(s.region, { uk: 'Crown Prosecution Service', us: 'Office of the District Attorney', de: 'Staatsanwaltschaft Berlin' }), 'Notice of charge', `You have been charged with ${offence} and will appear before the ${court}.${youth ? ' An appropriate adult will sit with you.' : ' You are entitled to legal representation.'}`);
+  const youth = triedAsYouth(sim);
+  const court = youth ? youthCourt(sim) : byRegion(s.region, { uk: "Magistrates' Court", us: 'Criminal Court of the City of New York', de: 'Amtsgericht Tiergarten' });
+  const beside = besideYou(sim);
+  letter(sim, byRegion(s.region, { uk: yearOfDay(s.day) < 1986 ? 'Metropolitan Police solicitors' : 'Crown Prosecution Service', us: 'Office of the District Attorney', de: 'Staatsanwaltschaft Berlin' }), 'Notice of charge', `You have been charged with ${offence} and will appear before the ${court}.${beside ? ` There will be ${beside} with you.` : ' You are entitled to legal representation.'}`);
   // Two steps (crime.ts): choose a lawyer, then how to plead.
   return arrestCard(sim);
 }
@@ -1227,6 +1227,8 @@ function conscript(sim: Sim, days = 730): string {
 // Choice cards
 
 export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): string {
+  const street = resolveStreetCard(sim, card, choiceId);
+  if (street !== undefined) return street;
   switch (card.eventId) {
     case 'path_arrest': {
       const text = resolveArrest(sim, choiceId);
@@ -1346,6 +1348,7 @@ function resolveTrial(sim: Sim, choiceId: string): string {
   const severity = c.charge ?? c.heat;
   c.charge = undefined;
   const mods = trialModifiers(sim);
+  const basis = evidenceAgainst(sim);
   let months = (2 + severity / 6 + (c.convictions ?? 0) * 4 + c.rank * 2) * mods.sentence;
   let acquitted = false;
   let note = '';
@@ -1359,11 +1362,11 @@ function resolveTrial(sim: Sim, choiceId: string): string {
     months *= 0.66;
     note = 'You plead guilty and the judge takes it into account, in the tone of someone doing you a favour.';
   } else if (choiceId === 'fight') {
-    acquitted = sim.rng.events.chance(0.3 + skill(sim, ['intelligence', 'assertiveness', 'publicSpeaking']) * 0.2 + mods.acquittal);
+    acquitted = sim.rng.events.chance(acquittalOdds(sim, basis, mods.acquittal, skill(sim, ['intelligence', 'assertiveness', 'publicSpeaking']) * 0.2));
     if (!acquitted) months *= 1.4;
-    note = acquitted ? 'Your barrister takes the prosecution case apart one witness at a time. The jury is out for less than an hour.' : 'The jury is out for a day and a half. Not guilty would have been quicker.';
+    note = acquitted && !canCharge(basis) ? 'The prosecutor stands up, looks at an empty folder, and offers no evidence. It takes four minutes.' : acquitted ? 'Your barrister takes the prosecution case apart one witness at a time. The jury is out for less than an hour.' : 'The jury is out for a day and a half. Not guilty would have been quicker.';
   } else {
-    acquitted = sim.rng.events.chance(0.55 + skill(sim, ['manipulation', 'assertiveness']) * 0.15);
+    acquitted = !canCharge(basis) || sim.rng.events.chance(0.55 + skill(sim, ['manipulation', 'assertiveness']) * 0.15);
     nudge(c, { heat: 15, standing: 5 });
     if (!acquitted) months = months * 1.8 + 6;
     note = acquitted ? 'The key witness develops a sudden and total loss of memory. The case collapses.' : 'The witness talks — to the police, about you, and about the visit. The judge adds a sentence for interfering with the course of justice.';
@@ -1381,6 +1384,8 @@ export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 
   c.charge = undefined;
   const mods = trialModifiers(sim);
   let months = (2 + severity / 6 + (c.convictions ?? 0) * 4 + c.rank * 2) * mods.sentence;
+  // A jury cannot convict on an empty folder, however badly the player performed.
+  if (outcome.verdict === 'convicted' && !canCharge(evidenceAgainst(sim))) return concludeTrial(sim, months, true, 'You do yourself no favours in the box. It does not matter: there is nothing on the file, and the judge says so.');
   if (outcome.verdict === 'acquitted') return concludeTrial(sim, months, true, 'You hold the room. The prosecution case comes apart one exhibit at a time, and the jury is out for less than an hour.');
   const mult = clamp(outcome.sentenceMultiplier, 0.25, 2.5);
   if (outcome.verdict === 'settled') {
@@ -1391,13 +1396,19 @@ export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 
   return concludeTrial(sim, months, false, 'You do what you can from the dock. The jury is out for a day and a half, and comes back with the word you were dreading.');
 }
 
-function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: string): string {
+function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string): string {
   const s = sim.state;
   const p = s.player;
   const c = p.paths.crime;
-  const youth = isYouth(sim);
+  const youth = triedAsYouth(sim);
   const offence = offenceName(sim);
+  const basis = evidenceAgainst(sim);
+  const law = lawfulSentence(sim, baseMonths, basis.item?.crimeType ?? '', youth);
+  const months = law.months;
+  const note = acquitted ? baseNote : [baseNote, ...law.notes].join(' ');
+  if (!acquitted && basis.item?.crimeType === 'knife_possession') (sim.state.streets!.knife ??= { carrying: false, convictions: [], victims: [] }).convictions.push(s.day);
   if (acquitted) {
+    closeIncidents(sim, basis);
     const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
     if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'acquitted');
     nudge(c, { heat: -10 });
@@ -1408,11 +1419,15 @@ function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: strin
   const convictedCase = linkedCase ? setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] }) : undefined;
   if (convictedCase) convictedCase.youth = youth;
   else c.convictions = (c.convictions ?? 0) + 1;
+  closeIncidents(sim, basis);
   if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
   const seized = c.stash && c.stash.units > 0n ? c.stash : undefined;
   c.stash = money(p.money.currency, 0n);
   c.heat = 15;
-  const seizedText = seized ? ` The ${cash(sim, seized)} in the stash is confiscated.` : '';
+  const share = seized && !youth && p.money.units > 0n ? confiscationShare(sim) : 0;
+  const alsoTaken = share > 0 ? multiply(p.money, share) : undefined;
+  if (alsoTaken) pay(sim, multiply(alsoTaken, -1));
+  const seizedText = seized ? ` The ${cash(sim, seized)} in the stash is confiscated.${alsoTaken ? ` So is ${cash(sim, alsoTaken)} you cannot explain.` : ''}` : '';
   if (youth) return concludeYouth(sim, months, note, seizedText, offence);
   if (months <= 4 && (c.convictions ?? 0) === 1) {
     const fine = multiply(awe(sim), 2);
@@ -1430,20 +1445,24 @@ function concludeTrial(sim: Sim, months: number, acquitted: boolean, note: strin
 
 /** Youth court (A-PT-03): appropriate adult, youth disposal by seriousness, small fine for the lightest cases. */
 function concludeYouth(sim: Sim, months: number, note: string, seizedText: string, offence: string): string {
-  const court = youthCourtName(sim);
-  const disposal = youthDisposalName(sim, months);
+  const court = youthCourt(sim);
+  const disposal = youthDisposal(sim, months);
+  const beside = besideYou(sim);
+  const withYou = beside ? `, with ${beside} present` : '';
+  const parentsPay = playerAge(sim) < 18 ? ' that your parents pay' : '';
   if (months <= 4) {
     const fine = multiply(awe(sim), 0.5);
     addFine(sim, fine, { reason: `${offence} — youth fine`, days: 28, youth: true });
-    letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}, with an appropriate adult present. Disposal: ${disposal}, with a fine of ${cash(sim, fine)} that your parents pay.`);
-    return `${note} In the ${court}, with an appropriate adult beside you, the offence is ${offence}. The ${disposal}: a small fine of ${cash(sim, fine)} that your parents pay, and no custody.${seizedText}`;
+    letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}${withYou}. Disposal: ${disposal}, with a fine of ${cash(sim, fine)}${parentsPay}.`);
+    return `${note} In the ${court}${beside ? `, with ${beside} beside you` : ''}, the offence is ${offence}. The ${disposal}: a small fine of ${cash(sim, fine)}${parentsPay}, and no custody.${seizedText}`;
   }
   if (months <= 12) {
-    letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}, with an appropriate adult present. Disposal: ${disposal} for 6 months.`);
+    letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}${withYou}. Disposal: ${disposal} for 6 months.`);
     return `${note} In the ${court}, the offence is ${offence}. The ${disposal}: supervision for 6 months, no custody.${seizedText}`;
   }
-  const youthMonths = Math.min(12, Math.max(3, Math.round(months)));
-  letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}, with an appropriate adult present. Disposal: ${disposal}, ${youthMonths} months.`);
+  // The grave cases go past the ordinary ceiling, as they do for children.
+  const youthMonths = Math.min(months > 60 ? 60 : 24, Math.max(3, Math.round(months)));
+  letter(sim, court, 'Notice of sentence', `Convicted of ${offence} in the ${court}${withYou}. Disposal: ${disposal}, ${youthMonths} months.`);
   imprison(sim, youthMonths);
   return `${note} In the ${court}, the offence is ${offence}. The ${disposal}: ${youthMonths} months in youth custody.${seizedText}`;
 }

@@ -15,7 +15,7 @@ import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from 
 import type { Card, SyndicateState } from '../engine/state';
 import { week } from '../engine/depthState';
 import { recordCrimeCase } from '../engine/justiceLedger';
-import { ensureScale, FACTIONS } from './crimeScale';
+import { ensureScale, FACTIONS, factionsOf, rivalName } from './crimeScale';
 import { joinBlocker, joinPath } from './effects';
 import { inPrison, paths } from './paths';
 import { addInto, bribedJudgeDismisses, cashText, cooledFor, enforcement, markUsed, ventureRoll, ventureState } from './ventures';
@@ -185,7 +185,7 @@ export function syndicateMove(sim: Sim, id: SyndicateMove['id']): string {
       for (const l of syn.lieutenants) l.loyalty = clamp(l.loyalty - 6, 0, 100);
       return 'A week of suspicion and nothing found. Your own people are frightened of you now.';
     case 'war': {
-      const faction = syn.rivalWar?.faction ?? rng.pick(FACTIONS).id;
+      const faction = syn.rivalWar?.faction ?? rng.pick(factionsOf(crime, sim.state.day).length ? factionsOf(crime, sim.state.day) : FACTIONS).id;
       syn.rivalWar = { faction, intensity: clamp((syn.rivalWar?.intensity ?? 20) + 25, 0, 100), since: syn.rivalWar?.since ?? sim.state.day };
       syn.turf = clamp(syn.turf + 12, 0, 100);
       crime.heat = clamp(crime.heat + 10, 0, 100);
@@ -320,7 +320,7 @@ export function syndicateView(sim: Sim) {
     pipeline: syn.pipeline,
     lieutenants: syn.lieutenants.map((l) => ({ name: `${sim.state.npcs[l.npcId]?.firstName ?? 'Someone'} ${sim.state.npcs[l.npcId]?.surname ?? ''}`.trim(), role: l.role, loyalty: Math.round(l.loyalty) })),
     routes: ROUTES.map((r) => ({ id: r.id, label: r.label, control: Math.round(syn.routes[r.id] ?? 0) })),
-    war: syn.rivalWar ? { name: FACTIONS.find((f) => f.id === syn.rivalWar!.faction)?.name ?? 'a rival firm', intensity: Math.round(syn.rivalWar.intensity) } : undefined,
+    war: syn.rivalWar ? { name: rivalName(paths(sim).crime, syn.rivalWar.faction), intensity: Math.round(syn.rivalWar.intensity) } : undefined,
     monthly: cashText(sim, syndicateGross(sim, syn)),
     invested: cashText(sim, syn.invested),
     washShare: Math.round(Math.min(0.75, syn.pipeline * 0.25) * 100),

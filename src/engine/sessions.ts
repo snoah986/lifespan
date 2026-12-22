@@ -84,6 +84,7 @@ export const PATH_SESSIONS: Readonly<Record<string, PathSessionDef>> = {
   crime_op_heist: { archetypes: ['heist_ops', 'crisis_control', 'evidence_builder', 'route_optimiser'], label: 'The heist', attributes: ['analytical', 'assertiveness', 'coordination'], skin: 'crime_syndicate_heist', seconds: 150 },
   crime_op_protection: { archetypes: ['negotiation', 'crisis_control'], label: 'The rounds', attributes: ['assertiveness', 'charisma', 'courage'], skin: 'crime_protection', seconds: 90 },
   crime_op_smuggling: { archetypes: ['heist_ops', 'route_optimiser', 'crisis_control'], label: 'The shipment', attributes: ['analytical', 'networking', 'stressTolerance'], skin: 'crime_street_hustle_smuggling', seconds: 120 },
+  crime_op_supply_line: { archetypes: ['heist_ops', 'route_optimiser', 'crisis_control'], label: 'The line', attributes: ['networking', 'assertiveness', 'stressTolerance'], skin: 'crime_street_hustle_smuggling', seconds: 120 },
   crime_op_syndicate: { archetypes: ['heist_ops', 'crisis_control', 'negotiation'], label: 'The table', attributes: ['assertiveness', 'networking', 'analytical'], skin: 'crime_syndicate_heist_table', seconds: 120 },
   prison_appeal: { archetypes: ['evidence_builder', 'negotiation'], label: 'The appeal', attributes: ['intelligence', 'publicSpeaking', 'analytical'], skin: 'crime_appeal', seconds: 90 },
   prison_escape: { archetypes: ['heist_ops', 'crisis_control', 'route_optimiser'], label: 'The escape attempt', attributes: ['analytical', 'coordination', 'courage'], skin: 'crime_syndicate_heist', seconds: 120 },

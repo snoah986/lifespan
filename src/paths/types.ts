@@ -81,6 +81,8 @@ export interface PathState {
     opsec: { burners: number; encryption: number; sweeps: number };
     supply: { route: 'local' | 'import'; quality: number };
     factions: Record<string, number>;
+    /** The real crews behind the three rival slots (paths/street.ts keeps them current). */
+    rivals?: Record<string, { crewId: string; name: string; ground: string; people: number }>;
     /** Time-limited deals with named city factions. */
     factionPacts?: Record<string, { kind: 'alliance' | 'truce'; until: Day }>;
     /** Stops an open feud from raising a new incident every month. */

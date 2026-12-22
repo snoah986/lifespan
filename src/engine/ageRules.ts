@@ -11,6 +11,8 @@ import { yearOfDay } from './calendar';
 import { playerAge, type Sim } from './sim';
 
 export const AGE_RULES = {
+  /** The age at which an older one starts being kind to a child: grooming, never a career (paths/belonging.ts). */
+  crimeApproach: 11,
   /** Street entry: "The trade" starts at 14. */
   crime: 14,
   /** A crew of more than one. */

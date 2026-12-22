@@ -41,7 +41,8 @@ export function incidentKindForCrime(crimeType: string): IncidentKind {
   const type = crimeType.toLowerCase();
   if (/fraud|scam|scheme|shell|insider|tax|grant|tender|accounting/.test(type)) return 'fraud';
   if (/bribe|bribery|corruption|political bribe/.test(type)) return 'corruption';
-  if (/deal|drug|traffick|conspiracy_to_supply|supply/.test(type)) return 'drugs';
+  if (/deal|drug|traffick|supply_line|conspiracy_to_supply|supply/.test(type)) return 'drugs';
+  if (/knife_attack/.test(type)) return 'violence';
   if (/weapon|gun|knife|firearm/.test(type)) return 'weapons';
   if (/espionage|spy|intel|leak|classified/.test(type)) return 'espionage';
   if (/war_crime|war crime|civilian|prisoner/.test(type)) return 'war_crime';

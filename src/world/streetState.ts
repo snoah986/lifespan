@@ -43,7 +43,7 @@ export interface CrewTie {
   rank: number;
   joinedDay: Day;
   /** How it began, for the Chronicle and the wording. */
-  how: 'groomed' | 'asked' | 'built_ties' | 'legacy';
+  how: 'groomed' | 'asked' | 'built_ties' | 'legacy' | 'founded';
   /** Jobs done for them: what "tests passed" counts. */
   tests: number;
   leftDay?: Day;
@@ -117,6 +117,18 @@ export interface StreetState {
   vouched: Record<string, string>;
   /** Crews served time beside. */
   insideWith: string[];
+  /** Monthly passes so far: seeds the street layer's own rolls. */
+  ticks?: number;
+  /** Whether a relative in a local crew has been looked for (once a life). */
+  cousinChecked?: boolean;
+  /** Refusals since the last errand, while under age. */
+  refusals?: number;
+  /** How an outsider gets by: selling to their own circle, not on somebody's corner. */
+  route?: 'street' | 'outsider';
+  /** Somebody above: the supplier an outsider deals with (NPC id). */
+  linkId?: string;
+  /** A street death the time loop still has to carry out: how the Chronicle words it. */
+  fatal?: string;
   /** Last day each kind of street card came up. */
   last: Record<string, Day>;
   /** 0–100: how careful the player has learned to be about where they walk. Shown in words only. */
