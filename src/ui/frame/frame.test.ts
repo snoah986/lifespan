@@ -33,7 +33,7 @@ describe('rail sections', () => {
   it('narrows to custody in prison', () => {
     const game = Game.start(createLifeState('rail-prison', { year: 2026 }, content), content);
     const pages = visiblePages(game.state, { later: [], imprisoned: true });
-    expect([...pages].sort()).toEqual(['custody', 'desk', 'feed', 'inbox', 'log', 'people', 'settings']);
+    expect([...pages].sort()).toEqual(['custody', 'desk', 'feed', 'inbox', 'log', 'people', 'property', 'settings']);
   });
 });
 

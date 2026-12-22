@@ -203,7 +203,7 @@ export function PropertyPanel({ game, onChange }: { game: Game; onChange: () => 
                   <button data-nav type="button" className="opening-apply" disabled={!cashReady} title={cashReady ? undefined : `Need ${money(sub(price, s.player.money))} more.`} onClick={() => buy(kind, 'cash')}>Buy Cash</button>
                   <button data-nav type="button" className="link" disabled={!depositReady} title={depositReady ? undefined : `Need ${money(moreNeeded)} more for the deposit.`} onClick={() => buy(kind, 'mortgage')}>Mortgage</button>
                 </div>
-                <details className="sub-details"><summary data-nav>Details</summary><p className="meta">{PROPERTY_KINDS[kind].hint} A {money(deposit)} deposit starts the standard variable mortgage.</p></details>
+                <details className="sub-details"><summary data-nav>Details</summary><p className="meta">A {money(deposit)} deposit starts the standard variable mortgage.</p></details>
               </div>
             );
           })}

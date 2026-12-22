@@ -163,8 +163,10 @@ export function cityMap(game: Game): CityMap {
     (holdings[where] ??= []).push({ kind: 'company', id: c.id, label: c.name });
   }
   for (const p of s.property?.owned ?? []) {
-    const where = nearHome.slice(0, 10)[fnv(p.id) % Math.min(10, nearHome.length)]!.name;
-    (holdings[where] ??= []).push({ kind: 'property', id: p.id, label: p.kind === 'hmo' ? 'Shared house' : p.kind === 'commercial' ? 'Commercial unit' : p.kind === 'flat' ? 'Flat' : 'House' });
+    const let_ = s.home?.lets[p.id]?.dwelling;
+    if (let_ && let_.city !== city) continue;
+    const where = let_ && names.some((d) => d.name === let_.area) ? let_.area : nearHome.slice(0, 10)[fnv(p.id) % Math.min(10, nearHome.length)]!.name;
+    (holdings[where] ??= []).push({ kind: 'property', id: p.id, label: let_ ? let_.address : p.kind === 'hmo' ? 'Shared house' : p.kind === 'commercial' ? 'Commercial unit' : p.kind === 'flat' ? 'Flat' : 'House' });
   }
 
   // Turf: a syndicate holds the roughest districts first, as many as its turf allows.

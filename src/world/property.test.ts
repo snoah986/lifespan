@@ -4,16 +4,17 @@ import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { startJob } from '../systems/career';
+import { settleHome } from '../systems/homeState';
 import { buyProperty, depositFor, estimateProperty, portfolioView, propertyNews, propertyPrice, sellProperty, setPropertyManager, tickProperties } from './property';
 
 const content = loadContentDir('content');
 
 function investor(seed: string): Game {
-  const game = Game.start(createLifeState(seed, { year: 1995, city: 'london' }, content), content);
+  const game = Game.start(createLifeState(seed, { year: 2005, city: 'london' }, content), content);
   const s = game.state;
   s.player.birthDay = s.day - Math.round(35 * 365.25);
   s.player.education = { ...s.player.education, stage: 'finished', level: 2 };
-  s.player.money = multiply(game.sim.economy.averageWeeklyEarnings('UK', s.day), 600);
+  s.player.money = multiply(game.sim.economy.averageWeeklyEarnings('UK', s.day), 900);
   s.queue = [];
   return game;
 }
@@ -81,10 +82,14 @@ describe('property: news, manager and sales', () => {
     setPropertyManager(g.sim, true);
     const before = g.state.player.money.units;
     expect(tickProperties(g.sim)).toHaveLength(0);
-    expect(g.state.player.money.units).toBeGreaterThan(before);
-    const again = tickProperties(g.sim);
-    expect(again).toHaveLength(0);
-    expect(g.state.player.money.units).toBe(before + portfolioView(g.sim).totals.net.units);
+    // The manager finds somebody the same month, and a month pays a month's money, not a week's.
+    expect(portfolioView(g.sim).rows[0]!.empty).toBe(false);
+    const received = g.state.player.money.units - before;
+    const weekly = portfolioView(g.sim).totals.net.units;
+    expect(Number(received) / Number(weekly)).toBeCloseTo(52 / 12, 1);
+    // Twice in a month pays once.
+    tickProperties(g.sim);
+    expect(g.state.player.money.units).toBe(before + received);
   });
 
   it('sells the equity back to the player and removes the row', () => {
@@ -113,12 +118,56 @@ describe('property: news, manager and sales', () => {
     const price = propertyPrice(g.sim, 'flat');
     const before = g.state.player.money.units;
     expect(buyProperty(g.sim, 'flat', 'variable', 'cash')).toMatch(/outright/i);
-    expect(g.state.player.money.units).toBe(before - price.units);
+    expect(g.state.player.money.units).toBeLessThan(before - price.units);
+    // Solicitors and duty come on top, and not much of them.
+    expect(g.state.player.money.units).toBeGreaterThan(before - (price.units * 104n) / 100n);
     const row = portfolioView(g.sim).rows[0]!;
     expect(row.property.mortgage.units).toBe(0n);
     expect(row.mortgage.units).toBe(0n);
     expect(row.net.units).toBe(row.rent.units - row.costs.units);
     const estimate = estimateProperty(g.sim, 'flat', 'variable', 'cash');
     expect(estimate.mortgage.units).toBe(0n);
+  });
+
+  // The next three follow the behaviour tests on codex/lane-a-completion (3cab8b9).
+  it('prices from the city home market and lets for 4 to 6% a year', () => {
+    const g = investor('prop-yield');
+    const average = g.sim.economy.averageHousePrice('UK', g.state.day, g.state.city)!;
+    for (const kind of ['flat', 'house', 'hmo', 'commercial'] as const) {
+      const row = estimateProperty(g.sim, kind, 'fixed', 'cash');
+      const share = Number(row.value.units) / Number(average.units);
+      expect(share).toBeGreaterThan(0.25);
+      expect(share).toBeLessThan(4.5);
+      const gross = (Number(row.rent.units) * 52) / Number(row.value.units);
+      expect(gross).toBeGreaterThanOrEqual(0.0395);
+      expect(gross).toBeLessThanOrEqual(0.0605);
+    }
+  });
+
+  it('allows one property purchase in a calendar month', () => {
+    const g = investor('prop-month-limit');
+    g.state.player.money = multiply(g.state.player.money, 10);
+    expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/you buy/i);
+    expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/already bought one place this month/i);
+    g.state.day += 31;
+    expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/you buy/i);
+  });
+
+  it('counts loans on other homes against the income multiple', () => {
+    const g = investor('prop-loan-cap');
+    g.state.day -= 365 * 12;
+    g.state.player.birthDay -= 365 * 12;
+    startJob(g.sim, 'office_clerk', 2);
+    const first = depositFor(g.sim, 'flat');
+    const debt = multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 52 * 4.5);
+    g.state.property = {
+      owned: [{ id: 'existing', kind: 'house', value: debt, mortgage: debt, rateType: 'variable', rentWeekly: debt, costsWeekly: debt, bought: g.state.day }],
+      manager: false,
+    };
+    portfolioView(g.sim);
+    settleHome(g.sim);
+    expect(depositFor(g.sim, 'flat').units).toBeGreaterThan(first.units);
+    expect(buyProperty(g.sim, 'flat')).toMatch(/spoken for|short/i);
+    expect(g.state.property.owned).toHaveLength(1);
   });
 });

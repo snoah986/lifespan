@@ -26,14 +26,17 @@ describe('early life: later-in-life tabs', () => {
   it('tucks adult tabs away for a child and opens them by age', () => {
     const tabs = (g: Game) => laterInLife(g.sim).map((t) => t.tab);
     const kid = at('el-kid', 8);
-    expect(tabs(kid)).toEqual(expect.arrayContaining(['career', 'fame', 'crime', 'business', 'lifestyle', 'cases', 'desk', 'property', 'politics']));
+    expect(tabs(kid)).toEqual(expect.arrayContaining(['career', 'fame', 'crime', 'business', 'lifestyle', 'cases', 'desk', 'politics']));
     expect(tabAccess(kid.sim, 'school').open).toBe(true);
-    expect(tabAccess(kid.sim, 'property')).toMatchObject({ open: false, when: 'At 18', opensAt: 18 });
+    // The Home page starts with a child's own room; signing for a home still waits for eighteen.
+    expect(tabAccess(kid.sim, 'property').open).toBe(true);
+    expect(tabAccess(at('el-tot', 3).sim, 'property')).toMatchObject({ open: false, when: 'At 5', opensAt: 5 });
+    expect(tabAccess(kid.sim, 'politics')).toMatchObject({ open: false, when: 'At 18', opensAt: 18 });
     // Soonest first.
     expect(laterInLife(kid.sim)[0]!.opensAt).toBe(13);
     const teen = at('el-teen', 14);
     expect(tabs(teen)).not.toContain('career');
-    expect(tabs(teen)).toEqual(expect.arrayContaining(['business', 'desk', 'property', 'politics']));
+    expect(tabs(teen)).toEqual(expect.arrayContaining(['business', 'desk', 'politics']));
     expect(tabs(at('el-adult', 18))).toEqual([]);
   });
 

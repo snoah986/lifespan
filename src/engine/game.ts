@@ -69,6 +69,7 @@ import { ensureWill as ensureWillOf, settleEstate as settleEstateOf } from '../s
 import { tickVices } from '../systems/vices';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
+import { settleHome } from '../systems/homeState';
 import { auditStash } from '../systems/lifestyle';
 import { resetStoredSnitchRisk, tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
@@ -203,6 +204,8 @@ export class Game {
   static load(json: string, content: LoadedContent, opts: GameOptions = {}): Game {
     const game = new Game(deserialiseState(json), content, opts);
     resetStoredSnitchRisk(game.sim);
+    // Homes and lets on saves from before the Home page get their addresses here.
+    settleHome(game.sim);
     return game;
   }
 

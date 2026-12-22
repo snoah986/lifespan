@@ -122,8 +122,8 @@ describe('lifestyle: status, stash and leverage', () => {
   });
 
   it('washes through a let property and takes the fee', () => {
-    const g = adult('life-wash', 30, 100);
-    buyProperty(g.sim, 'flat', 'fixed');
+    const g = adult('life-wash', 30, 400);
+    expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/you buy/i);
     const amount = multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 5);
     const before = g.state.player.money.units;
     expect(washCash(g.sim, amount)).toMatch(/clean/i);

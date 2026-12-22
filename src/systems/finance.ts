@@ -2,15 +2,18 @@
  * Household finance for Milestone 1: weekly income minus living costs, all in exact money.
  * Children live off their parents (no personal finance until 16 or leaving school).
  */
-import { add, compare, money, multiply, scale, sub, type Money } from '../engine/money';
+import { add, compare, min, money, multiply, scale, sub, type Money } from '../engine/money';
 import { dayFromYmd, yearOfDay } from '../engine/calendar';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { cityEconomyOf } from './economy';
 import { macroState, policyRateBp } from '../world/cycles';
+import { countryOfCity } from '../world/countries';
+import type { City, Country } from '../world/historyTypes';
 import { hubTaxReliefBp } from './travel';
 import { partnerWeeklyIncome } from './partner';
+import { unsignedRent } from './homeState';
 
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
@@ -31,6 +34,11 @@ function baseIncome(sim: Sim, awe: Money): Money {
 }
 
 export function weeklyCosts(sim: Sim): Money {
+  return weeklyCostsWith(sim, housingWeeklyDue(sim));
+}
+
+/** The weekly account with a given housing bill: what the next home would leave, before anything is signed. */
+export function weeklyCostsWith(sim: Sim, housing: Money, signed = Boolean(sim.state.home?.dwelling)): Money {
   const p = sim.state.player;
   const age = playerAge(sim);
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
@@ -40,12 +48,15 @@ export function weeklyCosts(sim: Sim): Money {
   const service = serviceWage(sim) !== undefined;
   const income = weeklyIncome(sim);
   const children = Object.values(sim.state.npcs).filter((n) => n.relation === 'child' && isAlive(n) && n.birthDay > sim.state.day - 18 * 365).length;
-  // Housing: the tenancy's own rent, a mortgage on its real term, or the era's rent while nothing is signed yet.
   const assets = p.assets;
-  const housing = housingWeeklyDue(sim);
   // Everything else: most of what comes in goes out (a typical saving rate is under 10%), with a subsistence floor.
   const floor = multiply(awe, 0.15);
-  const lifestyle = multiply(income, 0.72);
+  // A household that has signed for a dear home cuts its cloth: most of what the housing takes beyond an ordinary share
+  // of income comes out of everything else, down to 60% of what it would have spent.
+  const usual = multiply(income, 0.72);
+  const beyond = sub(housing, multiply(income, 0.18));
+  const cut = signed && beyond.units > 0n ? min(multiply(beyond, 0.75), multiply(usual, 0.4)) : money(awe.currency, 0n);
+  const lifestyle = sub(usual, cut);
   const childCost = multiply(awe, 0.08 * children);
   // A scooter or car bought in your teens or at university: insurance, tax and repairs every week.
   const vehicle = p.schooling?.vehicle === 'car' ? 0.07 : p.schooling?.vehicle === 'scooter' ? 0.03 : 0;
@@ -73,12 +84,10 @@ export function housingWeeklyDue(sim: Sim): Money {
     return housing.loan ? multiply(monthly, 12 / 52) : monthly;
   }
   if (housing.tenancy) return housing.tenancy.rentWeekly;
+  // Nothing signed: board at home, a rented room or a council flat, at the same market's prices. The state pays part of
+  // it for a pensioner, a student or somebody out of work.
   const housingShare = p.retired ? 0.05 : p.job ? 0.18 : p.education.stage === 'university' ? 0.1 : 0.08;
-  const local = sim.economy.weeklyRent(sim.state.country, sim.state.day, sim.state.city);
-  const profile = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim));
-  // Historical rent packs describe a whole occupied dwelling; the player simulation shares a household's rent burden.
-  const localRentShare = local === undefined ? undefined : multiply(local, (housingShare / 0.18) * 0.23);
-  return multiply(localRentShare ?? multiply(awe, housingShare), Math.max(0.1, 1 + (sim.state.policyModifiers.housingCostBp + profile.rentBp) / 10_000));
+  return multiply(unsignedRent(sim), housingShare / 0.18);
 }
 
 /** A level monthly payment that clears `balance` over `months` at `rateBp`, in exact pennies. */
@@ -96,15 +105,27 @@ export function mortgageWeeklyPayment(balance: Money, rateBp: number, yearsLeft:
   return add(scale(balance, 1n, weeks), scale(balance, BigInt(Math.max(0, rateBp)), 520_000n));
 }
 
-export function homePrice(sim: Sim): Money {
+export function homePrice(sim: Sim, city: City = sim.state.city): Money {
+  const country = countryOfCity(city);
   // A typical home is updated once a year (1 January), not every month the page is opened.
   const priceDay = dayFromYmd(yearOfDay(sim.state.day), 1, 1);
   // Prefer local historical prices; retain the earnings-based fallback for saves without city series.
   const base =
-    sim.economy.averageHousePrice(sim.state.country, priceDay, sim.state.city) ??
-    multiply(sim.economy.averageWeeklyEarnings(sim.state.country, priceDay), 4.2 * 52);
+    sim.economy.averageHousePrice(country, priceDay, city) ??
+    multiply(sim.economy.averageWeeklyEarnings(country, priceDay), 4.2 * 52);
   const cycle = macroState(sim.state).propertyBp;
   return cycle === 0 ? base : scale(base, BigInt(10_000 + cycle), 10_000n);
+}
+
+/**
+ * The smallest deposit a lender would look at, in basis points of the price. Modelled on each country's habit: British
+ * building societies wanted a fifth until the 1960s, then a tenth, a twentieth in the 2000s and a tenth again after
+ * 2008; American lenders much the same; German banks have always wanted a real stake.
+ */
+export function minDepositBp(country: Country, year: number): number {
+  if (country === 'DE') return year < 1990 ? 3000 : 2000;
+  if (year < 1960) return 2000;
+  return year >= 2000 && year <= 2008 ? 500 : 1000;
 }
 
 export interface HomePurchase {
@@ -115,55 +136,14 @@ export interface HomePurchase {
 }
 
 /** The numbers shown before buying: full price, cash needed, loan and monthly payment. */
-export function homePurchase(sim: Sim, rateType: 'fixed' | 'variable' | 'cash' = 'variable'): HomePurchase {
-  const p = sim.state.player;
-  const price = homePrice(sim);
-  const localAccessBp = neighbourhoodProfile(sim.state.city, p.neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim)).housingAccessBp;
-  const depositRateBp = rateType === 'cash' ? 10_000 : Math.max(500, 1000 - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
+export function homePurchase(sim: Sim, rateType: 'fixed' | 'variable' | 'cash' = 'variable', price = homePrice(sim), area = sim.state.player.neighbourhood): HomePurchase {
+  const localAccessBp = neighbourhoodProfile(sim.state.city, area, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim)).housingAccessBp;
+  const depositRateBp = rateType === 'cash' ? 10_000 : Math.max(500, minDepositBp(sim.state.country, yearOfDay(sim.state.day)) - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
   const deposit = rateType === 'cash' ? price : scale(price, BigInt(depositRateBp), 10_000n);
   const mortgage = sub(price, deposit);
   const rateBp = rateType === 'fixed' ? 600 : policyRateBp(sim);
   const monthly = multiply(mortgageWeeklyPayment(mortgage, rateBp, 25), 52 / 12);
   return { price, deposit, mortgage, monthly };
-}
-
-export function buyHome(sim: Sim, rateType: 'fixed' | 'variable' | 'cash'): boolean {
-  const p = sim.state.player, a = p.assets;
-  if (!a || a.housing.tenure !== 'renting') return false;
-  const purchase = homePurchase(sim, rateType);
-  if (p.money.units < purchase.deposit.units) return false;
-  p.money = sub(p.money, purchase.deposit);
-  a.housing = rateType === 'cash'
-    ? { tenure: 'owned', homeValue: purchase.price, mortgageBalance: purchase.mortgage, rateType: 'variable', yearsLeft: 0 }
-    : {
-      tenure: 'mortgaged',
-      homeValue: purchase.price,
-      mortgageBalance: purchase.mortgage,
-      rateType,
-      ...(rateType === 'fixed' ? { fixedRateBp: 600 } : {}),
-      yearsLeft: 25,
-      // The loan record is what systems/housing.ts amortises, ages into arrears and repossesses.
-      loan: {
-        rateBp: rateType === 'fixed' ? 600 : policyRateBp(sim),
-        termMonths: 25 * 12,
-        monthsPaid: 0,
-        arrearsMonths: 0,
-        arrearsOwed: money(purchase.price.currency, 0n),
-        startedDay: sim.state.day,
-        ...(rateType === 'fixed' ? { fixedUntilDay: sim.state.day + 5 * 365 } : {}),
-      },
-      history: a.housing.history ?? { repossessions: 0, evictions: 0, moves: 0 },
-    };
-  return true;
-}
-
-export function sellHome(sim: Sim): boolean {
-  const a = sim.state.player.assets;
-  if (!a || a.housing.tenure === 'renting') return false;
-  sim.state.player.money = add(sim.state.player.money, sub(a.housing.homeValue, a.housing.mortgageBalance));
-  const zero = money(sim.state.player.money.currency, 0n);
-  a.housing = { tenure: 'renting', homeValue: zero, mortgageBalance: zero, rateType: 'variable', yearsLeft: 0 };
-  return true;
 }
 
 export function contribute(sim: Sim, pot: 'savings' | 'indexFund' | 'pensionPot', amount: Money): boolean {

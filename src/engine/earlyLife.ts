@@ -46,7 +46,7 @@ const RULES: Partial<Record<DrawerTab, Rule>> = {
   lifestyle: { age: 16, what: 'Nights out, travel and the stash.' },
   cases: { age: 16, what: 'Court cases and investigations.', inUse: (sim) => (sim.state.justiceLedger ?? []).some((c) => c.perpetratorIds.includes(sim.state.player.id) && (c.status === 'investigating' || c.status === 'charged')) },
   desk: { age: 16, what: 'Letters, bills and email.', inUse: (sim) => sim.state.inbox.some((m) => !m.read) },
-  property: { age: 18, what: 'Buying, letting and the mortgage.', inUse: (sim) => (sim.state.property?.owned.length ?? 0) > 0 },
+  property: { age: 5, what: 'Your own room, and later your own front door.', inUse: (sim) => (sim.state.property?.owned.length ?? 0) > 0 },
   politics: {
     age: 18,
     what: 'Campaigns, bills and the back rooms.',
