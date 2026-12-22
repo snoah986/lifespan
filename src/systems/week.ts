@@ -100,7 +100,7 @@ export function commitments(sim: Sim): Commitment[] {
   else if (p.paths.fame.active && !(f && f.tier === 4)) add('fame', 'Public life', START_HOURS.fame + p.paths.fame.rank * 6);
   if (p.paths.crime.active) add('crime', 'The street', START_HOURS.crime + p.paths.crime.rank * 3);
   if (worksForTheCrown(s)) add('royalty', 'Royal duties', playerAge(sim) >= 18 ? START_HOURS.royalty : 3);
-  const firms = (s.business?.companies ?? []).filter((c) => c.playerManaged && c.status === 'operating').length;
+  const firms = (s.business?.companies ?? []).filter((c) => c.playerManaged && !c.managementNpcId && c.status === 'operating').length;
   if (firms > 0) add('business', firms === 1 ? 'Your business' : `Your ${firms} businesses`, Math.min(30, firms * START_HOURS.business));
 
   return out.sort((a, b) => b.hours - a.hours || a.id.localeCompare(b.id));

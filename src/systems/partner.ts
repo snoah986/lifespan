@@ -10,6 +10,7 @@ import { money, multiply, neg, type Money } from '../engine/money';
 import { pace, tooSoon } from '../engine/pace';
 import { createRng, type RandomStream } from '../engine/rng';
 import type { Npc, PartnerState, PartnerWish, Person } from '../engine/state';
+import { settleBusinessDivorce } from '../world/business';
 import { neighbourhoodsOf } from '../world/countries';
 import { partnerOf } from './dating';
 import { movePlayerHome } from './homeRelocate';
@@ -427,6 +428,14 @@ function part(sim: Sim, partner: Npc, theyLeft: boolean): Answer {
   const shared = married || partnerView(sim)?.living === 'together';
   const keep = keepShare(sim);
   if (shared) s.player.money = money(s.player.money.currency, (s.player.money.units * BigInt(Math.round(keep * 100))) / 100n);
+  // The settlement reaches the companies too: a prenup protects more of the stake, joint money less.
+  if (shared) settleBusinessDivorce(sim, partner.id, s.partner?.prenup ? 0.15 : s.partner?.finances === 'joint' ? 0.4 : 0.25);
+  // As in law, the end of it takes them out of the will.
+  const will = s.player.will;
+  if (will) {
+    will.beneficiaries = will.beneficiaries.filter((id) => id !== partner.id);
+    if (will.shares) delete will.shares[partner.id];
+  }
   partner.bond = 'ex_partner';
   partner.relationship = clamp(partner.relationship - (shared ? 30 : 25), -100, 100);
   s.partner = { ...defaults(), ...(s.partner?.expecting ? { expecting: s.partner.expecting } : {}) };

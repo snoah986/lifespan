@@ -5,7 +5,7 @@ import { yearOfDay } from '../engine/calendar';
 import { applyEffects, log } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { createNpc, type Sim } from '../engine/sim';
-import type { BusinessCompany, BusinessLedger, MarketAsset, PortfolioPosition } from '../engine/state';
+import type { BusinessCompany, BusinessDeal, BusinessLedger, MarketAsset, PortfolioPosition } from '../engine/state';
 import { registerActionHandler, resolveAction, type QueuedRequest } from '../engine/actions';
 import type { ActionInputs, ActionOutcome, ActionRefs } from '../contracts/actions';
 import type { Effect } from '../engine/eventTypes';
@@ -82,7 +82,7 @@ function makeCompany(sim: Sim, name: string, sector: BusinessCompany['sector'], 
     quarterlyRevenue: zero(inCompanyCurrency.currency), quarterlyCosts: zero(inCompanyCurrency.currency),
     quarterToDateRevenue: zero(inCompanyCurrency.currency), quarterToDateCosts: zero(inCompanyCurrency.currency), operatingMonths: 0,
     sharePrice: money(inCompanyCurrency.currency, inCompanyCurrency.units > 0n ? (inCompanyCurrency.units / 1000n || 1n) : 1n),
-    dividendYield: 0.02, publicFloatPct: 0,
+    dividendYield: 0.02, publicFloatPct: 0, scaleTier: 'neighbourhood',
   };
 }
 
@@ -108,7 +108,7 @@ function foundBusinessCore(sim: Sim, name: string, sector: BusinessCompany['sect
   const p = sim.state.player;
   if (capital.currency !== p.money.currency || p.money.units < capital.units) throw new Error('Insufficient personal capital.');
   // A second and third firm need hours too; past that you have managers.
-  const firms = (sim.state.business?.companies ?? []).filter((x) => x.playerManaged && x.status === 'operating').length;
+  const firms = (sim.state.business?.companies ?? []).filter((x) => x.playerManaged && !x.managementNpcId && x.status === 'operating').length;
   const full = firms < 3 ? roomFor(sim, 'business', { id: 'business:new' }) : undefined;
   if (full) throw new Error(full);
   if (!businessLocationOptions(sim).some((location) => location.neighbourhood === neighbourhood)) throw new Error('Choose a neighbourhood on the current city map.');
@@ -170,6 +170,142 @@ function appointExecutiveCore(sim: Sim, companyId: string, title: string, rng: R
   log(sim, { kind: 'milestone', title: `${npc.firstName} ${npc.surname} joins ${c.name}`, text: `The ${title.toLowerCase()} appointment brings competence ${expertise} and scandal exposure ${c.executives.at(-1)!.scandalRisk}.`, significance: 2, eventId: 'business_executive_appointed' });
 }
 
+function assignBusinessManagerCore(sim: Sim, companyId: string, npcId: string): void {
+  const c = company(sim, companyId);
+  const executive = c.executives.find((item) => item.npcId === npcId);
+  if (!executive || !sim.state.npcs[npcId] || sim.state.npcs[npcId]?.deathDay !== undefined) throw new Error('Choose a living executive already on the company team.');
+  c.managementNpcId = npcId;
+  c.playerManaged = true;
+  notice(sim, 'Company board', `${sim.state.npcs[npcId]!.firstName} now runs ${c.name}`, 'You still own the company. The manager handles its day-to-day work.');
+  log(sim, { kind: 'milestone', title: `${c.name} appoints a day-to-day manager`, text: `${sim.state.npcs[npcId]!.firstName} takes charge of routine company work.`, significance: 2, eventId: 'business_manager_assigned', npcIds: [npcId] });
+}
+
+function addOutsideOwner(c: BusinessCompany, npcId: string, equityPct: number): void {
+  c.outsideOwners ??= [];
+  const existing = c.outsideOwners.find((owner) => owner.npcId === npcId);
+  if (existing) existing.equityPct += equityPct;
+  else c.outsideOwners.push({ npcId, equityPct });
+  c.ownerNpcId = c.equityPct <= 0 ? npcId : c.ownerNpcId;
+  if (c.equityPct <= 0) c.playerManaged = false;
+}
+
+/** Adults you know who could find the money for a share of this size: about three years' pay, or far more for the famous. */
+export function businessBuyers(sim: Sim, companyId: string, equityPct: number): { npcId: string; name: string }[] {
+  const c = company(sim, companyId);
+  const s = sim.state;
+  const price = multiply(c.valuation, equityPct / 100);
+  const year = convert(sim, multiply(sim.economy.averageWeeklyEarnings(countryOfCity(c.city), s.day), 52), c.valuation.currency);
+  return Object.values(s.npcs)
+    .filter((npc) => npc.deathDay === undefined && s.day - npc.birthDay >= 18 * 365.25 && npc.occupation && npc.relationship > -20)
+    .filter((npc) => price.units <= multiply(year, npc.socialStatus === 'celebrity' || npc.socialStatus === 'royalty' ? 60 : 3).units)
+    .sort((a, b) => b.relationship - a.relationship || a.id.localeCompare(b.id))
+    .map((npc) => ({ npcId: npc.id, name: `${npc.firstName} ${npc.surname}` }));
+}
+
+function transferOwnershipCore(sim: Sim, companyId: string, npcId: string, equityPct: number, reason: 'sale' | 'inheritance' | 'divorce'): Money {
+  const c = company(sim, companyId);
+  const npc = sim.state.npcs[npcId];
+  // An estate passes on every last fraction of a share; people buy and settle in whole ones.
+  const pct = reason === 'inheritance' ? equityPct : Math.floor(equityPct);
+  if (!npc || npc.deathDay !== undefined || !(pct > 0) || pct > c.equityPct) throw new Error('Choose a living person and a share you still own.');
+  if (reason === 'sale' && !businessBuyers(sim, companyId, pct).some((buyer) => buyer.npcId === npcId)) throw new Error(`${npc.firstName} could not find that much money.`);
+  const price = reason === 'sale' ? multiply(c.valuation, pct / 100) : zero(c.valuation.currency);
+  if (reason === 'sale') sim.state.player.money = add(sim.state.player.money, convert(sim, price, sim.state.player.money.currency));
+  c.equityPct = Math.max(0, Math.round((c.equityPct - pct) * 1000) / 1000);
+  addOutsideOwner(c, npcId, pct);
+  const record = { id: `own_${sim.state.nextId++}`, companyId, npcId, equityPct: pct, price, day: sim.state.day, reason } as const;
+  (ledger(sim).ownershipTransfers ??= []).push(record);
+  log(sim, { kind: 'milestone', title: reason === 'sale' ? `${c.name} shares sold` : `${c.name} shares passed on`, text: reason === 'sale' ? `${npc.firstName} ${npc.surname} takes ${pct}% for ${formatMoney(price, { date: sim.state.day })}.` : `${npc.firstName} ${npc.surname} receives ${Math.round(pct * 10) / 10}% of ${c.name}.`, significance: 4, eventId: `business_${reason}`, npcIds: [npcId] });
+  notice(sim, 'Business register', `${c.name} ownership updated`, `${npc.firstName} ${npc.surname} has taken ${Math.round(pct * 10) / 10}% of the company.`);
+  return price;
+}
+
+function inheritOwnershipCore(sim: Sim, companyId: string, recipients: { npcId: string; equityPct: number }[]): void {
+  const c = company(sim, companyId);
+  const total = recipients.reduce((sum, item) => sum + item.equityPct, 0);
+  if (Math.abs(total - c.equityPct) > 0.01 || recipients.some((item) => !sim.state.npcs[item.npcId] || sim.state.npcs[item.npcId]!.deathDay !== undefined)) throw new Error('The inheritance shares must cover the owner’s full stake and name living heirs.');
+  for (const recipient of recipients) transferOwnershipCore(sim, companyId, recipient.npcId, recipient.equityPct, 'inheritance');
+}
+
+function divorceOwnershipCore(sim: Sim, companyId: string, npcId: string, shareOfStake: number): number {
+  const c = company(sim, companyId);
+  const pct = Math.min(c.equityPct, Math.floor(c.equityPct * clamp(shareOfStake, 0, 1)));
+  if (pct > 0) transferOwnershipCore(sim, companyId, npcId, pct, 'divorce');
+  return pct;
+}
+
+export interface BusinessDealCandidate { npcId: string; name: string; occupation: string; fit: number; risk: number; }
+export type BusinessDealTerms = 'cash' | 'balanced' | 'reach';
+
+export function businessDealCandidates(sim: Sim, companyId: string): BusinessDealCandidate[] {
+  const c = company(sim, companyId);
+  const tags: Record<BusinessCompany['sector'], string[]> = {
+    hospitality: ['chef', 'creator', 'actor', 'football', 'athlete'], retail: ['creator', 'athlete', 'music', 'actor'],
+    franchise: ['creator', 'athlete', 'music'], media: ['music', 'actor', 'creator', 'author', 'television'],
+    tech: ['creator', 'actor', 'athlete', 'technology'], logistics: ['athlete', 'creator', 'business'],
+    finance: ['business', 'politic', 'finance'], property: ['business', 'politic', 'actor'],
+  };
+  return Object.values(sim.state.npcs).filter((npc) => !npc.deathDay && Boolean(npc.occupation)).map((npc) => {
+    const occupation = npc.occupation!.toLowerCase();
+    const roleFit = tags[c.sector].some((tag) => occupation.includes(tag));
+    const notable = npc.socialStatus === 'celebrity' || npc.socialStatus === 'royalty' || roleFit;
+    const fit = clamp(25 + (roleFit ? 42 : 0) + (notable ? 15 : 0) + (npc.attributes.networking ?? 0) * 0.18 + npc.relationship * 0.08, 0, 100);
+    const risk = clamp(c.auditHeat * 0.45 + (100 - c.reputation) * 0.2 + (100 - Math.max(0, npc.relationship)) * 0.15 + (npc.nemesis ? 18 : 0), 0, 100);
+    return { npcId: npc.id, name: `${npc.firstName} ${npc.surname}`, occupation: npc.occupation!, fit, risk };
+  }).filter((candidate) => candidate.fit >= 48).sort((a, b) => b.fit - a.fit || a.name.localeCompare(b.name));
+}
+
+/** Two faces at once is plenty, and nobody hears the same pitch twice in a year (undefined = go ahead). */
+export function businessDealBlocker(sim: Sim, companyId: string, npcId?: string): string | undefined {
+  const deals = (ledger(sim).deals ?? []).filter((deal) => deal.companyId === companyId);
+  if (deals.filter((deal) => deal.status === 'active').length >= 2) return 'Two deals are already running. Let one finish first.';
+  const last = npcId ? deals.filter((deal) => deal.notableNpcId === npcId).at(-1) : undefined;
+  if (last?.status === 'active') return 'You already have a deal together.';
+  if (last && sim.state.day - last.signedDay < 365) return 'You asked them within the last year.';
+  return undefined;
+}
+
+export function businessDealCost(sim: Sim, companyId: string, terms: BusinessDealTerms): Money {
+  const c = company(sim, companyId);
+  const weeks = terms === 'cash' ? 18 : terms === 'balanced' ? 10 : 4;
+  return convert(sim, multiply(sim.economy.averageWeeklyEarnings(countryOfCity(c.city), sim.state.day), weeks), c.treasury.currency);
+}
+
+function signBusinessDealCore(sim: Sim, companyId: string, npcId: string, product: string, durationMonths: number, terms: BusinessDealTerms, rng: RandomStream): BusinessDeal {
+  const c = company(sim, companyId);
+  const blocker = businessDealBlocker(sim, companyId, npcId);
+  if (blocker) throw new Error(blocker);
+  const candidate = businessDealCandidates(sim, companyId).find((item) => item.npcId === npcId);
+  if (!candidate) throw new Error('That person is not a good fit for this business.');
+  const duration = Math.max(3, Math.min(24, Math.floor(durationMonths)));
+  const cost = businessDealCost(sim, companyId, terms);
+  if (c.treasury.units < cost.units) throw new Error('The company cannot cover this deal yet.');
+  c.treasury = money(c.treasury.currency, c.treasury.units - cost.units);
+  const chance = clamp(0.2 + candidate.fit / 150 + Math.max(0, sim.state.npcs[npcId]!.relationship) / 350 - candidate.risk / 200, 0.12, 0.86);
+  const hit = rng.chance(chance);
+  const reach = clamp(Math.round(candidate.fit * 0.55 + (100 - candidate.risk) * 0.25 + (terms === 'reach' ? 12 : terms === 'cash' ? -5 : 4)), 0, 100);
+  const deal: BusinessDeal = {
+    id: `deal_${sim.state.nextId++}`, companyId, notableNpcId: npcId, product: product.trim() || 'the new product',
+    durationMonths: duration, terms, cashCost: cost, reach, risk: candidate.risk, signedDay: sim.state.day,
+    endsDay: sim.state.day + duration * 30, status: hit ? 'active' : 'dropped', outcome: hit ? 'signed' : 'the launch did not land',
+  };
+  (ledger(sim).deals ??= []).push(deal);
+  if (hit) {
+    c.clout = clamp(c.clout + Math.round(reach / 10), 0, 100);
+    c.reputation = clamp(c.reputation + (candidate.risk > 65 ? 1 : 3), 0, 100);
+    c.valuation = add(c.valuation, multiply(c.valuation, reach / 1000));
+    const fame = sim.state.player.paths.fame;
+    fame.clout = clamp((fame.clout ?? 0) + Math.round(reach / 15), 0, 100);
+    fame.heat = clamp(fame.heat + Math.round(candidate.risk / 40), 0, 100);
+  } else {
+    c.reputation = clamp(c.reputation - 2, 0, 100);
+    c.auditHeat = clamp(c.auditHeat + 2, 0, 100);
+  }
+  log(sim, { kind: 'milestone', title: hit ? `${c.name} signs a deal with ${candidate.name}` : `${c.name} deal misses`, text: hit ? `${deal.product} will run for ${duration} months. It costs ${formatMoney(cost, { date: sim.state.day })} up front.` : `The deal with ${candidate.name} cost ${formatMoney(cost, { date: sim.state.day })} but failed to reach the right crowd.`, significance: 3, eventId: 'business_notable_deal', npcIds: [npcId] });
+  notice(sim, candidate.name, hit ? `${c.name} deal signed` : `${c.name} deal fell flat`, hit ? `${deal.product} runs for ${duration} months.` : 'The campaign did not land, and the business has paid for the attempt.');
+  return deal;
+}
+
 function chooseSupplierStrategyCore(sim: Sim, companyId: string, strategy: BusinessCompany['supplierStrategy']): void {
   const c = company(sim, companyId); c.supplierStrategy = strategy;
   notice(sim, 'Procurement office', `${c.name} changes supplier terms`, `The company adopts a ${strategy} supply strategy for its next trading period.`);
@@ -191,7 +327,7 @@ function linkCrimeFrontCore(sim: Sim, companyId: string): void {
   const fee = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 52);
   if (sim.state.player.money.units < fee.units) throw new Error('The compliance and cash-handling setup fee is beyond your available personal cash.');
   sim.state.player.money = money(sim.state.player.money.currency, sim.state.player.money.units - fee.units);
-  (path.fronts ??= []).push({ kind: c.sector, bought: sim.state.day }); c.auditHeat = clamp(c.auditHeat + 12, 0, 100);
+  (path.fronts ??= []).push({ kind: c.sector, bought: sim.state.day }); c.crimeFront = true; c.auditHeat = clamp(c.auditHeat + 12, 0, 100);
   if (!sim.state.player.flags.includes('business_crime_front')) sim.state.player.flags.push('business_crime_front');
   log(sim, { kind: 'milestone', title: `${c.name} linked to the crew`, text: 'The company now provides a cash-laundering route, with extra audit exposure.', significance: 4, eventId: 'business_crime_front' });
   notice(sim, 'Accountant', 'Cash handling arrangement opened', `${c.name} is linked to the operation. Keep the books separate and the audit exposure in view.`);
@@ -202,6 +338,7 @@ function scaleBusinessCore(sim: Sim, companyId: string, units: number, actionId?
   const cost = convert(sim, multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), addUnits * 52), c.treasury.currency);
   if (c.treasury.units < cost.units) throw new Error('The company treasury cannot fund that expansion.');
   c.treasury = money(cost.currency, c.treasury.units - cost.units); c.units += addUnits; c.valuation = add(c.valuation, multiply(cost, 1.15));
+  if (c.businessType === 'local' && c.units >= 5) c.businessType = 'large_company';
   if (actionId) recordBusinessEconomyShock(sim, actionId, { city: c.city, sector: c.sector, outputBp: 4 * addUnits, jobsBp: 2 * addUnits, confidence: 1, months: 9 });
   log(sim, { kind: 'milestone', title: `${c.name} expands`, text: `${addUnits} operating unit${addUnits === 1 ? '' : 's'} added for ${formatMoney(cost, { date: sim.state.day })}; indicative valuation rises by 15% of expansion cost.`, significance: 3, eventId: 'business_expansion' });
 }
@@ -210,6 +347,52 @@ function scaleBusinessCore(sim: Sim, companyId: string, units: number, actionId?
 export function quarterlyBlocker(sim: Sim, c: BusinessCompany, action: 'research' | 'marketing' | 'cost_cuts' | 'layoffs'): string | undefined {
   const last = c.decided?.[action];
   return last !== undefined && sim.state.day - last < 91 ? 'You did this within the last three months. Give it time to show.' : undefined;
+}
+
+export interface BusinessScaleReadiness { current: NonNullable<BusinessCompany['scaleTier']>; next?: NonNullable<BusinessCompany['scaleTier']>; ready: boolean; reasons: string[]; cost: Money; }
+const SCALE_ORDER: NonNullable<BusinessCompany['scaleTier']>[] = ['neighbourhood', 'city', 'national', 'global'];
+
+/** Scale-ups are staged: a local success is not automatically a national brand. */
+export function businessScaleReadiness(sim: Sim, companyId: string): BusinessScaleReadiness {
+  const c = company(sim, companyId);
+  const current = c.scaleTier ?? (c.units >= 15 ? 'national' : c.units >= 3 ? 'city' : 'neighbourhood');
+  const index = SCALE_ORDER.indexOf(current);
+  const next = SCALE_ORDER[index + 1];
+  const costWeeks = next === 'city' ? 12 : next === 'national' ? 52 : next === 'global' ? 260 : 0;
+  const cost = convert(sim, multiply(sim.economy.averageWeeklyEarnings(countryOfCity(c.city), sim.state.day), costWeeks), c.treasury.currency);
+  if (!next) return { current, ready: false, reasons: ['Already at the top scale.'], cost };
+  const projection = operatingFlow(sim, c, false);
+  const reasons: string[] = [];
+  if (projection.profit.units <= 0n) reasons.push('The business needs to make money first.');
+  if (next === 'city' && c.units < 2) reasons.push('Open at least two sites or operating units.');
+  if (next === 'national') {
+    if (c.units < 5) reasons.push('Build to five sites or operating units.');
+    if (c.staff < 12) reasons.push('Build a team of at least 12.');
+    if (c.reputation < 70) reasons.push('Raise the company’s reputation to 70.');
+    if (c.clout < 25) reasons.push('Build a name people recognise (25 out of 100).');
+  }
+  if (next === 'global') {
+    if (c.units < 15) reasons.push('Build at least 15 sites or operating units.');
+    if (c.staff < 100) reasons.push('Build a team of at least 100.');
+    if (c.reputation < 80) reasons.push('Raise the company’s reputation to 80.');
+    if (c.clout < 75) reasons.push('Build worldwide reach (75 out of 100).');
+    if (c.auditHeat >= 50) reasons.push('Clear major audit trouble first.');
+  }
+  if (c.debt.units >= c.valuation.units) reasons.push('Bring company debt below its value.');
+  if (c.treasury.units < cost.units) reasons.push(`Save ${formatMoney(cost, { date: sim.state.day })} in company cash for the next step.`);
+  return { current, next, ready: reasons.length === 0, reasons, cost };
+}
+
+function advanceBusinessScaleCore(sim: Sim, companyId: string, actionId?: string): void {
+  const c = company(sim, companyId); const gate = businessScaleReadiness(sim, companyId);
+  if (!gate.next || !gate.ready) throw new Error(gate.reasons.join(' '));
+  c.treasury = money(c.treasury.currency, c.treasury.units - gate.cost.units);
+  c.scaleTier = gate.next;
+  c.clout = clamp(c.clout + (gate.next === 'global' ? 12 : 5), 0, 100);
+  c.reputation = clamp(c.reputation + 2, 0, 100);
+  if (actionId) recordBusinessEconomyShock(sim, actionId, { city: c.city, sector: c.sector, outputBp: gate.next === 'global' ? 25 : gate.next === 'national' ? 12 : 5, jobsBp: gate.next === 'global' ? 20 : 4, confidence: gate.next === 'global' ? 5 : 2, months: 18 });
+  log(sim, { kind: 'milestone', title: `${c.name} reaches ${gate.next} scale`, text: `The business paid ${formatMoney(gate.cost, { date: sim.state.day })} and proved it can grow beyond its last market.`, significance: 4, eventId: 'business_scale_milestone' });
+  notice(sim, 'Business growth', `${c.name} reaches ${gate.next} scale`, 'A new market is open. The next step will need stronger results and a much larger team.');
 }
 
 function quarterlyActionCore(sim: Sim, companyId: string, action: 'research' | 'marketing' | 'cost_cuts' | 'layoffs', actionId?: string): void {
@@ -248,7 +431,7 @@ function scaleBusinessToFranchiseCore(sim: Sim, concept: 'coffee' | 'convenience
   }[concept];
   const cost = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), specs.weeks);
   if (sim.state.player.money.units < cost.units) throw new Error('You do not have enough personal capital for the franchise fee.');
-  const c = foundBusinessCore(sim, specs.name, specs.sector, cost, sim.state.player.neighbourhood, actionId); c.marginBp = Math.round(c.marginBp * (1 - specs.royalty)); c.units = 1;
+  const c = foundBusinessCore(sim, specs.name, specs.sector, cost, sim.state.player.neighbourhood, actionId); c.royaltyBp = Math.round(specs.royalty * 10_000); c.units = 1;
   notice(sim, 'Franchise office', 'Agreement signed', `The franchise royalty is ${Math.round(specs.royalty * 100)}% of operating revenue.`);
   return c;
 }
@@ -533,6 +716,7 @@ const MONTHS_TO_FOLD = 6;
 /** The end of a firm that could not pay: limited liability, so the owner loses the firm and what they put in, no more. */
 function foldCompany(sim: Sim, c: BusinessCompany): void {
   c.folded = true;
+  for (const deal of ledger(sim).deals ?? []) if (deal.companyId === c.id && deal.status === 'active') { deal.status = 'dropped'; deal.outcome = 'the company closed'; }
   c.status = 'exited';
   c.playerManaged = false;
   c.equityPct = 0;
@@ -551,6 +735,10 @@ function foldCompany(sim: Sim, c: BusinessCompany): void {
 function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMonth: number): string[] {
   tickCityEconomy(sim, atMonth);
   const notable: string[] = [];
+  for (const deal of ledger(sim).deals ?? []) if (deal.status === 'active' && sim.state.day >= deal.endsDay) {
+    deal.status = 'completed'; deal.outcome = 'completed';
+    notable.push(`${company(sim, deal.companyId).name}: the ${deal.product} deal has run its course.`);
+  }
   const year = yearOfDay(sim.state.day);
   const baseMacro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
   const macro = baseMacro * (1 + (sim.state.world?.economy?.businessBp ?? 0) / 10_000);
@@ -571,6 +759,17 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
         c.auditHeat = clamp(c.auditHeat + 1.5, 0, 100);
       }
     }
+    const manager = c.executives.find((executive) => executive.npcId === c.managementNpcId);
+    if (!custody && manager) {
+      custodyFactor = 0.85 + manager.competence / 600;
+      if (rng.chance(clamp((100 - manager.loyalty + manager.scandalRisk) / 1000, 0.01, 0.12))) {
+        const skim = multiply(c.treasury, 0.01);
+        c.treasury = money(c.treasury.currency, c.treasury.units > skim.units ? c.treasury.units - skim.units : 0n);
+        c.auditHeat = clamp(c.auditHeat + 2, 0, 100);
+        notable.push(`${c.name}: the manager’s accounts do not quite add up.`);
+      }
+    }
+    if (c.crimeFront) c.auditHeat = clamp(c.auditHeat + 0.4 + sim.state.player.paths.crime.heat / 140, 0, 100);
     const disruption = c.supplierStrategy === 'discount' && rng.chance(0.02);
     const flowResult = operatingFlow(sim, c, disruption, custodyFactor, macro);
     const { revenue, costs } = flowResult;
@@ -587,8 +786,8 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
       c.quarterToDateRevenue = zero(c.treasury.currency); c.quarterToDateCosts = zero(c.treasury.currency); c.operatingMonths = 0;
       c.dividendYield = clamp(c.quarterlyRevenue.units > 0n ? Number(c.quarterlyRevenue.units - c.quarterlyCosts.units) / Number(c.valuation.units || 1n) * 4 : 0, 0, 0.12);
       const dividend = multiply(c.valuation, c.dividendYield / 4);
-      if (dividend.units > 0n && c.treasury.units > dividend.units) sweepDividendCore(sim, c.id, dividend);
-      notable.push(`${c.name} took ${formatMoney(c.quarterlyRevenue, { date: sim.state.day })} this quarter and cost ${formatMoney(c.quarterlyCosts, { date: sim.state.day })} to run.`);
+      if (yours && dividend.units > 0n && c.treasury.units > dividend.units) sweepDividendCore(sim, c.id, dividend);
+      if (yours) notable.push(`${c.name} took ${formatMoney(c.quarterlyRevenue, { date: sim.state.day })} this quarter and cost ${formatMoney(c.quarterlyCosts, { date: sim.state.day })} to run.`);
     }
     c.auditHeat = clamp(c.auditHeat + (c.sector === 'finance' && c.debt.units > c.valuation.units ? 2 : -0.5), 0, 100);
     const growth = c.sector === 'tech' || c.sector === 'media' ? 1.025 : 1.012;
@@ -656,14 +855,18 @@ function operatingFlow(sim: Sim, c: BusinessCompany, disruption: boolean, custod
   const baseMacro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
   const macro = macroOverride ?? baseMacro * (1 + (sim.state.world?.economy?.businessBp ?? 0) / 10_000);
   const cloutFactor = c.sector === 'media' || c.sector === 'tech' ? 1 + c.clout / 300 : 1;
+  const sportsBrandFactor = sim.state.player.football?.tier === 4 && ['retail', 'media', 'hospitality'].includes(c.sector) ? 1.04 : 1;
   const policy = c.sector === 'logistics' || c.sector === 'finance' ? 1 - sim.state.policyModifiers.incomeTaxBp / 50000 : 1;
-  const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * Math.max(0.4, policy) * macro * demand * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
+  const dealReach = (ledger(sim).deals ?? []).filter((deal) => deal.companyId === c.id && deal.status === 'active' && deal.endsDay >= sim.state.day).reduce((sum, deal) => sum + deal.reach, 0);
+  const dealFactor = 1 + Math.min(0.25, dealReach / 1000);
+  const revenue = convert(sim, multiply(weekly, 4 * c.units * sectorYield[c.sector] * (c.marginBp / 2800) * (1 + c.marketingBp / 25000) * (0.85 + c.staffMorale / 400) * cloutFactor * dealFactor * sportsBrandFactor * Math.max(0.4, policy) * macro * demand * (disruption ? 0.82 : 1) * custodyFactor), c.treasury.currency);
   const rent = c.sector === 'property' ? zero(c.treasury.currency) : convert(sim, multiply(weekly, 4 * c.units * 0.1 * rentFactor), c.treasury.currency);
   const wageMultiplier = (c.staffAgreement === 'union' ? 1.1 : c.staffAgreement === 'lean' ? 0.92 : 1) * (1 + (sim.state.policyModifiers.businessCostBp ?? 0) / 10_000);
   const wageCost = convert(sim, multiply(c.weeklyWage, c.staff * 4 * wageMultiplier), c.treasury.currency);
   const supplierCost = multiply(revenue, c.supplierStrategy === 'resilient' ? 0.05 : c.supplierStrategy === 'discount' ? 0.01 : 0.03);
   const interest = multiply(c.debt, 0.005);
-  const costs = add(add(add(wageCost, interest), supplierCost), rent);
+  const royalty = multiply(revenue, (c.royaltyBp ?? 0) / 10_000);
+  const costs = add(add(add(add(wageCost, interest), supplierCost), rent), royalty);
   return { revenue, costs, profit: money(revenue.currency, revenue.units - costs.units), rent };
 }
 
@@ -678,7 +881,7 @@ type ActionData = ActionInputs;
 
 const ACTION_KINDS = [
   'found', 'inject_capital', 'issue_debt', 'tune_operations', 'appoint_executive', 'supplier_strategy', 'staff_agreement',
-  'crime_front', 'scale', 'quarterly', 'franchise', 'acquire', 'buyout', 'private_venture', 'exit', 'dividend', 'ipo',
+  'crime_front', 'scale', 'scale_tier', 'quarterly', 'franchise', 'acquire', 'buyout', 'private_venture', 'notable_deal', 'manager', 'sell_ownership', 'inherit_ownership', 'divorce_ownership', 'exit', 'dividend', 'ipo',
   'buy_position', 'buy_market_asset', 'open_option', 'close_option', 'repay_debt', 'sell_position', 'market_result',
   'market_portfolio_result', 'monthly_tick', 'executive_monthly', 'story_choice',
 ] as const;
@@ -724,11 +927,32 @@ function resolveBusinessHandler(sim: Sim, request: QueuedRequest, rng: RandomStr
       case 'staff_agreement': chooseStaffAgreementCore(sim, stringField(payload, 'companyId'), stringField(payload, 'agreement') as BusinessCompany['staffAgreement']); return businessResult('staff_terms_changed', 'Staff terms updated', 'The new staff agreement changes costs and morale.', {}, refs);
       case 'crime_front': linkCrimeFrontCore(sim, stringField(payload, 'companyId')); return businessResult('front_linked', 'Business linked to Crime', 'The cash business is now linked to the operation, with more audit risk.', {}, refs, 'warning', 3);
       case 'scale': scaleBusinessCore(sim, stringField(payload, 'companyId'), Number(payload.units), request.id); return businessResult('expanded', 'Business expanded', 'The company has opened more operating capacity.', {}, refs, 'good', 3);
+      case 'scale_tier': advanceBusinessScaleCore(sim, stringField(payload, 'companyId'), request.id); return businessResult('scale_reached', 'A bigger market opened', 'The business has reached its next growth stage.', {}, refs, 'good', 4);
       case 'quarterly': quarterlyActionCore(sim, stringField(payload, 'companyId'), stringField(payload, 'action') as 'research' | 'marketing' | 'cost_cuts' | 'layoffs', request.id); return businessResult('quarterly_plan_set', 'Company plan changed', 'The chosen work plan is in place for the next quarter.', {}, refs);
       case 'franchise': { const c = scaleBusinessToFranchiseCore(sim, stringField(payload, 'concept') as 'coffee' | 'convenience' | 'gym' | 'parcel', request.id); return businessResult('franchise_started', `${c.name} opened`, 'The franchise agreement is active and the first site is trading.', { companyId: c.id }, { businessIds: [c.id], places: [c.city, c.neighbourhood] }, 'good', 3); }
       case 'acquire': { const c = acquireBusinessCore(sim, stringField(payload, 'companyId')); return businessResult('acquired', `${c.name} is yours`, 'The ownership transfer is complete.', { companyId: c.id }, refs, 'good', 3); }
       case 'buyout': { const c = buyoutListingCore(sim, stringField(payload, 'listingId') as (typeof BUYOUT_BOARD)[number]['id'], Number(payload.offerMultiplier ?? 1), request.id); return businessResult('bought_out', `${c.name} bought`, 'The company and its staff have transferred to you.', { companyId: c.id }, { businessIds: [c.id], places: [c.city, c.neighbourhood] }, 'good', 3); }
       case 'private_venture': { const p = investPrivateVentureCore(sim, stringField(payload, 'listingId') as (typeof VENTURE_BOARD)[number]['id'], Number(payload.stakePct)); return businessResult('venture_bought', 'Investment recorded', 'Your private company stake is in the portfolio.', { positionId: p.id }, { businessIds: [p.companyId] }, 'good', 2); }
+      case 'notable_deal': {
+        const deal = signBusinessDealCore(sim, stringField(payload, 'companyId'), stringField(payload, 'npcId'), stringField(payload, 'product'), Number(payload.durationMonths), stringField(payload, 'terms') as BusinessDealTerms, rng);
+        const person = sim.state.npcs[deal.notableNpcId]!;
+        return { ...businessResult(deal.status === 'active' ? 'notable_deal_signed' : 'notable_deal_missed', `${company(sim, deal.companyId).name}: ${person.firstName} ${person.surname}`, deal.outcome ?? 'The deal is recorded.', { dealId: deal.id }, { businessIds: [deal.companyId], npcIds: [deal.notableNpcId] }, deal.status === 'active' ? 'good' : 'warning', 3), refs: { businessIds: [deal.companyId], npcIds: [deal.notableNpcId] } };
+      }
+      case 'manager': assignBusinessManagerCore(sim, stringField(payload, 'companyId'), stringField(payload, 'npcId')); return businessResult('manager_assigned', 'Manager appointed', 'Your named manager now runs day-to-day company work.', {}, refs, 'good');
+      case 'sell_ownership': {
+        const price = transferOwnershipCore(sim, stringField(payload, 'companyId'), stringField(payload, 'npcId'), Number(payload.equityPct), 'sale');
+        return businessResult('ownership_sold', 'Company share sold', 'The sale money has reached your personal cash.', { resultUnits: price.units.toString(), resultCurrency: price.currency }, refs, 'neutral', 4);
+      }
+      case 'inherit_ownership': {
+        const recipients = payload.recipients as { npcId: string; equityPct: number }[];
+        if (!Array.isArray(recipients) || !recipients.length) throw new Error('No living heirs were named for the company.');
+        inheritOwnershipCore(sim, stringField(payload, 'companyId'), recipients);
+        return businessResult('ownership_inherited', 'Company passed to family', 'The named heirs now own the company stake.', {}, refs, 'neutral', 4);
+      }
+      case 'divorce_ownership': {
+        const pct = divorceOwnershipCore(sim, stringField(payload, 'companyId'), stringField(payload, 'npcId'), Number(payload.shareOfStake));
+        return businessResult('ownership_split', 'Company stake split', `Your former partner receives ${pct}% of this company.`, {}, refs, 'warning', 3);
+      }
       case 'exit': { const amount = businessExitCore(sim, stringField(payload, 'companyId'), request.id); return businessResult('exited', 'Business sold', 'Your remaining ownership has been sold and the money returned to you.', { resultUnits: amount.units.toString(), resultCurrency: amount.currency }, refs, 'neutral', 4); }
       case 'dividend': sweepDividendCore(sim, stringField(payload, 'companyId'), readMoney(payload.amount)); return businessResult('dividend_paid', 'Cash paid to you', 'Your share of the company payout has reached your personal cash.', {}, refs, 'good');
       case 'ipo': ipoCore(sim, stringField(payload, 'companyId'), Number(payload.soldPct ?? 20)); return businessResult('listed', 'Company listed', 'The company has gone public and can now sell shares.', {}, refs, 'good', 4);
@@ -807,11 +1031,19 @@ export function chooseSupplierStrategy(sim: Sim, companyId: string, strategy: Bu
 export function chooseStaffAgreement(sim: Sim, companyId: string, agreement: BusinessCompany['staffAgreement']): void { runBusinessAction(sim, 'staff_agreement', { companyId, agreement }); }
 export function linkCrimeFront(sim: Sim, companyId: string): void { runBusinessAction(sim, 'crime_front', { companyId }); }
 export function scaleBusiness(sim: Sim, companyId: string, units: number): void { runBusinessAction(sim, 'scale', { companyId, units }); }
+export function advanceBusinessScale(sim: Sim, companyId: string): void { runBusinessAction(sim, 'scale_tier', { companyId }); }
 export function quarterlyAction(sim: Sim, companyId: string, action: 'research' | 'marketing' | 'cost_cuts' | 'layoffs'): void { runBusinessAction(sim, 'quarterly', { companyId, action }); }
 export function scaleBusinessToFranchise(sim: Sim, concept: 'coffee' | 'convenience' | 'gym' | 'parcel'): BusinessCompany { const data = runBusinessAction(sim, 'franchise', { concept }); return company(sim, String(data.companyId)); }
 export function acquireBusiness(sim: Sim, companyId: string): BusinessCompany { runBusinessAction(sim, 'acquire', { companyId }); return company(sim, companyId); }
 export function buyoutListing(sim: Sim, listingId: (typeof BUYOUT_BOARD)[number]['id'], offerMultiplier = 1): BusinessCompany { const data = runBusinessAction(sim, 'buyout', { listingId, offerMultiplier }); return company(sim, String(data.companyId)); }
 export function investPrivateVenture(sim: Sim, listingId: (typeof VENTURE_BOARD)[number]['id'], stakePct: number): PortfolioPosition { const data = runBusinessAction(sim, 'private_venture', { listingId, stakePct }); return businessHoldings(sim).find((position) => position.id === String(data.positionId))!; }
+export function signBusinessDeal(sim: Sim, companyId: string, npcId: string, product: string, durationMonths: number, terms: BusinessDealTerms): BusinessDeal { const data = runBusinessAction(sim, 'notable_deal', { companyId, npcId, product, durationMonths, terms }); return (ledger(sim).deals ??= []).find((deal) => deal.id === String(data.dealId))!; }
+export function assignBusinessManager(sim: Sim, companyId: string, npcId: string): void { runBusinessAction(sim, 'manager', { companyId, npcId }); }
+export function sellBusinessOwnership(sim: Sim, companyId: string, npcId: string, equityPct: number): Money { return resultMoney(runBusinessAction(sim, 'sell_ownership', { companyId, npcId, equityPct })); }
+export function inheritBusinessOwnership(sim: Sim, companyId: string, recipients: { npcId: string; equityPct: number }[]): void { runBusinessAction(sim, 'inherit_ownership', { companyId, recipients }); }
+export function settleBusinessDivorce(sim: Sim, npcId: string, shareOfStake: number): void {
+  for (const c of [...(sim.state.business?.companies ?? [])]) if (c.status !== 'exited' && c.equityPct > 0) runBusinessAction(sim, 'divorce_ownership', { companyId: c.id, npcId, shareOfStake });
+}
 export function businessExit(sim: Sim, companyId: string): Money { return resultMoney(runBusinessAction(sim, 'exit', { companyId })); }
 export function sweepDividend(sim: Sim, companyId: string, amount: Money): void { runBusinessAction(sim, 'dividend', { companyId, amount: packMoney(amount) }); }
 export function ipo(sim: Sim, companyId: string, soldPct = 20): void { runBusinessAction(sim, 'ipo', { companyId, soldPct }); }

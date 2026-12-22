@@ -50,6 +50,7 @@ import { chaptersMonthly, closeChapters } from './chapters';
 import { familyDebtMonthly } from '../systems/family';
 import { dateAppMonthly } from '../systems/dateApp';
 import { ventureMonthly } from '../systems/venture';
+import { migrateLegacyVentureToBusiness } from '../systems/businessVentureAdapter';
 import { studioMonthly } from '../systems/studio';
 import { convertOldService, uniformMonthly } from '../systems/uniform';
 import { warTick } from '../systems/war';
@@ -748,6 +749,8 @@ export class Game {
       this.push(...monthlyWork(sim, this.runner));
       weekTick(sim);
       this.push(...tickPaths(sim));
+      // A start-up that has listed becomes an ordinary company, before the companies' own month.
+      migrateLegacyVentureToBusiness(sim);
       tickBusinesses(sim, monthIndex(from) + m + 1);
       monthlyRipples(sim);
       tickIncidentInvestigations(sim);

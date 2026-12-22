@@ -22,6 +22,7 @@ import { ButtonRow, Facts, Field, Group, LockNote, PanelHead, Pill, Pills, adult
 import { cityName, countryOfCity } from '../world/countries';
 import { founderHolding } from './businessModel';
 import { VenturePanel } from './VenturePanel';
+import { CompanyGrowth } from './CompanyGrowth';
 
 const SECTORS: BusinessCompany['sector'][] = ['hospitality', 'retail', 'franchise', 'media', 'tech', 'logistics', 'finance', 'property'];
 const SECTOR_LABELS: Record<BusinessCompany['sector'], string> = {
@@ -701,6 +702,7 @@ function CompanyCard({ open, game, c, lock, marketStake, run }: { open: boolean;
           <button data-nav type="button" disabled={off} onClick={() => run(() => businessExit(game.sim, c.id), 'Stake sold.')}>Sell founder stake</button>
         </ButtonRow>
       </details>
+      <CompanyGrowth game={game} c={c} off={off} run={run} />
       {c.executives.length > 0 && (
         <>
           <h4>Boardroom</h4>

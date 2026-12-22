@@ -9,6 +9,7 @@ import { isAlive, netWorth, playerAge, type Sim } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
 import { keptEquity, recordFamilyDebt } from './family';
 import { passHeirlooms, playerHeirlooms } from './heirlooms';
+import { inheritBusinessOwnership } from '../world/business';
 
 
 export const CHARITY_ID = 'charity';
@@ -239,6 +240,19 @@ export function settleEstate(sim: Sim): void {
   const heirs = heirEntries.map((entry) => entry.id);
   // Named objects pass by specific bequest or with the estate, even when there is no cash left to divide.
   passHeirlooms(sim, heirEntries);
+  // Company shares follow the same split as the estate; a charity's part goes to the family, who can run a firm.
+  const companyHeirs = heirEntries.filter((entry) => entry.id !== CHARITY_ID);
+  const companyWeight = companyHeirs.reduce((sum, entry) => sum + Math.max(1, entry.weight), 0);
+  for (const company of companyHeirs.length ? s.business?.companies ?? [] : []) {
+    if (company.status === 'exited' || company.equityPct <= 0) continue;
+    let left = company.equityPct;
+    const shares = companyHeirs.map((entry, index) => {
+      const pct = index === companyHeirs.length - 1 ? left : Math.min(left, Math.floor((company.equityPct * Math.max(1, entry.weight)) / companyWeight));
+      left -= pct;
+      return { npcId: entry.id, equityPct: pct };
+    }).filter((share) => share.equityPct > 0);
+    inheritBusinessOwnership(sim, company.id, shares);
+  }
   if (heirs.length === 0) return;
   const estate = add(netWorth(p), portfolioNetWorth(sim));
   if (estate.units <= 0n) {

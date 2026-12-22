@@ -116,6 +116,15 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   delete next.uniform;
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.
   delete next.npcs[heirId];
+  // Their share of the family companies is now the player's own; brothers and sisters keep theirs.
+  for (const company of next.business?.companies ?? []) {
+    const share = company.outsideOwners?.find((owner) => owner.npcId === heirId);
+    if (!share) continue;
+    company.outsideOwners = company.outsideOwners!.filter((owner) => owner !== share);
+    company.equityPct = Math.min(100, company.equityPct + share.equityPct);
+    company.playerManaged = true;
+    delete company.ownerNpcId;
+  }
   relabelFamily(next, heirId);
   let record = next.legacy.find((member) => member.id === child.id);
   if (!record) {

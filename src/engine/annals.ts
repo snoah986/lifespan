@@ -43,6 +43,14 @@ export interface AnnalSnapshot {
 /** Keep the record bounded; a 110-year life is well inside it. */
 const MAX_ANNALS = 130;
 
+/** What the player still owned of a company on the day they died: the estate has passed on, but the life was worth it. */
+function leftOnDeath(state: GameState, companyId: string): number {
+  if (!state.ended) return 0;
+  return (state.business?.ownershipTransfers ?? [])
+    .filter((t) => t.companyId === companyId && t.reason === 'inheritance' && t.day === state.player.deathDay)
+    .reduce((sum, t) => sum + t.equityPct, 0);
+}
+
 /** The player's share of each company they hold, net of that company's debt, in the player's currency. */
 export function businessEquity(state: GameState): Money {
   const currency = state.player.money.currency;
@@ -51,7 +59,7 @@ export function businessEquity(state: GameState): Money {
     if (c.status === 'exited' || c.valuation.currency !== currency) continue;
     const net = c.valuation.units - c.debt.units;
     if (net <= 0n) continue;
-    total = add(total, multiply(money(currency, net), c.equityPct / 100));
+    total = add(total, multiply(money(currency, net), (c.equityPct + leftOnDeath(state, c.id)) / 100));
   }
   return total;
 }

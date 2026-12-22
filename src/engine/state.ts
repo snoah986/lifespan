@@ -1105,12 +1105,27 @@ export interface BusinessCompany {
   /** Custody contingency. If the founder is jailed, an assigned manager or remote oversight prevents severe neglect. */
   custodyOversight?: 'unmanaged' | 'remote' | 'manager';
   custodyManagerId?: string;
+  /** Named NPC who runs day-to-day operations while the player keeps their stake. */
+  managementNpcId?: string;
+  /** Named NPC who owns a transferred company; absent means the player still owns it. */
+  ownerNpcId?: string;
+  outsideOwners?: { npcId: string; equityPct: number }[];
+  crimeFront?: boolean;
+  /** Franchise cut taken from gross operating revenue, in basis points. */
+  royaltyBp?: number;
+  scaleTier?: 'neighbourhood' | 'city' | 'national' | 'global';
 }
 export interface BusinessExecutive { npcId: string; title: string; competence: number; loyalty: number; scandalRisk: number; }
 export interface PortfolioPosition { id: string; companyId: string; kind: 'public_stock' | 'private_equity' | 'memecoin' | 'index_fund' | 'sector_stock'; equityPct: number; invested: Money; shares: number; currentValue: Money; assetId?: string; }
 export interface MarketAsset { id: string; ticker: string; name: string; sector: BusinessCompany['sector'] | 'index' | 'memecoin'; city: City; currency: Money['currency']; price: Money; volatility: number; priceHistory?: { day: Day; price: Money }[]; }
 export interface OptionContract { id: string; assetId: string; side: 'call' | 'put'; strike: Money; premiumPaid: Money; currentValue: Money; contracts: number; openedDay: Day; expiryDay: Day; status: 'open' | 'closed' | 'expired'; closedPayout?: Money; }
-export interface BusinessLedger { companies: BusinessCompany[]; positions: PortfolioPosition[]; marketAssets?: MarketAsset[]; optionContracts?: OptionContract[]; }
+export interface BusinessDeal {
+  id: string; companyId: string; notableNpcId: string; product: string;
+  durationMonths: number; terms: 'cash' | 'balanced' | 'reach'; cashCost: Money; reach: number; risk: number;
+  signedDay: Day; endsDay: Day; status: 'active' | 'completed' | 'dropped'; outcome?: string;
+}
+export interface BusinessOwnershipRecord { id: string; companyId: string; npcId: string; equityPct: number; price: Money; day: Day; reason: 'sale' | 'inheritance' | 'divorce'; }
+export interface BusinessLedger { companies: BusinessCompany[]; positions: PortfolioPosition[]; marketAssets?: MarketAsset[]; optionContracts?: OptionContract[]; deals?: BusinessDeal[]; ownershipTransfers?: BusinessOwnershipRecord[]; }
 export type WarPlan = 'attack' | 'hold' | 'supply' | 'air' | 'sea' | 'target_civilians' | 'mistreat_prisoners' | 'banned_weapons';
 export type WarPhase = 'opening' | 'stalemate' | 'advance' | 'retreat' | 'peace_talks' | 'ended';
 export type WarGoal = 'take_region' | 'hold_regions' | 'force_terms' | 'defend_ally';
@@ -1316,6 +1331,8 @@ export interface VentureState {
   raisedWeeks: number;
   status: 'operating' | 'exited';
   lastLaunchDay?: Day;
+  /** The company it became when it listed; the start-up record is closed from then on. */
+  businessCompanyId?: string;
 }
 
 export interface StudioTalent { id: string; name: string; genre: string; fame: number; costWeeks: number; signedDay: Day; /** The person behind the name; absent in older saves. */ npcId?: string; }
@@ -1605,6 +1622,8 @@ export function deserialiseState(json: string): GameState {
   state.business ??= { companies: [], positions: [] };
   state.business.marketAssets ??= [];
   state.business.optionContracts ??= [];
+  state.business.deals ??= [];
+  state.business.ownershipTransfers ??= [];
   for (const company of state.business.companies) {
     company.businessType ??= company.id.startsWith('venture_') ? 'startup' : company.sector === 'franchise' ? 'franchise' : company.sector === 'property' ? 'property' : 'local';
     company.neighbourhood ??= company.city === state.city
@@ -1620,6 +1639,8 @@ export function deserialiseState(json: string): GameState {
     company.sharePrice ??= { currency, units: company.valuation.units / 1000n || 1n };
     company.dividendYield ??= 0.02;
     company.publicFloatPct ??= company.public ? 20 : 0;
+    company.outsideOwners ??= [];
+    company.scaleTier ??= company.units >= 15 ? 'national' : company.units >= 3 ? 'city' : 'neighbourhood';
     company.reputation ??= 60;
     company.status ??= 'operating';
     company.playerManaged ??= true;
