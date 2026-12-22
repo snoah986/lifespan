@@ -1032,6 +1032,8 @@ export interface BusinessCompany {
   marginBp: number; marketingBp: number; staffMorale: number; reputation: number; status: 'operating' | 'distressed' | 'exited';
   /** Months in a row owing more than the firm is worth; the bank closes it after six. */
   monthsUnder?: number;
+  /** When each quarterly decision was last taken; one of each a quarter. */
+  decided?: Partial<Record<'research' | 'marketing' | 'cost_cuts' | 'layoffs', Day>>;
   /** Went under. */
   folded?: boolean;
   playerManaged: boolean; executives: BusinessExecutive[];

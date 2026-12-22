@@ -112,7 +112,7 @@ export function PeopleWeb({ state }: { state: GameState }) {
     .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
   const series = lifeSeries(state);
   return (
-    <Group title="Your web" meta={`${nodes.length} people`} collapsible open>
+    <Group title="Your web" meta={`The ${nodes.length} closest`} collapsible open>
       <Network nodes={nodes} centre={state.player.firstName} />
       <div className="web-trends">
         <div>

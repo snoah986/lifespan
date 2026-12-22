@@ -112,7 +112,7 @@ function PowerPlays({ game, onChange }: { game: Game; onChange: () => void }) {
             key={id}
             label={CAREER_MOVES[id].label}
             hint={CAREER_MOVES[id].hint}
-            reason={!job ? 'No job to play politics in.' : locked ? 'Answer the card in front of you first.' : undefined}
+            reason={!job ? 'You need a job first.' : locked ? 'Answer the card in front of you first.' : undefined}
             onClick={() => play(id)}
           />
         ))}

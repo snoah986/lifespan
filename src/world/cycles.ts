@@ -56,6 +56,9 @@ export function policyRateBp(sim: Sim): number {
   return Math.max(50, base + macroState(sim.state).rateBp);
 }
 
+/** Rising prices and lost jobs wear people down; nobody stays cheerful through them. */
+const CYCLE_DRAG: Partial<Record<MacroCycle, number>> = { inflation: 9, recession: 2 };
+
 /** Confidence, from unrest, a war and the mood of the street. */
 function confidenceNow(sim: Sim): number {
   const s = sim.state;
@@ -64,7 +67,7 @@ function confidenceNow(sim: Sim): number {
   const war = (world.wars ?? []).some((entry) => entry.endedDay === undefined);
   const drift = sim.rng.macro.int(-8, 8);
   const unrest = s.policyModifiers.unrestBp / 120;
-  return Math.round(Math.max(0, Math.min(100, saved * 0.72 + 18 + drift - unrest - (war ? 18 : 0))));
+  return Math.round(Math.max(0, Math.min(100, saved * 0.72 + 18 + drift - unrest - (war ? 18 : 0) - (CYCLE_DRAG[world.economy?.cycle ?? 'recovery'] ?? 0))));
 }
 
 function nextCycle(current: MacroCycle, confidence: number, atWar: boolean, rng: Sim['rng']['macro']): MacroCycle {

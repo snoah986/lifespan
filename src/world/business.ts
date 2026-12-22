@@ -205,8 +205,17 @@ function scaleBusinessCore(sim: Sim, companyId: string, units: number, actionId?
   log(sim, { kind: 'milestone', title: `${c.name} expands`, text: `${addUnits} operating unit${addUnits === 1 ? '' : 's'} added for ${formatMoney(cost, { date: sim.state.day })}; indicative valuation rises by 15% of expansion cost.`, significance: 3, eventId: 'business_expansion' });
 }
 
+/** The same decision can only be taken once a quarter (undefined = go ahead). */
+export function quarterlyBlocker(sim: Sim, c: BusinessCompany, action: 'research' | 'marketing' | 'cost_cuts' | 'layoffs'): string | undefined {
+  const last = c.decided?.[action];
+  return last !== undefined && sim.state.day - last < 91 ? 'You did this within the last three months. Give it time to show.' : undefined;
+}
+
 function quarterlyActionCore(sim: Sim, companyId: string, action: 'research' | 'marketing' | 'cost_cuts' | 'layoffs', actionId?: string): void {
   const c = company(sim, companyId);
+  const why = quarterlyBlocker(sim, c, action);
+  if (why) throw new Error(why);
+  c.decided = { ...c.decided, [action]: sim.state.day };
   const staffBefore = c.staff;
   adjustOwnerStress(sim, action === 'layoffs' ? 4 : action === 'cost_cuts' ? 2 : 1);
   if (action === 'research') { spendCompany(c, multiply(c.treasury, 0.08)); c.valuation = multiply(c.valuation, 1.06); c.clout = Math.min(100, c.clout + 3); }

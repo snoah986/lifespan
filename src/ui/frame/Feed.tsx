@@ -209,11 +209,13 @@ export function shiftChips(s: GameState, item: FeedItem): Chip[] {
   return out;
 }
 
+const isPartner = (n: { bond: string }): boolean => n.bond === 'spouse' || n.bond === 'partner';
+
 /** Who is in the life now: the people who feel most strongly about you, either way. */
 function YourPeople({ state: s, onPage }: { state: GameState; onPage: (p: PageId) => void }) {
   const people = Object.values(s.npcs)
     .filter((n) => isAlive(n) && (n.bond !== 'acquaintance' || Math.abs(n.relationship) >= 25))
-    .sort((a, b) => Math.abs(b.relationship) - Math.abs(a.relationship) || a.id.localeCompare(b.id))
+    .sort((a, b) => Number(isPartner(b)) - Number(isPartner(a)) || Math.abs(b.relationship) - Math.abs(a.relationship) || a.id.localeCompare(b.id))
     .slice(0, 6);
   const { openPerson } = useProfiles();
   if (!people.length) return null;

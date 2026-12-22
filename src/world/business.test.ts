@@ -280,4 +280,15 @@ describe('business, campaigns, and justice ledger', () => {
     expect(g.state.player.money.units).toBe(cash);
     expect(g.state.log.some((entry) => entry.eventId === 'business_folded')).toBe(true);
   });
+
+  it('allows each quarterly decision once a quarter, so clicks cannot be stacked in a day', () => {
+    const g = fresh('business-once-a-quarter');
+    const c = foundBusiness(g.sim, 'Patient Shop', 'retail', money('GBP', 10_000_000n));
+    quarterlyAction(g.sim, c.id, 'research');
+    const value = c.valuation.units;
+    expect(() => quarterlyAction(g.sim, c.id, 'research')).toThrow(/three months/);
+    expect(c.valuation.units).toBe(value);
+    g.state.day = addMonths(g.state.day, 4);
+    expect(() => quarterlyAction(g.sim, c.id, 'research')).not.toThrow();
+  });
 });
