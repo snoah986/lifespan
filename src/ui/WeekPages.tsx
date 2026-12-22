@@ -7,7 +7,6 @@ import type { Game } from '../engine/game';
 import { JOB_HOURS, type Commitment } from '../systems/week';
 import type { Intensity } from '../minigames/types';
 import { Market } from './CareerPanel';
-import { FootballGroup } from './FootballPanel';
 import { ActionRow } from './SchoolPanel';
 import { Action, Group, PanelHead } from './kit';
 import { COMMITMENT_PAGE, openDoors, workMenu } from './frame/workMenu';
@@ -143,7 +142,7 @@ export function ClubsPage({ game, onChange, onPage }: { game: Game; onChange: ()
           </div>
         </Group>
       )}
-      {playing ? <Group title="Football"><Action label="Go to Football" hint="Your club, matches and training." onClick={() => onPage('football')} /></Group> : <FootballGroup game={game} onChange={onChange} />}
+      {(playing || game.age <= 25) && <Group title="Football"><Action label={playing ? 'Go to Football' : 'Find a football club'} hint={playing ? 'Your club, matches and training.' : 'Local sides take anyone who turns up.'} onClick={() => onPage('football')} /></Group>}
     </div>
   );
 }

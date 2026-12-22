@@ -5,6 +5,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import type { Game } from '../engine/game';
+import { footballIsLiving, footballIsMain, footballJob, footballWage } from '../systems/footballPay';
+import type { PageId } from './frame/sections';
 import { yearOfDay } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
 import { weeklyWage } from '../engine/sim';
@@ -293,7 +295,22 @@ function Forces({ game, onChange, onPlay }: { game: Game; onChange: () => void; 
   );
 }
 
-export function CareerPanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
+/** Football is the living, or the better paid half of it: the work itself is on the Football page. */
+function FootballWork({ game, onPage }: { game: Game; onPage: (page: PageId) => void }) {
+  const s = game.state;
+  const work = footballJob(s);
+  if (!work) return null;
+  return (
+    <Group title={work.title} meta={work.club}>
+      <p className="meta">
+        Paid {formatMoney(footballWage(s), { date: s.day })} a week before tax, under contract until {work.until}. There is no office: matches, training and terms are on the Football page.
+      </p>
+      <Action label="Go to Football" hint="The next match, the table and your contract." onClick={() => onPage('football')} />
+    </Group>
+  );
+}
+
+export function CareerPanel({ game, onChange, onPlay, onPage }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void; onPage: (page: PageId) => void }) {
   const [tab, setTab] = useState<CareerTab>('overview');
   return (
     <div className="career-workspace">
@@ -318,9 +335,10 @@ export function CareerPanel({ game, onChange, onPlay }: { game: Game; onChange: 
       <div className="sub-tab-body" role="tabpanel" aria-label={CAREER_TABS.find((entry) => entry.id === tab)?.label}>
         {tab === 'overview' && (
           <>
-            <JobHero game={game} />
+            {footballIsMain(game.state) && <FootballWork game={game} onPage={onPage} />}
+            {!footballIsLiving(game.state) && <JobHero game={game} />}
             <Spotlight game={game} />
-            <PowerPlays game={game} onChange={onChange} />
+            {game.state.player.job && <PowerPlays game={game} onChange={onChange} />}
           </>
         )}
         {tab === 'forces' && <Forces game={game} onChange={onChange} onPlay={onPlay} />}

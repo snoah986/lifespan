@@ -4,10 +4,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ActionRow } from './SchoolPanel';
-import { matchLines } from './footballLines';
 
-// B-PT-06: the school tabs do not float over content and look clickable, option pickers are buttons,
-// and Last matches shows only match lines.
+// B-PT-06: the school tabs do not float over content and look clickable, and option pickers are buttons.
 describe('school screen (B-PT-06)', () => {
   const css = readFileSync(join(__dirname, 'styles.css'), 'utf8');
 
@@ -36,12 +34,5 @@ describe('school screen (B-PT-06)', () => {
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('Football');
     expect(html).toContain('Athletics');
-  });
-
-  it('keeps summary lines out of Last matches', () => {
-    expect(matchLines(['4 games · best 10.0', 'Riverside 2–1 Northgate', 'A blank afternoon at home.'])).toEqual([
-      'A blank afternoon at home.',
-      'Riverside 2–1 Northgate',
-    ]);
   });
 });

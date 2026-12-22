@@ -53,7 +53,7 @@ import { LawPanel } from './LawPanel';
 import { MilitaryPanel } from './MilitaryPanel';
 import { SpyPanel } from './SpyPanel';
 import { StudioPanel } from './StudioPanel';
-import { FootballWorkspace } from './FootballWorkspace';
+import { FootballPage } from './FootballPage';
 import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/Shell';
 import { isPriorityTransmission } from './shell/domains';
 import { workMenu } from './frame/workMenu';
@@ -81,6 +81,12 @@ interface ActiveShift {
   input: MinigameInput;
   rng: RandomStream;
   kind: 'shift' | 'path' | 'bridge';
+}
+
+/** A key moment of a football match being played on the pitch (systems/footballMoments.ts). */
+interface ActiveMoment {
+  module: MinigameModule<HTMLElement>;
+  session: NonNullable<ReturnType<Game['beginMoment']>>;
 }
 
 type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'studio' | 'phone' | 'social' | 'shop';
@@ -148,6 +154,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const [shiftModule, setShiftModule] = useState<MinigameModule<HTMLElement>>();
   const [shift, setShift] = useState<ActiveShift>();
   const [shiftNote, setShiftNote] = useState<string>();
+  const [moment, setMoment] = useState<ActiveMoment>();
+  const isMoment = (id: string) => id === 'moments' && card?.eventId === 'football_matchday';
   useEffect(() => {
     let live = true;
     setShiftModule(undefined);
@@ -193,6 +201,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   };
   /** A card choice that can be played (trial, parole board, press): launch it, or answer it the ordinary way. */
   const chooseOrPlay = (id: string) => {
+    if (isMoment(id)) { void findPlayable(['swipe_moment']).then((found) => (found ? nextMoment(found.module) : choose(id))); return; }
     const spec = game.cardSession(id);
     if (!spec) { choose(id); return; }
     void findPlayable([game.bridgeArchetype(spec)]).then((found) => {
@@ -201,6 +210,17 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       setShiftNote(undefined);
       setShift({ module: found.module, ...begun, kind: 'bridge' });
     });
+  };
+  /** Each chance opens after the last; when they are used up (or left), the match card is answered. */
+  const nextMoment = (module: MinigameModule<HTMLElement>) => {
+    const session = game.beginMoment();
+    if (session) setMoment({ module, session });
+    else endMoment();
+  };
+  const endMoment = (settled = false) => {
+    setMoment(undefined);
+    if (settled) refresh();
+    else choose('moments');
   };
   const endShift = (note: string, kind: ActiveShift['kind']) => {
     const resolvedCard = kind === 'bridge' ? game.currentCard : undefined;
@@ -264,8 +284,28 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         if (choice && !choice.disabled) chooseOrPlay(choice.id);
       },
     },
-    !shift && !drawerOpen,
+    !shift && !moment && !drawerOpen,
   );
+
+  if (moment) {
+    const { input, rng } = moment.session;
+    return (
+      <MinigameErrorBoundary key={input.sessionId} onFailure={() => endMoment()}>
+        <MinigameHost
+          module={moment.module}
+          input={input}
+          rng={rng}
+          onFinish={(result) => {
+            const before = snapshotFor(game);
+            const { more } = game.recordMoment(result);
+            if (more) nextMoment(moment.module);
+            else { setSnapshot(before); endMoment(true); }
+          }}
+          onAbandon={() => endMoment()}
+        />
+      </MinigameErrorBoundary>
+    );
+  }
 
   if (shift) {
     return (
@@ -332,12 +372,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'clubs' && <ClubsPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} />}
               {activePage === 'doors' && <DoorsPage game={game} onPage={changePage} />}
-              {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
+              {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} />}
               {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'phone' && <PhonePage game={game} onChange={refresh} />}
               {activePage === 'social' && <SocialPage game={game} onChange={refresh} />}
               {activePage === 'shop' && <ShopPage game={game} onChange={refresh} />}
-              {activePage === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
+              {activePage === 'football' && <FootballPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
               {activePage === 'property' && <PropertyPanel game={game} onChange={refresh} />}
@@ -440,7 +480,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           cardDay={cardDay}
           note={advanceNote}
           snapshot={snapshot}
-          playable={(choiceId) => Boolean(game.cardSession(choiceId))}
+          playable={(choiceId) => isMoment(choiceId) || Boolean(game.cardSession(choiceId))}
           onChoose={chooseOrPlay}
           onContinue={acknowledge}
         />

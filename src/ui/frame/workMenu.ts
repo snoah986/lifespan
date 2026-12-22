@@ -11,7 +11,6 @@ import { currentOffice } from '../../paths/politics';
 import { militaryRules } from '../../systems/military';
 import { byRegion } from '../../world/countries';
 import { roomFor, type CommitmentKind } from '../../systems/week';
-import { footballIsLiving } from '../../systems/footballPay';
 import type { PageDef, PageId } from './sections';
 
 /** Where each part of the week is run from. */
@@ -83,7 +82,7 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
 
   const careerOpen = !later.includes('career');
   if (kinds.has('job') && p.job) pages.push({ id: 'career', label: careerById(p.job.careerId)?.titles[p.job.level] ?? 'Your job' });
-  else if (careerOpen && age >= 16 && !footballIsLiving(s)) more.push({ id: 'career', label: 'Work record', hint: 'Past jobs, reputation and what an interview asks about.' });
+  else if (careerOpen && age >= 16) more.push({ id: 'career', label: 'Work record', hint: 'Past jobs, reputation and what an interview asks about.' });
 
   const oldEnough = age >= militaryRules(game.sim).minAge;
   if (kinds.has('military')) pages.push({ id: 'service', label: 'In uniform' });

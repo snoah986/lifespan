@@ -9,10 +9,11 @@
  *
  * Presentation only — every action calls back into Play/Game.
  */
+import { footballIsMain, footballJob, footballWage } from '../../systems/footballPay';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Game } from '../../engine/game';
 import type { Card } from '../../engine/state';
-import { currencySymbol, formatMoney, toMajor } from '../../engine/money';
+import { add, currencySymbol, formatMoney, toMajor } from '../../engine/money';
 import { estateValue } from '../../engine/annals';
 import { careerById } from '../../data/careers';
 import { weeklyWage } from '../../engine/sim';
@@ -142,8 +143,8 @@ export function WorkspaceHeader({
     { label: 'Royalties', value: `${Math.round(s.studio?.royaltiesWeeks ?? 0)}w / week` },
     { label: 'Reputation', value: `${Math.round(s.studio?.reputation ?? 0)}%` },
   ] : activeTab === 'career' ? [
-    { label: 'Current role', value: s.player.job ? careerById(s.player.job.careerId)?.titles[s.player.job.level] ?? s.player.job.careerId : 'Between jobs' },
-    { label: 'Weekly pay', value: formatMoney(weeklyWage(game.sim), { date: s.day }) },
+    { label: 'Current role', value: footballIsMain(s) ? footballJob(s)?.title ?? 'Footballer' : s.player.job ? careerById(s.player.job.careerId)?.titles[s.player.job.level] ?? s.player.job.careerId : 'Between jobs' },
+    { label: 'Weekly pay', value: formatMoney(add(weeklyWage(game.sim), footballWage(s)), { date: s.day }) },
     { label: 'Stress', value: `${Math.round(s.player.stress)}%` },
   ] : def.telemetry(s);
   return (

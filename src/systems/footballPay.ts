@@ -65,6 +65,17 @@ export function footballIsLiving(s: GameState): boolean {
   return Boolean(f.me?.fullTime && f.me.contract);
 }
 
+/** What football makes the player, in one line for the pages that show a job. */
+export function footballJob(s: GameState): { title: string; club: string; until: number } | undefined {
+  const f = s.player.football;
+  const c = footballContract(s);
+  if (!f || !c) return undefined;
+  const until = yearOfDay(c.untilDay);
+  if (f.stopped) return { title: f.after?.manager?.role === 'manager' ? 'Football manager' : 'Youth team coach', club: Object.values(s.footballWorld ?? {}).map((w) => w?.clubs[c.clubId]?.name).find(Boolean) ?? f.club, until };
+  if (c.weeklyWage.units <= 0n || f.tier < 2 || f.tier === 3) return undefined;
+  return { title: f.me?.fullTime ? 'Professional footballer' : 'Part-time footballer', club: f.club, until };
+}
+
 /** Why an ordinary job is not on the table (undefined = it is). */
 export function footballBarsJobs(s: GameState): string | undefined {
   if (!footballIsLiving(s)) return undefined;
@@ -77,6 +88,9 @@ export function footballLeads(s: GameState, jobWage: Money): boolean {
   const wage = footballWage(s);
   return wage.units > 0n && (jobWage.units === 0n || compare(wage, jobWage) > 0) && s.player.birthDay + 16 * 365 < s.day;
 }
+
+/** The same answer for screens, which read what the last tick decided. */
+export const footballIsMain = (s: GameState): boolean => footballIsLiving(s) || Boolean(!s.player.football?.stopped && s.player.football?.me?.isMainCareer && footballContract(s));
 
 /** How the season is going, 0–1, for the paths that used to read a job's performance. */
 export function footballForm(s: GameState): number | undefined {

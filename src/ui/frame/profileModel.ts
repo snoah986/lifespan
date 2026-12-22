@@ -5,6 +5,7 @@
 import type { Game } from '../../engine/game';
 import { estateValue } from '../../engine/annals';
 import { formatMoney, fromMajor } from '../../engine/money';
+import { footballIsMain } from '../../systems/footballPay';
 import { careerById } from '../../data/careers';
 import { PATH_IDS, PATH_LABELS, rankTitle, type PathId } from '../../paths/types';
 import { isAlive, type Sim } from '../../engine/sim';
@@ -17,6 +18,8 @@ export function wishLines(game: Game): string[] {
   const job = p.job;
   const career = job && careerById(job.careerId);
   if (job && career && job.level < 2) out.push(`You would like to be made ${career.titles[job.level + 1]} before long.`);
+  const football = p.football && !p.football.stopped ? p.football : undefined;
+  if (football && footballIsMain(s)) out.push(`You would like to win something with ${football.club}.`);
   for (const id of PATH_IDS as readonly PathId[]) {
     const path = p.paths[id];
     if (!path.active) continue;

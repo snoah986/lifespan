@@ -1,5 +1,5 @@
 /**
- * Paths take over the screen (docs/UI_DESIGN.md): crime, politics, football, the Crown, the law, service, a founder's
+ * Paths take over the screen (docs/UI_DESIGN.md): crime, politics, the Crown, the law, service, a founder's
  * desk, the trading floor, an empire and the case files each get their own look. The rail folds to a strip, a banner
  * says who you are in that world and what it is costing, and Exit returns to the life.
  */
@@ -13,7 +13,7 @@ import { branchWord } from '../militaryModel';
 import { statWord } from './words';
 import type { PageId } from './sections';
 
-export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'spy', 'war', 'studio', 'cases']);
+export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'politics', 'crown', 'law', 'service', 'spy', 'war', 'studio', 'cases']);
 
 interface Banner {
   kicker: string;
@@ -25,7 +25,6 @@ interface Banner {
 
 const FALLBACK: Record<string, { kicker: string; title: string; line: string }> = {
   crime: { kicker: 'The other economy', title: 'The street', line: 'Nobody keeps minutes. Everybody keeps score.' },
-  football: { kicker: 'The beautiful game', title: 'Pitch & locker room', line: 'Ninety minutes, a season, a career measured in knees.' },
   politics: { kicker: 'Public life', title: 'The chamber', line: 'A whip count, a constituency and a press office that never sleeps.' },
   crown: { kicker: 'The institution', title: 'The Crown', line: 'Duty first, and the papers second.' },
   law: { kicker: 'Chambers', title: 'The bar', line: 'Every brief is a reputation on loan.' },
@@ -43,7 +42,6 @@ export function pathBanner(game: Game, page: PageId): Banner {
   if (page === 'law' && s.law?.active) return { ...base, line: `${lawRankName(s, s.law.rank)} at ${s.law.firm}.`, pills: [], active: true };
   if (page === 'studio' && s.studio?.active) return { ...base, title: s.studio.name, pills: [], active: true };
   if (page === 'crown' && s.royalty?.active) return { ...base, pills: [], active: true };
-  if (page === 'football' && s.player.football && !s.player.football.stopped) return { ...base, line: s.player.football.club, pills: [], active: true };
   if (page === 'crime' && s.player.paths.crime.active) {
     const heat = statWord('heat', s.player.paths.crime.heat, 'Heat');
     return { ...base, line: rankTitle('crime', s.player.paths.crime, s.region), pills: [{ label: 'Police heat', value: heat.word, tone: heat.tone }], active: true };

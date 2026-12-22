@@ -558,53 +558,6 @@ kbd {
 .baby .meta, .baby em { color: var(--ink-dim); }
 .pick { color: var(--accent-cyan); }
 
-/* ---------- Football: locker room & matchday ---------- */
-.locker-room { display: grid; gap: 0.9rem; }
-.matchday-brief {
-  --pill: var(--accent-emerald);
-  border: 1px solid color-mix(in srgb, var(--accent-emerald) 35%, transparent);
-  border-radius: 0.6rem;
-  padding: 0.8rem 0.95rem;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--accent-emerald) 10%, transparent), transparent 60%),
-    rgba(8, 14, 28, 0.8);
-}
-.matchday-brief h3 { margin: 0.1rem 0 0.2rem; font-size: 1.15rem; }
-.matchday-kicker { margin: 0; font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-emerald); }
-.matchday-note { margin: 0.35rem 0 0; font-size: 0.78rem; color: var(--ink-dim); }
-.matchday-quiet { border-color: var(--line); background: rgba(8, 12, 26, 0.6); }
-.locker-dials { display: flex; flex-wrap: wrap; gap: 0.7rem; }
-.dial { display: grid; justify-items: center; gap: 0.2rem; }
-.dial-ring {
-  --dial-color: var(--accent-cyan);
-  width: 3.4rem;
-  height: 3.4rem;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: conic-gradient(var(--dial-color) var(--dial), rgba(148, 163, 255, 0.12) 0);
-  position: relative;
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
-}
-.dial-ring::before {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  background: #080c1c;
-}
-.dial-ring span { position: relative; z-index: 1; }
-.dial small { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
-.dial-emerald .dial-ring { --dial-color: var(--accent-emerald); }
-.dial-crimson .dial-ring { --dial-color: var(--accent-crimson); }
-.locker-record { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; margin: 0; }
-.locker-record div { border: 1px solid var(--line); border-radius: 0.45rem; padding: 0.35rem 0.5rem; }
-.locker-record dt { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
-.locker-record dd { margin: 0; font-weight: 600; }
-.locker-form h3 { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); }
-.locker-form ol { margin: 0; padding-left: 1.1rem; color: var(--ink-dim); font-size: 0.82rem; }
-
 /* ---------- Responsiveness: Legion Go handheld (compact) and docked ---------- */
 @media (max-width: 1366px) {
   .workspace-header { grid-template-columns: minmax(10rem, 1fr) auto minmax(12rem, 1.6fr) auto; gap: 0.7rem; padding-inline: 0.9rem; }
@@ -637,7 +590,6 @@ kbd {
   .play-body:not(.has-card) .stage { display: none; }
   .life-dashboard-grid { grid-template-columns: 1fr; }
   .origin-grid { grid-template-columns: 1fr; }
-  .locker-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .domain-pill .domain-name { display: none; }
   .domain-pill { padding: 0.4rem 0.6rem; }
   .quickjump-trigger kbd { display: none; }

@@ -13,6 +13,7 @@
  * Pure: no DOM or React. Rolls only while the player is in football, so a life without it rolls exactly as before.
  * Results are keyed to the season; training and trials use `events`, knocks use `health`. Reads visible attributes.
  */
+import { athleteJobIsFootball, footballLeads } from './footballPay';
 import { roomFor } from './week';
 import { careerBeat } from './footballCareer';
 import { transferTick, loanEnds, contractExpires } from './footballTransfers';
@@ -29,7 +30,7 @@ import { FAILING_GRADES, streetBar } from '../engine/earlyLife';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log, systemCard } from '../engine/events';
 import { formatMoney } from '../engine/money';
-import { clamp, playerAge, type Sim } from '../engine/sim';
+import { clamp, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import type { Card, CardChoice, FixtureStakes, FootballLife } from '../engine/state';
 import { schooling } from '../engine/schooling';
 import { joinFameLane } from '../paths/fame';
@@ -189,7 +190,7 @@ export function leaveFootball(sim: Sim, reason = 'Hung up the boots.'): string |
     sportEvent(sim, f.me, 'retired', `${reason} ${f.apps} games, ${f.goals} goals.`);
   }
   // An older save may still hold the office-style athlete job football used to open.
-  if (sim.state.player.job?.careerId === 'athlete') sim.state.player.job = undefined;
+  if (sim.state.player.job?.careerId === 'athlete' && athleteJobIsFootball(sim.state)) sim.state.player.job = undefined;
   log(sim, { kind: 'milestone', title: 'Stopped playing', text: `${reason} ${f.apps} games, ${f.goals} goals.`, significance: 2, eventId: 'football_stop' });
   return `${reason} ${f.apps} games, ${f.goals} goals.`;
 }
@@ -299,7 +300,24 @@ export function tickFootball(sim: Sim, days: number): Card[] {
     const next = expiry ?? transferTick(sim, f, days) ?? careerBeat(sim, f, days);
     if (next) cards.push(next);
   }
+  if (!f.stopped) settleMainCareer(sim, f);
   return cards;
+}
+
+/** Main job or side job: whichever pays more, decided once a step so every page agrees. */
+function settleMainCareer(sim: Sim, f: FootballLife): void {
+  const me = f.me!;
+  const main = footballLeads(sim.state, weeklyWage(sim));
+  if (main === me.isMainCareer) return;
+  me.isMainCareer = main;
+  me.mainSinceDay = main ? sim.state.day : undefined;
+  // Only worth a line when there are two jobs to compare.
+  if (!sim.state.player.job) return;
+  log(sim, {
+    kind: 'milestone', significance: 3, eventId: 'football_main_career',
+    title: main ? 'Football pays more now' : 'The day job pays more now',
+    text: main ? `The envelope from ${f.club} is thicker than the one from work. When people ask what you do, you say football.` : `Work pays more than ${f.club} do. When people ask what you do, football comes second.`,
+  });
 }
 
 /** Play everything due by `day`. The last of our own matches may be left for a card. */
@@ -486,7 +504,7 @@ function matchdayCard(sim: Sim, f: FootballLife, next: OwnFixture): Card {
     category: 'leisure',
     interrupt: 'people',
     choices: [
-      ...(key ? [{ id: 'moments', label: 'Take the big moments yourself', hint: `${f.matchday.moments!.plan.length} chances fall to you. Play them, or let your ability decide.`, tags: ['On your boots', '++Buzz if they land'] }] : []),
+      ...(key ? [{ id: 'moments', label: 'Take the big moments yourself', hint: `${f.matchday.moments!.plan.length} chances fall to you. Draw them yourself.`, tags: ['On your boots', '++Buzz if they land'] }, { id: 'moments_auto', label: 'Trust your feet', hint: 'The same chances, decided by your ability. Nothing to play.', tags: ['On your ability', '++Buzz if they land'] }] : []),
       { id: 'teamplay', label: 'Play for the team', hint: 'Pass, press, track back. Solid game, coach trusts you.', tags: ['+Form', '+Manager trust'] },
       { id: 'spotlight', label: 'Go for the stats', hint: 'Shoot on sight. Highlight reel or a howler.', tags: ['+Scout buzz', '+Howler risk', '-Dressing room'] },
       third,
@@ -700,7 +718,7 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
         moments: { swing: 1.1 * big },
       };
       const how: Approach = { ...(APPROACH[choiceId] ?? APPROACH.teamplay!) };
-      if (choiceId === 'moments' && md.moments) how.moments = momentGoals(sim, f);
+      if ((choiceId === 'moments' || choiceId === 'moments_auto') && md.moments) how.moments = momentGoals(sim, f);
       const m = finishMatch(sim, f, choiceId, how);
       const chances = md.moments?.results ?? [];
       f.matchday = undefined;
@@ -748,7 +766,8 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
             text = `The big moment came and went. ${said}.`;
           }
           break;
-        case 'moments': {
+        case 'moments':
+        case 'moments_auto': {
           const landed = chances.filter((c) => c.success).length;
           if (landed === chances.length && landed > 0) f.buzz = clamp(f.buzz + 8, 0, 100);
           text = `${landed === 0 ? 'None of your chances comes off' : landed === chances.length ? 'Every chance that falls to you comes off' : `${landed} of your ${chances.length} chances come off`}. ${said}.`;

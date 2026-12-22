@@ -157,15 +157,14 @@ export const DOMAINS: readonly DomainDef[] = [
     accent: 'emerald',
     tab: 'football',
     glyph: '◎',
-    blurb: 'Training, form, the dressing room and matchday.',
+    blurb: 'The next match, the table, training and your contract.',
     visible: (s) => Boolean(s.player.football),
     telemetry: (s) => {
       const f = s.player.football;
       if (!f) return [];
       return [
-        { label: 'Form', value: pct(f.form), tone: f.form >= 60 ? 'good' : f.form < 35 ? 'bad' : 'warn' },
-        { label: 'Fitness', value: pct(100 - f.fatigue), tone: 100 - f.fatigue < 45 || f.outDays > 0 ? 'bad' : 'good', note: f.outDays > 0 ? `Out ${f.outDays} days` : 'Fresh enough' },
-        { label: 'Club', value: f.club, note: `Tier ${f.tier} · ${f.apps} apps · ${f.goals} goals` },
+        { label: 'Club', value: f.club, note: `${f.apps} games · ${f.goals} goals` },
+        { label: 'Fitness', value: f.outDays > 0 ? 'Injured' : 'Fit', tone: f.outDays > 0 ? 'bad' : 'good', note: f.outDays > 0 ? `Out ${f.outDays} days` : undefined },
       ];
     },
     alerts: (s) => (s.player.football?.matchday ? 1 : 0) + (s.player.football?.outDays ? 1 : 0),
