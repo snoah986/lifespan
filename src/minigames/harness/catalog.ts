@@ -231,6 +231,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'music_composition',
+    moduleId: 'music_composition',
+    name: 'Music Composition',
+    blurb: 'Build a short tune part by part: match each phrase to the shape and range the brief asks for.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, creativity: 14, coordination: 13 },
+    skins: skins([
+      { id: 'dance_hall_1950s', jobId: 'musician', label: 'Dance band arranger', palette: '1950s' },
+      { id: 'beat_group_1960s', jobId: 'musician', label: 'Beat group songwriter', palette: '1960s' },
+      { id: 'session_1970s', jobId: 'session_musician', label: 'Session arranger', palette: '1970s' },
+      { id: 'synth_studio_1980s', jobId: 'songwriter', label: 'Synth pop writer', palette: '1980s' },
+      { id: 'studio_demo_2000s', jobId: 'producer', label: 'Studio producer', palette: '2000s' },
+      { id: 'bedroom_producer_2020s', jobId: 'producer', label: 'Bedroom producer', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
