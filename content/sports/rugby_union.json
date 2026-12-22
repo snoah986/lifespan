@@ -1,0 +1,22 @@
+{
+  "kind":"sport","id":"rugby_union","sportId":"rugby_union","name":"Rugby union","countries":["UK"],
+  "skills":[
+    {"id":"rugby_passing","label":"Passing","group":"technical","feeds":{"coordination":6000,"intelligence":4000},"words":[{"min":1,"word":"Passes only one way"},{"min":5,"word":"Gets it away in time"},{"min":9,"word":"Passes off both hands"},{"min":13,"word":"Puts runners into space"}]},
+    {"id":"rugby_contact","label":"Contact work","group":"physical","feeds":{"strength":6000,"fitness":4000},"words":[{"min":1,"word":"Gets stopped at the line"},{"min":5,"word":"Keeps the ball after a hit"},{"min":9,"word":"Carries through contact"},{"min":13,"word":"Wins the hard yards"}]},
+    {"id":"rugby_tackling","label":"Tackling","group":"technical","feeds":{"strength":5000,"coordination":5000},"words":[{"min":1,"word":"Grabs high and slips off"},{"min":5,"word":"Makes the first tackle"},{"min":9,"word":"Times the tackle low"},{"min":13,"word":"Stops the break cleanly"}]},
+    {"id":"rugby_kicking","label":"Kicking","group":"technical","feeds":{"coordination":6000,"stressTolerance":4000},"words":[{"min":1,"word":"Slices it into touch"},{"min":5,"word":"Finds touch when needed"},{"min":9,"word":"Kicks to space"},{"min":13,"word":"Goal-kicks under pressure"}]}
+  ],
+  "positions":[{"id":"rugby_forward","label":"Forward","keySkills":["rugby_contact","rugby_tackling"]},{"id":"rugby_back","label":"Back","keySkills":["rugby_passing","rugby_kicking"]}],
+  "ageCurve":[{"age":12,"yearlyChangeBp":800},{"age":20,"yearlyChangeBp":350},{"age":27,"yearlyChangeBp":0},{"age":34,"yearlyChangeBp":-600},{"age":40,"yearlyChangeBp":-1200}],
+  "competitions":[
+    {"id":"rugby_union_club_amateur","name":"County and club rugby","country":"UK","tier":4,"level":"amateur","from":1900,"to":1994,"seasonMonths":[9,10,11,12,1,2,3,4,5],"fixturesPerSeason":18,"sources":[{"title":"Inside the meeting that took rugby professional","publisher":"World Rugby","url":"https://www.world.rugby/news/86763/rugby-professional-1995?lang=en"}],"confidence":"high"},
+    {"id":"rugby_courage_league_amateur","name":"Courage League National Division One","country":"UK","tier":1,"level":"amateur","from":1987,"to":1994,"seasonMonths":[9,10,11,12,1,2,3,4,5],"fixturesPerSeason":18,"sources":[{"title":"PREM Rugby","publisher":"Premiership Rugby","url":"https://en.wikipedia.org/wiki/Premiership_Rugby"},{"title":"Inside the meeting that took rugby professional","publisher":"World Rugby","url":"https://www.world.rugby/news/86763/rugby-professional-1995?lang=en"}],"confidence":"high"},
+    {"id":"rugby_courage_league_open","name":"Courage League National Division One (open era)","country":"UK","tier":1,"level":"professional","from":1995,"to":1996,"seasonMonths":[9,10,11,12,1,2,3,4,5],"fixturesPerSeason":18,"sources":[{"title":"PREM Rugby","publisher":"Premiership Rugby","url":"https://en.wikipedia.org/wiki/Premiership_Rugby"},{"title":"Inside the meeting that took rugby professional","publisher":"World Rugby","url":"https://www.world.rugby/news/86763/rugby-professional-1995?lang=en"}],"confidence":"high"},
+    {"id":"rugby_world_cup","name":"Rugby World Cup","country":"UK","tier":1,"level":"international","from":1987,"seasonMonths":[9,10,11],"fixturesPerSeason":7,"sources":[{"title":"Tournament history","publisher":"World Rugby","url":"https://www.world.rugby/news/617532/tournament-history"}],"confidence":"high"}
+  ],
+  "transferRules":[
+    {"id":"rugby_amateur_move","country":"UK","mechanism":"transfer","from":1900,"to":1994,"note":"Before 26 August 1995, a club move is amateur and brings no playing wage.","sources":[{"title":"Inside the meeting that took rugby professional","publisher":"World Rugby","url":"https://www.world.rugby/news/86763/rugby-professional-1995?lang=en"}],"confidence":"high"},
+    {"id":"rugby_open_contract","country":"UK","mechanism":"free_agency","from":1995,"note":"Open rugby allows professional club contracts; moves are negotiated between clubs, without football-style windows.","sources":[{"title":"Inside the meeting that took rugby professional","publisher":"World Rugby","url":"https://www.world.rugby/news/86763/rugby-professional-1995?lang=en"}],"confidence":"medium"}
+  ],
+  "keyMoments":[{"id":"rugby_line_break","kind":"try_line","label":"Find the line","skills":["rugby_contact","rugby_passing"],"defenders":2},{"id":"rugby_conversion","kind":"conversion","label":"Take the conversion","skills":["rugby_kicking"],"defenders":0}]
+}

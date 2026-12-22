@@ -44,6 +44,23 @@ describe('shared sports careers', () => {
     expect(g.sportAction('transfer')).toMatch(/new promoter/i);
   });
 
+  it('keeps rugby union unpaid and amateur until 26 August 1995, then allows a paid contract', () => {
+    const g = at('rugby-date', 22, 1995);
+    g.state.day = dayFromIso('1995-08-25');
+    g.state.player.birthDay = dayFromIso('1973-08-25');
+    g.startSport('rugby_union'); strong(g);
+    expect(g.state.sport?.discipline).toMatchObject({ kind: 'rugby_union', amateur: true });
+    expect(g.sportAction('trial')).toMatch(/development squad/i);
+    expect(g.state.sport?.career?.stage).toBe('amateur');
+    expect(g.state.sport?.contract).toBeUndefined();
+    const pro = at('rugby-pro-date', 22, 1995);
+    pro.state.day = dayFromIso('1995-08-27'); pro.state.player.birthDay = dayFromIso('1973-08-27');
+    pro.startSport('rugby_union'); strong(pro);
+    expect(pro.state.sport?.discipline).toMatchObject({ kind: 'rugby_union', amateur: false });
+    expect(pro.sportAction('trial')).toMatch(/professional place/i);
+    expect(pro.state.sport?.contract).toBeDefined();
+  });
+
   it('loads the original sport state shape without the newly optional career and discipline fields', () => {
     const g = at('sport-legacy-save', 20, 2018);
     g.startSport('boxing');
