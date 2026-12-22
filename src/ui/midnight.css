@@ -380,79 +380,10 @@ kbd {
 .card-holo .choices button { border-left: 2px solid transparent; }
 .card-holo .choices button:hover:not(:disabled) { border-left-color: var(--accent-cyan); }
 
-/* ---------- Priority Transmission ---------- */
-.priority-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: grid;
-  place-items: center;
-  padding: clamp(1rem, 3.5vw, 3.5rem);
-  background: radial-gradient(circle at 50% 30%, rgba(255, 60, 90, 0.18), #050711 62%), #050711;
-}
-.transmission {
-  width: min(62rem, 100%);
-  max-height: 100%;
-  overflow-y: auto;
-  padding: clamp(1.2rem, 2.6vw, 2.2rem);
-  border-radius: 0.8rem;
-  border: 1px solid var(--line-strong);
-  background: linear-gradient(160deg, #161a34, #080b1a);
-  box-shadow: 0 2rem 6rem rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-.transmission-priority {
-  border-color: rgba(255, 92, 114, 0.55);
-  box-shadow:
-    0 2rem 6rem rgba(0, 0, 0, 0.7),
-    0 0 70px rgba(255, 60, 90, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-.transmission-head { display: flex; align-items: flex-start; gap: 0.9rem; border-bottom: 1px solid var(--line); padding-bottom: 0.9rem; }
-.transmission-pulse {
-  width: 0.7rem; height: 0.7rem; margin-top: 0.45rem; border-radius: 50%;
-  background: var(--accent-crimson);
-  box-shadow: 0 0 0 0 rgba(255, 92, 114, 0.55);
-  animation: pulse-dot 1.6s ease-out infinite;
-  flex: none;
-}
-.transmission-kicker { margin: 0; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-crimson); }
-.transmission h2 { font-size: clamp(1.5rem, 2.4vw, 2.3rem); margin: 0.2rem 0 0; }
-.transmission-risk {
-  margin-left: auto;
-  flex: none;
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--bad);
-  border: 1px solid rgba(255, 92, 114, 0.4);
-  border-radius: 999px;
-  padding: 0.2rem 0.6rem;
-}
-.transmission-body, .transmission-outcome {
-  font-family: var(--serif);
-  font-size: clamp(1rem, 1.3vw, 1.2rem);
-  line-height: 1.65;
-  color: #e2e8ff;
-}
-.transmission-outcome {
-  border-left: 2px solid var(--accent-crimson);
-  padding-left: 0.9rem;
-  font-style: italic;
-}
-.transmission-choices { display: grid; gap: 0.55rem; margin-top: 1rem; }
-.transmission-choice { display: flex; gap: 0.85rem; align-items: flex-start; padding: 0.8rem 1rem; }
-.transmission-choice .key { color: var(--accent-crimson); font-variant-numeric: tabular-nums; }
-.transmission-choice small { display: block; color: var(--ink-dim); margin-top: 0.15rem; }
-.transmission button.primary { margin-top: 1rem; }
-.transmission .choice-tag { display: inline-block; margin-top: 0.3rem; }
-@keyframes transmission-in { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: none; } }
-@keyframes pulse-dot {
-  0% { box-shadow: 0 0 0 0 rgba(255, 92, 114, 0.55); }
-  70% { box-shadow: 0 0 0 14px rgba(255, 92, 114, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 92, 114, 0); }
-}
-
-/* ---------- Quick-Jump Command Launcher ---------- */
+/* ---------- Jump to a page ---------- */
+.jump-item { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.7rem 0.9rem; border: 1px solid transparent; background: transparent; text-align: left; }
+.jump-item.selected { background: rgba(120, 150, 255, 0.12); border-color: var(--line-strong); }
+.jump-item span { color: var(--ink-dim); font-size: 0.85rem; }
 .command-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -462,7 +393,6 @@ kbd {
   padding: clamp(2rem, 9vh, 6rem) 1rem 1rem;
   background: rgba(3, 5, 13, 0.72);
   backdrop-filter: blur(12px);
-  animation: transmission-in 140ms ease-out;
 }
 .command-modal {
   width: min(44rem, 100%);
@@ -593,10 +523,7 @@ kbd {
   .domain-pill .domain-name { display: none; }
   .domain-pill { padding: 0.4rem 0.6rem; }
   .quickjump-trigger kbd { display: none; }
-  .transmission { max-height: 92vh; }
-  .transmission-risk { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .starfield-stars, .advance-month, .transmission-pulse { animation: none; }
-  .priority-layer, .command-modal-backdrop { animation: none; }
+  .starfield-stars, .advance-month { animation: none; }
 }

@@ -1,85 +1,78 @@
+/** Prison on one page: the place, how long, who you share it with, what a day is, and what you do with this month. */
 import { useEffect, useState } from 'react';
 import type { Game } from '../engine/game';
-import { yearOfDay } from '../engine/calendar';
-import { formatMoney } from '../engine/money';
 import type { PathActionView } from '../paths/paths';
+import { insideView } from '../systems/prisonLife';
+import { Portrait } from './frame/Portrait';
+import { PersonLink } from './frame/Profiles';
+import { subjectOf } from './frame/YouPanel';
 import { findPlayable } from './minigames';
-import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
-import { byRegion } from '../world/countries';
+import { Action, Group } from './kit';
+import './prison.css';
 
-const FACILITY: Record<NonNullable<Game['state']['player']['paths']['crime']['prison']>['facilityCategory'], string> = {
-  local: 'Local custody', regional: 'Regional prison', high_security: 'High-security prison',
-};
+/** Which heading each choice sits under. Anything new falls into "On the landing". */
+const GROUPS: { title: string; from: readonly string[] }[] = [
+  { title: 'Get through it', from: ['prison_head_down', 'prison_work_workshop', 'prison_work_kitchen', 'prison_work_library', 'prison_course', 'prison_study', 'prison_gym', 'prison_rehab'] },
+  { title: 'People outside', from: ['prison_letter', 'prison_business_remote', 'prison_business_manager'] },
+  { title: 'Get out', from: ['prison_parole_prepare', 'prison_appeal', 'prison_escape'] },
+  { title: 'On the landing', from: [] },
+];
+const INSIDE = new Set(['Prison', 'Routine & rehabilitation', 'Yard politics & hustles', 'Legal & escape routes', 'People & correspondence']);
+const titleFor = (id: string) => GROUPS.find((g) => g.from.includes(id))?.title ?? 'On the landing';
 
-function facilityLine(game: Game): string {
-  const prison = game.state.player.paths.crime.prison!;
-  return `${FACILITY[prison.facilityCategory]} · security tier ${prison.securityTier} · ${byRegion(game.state.region, { uk: 'UK custody', us: 'New York custody', de: 'Berlin custody' })}`;
-}
-
-export function PrisonStage({ game }: { game: Game }) {
-  const prison = game.state.player.paths.crime.prison!;
-  const paroleRemaining = Math.max(0, prison.paroleEligibleMonth + (prison.paroleHearings ?? 0) * 6 - prison.monthsServed);
-  const progress = Math.min(100, Math.round(prison.monthsServed / Math.max(1, prison.sentenceMonths) * 100));
-  const visitors = (prison.visitors ?? []).map((id) => game.state.npcs[id]).filter((person) => person && person.deathDay === undefined);
-  return (
-    <section className="prison-stage" aria-label="Prison life">
-      <div className="prison-stage-heading">
-        <div><p className="panel-kicker">Custody · {yearOfDay(game.state.day)}</p><h1>The Prison Wing</h1><p className="meta">{facilityLine(game)}</p></div>
-        <Pill label="Sentence" value={`${prison.monthsServed} / ${prison.sentenceMonths} months`} tone="warn" />
-      </div>
-      <div className="prison-progress"><span style={{ width: `${progress}%` }} /></div>
-      <p className="prison-progress-caption">{progress}% served · {paroleRemaining > 0 ? `Parole review in ${paroleRemaining} month${paroleRemaining === 1 ? '' : 's'}` : prison.sentenceMonths >= 6 ? 'Parole review available' : 'Short sentence: release at warrant expiry'}</p>
-      <div className="prison-meters">
-        <Meter label="Wing standing" value={prison.wingRep} tone="good" />
-        <Meter label="Prison heat" value={prison.prisonHeat} tone="bad" />
-        <Meter label="Safety" value={prison.safety} tone="accent" />
-        <Meter label="Conduct" value={prison.behaviour} tone="good" />
-      </div>
-      <div className="prison-stage-grid">
-        <article><span className="panel-kicker">Routine</span><strong>{prison.prisonJob ? `${prison.prisonJob} detail` : 'No prison job'}</strong><p>{prison.certificates?.length ? prison.certificates.join(' · ') : 'Education credits'} · {prison.educationCredits ?? 0}/100</p><p>Commissary {formatMoney(prison.commissary ?? { currency: game.state.player.money.currency, units: 0n }, { date: game.state.day })}</p></article>
-        <article><span className="panel-kicker">People outside</span><strong>{visitors.length ? visitors.map((person) => `${person!.firstName} ${person!.surname}`).join(', ') : 'No recent visit'}</strong><p>{prison.visitorCount ?? 0} visit(s) · {prison.lettersSent ?? 0} letter(s) sent · {prison.lettersReceived ?? 0} received</p><p>{visitors.length ? 'The visit is logged in the relationship record.' : 'Letters and visits help keep close relationships alive.'}</p></article>
-        <article><span className="panel-kicker">Conduct record</span><strong>{prison.behaviourRecord.goodMonths} good months · {prison.behaviourRecord.infractions} infraction(s)</strong><p>{prison.behaviourRecord.solitaryDays} days in segregation · {prison.contraband} contraband marker(s)</p><p>Release licence: {prison.licenceMonths} months of supervision</p></article>
-      </div>
-      <div className="prison-stage-footer"><div><strong>One month at a time</strong><p>Use the time bar above to advance. Yard trouble, searches, visits and board reviews can interrupt.</p></div></div>
-    </section>
-  );
-}
-
-export function PrisonBanner({ game }: { game: Game }) {
-  const prison = game.state.player.paths.crime.prison!;
-  return <div className="prison-banner"><span>IN CUSTODY</span><strong>{FACILITY[prison.facilityCategory]} · {prison.monthsServed}/{prison.sentenceMonths} months served</strong><span>Parole eligibility: month {prison.paroleEligibleMonth}</span></div>;
-}
-
-export function PrisonPanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
-  const prison = game.state.player.paths.crime.prison!;
-  const allActions = game.pathActions();
-  const actions = allActions.filter((action) => action.group && ['Prison', 'Routine & rehabilitation', 'Yard politics & hustles', 'Legal & escape routes', 'People & correspondence'].includes(action.group));
+export function PrisonPage({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
+  const s = game.state;
+  const pr = s.player.paths.crime.prison;
+  const view = insideView(game.sim);
+  const actions = game.pathActions().filter((a) => a.group && INSIDE.has(a.group));
   const [playable, setPlayable] = useState<Record<string, boolean>>({});
-  const key = actions.map((action) => action.id).join(',');
+  const key = actions.map((a) => a.id).join(',');
   useEffect(() => {
     let live = true;
-    void Promise.all(actions.map(async (action) => [action.id, await findPlayable(game.pathSessionArchetypes(action.id)) !== undefined] as const))
+    void Promise.all(actions.map(async (a) => [a.id, await findPlayable(game.pathSessionArchetypes(a.id)) !== undefined] as const))
       .then((pairs) => { if (live) setPlayable(Object.fromEntries(pairs)); });
     return () => { live = false; };
   }, [game, key]);
-  const run = (action: PathActionView) => { if (game.takePathAction(action.id)) onChange(); };
-  const groups = new Map<string, PathActionView[]>();
-  for (const action of actions) { const group = action.group ?? 'Prison'; groups.set(group, [...(groups.get(group) ?? []), action]); }
-  const companies = (game.state.business?.companies ?? []).filter((company) => company.playerManaged && company.status !== 'exited');
+  if (!pr || !view) return null;
+  const run = (a: PathActionView) => { if (game.takePathAction(a.id)) onChange(); };
+  const visitors = (pr.visitors ?? []).flatMap((id) => (s.npcs[id] && s.npcs[id]!.deathDay === undefined ? [s.npcs[id]!] : []));
+  const used = actions.length > 0 && actions.every((a) => !a.available) ? actions[0]!.reason : undefined;
+  const person = (npc: NonNullable<typeof view.cellmate>, what: string) => (
+    <div className="prison-person" key={npc.id}>
+      <Portrait who={subjectOf(npc, s.day)} size={60} />
+      <div><strong><PersonLink id={npc.id}>{npc.firstName} {npc.surname}</PersonLink></strong><p className="meta">{what}</p></div>
+    </div>
+  );
   return (
-    <div className="prison-panel">
-      <PanelHead kicker="Custody" title="Prison Wing"><Pills><Pill label="Facility" value={FACILITY[prison.facilityCategory]} tone="warn" /><Pill label="Security" value={`Tier ${prison.securityTier}`} /><Pill label="Parole month" value={prison.paroleEligibleMonth} /></Pills></PanelHead>
-      <p className="meta">One choice a month: how you spend the time inside.</p>
-      {Array.from(groups, ([group, groupActions]) => <Group key={group} title={group} meta={`${groupActions.filter((action) => action.available).length} available`}>
-        <div className="prison-actions">{groupActions.map((action) => <div className="prison-action" key={action.id}><Action label={action.label} hint={action.hint} reason={action.available ? undefined : action.reason} onClick={() => run(action)} />{playable[action.id] && <button data-nav type="button" className="play-btn" disabled={!action.available} onClick={() => onPlay(action.id)}>Play it</button>}</div>)}</div>
-      </Group>)}
-      {companies.length > 0 && <Group title="Businesses while inside" meta={`${companies.length} company${companies.length === 1 ? '' : 'ies'}`}>
-        <ul className="path-facts">{companies.map((company) => <li key={company.id}>{company.name}: {company.custodyOversight ?? 'unmanaged'} oversight{company.custodyManagerId ? ` · ${game.state.npcs[company.custodyManagerId]?.firstName ?? 'director'} managing` : ''}</li>)}</ul>
-        <p className="meta">Unmanaged companies lose margin and reputation; remote oversight reduces neglect; a director may skim reserves.</p>
-      </Group>}
-      <Group title="Release and licence" meta={`${prison.licenceMonths} months planned`}>
-        <p className="meta">A release licence carries monthly check-ins and a 10 pm curfew. Missed appointments raise police heat and can trigger a breach review.</p>
-      </Group>
+    <div className="prison-page">
+      <header>
+        <h1>{view.name.replace(/^./, (c) => c.toUpperCase())}</h1>
+        <p className="prison-time">{view.left} {view.parole}</p>
+        <p>{view.day}</p>
+        <p>{view.safe} {view.record}</p>
+      </header>
+      <div className="prison-people">
+        {view.cellmate && person(view.cellmate, view.cellmate.relationship >= 20 ? 'The other bunk. You talk, some nights.' : view.cellmate.relationship >= 0 ? 'The other bunk. Snores.' : 'The other bunk. You do not speak.')}
+        {view.officer && person(view.officer, 'The officer on your landing.')}
+        {visitors.map((v) => person(v, 'Came to see you this month.'))}
+      </div>
+      <h2>This month</h2>
+      {used && <p className="meta">{used}</p>}
+      {GROUPS.map((g) => {
+        const mine = actions.filter((a) => titleFor(a.id) === g.title);
+        return mine.length > 0 && (
+          <Group key={g.title} title={g.title}>
+            <div className="acts">
+              {mine.map((a) => (
+                <div key={a.id} className="prison-act">
+                  <Action label={a.label} hint={a.hint} reason={a.available || used ? undefined : a.reason} onClick={() => run(a)} />
+                  {playable[a.id] && <button data-nav type="button" className="play-btn" disabled={!a.available} onClick={() => onPlay(a.id)}>Play it</button>}
+                </div>
+              ))}
+            </div>
+          </Group>
+        );
+      })}
     </div>
   );
 }

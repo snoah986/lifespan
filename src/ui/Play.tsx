@@ -47,14 +47,13 @@ import { Action, Group, PanelHead, Pill, Pills } from './kit';
 import { CirclePage } from './CirclePage';
 import { ObjectivesBox, RivalWatch, StageColumns } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
-import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
+import { PrisonPage } from './Prison';
 import { CrownPage } from './CrownPage';
 import { LawPage } from './LawPage';
 import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
 import { FootballPage } from './FootballPage';
-import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/Shell';
-import { isPriorityTransmission } from './shell/domains';
+import { Jump, useJumpHotkey } from './frame/Jump';
 import { workMenu } from './frame/workMenu';
 import { LifeStoryPage } from './LifeStoryPage';
 import { ClubsPage, JobMarketPage, TodayPage } from './WeekPages';
@@ -90,12 +89,12 @@ interface ActiveMoment {
 }
 
 type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'studio' | 'phone' | 'social' | 'shop';
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', property: 'Home', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', studio: 'Label & studio', cases: 'Cases', world: 'World', desk: 'Money', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', property: 'Home', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', studio: 'Label & studio', cases: 'Cases', world: 'World', desk: 'Money', settings: 'Settings', custody: 'Prison', later: 'Later in life' };
 
 const PAGE_LABEL: Record<PageId, string> = {
   ...Object.fromEntries(SECTIONS.flatMap((s) => s.pages.map((p) => [p.id, p.label]))),
   later: 'Later in life',
-  custody: 'Custody',
+  custody: 'Prison',
   war: 'Politics',
 } as Record<PageId, string>;
 
@@ -144,8 +143,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   };
   const card = game.currentCard;
   useEffect(() => { if (card?.id) playSfx('card'); }, [card?.id]);
-  const priorityCard = isPriorityTransmission(card) ? card : undefined;
-  useQuickJumpHotkey(() => setJumpOpen(true), !jumpOpen);
+  useJumpHotkey(() => setJumpOpen(true), !jumpOpen);
   // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
   // session's follow-up, a trial after an arrest) never pulls the date shown back behind the clock's.
   const cardDay = card ? Math.max(card.day, s.day) : s.day;
@@ -266,8 +264,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   };
 
   useEffect(
-    () => focusFirst(priorityCard ? '.transmission [data-nav]' : card ? '.decision [data-nav][data-autofocus], .decision [data-nav]' : '.clock-face', true),
-    [card?.id, card?.outcome, priorityCard?.id],
+    () => focusFirst(card ? '.decision [data-nav][data-autofocus], .decision [data-nav]' : '.clock-face', true),
+    [card?.id, card?.outcome],
   );
   /** What the menu calls a page now: the job's own title, "University", "Work record". */
   const menuNames: Record<string, string> = Object.fromEntries([...sections.flatMap((sec) => sec.pages), ...menu.more].map((x) => [x.id, x.label]));
@@ -362,10 +360,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'you' && <ProfilePage game={game} onPage={changePage} onChange={refresh} />}
               {activePage === 'health' && <HealthPage game={game} onChange={refresh} />}
               {activePage === 'custody' && (
-                <>
-                  <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />
-                  <PrisonStage game={game} />
-                </>
+                <PrisonPage game={game} onChange={refresh} onPlay={startPathSession} />
               )}
               {activePage === 'people' && <CirclePage game={game} onChange={refresh} />}
               {activePage === 'log' && <LifeStoryPage game={game} />}
@@ -431,7 +426,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             )}
             {pages.has('custody') && (
               <button data-nav className={activePage === 'custody' ? 'on' : ''} onClick={() => changePage('custody')}>
-                Custody
+                Prison
               </button>
             )}
             <button data-nav onClick={() => setJumpOpen(true)}>
@@ -442,7 +437,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       />
       <div className="frame-main">
         {/* The street renderer keeps one live scene; while a decision shows its own street, the feed's waits. */}
-        {activePage === 'feed' && !(card && !priorityCard) && (
+        {activePage === 'feed' && !card && (
           <StreetBackdrop seed={s.seed} day={s.day} socialClass={s.player.socialClass} neighbourhood={s.player.neighbourhood} happiness={s.player.happiness} health={s.player.health} city={s.city} className="frame-street" />
         )}
         <header className="frame-top">
@@ -460,7 +455,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             onYear={() => advance('year')}
           />
         </header>
-        {imprisoned && <PrisonBanner game={game} />}
         <main className={`frame-page page-${activePage}`} key={activePage} role="region" aria-label={PAGE_LABEL[activePage]}>
           {TAKEOVER_PAGES.has(activePage) ? <PathTakeover game={game} page={activePage} onExit={() => changePage('feed')} siblings={sections.find((sec) => sec.id === section)?.pages} onPage={changePage}>{pageBody}</PathTakeover> : pageBody}
         </main>
@@ -474,7 +468,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           </div>
         )}
       </div>
-      {card && !priorityCard && (
+      {card && (
         <Decision
           game={game}
           card={card}
@@ -486,12 +480,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           onContinue={acknowledge}
         />
       )}
-      {priorityCard && (
-        <div className="priority-layer" role="presentation">
-          <PriorityTransmission card={priorityCard} playable={(choiceId) => Boolean(game.cardSession(choiceId))} onChoose={chooseOrPlay} onContinue={acknowledge} />
-        </div>
-      )}
-      <QuickJump open={jumpOpen} tabs={[...new Set([...railOrder, ...menu.more.map((x) => x.id)])]} labels={{ ...PAGE_LABEL, ...menuNames }} onClose={() => setJumpOpen(false)} onGo={changePage} />
+      <Jump open={jumpOpen} pages={[...new Set<PageId>([...railOrder, ...menu.more.map((x) => x.id), ...(['help', 'settings', 'custody'] as const).filter((x) => pages.has(x))])]} labels={{ ...PAGE_LABEL, ...menuNames }} onClose={() => setJumpOpen(false)} onGo={changePage} />
     </div>
     </ProfilesProvider>
   );

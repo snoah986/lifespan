@@ -22,6 +22,7 @@ import { evidenceFromClues, fileIncident, incidentKindForCrime, modelMugging } f
 import { applyCrimeShock, type CrimeShockKind } from '../systems/economy';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
+import { settleInside } from '../systems/prisonLife';
 import { leavePath, nudge } from './effects';
 import { offenceName } from '../systems/youthJustice';
 import { besideYou, evidenceAgainst, policeCar, triedAsYouth, youthCourt } from '../systems/localJustice';
@@ -1032,7 +1033,7 @@ export function crimeDeepActions(): ActionDef[] {
       group: 'Prison',
       inPrison: true,
       label: () => 'Keep your head down',
-      hint: 'Work in the laundry, stay out of trouble. Good behaviour counts at parole and can bring release forward.',
+      hint: 'Stay out of trouble. A clean file can bring the date forward.',
       show: inPrisonNow,
       run: (sim) => {
         const pr = prisonOf(sim);
@@ -1054,8 +1055,8 @@ export function crimeDeepActions(): ActionDef[] {
       path: 'crime',
       group: 'Routine & rehabilitation',
       inPrison: true,
-      label: () => `Work in the ${job}`,
-      hint: 'A prison job pays a small amount into your commissary and helps establish a good conduct record.',
+      label: (sim) => (prisonOf(sim).prisonJob === job ? `Carry on in the ${job}` : `Work in the ${job}`),
+      hint: 'A few coins a week, and a reason to get up.',
       show: inPrisonNow,
       run: (sim) => {
         const pr = prisonOf(sim);
@@ -1072,8 +1073,8 @@ export function crimeDeepActions(): ActionDef[] {
     })),
     {
       id: 'prison_course', path: 'crime', group: 'Routine & rehabilitation', inPrison: true,
-      label: () => 'Take a vocational course',
-      hint: 'Build credits towards a recognised workshop, literacy or Open University certificate.', show: inPrisonNow,
+      label: () => 'Take a course',
+      hint: 'A few months of it earns a certificate.', show: inPrisonNow,
       run: (sim) => {
         const pr = prisonOf(sim); pr.educationCredits = (pr.educationCredits ?? 0) + 35;
         pr.behaviour = clamp(pr.behaviour + 5, 0, 100);
@@ -1089,7 +1090,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_gym', path: 'crime', group: 'Routine & rehabilitation', inPrison: true,
-      label: () => 'Train in the gym and yard', hint: 'Build fitness and release stress; overtraining carries an injury risk.', show: inPrisonNow,
+      label: () => 'Train in the gym and yard', hint: 'Get stronger, and get rid of some of it.', show: inPrisonNow,
       run: (sim) => {
         const p = sim.state.player; const pr = prisonOf(sim);
         p.attributes.fitness = clamp(p.attributes.fitness + 1, 1, 20);
@@ -1101,7 +1102,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_rehab', path: 'crime', group: 'Routine & rehabilitation', inPrison: true,
-      label: () => 'Attend therapy or rehabilitation', hint: 'A programme takes time and asks you to be plain about what brought you here. It helps at parole.', show: inPrisonNow,
+      label: () => 'Attend therapy or rehabilitation', hint: 'A circle of chairs, and the truth. The board likes it too.', show: inPrisonNow,
       run: (sim) => {
         const pr = prisonOf(sim); const p = sim.state.player;
         if (!(pr.rehabPrograms ??= []).includes('rehabilitation')) pr.rehabPrograms.push('rehabilitation');
@@ -1115,8 +1116,8 @@ export function crimeDeepActions(): ActionDef[] {
       path: 'crime',
       group: 'Prison',
       inPrison: true,
-      label: () => 'Fall in with a yard faction',
-      hint: 'Protection inside, and contacts for when you get out. The governor notices who you stand with.',
+      label: () => 'Sit with one of the gangs',
+      hint: 'Nobody touches you. The officers write it down.',
       show: (sim) => inPrisonNow(sim) && prisonOf(sim).alliance !== 'faction',
       run: (sim) => {
         const pr = prisonOf(sim);
@@ -1129,19 +1130,19 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_hustle', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
-      label: () => 'Move contraband', hint: 'Trade favours for a little canteen credit. Extra prison heat makes searches and trouble more likely.', show: inPrisonNow,
+      label: () => 'Move contraband', hint: 'A little extra to spend at the canteen, and a better chance of being searched.', show: inPrisonNow,
       run: (sim) => {
         const pr = prisonOf(sim); pr.contraband = clamp(pr.contraband + 1, 0, 5); pr.prisonHeat = clamp(pr.prisonHeat + 18, 0, 100);
         pr.wingRep = clamp(pr.wingRep + 4, 0, 100);
         const pay = multiply(awe(sim), 0.2); pr.commissary = add(pr.commissary ?? zero(pay.currency), pay);
-        return [card(sim, 'path_prison', 'A quiet trade', 'A packet changes hands beneath a folded towel. The canteen account improves; so does the chance that somebody searches your cell.', { significance: 2 })];
+        return [card(sim, 'path_prison', 'A quiet trade', 'A packet changes hands beneath a folded towel. You eat better this month, and listen harder for keys.', { significance: 2 })];
       },
     },
     {
       id: 'prison_drone', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
       label: () => 'Fly a contraband drone in',
-      hint: 'A drone over the wall can land phones, tobacco and worse. Bigger profit than a towel hand-off, and a much bigger search risk.',
-      show: inPrisonNow,
+      hint: 'Phones, tobacco and worse, over the wall at night. It pays more, and everybody hears it.',
+      show: (sim) => inPrisonNow(sim) && yearOfDay(sim.state.day) >= 2013,
       run: (sim, perf) => {
         const pr = prisonOf(sim);
         const success = roll(sim, 0.38 + skill(sim, ['coordination', 'analytical']) * 0.16 + pr.wingRep / 600 - pr.prisonHeat / 500, perf);
@@ -1162,7 +1163,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_protection', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
-      label: () => 'Collect protection money', hint: 'A risky racket earns commissary credit and increases heat, resentment and the chance of a confrontation.', show: (sim) => inPrisonNow(sim) && (prisonOf(sim).alliance === 'faction' || paths(sim).crime.rank >= 2),
+      label: () => 'Collect protection money', hint: 'People pay you to be left alone. They do not forget it.', show: (sim) => inPrisonNow(sim) && (prisonOf(sim).alliance === 'faction' || paths(sim).crime.rank >= 2),
       run: (sim) => {
         const pr = prisonOf(sim); const pay = multiply(awe(sim), 0.35);
         pr.commissary = add(pr.commissary ?? zero(pay.currency), pay); pr.prisonHeat = clamp(pr.prisonHeat + 22, 0, 100);
@@ -1172,7 +1173,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_confrontation', path: 'crime', group: 'Yard politics & hustles', inPrison: true,
-      label: () => 'Answer a yard challenge', hint: 'Stand your ground or let it pass. A poor outcome can mean injury, solitary and more time.', show: inPrisonNow,
+      label: () => 'Answer a yard challenge', hint: 'Stand your ground. If it goes badly: a hospital wing, a week alone, and more time.', show: inPrisonNow,
       run: (sim, perf) => {
         const pr = prisonOf(sim); const success = roll(sim, 0.42 + skill(sim, ['courage', 'assertiveness']) * 0.18 + pr.safety / 500, perf);
         pr.prisonHeat = clamp(pr.prisonHeat + 12, 0, 100);
@@ -1185,7 +1186,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_letter', path: 'crime', group: 'People & correspondence', inPrison: true,
-      label: () => 'Write to someone outside', hint: 'Keep a family or partner relationship alive with a letter from the wing.', show: inPrisonNow,
+      label: (sim) => { const to = closeContacts(sim).sort((a, b) => b.relationship - a.relationship)[0]; return to ? `Write to ${to.firstName}` : 'Write to someone outside'; }, hint: 'They will keep it.', show: inPrisonNow,
       run: (sim) => {
         const pr = prisonOf(sim); const candidates = closeContacts(sim);
         const recipient = candidates.sort((a, b) => b.relationship - a.relationship)[0];
@@ -1200,7 +1201,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_business_remote', path: 'crime', group: 'People & correspondence', inPrison: true,
-      label: () => 'Set up remote business oversight', hint: 'Put an accountant or director in charge. The business runs below normal margins, but neglect and skimming risk fall.',
+      label: () => 'Have an accountant watch the business', hint: 'It will earn less than with you there, and lose less than with nobody.',
       show: (sim) => inPrisonNow(sim) && (sim.state.business?.companies ?? []).some((company) => company.playerManaged && company.status !== 'exited' && company.custodyOversight !== 'remote'),
       run: (sim) => {
         for (const company of sim.state.business?.companies ?? []) if (company.playerManaged && company.status !== 'exited') { company.custodyOversight = 'remote'; company.custodyManagerId = undefined; }
@@ -1209,7 +1210,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_business_manager', path: 'crime', group: 'People & correspondence', inPrison: true,
-      label: () => 'Delegate to a company director', hint: 'An existing executive takes the running of your businesses. Their competence and loyalty determine how well they do.',
+      label: () => 'Hand the business to a director', hint: 'As good as they are, and as honest.',
       show: (sim) => inPrisonNow(sim) && (sim.state.business?.companies ?? []).some((company) => company.playerManaged && company.status !== 'exited' && company.executives.length > 0 && company.custodyOversight !== 'manager'),
       run: (sim) => {
         for (const company of sim.state.business?.companies ?? []) {
@@ -1226,7 +1227,7 @@ export function crimeDeepActions(): ActionDef[] {
       group: 'Prison',
       inPrison: true,
       label: () => 'Take classes inside',
-      hint: 'The prison education block: qualifications, reading, a trade. Counts at parole; helps on the outside.',
+      hint: 'Two hours a week with a teacher. The board likes it, and so might you.',
       show: inPrisonNow,
       run: (sim) => {
         const pr = prisonOf(sim);
@@ -1263,7 +1264,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_parole_prepare', path: 'crime', group: 'Legal & escape routes', inPrison: true,
-      label: () => 'Prepare for the parole board', hint: 'Practise your account, gather certificates and show a sustained record of change.', show: inPrisonNow,
+      label: () => 'Prepare for the parole board', hint: 'Go over what you will say, and what they will ask.', show: inPrisonNow,
       run: (sim) => {
         const pr = prisonOf(sim); pr.parolePreparation = (pr.parolePreparation ?? 0) + 1;
         pr.behaviour = clamp(pr.behaviour + 4, 0, 100); sim.state.player.stress = clamp(sim.state.player.stress - 2, 0, 100);
@@ -1272,7 +1273,7 @@ export function crimeDeepActions(): ActionDef[] {
     },
     {
       id: 'prison_escape', path: 'crime', group: 'Legal & escape routes', inPrison: true,
-      label: () => 'Plan an escape', hint: 'A high-stakes attempt: failure adds time and heat; success makes you a fugitive with a warrant.', show: inPrisonNow,
+      label: () => 'Plan an escape', hint: 'It almost never works. If it does, you spend the rest of your life looking behind you.', show: inPrisonNow,
       run: (sim, perf) => {
         const pr = prisonOf(sim); pr.escapeAttempts = (pr.escapeAttempts ?? 0) + 1;
         const success = roll(sim, 0.08 + skill(sim, ['analytical', 'coordination', 'courage']) * 0.12 - pr.prisonHeat / 300, perf);
@@ -1341,6 +1342,7 @@ export function startPrison(sim: Sim): void {
     licenceMonths: Math.max(6, Math.min(24, Math.ceil(sentenceMonths / 3))), startDay: sim.state.day, sentenceDays, alliance: 'none', commissary: zero(sim.state.player.money.currency),
     educationCredits: 0, certificates: [], rehabPrograms: [], visitors: [], visitorCount: 0, lettersSent: 0, lettersReceived: 0, lastContactByNpc: {}, escapeAttempts: 0, parolePreparation: 0, paroleApproved: false,
   };
+  settleInside(sim);
   for (const company of sim.state.business?.companies ?? []) if (company.playerManaged && company.status !== 'exited') {
     const manager = [...company.executives].sort((a, b) => (b.competence + b.loyalty) - (a.competence + a.loyalty))[0];
     if (manager && manager.loyalty >= 65) { company.custodyOversight = 'manager'; company.custodyManagerId = manager.npcId; }
@@ -1356,6 +1358,7 @@ export function tickPrison(sim: Sim): Card | undefined {
   const { year, month } = ymdFromDay(s.day); const monthIndex = year * 12 + month - 1;
   if (pr.lastTickMonth === monthIndex) return undefined;
   pr.lastTickMonth = monthIndex;
+  settleInside(sim);
   const start = ymdFromDay(pr.startDay); pr.monthsServed = clamp((year - start.year) * 12 + month - start.month, 0, pr.sentenceMonths);
   if (pr.behaviour >= 60) pr.behaviourRecord.goodMonths++;
   pr.prisonHeat = clamp(pr.prisonHeat - 2, 0, 100);

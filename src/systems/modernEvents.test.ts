@@ -4,10 +4,9 @@ import { LEGACY_EARLIEST_YEAR, START_ORIGINS, START_YEARS, createLifeState, roll
 import { yearOfDay } from '../engine/calendar';
 import { Game } from '../engine/game';
 import { check } from '../engine/sim';
-import type { Card } from '../engine/state';
-import { DOMAINS, domainAlerts, domainForTab, filterQuickJump, isPriorityTransmission, quickJumpItems, visibleDomains, type DomainId } from '../ui/shell/domains';
 import { dailyPulse, pulseTemplates } from './modernPulse';
 import { royalBirth } from './royalty';
+import { jumpResults } from '../ui/frame/jumpModel';
 
 const content = loadContentDir('content');
 
@@ -17,8 +16,6 @@ function adult(seed: string): Game {
   game.state.queue = [];
   return game;
 }
-
-const ids = (game: Game): DomainId[] => visibleDomains(game.state).map((d) => d.id);
 
 describe('modern-only new lives', () => {
   it('offers 1950 to the present in era decades, and refuses a year outside them', () => {
@@ -101,96 +98,13 @@ describe('the daily pulse is isolated and deterministic', () => {
   });
 });
 
-describe('contextual domains', () => {
-  it('keeps Politics, Football and Royalty out until the life unlocks them', () => {
-    const game = adult('gates');
-    delete game.state.royalty;
-    expect(ids(game)).toEqual(['life', 'crime', 'business']);
-    game.state.politics = {
-      bills: [],
-      standing: { credibility: 50, approval: 50, party: 50, scandal: 0, rivals: 0 },
-    };
-    expect(ids(game)).toContain('politics');
-    game.state.player.football = {
-      tier: 2,
-      club: 'Southbank Athletic',
-      joinedDay: game.state.day,
-      focus: 'rest',
-      doubleUp: false,
-      form: 50,
-      fatigue: 10,
-      outDays: 0,
-      buzz: 10,
-      apps: 0,
-      goals: 0,
-      standouts: 0,
-      trials: 0,
-      trialsMissed: 0,
-      releases: 0,
-      progress: {},
-      recent: [],
-    };
-    expect(ids(game)).toContain('football');
-    royalBirth(game.sim);
-    expect(ids(game)).toContain('royalty');
-  });
-
-  it('resolves the football, office and politics gates that modern content relies on', () => {
-    const game = adult('resolver');
-    expect(check(game.sim, { path: 'player.football.tier', op: '>=', value: 2 })).toBe(false);
-    game.state.player.football = { tier: 3 } as never;
-    expect(check(game.sim, { path: 'player.football.tier', op: '>=', value: 2 })).toBe(true);
-    game.state.player.office = { office: 'uk_prime_minister', party: 'Labour', from: 0 };
-    expect(check(game.sim, { path: 'player.office.from', op: '>=', value: 0 })).toBe(true);
-    game.state.politics = { bills: [], campaign: { office: 'MP', district: 'North', planks: [], funding: 'small', groundGame: 1, media: 1, support: 42 } };
-    expect(check(game.sim, { path: 'politics.campaign.support', op: '>=', value: 0 })).toBe(true);
-    expect(check(game.sim, { path: 'politics.office.from', op: '>=', value: 0 })).toBe(false);
-  });
-
-  it('maps every tab to a domain and counts alerts', () => {
-    const game = adult('alerts');
-    expect(domainForTab('crown')).toBe('royalty');
-    expect(domainForTab('empire')).toBe('business');
-    expect(domainForTab('cases')).toBe('crime');
-    expect(domainForTab('people')).toBe('life');
-    game.state.player.paths.crime.heat = 80;
-    game.state.player.paths.crime.active = true;
-    const alerts = domainAlerts(game.state);
-    expect(alerts.crime).toBeGreaterThan(0);
-    expect(DOMAINS.find((d) => d.id === 'crime')!.telemetry(game.state).map((t) => t.label)).toEqual(['Heat', 'Stash', 'Syndicate']);
-  });
-});
-
-describe('quick-jump and hybrid decisions', () => {
-  const labels = { people: 'People', crime: 'Crime', crown: 'Crown', business: 'Business' };
-
-  it('searches workspaces by label, hint and domain keyword', () => {
-    const items = quickJumpItems(['people', 'crime', 'crown', 'business'], labels);
-    expect(filterQuickJump(items, '')).toHaveLength(4);
-    expect(filterQuickJump(items, 'crown').map((i) => i.tab)).toEqual(['crown']);
-    expect(filterQuickJump(items, 'heat').map((i) => i.tab)).toContain('crime');
-    expect(filterQuickJump(items, 'stash').map((i) => i.tab)).toContain('crime');
-    expect(filterQuickJump(items, 'nowhere-at-all')).toHaveLength(0);
-  });
-
-  it('takes over the stage for danger and once-in-a-life shocks, but not routine cards', () => {
-    const base: Card = {
-      id: 'c1',
-      day: 0,
-      source: 'content',
-      eventId: 'routine',
-      category: 'work',
-      interrupt: 'none',
-      title: 'A normal Tuesday',
-      body: 'Nothing much happens.',
-      choices: [{ id: 'ok', label: 'Continue' }],
-      roles: {},
-    };
-    expect(isPriorityTransmission(base)).toBe(false);
-    expect(isPriorityTransmission({ ...base, interrupt: 'danger' })).toBe(true);
-    expect(isPriorityTransmission({ ...base, wildcard: true })).toBe(true);
-    expect(isPriorityTransmission({ ...base, category: 'finance_shocks' })).toBe(true);
-    expect(isPriorityTransmission({ ...base, outcome: { choiceId: 'ok', text: 'done' } })).toBe(false);
-    expect(isPriorityTransmission(undefined)).toBe(false);
+describe('jump box', () => {
+  it('puts the page called that first and knows other words for a page', () => {
+    const labels = { people: 'Your circle', crime: 'Crime', cases: 'Your case', property: 'Home' };
+    const find = (q: string) => jumpResults(['people', 'cases', 'crime', 'property'], labels, q).map((i) => i.page);
+    expect(find('')).toHaveLength(4);
+    expect(find('crime')[0]).toBe('crime');
+    expect(find('mortgage')).toEqual(['property']);
+    expect(find('nowhere-at-all')).toHaveLength(0);
   });
 });

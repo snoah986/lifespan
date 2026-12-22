@@ -238,6 +238,9 @@ button.portrait { cursor: pointer; }
    The decision, full screen. No blur on the card itself: the street is the backdrop and the text sits on a shade. */
 
 .decision { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; overflow-y: auto; background: #07080a; }
+/* Something is badly wrong: a red edge, and nothing else different. */
+.decision.danger::after { content: ''; position: fixed; inset: 0 auto 0 0; width: 6px; background: #c8323f; z-index: 2; }
+.decision.danger .decision-kicker { color: #ef7b84; }
 .decision-street { position: fixed; inset: 0; }
 .decision .street-backdrop-shade { background: linear-gradient(90deg, rgba(7, 8, 10, 0.94) 0%, rgba(7, 8, 10, 0.78) 45%, rgba(7, 8, 10, 0.35) 100%), linear-gradient(0deg, rgba(7, 8, 10, 0.9) 0%, transparent 55%); }
 .decision-inner { position: relative; z-index: 1; width: min(64rem, 92vw); padding: 8vh 0 7vh clamp(1.6rem, 6vw, 8rem); }

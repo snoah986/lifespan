@@ -1,0 +1,13 @@
+.prison-page { display: grid; gap: 1.25rem; }
+.prison-page header { max-width: 48rem; }
+.prison-page h1 { margin: 0 0 0.4rem; font: 500 2.4rem var(--serif); }
+.prison-page h2 { margin: 0.5rem 0 0; font: 500 1.5rem var(--serif); }
+.prison-page header p { margin: 0.4rem 0 0; line-height: 1.55; }
+.prison-time { font: 1.2rem/1.5 var(--serif); }
+.prison-people { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+.prison-person { display: flex; align-items: center; gap: 0.8rem; }
+.prison-person p { margin: 0.1rem 0 0; }
+.prison-act { display: flex; align-items: center; gap: 0.5rem; }
+.prison-act > :first-child { flex: 1; }
+.prison-page .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0.6rem; }
+.prison-page .prison-act { align-items: stretch; }

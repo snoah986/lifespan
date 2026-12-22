@@ -115,7 +115,7 @@ export function Decision({
   const kicker = card.source === 'history' ? 'In the news' : card.source === 'karma' ? 'From the past' : categoryLabel(card.category);
   const turn = turningPoint(card);
   return (
-    <div className={`decision decision-${card.source} cat-${card.category}${deciding ? ' deciding' : ''}${card.outcome ? ' aftermath' : ''}`} role="dialog" aria-modal="true" aria-labelledby="decision-title">
+    <div className={`decision decision-${card.source} cat-${card.category}${card.interrupt === 'danger' ? ' danger' : ''}${deciding ? ' deciding' : ''}${card.outcome ? ' aftermath' : ''}`} role="dialog" aria-modal="true" aria-labelledby="decision-title">
       <StreetBackdrop seed={s.seed} day={s.day} socialClass={p.socialClass} neighbourhood={p.neighbourhood} happiness={p.happiness} health={p.health} city={s.city} className="decision-street" />
       <div className="decision-inner" key={`${card.id}-${card.outcome ? 'after' : 'before'}`}>
         <header className="decision-titlecard">

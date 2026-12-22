@@ -234,6 +234,10 @@ export interface PrisonState {
   lastContactByNpc?: Record<string, Day>;
   escapeAttempts?: number;
   parolePreparation?: number;
+  /** The invented prison, whoever has the other bunk, and the landing officer (systems/prisonLife.ts). */
+  name?: string;
+  cellmateId?: string;
+  officerId?: string;
 }
 
 export function emptyPath(): PathState {
@@ -284,6 +288,9 @@ export function migratePaths(raw: unknown): PathsState {
           ...(prison.lastParoleMonth !== undefined ? { lastParoleMonth: prison.lastParoleMonth } : {}),
           ...(prison.lastTickMonth !== undefined ? { lastTickMonth: prison.lastTickMonth } : {}),
           ...(prison.commissary ? { commissary: prison.commissary } : {}),
+          ...(prison.name ? { name: prison.name } : {}),
+          ...(prison.cellmateId ? { cellmateId: prison.cellmateId } : {}),
+          ...(prison.officerId ? { officerId: prison.officerId } : {}),
           ...(prison.prisonJob ? { prisonJob: prison.prisonJob } : {}),
           educationCredits: prison.educationCredits ?? 0,
           certificates: prison.certificates ?? [],
