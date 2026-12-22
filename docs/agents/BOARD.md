@@ -232,5 +232,6 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | A-PV-07 | Paths/Justice | A | Mugging is robbery; no injured crew without a crew; real reason text on disabled actions; officer training time; notable-career state ticks monthly; explain every cash change (44, 45, 47, 49–51) | TODO | |
 | B-PV-03 | UI | B | Partner in Your people; one people count; year summary matches Feed; Feed backdrop on return; officer board in words; "−£4k" format (41–43, 46, 48, 55) | TODO | |
 | C-PV-02 | Content | C | Four-day week hits the business and needs one; small-favour loan repaid or reworded; money-stated costs when no income (53, 54, 56) | TODO | |
+| C-PV-03 | Content | C | "Just a nudge!" (letting agent emails a PDF) fired in 1967; gate it to the email era | TODO | found taking README screenshots |
 | CX-PV-05 | Business | Codex | Founder Console startup appears under Business and in net worth (52) | DONE | Business page only; the header and Accounts net worth are B-PV-01 |
 
