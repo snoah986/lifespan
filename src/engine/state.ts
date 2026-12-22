@@ -464,6 +464,8 @@ export interface SchoolLife {
   clique?: 'popular' | 'brainy' | 'troublemakers' | 'sporty';
   /** A named rival from school (NPC id). */
   rivalId?: string;
+  /** The teacher at this stage of school (systems/schoolLife.ts). */
+  teacher?: { id: string; stage: string };
   /** Named classmates (NPC ids), the old crew that lasts. */
   classmateIds?: string[];
   /** The route chosen at 16/18. */

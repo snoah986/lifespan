@@ -69,6 +69,7 @@ import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { ensureWill as ensureWillOf, settleEstate as settleEstateOf } from '../systems/estate';
 import { habitFromChoice, tickVices } from '../systems/vices';
+import { meetTeacher, teacherNotices } from '../systems/schoolLife';
 import { careTick } from '../systems/doctor';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
@@ -318,6 +319,7 @@ export class Game {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
     const before = { stage: this.state.player.education.stage };
     const text = takeSchoolAction(this.sim, id, option);
+    if (text) teacherNotices(this.sim, id);
     onEducationTransition(this.sim, before);
     return text;
   }
@@ -666,6 +668,7 @@ export class Game {
     this.push(...tickProperties(sim));
     tickVices(sim);
     careTick(sim);
+    meetTeacher(sim);
     tickNpcMemory(sim);
     auditStash(sim);
     finishYouth(sim);
