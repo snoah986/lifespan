@@ -2,6 +2,9 @@
  * The living economy (world state): a macro cycle that moves wages, rates, property, markets, business margins, police
  * heat and confidence, and the world events that force it (wars, sanctions, unrest, a taste for risk).
  *
+ * Up to the end of the record the cycle is read from the sourced wage and price series, not rolled: good and bad years
+ * fall when they fell. Dice only start where the record stops. A war the player's world is fighting overrides both.
+ *
  * The cycle ticks once a year on its own `macro` stream, so a background recession can never shift an event draw or a
  * crime roll. Everything else reads the numbers through `macroState`/`policyRateBp`; nothing here needs a UI.
  */
@@ -81,9 +84,42 @@ function nextCycle(current: MacroCycle, confidence: number, atWar: boolean, rng:
   if (current === 'recession' && confidence > 52) return 'recovery';
   if (current === 'crash' && confidence > 34) return 'recovery';
   if (current === 'recovery' && confidence >= 64) return 'boom';
+  // No boom lasts for ever: prices run away or the orders stop.
+  if (current === 'boom' && rng.chance(0.14)) return confidence >= 60 ? 'inflation' : 'recession';
   if (current === 'boom' && confidence < 38 && rng.chance(0.4)) return 'recession';
   return current;
 }
+
+/** The last year the wage and price series describe. After it, the economy is rolled. */
+export const RECORD_ENDS = 2025;
+const INFLATION_AT = 0.07;
+
+/** What the record says about the year just gone (undefined = no record to read). */
+export function recordedCycle(sim: Sim, before: MacroCycle): MacroCycle | undefined {
+  const { day, country } = sim.state;
+  if (yearOfDay(day) > RECORD_ENDS) return undefined;
+  const last = day - 365;
+  const now = sim.economy.priceIndex(country, day);
+  const then = sim.economy.priceIndex(country, last);
+  if (!now || !then) return undefined;
+  const prices = now / then - 1;
+  const pay = Number(sim.economy.averageWeeklyEarnings(country, day).units) / Number(sim.economy.averageWeeklyEarnings(country, last).units) - 1;
+  if (prices >= INFLATION_AT) return 'inflation';
+  // Pay that buys less than last year is what a slump feels like from a kitchen table.
+  if (pay - prices < -0.005) return 'recession';
+  if (pay - prices >= 0.02) return 'boom';
+  return before === 'boom' && pay - prices >= 0.012 ? 'boom' : 'recovery';
+}
+
+/** How the papers put it. */
+const TURN_HEADLINES: Record<MacroCycle, string> = {
+  boom: 'Good times, says everyone selling something',
+  inflation: 'Prices up again',
+  recession: 'Pay packets shrink',
+  crash: 'Banks close their doors early',
+  wartime: 'The country goes on a war footing',
+  recovery: 'The worst may be over',
+};
 
 /** One year of economic weather. Returns a plain note for the log when the cycle turns. */
 export function tickMacro(sim: Sim): string[] {
@@ -92,18 +128,28 @@ export function tickMacro(sim: Sim): string[] {
   const before = macroState(s);
   const confidence = confidenceNow(sim);
   const atWar = (world.wars ?? []).some((entry) => entry.endedDay === undefined);
-  const cycle = nextCycle(before.cycle, confidence, atWar, sim.rng.macro);
+  const cycle = atWar ? 'wartime' : recordedCycle(sim, before.cycle) ?? nextCycle(before.cycle, confidence, atWar, sim.rng.macro);
+  // Wages and house prices of recorded years are already in the record: do not count them twice.
+  const recorded = !atWar && yearOfDay(s.day) <= RECORD_ENDS;
   const changed = cycle !== before.cycle;
   world.economy = {
     ...fresh(cycle, changed ? s.day : before.sinceDay),
     confidence,
     ...EFFECTS[cycle],
+    ...(recorded ? { wageBp: 0, propertyBp: 0 } : {}),
   };
   if (!changed) return [];
   const note = `${CYCLE_LABELS[cycle]}: ${CYCLE_NOTES[cycle]}`;
   s.headlines ??= [];
-  s.headlines.push({ day: s.day, kind: 'divergence', title: `The economy: ${CYCLE_LABELS[cycle].toLowerCase()}`, text: note });
+  s.headlines.push({ day: s.day, kind: 'divergence', title: TURN_HEADLINES[cycle], text: CYCLE_NOTES[cycle] });
   return [note];
+}
+
+/** The money pages' one line. A recovery that has gone on for years is just how things are. */
+export function economyLine(sim: Pick<Sim, 'state'>): string {
+  const now = macroState(sim.state);
+  if (now.cycle === 'recovery' && sim.state.day - now.sinceDay > 3 * 365) return 'Steady. Nobody is getting rich, most people are getting by, and the jobs pages are neither fat nor thin.';
+  return CYCLE_NOTES[now.cycle];
 }
 
 /** The year a cycle began, for the panel's "since" line. */

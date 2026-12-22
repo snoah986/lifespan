@@ -3,7 +3,7 @@
  * hold at the top, and every decision taken full screen over the street. Only VISIBLE attributes are ever shown here
  * (AGENTS.md invariant 6).
  */
-import { WorldPanel } from './WorldPanel';
+import { NewspaperPage } from './NewspaperPage';
 import { SchoolPanel } from './SchoolPanel';
 import { CareerPanel } from './CareerPanel';
 import { CrimePanel } from './CrimePanel';
@@ -350,7 +350,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
               {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
-              {activePage === 'world' && <WorldPanel game={game} />}
+              {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'inbox' && <InboxPanel game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <Desk game={game} onChange={refresh} />}

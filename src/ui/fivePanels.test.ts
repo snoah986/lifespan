@@ -13,7 +13,7 @@ import { LawPanel } from './LawPanel';
 import { StudioPanel } from './StudioPanel';
 import { VenturePanel } from './VenturePanel';
 import { PartnerPanel } from './PartnerPanel';
-import { WorldPanel } from './WorldPanel';
+import { NewspaperPage } from './NewspaperPage';
 import { PoliticsPanel } from './PoliticsPanel';
 
 const content = loadContentDir('content');
@@ -87,11 +87,11 @@ describe('the new panels render', () => {
     expect(renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }))).toContain('Divorce');
   });
 
-  it('surfaces the living economy in the world tab', () => {
+  it('reads as a newspaper: prices, who runs things, no basis points', () => {
     const game = adult('ui-world');
-    const html = renderToStaticMarkup(createElement(WorldPanel, { game }));
-    expect(html).toContain('The economy');
-    expect(html).toContain('Boom');
-    expect(html).toContain('Confidence');
+    const html = renderToStaticMarkup(createElement(NewspaperPage, { game }));
+    expect(html).toContain('What things cost');
+    expect(html).toContain('Prime Minister');
+    expect(html).not.toMatch(/\dbp|Confidence/);
   });
 });
