@@ -9,6 +9,7 @@
 
 .home-stage { background: linear-gradient(#10141d, #171c27 70%, #14171c); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 1rem 1rem 0.9rem; }
 .home-cutaway { display: block; width: 100%; max-height: 58vh; overflow: visible; margin: 0.4rem auto 0.8rem; }
+.home-cutaway.small { max-height: 38vh; }
 .home-cutaway .hc-room { cursor: pointer; }
 .home-cutaway .hc-edge { fill: none; stroke: transparent; stroke-width: 4; transition: stroke var(--t-fast) var(--ease); }
 .home-cutaway .hc-room:hover .hc-edge { stroke: rgba(242, 230, 196, 0.45); }
@@ -42,6 +43,8 @@
 
 .deal { display: grid; gap: 0.25rem; justify-items: start; align-content: start; min-width: 0; }
 .deal-note { font-size: 0.86rem; color: var(--ink-dim); max-width: 34ch; }
+.deal-all { display: grid; gap: 0.35rem; }
+.deal-all > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .deal-shut .deal-note, .fur-shut .deal-note { color: color-mix(in srgb, var(--warn) 60%, var(--ink)); }
 .deal-row { display: flex; flex-wrap: wrap; gap: 0.7rem 1.2rem; margin-top: 0.5rem; }
 .deal-col { display: grid; gap: 0.8rem; align-content: start; }

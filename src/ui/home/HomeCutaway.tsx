@@ -136,7 +136,7 @@ export function HomeCutaway({ state, room, onRoom }: { state: GameState; room?: 
   const institution = place.status === 'cell' || place.status === 'barracks';
   const wide = left * 2 + cut.width;
   return (
-    <svg className="home-cutaway" viewBox={`0 0 ${wide} ${height + 34}`} role="img" aria-label={`${place.title}${d.address ? `, ${d.address}` : ''}: ${cut.boxes.map((b) => b.room.label.toLowerCase()).join(', ')}`}>
+    <svg className={`home-cutaway${cut.width < 640 ? ' small' : ''}`} viewBox={`0 0 ${wide} ${height + 34}`} role="img" aria-label={`${place.title}${d.address ? `, ${d.address}` : ''}: ${cut.boxes.map((b) => b.room.label.toLowerCase()).join(', ')}`}>
       <PaperDefs paper={cut.paper} />
       <rect x={0} y={height} width={wide} height={34} fill="#191c21" />
       <path d={`M0 ${height + 3}H${wide}`} stroke="#33383f" strokeWidth={6} />
@@ -170,7 +170,7 @@ export function Facade({ kind, city, garden, tired, lit }: { kind: string; city:
     return <svg className="facade" viewBox="0 0 96 72" aria-hidden="true"><path d={`M${x - 5} 30L${x + 8} 12H${x + w - 8}L${x + w + 5} 30Z`} fill="#3c3230" /><rect x={x} y={29} width={w} height={37} fill={brick} /><rect x={x + w - 14} y={7} width={7} height={10} fill={brick} />{win(x + 6, 33, false)}{win(x + w - 15, 33, Boolean(lit))}{win(x + 6, 50, true)}{kind === 'big_house' && win(x + 27, 33, true)}<rect x={x + w - 16} y={49} width={11} height={17} fill="#31576a" /><path d="M0 66H96" stroke="#4a5058" strokeWidth={2} />{garden && <circle cx={x - 9} cy={58} r={8} fill="#3f6b45" />}</svg>;
   }
   const shop = kind === 'shop_flat';
-  const tall = city === 'new_york' ? 5 : 4;
+  const tall = 4;
   const step = 60 / tall;
-  return <svg className="facade" viewBox="0 0 96 72" aria-hidden="true"><rect x={24} y={4} width={48} height={62} fill={brick} /><rect x={21} y={2} width={54} height={4} fill="#3c3230" />{Array.from({ length: tall }, (_, r) => (r === tall - 1 && shop ? null : [30, 43.5, 57].map((x, c) => win(x, 8 + r * step, (r === 1 && c === 1) || (Boolean(lit) && c === 0)))))}{shop && <><rect x={24} y={49} width={48} height={5} fill="#a4473a" /><rect x={28} y={55} width={24} height={11} fill="#ffd98a" /><rect x={57} y={55} width={9} height={11} fill="#26303c" /></>}{city === 'new_york' && !shop && <path d="M39 20h18M39 32h18M41 20l12 12M41 32l12 12M39 44h18" stroke="#22262b" strokeWidth={1.4} fill="none" />}<path d="M0 66H96" stroke="#4a5058" strokeWidth={2} /></svg>;
+  return <svg className="facade" viewBox="0 0 96 72" aria-hidden="true"><rect x={24} y={4} width={48} height={62} fill={brick} /><rect x={21} y={2} width={54} height={4} fill="#3c3230" />{Array.from({ length: tall }, (_, r) => (r === tall - 1 && shop ? null : [30, 43.5, 57].map((x, c) => win(x, 8 + r * step, (r === 1 && c === 1) || (Boolean(lit) && c === 0)))))}{shop && <><rect x={24} y={49} width={48} height={5} fill="#a4473a" /><rect x={28} y={55} width={24} height={11} fill="#ffd98a" /><rect x={57} y={55} width={9} height={11} fill="#26303c" /></>}{city === 'new_york' && !shop && <path d="M41 21h14M41 36h14M42 21l12 15M42 36l12 15M41 51h14" stroke="#22262b" strokeWidth={1.4} fill="none" />}<path d="M0 66H96" stroke="#4a5058" strokeWidth={2} /></svg>;
 }

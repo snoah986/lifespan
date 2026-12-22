@@ -238,7 +238,7 @@ export function comfortOf(s: GameState): Comfort {
   else if (d.condition >= 80) reasons.push({ text: 'It is in good repair.', good: true });
   const snag = openCatch(d).comfort;
   score += snag;
-  if (snag <= -3) reasons.push({ text: SNAG_WORDS[d.catch] ?? 'It has its drawbacks.', good: false });
+  if (snag <= -3 && d.catch !== 'needs_work') reasons.push({ text: SNAG_WORDS[d.catch] ?? 'It has its drawbacks.', good: false });
   if (d.works.includes('heating')) { score += 6; reasons.push({ text: 'There is heating in every room.', good: true }); }
   if (d.works.includes('kitchen')) score += 4;
   if (d.works.includes('glazing')) score += 3;

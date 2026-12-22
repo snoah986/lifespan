@@ -34,6 +34,21 @@ export function Deal({ label, detail, why, onClick, main }: { label: string; det
 }
 
 /** Sums over a few hundred do not need their pennies. */
+export interface DealItem { key: string; label: string; detail?: ReactNode; why?: string | undefined; onClick: () => void; main?: boolean }
+/** Several ways to do one thing. When the same reason shuts them all, it is said once. */
+export function Deals({ items }: { items: DealItem[] }) {
+  const why = items[0]?.why;
+  if (items.length > 1 && why && items.every((i) => i.why === why)) {
+    return (
+      <div className="deal deal-shut deal-all">
+        <div className="deal">{items.map((i) => <button key={i.key} data-nav type="button" disabled>{i.label}</button>)}</div>
+        <span className="deal-note">{why}</span>
+      </div>
+    );
+  }
+  return <>{items.map(({ key, ...i }) => <Deal key={key} {...i} />)}</>;
+}
+
 export const roundly = (game: Game) => (m: Money): string => formatMoney(m, { date: game.state.day }).replace(/(\d{3,})\.\d\d$/, '$1');
 
 export const cap = (t: string): string => t.slice(0, 1).toUpperCase() + t.slice(1);
@@ -280,10 +295,10 @@ function MoveTab({ game, say }: { game: Game; say: Say }) {
               {l.tenure === 'rent' ? (() => {
                 const q = rentQuote(game.sim, l, leave);
                 return <Deal main label="Take it" why={q.blockers[0]} detail={`${m(q.deposit)} deposit. ${q.left.units >= 0n ? `Leaves you about ${m(q.left)} a week.` : `You would be ${m(multiply(q.left, -1))} short every week.`}`} onClick={() => say(rentListing(game.sim, l.id, leave))} />;
-              })() : (['mortgage', 'cash'] as const).map((how) => {
+              })() : <Deals items={(['mortgage', 'cash'] as const).map((how) => {
                 const q = liveQuote(game.sim, l, how, leave);
-                return <Deal key={how} main={how === 'mortgage'} label={how === 'mortgage' ? 'Buy with a mortgage' : 'Buy outright'} why={q.blockers[0]} detail={loanWords(game, q)} onClick={() => say(buyToLive(game.sim, l.id, how, leave))} />;
-              })}
+                return { key: how, main: how === 'mortgage', label: how === 'mortgage' ? 'Buy with a mortgage' : 'Buy outright', why: q.blockers[0], detail: loanWords(game, q), onClick: () => say(buyToLive(game.sim, l.id, how, leave)) };
+              })} />}
             </ListingCard>
           ))}
         </div>
@@ -307,11 +322,11 @@ export function LetMarket({ game, say }: { game: Game; say: Say }) {
         {listings(game.sim).filter((l) => l.tenure === 'sale').sort((a, b) => Number(a.price.units - b.price.units)).map((l) => (
           <ListingCard key={l.id} game={game} listing={l}>
             <span className="listing-rent">Would let for {rentText(l.rentWeekly, l.dwelling.city, s.day)}</span>
-            {FINANCE.filter(([how]) => how !== 'btl' || year >= rule.from).map(([how, label]) => {
+            <Deals items={FINANCE.filter(([how]) => how !== 'btl' || year >= rule.from).map(([how, label]) => {
               const q = letQuote(game.sim, l, how);
               const left = q.monthlyLeft && (q.monthlyLeft.units >= 0n ? `${m(q.monthlyLeft)} a month left from the rent` : `${m(multiply(q.monthlyLeft, -1))} a month to find on top of the rent`);
-              return <Deal key={how} main={how === 'btl'} label={how === 'btl' ? rule.name[0]!.toUpperCase() + rule.name.slice(1) : label} why={q.blockers[0]} detail={`${loanWords(game, q)}. ${left}.`} onClick={() => say(buyToLet(game.sim, l.id, how))} />;
-            })}
+              return { key: how, main: how === 'btl', label: how === 'btl' ? cap(rule.name) : label, why: q.blockers[0], detail: `${loanWords(game, q)}. ${left}.`, onClick: () => say(buyToLet(game.sim, l.id, how)) };
+            })} />
           </ListingCard>
         ))}
       </div>

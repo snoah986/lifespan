@@ -81,7 +81,7 @@ export function incomeLoans(sim: Sim): Money {
 }
 
 /** One completion a month: solicitors, surveyors and banks do not go any faster. */
-export const ONE_A_MONTH = 'You have already bought one place this month. The solicitors can only go so fast.';
+export const ONE_A_MONTH = 'You have already bought one place this month. The lawyers can only go so fast.';
 export const boughtThisMonth = (sim: Sim): boolean => sim.state.home?.lastPurchaseMonth === monthOrdinal(sim.state.day);
 
 export interface HomePlan {

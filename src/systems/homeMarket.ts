@@ -70,7 +70,7 @@ const FLATS: DwellingKind[] = ['bedsit', 'one_bed', 'two_bed'];
 
 export const CATCHES: Record<CatchId, CatchDef> = {
   plain: { text: 'No catch that anybody will admit to, and priced accordingly.', priceBp: 300, comfort: 2 },
-  railway: { text: 'The railway runs past the bedroom window. The 5.40 is punctual.', priceBp: -700, comfort: -5 },
+  railway: { text: (c) => (c === 'new_york' ? 'The elevated runs past the bedroom window. The 5:40 is punctual.' : 'The railway runs past the bedroom window. The 5.40 is punctual.'), priceBp: -700, comfort: -5 },
   no_bath: { text: (c) => (c === 'new_york' ? 'The bathtub is in the kitchen and the toilet is down the hall.' : c === 'berlin' ? 'The lavatory is half a flight down and shared with the Schmidts.' : 'The lavatory is in the yard and the bath hangs on a nail.'), priceBp: -900, comfort: -9, to: 1972, kinds: ['one_bed', 'two_bed', 'house'], fix: 'bathroom' },
   damp: { text: 'Damp in the back wall. The agent calls it character.', priceBp: -700, comfort: -7, condition: 48, fix: 'damp' },
   needs_work: { text: 'Needs everything doing. The last owner stopped in the middle of something.', priceBp: -1300, comfort: -8, condition: 22, tenure: 'sale', fix: 'refurbish' },
@@ -230,12 +230,15 @@ function catchesFor(city: City, area: string, kind: DwellingKind, year: number, 
   });
 }
 
+/** On the market, neighbouring slots step through the catches, so one page is not five homes that face north. */
+const pickCatch = (rng: RandomStream, all: CatchId[], turn?: number): CatchId => (turn === undefined ? rng.pick(all) : all[turn % all.length]!);
+
 /** Deal one home from its own named stream: the same key always gives the same home. */
-export function dealDwelling(seed: string, key: string, at: { city: City; area: string; kind: DwellingKind; year: number; tenure: 'rent' | 'sale'; plain?: boolean }): Dwelling {
+export function dealDwelling(seed: string, key: string, at: { city: City; area: string; kind: DwellingKind; year: number; tenure: 'rent' | 'sale'; plain?: boolean; turn?: number }): Dwelling {
   const rng = createRng(seed, `home:${key}`);
   const id = `dw_${key.replace(/[^a-zA-Z0-9]+/g, '_')}`;
   const def = KINDS[at.kind];
-  const theCatch = at.plain ? 'north_facing' : rng.pick(catchesFor(at.city, at.area, at.kind, at.year, at.tenure));
+  const theCatch = at.plain ? 'north_facing' : pickCatch(rng, catchesFor(at.city, at.area, at.kind, at.year, at.tenure), at.turn);
   const builtYear = builtIn(rng, at.city, at.kind, at.year);
   const garden = at.kind === 'house' || at.kind === 'big_house' || (at.kind === 'two_bed' && at.city === 'london' && rng.chance(0.25));
   return {
@@ -293,7 +296,7 @@ function dealListing(sim: Sim, slot: number, turn: number): HomeListing {
   const pick = createRng(s.seed, `home-area:${key}`);
   const areas = neighbourhoodsOf(s.city, year);
   const area = def.where === 'own' ? s.player.neighbourhood : pick.pick(areas[def.where].length ? areas[def.where] : areas.working);
-  const dwelling = dealDwelling(s.seed, key, { city: s.city, area, kind: def.kind, year, tenure: def.tenure });
+  const dwelling = dealDwelling(s.seed, key, { city: s.city, area, kind: def.kind, year, tenure: def.tenure, turn: pick.int(0, 1) + slot * 2 + turn * 5 });
   return {
     id: `li_${dwelling.id}`,
     slot,

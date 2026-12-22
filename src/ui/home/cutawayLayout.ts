@@ -33,10 +33,12 @@ const half = (m: FurnitureModel): number => ART_HALF[m.art] ?? HALF[m.slot] ?? 1
 function spread(items: { x: number; half: number; fixed?: boolean }[], w: number): void {
   items.sort((a, b) => a.x - b.x);
   const total = items.reduce((t, i) => t + i.half * 2, 0);
-  const squeeze = Math.min(1, (w - 12) / Math.max(1, total));
-  let edge = 6;
+  const squeeze = Math.min(1, (w - 12 - (items[0]?.half ?? 0) * 0.4) / Math.max(1, total));
+  // The end pieces keep their full width inside the walls, whatever the middle has to put up with.
+  const ends = [items[0], items.at(-1)].map((i) => (i ? 6 + i.half * (1 - squeeze) : 6));
+  let edge = ends[0]!;
   for (const i of items) { if (!i.fixed) i.x = Math.max(i.x, edge + i.half * squeeze); edge = i.x + i.half * squeeze; }
-  edge = w - 6;
+  edge = w - ends[1]!;
   for (const i of [...items].reverse()) { if (!i.fixed) i.x = Math.min(i.x, edge - i.half * squeeze); edge = i.x - i.half * squeeze; }
 }
 
