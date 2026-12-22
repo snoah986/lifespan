@@ -222,7 +222,7 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | TODO | |
 | A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | TODO | |
 | A-PV-02 | Careers | A | Time budget or exclusivity across notable careers; Career page counts notable careers as work (15, 16) | TODO | |
-| A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | TODO | jobMarket.ts:135 |
+| A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | DONE | jobMarket.ts:135 |
 | A-PV-04 | Engine | A | Action limits per day/week for operations, posts and purchases; costly choices disabled when you can't pay (6, 20, 21) | TODO | |
 | A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | TODO | |
 | A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | TODO | |

@@ -75,6 +75,8 @@ function payFamilyDebt(sim: Sim, units: bigint): void {
   const family = ensureFamily(sim.state);
   addMoney(sim, neg({ currency: family.debt.currency, units }));
   family.debt = { currency: family.debt.currency, units: family.debt.units - units };
+  const record = sim.state.legacy.find((member) => member.id === sim.state.player.id);
+  if (record) record.familyDebt = family.debt;
   if (family.debt.units > 0n) return;
   log(sim, { kind: 'milestone', title: 'The family debt is paid', text: 'The last of what the family owed went out this month. Nobody rang a bell.', significance: 3, eventId: 'family_debt_paid' });
   addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Estate solicitor', subject: 'Account closed', body: 'We confirm that the outstanding balance on the family estate has been settled in full. No further payments are due.' });

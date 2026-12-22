@@ -16,7 +16,7 @@ import type { Card } from '../engine/state';
 import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
-import { openCases, setCaseStatus } from '../engine/justiceLedger';
+import { openCases, recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { addFine } from '../systems/fines';
 import { isYouth, offenceName, youthCourtName, youthDisposalName } from '../systems/youthJustice';
 import { pathEducationBoost } from '../engine/pipelines';
@@ -1230,6 +1230,13 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
   switch (card.eventId) {
     case 'path_arrest': {
       const text = resolveArrest(sim, choiceId);
+      // Keep the arrest, trial and later vetting tied to one case file, even on older saves where the
+      // original crime did not create one. A charge can exist without proof; a conviction cannot.
+      let linked = openCases(sim).find((item) => item.perpetratorIds.includes(sim.state.player.id));
+      if (!linked) {
+        linked = recordCrimeCase(sim, { crimeType: offenceName(sim), perpetratorIds: [sim.state.player.id] });
+        setCaseStatus(sim, linked.caseId, 'charged');
+      }
       // The plea comes straight after (the arrest card is at the front of the queue).
       sim.state.queue.splice(1, 0, trialCard(sim));
       return text;
@@ -1359,9 +1366,11 @@ function resolveTrial(sim: Sim, choiceId: string): string {
     months *= 0.66;
     note = 'You plead guilty and the judge takes it into account, in the tone of someone doing you a favour.';
   } else if (choiceId === 'fight') {
-    acquitted = sim.rng.events.chance(0.3 + skill(sim, ['intelligence', 'assertiveness', 'publicSpeaking']) * 0.2 + mods.acquittal);
+    const linked = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
+    const evidence = Boolean(linked && (linked.forensicClues.length > 0 || linked.witnessIds.length > 0));
+    acquitted = !evidence || sim.rng.events.chance(0.3 + skill(sim, ['intelligence', 'assertiveness', 'publicSpeaking']) * 0.2 + mods.acquittal);
     if (!acquitted) months *= 1.4;
-    note = acquitted ? 'Your barrister takes the prosecution case apart one witness at a time. The jury is out for less than an hour.' : 'The jury is out for a day and a half. Not guilty would have been quicker.';
+    note = !evidence ? 'The charge has no evidence or witness behind it. The court dismisses the case.' : acquitted ? 'Your barrister takes the prosecution case apart one witness at a time. The jury is out for less than an hour.' : 'The jury is out for a day and a half. Not guilty would have been quicker.';
   } else {
     acquitted = sim.rng.events.chance(0.55 + skill(sim, ['manipulation', 'assertiveness']) * 0.15);
     nudge(c, { heat: 15, standing: 5 });
@@ -1375,13 +1384,18 @@ function resolveTrial(sim: Sim, choiceId: string): string {
  * A trial played as a courtroom_trial session (engine/bridges.ts): the module's verdict and sentence multiplier
  * replace the plea roll. Same sentencing rules as the card: lawyer, record and rank still shape the base term.
  */
-export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }): string {
+export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }, evidenceAvailable = true): string {
   const c = paths(sim).crime;
   const severity = c.charge ?? c.heat;
   c.charge = undefined;
   const mods = trialModifiers(sim);
   let months = (2 + severity / 6 + (c.convictions ?? 0) * 4 + c.rank * 2) * mods.sentence;
-  if (outcome.verdict === 'acquitted') return concludeTrial(sim, months, true, 'You hold the room. The prosecution case comes apart one exhibit at a time, and the jury is out for less than an hour.');
+  if (outcome.verdict === 'acquitted' || (outcome.verdict === 'convicted' && !evidenceAvailable)) {
+    const note = evidenceAvailable
+      ? 'You hold the room. The prosecution case comes apart one exhibit at a time, and the jury is out for less than an hour.'
+      : 'The charge has no evidence or witness behind it. The judge throws the case out.';
+    return concludeTrial(sim, months, true, note);
+  }
   const mult = clamp(outcome.sentenceMultiplier, 0.25, 2.5);
   if (outcome.verdict === 'settled') {
     months *= 0.66 * Math.min(1, mult + 0.2);

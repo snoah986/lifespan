@@ -932,7 +932,7 @@ export interface GameState {
   /** Going out at sixteen and seventeen (systems/teenLove.ts). */
   teenLove?: { outings: Record<string, number>; lastAsk?: Day; lastOuting?: Day };
   /** Property portfolio and whether a manager runs it (world/property.ts). */
-  property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number };
+  property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number; lastPurchaseMonth?: number };
   /** Context-filtered life events (engine/lifeEvents.ts). */
   lifeEvents?: { fired: Record<string, Day>; recent: string[] };
   /** Recent event ids carried to the next generation to keep family stories varied. */
