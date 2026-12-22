@@ -9,6 +9,7 @@
  *
  * No RNG and no money here.
  */
+import { closeStudio } from './studio';
 import { royalJobBlocker, worksForTheCrown } from './court';
 import { careerById } from '../data/careers';
 import { TERM_DAYS } from '../engine/calendar';
@@ -216,8 +217,7 @@ export function dropCommitment(sim: Sim, id: string): string | undefined {
       text = 'You wind up the company and return the laptops.';
       break;
     case 'studio':
-      if (s.studio) s.studio.active = false;
-      text = 'You close the doors and let the roster go.';
+      text = closeStudio(sim).text;
       break;
     case 'military':
     case 'intelligence':

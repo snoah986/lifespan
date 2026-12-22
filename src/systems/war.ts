@@ -425,6 +425,7 @@ const peaceHandler: ActionHandler = (sim, request): ActionOutcome => {
   const warId = String(request.inputs.warId ?? request.inputs.target ?? '');
   const war = s.world?.wars?.find((item) => item.id === warId && item.endedDay === undefined);
   if (!war) return refuse('missing_war', 'There is no active war.');
+  if (request.actor.type === 'player' && !canPlanWar(sim) && !s.politics?.office && !s.player.office) return refuse('not_yours', 'That is for the government to sign.');
   const campaign = ensureWarCampaign(sim, war);
   const country = targetOf(war);
   const terms = ['ceasefire', 'status_quo', 'victory'].includes(String(request.inputs.terms)) ? String(request.inputs.terms) : 'ceasefire';

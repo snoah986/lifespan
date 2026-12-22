@@ -1313,7 +1313,7 @@ export interface VentureState {
   lastLaunchDay?: Day;
 }
 
-export interface StudioTalent { id: string; name: string; genre: string; fame: number; costWeeks: number; signedDay: Day; }
+export interface StudioTalent { id: string; name: string; genre: string; fame: number; costWeeks: number; signedDay: Day; /** The person behind the name; absent in older saves. */ npcId?: string; }
 export interface StudioProject {
   id: string;
   title: string;
@@ -1323,7 +1323,9 @@ export interface StudioProject {
   marketing: number;
   status: 'greenlit' | 'released';
   readyDay: Day;
-  result?: { score: number; revenueWeeks: number; note: string };
+  result?: { score: number; revenueWeeks: number; note: string; /** Highest place it reached, if it charted at all. */ chart?: number };
+  /** What it still earns each month, in weeks of average pay; fades. */
+  tail?: number;
 }
 export interface StudioState {
   active: boolean;
@@ -1334,6 +1336,8 @@ export interface StudioState {
   reputation: number;
   scandal: number;
   royaltiesWeeks: number;
+  /** What the story in the papers is about, while there is one. */
+  trouble?: { talentId: string; day: Day; text: string };
 }
 
 export type SpyMissionSource = 'war' | 'history' | 'tension';

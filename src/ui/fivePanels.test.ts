@@ -59,7 +59,7 @@ describe('the new panels render', () => {
     const html = renderToStaticMarkup(createElement(VenturePanel, { game, onChange: () => {} }));
     expect(html).toContain('Test Labs');
     expect(html).toContain('Your share');
-    expect(renderToStaticMarkup(createElement(StudioPanel, { game, onChange: () => {} }))).toContain('No label, no studio');
+    expect(renderToStaticMarkup(createElement(StudioPanel, { game, onChange: () => {} }))).toContain('A record label');
   });
 
   it('gates the partner hub until there is a partner', () => {

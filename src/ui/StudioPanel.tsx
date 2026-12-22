@@ -1,129 +1,112 @@
-/** The label and studio page: sign people, release their work and collect the royalties (systems/studio.ts). */
+/** Your label or film company: who is signed, what is coming out, what came out, and who is up the stairs asking. */
 import { useState } from 'react';
+import { formatDate } from '../engine/calendar';
 import type { Game } from '../engine/game';
-import { collectRoyalties, greenlight, handleStudioScandal, signTalent, startStudio, studioSummary, studioView, type ReleaseKind, type StudioKind } from '../systems/studio';
-import { Action, ButtonRow, Field, Group, LockNote, Meter, Pill, Pills } from './kit';
+import { advanceCost, answerTrouble, closeStudio, dropTalent, greenlight, hopefuls, releaseBlocker, releaseCost, releaseMonths, royaltiesMonthly, signBlocker, signTalent, startCost, startStudio, studioView, weeksOf, type ReleaseKind, type ReleaseSize, type StudioKind } from '../systems/studio';
+import { Portrait } from './frame/Portrait';
+import { PersonLink } from './frame/Profiles';
+import { subjectOf } from './frame/YouPanel';
+import { Action, Field, Group, adultReason, cashOf, fundsReason } from './kit';
+import './studio.css';
 
-function useNote() {
-  const [note, setNote] = useState<string>();
-  const act = (fn: () => { ok: boolean; text: string }, onChange: () => void) => {
-    const result = fn();
-    setNote(result.text);
-    onChange();
-  };
-  return { note, act };
-}
+const known = (fame: number) => (fame >= 75 ? 'famous' : fame >= 55 ? 'getting known' : fame >= 35 ? 'known in the right pubs' : 'unknown');
+const SIZES: { id: ReleaseSize; label: string }[] = [{ id: 'small', label: 'Do it cheaply' }, { id: 'proper', label: 'Do it properly' }, { id: 'everything', label: 'Bet everything on it' }];
 
 export function StudioPanel({ game, onChange }: { game: Game; onChange: () => void }) {
-  const studio = studioView(game.state);
-  const summary = studioSummary(game.state);
-  const { note, act } = useNote();
+  const { sim } = game;
+  const s = game.state;
+  const studio = studioView(s);
+  const [note, setNote] = useState<string>();
   const [kind, setKind] = useState<StudioKind>('label');
   const [name, setName] = useState('');
-  const [genre, setGenre] = useState('pop');
-  const [releaseKind, setReleaseKind] = useState<ReleaseKind>('album');
-  const [leadId, setLeadId] = useState('');
-  const [budget, setBudget] = useState(5);
-  const [marketing, setMarketing] = useState(2);
-  if (!studio || !summary) {
+  const [open, setOpen] = useState<string>();
+  const locked = game.blocked ? 'Answer the card in front of you first.' : undefined;
+  const act = (r: { ok: boolean; text: string }) => { setNote(r.text); onChange(); };
+  if (!studio) {
+    const age = adultReason(game, 18, 'Running a label');
     return (
-      <div>
-        <LockNote title="No label, no studio">Eight weeks buys a lease, a lawyer and a first slate. Signing is cheap; releasing is where the money goes.</LockNote>
-        <Field label="Name">
-          <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Second Take Records" />
-        </Field>
-        <label className="field">
-          <span className="field-label">Kind</span>
-          <select value={kind} onChange={(event) => setKind(event.target.value as StudioKind)}>
-            <option value="label">Record label</option>
-            <option value="studio">Film studio</option>
-          </select>
-        </label>
-        <Action label="Open for business" hint="Costs 8 weeks." primary onClick={() => act(() => startStudio(game.sim, kind, name), onChange)} />
-        {note && <p className="meta">{note}</p>}
+      <div className="studio">
+        <p className="studio-lede">Two rooms, a telephone and somebody else’s talent. Most of what you put out will lose money. One thing might pay for all of it.</p>
+        <div className="family-subtabs" role="group" aria-label="What to open">
+          {(['label', 'studio'] as const).map((k) => <button key={k} data-nav type="button" aria-pressed={kind === k} className={`seg${kind === k ? ' active' : ''}`} onClick={() => setKind(k)}>{k === 'label' ? 'A record label' : 'A film company'}</button>)}
+        </div>
+        <Field label="What it is called"><input data-nav value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder={kind === 'label' ? 'Second Take Records' : 'Lantern Pictures'} /></Field>
+        <Action label={`Open the doors, ${cashOf(game, startCost(sim))}`} hint="The lease, a lawyer and a sign." primary reason={age ?? locked ?? fundsReason(game, startCost(sim))} onClick={() => act(startStudio(sim, kind, name))} />
+        {note && <p className="shift-note" role="status">{note}</p>}
       </div>
     );
   }
-  const selected = studio.roster.find((entry) => entry.id === leadId) ?? studio.roster[0];
+  const kinds: { id: ReleaseKind; label: string }[] = studio.kind === 'label' ? [{ id: 'album', label: 'A record' }, { id: 'tour', label: 'A tour' }] : [{ id: 'film', label: 'A film' }];
+  const coming = studio.projects.filter((p) => p.status === 'greenlit');
+  const out = studio.projects.filter((p) => p.status === 'released').reverse();
+  const royal = royaltiesMonthly(sim);
+  const heard = hopefuls(sim);
+  const signWhy = locked ?? signBlocker(sim);
   return (
-    <div>
-      <Pills>
-        <Pill label="Kind" value={summary.kind} />
-        <Pill label="Roster" value={summary.roster} />
-        <Pill label="Releases" value={summary.releases} />
-        <Pill label="Reputation" value={summary.reputation} tone={summary.reputation >= 60 ? 'good' : 'neutral'} />
-        {summary.scandal > 0 && <Pill label="Scandal" value={summary.scandal} tone="bad" />}
-        <Pill label="Royalties" value={`${studio.royaltiesWeeks.toFixed(1)}w`} tone="accent" />
-      </Pills>
-      <Group title={summary.name} meta={`${summary.roster} on the roster`} collapsible open>
-        <Field label="New signing genre">
-          <input value={genre} onChange={(event) => setGenre(event.target.value)} />
-        </Field>
-        <Action label="Sign talent" hint="2 weeks. Fame is rolled; the advance is gone either way." onClick={() => act(() => signTalent(game.sim, genre), onChange)} />
-        {studio.roster.length > 0 && (
-          <>
-            <ButtonRow>
-              <Field label="Release">
-                <select value={releaseKind} onChange={(event) => setReleaseKind(event.target.value as ReleaseKind)}>
-                  <option value="album">Album</option>
-                  <option value="film">Film</option>
-                  <option value="tour">Tour</option>
-                </select>
-              </Field>
-              <Field label="Lead">
-                <select value={selected?.id ?? ''} onChange={(event) => setLeadId(event.target.value)}>
-                  {studio.roster.map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entry.name} (fame {entry.fame})
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </ButtonRow>
-            <ButtonRow>
-              <Field label="Budget (weeks)">
-                <input type="number" min={1} max={30} value={budget} onChange={(event) => setBudget(Number(event.target.value))} />
-              </Field>
-              <Field label="Marketing (weeks)">
-                <input type="number" min={0} max={20} value={marketing} onChange={(event) => setMarketing(Number(event.target.value))} />
-              </Field>
-            </ButtonRow>
-            <Action
-              label={`Greenlight ${releaseKind}`}
-              hint={`${budget + marketing} weeks committed. Releases in about a month; score is fame, marketing and luck.`}
-              primary
-              reason={!selected ? 'Sign somebody first.' : undefined}
-              tags={[`Budget ${budget}w`, `Marketing ${marketing}w`]}
-              onClick={() => act(() => greenlight(game.sim, releaseKind, selected?.id ?? '', budget, marketing), onChange)}
-            />
-          </>
-        )}
-        <ButtonRow>
-          <Action label="Collect royalties" hint="Late, disputed, and worth chasing." onClick={() => act(() => collectRoyalties(game.sim), onChange)} />
-        </ButtonRow>
-      </Group>
-      {summary.scandal > 0 && (
-        <Group title="A story about the label" meta={`Scandal ${summary.scandal}`} collapsible open>
-          <ButtonRow>
-            <Action label="Settle quietly" hint="1.5 weeks, biggest reduction." onClick={() => act(() => handleStudioScandal(game.sim, 'settle'), onChange)} />
-            <Action label="Apologise" hint="Shorter story, smaller hit." onClick={() => act(() => handleStudioScandal(game.sim, 'apologise'), onChange)} />
-            <Action label="Deny it" hint="Free, and it grows." onClick={() => act(() => handleStudioScandal(game.sim, 'deny'), onChange)} />
-          </ButtonRow>
+    <div className="studio">
+      <p className="studio-lede">{studio.reputation >= 70 ? 'People cross town to be turned down by you.' : studio.reputation >= 45 ? 'People in the business know the name, and return the calls.' : studio.reputation >= 25 ? 'The name means a little, to a few.' : 'The name on the door makes people wince.'} {royal.units > 0n && `What you have already put out brings in ${cashOf(game, royal)} a month.`}</p>
+      {note && <p className="shift-note" role="status">{note}</p>}
+      {studio.trouble && (
+        <Group title="In the papers" tone="active">
+          <p>{studio.trouble.text}</p>
+          <div className="acts">
+            <Action label="Stand by them" hint="They will remember it. So will the papers." reason={locked} onClick={() => act(answerTrouble(sim, 'stand_by'))} />
+            <Action label="Make them say sorry" hint="It ends the story. They will not thank you." reason={locked} onClick={() => act(answerTrouble(sim, 'apologise'))} />
+            <Action label="Let them go" hint="Quick, clean, and noticed." reason={locked} onClick={() => act(answerTrouble(sim, 'drop'))} />
+          </div>
         </Group>
       )}
-      {studio.projects.length > 0 && (
-        <Group title="Slate" meta={`${studio.projects.length}`} collapsible>
-          <ol className="career-entries">
-            {studio.projects.slice().reverse().map((project) => (
-              <li key={project.id}>
-                <strong>{project.title}</strong> <span className="meta">{project.kind} · {project.status}</span>
-                {project.result && <p className="meta">{project.result.note} · {project.result.revenueWeeks} weeks</p>}
+      <Group title="Signed to you">
+        {studio.roster.length === 0 && <p className="meta">Nobody yet.</p>}
+        <ul className="studio-people">
+          {studio.roster.map((t) => {
+            const npc = t.npcId ? s.npcs[t.npcId] : undefined;
+            const busy = coming.find((p) => p.lead === t.name);
+            return (
+              <li key={t.id}>
+                {npc && <Portrait who={subjectOf(npc, s.day)} size={52} />}
+                <div>
+                  <strong>{npc ? <PersonLink id={npc.id}>{t.name}</PersonLink> : t.name}</strong>
+                  <p className="meta">{t.genre.replace(/^./, (c) => c.toUpperCase())}, {known(t.fame)}.{npc && npc.relationship < 5 ? ' Not happy with you.' : ''}{busy ? ` Finishing ${busy.title}, due ${formatDate(busy.readyDay, s.region)}.` : ''}</p>
+                </div>
+                {!busy && <button data-nav type="button" aria-expanded={open === t.id} onClick={() => setOpen(open === t.id ? undefined : t.id)}>{open === t.id ? 'Not now' : 'Put something out'}</button>}
+                {!busy && open === t.id && (
+                  <div className="studio-plan">
+                    {kinds.map((k) => (
+                      <div key={k.id}>
+                        <h4>{k.label}</h4>
+                        <div className="acts">
+                          {SIZES.map((z) => <Action key={z.id} label={`${z.label}, ${cashOf(game, releaseCost(sim, k.id, z.id))}`} hint={`Out in ${releaseMonths(z.id)} months.`} reason={locked ?? releaseBlocker(sim, t.id, k.id, z.id)} onClick={() => { setOpen(undefined); act(greenlight(sim, k.id, t.id, z.id)); }} />)}
+                        </div>
+                      </div>
+                    ))}
+                    <button data-nav type="button" className="link" disabled={Boolean(locked)} onClick={() => act(dropTalent(sim, t.id))}>Let {t.name.split(' ')[0]} go</button>
+                  </div>
+                )}
               </li>
-            ))}
-          </ol>
+            );
+          })}
+        </ul>
+      </Group>
+      {heard.length > 0 && (
+        <Group title="Heard this season" meta={`An advance is ${cashOf(game, advanceCost(sim))}`}>
+          <ul className="studio-people">
+            {heard.map((h) => <li key={h.id}><div><strong>{h.name}, {h.age}</strong><p className="meta">{h.what.replace(/^./, (c) => c.toUpperCase())}, {known(h.fame)}.</p></div><button data-nav type="button" disabled={Boolean(signWhy)} title={signWhy} onClick={() => act(signTalent(sim, h.id))}>Sign {h.first}</button></li>)}
+          </ul>
         </Group>
       )}
-      {note && <p className="meta">{note}</p>}
+      {out.length > 0 && (
+        <Group title="What came out">
+          <ul className="studio-out">
+            {out.slice(0, 12).map((p) => {
+              const made = weeksOf(sim, Math.abs((p.result?.revenueWeeks ?? 0) - p.budgetWeeks));
+              const lost = (p.result?.revenueWeeks ?? 0) < p.budgetWeeks;
+              return <li key={p.id}><div><strong>{p.title}</strong><p className="meta">{p.lead}. {p.result?.note}{p.result?.chart ? ` Number ${p.result.chart}.` : ''}</p></div><span className={lost ? 'studio-lost' : 'studio-made'}>{lost ? 'Lost' : 'Made'} {cashOf(game, made)}</span></li>;
+            })}
+          </ul>
+        </Group>
+      )}
+      <button data-nav type="button" className="link" disabled={Boolean(locked)} onClick={() => act(closeStudio(sim))}>Close {studio.name}</button>
     </div>
   );
 }

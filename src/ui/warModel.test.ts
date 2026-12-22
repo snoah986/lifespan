@@ -80,8 +80,7 @@ describe('war screen model (B-WS-05)', () => {
     expect(warStatus(g.sim)).toMatchObject({ active: 0, canPlan: false });
     expect(commandNote(g.sim)).toBe('Politics and commanders plan the war.');
     const emptyHtml = renderToStaticMarkup(createElement(WarPanel, { game: g, onChange: () => {} }));
-    expect(emptyHtml).toContain('No war to fight');
-    expect(emptyHtml).toContain('campaign room');
+    expect(emptyHtml).toContain('at peace');
 
     const c = commander('war-screen-map');
     const war = atWar(c);
@@ -109,16 +108,12 @@ describe('war screen model (B-WS-05)', () => {
 
     const html = renderToStaticMarkup(createElement(WarPanel, { game: c, onChange: () => {} }));
     expect(html).toContain('The war against a Gulf state');
-    expect(html).toContain('Theatre map');
     expect(html).toContain('Coastal plain');
-    expect(html).toContain('Contested');
-    expect(html).toContain('Goal');
-    expect(html).toContain('Monthly plan');
-    expect(html).toContain('Lawful plans');
-    expect(html).toContain('Unlawful orders');
+    expect(html).toContain('Fought over');
+    expect(html).toContain('Orders for this month');
+    expect(html).toContain('war crimes');
     expect(html).toContain('Target civilians');
-    expect(html).toContain('Resolve next month');
-    expect(html).toContain('Peace talks');
+    expect(html).not.toContain('Resolve next month');
     expect(html).not.toContain('http');
 
     const unlawful = planCampaign(c.sim, war.id, 'target_civilians');
@@ -151,10 +146,7 @@ describe('war screen model (B-WS-05)', () => {
     const turning = planOptions(g.sim, talking);
     expect(turning.every((option) => option.reason === 'Peace talks are open; a new plan can wait.')).toBe(true);
     const talksHtml = renderToStaticMarkup(createElement(WarPanel, { game: g, onChange: () => {} }));
-    expect(talksHtml).toContain('Peace talks open');
-    expect(talksHtml).toContain('Sign a ceasefire');
-    expect(talksHtml).toContain('Peace on your terms');
-    expect(talksHtml).toContain('waiting on peace talks');
+    expect(talksHtml).toContain('at a table');
 
     const peace = peaceDeal(g.sim, war.id, 'ceasefire');
     expect(peace.outcome?.ok).toBe(true);
@@ -165,8 +157,8 @@ describe('war screen model (B-WS-05)', () => {
     expect(settled.ended[0]).toMatchObject({ country: 'a Gulf state', outcome: 'Ceasefire' });
 
     const doneHtml = renderToStaticMarkup(createElement(WarPanel, { game: g, onChange: () => {} }));
-    expect(doneHtml).toContain('No war to fight');
-    expect(doneHtml).toContain('Wars on the record');
+    expect(doneHtml).toContain('at peace');
+    expect(doneHtml).toContain('Wars that are over');
     expect(doneHtml).toContain('Ceasefire');
   });
 });

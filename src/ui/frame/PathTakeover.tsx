@@ -24,19 +24,21 @@ interface Banner {
 
 const FALLBACK: Record<string, { kicker: string; title: string; line: string }> = {
   crime: { kicker: 'The other economy', title: 'The street', line: 'Nobody keeps minutes. Everybody keeps score.' },
-  politics: { kicker: 'Public life', title: 'The chamber', line: 'A whip count, a constituency and a press office that never sleeps.' },
+  politics: { kicker: 'Government & law', title: 'Politics', line: 'Who runs things, and how you might.' },
   crown: { kicker: 'The institution', title: 'The Crown', line: 'Duty first, and the papers second.' },
   law: { kicker: 'Government & law', title: 'The law', line: 'Somebody else’s worst day, on your desk by nine.' },
   service: { kicker: 'In uniform', title: 'Service', line: 'Orders, postings and the people beside you.' },
-  war: { kicker: 'War', title: 'The campaign room', line: 'A theatre map, a war aim and a plan for each month.' },
-  studio: { kicker: 'Music and film', title: 'Label & studio', line: 'Sign them, release them, answer the phone when it goes wrong.' },
+  studio: { kicker: 'Music and film', title: 'Label & studio', line: 'Other people’s talent, and your money.' },
   cases: { kicker: 'Government & law', title: 'Your case', line: 'What they say you did, and what happens next.' },
 };
 
 export function pathBanner(game: Game, page: PageId): Banner {
   const s = game.state;
+  // War is a tab on Politics and wears the same title.
+  if (page === 'war') return pathBanner(game, 'politics');
   const base = FALLBACK[page] ?? { kicker: 'A path', title: page, line: '' };
   if (page === 'politics' && (s.politics?.office || s.politics?.campaign || s.politics?.regime || s.politics?.party)) return { ...base, pills: [], active: true };
+  if (page === 'politics' || page === 'studio' && !s.studio?.active) return { ...base, pills: [], active: false };
   if (page === 'law') return { ...base, pills: [], active: Boolean(s.law?.active) };
   if (page === 'studio' && s.studio?.active) return { ...base, title: s.studio.name, pills: [], active: true };
   if (page === 'crown' && s.royalty?.active) return { ...base, pills: [], active: true };
@@ -45,18 +47,6 @@ export function pathBanner(game: Game, page: PageId): Banner {
     return { ...base, line: rankTitle('crime', s.player.paths.crime, s.region), pills: [{ label: 'Police heat', value: heat.word, tone: heat.tone }], active: true };
   }
   if (page === 'service') return { ...base, ...(servingAs(s) === 'intelligence' ? { kicker: 'A post in government', title: 'The office', line: 'As far as your family knows, it is paperwork.' } : servingAs(s) ? {} : { line: 'A wage, a rank, somewhere to be sent, and people to be sent there with. Not part of this life yet.' }), pills: [], active: Boolean(servingAs(s)) };
-  if (page === 'war') {
-    const active = (s.world?.wars ?? []).filter((war) => war.endedDay === undefined).length;
-    if (active === 0) return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };
-    return {
-      ...base,
-      active: true,
-      pills: [
-        { label: 'At war', value: String(active), tone: 'bad' },
-        ...(canPlanWar(game.sim) ? [{ label: 'Planning', value: 'Yours', tone: 'good' }] : []),
-      ],
-    };
-  }
   if (page === 'cases') return { ...base, pills: [], active: casesAgainstYou(s).length > 0 };
   return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };
 }

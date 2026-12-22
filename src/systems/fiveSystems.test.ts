@@ -135,11 +135,11 @@ describe('tech, studio and service ladders', () => {
     const game = adult('studio');
     vi.spyOn(game.sim.rng.showbiz, 'chance').mockReturnValue(true);
     expect(startStudio(game.sim, 'label', 'Second Take').ok).toBe(true);
-    expect(signTalent(game.sim, 'pop').ok).toBe(true);
+    expect(signTalent(game.sim).ok).toBe(true);
     const studio = game.state.studio!;
     const talent = studio.roster[0]!;
+    expect(greenlight(game.sim, 'album', talent.id).ok).toBe(true);
     const before = game.state.player.money.units;
-    expect(greenlight(game.sim, 'album', talent.id, 4, 2).ok).toBe(true);
     studio.projects[0]!.readyDay = game.state.day;
     vi.spyOn(game.sim.rng.showbiz, 'next').mockReturnValue(0.6);
     studioMonthly(game.sim);

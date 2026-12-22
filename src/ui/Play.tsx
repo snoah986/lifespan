@@ -96,6 +96,7 @@ const PAGE_LABEL: Record<PageId, string> = {
   ...Object.fromEntries(SECTIONS.flatMap((s) => s.pages.map((p) => [p.id, p.label]))),
   later: 'Later in life',
   custody: 'Custody',
+  war: 'Politics',
 } as Record<PageId, string>;
 
 export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => void; onQuit: () => void }) {
