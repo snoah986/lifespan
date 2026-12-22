@@ -3011,27 +3011,11 @@ em.down { color: var(--bad); }
 .fame-deals h3 { margin: 0 0 0.35rem; font: 600 1rem var(--serif); }
 .fame-deals ul { margin: 0; padding-left: 1.1rem; color: var(--ink-dim); }
 
-.career-workspace,
 .crime-workspace,
 .public-life { display: grid; gap: 0.5rem; align-content: start; }
 
-.job-hero {
-  background: var(--bg-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.9rem 1rem;
-  display: grid;
-  gap: 0.6rem;
-}
-
-.job-hero h2 { margin: 0.1rem 0; font-family: var(--serif); }
-.career-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
-.career-meter { background: var(--bg-sunk); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem 0.75rem; display: grid; gap: 0.3rem; }
-.perk-list { margin: 0; padding-left: 1.1rem; color: var(--ink-dim); display: grid; gap: 0.2rem; font-size: 0.9rem; }
-.power-plays { display: grid; gap: 0.5rem; }
 .job-actions { display: flex; justify-content: flex-end; }
 
-.career-receipts .flag { color: var(--warn); }
 
 @media (max-width: 720px) {
   .sub-tab { flex: 1 1 45%; }
@@ -3565,14 +3549,6 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .inbox-link:hover, .inbox-link:focus-visible { border-color: var(--accent); color: var(--ink); }
 .inbox-empty { padding: 0.8rem 0; }
 .inbox-more { margin-top: 0.5rem; }
-.law-offer { border-top: 1px solid var(--line); padding: 0.6rem 0; }
-.law-offer:first-of-type { border-top: none; }
-.law-offer h4 { font-family: var(--serif); font-size: 1.05rem; margin: 0 0 0.3rem; }
-.law-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-.law-cases li { display: grid; gap: 0.1rem; }
-.law-chambers { margin-top: 0.6rem; }
-.law-bench .field { margin: 0.4rem 0; }
-.law-bench input[type="number"] { width: 8rem; }
 
 /* Military (B-WS-03): service record, postings, operations, the ladder and command. */
 .mil-screen .acts { display: grid; gap: 0.4rem; }

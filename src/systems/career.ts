@@ -7,7 +7,7 @@ import { yearOfDay, yearsBetween } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, newId, playerAge, write, type Sim, withArticle } from '../engine/sim';
-import type { Card } from '../engine/state';
+import type { Card, Npc } from '../engine/state';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { pathOccupied } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
@@ -30,8 +30,8 @@ import {
 } from '../minigames/types';
 
 /** Auto-resolved sessions cap at 0.7, so a steady, average worker (~0.5) can still be promoted — just slowly. */
-const PROMOTION_THRESHOLD = 0.45;
-const PROMOTION_MIN_YEARS = 3;
+export const PROMOTION_THRESHOLD = 0.45;
+export const PROMOTION_MIN_YEARS = 3;
 /** Years of relevant experience each rung asks for: of applicants (jobMarket.ts) and of anyone promoted onto it. */
 export const LEVEL_EXPERIENCE_YEARS = [0, 2, 6] as const;
 
@@ -137,6 +137,10 @@ export function workInput(sim: Sim, sessionId: string = newId(sim, 'mg')): Minig
 /** Score for an abandoned shift: what you'd done so far counts, but walking off the line is noticed. */
 const ABANDON_FACTOR = 0.5;
 
+/** The people you work with now: whoever came with this job. Older workmates live in Your circle. */
+export const peopleAtWork = (sim: Sim): Npc[] => Object.values(sim.state.npcs).filter((n) => n.context === 'work' && n.deathDay === undefined && n.metDay >= (sim.state.player.job?.startDay ?? 0));
+export const workBoss = (sim: Sim): Npc | undefined => peopleAtWork(sim).find((n) => n.isBoss) ?? Object.values(sim.state.npcs).find((n) => n.isBoss && n.context === 'work' && n.deathDay === undefined);
+
 /** One month's work. Played shifts take priority; then a runner (tests/tools); otherwise auto-resolve (capped). */
 function workSession(sim: Sim, runner?: MinigameRunner): { score: number; masteryGain: number } {
   const s = sim.state;
@@ -239,7 +243,7 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   // Annual appraisal folds a supervisor's relationship into the written review and promotion outlook.
   if (yearsBetween(job.startDay, s.day) > (job.reviews ?? 0)) {
     job.reviews = (job.reviews ?? 0) + 1;
-    const boss = Object.values(s.npcs).find((n) => n.isBoss && n.deathDay === undefined && n.context === 'work');
+    const boss = workBoss(sim);
     const officePolitics = boss ? Math.max(-0.1, Math.min(0.1, boss.relationship / 1000)) : 0;
     job.performance = clamp(job.performance + officePolitics, 0, 1);
     const review = job.performance >= 0.7 ? 'Your review praises reliable work and sound judgement.' : job.performance >= 0.45 ? 'Your review recognises steady work and asks you to keep building experience.' : 'Your review calls for improvement and clearer communication with the team.';
@@ -248,7 +252,7 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
 
   const cards: Card[] = [];
   const yearsAtLevel = yearsBetween(job.levelSince, s.day);
-  const boss = Object.values(s.npcs).find((n) => n.isBoss && n.deathDay === undefined && n.context === 'work');
+  const boss = workBoss(sim);
   const politicsBonus = boss ? Math.max(-0.01, Math.min(0.02, boss.relationship / 5000)) : 0;
   const profile = neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim), areaNow(sim, p.neighbourhood));
   const neighbourhoodOpportunity = profile.opportunityBp + Math.round(profile.transitBp / 2);

@@ -41,6 +41,17 @@ function bestSport(sc: SchoolLife | undefined): { id: string; level: number } | 
   return best;
 }
 
+/**
+ * A current conviction closes a vetted profession. Once every recorded conviction has spent under the era's
+ * rehabilitation rules, the old flag no longer keeps the door shut; legacy saves without case dates stay barred.
+ */
+export function unspentRecord(sim: Sim): boolean {
+  const cases = (sim.state.justiceLedger ?? []).filter((item) =>
+    item.perpetratorIds.includes(sim.state.player.id) && ['convicted', 'paroled'].includes(item.status),
+  );
+  return sim.state.player.flags.includes('criminal_record') && (cases.length === 0 || cases.some((item) => !recordSpentNow(sim, item)));
+}
+
 /** Which routes open this career for the player, and the starting level. */
 export function careerDoor(sim: Sim, c: CareerDef): CareerDoor {
   const sc = sim.state.player.schooling;
@@ -67,14 +78,7 @@ export function careerDoor(sim: Sim, c: CareerDef): CareerDoor {
       reasons.push(`Needs ${routes.join(', or ')}`);
     }
   }
-  // A current conviction closes a vetted profession. Once every recorded conviction has spent under the era's
-  // rehabilitation rules, the old flag no longer keeps the door shut; legacy saves without case dates stay barred.
-  const recordCases = (sim.state.justiceLedger ?? []).filter((item) =>
-    item.perpetratorIds.includes(sim.state.player.id) && ['convicted', 'paroled'].includes(item.status),
-  );
-  const unspentRecord = sim.state.player.flags.includes('criminal_record')
-    && (recordCases.length === 0 || recordCases.some((item) => !recordSpentNow(sim, item)));
-  if (open && RECORD_BARRED.has(c.id) && unspentRecord) {
+  if (open && RECORD_BARRED.has(c.id) && unspentRecord(sim)) {
     open = false;
     reasons.splice(0, reasons.length, 'Closed by a criminal record');
   }

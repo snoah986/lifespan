@@ -38,7 +38,7 @@ describe('judges rule and rulings can be appealed (A-WS-05)', () => {
   it('a judge ruling changes the defendant record inside the era limit', () => {
     const g = judgeGame('judge-rule');
     const s = g.state;
-    const { incident, courtCase, justiceCase } = caseWithRecord(g);
+    const { incident, courtCase, justiceCase } = caseWithRecord(g, ['npc_other']);
     expect(benchOffers(g.sim)).toContain(courtCase);
     const limit = benchLimitWeeks(g.sim, courtCase.court);
     expect(limit).toBeGreaterThan(0);
@@ -49,15 +49,20 @@ describe('judges rule and rulings can be appealed (A-WS-05)', () => {
     expect(courtCase.judgeId).toBe(s.player.id);
     expect(courtCase.verdict).toBe('guilty');
     expect(courtCase.status).toBe('verdict');
-    expect(courtCase.ruling).toContain('12 weeks');
+    expect(courtCase.ruling).toContain('3 months');
     expect(incident.status).toBe('tried');
     expect(justiceCase.status).toBe('convicted');
     expect(justiceCase.sentenceYears).toBe(1);
-    expect(s.player.flags).toContain('convicted');
-    expect(s.player.flags).toContain('criminal_record');
     expect(ruling.inbox?.title).toContain('Ruling');
     expect(actionFlow(g.sim).history.at(-1)).toMatchObject({ system: 'law', kind: 'rule_case', ok: true });
     expect(actionInbox(g.sim).at(-1)?.system).toBe('law');
+  });
+
+  it('will not let a judge sit on their own case', () => {
+    const g = judgeGame('judge-own');
+    const { courtCase } = caseWithRecord(g);
+    expect(benchOffers(g.sim)).not.toContain(courtCase);
+    expect(ruleCase(g.sim, courtCase.id, 'not_guilty').outcome?.outcome).toBe('own_case');
   });
 
   it('refuses a sentence above the country-era limit and sentences on acquittal', () => {
@@ -84,7 +89,7 @@ describe('judges rule and rulings can be appealed (A-WS-05)', () => {
   it('allows an appeal that changes the verdict and the linked record', () => {
     const g = judgeGame('judge-appeal');
     const s = g.state;
-    const { courtCase, justiceCase } = caseWithRecord(g);
+    const { courtCase, justiceCase } = caseWithRecord(g, ['npc_other']);
     expect(ruleCase(g.sim, courtCase.id, 'guilty', 10).outcome?.ok).toBe(true);
     const beforeRep = s.law!.reputation;
     vi.spyOn(g.sim.rng.legal, 'next').mockReturnValue(0);
@@ -97,7 +102,6 @@ describe('judges rule and rulings can be appealed (A-WS-05)', () => {
     expect(courtCase.ruling).toContain('not guilty');
     expect(justiceCase.status).toBe('acquitted');
     expect(s.law!.reputation).toBeLessThan(beforeRep);
-    expect(s.player.flags).toContain('appeal_quashed');
     expect(appeal.inbox?.title).toContain('Appeal allowed');
     expect(actionFlow(g.sim).history.at(-1)).toMatchObject({ system: 'law', kind: 'appeal_case', ok: true });
   });

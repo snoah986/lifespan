@@ -5,11 +5,10 @@ import { Game } from '../engine/game';
 import { startJob } from './career';
 import {
   careerPowerMove,
-  careerReceipts,
-  careerSpotlight,
-  poachMeter,
-  promotionMeter,
   takeQuickGig,
+  workStanding,
+  workingLife,
+  workmates,
 } from './careerOverview';
 
 const content = loadContentDir('content');
@@ -30,26 +29,27 @@ function worker(seed: string, over: { performance?: number; mastery?: number; le
   return game;
 }
 
-describe('career overview: promotion and poach meters', () => {
-  it('moves the promotion meter with performance, time and experience', () => {
-    const weak = worker('weak', { performance: 0.2, mastery: 1 });
-    const strong = worker('strong', { performance: 0.95, mastery: 18 });
-    expect(promotionMeter(strong.sim).value).toBeGreaterThan(promotionMeter(weak.sim).value);
-    expect(promotionMeter(strong.sim).label).toBe('Ready now');
-    expect(promotionMeter(weak.sim).hint).toMatch(/review|experience/i);
+describe('how the work is going', () => {
+  it('says how it is going and what the next job up takes, in words', () => {
+    const weak = workStanding(worker('weak', { performance: 0.2, mastery: 1 }).sim)!;
+    const strong = workStanding(worker('strong', { performance: 0.95, mastery: 18 }).sim)!;
+    expect(weak.doing).toMatch(/badly/);
+    expect(strong.doing).toMatch(/very good/);
+    expect(strong.next).toMatch(/next in line/);
+    expect(`${weak.doing}${weak.next}${strong.doing}${strong.next}`).not.toMatch(/%|\/100/);
+    const new_ = worker('new');
+    new_.state.player.job!.levelSince = new_.state.day;
+    expect(workStanding(new_.sim)!.next).toMatch(/3 more years/);
+    expect(workStanding(worker('top', { level: 2 }).sim)!.next).toMatch(/no higher job/);
   });
 
-  it('stops promoting at the top grade and says so', () => {
-    const top = worker('top', { performance: 0.9, mastery: 19, level: 2 });
-    expect(promotionMeter(top.sim).label).toBe('Top of the ladder');
-    expect(promotionMeter(top.sim).hint).toMatch(/poach|new employer/i);
-  });
-
-  it('raises the poach meter with mastery and a strong record', () => {
-    const rookie = worker('rookie', { performance: 0.4, mastery: 2 });
-    const known = worker('known', { performance: 0.85, mastery: 18 });
-    expect(poachMeter(known.sim).value).toBeGreaterThan(poachMeter(rookie.sim).value);
-    expect(poachMeter(known.sim).label).toBe('Being watched');
+  it('moves the colleague you name, not one from an old job', () => {
+    const g = worker('mates');
+    const now = workmates(g.sim);
+    expect(now.length).toBe(2);
+    g.state.day += 400;
+    startJob(g.sim, 'factory_worker', 0);
+    expect(workmates(g.sim).map((n) => n.id)).not.toContain(now[0]!.id);
   });
 });
 
@@ -62,7 +62,7 @@ describe('career overview: power plays leave receipts', () => {
     careerPowerMove(g.sim, 'overtime');
     expect(job.performance).toBeGreaterThan(performance);
     expect(g.state.player.stress).toBeGreaterThan(stress);
-    expect(careerReceipts(g.sim).turningPoints.some((r) => r.eventId === 'career_overtime')).toBe(true);
+    expect(g.state.log.some((r) => r.eventId === 'career_overtime')).toBe(true);
   });
 
   it('moves the boss and the colleague in opposite directions when credit is taken', () => {
@@ -88,38 +88,18 @@ describe('career overview: power plays leave receipts', () => {
   it('either wins a raise on the record or records the refusal', () => {
     const g = worker('raise', { performance: 1, mastery: 20 });
     careerPowerMove(g.sim, 'raise');
-    const receipts = careerReceipts(g.sim);
     const won = (g.state.player.job!.raise ?? 0) > 0;
-    const lost = receipts.turningPoints.some((r) => r.eventId === 'career_raise_refused');
+    const lost = g.state.log.some((r) => r.eventId === 'career_raise_refused');
     expect(won || lost).toBe(true);
-    if (won) expect(receipts.turningPoints.some((r) => r.eventId === 'career_raise')).toBe(true);
+    if (won) expect(g.state.log.some((r) => r.eventId === 'career_raise')).toBe(true);
   });
 
-  it('keeps the role timeline from the log and reads a reputation', () => {
-    const g = worker('timeline');
-    const receipts = careerReceipts(g.sim);
-    expect(receipts.timeline.some((r) => r.title === 'New job')).toBe(true);
-    expect(receipts.reputation).toBeGreaterThanOrEqual(0);
-    expect(receipts.reputation).toBeLessThanOrEqual(100);
-    expect(receipts.interviewNote.length).toBeGreaterThan(10);
+  it('keeps a working life from the log', () => {
+    expect(workingLife(worker('timeline').sim).some((r) => r.title === 'New job')).toBe(true);
   });
 });
 
-describe('career overview: side paths and gigs', () => {
-  it('puts an active service career in the spotlight and keeps crime and fame out of it', () => {
-    const g = worker('spotlight');
-    const military = g.state.player.paths.military;
-    military.active = true;
-    military.joinedDay = g.state.day;
-    military.rank = 2;
-    military.track = 'enlisted';
-    military.standing = 40;
-    g.state.player.paths.fame.active = true;
-    const spotlight = careerSpotlight(g.sim)!;
-    expect(spotlight.id).toBe('military');
-    expect(spotlight.title).toMatch(/sergeant|corporal|private|lance/i);
-  });
-
+describe('career overview: gigs', () => {
   it('pays for a quick gig between jobs and costs energy', () => {
     const g = worker('gig');
     g.state.player.job = undefined;

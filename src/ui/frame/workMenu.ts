@@ -47,7 +47,7 @@ export function openDoors(game: Game): Door[] {
   const serving = Boolean(s.player.paths.military.active || s.player.paths.intelligence.active);
   add(!serving && !joinBlocker(sim, 'military'), 'military', { page: 'service', label: 'Join the armed forces', what: 'A uniform, a posting and a pension. It replaces your job.' }, 'job');
   add(age >= 18 && !currentOffice(s) && !s.politics?.campaign && !s.politics?.regime, 'politics', { page: 'politics', label: 'Stand for office', what: 'A council seat is open to anyone who will knock on the doors.' });
-  add(age >= 18 && !s.law?.active && !s.law?.disbarred && !s.player.flags.includes('disbarred'), 'law', { page: 'law', label: 'Go into law', what: 'Start at the bottom of a set of chambers, with somebody else’s cases.' }, s.player.job?.careerId === 'lawyer' ? 'job' : undefined);
+  add(age >= 18 && !s.law?.active && !s.law?.disbarred && !s.player.flags.includes('disbarred'), 'law', { page: 'law', label: 'Go into law', what: 'Years of training, an exam, and then other people’s troubles.' }, s.player.job?.careerId === 'lawyer' ? 'job' : undefined);
   add(age >= 18 && !s.venture?.active, 'founder', { page: 'business', label: 'Found a start-up', what: 'A name, a product and about two weeks’ pay to incorporate.' });
   add(age >= 18 && !s.studio?.active, 'studio', { page: 'studio', label: 'Open a label or a studio', what: 'Eight weeks’ pay buys a lease, a lawyer and a first slate.' });
   add(!joinBlocker(sim, 'fame'), 'fame', { page: 'fame', label: 'Get yourself noticed', what: 'Music, acting, or whatever people will watch this year.' });
@@ -82,7 +82,7 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
 
   const careerOpen = !later.includes('career');
   if (kinds.has('job') && p.job) pages.push({ id: 'career', label: careerById(p.job.careerId)?.titles[p.job.level] ?? 'Your job' });
-  else if (careerOpen && age >= 16) more.push({ id: 'career', label: 'Work record', hint: 'Past jobs, reputation and what an interview asks about.' });
+  else if (careerOpen && age >= 16) more.push({ id: 'career', label: 'Work record', hint: 'Every job you have had.' });
 
   const oldEnough = age >= 16;
   if (kinds.has('military')) pages.push({ id: 'service', label: 'In uniform' });
@@ -94,8 +94,7 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
     const id = COMMITMENT_PAGE[item.kind];
     if (!pages.some((x) => x.id === id)) pages.push({ id, label: item.label });
   }
-  if (careerOpen && age >= 13 && !p.retired) pages.push({ id: 'market', label: 'Job market' });
-  const doors = openDoors(game).filter((d) => !d.noRoom).length + offeredDoors(game.sim).length;
-  if (doors > 0) pages.push({ id: 'doors', label: `Doors (${doors})` });
+  const offers = offeredDoors(game.sim).length;
+  if ((careerOpen && age >= 13 && !p.retired) || offers) pages.push({ id: 'market', label: offers ? `Job market (${offers})` : 'Job market' });
   return { pages, more };
 }

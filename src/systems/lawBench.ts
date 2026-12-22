@@ -11,7 +11,8 @@ import type { GameState } from '../engine/state';
 import type { ActionOutcome } from '../contracts/actions';
 import type { CourtCase } from '../contracts/incidents';
 import { byRegion } from '../world/countries';
-import { lawOf } from './law';
+import { evidenceStrength } from './investigation';
+import { lawOf, sentenceText } from './law';
 
 export const RULING_ACTION = 'rule_case';
 export const APPEAL_ACTION = 'appeal_case';
@@ -52,7 +53,7 @@ function isPlayerId(s: GameState, id: string): boolean {
 export function benchOffers(sim: Sim): CourtCase[] {
   if (!isJudge(sim)) return [];
   return (sim.state.courtCases ?? []).filter(
-    (item) => !item.judgeId && (item.status === 'filed' || item.status === 'pre_trial' || item.status === 'trial'),
+    (item) => !item.judgeId && !item.defendantIds.some((id) => isPlayerId(sim.state, id)) && (item.status === 'filed' || item.status === 'pre_trial' || item.status === 'trial'),
   );
 }
 
@@ -74,11 +75,6 @@ function recordVerdict(sim: Sim, courtCase: CourtCase, verdict: BenchVerdict, se
   if (courtCase.justiceCaseId) {
     setCaseStatus(sim, courtCase.justiceCaseId, guilty ? 'convicted' : 'acquitted', guilty && sentenceWeeks ? { sentenceYears: sentenceWeeks / 52 } : undefined);
   }
-  for (const id of courtCase.defendantIds) {
-    if (!isPlayerId(s, id)) continue;
-    if (!s.player.flags.includes(guilty ? 'convicted' : 'acquitted')) s.player.flags.push(guilty ? 'convicted' : 'acquitted');
-    s.player.flags.push(`court_record_${courtCase.id}_${verdict}`);
-  }
 }
 
 const ruleCaseHandler: ActionHandler = (sim, request): ActionOutcome => {
@@ -92,6 +88,7 @@ const ruleCaseHandler: ActionHandler = (sim, request): ActionOutcome => {
   if (law.rank < 3) return refuse('not_a_judge', 'Only a judge may rule on a case.');
   const courtCase = s.courtCases?.find((item) => item.id === courtCaseId);
   if (!courtCase) return refuse('missing_case', 'No such case.');
+  if (courtCase.defendantIds.some((id) => isPlayerId(s, id))) return refuse('own_case', 'Nobody sits on their own case.');
   if (courtCase.judgeId) return refuse('already_ruled', 'That case already has a judge.');
   if (courtCase.status !== 'filed' && courtCase.status !== 'pre_trial' && courtCase.status !== 'trial') {
     return refuse('closed_case', 'That case is no longer open for a ruling.');
@@ -117,14 +114,17 @@ const ruleCaseHandler: ActionHandler = (sim, request): ActionOutcome => {
   const charge = courtCase.charges[0] ?? incident.kind.replace(/_/g, ' ');
   courtCase.ruling =
     verdict === 'guilty'
-      ? `Convicted of ${charge}; sentenced to ${sentenceWeeks} weeks.`
+      ? `Convicted of ${charge}; sentenced to ${sentenceText(sentenceWeeks!)}.`
       : verdict === 'not_guilty'
         ? `Acquitted of ${charge} and discharged.`
         : verdict === 'dismissed'
           ? `Case dismissed: ${charge}.`
           : `Settled before the court on ${charge}.`;
   recordVerdict(sim, courtCase, verdict, sentenceWeeks);
-  law.reputation = Math.min(100, law.reputation + (verdict === 'guilty' ? 2 : 1));
+  // A ruling that flies in the face of the evidence is talked about; an ordinary one is only noticed.
+  const proof = evidenceStrength(incident);
+  const perverse = (verdict === 'guilty' && proof < 45) || (verdict !== 'guilty' && verdict !== 'settled' && proof > 95);
+  law.reputation = Math.max(0, Math.min(100, law.reputation + (perverse ? -4 : 1)));
   const text = `You rule on ${charge}: ${courtCase.ruling}`;
   log(sim, { kind: 'milestone', title: `Ruling: ${charge}`, text, significance: 4, eventId: 'law_bench_ruling' });
   return {
@@ -165,10 +165,6 @@ const appealHandler: ActionHandler = (sim, request): ActionOutcome => {
       courtCase.ruling = `${courtCase.ruling ?? ''} On appeal: ${previousVerdict === 'guilty' ? 'conviction quashed' : 'appeal allowed'}; ${newVerdict.replace(/_/g, ' ')}.`.trim();
       if (courtCase.justiceCaseId) setCaseStatus(sim, courtCase.justiceCaseId, newVerdict === 'guilty' ? 'convicted' : 'acquitted');
       if (incident) incident.status = 'tried';
-      for (const id of courtCase.defendantIds) {
-        if (!isPlayerId(s, id)) continue;
-        s.player.flags.push(`appeal_${newVerdict === 'guilty' ? 'upheld_conviction' : 'quashed'}`);
-      }
     }
   } else {
     courtCase.ruling = `${courtCase.ruling ?? ''} On appeal: ${previousVerdict.replace(/_/g, ' ')} upheld.`.trim();
@@ -225,4 +221,14 @@ export function appealCase(sim: Sim, courtCaseId: string, grounds: AppealGrounds
     stream: 'legal',
     refs: { caseIds: [courtCaseId] },
   });
+}
+
+/** Two months on, some of the people you ruled against ask a higher court to look again. The rest become final. */
+export function benchMonthly(sim: Sim): void {
+  if (!isJudge(sim)) return;
+  for (const c of sim.state.courtCases ?? []) {
+    if (c.status !== 'verdict' || c.judgeId !== sim.state.player.id || sim.state.day - c.filedDay < 60) continue;
+    if (c.verdict === 'guilty' && sim.rng.legal.chance(0.3)) appealCase(sim, c.id, sim.rng.legal.chance(0.6) ? 'sentence' : 'conviction');
+    else c.status = 'closed';
+  }
 }
