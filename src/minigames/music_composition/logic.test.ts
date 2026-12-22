@@ -328,7 +328,7 @@ describe('session flow', () => {
   });
 
   it('plays a three-tune set to the end and averages every section', () => {
-    const input = sampleInput({ targetDurationSec: 75, difficulty: 0.5 });
+    const input = sampleInput({ targetDurationSec: 96, difficulty: 0.5 });
     const { state, rng } = makeState(input, 7);
     expect(state.config.tuneCount).toBe(3);
     playBest(state, rng);

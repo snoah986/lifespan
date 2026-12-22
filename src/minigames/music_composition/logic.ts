@@ -158,9 +158,9 @@ export interface MusicConfig {
 
 /** Seconds of composing time one tune is expected to take, by intensity. */
 export const MUSIC_PACING: Readonly<Record<Intensity, { secondsPerTune: number; gapBias: number }>> = {
-  minimal: { secondsPerTune: 30, gapBias: -0.12 },
-  standard: { secondsPerTune: 24, gapBias: 0 },
-  intense: { secondsPerTune: 18, gapBias: 0.1 },
+  minimal: { secondsPerTune: 38, gapBias: -0.12 },
+  standard: { secondsPerTune: 32, gapBias: 0 },
+  intense: { secondsPerTune: 26, gapBias: 0.1 },
 };
 
 export function createMusicConfig(input: MinigameInput): MusicConfig {

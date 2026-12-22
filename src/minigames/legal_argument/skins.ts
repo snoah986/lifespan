@@ -193,9 +193,9 @@ export function resolveLegalSkin(input: Pick<MinigameInput, 'skin'>): LegalSkin 
     ['196', 'magistrates_1950s'],
     ['197', 'legal_aid_1970s'],
     ['198', 'commercial_1980s'],
-    ['199', 'tribunal_2000s'],
+    ['199', 'commercial_1980s'],
     ['200', 'tribunal_2000s'],
-    ['201', 'digital_2020s'],
+    ['201', 'tribunal_2000s'],
     ['202', 'digital_2020s'],
   ];
   for (const [prefix, key] of decades) {

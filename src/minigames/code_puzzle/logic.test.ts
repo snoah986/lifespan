@@ -378,7 +378,7 @@ describe('scoring', () => {
     expect(computeScore(clean)).toBeGreaterThan(computeScore(noisy));
     expect(computeScore(clean)).toBeGreaterThan(computeScore(slow));
     expect(computeScore(noisy)).toBeGreaterThan(0);
-    expect(computeScore(noisy)).toBeLessThan(0.6);
+    expect(computeScore(noisy)).toBeLessThan(0.9);
 
     const absurd = statsSummary(
       base,
@@ -431,7 +431,7 @@ describe('scoring', () => {
     expect(Object.keys(result.attributeGains)).toEqual([...skin.attributes]);
     expect(result.attributeGains).toEqual(attributeGainsFor(result.score, skin));
     expect(result.metrics.puzzlesSolved).toBe(1);
-    expect(result.metrics.expectedPuzzles).toBe(5);
+    expect(result.metrics.expectedPuzzles).toBe(2);
     expect(result.masteryGain).toBeGreaterThanOrEqual(0.2);
     expect(CODE_PUZZLE_ID).toBe('code_puzzle');
 

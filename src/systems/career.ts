@@ -15,6 +15,7 @@ import { neighbourhoodProfile } from '../world/neighbourhoods';
 import { areaNow } from '../world/areas';
 import { cityEconomyOf } from './economy';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
+import { byCountry } from '../world/countries';
 import { careerDoor } from '../engine/pipelines';
 import type { VisibleAttributeId } from '../engine/attributes';
 import { credentialCareerAccess } from '../world/migration';
@@ -113,6 +114,11 @@ export function startJob(sim: Sim, careerId: string, atLevel?: 0 | 1 | 2): strin
   return write(sim, `{{@first_day_at_work}}`);
 }
 
+/** The minigame a job is played with where the player lives. */
+export function shiftGame(sim: Sim, c: CareerDef): CareerDef['archetype'] {
+  return byCountry(sim.state.country, { UK: c.archetype, US: c.archetypeAbroad ?? c.archetype, DE: c.archetypeAbroad ?? c.archetype });
+}
+
 /** Suggested session length per intensity (seconds). */
 const SHIFT_SECONDS: Record<Intensity, number> = { minimal: 30, standard: 75, intense: 150 };
 
@@ -124,7 +130,7 @@ export function workInput(sim: Sim, sessionId: string = newId(sim, 'mg')): Minig
   const attrs = Object.fromEntries(c.attributes.map((a) => [a, s.player.attributes[a]]));
   return MinigameInputSchema.parse({
     sessionId,
-    archetype: c.archetype,
+    archetype: shiftGame(sim, c),
     skin: { id: `${c.skin}_${Math.floor(yearOfDay(s.day) / 10) * 10}s`, jobId: c.id, label: c.titles[job.level], palette: `${Math.floor(yearOfDay(s.day) / 10) * 10}s` },
     intensity: job.intensity,
     difficulty: clamp(0.25 + job.level * 0.2, 0, 1),
@@ -203,7 +209,7 @@ export function recordShift(sim: Sim, raw: unknown): string {
   if (!job.openSession || result.sessionId !== job.openSession) throw new Error('result is not for the open shift');
   if (result.autoResolved) throw new Error('auto-resolved results are not played shifts');
   const c = careerById(job.careerId)!;
-  if (result.archetype !== c.archetype) throw new Error(`expected a ${c.archetype} result`);
+  if (result.archetype !== shiftGame(sim, c)) throw new Error(`expected a ${shiftGame(sim, c)} result`);
   job.openSession = undefined;
   (job.playedShifts ??= []).push({ score: result.score, masteryGain: result.masteryGain, completed: result.completed });
   const grade: Record<string, string> = { fail: 'A disaster', poor: 'A poor shift', fair: 'A fair shift', good: 'A good shift', excellent: 'An excellent shift' };

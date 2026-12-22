@@ -18,6 +18,8 @@ export interface CareerDef {
   /** Weekly wage as a multiple of average weekly earnings, per level. */
   wage: readonly [number, number, number];
   archetype: MinigameArchetype;
+  /** The game outside the UK, where the first one is written round British practice. */
+  archetypeAbroad?: MinigameArchetype;
   /** Visible attributes that drive performance (and are passed to the minigame). */
   attributes: readonly VisibleAttributeId[];
   /** Default minigame skin id for the era (Freebuff/content provide the visuals). */
@@ -105,7 +107,8 @@ export const CAREERS: readonly CareerDef[] = [
     minAge: 21,
     qualification: 3,
     wage: [1.1, 1.9, 3.2],
-    archetype: 'negotiation',
+    archetype: 'legal_argument',
+    archetypeAbroad: 'negotiation',
     attributes: ['languageAptitude', 'assertiveness', 'publicSpeaking'],
     skin: 'law_chambers',
     advert: 'Training contract with a City firm. Law graduates only.',
@@ -129,7 +132,7 @@ export const CAREERS: readonly CareerDef[] = [
     minAge: 21,
     qualification: 3,
     wage: [1.1, 1.5, 2.2],
-    archetype: 'evidence_builder',
+    archetype: 'node_logic',
     attributes: ['mathAptitude', 'analytical', 'coordination'],
     skin: 'drawing_office',
     advert: 'Graduate engineers for a growing firm. Bridges, plant and power.',
@@ -155,7 +158,7 @@ export const CAREERS: readonly CareerDef[] = [
     qualification: 2,
     years: { from: 1965 },
     wage: [1.0, 1.6, 2.4],
-    archetype: 'evidence_builder',
+    archetype: 'code_puzzle',
     attributes: ['analytical', 'mathAptitude', 'memory'],
     skin: 'computer_room',
     advert: 'Programmers wanted. Logical minds; no experience of computers necessary (nobody has any).',

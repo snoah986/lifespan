@@ -349,7 +349,7 @@ export function createCodeConfig(input: MinigameInput): CodeConfig {
 
   const perPuzzleMs = Math.max(
     6000,
-    Math.round((lerp(11000, 17500, difficulty) * pacing.perPuzzleMultiplier) / 100) * 100,
+    Math.round((lerp(22000, 34000, difficulty) * pacing.perPuzzleMultiplier) / 100) * 100,
   );
   const expectedPuzzles = Math.max(1, Math.floor((sessionSeconds * 1000) / perPuzzleMs));
   const wrongRunPenaltyMs = Math.max(500, Math.round(lerp(2500, 1200, difficulty) / 50) * 50);

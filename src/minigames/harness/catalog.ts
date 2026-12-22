@@ -369,6 +369,9 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'depot_loading_1980s', jobId: 'storekeeper', label: 'Storekeeper', palette: '1980s' },
       { id: 'control_room_2000s', jobId: 'controller', label: 'Network controller', palette: '2000s' },
       { id: 'control_room_2020s', jobId: 'controller', label: 'Control room operator', palette: '2020s' },
+    ]),
+  },
+  {
     archetype: 'node_logic',
     moduleId: 'node_logic',
     name: 'Node Logic',
@@ -382,6 +385,9 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'mill_maintenance_1980s', jobId: 'maintenance_electrician', label: 'Maintenance electrician', palette: '1980s' },
       { id: 'site_electrician_2000s', jobId: 'site_electrician', label: 'Site electrician', palette: '2000s' },
       { id: 'server_floor_2020s', jobId: 'data_centre_engineer', label: 'Data centre engineer', palette: '2020s' },
+    ]),
+  },
+  {
     archetype: 'legal_argument',
     moduleId: 'legal_argument',
     name: 'Legal Argument',
@@ -394,6 +400,9 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'commercial_1980s', jobId: 'barrister', label: 'Commercial counsel', palette: '1980s' },
       { id: 'tribunal_2000s', jobId: 'solicitor', label: 'Employment lawyer', palette: '2000s' },
       { id: 'digital_2020s', jobId: 'solicitor', label: 'Data lawyer', palette: '2020s' },
+    ]),
+  },
+  {
     archetype: 'code_puzzle',
     moduleId: 'code_puzzle',
     name: 'Code Puzzle',
@@ -407,6 +416,9 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'office_pc_1990s', jobId: 'it_support', label: 'Office IT support', palette: '1990s' },
       { id: 'web_studio_2000s', jobId: 'web_developer', label: 'Web developer', palette: '2000s' },
       { id: 'laptop_2020s', jobId: 'software_engineer', label: 'Software engineer', palette: '2020s' },
+    ]),
+  },
+  {
     archetype: 'music_composition',
     moduleId: 'music_composition',
     name: 'Music Composition',

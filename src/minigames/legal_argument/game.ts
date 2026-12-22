@@ -236,6 +236,8 @@ export class LegalArgumentGame implements MinigameHandle {
     this.input = input;
     this.callbacks = callbacks;
     this.skin = resolveLegalSkin(input);
+    // The room is dated by the life being lived, not by the year the skin was written for.
+    this.skin = { ...this.skin, venue: this.skin.venue.replace(/· (19|20)\d\d$/, `· ${input.year}`) };
     this.state = createLegalState(input, this.skin, callbacks.rng);
 
     this.canvas = document.createElement('canvas');

@@ -187,7 +187,7 @@ export function createNodeConfig(input: MinigameInput): NodeConfig {
   const target = Number.isFinite(input.targetDurationSec) ? input.targetDurationSec : 75;
   const sessionSeconds = Math.round(clamp(target, 15, 300));
 
-  const parMs = Math.round((lerp(22000, 14000, difficulty) * pacing.parMultiplier) / 500) * 500;
+  const parMs = Math.round((lerp(27000, 31000, difficulty) * pacing.parMultiplier) / 500) * 500;
   const expectedBoards = Math.min(20, Math.max(1, Math.round((sessionSeconds * 1000) / parMs)));
 
   const rows = difficulty < 0.3 ? 3 : 4;

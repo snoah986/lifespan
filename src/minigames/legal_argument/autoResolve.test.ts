@@ -28,7 +28,7 @@ describe('legal argument auto-resolve', () => {
           expect(first.sessionId).toBe(input.sessionId);
           expect(first.score).toBeGreaterThanOrEqual(0);
           expect(first.score).toBeLessThanOrEqual(AUTO_RESOLVE_SCORE_CAP);
-          expect(first.metrics.roundsPlanned).toBeGreaterThanOrEqual(2);
+          expect(first.metrics.roundsPlanned).toBeGreaterThanOrEqual(1);
           expect(first.metrics.roundsPlanned).toBeLessThanOrEqual(skin.challenges.length);
           expect(first.metrics.missed).toBe(0);
         }

@@ -185,7 +185,7 @@ describe('legal argument module contract', () => {
       let finishes = 0;
       let result: MinigameResult | null = null;
       const host = new FakeHost();
-      const handle = legalArgument.mount(host as unknown as HTMLElement, sampleInput({ targetDurationSec: 30 }), {
+      const handle = legalArgument.mount(host as unknown as HTMLElement, sampleInput({ targetDurationSec: 75 }), {
         rng: seeded('mount-pointer'),
         onFinish: (value) => {
           finishes += 1;

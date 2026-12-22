@@ -172,9 +172,9 @@ export function createLegalConfig(input: MinigameInput, poolSize: number): Legal
   const target = Number.isFinite(input.targetDurationSec) ? input.targetDurationSec : 75;
   const sessionSeconds = Math.round(clamp(target, 15, 300));
   const pool = Math.max(2, Math.round(Number.isFinite(poolSize) ? poolSize : 2));
-  const secondsPerRound = clamp(lerp(32, 20, difficulty) * pacing.timeMultiplier, 12, 40);
+  const secondsPerRound = clamp(lerp(42, 38, difficulty) * pacing.timeMultiplier, 12, 50);
   const rawRounds = Math.round(sessionSeconds / secondsPerRound) + pacing.roundBonus;
-  const plannedRounds = Math.round(clamp(rawRounds, 2, pool));
+  const plannedRounds = Math.round(clamp(rawRounds, 1, pool));
   return { difficulty, intensity, sessionSeconds, plannedRounds, secondsPerRound, poolSize: pool };
 }
 
@@ -481,7 +481,7 @@ export function incidentsFrom(summary: LegalSummary): string[] {
   if (plannedRounds > 0 && stats.bothMatched === plannedRounds && stats.missed === 0) {
     incidents.push('clean_advocacy');
   }
-  if (stats.missed >= 2) incidents.push('let_the_clock_run_out');
+  if (stats.missed > 0 && stats.missed >= Math.min(2, plannedRounds)) incidents.push('let_the_clock_run_out');
   if (
     stats.missed === 0 &&
     stats.lawMatched === plannedRounds &&

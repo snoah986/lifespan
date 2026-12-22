@@ -17,7 +17,7 @@ import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
 import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
 import { leavingSchoolCheck, onBirthdayEducation, resolveEducationChoice } from '../systems/education';
-import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
+import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, shiftGame, startJob, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
 import { tickFinance, weeklyCosts } from '../systems/finance';
@@ -294,7 +294,8 @@ export class Game {
   /** The minigame archetype for the player's job (the UI checks whether a module exists for it). */
   get shiftArchetype(): MinigameInput['archetype'] | undefined {
     const job = this.state.player.job;
-    return job ? careerById(job.careerId)?.archetype : undefined;
+    const career = job && careerById(job.careerId);
+    return career && shiftGame(this.sim, career);
   }
 
   /**

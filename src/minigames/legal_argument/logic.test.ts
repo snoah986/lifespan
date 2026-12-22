@@ -74,8 +74,8 @@ describe('legal argument configuration', () => {
     const input = sampleInput({ targetDurationSec: 75, difficulty: 0.5, intensity: 'standard' });
     const config = createLegalConfig(input, 5);
     expect(config.sessionSeconds).toBe(75);
-    expect(config.plannedRounds).toBe(3);
-    expect(config.secondsPerRound).toBeCloseTo(26, 5);
+    expect(config.plannedRounds).toBe(2);
+    expect(config.secondsPerRound).toBeCloseTo(40, 5);
 
     const minimal = createLegalConfig(sampleInput({ intensity: 'minimal', targetDurationSec: 75 }), 5);
     const standard = createLegalConfig(sampleInput({ intensity: 'standard', targetDurationSec: 75 }), 5);
@@ -86,7 +86,9 @@ describe('legal argument configuration', () => {
 
     const easy = createLegalConfig(sampleInput({ difficulty: 0, targetDurationSec: 75 }), 5);
     const hard = createLegalConfig(sampleInput({ difficulty: 1, targetDurationSec: 75 }), 5);
-    expect(hard.plannedRounds).toBeGreaterThan(easy.plannedRounds);
+    // About forty seconds a case at any difficulty: people have to read them.
+    expect(hard.plannedRounds).toBeGreaterThanOrEqual(easy.plannedRounds);
+    expect(75 / hard.plannedRounds).toBeGreaterThan(30);
   });
 
   it('caps rounds to the pool and clamps odd durations', () => {
@@ -95,7 +97,7 @@ describe('legal argument configuration', () => {
     expect(long.sessionSeconds).toBe(300);
     const short = createLegalConfig(sampleInput({ targetDurationSec: 1 }), 5);
     expect(short.sessionSeconds).toBe(15);
-    expect(short.plannedRounds).toBeGreaterThanOrEqual(2);
+    expect(short.plannedRounds).toBe(1);
     const tinyPool = createLegalConfig(sampleInput({ targetDurationSec: 150 }), 3);
     expect(tinyPool.plannedRounds).toBe(3);
   });
@@ -221,7 +223,7 @@ describe('legal argument rounds', () => {
 
 describe('legal argument session flow', () => {
   it('records each combination and averages the quality over all planned rounds', () => {
-    const { input, skin, state } = makeState({ targetDurationSec: 150, difficulty: 0.5 }, 'score-flow');
+    const { input, skin, state } = makeState({ targetDurationSec: 210, difficulty: 0.5 }, 'score-flow');
     expect(state.rounds).toHaveLength(5);
 
     const sequence: ReadonlyArray<readonly [boolean, boolean]> = [
@@ -340,15 +342,15 @@ describe('legal argument session flow', () => {
   });
 
   it('runs the court clock out, counts remaining challenges as missed and finishes', () => {
-    const { state } = makeState({ targetDurationSec: 30 }, 'timeout');
+    const { state } = makeState({ targetDurationSec: 75 }, 'timeout');
     expect(state.rounds).toHaveLength(2);
     const first = answerCurrent(state, true, true);
     expect(first?.outcome).toBe('both');
     advanceFeedback(state);
 
-    tickFor(state, 29_900);
+    tickFor(state, 74_900);
     expect(state.finished).toBe(false);
-    expect(state.elapsedMs).toBe(29_900);
+    expect(state.elapsedMs).toBe(74_900);
     tickFor(state, 200);
     expect(state.finished).toBe(true);
     expect(state.phase).toBe('finished');
@@ -358,14 +360,14 @@ describe('legal argument session flow', () => {
     expect(state.records).toHaveLength(1);
 
     const summary = summarizeLegal(state);
-    expect(summary.elapsedMs).toBe(30_000);
+    expect(summary.elapsedMs).toBe(75_000);
     expect(computeScore(summary)).toBeCloseTo(0.5, 5);
     expect(metricsFrom(summary).resolvedRate).toBe(1);
-    expect(metricsFrom(summary).timeUsedSec).toBe(30);
+    expect(metricsFrom(summary).timeUsedSec).toBe(75);
 
     const after = tickLegal(state, 100);
     expect(after.finished).toBe(true);
-    expect(state.elapsedMs).toBe(30_000);
+    expect(state.elapsedMs).toBe(75_000);
   });
 
   it('marks every unanswered challenge missed when the clock expires immediately', () => {
