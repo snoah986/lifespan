@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LIFESPAN — Sound sheet</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: #0f151b; color: #eef2f4; }
+      body { font: 16px/1.4 "Segoe UI", "Helvetica Neue", Arial, sans-serif; padding: 26px 36px 28px; display: flex; flex-direction: column; gap: 18px; }
+      header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: 1px solid #2d3b47; padding-bottom: 14px; }
+      h1 { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 800; }
+      h1 small { display: block; font-size: 15px; letter-spacing: 0.16em; color: #9fb0bd; font-weight: 600; margin-bottom: 6px; }
+      .lede { margin: 0; max-width: 760px; color: #c3d0d9; font-size: 17px; text-align: right; }
+      .lede strong { color: #eef2f4; font-weight: 600; }
+      .settings { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; background: #18212a; border: 1px solid #2d3b47; border-radius: 12px; padding: 10px 18px; }
+      .settings label { display: flex; align-items: center; gap: 10px; font-size: 16px; color: #c3d0d9; }
+      .settings input[type="checkbox"] { width: 20px; height: 20px; accent-color: #e8b45a; }
+      .settings input[type="range"] { width: 220px; accent-color: #e8b45a; }
+      .settings .reading { color: #e8b45a; font-weight: 700; min-width: 108px; }
+      .settings .support { margin-left: auto; color: #9fb0bd; font-size: 14px; }
+      section { display: flex; flex-direction: column; gap: 10px; }
+      .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+      h2 { margin: 0; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: #9fb0bd; font-weight: 700; }
+      .section-note { color: #8fa0ad; font-size: 14px; }
+      .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      button { font: inherit; color: inherit; cursor: pointer; border-radius: 10px; border: 1px solid #33434f; background: #1a242e; text-align: left; padding: 12px 16px; display: flex; flex-direction: column; gap: 3px; transition: background 120ms ease, border-color 120ms ease, transform 120ms ease; }
+      button:hover { background: #22303c; border-color: #79c6ff; }
+      button:focus-visible { outline: 3px solid #79c6ff; outline-offset: 2px; }
+      button:active { transform: translateY(1px); }
+      button.cue { min-height: 68px; border-left: 5px solid #e8b45a; }
+      button.era { min-height: 84px; border-left: 5px solid #6fc7c0; }
+      button .name { font-size: 19px; font-weight: 700; line-height: 1.15; }
+      button .meta { font-size: 13px; color: #9fb0bd; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+      button.playing { background: #e8b45a; border-color: #f4d9a4; color: #141a20; }
+      button.era.playing { background: #6fc7c0; border-color: #b7ebe6; }
+      button.playing .meta { color: #2c343a; }
+      .era-row { display: flex; align-items: center; gap: 12px; }
+      #stop-bed { flex-direction: row; align-items: center; justify-content: center; padding: 9px 20px; min-height: 40px; font-size: 15px; font-weight: 700; border-color: #6fc7c0; color: #b7ebe6; background: #16262a; }
+      #stop-bed:hover { background: #1e353a; }
+      footer { margin-top: auto; display: flex; gap: 26px; align-items: flex-start; border-top: 1px solid #2d3b47; padding-top: 12px; font-size: 16px; min-height: 52px; }
+      .status-label { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #8fa0ad; font-weight: 700; display: block; }
+      #status { color: #e8b45a; }
+      #bed-status { color: #6fc7c0; min-width: 340px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><small>LIFESPAN · Sound check</small>Sound sheet</h1>
+      <p class="lede">Every cue and era music bed is <strong>synthesised in code</strong> with Web Audio. No audio files, no downloads. Pick a cue or start an era bed to hear it. Gamepad: d-pad moves, A plays, B stops the bed.</p>
+    </header>
+
+    <div class="settings" aria-label="Sound settings">
+      <label><input id="mute" type="checkbox" /> Mute all sound</label>
+      <label>Volume <input id="volume" type="range" min="0" max="100" step="5" value="50" /> <span id="volume-value" class="reading">50%</span></label>
+      <span id="support" class="support"></span>
+    </div>
+
+    <section aria-labelledby="cues-heading">
+      <div class="section-head">
+        <h2 id="cues-heading">Cues</h2>
+        <span id="cue-note" class="section-note"></span>
+      </div>
+      <div id="cue-grid" class="grid"></div>
+    </section>
+
+    <section aria-labelledby="eras-heading">
+      <div class="section-head">
+        <h2 id="eras-heading">Era music beds</h2>
+        <div class="era-row">
+          <span id="era-note" class="section-note"></span>
+          <button id="stop-bed" type="button">Stop bed</button>
+        </div>
+      </div>
+      <div id="era-grid" class="grid"></div>
+    </section>
+
+    <footer>
+      <div><span class="status-label">Last cue</span><span id="status">Pick a cue or an era bed.</span></div>
+      <div><span class="status-label">Era bed</span><span id="bed-status">Stopped</span></div>
+    </footer>
+
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>

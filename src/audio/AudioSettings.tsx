@@ -6,7 +6,7 @@ export function AudioSettings() {
   return (
     <section className="sound-settings">
       <h2>Sound</h2>
-      <p className="meta">Short cues for cards, choices, money and death, plus a quiet music bed for the era.</p>
+      <p className="meta">Short cues for cards, choices, results and warnings, plus a quiet music bed that changes with the era. Every sound is made in code.</p>
       <label className="toggle">
         <input data-nav type="checkbox" checked={s.muted} onChange={(e) => set({ ...s, muted: e.target.checked })} />
         Mute all sound
