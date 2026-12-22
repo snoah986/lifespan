@@ -5,6 +5,7 @@
  * Case checks use the isolated `legal` stream. Bribes and tampering are real options with real consequences: money now,
  * ethics and exposure later, and a disbarment at the end of it.
  */
+import { roomFor } from './week';
 import { log } from '../engine/events';
 import { addMoney, clamp, newId, playerAge, type Sim } from '../engine/sim';
 import { money, neg, type Money } from '../engine/money';
@@ -83,6 +84,8 @@ export function startLawCareer(sim: Sim): { ok: boolean; text: string } {
   if (s.law?.active) return { ok: false, text: 'You are already in practice.' };
   if (playerAge(sim) < 18) return { ok: false, text: 'Law starts at 18.' };
   if (s.player.flags.includes('disbarred')) return { ok: false, text: 'A disbarred lawyer does not practise again.' };
+  const full = roomFor(sim, 'law', { replaces: s.player.job?.careerId === 'lawyer' ? 'job' : undefined });
+  if (full) return { ok: false, text: full };
   const firm = byRegion(s.region, { uk: 'Fountain Court Chambers', us: 'Hudson & Mercer LLP', de: 'Kanzlei Brandt & Kessler' });
   s.law = { active: true, rank: 0, firm, reputation: 45, ethics: 80, wins: 0, losses: 0, retainerWeeks: 0.6, disbarred: false, bribeExposure: 0 };
   s.player.flags.push('lawyer');

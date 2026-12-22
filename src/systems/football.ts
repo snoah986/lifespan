@@ -14,6 +14,7 @@
  * Pure: no DOM or React. Rolls only while the player is in football (`events` for play, `health` for knocks), so a
  * life without football rolls exactly as before. Reads visible attributes only.
  */
+import { roomFor } from './week';
 import { careerBeat, moodOf, nudgeClub, roleOf, trustOf, type Role } from './footballCareer';
 import { FAILING_GRADES, streetBar } from '../engine/earlyLife';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
@@ -188,7 +189,7 @@ export function canJoinFootball(sim: Sim): string | undefined {
   if (age < FOOTBALL_MIN_AGE) return `Clubs start at U6. You are ${age}.`;
   if (age > FOOTBALL_MAX_JOIN_AGE) return 'Too late to start; Sunday league is a pub, not a pathway.';
   if (inPrison(sim)) return 'Not from a cell.';
-  return undefined;
+  return roomFor(sim, 'football');
 }
 
 export function joinFootball(sim: Sim): string | undefined {

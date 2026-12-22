@@ -5,6 +5,7 @@
  * makes every launch a bet on the month. Outages, antitrust heat and a board that stops returning your calls are the
  * cost of scale. Growth rolls live on the isolated `venture` stream.
  */
+import { roomFor } from './week';
 import { log } from '../engine/events';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { money, neg, type Money } from '../engine/money';
@@ -44,6 +45,8 @@ export function startVenture(sim: Sim, name: string, product: string, bootstrap:
   const s = sim.state;
   if (s.venture?.active) return { ok: false, text: 'You already have a company.' };
   if (playerAge(sim) < 18) return { ok: false, text: 'A company needs an adult on the filings.' };
+  const full = roomFor(sim, 'founder');
+  if (full) return { ok: false, text: full };
   if (!spend(sim, 2)) return { ok: false, text: 'Incorporation, a laptop and three months of runway cost more than you have.' };
   s.venture = {
     active: true,

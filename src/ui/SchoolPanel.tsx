@@ -11,13 +11,14 @@ import { CLUBS, CLIQUES, LIVING, MAJORS, MUSIC_LEVELS, SPORTS, SPORT_LEVELS, SUB
 import { formatMoney } from '../engine/money';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
 import { UniversityApplications } from './Openings';
-import { FootballGroup } from './FootballPanel';
 import { YOUTH_TRACKS, chooseYouthTrack, takeYouthMoment, youthMomentOptions, youthStage, youthSummary, type YouthTrackId } from '../systems/youth';
 import { byRegion } from '../world/countries';
 
 type SchoolTab = 'hub' | 'life' | 'next' | 'legacy';
 
 const MONEY_ACTIONS = new Set(['digs', 'buy_vehicle', 'buy_home']);
+/** Clubs, sport and music are taken up on the Clubs page. */
+const CLUB_ACTIONS = new Set(['club', 'society', 'band', 'team', 'sports_day']);
 const NEXT_ACTIONS = new Set(['track', 'next_step', 'drop_out']);
 
 function word(g: number, words: [string, string, string, string]): string {
@@ -78,7 +79,7 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
   const rival = sc?.rivalId ? s.npcs[sc.rivalId] : undefined;
   const ownTab = (id: SchoolTab) => tab === id;
   const tabs: [SchoolTab, string][] = finished || sc?.legacy ? [['hub', 'Study Hub'], ['life', 'Life & Money'], ['next', 'Next Step'], ['legacy', 'Living Legacy']] : [['hub', 'Study Hub'], ['life', 'Life & Money'], ['next', 'Next Step']];
-  const hubActions = actions.filter((a) => !MONEY_ACTIONS.has(a.id) && !NEXT_ACTIONS.has(a.id));
+  const hubActions = actions.filter((a) => !MONEY_ACTIONS.has(a.id) && !NEXT_ACTIONS.has(a.id) && !CLUB_ACTIONS.has(a.id));
   const moneyActions = actions.filter((a) => MONEY_ACTIONS.has(a.id));
   const nextActions = actions.filter((a) => NEXT_ACTIONS.has(a.id));
   const scoutLine = (level: number, max: number, kind: 'sport' | 'music'): string =>
@@ -107,7 +108,6 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
       {tab === 'hub' && (
         <section className="business-view">
           <p className="meta">{actions.length > 0 ? (game.blocked ? 'Answer the card in front of you first.' : 'Three things a term, plus free choices such as subjects, effort and your crowd.') : finished ? 'Your schooldays are behind you; the record stays with you.' : `School starts at five. You are ${game.age}.`}</p>
-          {game.age >= 5 && <FootballGroup game={game} onChange={onChange} />}
           <YouthTrack game={game} onChange={onChange} />
           <UniversityApplications game={game} onChange={onChange} />
           {sc && (
@@ -176,7 +176,7 @@ export function SchoolPanel({ game, onChange }: { game: Game; onChange: () => vo
         <section className="business-view">
           <Group title="Clubs, sport and music" meta="Scouting bars">
             <p className="meta">Talent gets noticed, and being noticed is how sport or music becomes a job. Training and rehearsal cost time and energy that study would have used.</p>
-            {scouting.sports.length === 0 && !scouting.music && <p className="meta">No sport or band yet. Pick one from the Study Hub.</p>}
+            {scouting.sports.length === 0 && !scouting.music && <p className="meta">No sport or band yet. Pick one from Clubs.</p>}
             {scouting.sports.map((sport) => (
               <div className="scout-row" key={sport.id}>
                 <Meter label={sport.label} value={(sport.level / sport.max) * 100} word={SPORT_LEVELS[sport.level]} />

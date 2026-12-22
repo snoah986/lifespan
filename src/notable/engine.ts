@@ -6,6 +6,7 @@
  * never shift event selection, NPC lives or any other simulation stream. The module is pure state-in/state-out apart
  * from the `Sim` it is handed; the UI only calls through `Game`.
  */
+import { roomForNotable } from '../systems/week';
 import { log } from '../engine/events';
 import { money, neg, type Money } from '../engine/money';
 import { minimumAge } from '../engine/ageRules';
@@ -110,7 +111,7 @@ export function entryBlocked(sim: Sim, id: NotableCareerId): string | undefined 
   if (id === 'royalty' && !state.royalty?.active) return 'This track belongs to a royal birth or marriage.';
   if (track?.cooldownUntil && state.day < track.cooldownUntil) return `They will see you again from ${track.cooldownUntil - state.day} days.`;
   if (state.law?.disbarred && id === 'lawyer') return 'A disbarred lawyer does not practise again.';
-  return undefined;
+  return roomForNotable(sim, id);
 }
 
 function attributeScore(sim: Sim, skills: AttributeId[] | undefined): number {
@@ -350,6 +351,8 @@ export function checkOutreach(sim: Sim): NotableOutreach | undefined {
     if (id === 'royalty' && !sim.state.royalty?.active) continue;
     const score = readiness(sim, id);
     if (score < 58) continue;
+    // Nobody rings a person who has no time to answer.
+    if (roomForNotable(sim, id)) continue;
     candidates.push({ item: id, weight: score - 50 });
   }
   if (candidates.length === 0) return undefined;
@@ -378,6 +381,8 @@ export function answerOutreach(sim: Sim, accept: boolean): NotableActionResult {
     state.lastCheck = sim.state.day + 14;
     return { ok: true, text: 'You thank them for the call and leave the door where it was.', tone: 'neutral' };
   }
+  const full = roomForNotable(sim, offer.career);
+  if (full) return { ok: false, text: full };
   const def = NOTABLE_CAREERS[offer.career];
   const existing = trackOf(sim, offer.career);
   const tier = clamp(offer.tier, 0, 2);

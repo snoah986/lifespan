@@ -9,7 +9,7 @@ export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'public' 
 export type PageId =
   | 'feed' | 'inbox' | 'you' | 'log' | 'lifestyle' | 'health'
   | 'people' | 'family'
-  | 'career' | 'school' | 'fame' | 'phone' | 'social'
+  | 'today' | 'clubs' | 'market' | 'doors' | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
   | 'crime' | 'politics' | 'crown' | 'law' | 'spy' | 'war' | 'empire' | 'cases' | 'football' | 'service' | 'founder' | 'finance'
   | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
@@ -31,7 +31,7 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }, { id: 'inbox', label: 'Inbox' }] },
   { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
-  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'career', label: 'Career' }, { id: 'school', label: 'School' }, { id: 'football', label: 'Football' }, { id: 'service', label: 'Service & intelligence' }, { id: 'spy', label: 'Spy' }] },
+  { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'today', label: 'Today' }, { id: 'school', label: 'School' }, { id: 'clubs', label: 'Clubs' }, { id: 'football', label: 'Football' }, { id: 'career', label: 'Career' }, { id: 'service', label: 'Service & intelligence' }, { id: 'spy', label: 'Spy' }, { id: 'market', label: 'Job market' }, { id: 'doors', label: 'Doors' }] },
   { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'founder', label: 'Start a business' }, { id: 'finance', label: 'Finance' }, { id: 'empire', label: 'Empire' }, { id: 'shop', label: 'Shop' }] },
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
@@ -49,6 +49,8 @@ export interface Visibility {
   /** Pages the life cannot use yet (early life), from engine/earlyLife.ts. */
   later: readonly PageId[];
   imprisoned: boolean;
+  /** Work & school pages this life can reach (frame/workMenu.ts). Absent = all of them. */
+  work?: readonly PageId[];
 }
 
 /**
@@ -68,6 +70,7 @@ export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
     for (const page of sec.pages) {
       if (v.later.includes(page.id)) continue;
       if (gated[page.id] === false) continue;
+      if (sec.id === 'work' && v.work && !v.work.includes(page.id)) continue;
       out.add(page.id);
     }
   }
@@ -78,6 +81,7 @@ export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
 }
 
 /** The sections that have at least one visible page, in rail order. */
-export function visibleSections(pages: Set<PageId>): SectionDef[] {
-  return SECTIONS.map((s) => ({ ...s, pages: s.pages.filter((p) => pages.has(p.id)) })).filter((s) => s.pages.length > 0);
+export function visibleSections(pages: Set<PageId>, work?: readonly PageDef[]): SectionDef[] {
+  return SECTIONS.map((s) => ({ ...s, pages: s.id === 'work' && work ? [...work] : s.pages }))
+    .map((s) => ({ ...s, pages: s.pages.filter((p) => pages.has(p.id)) })).filter((s) => s.pages.length > 0);
 }

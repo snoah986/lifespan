@@ -6,6 +6,8 @@
  * teenagers, a week for adults, a season in old age). Each step runs, in order: death check → birthdays (ageing, NPC
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
+import { LEAVE_ACTION, canDrop, dropCommitment, endTracksOf, setJobIntensity, weekTick, weekView, type Commitment, type WeekView } from '../systems/week';
+import { abandonCampaign, resignOffice } from '../paths/politics';
 import { yearOfDay, ymdFromDay, isoFromDay, dayFromIso, type Day } from './calendar';
 import { EVENTS_PER_YEAR, STEP_DAYS, STEP_LABEL, cardFromEvent, dueScheduled, log, nextStepDay, pickContentEvent, resolveContentChoice, stageForAge, systemCard, syncHistoricalLaws } from './events';
 import { ageOf, attachRng, clamp, check, createNpc, isAlive, netWorth, playerAge, syncRng, write, type Sim } from './sim';
@@ -647,8 +649,53 @@ export class Game {
     return applyBridgeResult(this.sim, spec, result);
   }
 
-  setIntensity(intensity: Intensity): void {
-    if (this.state.player.job) this.state.player.job.intensity = intensity;
+  /** Change how hard the job is worked. Returns why not, when the week has no room for the extra hours. */
+  setIntensity(intensity: Intensity): string | undefined {
+    return setJobIntensity(this.sim, intensity);
+  }
+
+  /** The week: what takes the hours, and what is left. */
+  week(): WeekView {
+    return weekView(this.sim);
+  }
+
+  /** Why a commitment can't be put down right now (undefined = it can). */
+  dropBlocked(c: Commitment): string | undefined {
+    if (this.state.ended) return 'This life is over.';
+    if (this.blocked) return 'Answer the card in front of you first.';
+    if (!canDrop(this.sim, c)) return 'This one is not yours to drop.';
+    const leave = this.leaveAction(c);
+    return leave && !leave.available ? leave.reason : undefined;
+  }
+
+  private leaveAction(c: Commitment) {
+    const id = LEAVE_ACTION[c.kind];
+    return id ? this.pathActions().find((a) => a.id === id) : undefined;
+  }
+
+  /** Put something down and get the hours back. Careers with their own way out use it (pension, notice, stash). */
+  dropCommitment(id: string): string | undefined {
+    const c = this.week().items.find((x) => x.id === id);
+    if (!c || this.dropBlocked(c)) return undefined;
+    const leave = this.leaveAction(c);
+    if (leave && this.takePathAction(leave.id)) {
+      endTracksOf(this.sim, c.kind);
+      if (this.week().items.some((x) => x.id === id)) dropCommitment(this.sim, id);
+      return `You leave: ${c.label.toLowerCase()}.`;
+    }
+    if (c.kind === 'football' && this.state.player.football && !this.state.player.football.stopped) {
+      endTracksOf(this.sim, 'football');
+      return leaveFootball(this.sim);
+    }
+    if (c.kind === 'politics') {
+      const politics = this.state.politics;
+      const said = [politics?.campaign ? abandonCampaign(this.sim) : '', politics?.office ? resignOffice(this.sim) : ''].filter(Boolean).join(' ');
+      if (said) {
+        endTracksOf(this.sim, 'politics');
+        return said;
+      }
+    }
+    return dropCommitment(this.sim, id);
   }
 
   /**
@@ -781,6 +828,7 @@ export class Game {
     const months = monthIndex(to) - monthIndex(from);
     for (let m = 0; m < months; m++) {
       this.push(...monthlyWork(sim, this.runner));
+      weekTick(sim);
       this.push(...tickPaths(sim));
       tickBusinesses(sim, monthIndex(from) + m + 1);
       monthlyRipples(sim);

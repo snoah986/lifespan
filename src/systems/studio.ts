@@ -5,6 +5,7 @@
  * on the isolated `showbiz` stream. Tours hand off to the `live_arena` session record so a tour is a real night's work,
  * and royalties arrive late, disputed, and worth chasing.
  */
+import { roomFor } from './week';
 import { log } from '../engine/events';
 import { addMoney, clamp, newId, playerAge, type Sim } from '../engine/sim';
 import { money, neg, type Money } from '../engine/money';
@@ -41,6 +42,8 @@ export function startStudio(sim: Sim, kind: StudioKind, name: string): { ok: boo
   const s = sim.state;
   if (s.studio?.active) return { ok: false, text: 'You already run a label or a studio.' };
   if (playerAge(sim) < 18) return { ok: false, text: 'This is an adult’s business.' };
+  const full = roomFor(sim, 'studio');
+  if (full) return { ok: false, text: full };
   if (!spend(sim, 8)) return { ok: false, text: 'The leases, the lawyers and the first slate cost more than you have.' };
   s.studio = {
     active: true,

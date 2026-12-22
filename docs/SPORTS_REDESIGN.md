@@ -72,3 +72,15 @@ All engine code stays pure (no React / DOM), seeded RNG only, money as `Money`, 
 7. Management career and manager view.
 8. After-the-game routes (coaching / management, punditry, business, fall from grace).
 9. Social app and fame overlay — after the fame rework survey.
+
+## 6. Second survey (owner, 22 Dec 2026)
+
+Settles what §1 left open for the Football page. Reported with it: trial offers named no club ("a professional club's
+academy"), and the page's table, fixtures and wage were invented and unconnected to the player's real club.
+
+| Topic | Decision |
+|-------|----------|
+| Top of the page | **The next match**: the real fixture as headline, then last results and the real league table. |
+| Layout | **Tabs that unlock**: a child sees Matches and Training; Contract, Transfers and Media appear only once reached. |
+| Control | **A few big choices**: a training focus and an attitude (graft, normal, coast). Decisions arrive as cards. |
+| Order | **Everything at once**: named clubs, real fixtures and table, the page, swipe key moments and transfers together. |

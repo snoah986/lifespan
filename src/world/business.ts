@@ -1,4 +1,5 @@
 /** Persistent enterprise, treasury, and portfolio operations. */
+import { roomFor } from '../systems/week';
 import { add, formatMoney, money, multiply, zero, type Currency, type Money } from '../engine/money';
 import { yearOfDay } from '../engine/calendar';
 import { applyEffects, log } from '../engine/events';
@@ -105,6 +106,10 @@ export function businessLocationOptions(sim: Sim, city: BusinessCompany['city'] 
 function foundBusinessCore(sim: Sim, name: string, sector: BusinessCompany['sector'], capital: Money, neighbourhood = sim.state.player.neighbourhood, actionId?: string): BusinessCompany {
   const p = sim.state.player;
   if (capital.currency !== p.money.currency || p.money.units < capital.units) throw new Error('Insufficient personal capital.');
+  // A second and third firm need hours too; past that you have managers.
+  const firms = (sim.state.business?.companies ?? []).filter((x) => x.playerManaged && x.status === 'operating').length;
+  const full = firms < 3 ? roomFor(sim, 'business', { id: 'business:new' }) : undefined;
+  if (full) throw new Error(full);
   if (!businessLocationOptions(sim).some((location) => location.neighbourhood === neighbourhood)) throw new Error('Choose a neighbourhood on the current city map.');
   p.money = money(p.money.currency, p.money.units - capital.units);
   adjustOwnerStress(sim, 2);

@@ -5,6 +5,7 @@
  * Every roll comes from the `events` stream (gameplay) except flavour picks (`text`). Hidden traits steer some rolls
  * but are never named in any card text (AGENTS.md invariant 6).
  */
+import { roomFor } from '../systems/week';
 import { dayFromIso, ymdFromDay, yearOfDay, yearsBetween, type Day } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
@@ -280,7 +281,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Do a small job for someone',
     hint: 'Carry a parcel, keep a lookout, ask no questions. A first step into the trade.',
     show: notActive('crime'),
-    blocker: (sim) => joinBlocker(sim, 'crime'),
+    blocker: (sim) => joinBlocker(sim, 'crime') ?? roomFor(sim, 'crime'),
     run: (sim, perf) => {
       joinPath(sim, 'crime');
       const c = paths(sim).crime;
@@ -403,7 +404,7 @@ const ACTIONS: ActionDef[] = [
     label: (sim) => (paths(sim).fame.peakRank > 0 ? 'Try for the limelight again' : 'Chase a break'),
     hint: 'Open mics, auditions, unsolicited manuscripts. Put yourself in front of people.',
     show: (sim) => !paths(sim).fame.active && !paths(sim).fame.fallen,
-    blocker: (sim) => joinBlocker(sim, 'fame'),
+    blocker: (sim) => joinBlocker(sim, 'fame') ?? roomFor(sim, 'fame'),
     run: (sim, perf) => {
       joinPath(sim, 'fame');
       const f = paths(sim).fame;
@@ -534,7 +535,7 @@ const ACTIONS: ActionDef[] = [
     label: (sim) => (byRegion(sim.state.region, { uk: 'Join up', us: 'Enlist', de: 'Sign up with the Bundeswehr' })),
     hint: 'Sign on in the ranks. Pay, board, discipline — and wherever they send you.',
     show: notActive('military'),
-    blocker: (sim) => joinBlocker(sim, 'military', 'enlisted'),
+    blocker: (sim) => joinBlocker(sim, 'military', 'enlisted') ?? roomFor(sim, 'military', { replaces: 'job' }),
     run: (sim) => enlist(sim, 'enlisted'),
   },
   {
@@ -543,7 +544,7 @@ const ACTIONS: ActionDef[] = [
     label: () => 'Apply for a commission',
     hint: 'Officer training, then a platoon of your own. Wants qualifications and a clean record.',
     show: notActive('military'),
-    blocker: (sim) => joinBlocker(sim, 'military', 'officer'),
+    blocker: (sim) => joinBlocker(sim, 'military', 'officer') ?? roomFor(sim, 'military', { replaces: 'job' }),
     run: (sim, perf) => {
       const odds = 0.55 + skill(sim, ['intelligence', 'assertiveness', 'fitness', 'publicSpeaking']) * 0.3 + pathEducationBoost(sim, 'military').bonus;
       if (!roll(sim, odds, perf)) {
@@ -597,7 +598,7 @@ const ACTIONS: ActionDef[] = [
     blocker: (sim) => {
       const i = paths(sim).intelligence;
       if (i.joinedDay === undefined && i.setbacks >= 2) return 'They have said no twice. They will not say it a third time; they will simply not reply.';
-      return joinBlocker(sim, 'intelligence');
+      return joinBlocker(sim, 'intelligence') ?? roomFor(sim, 'intelligence', { replaces: 'job' });
     },
     run: (sim, perf) => {
       const s = sim.state;

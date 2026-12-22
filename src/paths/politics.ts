@@ -6,6 +6,7 @@
  * background beats all use the isolated `political` stream, so a headline or a reshuffle can never shift the result
  * of a crime roll or an event draw.
  */
+import { roomFor } from '../systems/week';
 import { registerActionHandler, resolveAction } from '../engine/actions';
 import type { Day } from '../engine/calendar';
 import { log } from '../engine/events';
@@ -1164,6 +1165,8 @@ registerActionHandler('politics', 'start_campaign', (sim, request) => {
     ...(typeof inputs.media === 'number' ? { media: inputs.media } : {}),
   };
   try {
+    const full = roomFor(sim, 'politics');
+    if (full) throw new Error(full);
     const campaign = startCampaignNow(sim, input);
     const campaignOfficeId = campaign.officeId ?? '';
     const title = officeById(campaignOfficeId)?.title ?? campaign.office ?? 'the seat';

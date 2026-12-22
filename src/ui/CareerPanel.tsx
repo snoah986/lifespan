@@ -213,7 +213,7 @@ function Receipts({ game }: { game: Game }) {
   );
 }
 
-function Market({ game, onChange }: { game: Game; onChange: () => void }) {
+export function Market({ game, onChange }: { game: Game; onChange: () => void }) {
   const [note, setNote] = useState<string>();
   const hasJob = Boolean(game.state.player.job);
   const gig = (id: (typeof QUICK_GIGS)[number]['id']) => {
@@ -323,7 +323,6 @@ export function CareerPanel({ game, onChange, onPlay }: { game: Game; onChange: 
             <PowerPlays game={game} onChange={onChange} />
           </>
         )}
-        {tab === 'market' && <Market game={game} onChange={onChange} />}
         {tab === 'forces' && <Forces game={game} onChange={onChange} onPlay={onPlay} />}
         {tab === 'receipts' && <Receipts game={game} />}
       </div>

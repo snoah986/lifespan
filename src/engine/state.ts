@@ -444,6 +444,8 @@ export interface SchoolLife {
   music?: { level: number; terms: number };
   /** Clubs and societies → day joined. */
   clubs: Record<string, Day>;
+  /** Clubs (and 'band') the player has stopped going to → day left. The record above keeps that they were ever a member. */
+  clubsLeft?: Record<string, Day>;
   /** Study effort for the term: affects grades, stress and rest. */
   effort?: 'coasting' | 'steady' | 'cramming';
   /** Coursework banked, 0–100. Exam results read it as well as grades. */

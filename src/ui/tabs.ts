@@ -4,11 +4,10 @@
  */
 import type { PathId } from '../paths/types';
 
-export type CareerTab = 'overview' | 'market' | 'forces' | 'receipts';
+export type CareerTab = 'overview' | 'forces' | 'receipts';
 
 export const CAREER_TABS: readonly { id: CareerTab; label: string; hint: string }[] = [
   { id: 'overview', label: 'Overview', hint: 'Your job, the meters that move it and the plays you can make this month.' },
-  { id: 'market', label: 'Job Market', hint: 'What is hiring, what it pays and what your education opened.' },
   { id: 'forces', label: 'Armed Forces & Intelligence', hint: 'Rank, deployments, clearance, medals and crossover.' },
   { id: 'receipts', label: 'Receipts & Reputation', hint: 'The record a boss or an interview actually reads.' },
 ] as const;

@@ -94,3 +94,6 @@ export function seasonOf(d: Day): 'winter' | 'spring' | 'summer' | 'autumn' {
   if (month <= 8) return 'summer';
   return 'autumn';
 }
+
+/** A school term, in days (three a year). */
+export const TERM_DAYS = 121.75;

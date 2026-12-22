@@ -1,0 +1,176 @@
+/**
+ * Work & school pages built around the week: Today (where the hours go, and what to put down), Clubs, Job market and
+ * Doors. The rules live in systems/week.ts; this only shows them and calls the Game.
+ */
+import { useState } from 'react';
+import type { Game } from '../engine/game';
+import type { NotableCareerId } from '../notable/types';
+import { JOB_HOURS, type Commitment } from '../systems/week';
+import type { Intensity } from '../minigames/types';
+import { Market } from './CareerPanel';
+import { FootballGroup } from './FootballPanel';
+import { ActionRow } from './SchoolPanel';
+import { Action, Group, PanelHead } from './kit';
+import { COMMITMENT_PAGE, openDoors, workMenu } from './frame/workMenu';
+import type { PageId } from './frame/sections';
+
+const EFFORT: { id: Intensity; label: string }[] = [
+  { id: 'minimal', label: 'Ease off' },
+  { id: 'standard', label: 'Steady' },
+  { id: 'intense', label: 'All in' },
+];
+
+export function WeekBar({ game }: { game: Game }) {
+  const week = game.week();
+  if (week.total === 0) return null;
+  const scale = Math.max(week.total, week.used);
+  return (
+    <div className={`week-bar${week.over ? ' over' : ''}`} role="img" aria-label={`${week.used} of ${week.total} hours taken`}>
+      {week.items.map((c) => (
+        <span key={c.id} className={`week-slice kind-${c.kind}`} style={{ width: `${(c.hours / scale) * 100}%` }} title={`${c.label}: ${c.hours} hours`}>
+          {c.hours / scale >= 0.12 && <em>{c.label}</em>}
+        </span>
+      ))}
+      {week.free > 0 && (
+        <span className="week-slice week-free" style={{ width: `${(week.free / scale) * 100}%` }}>
+          {week.free / scale >= 0.12 && <em>Free</em>}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function TodayPage({ game, onChange, onPage }: { game: Game; onChange: () => void; onPage: (p: PageId) => void }) {
+  const [note, setNote] = useState<string>();
+  const [asking, setAsking] = useState<string>();
+  const week = game.week();
+  const { more } = workMenu(game);
+  const job = game.state.player.job;
+  const drop = (c: Commitment) => {
+    setNote(game.dropCommitment(c.id));
+    setAsking(undefined);
+    onChange();
+  };
+  if (game.age < 5) return <div className="week-page"><PanelHead kicker="Today" title="Nothing to be on time for" /><p className="meta">School starts at five.</p></div>;
+  return (
+    <div className="week-page">
+      <PanelHead kicker="Your week" title={week.over ? 'Too much on' : week.free === 0 ? 'Full up' : week.items.length === 0 ? 'Wide open' : `${week.free} hours free`}>
+        <p className="meta">
+          {week.over
+            ? `Your week needs ${week.used} hours and has ${week.total}. Until something goes, you get more tired each month and do everything worse.`
+            : `${week.used} of ${week.total} hours are taken. Anything new has to fit in what is left.`}
+        </p>
+      </PanelHead>
+      <WeekBar game={game} />
+      {note && <p className="shift-note" role="status">{note}</p>}
+      <ul className="week-list">
+        {week.items.map((c) => {
+          const blocked = game.dropBlocked(c);
+          const fixed = blocked === 'This one is not yours to drop.';
+          return (
+            <li key={c.id}>
+              <span className={`week-dot kind-${c.kind}`} aria-hidden />
+              <span className="week-name">
+                <strong>{c.label}</strong>
+                <small>{c.hours} hours a week</small>
+              </span>
+              {c.kind === 'job' && job && (
+                <span className="segmented" role="group" aria-label="Effort at work">
+                  {EFFORT.map((e) => (
+                    <button key={e.id} data-nav type="button" className={job.intensity === e.id ? 'active' : ''} aria-pressed={job.intensity === e.id} title={`${JOB_HOURS[e.id]} hours a week`} onClick={() => { setNote(game.setIntensity(e.id)); onChange(); }}>
+                      {e.label}
+                    </button>
+                  ))}
+                </span>
+              )}
+              <button data-nav type="button" className="week-open" onClick={() => onPage(COMMITMENT_PAGE[c.kind])}>Open</button>
+              {!fixed && (asking === c.id ? (
+                <span className="week-confirm">
+                  <button data-nav type="button" className="week-drop sure" onClick={() => drop(c)}>Yes, drop it</button>
+                  <button data-nav type="button" onClick={() => setAsking(undefined)}>Keep it</button>
+                </span>
+              ) : (
+                <button data-nav type="button" className="week-drop" disabled={Boolean(blocked)} title={blocked} onClick={() => setAsking(c.id)}>Drop</button>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+      {more.length > 0 && (
+        <Group title="Also open to you">
+          <div className="acts">
+            {more.map((m) => <Action key={m.id} label={m.label} hint={m.hint} onClick={() => onPage(m.id)} />)}
+          </div>
+        </Group>
+      )}
+    </div>
+  );
+}
+
+/** The school activities that take a regular slot in the week. */
+const CLUB_ACTIONS = new Set(['club', 'society', 'band', 'team', 'sports_day']);
+
+export function ClubsPage({ game, onChange, onPage }: { game: Game; onChange: () => void; onPage: (p: PageId) => void }) {
+  const [note, setNote] = useState<string>();
+  const mine = game.week().items.filter((c) => c.kind === 'club' || c.kind === 'band' || c.kind === 'team');
+  const actions = game.schoolActions().filter((a) => CLUB_ACTIONS.has(a.id));
+  const playing = Boolean(game.football().joined);
+  const say = (text: string | undefined) => {
+    setNote(text);
+    onChange();
+  };
+  return (
+    <div className="week-page">
+      <PanelHead kicker="After the bell" title="Clubs, sport and music">
+        <p className="meta">Each one takes hours every week. The good ones open doors later.</p>
+      </PanelHead>
+      <WeekBar game={game} />
+      {note && <p className="shift-note" role="status">{note}</p>}
+      {mine.length > 0 && (
+        <ul className="week-list">
+          {mine.map((c) => (
+            <li key={c.id}>
+              <span className={`week-dot kind-${c.kind}`} aria-hidden />
+              <span className="week-name"><strong>{c.label}</strong><small>{c.kind === 'team' ? `${c.hours} hours a week, until term ends` : `${c.hours} hours a week`}</small></span>
+              {c.kind !== 'team' && <button data-nav type="button" className="week-drop" disabled={Boolean(game.dropBlocked(c))} title={game.dropBlocked(c)} onClick={() => say(game.dropCommitment(c.id))}>Leave</button>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {actions.length > 0 && (
+        <Group title="Take something up" meta="Uses one of this term’s three activities">
+          <div className="acts">
+            {actions.map((a) => <ActionRow key={a.id} action={a} onTake={(id, option) => say(game.takeSchoolAction(id, option))} />)}
+          </div>
+        </Group>
+      )}
+      {playing ? <Group title="Football"><Action label="Go to Football" hint="Your club, matches and training." onClick={() => onPage('football')} /></Group> : <FootballGroup game={game} onChange={onChange} />}
+    </div>
+  );
+}
+
+export function JobMarketPage({ game, onChange }: { game: Game; onChange: () => void }) {
+  return (
+    <div className="week-page">
+      <PanelHead kicker="Work" title="Job market" />
+      <WeekBar game={game} />
+      <Market game={game} onChange={onChange} />
+    </div>
+  );
+}
+
+export function DoorsPage({ game, onPick }: { game: Game; onPick: (id: NotableCareerId) => void }) {
+  const doors = openDoors(game);
+  return (
+    <div className="week-page">
+      <PanelHead kicker="Work" title="Doors open to you">
+        <p className="meta">Big careers you could try for now. Each one is most of a week.</p>
+      </PanelHead>
+      <WeekBar game={game} />
+      <div className="acts">
+        {doors.map((d) => <Action key={d.id} label={d.label} hint={d.what} reason={d.noRoom ?? (game.blocked ? 'Answer the card first.' : undefined)} onClick={() => onPick(d.id)} />)}
+      </div>
+      {doors.length === 0 && <p className="meta">Nothing open right now.</p>}
+    </div>
+  );
+}

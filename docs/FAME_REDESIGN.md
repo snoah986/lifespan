@@ -56,3 +56,13 @@ game events. No AI, no network. Parody names for every app, phone brand, shop an
 8. Fame overlay (frame, live reactions, heat mood, off switch).
 9. Lanes into careers (acting, author / TV; music with the crime plan's drill / rap work; sport via the sports plan).
 10. Chronicle legacy page.
+
+## 5. Second survey (owner, 22 Dec 2026): the Fame page
+
+| Topic | Decision |
+|-------|----------|
+| Before anyone knows you | **A small quiet page**: one line on who knows you and a few ways people get noticed. No zero counters, brand image or beefs. |
+| Once known | **A newspaper front page** at the top: the latest real headlines in the media of the day. |
+| Tabs | **Press and scandals · Fans and critics · Deals and money.** (The price of fame is felt through events, not a tab.) |
+| Order | **After football**, which supplies the first headlines and fans. |
+| Social | **Fame links to the social page**, and the social page opens on **a choice of apps** (parody names, whatever exists that year), each with its own following. The player can **apply to be verified** on each. (Owner request, 22 Dec 2026.) |

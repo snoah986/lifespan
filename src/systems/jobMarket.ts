@@ -8,6 +8,7 @@
  * and promotions alike: two years for the middle rung, six for the top. A good degree or internships (careerDoor's
  * start level) count as the experience for the middle rung.
  */
+import { roomFor } from './week';
 import { yearOfDay } from '../engine/calendar';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { log } from '../engine/events';
@@ -154,7 +155,7 @@ function marketClosed(sim: Sim): string | undefined {
   const age = playerAge(sim);
   if (age < minimumAge(sim, 'jobs')) return 'Too young to work.';
   if (age >= retirementAge(sim)) return 'Past retirement age.';
-  return undefined;
+  return roomFor(sim, 'job');
 }
 
 /** Every career in the era, listed at the highest rung the player could apply for (or its entry rung if none). */

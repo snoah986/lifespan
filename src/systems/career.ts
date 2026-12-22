@@ -2,6 +2,7 @@
  * Careers & work for Milestone 1: job search cards, monthly work sessions (minigame or auto-resolve), promotion,
  * dismissal, retirement. Wages come from the economy (multiples of average weekly earnings).
  */
+import { roomFor } from './week';
 import { yearOfDay, yearsBetween } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply } from '../engine/money';
@@ -61,7 +62,7 @@ export function retirementAge(sim: Sim): number {
 export function canLookForWork(sim: Sim): boolean {
   const p = sim.state.player;
   const age = playerAge(sim);
-  return !p.job && !p.retired && !pathOccupied(sim) && p.education.stage === 'finished' && age >= 15 && age < retirementAge(sim);
+  return !p.job && !p.retired && !pathOccupied(sim) && !roomFor(sim, 'job') && p.education.stage === 'finished' && age >= 15 && age < retirementAge(sim);
 }
 
 function wageText(sim: Sim, c: CareerDef, level: 0 | 1 | 2): string {

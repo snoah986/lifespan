@@ -7,7 +7,8 @@
  *
  * Pure: no DOM or React. Rolls use the `events` stream; friends come from the `npc` stream.
  */
-import { yearOfDay, yearsBetween, type Day } from './calendar';
+import { effortRoom, roomFor } from '../systems/week';
+import { TERM_DAYS, yearOfDay, yearsBetween, type Day } from './calendar';
 import { log } from './events';
 import { multiply, money, UNITS_PER_MAJOR } from './money';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from './sim';
@@ -46,7 +47,6 @@ export interface SchoolActionView {
 
 /** School actions per term (a term is ~4 months; primary steps are a term long). */
 export const TERM_ACTIONS = 3;
-const TERM_DAYS = 121.75;
 const MAX_SCHOOL_FRIENDS = 6;
 
 export const SPORT_LEVELS = ['Kickabout', 'House team', 'School team', 'District / county', 'Academy / varsity', 'Scouted'] as const;
@@ -334,6 +334,7 @@ function clubAction(sim: Sim, sc: SchoolLife, club: string): string {
   if (!def) return '';
   const fresh = sc.clubs[club] === undefined;
   sc.clubs[club] ??= sim.state.day;
+  delete sc.clubsLeft?.[club];
   practise(sim, def.attributes, fresh ? 0.3 : 0.45);
   bump(sc, 'social', 2);
   return fresh ? `You join ${def.label.toLowerCase()}.` : `Another term of ${def.label.toLowerCase()}. You are getting good at it.`;
@@ -592,6 +593,7 @@ const ACTIONS: readonly ActionDef[] = [
     run: (sim, sc) => {
       const rec = (sc.music ??= { level: 0, terms: 0 });
       rec.terms++;
+      delete sc.clubsLeft?.band;
       practise(sim, ['creativity', 'coordination', 'charisma'], 0.4);
       bump(sc, 'social', 3);
       const odds = clamp(0.3 + skillOf(sim, ['creativity', 'coordination']) * 0.55 - rec.level * 0.07, 0.1, 0.9);
@@ -922,6 +924,23 @@ function stageOk(sim: Sim, def: ActionDef): boolean {
   return stage !== undefined && def.stages.includes(stage) && playerAge(sim) >= (def.minAge ?? 0);
 }
 
+/** Activities that take a regular slot in the week need room for it (systems/week.ts). */
+function weekBlocker(sim: Sim, id: string): string | undefined {
+  if (id === 'team') return roomFor(sim, 'team');
+  if (id === 'hustle') return roomFor(sim, 'earning');
+  if (id === 'band') return roomFor(sim, 'band');
+  return undefined;
+}
+
+/** Clubs already joined cost nothing extra; a new one needs its hours. Cramming needs its hours too. */
+function weekOptions(sim: Sim, id: string, options: Option[]): Option[] {
+  if (id !== 'club' && id !== 'society' && id !== 'effort') return options;
+  return options.map((o) => {
+    const reason = o.reason ?? (id === 'effort' ? effortRoom(sim, o.id) : roomFor(sim, 'club', { id: `club:${o.id}` }));
+    return reason ? { ...o, reason } : o;
+  });
+}
+
 export function listSchoolActions(sim: Sim): SchoolActionView[] {
   const stage = schoolStage(sim);
   if (sim.state.ended) return [];
@@ -943,12 +962,12 @@ export function listSchoolActions(sim: Sim): SchoolActionView[] {
   const term = termIndex(sim.state.day);
   const taken = sc.term.index === term ? sc.term.taken : [];
   return ACTIONS.filter((def) => stageOk(sim, def)).map((def) => {
-    let reason = def.blocker?.(sim, sc);
+    let reason = def.blocker?.(sim, sc) ?? weekBlocker(sim, def.id);
     if (!reason && !def.free) {
       if (taken.includes(def.id)) reason = 'Already done this term.';
       else if (taken.length >= TERM_ACTIONS) reason = 'No time left this term.';
     }
-    return { id: def.id, stage, label: def.label(sim), hint: def.hint, available: !reason, ...(reason ? { reason } : {}), ...(def.options ? { options: def.options(sim) } : {}), ...(def.chosen?.(sc) ? { chosen: def.chosen(sc) } : {}), ...(def.tags ? { tags: def.tags(sim, sc) } : {}) };
+    return { id: def.id, stage, label: def.label(sim), hint: def.hint, available: !reason, ...(reason ? { reason } : {}), ...(def.options ? { options: weekOptions(sim, def.id, def.options(sim)) } : {}), ...(def.chosen?.(sc) ? { chosen: def.chosen(sc) } : {}), ...(def.tags ? { tags: def.tags(sim, sc) } : {}) };
   });
 }
 
@@ -965,6 +984,8 @@ export function takeSchoolAction(sim: Sim, id: string, option?: string): string 
       ];
       const course = courses.find((c) => c.id === option);
       if (!course || sc.adultCredentials?.some((c) => c.id === course.id) || (course.id === 'business_degree' && !sc.qualifications.some((q) => q.id === 'degree'))) return undefined;
+      const full = roomFor(sim, 'course');
+      if (full) return full;
       const currency = currencyOfCountry(sim.state.country);
       const fee = money(currency, BigInt(course.fee) * UNITS_PER_MAJOR[currency]);
       if (sim.state.player.money.currency !== fee.currency || sim.state.player.money.units < fee.units) return 'There is not enough cash to cover the course fee.';

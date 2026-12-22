@@ -26,7 +26,6 @@ import { laterInLife, type DrawerTab, type TabAccess } from '../engine/earlyLife
 import { formatMoney } from '../engine/money';
 import { ageOf, fullName, isAlive } from '../engine/sim';
 import type { Npc } from '../engine/state';
-import { INTENSITIES, type Intensity } from '../minigames/types';
 import type { RandomStream } from '../engine/rng';
 import type { MinigameInput, MinigameModule } from '../minigames/types';
 import { findMinigame, findPlayable } from './minigames';
@@ -60,6 +59,8 @@ import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/She
 import { isPriorityTransmission } from './shell/domains';
 import { NotableWorkspace } from './notable/workspaces';
 import { NotableEntryScene, NotableOutreachTransmission, NotableScenarioOverlay } from './notable/Overlays';
+import { workMenu } from './frame/workMenu';
+import { ClubsPage, DoorsPage, JobMarketPage, TodayPage } from './WeekPages';
 import { activeCareerForTab } from '../notable/engine';
 import type { NotableCareerId } from '../notable/types';
 import { NOTABLE_CAREER_LIST } from '../notable/careers';
@@ -128,8 +129,12 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const imprisoned = inPrison(game.sim);
   // Early life: adult systems wait under "Later in life" until the life reaches them (engine/earlyLife.ts).
   const later = imprisoned ? [] : laterInLife(game.sim);
-  const pages = visiblePages(s, { later: later.map((l) => l.tab as PageId), imprisoned });
-  const sections = visibleSections(pages);
+  const menu = workMenu(game, later.map((l) => l.tab));
+  const reach = [...menu.pages, ...menu.more].map((x) => x.id);
+  const pages = visiblePages(s, { later: later.map((l) => l.tab as PageId), imprisoned, work: reach });
+  // A page opened from Today shows in the menu while you are on it.
+  const visiting = menu.more.find((x) => x.id === page);
+  const sections = visibleSections(pages, visiting ? [...menu.pages, visiting] : menu.pages);
   // "Later in life" and custody live under You; they are reachable from the rail's foot and the feed.
   const activePage: PageId = pages.has(page) ? page : imprisoned ? 'custody' : 'feed';
   const section = sectionOf(activePage);
@@ -303,6 +308,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const badges: Partial<Record<PageId, number>> = {
     desk: s.inbox.filter((i) => !i.read).length,
     inbox: unreadActionInboxCount(game.sim),
+    today: game.week().over ? 1 : 0,
     cases: (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length,
   };
   const note = shiftNote ?? advanceNote;
@@ -339,6 +345,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'people' && <People game={game} onChange={refresh} />}
               {activePage === 'log' && <LifeLog game={game} />}
               {activePage === 'family' && <FamilyPanel game={game} onChange={refresh} />}
+              {activePage === 'today' && <TodayPage game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'clubs' && <ClubsPage game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} />}
+              {activePage === 'doors' && <DoorsPage game={game} onPick={setEntryCareer} />}
               {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'phone' && <PhonePage game={game} onChange={refresh} />}
@@ -471,7 +481,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
 }
 
 const NOTABLE_DOORS: Partial<Record<PageId, NotableCareerId[]>> = {
-  service: ['service'], football: ['footballer'], politics: ['politician'], law: ['lawyer'],
+  service: ['service'], politics: ['politician'], law: ['lawyer'],
   business: ['founder', 'finance'], founder: ['founder'], finance: ['finance'], fame: ['studio'],
   crown: ['royalty'], crime: ['syndicate'],
 };
@@ -659,7 +669,6 @@ const INTERRUPT_LABELS = { danger: 'Danger and health', people: 'People (deaths,
 
 function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void; onQuit: () => void }) {
   const s = game.state;
-  const job = s.player.job;
   return (
     <div className="settings">
       <PanelHead kicker="Settings" title="How you play" />
@@ -678,26 +687,6 @@ function Settings({ game, onChange, onQuit }: { game: Game; onChange: () => void
           {INTERRUPT_LABELS[k]}
         </label>
       ))}
-      {job && (
-        <>
-          <h3>Effort at work</h3>
-          <div className="segmented">
-            {INTENSITIES.map((i: Intensity) => (
-              <button
-                data-nav
-                key={i}
-                className={job.intensity === i ? 'active' : ''}
-                onClick={() => {
-                  game.setIntensity(i);
-                  onChange();
-                }}
-              >
-                {i === 'standard' ? 'Steady' : i === 'intense' ? 'All in' : i[0]!.toUpperCase() + i.slice(1)}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
       <AudioSettings />
       <h3>Game</h3>
       <p className="meta">{s.mode === 'ironman' ? 'Ironman — saved after every move.' : 'Free save.'}</p>

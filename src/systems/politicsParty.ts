@@ -3,6 +3,7 @@
  * grow it, contest elections or attempt a coup, then rule authoritatively with visible pressures and a random risk of
  * overthrow. All actions resolve through the shared action flow under the `politics` system and file Inbox entries.
  */
+import { roomFor } from './week';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { log } from '../engine/events';
 import { money } from '../engine/money';
@@ -99,6 +100,8 @@ const foundHandler: ActionHandler = (sim, request): ActionOutcome => {
   const p = politicsOf(sim);
   if (playerAge(sim) < 18) return refuse('too_young', 'You must be 18 to found a party.');
   if (p.party) return refuse('already_founded', `You already lead ${p.party.name}.`);
+  const full = roomFor(sim, 'politics', { hours: 5 });
+  if (full) return refuse('no_time', full);
   const name = String(request.inputs.name ?? '').trim().slice(0, 40);
   if (name.length < 2) return refuse('bad_name', 'Give the party a name of at least two letters.');
   const ideologyId = String(request.inputs.ideology ?? 'liberal') as PartyIdeology;

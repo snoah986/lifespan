@@ -6,6 +6,7 @@
  * statecraft, covert work raises world tension, and a blown cover becomes a leak. Loyalty and morale are the currency
  * of a commander.
  */
+import { roomFor } from './week';
 import { log } from '../engine/events';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { money, neg } from '../engine/money';
@@ -54,6 +55,10 @@ export function startService(sim: Sim, branch: ServiceBranch): { ok: boolean; te
   const s = sim.state;
   if (s.service?.active) return { ok: false, text: 'You are already serving.' };
   if (playerAge(sim) < 18) return { ok: false, text: 'Recruitment starts at 18.' };
+  const full = roomFor(sim, branch === 'intel' ? 'intelligence' : 'military', { replaces: 'job' });
+  if (full) return { ok: false, text: full };
+  // A full-time posting takes the place of the day job.
+  s.player.job = undefined;
   const state: ServiceState = { active: true, branch, rank: 0, loyalty: 60, morale: 62, intel: branch === 'intel' ? 25 : 10, cover: 100, ops: 0, deployments: 0, station: branch === 'intel' ? 'London station' : 'Home battalion' };
   s.service = state;
   log(sim, { kind: 'milestone', title: 'Service', text: `You join the ${SERVICE_BRANCH_LABELS[branch]} as a ${SERVICE_RANKS[branch][0]}.`, significance: 4, eventId: 'service_start' });

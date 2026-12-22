@@ -3,6 +3,7 @@
  * promotion boards and command. Enlisting, serving an operation, requesting a posting and sitting a board all
  * resolve through the shared action flow and file Inbox entries; boards also run yearly from the monthly tick.
  */
+import { roomFor } from './week';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { log } from '../engine/events';
 import { clamp, newId, playerAge, type Sim } from '../engine/sim';
@@ -152,6 +153,10 @@ const enlistHandler: ActionHandler = (sim, request): ActionOutcome => {
   const age = playerAge(sim);
   if (age < rules.minAge) return refuse('too_young', `Recruitment starts at ${rules.minAge} in this era.`);
   if (age > rules.maxAge) return refuse('too_old', `Recruitment closes at ${rules.maxAge}.`);
+  const full = roomFor(sim, branch === 'intel' ? 'intelligence' : 'military', { replaces: 'job' });
+  if (full) return refuse('no_time', full);
+  // A full-time posting takes the place of the day job.
+  s.player.job = undefined;
   const postings = POSTINGS[branch];
   const first = postings[0]!;
   const service: ServiceState = {
