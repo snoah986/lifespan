@@ -255,6 +255,20 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'distance_race_1980s', jobId: 'runner', label: 'Distance runner', palette: '1980s' },
       { id: 'sprint_meet_2000s', jobId: 'athlete', label: 'Track sprinter', palette: '2000s' },
       { id: 'boxing_night_2020s', jobId: 'boxer', label: 'Boxing bout', palette: '2020s' },
+  {
+    archetype: 'training_circuit',
+    moduleId: 'training_circuit',
+    name: 'Training Circuit',
+    blurb: 'Pace, form and rest: choose your effort each beat and finish with something left.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, stamina: 13, fitness: 13 },
+    skins: skins([
+      { id: 'training_ground_1950s', jobId: 'athlete', label: 'Academy training', palette: '1950s' },
+      { id: 'boot_camp_1960s', jobId: 'recruit', label: 'Army boot camp', palette: '1960s' },
+      { id: 'gym_circuit_1970s', jobId: 'boxer', label: 'Boxing gym circuit', palette: '1970s' },
+      { id: 'pre_season_1980s', jobId: 'athlete', label: 'Pre-season training', palette: '1980s' },
+      { id: 'fitness_class_2000s', jobId: 'fitness_instructor', label: 'Health club circuit', palette: '2000s' },
+      { id: 'squad_training_2020s', jobId: 'coach', label: 'Squad session', palette: '2020s' },
     ]),
   },
 ];
