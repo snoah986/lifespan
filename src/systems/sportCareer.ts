@@ -59,7 +59,7 @@ export function startSport(sim: Sim, id: SportId): string | undefined {
   const state: SportCareerState = {
     sportId: id, positionId: position.id, skills, potentialHidden: potential, isMainCareer: false,
     clubs: [{ id: clubId, name: clubName, city: sim.state.city, country: countryFor(sim, id), competitionId: pack.competitions.find((c) => c.country === countryFor(sim, id))?.id ?? pack.competitions[0]!.id, colours: ['#416d61', '#e8d9b5'] }], events: [],
-    career: { stage: id === 'boxing' ? 'amateur' : 'grassroots', seasonYear: yearOfDay(sim.state.day), form: 50, trainingLoad: 10, season: { appearances: 0, wins: 0, losses: 0, income: '0' } },
+    career: { stage: id === 'boxing' ? 'amateur' : 'grassroots', seasonYear: yearOfDay(sim.state.day), form: 50, trainingLoad: 10, season: { appearances: 0, wins: 0, losses: 0, income: { currency: sim.state.player.money.currency, units: 0n } } },
     ...(id === 'boxing' ? { discipline: { kind: 'boxing' as const, phase: 'amateur' as const, weightClass: 'Middleweight', amateurBouts: 0, proBouts: 0, wins: 0, losses: 0, draws: 0, titles: [], cumulativeDamage: 0, concussions: 0 } } : {}),
     ...(id === 'rugby_union' ? { discipline: { kind: 'rugby_union' as const, amateur: sim.state.day < dayFromIso('1995-08-26'), clubMoves: 0, internationalCaps: 0 } } : {}),
     ...(id === 'athletics' ? { discipline: { kind: 'athletics' as const, events: ['100m', '800m'], personalBests: {}, championships: [] } } : {}),
@@ -239,7 +239,7 @@ export function tickSport(sim: Sim, monthKey: number): string[] {
   if (!c || c.sportId === 'football' || !p) return [];
   const nowYear = Math.floor((monthKey - 1) / 12);
   const nowMonth = ((monthKey - 1) % 12) + 1;
-  if (nowMonth === 1 && p.seasonYear < nowYear && p.stage !== 'retired') p.season = { appearances: 0, wins: 0, losses: 0, income: '0' };
+  if (nowMonth === 1 && p.seasonYear < nowYear && p.stage !== 'retired') p.season = { appearances: 0, wins: 0, losses: 0, income: { currency: sim.state.player.money.currency, units: 0n } };
   if (p.management) {
     const m = p.management;
     const rng = rngFor(sim, c.sportId, `management:${nowYear}-${nowMonth}`);
@@ -273,7 +273,7 @@ export function tickSport(sim: Sim, monthKey: number): string[] {
     const currency = c.contract?.weeklyWage.currency ?? (sim.state.country === 'US' ? 'USD' : sim.state.country === 'DE' ? 'DEM' : 'GBP');
     const amount = fromMajor(currency, income, sim.state.day);
     sim.state.player.money = add(sim.state.player.money, amount);
-    p.season.income = (BigInt(p.season.income) + amount.units).toString();
+    p.season.income = add(p.season.income, amount);
   }
   const eventsInSeason = c.sportId === 'boxing' ? (nowMonth % 3 === 0 ? 1 : 0) : c.sportId === 'athletics' ? (nowMonth % 3 === 0 ? 1 : 0) : 2;
   for (const skill of packFor(sim, c.sportId)?.skills ?? []) {

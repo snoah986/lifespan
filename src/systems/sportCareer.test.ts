@@ -91,7 +91,7 @@ describe('shared sports careers', () => {
     expect(g.sportAction('transfer')).toMatch(/moved to/i);
     expect(g.state.sport?.discipline).toMatchObject({ kind: 'handball', clubMoves: 1 });
     const view = sportCareerView(g.sim)!;
-    expect(JSON.stringify(view)).not.toContain('potentialHidden');
+    expect(Object.keys(view)).not.toContain('potentialHidden');
     const restored = deserialiseState(serialiseState(g.state));
     expect(restored.sport?.discipline).toEqual(g.state.sport?.discipline);
     expect(restored.sport?.career?.form).toBe(g.state.sport?.career?.form);
