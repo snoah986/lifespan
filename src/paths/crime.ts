@@ -139,7 +139,7 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
     if (op.id === 'mugging') {
       modelMugging(sim, {
         offenderIds: caseFile.perpetratorIds,
-        summary: `A mugging reported near ${sim.state.player.neighbourhood}: a wallet and phone taken on the street.`,
+        summary: `A robbery reported near ${sim.state.player.neighbourhood}: a wallet${yearOfDay(sim.state.day) >= 1995 ? ' and phone' : ''} taken on the street.`,
       });
     } else {
       const evidence = evidenceFromClues(caseFile.forensicClues, caseFile.witnessIds);
@@ -711,7 +711,7 @@ export function crimeDeepActions(): ActionDef[] {
         nudge(c, { heat: 14 });
         sim.state.player.stress = clamp(sim.state.player.stress + 5, 0, 100);
         if (sim.rng.events.chance(0.35)) sim.state.player.health = clamp(sim.state.player.health - 7, 0, 100);
-        return [card(sim, 'path_crime', 'Pushed back', 'The push fails. A crew member is hurt, the street is watching, and the police have another reason to ask questions.', { significance: 4, interrupt: 'danger' })];
+        return [card(sim, 'path_crime', 'Pushed back', `The push fails. ${crewOf(c).length ? 'One of your own is hurt' : 'You come away on your own, with nothing to show for it'}, the street is watching, and the police have another reason to ask questions.`, { significance: 4, interrupt: 'danger' })];
       },
     },
     {

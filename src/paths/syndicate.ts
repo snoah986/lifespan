@@ -181,6 +181,7 @@ export function syndicateMove(sim: Sim, id: SyndicateMove['id']): string {
         syn.informants -= 1;
         return 'The phones tell the story. Someone leaves the city and does not write.';
       }
+      if (!syn.lieutenants.length) return 'A week of suspicion and nothing found. There is nobody working for you to suspect, which narrows it down to people who are not.';
       for (const l of syn.lieutenants) l.loyalty = clamp(l.loyalty - 6, 0, 100);
       return 'A week of suspicion and nothing found. Your own people are frightened of you now.';
     case 'war': {
