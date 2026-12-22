@@ -62,7 +62,9 @@ export function ageHealth(p: Person, age: number, rng: RandomStream): void {
   }
   // Mood regresses towards its baseline.
   p.stress = clamp(Math.round(p.stress + (28 - p.stress) * 0.25), 0, 100);
-  p.happiness = clamp(Math.round(p.happiness + (58 - p.happiness) * 0.2), 0, 100);
+  // Nobody stays elated for long under real strain.
+  const settled = 58 - Math.max(0, p.stress - 50) * 0.6;
+  p.happiness = clamp(Math.round(p.happiness + (settled - p.happiness) * 0.2), 0, 100);
 }
 
 /** Yearly tick for NPCs: age them and let some die. Returns the ones who died this year. */

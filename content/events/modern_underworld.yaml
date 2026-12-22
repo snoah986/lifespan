@@ -10,6 +10,7 @@ events:
     weight: 2
     cooldownYears: 1
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 2012}
     title: "The phone that should not ring"
     body: "An encrypted handset buzzes with a number that is not in the contacts. The message is four words and your own name spelled correctly."
     choices:
@@ -63,6 +64,7 @@ events:
     age: {min: 20, max: 80}
     weight: 2
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 1960}
     title: "The man at the port"
     body: "A customs officer wants a retainer, paid monthly, in cash, for a container that will not be opened. He has done this before; the confidence is professional."
     choices:
@@ -90,6 +92,7 @@ events:
     oncePerLife: true
     interrupt: danger
     when: {path: "player.paths.crime.heat", op: ">=", value: 40}
+    years: {from: 1965}
     title: "The line has a third listener"
     body: "A contact who sweeps phones for a living finds a device that is not yours in a place it should not be. He does not touch it."
     choices:
@@ -116,6 +119,7 @@ events:
     weight: 2
     cooldownYears: 2
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 2010}
     title: "An audit at the front"
     body: "The accountant at the car wash wants to see the last two years of supplier invoices. He is very polite and has already printed a checklist."
     choices:
@@ -244,6 +248,7 @@ events:
     age: {min: 18, max: 80}
     weight: 1
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 2010}
     title: "The new courier"
     body: "A seventeen-year-old on a bicycle wants work. He is fast, polite and far too young to understand what he is carrying."
     choices:
@@ -269,6 +274,7 @@ events:
     age: {min: 21, max: 80}
     weight: 2
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 1950}
     title: "A front with promise"
     body: "A failing laundrette is for sale at a price that reflects the neighbourhood. It has a basement, a back entrance and a very good story."
     choices:
@@ -293,6 +299,7 @@ events:
     age: {min: 20, max: 80}
     weight: 1
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 2014}
     title: "An invite to a room"
     body: "A link arrives to an encrypted group with no name and eleven members. The first message is a list of dates."
     choices:
@@ -316,6 +323,7 @@ events:
     age: {min: 20, max: 80}
     weight: 2
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 2013}
     title: "How much goes in the ground"
     body: "The month’s cash is on the table. Some of it should go somewhere nobody can legislate against, and that means a shovel or a seed phrase."
     choices:
@@ -365,6 +373,7 @@ events:
     age: {min: 21, max: 80}
     weight: 1
     when: {path: "player.paths.crime.heat", op: ">=", value: 35}
+    years: {from: 1995}
     title: "The bank asks questions"
     body: "A compliance team has flagged six deposits in a pattern so neat it looks designed. They want a source of funds, in writing."
     choices:
@@ -438,6 +447,7 @@ events:
     age: {min: 21, max: 80}
     weight: 1
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 1970}
     title: "The manifest does not add up"
     body: "Six pallets of ‘kitchen hardware’ weigh more than they should. The driver is new and the paperwork was done in a hurry."
     choices:
@@ -540,6 +550,7 @@ events:
     age: {min: 20, max: 80}
     weight: 2
     when: {path: "player.paths.crime.active", op: "==", value: true}
+    years: {from: 1965}
     title: "A new route opens"
     body: "A driver has found a crossing that yields to cash and does not ask for papers. The price is high and the route is only good while the man on it stays bored."
     choices:
@@ -590,6 +601,7 @@ events:
     oncePerLife: true
     interrupt: danger
     when: {path: "player.paths.crime.heat", op: ">=", value: 60}
+    years: {from: 1998}
     title: "A letter with a lab reference"
     body: "Forensics has matched something small: a partial print, a fibre, a phone mast. The letter does not accuse you. It does not need to."
     choices:

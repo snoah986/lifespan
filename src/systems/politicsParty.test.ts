@@ -12,6 +12,8 @@ import {
   authoritarianTick,
   contestPartyElection,
   extendAuthoritarianControl,
+  faceRiskBlocker,
+  faceTheRisk,
   foundParty,
   growParty,
   partyOf,
@@ -148,4 +150,35 @@ describe('own party, elections, coup and authoritarian rule (A-WS-10)', () => {
     // The action history is capped (400 records), so check the party itself rather than its founding record.
     expect(partyOf(done.sim)).toBeDefined();
   }, 120_000);
+
+  it('lets a ruler face the crowd: surviving buys a quiet year, losing ends it', () => {
+    const rule = (seed: string): Game => {
+      const g = adult(seed);
+      foundParty(g.sim, { name: 'National Front', ideology: 'fascist' });
+      Object.assign(partyOf(g.sim)!, { members: 500, press: 20 });
+      const spy = vi.spyOn(g.sim.rng.political, 'next').mockReturnValue(0);
+      attemptPartyCoup(g.sim);
+      spy.mockRestore();
+      return g;
+    };
+    const roll = (g: Game, value: number) => {
+      const spy = vi.spyOn(g.sim.rng.political, 'next').mockReturnValue(value);
+      const done = faceTheRisk(g.sim);
+      spy.mockRestore();
+      return done;
+    };
+    const kept = rule('party-face-win');
+    const before = authoritarianState(kept.sim)!.risk;
+    expect(roll(kept, 0.99).outcome?.outcome).toBe('regime_survives');
+    expect(authoritarianState(kept.sim)!.risk).toBeLessThan(before);
+    expect(faceRiskBlocker(kept.sim)).toBeTruthy();
+    expect(roll(kept, 0.99).outcome?.ok).toBe(false);
+    kept.state.day += 366;
+    expect(faceRiskBlocker(kept.sim)).toBeUndefined();
+
+    const lost = rule('party-face-lose');
+    roll(lost, 0);
+    expect(politicsOf(lost.sim).regime).toBeUndefined();
+    expect(faceRiskBlocker(lost.sim)).toBeTruthy();
+  });
 });

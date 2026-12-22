@@ -1,0 +1,32 @@
+# Parody papers, stations and sites. Dates follow the real shape of each country's press (docs/research/fame/press_by_era.md)
+# without standing in for one title. headlineRule names a grammar rule for the outlet's own label over a story.
+kind: press_outlets
+id: press_outlets_base
+outlets:
+  # United Kingdom
+  - { id: uk_courier, name: The Evening Courier, kind: local_paper, country: UK, cities: [london], from: 1945, reachBp: 2500, stance: 0, headlineRule: press_label_local }
+  - { id: uk_star, name: The Daily Lantern, kind: tabloid, country: UK, from: 1945, reachBp: 6000, stance: -3000, headlineRule: press_label_tabloid }
+  - { id: uk_sunday, name: The Sunday Whisper, kind: tabloid, country: UK, from: 1945, to: 2011, reachBp: 6500, stance: -6000, headlineRule: press_label_tabloid }
+  - { id: uk_register, name: The Register of Record, kind: broadsheet, country: UK, from: 1945, reachBp: 3000, stance: 1500, headlineRule: press_label_broadsheet }
+  - { id: uk_wireless, name: Home Wave, kind: radio, country: UK, from: 1945, to: 1967, reachBp: 5000, stance: 2000, headlineRule: press_label_radio }
+  - { id: uk_tv, name: Channel Thames, kind: tv, country: UK, from: 1955, reachBp: 7000, stance: 500, headlineRule: press_label_tv }
+  - { id: uk_rolling, name: Round the Clock News, kind: tv, country: UK, from: 1989, reachBp: 4500, stance: -1000, headlineRule: press_label_tv }
+  - { id: uk_web, name: The Lantern Online, kind: online, country: UK, from: 2003, reachBp: 7500, stance: -2500, headlineRule: press_label_online }
+  - { id: uk_gossip, name: Behind the Rope, kind: gossip_site, country: UK, from: 2006, reachBp: 4000, stance: -5000, headlineRule: press_label_online }
+  # United States
+  - { id: us_ledger, name: The New York Ledger, kind: local_paper, country: US, cities: [new_york], from: 1945, reachBp: 3000, stance: 0, headlineRule: press_label_local }
+  - { id: us_tab, name: The Daily Straphanger, kind: tabloid, country: US, from: 1945, reachBp: 5000, stance: -3500, headlineRule: press_label_tabloid }
+  - { id: us_record, name: The Continental Record, kind: broadsheet, country: US, from: 1945, reachBp: 3500, stance: 1500, headlineRule: press_label_broadsheet }
+  - { id: us_radio, name: Blue Eagle Radio, kind: radio, country: US, from: 1945, to: 1960, reachBp: 6000, stance: 1500, headlineRule: press_label_radio }
+  - { id: us_tv, name: Meridian Broadcasting, kind: tv, country: US, from: 1948, reachBp: 7500, stance: 500, headlineRule: press_label_tv }
+  - { id: us_cable, name: Allday News, kind: tv, country: US, from: 1980, reachBp: 5000, stance: -1500, headlineRule: press_label_tv }
+  - { id: us_web, name: Straphanger Online, kind: online, country: US, from: 2001, reachBp: 7500, stance: -2500, headlineRule: press_label_online }
+  - { id: us_gossip, name: Velvet Rope, kind: gossip_site, country: US, from: 2005, reachBp: 4500, stance: -5000, headlineRule: press_label_online }
+  # Germany
+  - { id: de_kurier, name: Der Abendkurier, kind: local_paper, country: DE, cities: [berlin], from: 1945, reachBp: 2500, stance: 0, headlineRule: press_label_local }
+  - { id: de_tab, name: Das Groschenblatt, kind: tabloid, country: DE, from: 1952, reachBp: 6500, stance: -4000, headlineRule: press_label_tabloid }
+  - { id: de_blatt, name: Die Allgemeine Chronik, kind: broadsheet, country: DE, from: 1949, reachBp: 3000, stance: 1500, headlineRule: press_label_broadsheet }
+  - { id: de_radio, name: Funkhaus Spree, kind: radio, country: DE, from: 1945, to: 1965, reachBp: 5500, stance: 2000, headlineRule: press_label_radio }
+  - { id: de_tv, name: Bundesfunk Eins, kind: tv, country: DE, from: 1954, reachBp: 7000, stance: 1000, headlineRule: press_label_tv }
+  - { id: de_privat, name: Kanal Prisma, kind: tv, country: DE, from: 1984, reachBp: 5000, stance: -2000, headlineRule: press_label_tv }
+  - { id: de_web, name: Groschenblatt Online, kind: online, country: DE, from: 2002, reachBp: 7500, stance: -3000, headlineRule: press_label_online }

@@ -14,6 +14,7 @@ import { CLEARANCE_LABELS, MAX_RANK, rankTitle } from '../paths/types';
 import {
   CAREER_MOVES,
   QUICK_GIGS,
+  careerMoveBlocker,
   careerPowerMove,
   careerReceipts,
   careerSpotlight,
@@ -22,10 +23,9 @@ import {
   takeQuickGig,
   type CareerMove,
 } from '../systems/careerOverview';
-import { CAREER_TABS, CAREER_PATH_TABS, type CareerTab } from './tabs';
+import { CAREER_TABS, type CareerTab } from './tabs';
 import { CareerDoors } from './CareerDoors';
 import { JobMarket } from './Openings';
-import { PathsPanel } from './PathsPanel';
 import { Action, Group, Meter, PanelHead, Pill, Pills } from './kit';
 
 const GRADE_LABEL: Record<string, string> = { fail: 'Disaster', poor: 'Poor', fair: 'Fair', good: 'Good', excellent: 'Excellent' };
@@ -103,7 +103,7 @@ function PowerPlays({ game, onChange }: { game: Game; onChange: () => void }) {
     onChange();
   };
   return (
-    <Group title="On-the-job power plays" meta="Once each, whenever you like" collapsible open>
+    <Group title="On-the-job power plays" meta="One a month" collapsible open>
       <p className="meta">Small moves that change how the job sees you. They cost stress, favours or a little goodwill.</p>
       {note && <p className="shift-note">{note}</p>}
       <div className="power-plays">
@@ -112,7 +112,7 @@ function PowerPlays({ game, onChange }: { game: Game; onChange: () => void }) {
             key={id}
             label={CAREER_MOVES[id].label}
             hint={CAREER_MOVES[id].hint}
-            reason={!job ? 'No job to play politics in.' : locked ? 'Answer the card in front of you first.' : undefined}
+            reason={!job ? 'You need a job first.' : locked ? 'Answer the card in front of you first.' : careerMoveBlocker(game.sim, id)}
             onClick={() => play(id)}
           />
         ))}
@@ -242,57 +242,6 @@ export function Market({ game, onChange }: { game: Game; onChange: () => void })
   );
 }
 
-function Forces({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (id: string) => void }) {
-  const paths = game.state.player.paths;
-  const military = paths.military;
-  const intelligence = paths.intelligence;
-  const touched = military.joinedDay !== undefined || military.peakRank > 0 || intelligence.joinedDay !== undefined || intelligence.peakRank > 0;
-  return (
-    <div className="career-forces">
-      <Group title="Service record" meta={touched ? 'On file' : 'Nothing on file'} collapsible open>
-        {touched ? (
-          <ul className="path-facts">
-            {military.joinedDay !== undefined && (
-              <li>
-                Army: joined {yearOfDay(military.joinedDay)} · {military.deployments ?? 0} tour{(military.deployments ?? 0) === 1 ? '' : 's'} ·
-                {' '}{military.injuries ? `${military.injuries} injury${military.injuries === 1 ? '' : 'ies'}` : 'no injuries'}
-                {military.decorations?.length ? ` · ${military.decorations.join(', ')}` : ''}
-              </li>
-            )}
-            {intelligence.joinedDay !== undefined && (
-              <li>
-                Intelligence: joined {yearOfDay(intelligence.joinedDay)} · clearance {CLEARANCE_LABELS[intelligence.clearance ?? 0]} ·
-                {' '}{intelligence.missions ?? 0} mission{(intelligence.missions ?? 0) === 1 ? '' : 's'}
-                {intelligence.burned ? ' · burned' : ''}
-              </li>
-            )}
-            {military.active && military.rank < MAX_RANK && (
-              <li>Next rank: {rankTitle('military', { ...military, rank: military.rank + 1 }, game.state.region)} — earned by standing and time in rank.</li>
-            )}
-            {intelligence.active && intelligence.rank < MAX_RANK && (
-              <li>Next rank: {rankTitle('intelligence', { ...intelligence, rank: intelligence.rank + 1 }, game.state.region)} — earned by standing and time in rank.</li>
-            )}
-          </ul>
-        ) : (
-          <p className="meta">
-            No service record. Joining up is a real career: rank, tours, medals and a pension, and the skills carry into
-            civilian work, security or the service.
-          </p>
-        )}
-        <p className="meta">Promotion is earned by standing and time in rank; deployments and assignments take you off the civilian grid until you are back.</p>
-      </Group>
-      <Group title="After the service" collapsible open={military.veteran || intelligence.burned || (!military.active && !intelligence.active && touched)}>
-        <ul className="path-facts">
-          <li>Veterans move into security, close protection, logistics and the trades; twelve years or a medical discharge brings a pension.</li>
-          <li>Intelligence officers leave into corporate security, investigations and the press — with a cover story and a clearance that expires.</li>
-          <li>A military or service record makes some civilian employers keener and others careful. The interview reads the file either way.</li>
-        </ul>
-      </Group>
-      <PathsPanel game={game} onChange={onChange} onPlay={onPlay} paths={CAREER_PATH_TABS.forces} heading="Armed forces and intelligence" />
-    </div>
-  );
-}
-
 export function CareerPanel({ game, onChange, onPlay }: { game: Game; onChange: () => void; onPlay: (actionId: string) => void }) {
   const [tab, setTab] = useState<CareerTab>('overview');
   return (
@@ -323,7 +272,6 @@ export function CareerPanel({ game, onChange, onPlay }: { game: Game; onChange: 
             <PowerPlays game={game} onChange={onChange} />
           </>
         )}
-        {tab === 'forces' && <Forces game={game} onChange={onChange} onPlay={onPlay} />}
         {tab === 'receipts' && <Receipts game={game} />}
       </div>
     </div>

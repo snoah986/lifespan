@@ -7,7 +7,7 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
-import type { ServiceState, WarRecord } from '../engine/state';
+import type { WarRecord } from '../engine/state';
 import { ensureWarCampaign, peaceDeal, planCampaign, resolveWarTurn } from '../systems/war';
 import { WarPanel } from './WarPanel';
 import { visiblePages } from './frame/sections';
@@ -43,25 +43,7 @@ function adult(seed: string): Game {
 function commander(seed: string): Game {
   const g = adult(seed);
   const s = g.state;
-  const service: ServiceState = {
-    active: true,
-    branch: 'army',
-    rank: 4,
-    loyalty: 70,
-    morale: 65,
-    intel: 40,
-    cover: 100,
-    ops: 10,
-    deployments: 3,
-    station: 'Northern field command',
-    postingId: 'north_command',
-    posting: 'Northern field command',
-    evaluations: 8,
-    command: true,
-    startDay: s.day - 5000,
-    lastBoardDay: s.day - 400,
-  };
-  s.service = service;
+  Object.assign(s.player.paths.military, { active: true, track: 'officer', rank: 5, peakRank: 5, joinedDay: s.day - 5000 });
   return g;
 }
 

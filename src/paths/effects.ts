@@ -2,6 +2,7 @@
  * Low-level path state changes shared by content effects (`path` / `life_path`) and the path systems. No cards and no
  * log lines here (the caller tells the story), so the content resolver can use it without an import cycle.
  */
+import { serviceEraBlocker } from './serviceRules';
 import { money } from '../engine/money';
 import { ageRuleReason } from '../engine/ageRules';
 import { clamp, playerAge, type Sim } from '../engine/sim';
@@ -25,6 +26,10 @@ export function joinBlocker(sim: Sim, id: PathId, track: 'enlisted' | 'officer' 
       if (age < 14) return 'Too young to be taken seriously.';
       return undefined;
     case 'military':
+      {
+        const era = serviceEraBlocker(p.sex, sim.state.region, sim.state.day, track);
+        if (era) return era;
+      }
       if (paths.military.disability) return 'Medically discharged; the forces will not take you back.';
       if (paths.intelligence.active) return 'Already in government service.';
       if (p.health < 45) return 'Would not pass the medical.';
@@ -105,6 +110,14 @@ export function leavePath(sim: Sim, id: PathId): void {
   }
   path.conscript = undefined;
   path.serviceUntil = undefined;
+  if (id === 'military' || id === 'intelligence') {
+    const u = sim.state.uniform;
+    if (u) {
+      u.left = sim.state.day;
+      const tour = u.tours.at(-1);
+      if (tour && tour.to === undefined) tour.to = sim.state.day;
+    }
+  }
 }
 
 export function setRank(sim: Sim, id: PathId, rank: number): void {

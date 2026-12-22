@@ -5,16 +5,15 @@ import { Game } from '../engine/game';
 import { add, multiply } from '../engine/money';
 import { buildPrototype, launchProduct, raiseRound, startVenture, ventureMonthly } from './venture';
 import { greenlight, signTalent, startStudio, studioMonthly } from './studio';
-import { promoteService, runServiceOp, startService } from './service';
 import {
   abdicate,
   claimThrone,
-  coronate,
   marryIntoRoyalty,
   royalBirth,
   royalTick,
   suspendParliament,
 } from './royalty';
+import { courtMonthly } from './court';
 import type { RoyaltyState } from '../engine/state';
 import { homePrice } from './finance';
 import { chooseTactic, resolveLawCase, reviewEvidence, startLawCareer, takeLawCase } from './law';
@@ -51,22 +50,14 @@ function politicsFor(game: Game): void {
 afterEach(() => vi.restoreAllMocks());
 
 describe('royalty', () => {
-  it('puts a royal birth in the line with visible rivals, and a minor gets a regency', () => {
+  it('puts a royal birth in a real family, behind real people', () => {
     const game = adult('royal-birth');
     const state = royalBirth(game.sim);
     expect(state.active).toBe(true);
-    expect(state.successionRank).toBeGreaterThanOrEqual(2);
-    expect(state.line?.length).toBe(3);
+    expect(state.court?.monarchId).not.toBe(game.state.player.id);
+    expect(state.successionRank).toBeGreaterThanOrEqual(1);
+    expect(state.line?.every((entry) => entry.id === game.state.player.id || game.state.npcs[entry.id!])).toBe(true);
     expect(state.powers).toBe('ceremonial');
-
-    game.state.player.birthDay = game.state.day - Math.round(10 * 365.25);
-    const result = coronate(game.sim);
-    expect(result.ok).toBe(true);
-    expect(game.state.royalty?.rank).toBe('monarch');
-    expect(game.state.royalty?.regency?.untilDay).toBeGreaterThan(game.state.day);
-    game.state.day = (game.state.royalty?.regency?.untilDay ?? game.state.day) + 1;
-    royalTick(game.sim);
-    expect(game.state.royalty?.regency).toBeUndefined();
   });
 
   it('marries into the house with a prenup and a consort title', () => {
@@ -102,8 +93,10 @@ describe('royalty', () => {
     const game = adult('royal-autocracy');
     politicsFor(game);
     royalBirth(game.sim);
-    coronate(game.sim);
     const s = game.state;
+    for (const npc of Object.values(s.npcs)) if (s.royalty!.court!.kin.some((k) => k.id === npc.id)) npc.deathDay = s.day;
+    courtMonthly(game.sim);
+    expect(s.royalty?.rank).toBe('monarch');
     s.player.birthDay = s.day - Math.round(40 * 365.25);
     const r = s.royalty as RoyaltyState;
     r.loyalistPressure = 70;
@@ -181,19 +174,6 @@ describe('tech, studio and service ladders', () => {
     expect(studio.projects[0]!.status).toBe('released');
     expect(game.state.player.money.units).toBeGreaterThan(before);
   });
-
-  it('runs intelligence operations, gains intel and promotes on merit', () => {
-    const game = adult('service');
-    expect(startService(game.sim, 'intel').ok).toBe(true);
-    vi.spyOn(game.sim.rng.service, 'chance').mockReturnValue(true);
-    expect(runServiceOp(game.sim, 'gathering').ok).toBe(true);
-    expect(runServiceOp(game.sim, 'covert').ok).toBe(true);
-    const svc = game.state.service!;
-    expect(svc.intel).toBeGreaterThan(30);
-    svc.ops = 5;
-    expect(promoteService(game.sim).ok).toBe(true);
-    expect(svc.rank).toBe(1);
-  });
 });
 
 describe('partner hub', () => {
@@ -222,7 +202,9 @@ describe('partner hub', () => {
     const game = adult('proposal');
     const s = game.state;
     const npc = Object.values(s.npcs)[0]!;
-    npc.bond = 'acquaintance';
+    npc.bond = 'partner';
+    npc.sex = s.player.sex === 'female' ? 'male' : 'female';
+    npc.metDay = s.day - 400;
     npc.relationship = 60;
     npc.socialStatus = 'comfortable';
     npc.deathDay = undefined;

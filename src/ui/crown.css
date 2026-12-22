@@ -1,0 +1,10 @@
+.crown-page { display: grid; gap: 1.25rem; }
+.crown-reign { display: flex; gap: 1.4rem; align-items: center; padding: 1.4rem 1.6rem; border: 1px solid var(--accent-line, #8886); border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.crown-reign h2 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 2rem; font-weight: 500; }
+.crown-reign p { margin: 0.3rem 0; }
+.crown-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr)); gap: 1.25rem; align-items: start; }
+.crown-line { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.crown-line li { display: grid; grid-template-columns: 1.6rem auto 1fr; gap: 0.8rem; align-items: center; }
+.crown-line li > span:last-child { display: grid; gap: 0.1rem; }
+.crown-line .is-you { padding: 0.5rem 0; border-block: 1px solid var(--accent-line, #8886); }
+.crown-papers { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; font-family: var(--serif); }

@@ -188,7 +188,7 @@ export const DOMAINS: readonly DomainDef[] = [
         { label: 'Approval', value: pct(r.publicApproval), tone: r.publicApproval < 40 ? 'bad' : 'good', note: `Republican pressure ${Math.round(r.republicanPressure)}%` },
       ];
     },
-    alerts: (s) => (s.royalty?.scandals ?? 0) + ((s.royalty?.republicanPressure ?? 0) >= 60 ? 1 : 0),
+    alerts: (s) => (s.royalty?.scandals ? 1 : 0) + ((s.royalty?.republicanPressure ?? 0) >= 60 ? 1 : 0),
     keywords: ['royal', 'crown', 'throne', 'succession', 'king', 'queen', 'palace', 'royalty'],
   },
   {
@@ -198,7 +198,7 @@ export const DOMAINS: readonly DomainDef[] = [
     tab: 'service',
     glyph: '⌁',
     blurb: 'Rank, readiness, the ops board and the brass.',
-    visible: (s) => Boolean(s.service?.active || s.player.paths.military.active),
+    visible: (s) => Boolean(s.player.paths.military.active || s.player.paths.intelligence.active),
     telemetry: () => [],
     alerts: () => 0,
     keywords: ['service', 'military', 'army', 'navy', 'intelligence', 'rank', 'deployment', 'ops'],
@@ -304,10 +304,13 @@ export interface QuickJumpItem {
 
 const JUMP_HINTS: Record<string, string> = {
   people: 'Family, partner, friends and the people around you',
-  log: 'The life so far, newest first',
+  log: 'The life so far, in chapters',
+  service: 'Army, navy, air force and intelligence',
+  doors: 'Jobs people put you up for, and bigger changes',
+  health: 'How you are, and who can help',
   family: 'Love, the partner hub and the family plan',
   school: 'School, exams, university and football at school',
-  career: 'Job, market, armed forces and receipts',
+  career: 'Your job, your boss and your record',
   fame: 'Public life, deals, works and the spotlight',
   crime: 'Scores, crew, supply, heat and the syndicate',
   business: 'Companies, schemes, markets and big plays',
@@ -338,7 +341,16 @@ export function quickJumpItems(tabs: readonly string[], labels: Record<string, s
 export function filterQuickJump(items: readonly QuickJumpItem[], query: string): QuickJumpItem[] {
   const q = query.trim().toLowerCase();
   if (!q) return [...items];
-  return items.filter((i) => `${i.label} ${i.hint} ${i.keywords.join(' ')}`.toLowerCase().includes(q));
+  // The page called that comes first; then pages about it; then the rest of its section.
+  const rank = (i: QuickJumpItem): number => {
+    const label = i.label.toLowerCase();
+    if (label === q || i.tab === q) return 0;
+    if (label.startsWith(q)) return 1;
+    if (label.includes(q)) return 2;
+    if (i.hint.toLowerCase().includes(q)) return 3;
+    return i.keywords.join(' ').includes(q) ? 4 : 9;
+  };
+  return items.map((i, at) => ({ i, at, r: rank(i) })).filter((x) => x.r < 9).sort((a, b) => a.r - b.r || a.at - b.at).map((x) => x.i);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

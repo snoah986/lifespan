@@ -1,0 +1,22 @@
+/* Meeting someone: a phone screen, a newspaper column, or word of mouth. */
+.date-page { display: grid; gap: 1rem; align-content: start; }
+.date-h { margin: 0 0 0.5rem; font-size: 1rem; }
+.date-deck { width: min(40rem, 100%); box-sizing: border-box; border: 1px solid var(--line); border-radius: 1.4rem; background: var(--bg-raised); padding: 1rem 1.1rem 1.2rem; display: grid; gap: 0.9rem; }
+.date-deck > header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.date-card { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem 1.2rem; align-items: center; }
+.date-answer { grid-column: 1 / -1; }
+.date-paper .date-words { grid-column: 1 / -1; }
+.date-paper .opening-apply { background: #2a2620; color: #efe8d6; border-color: #2a2620; }
+.date-words h3 { margin: 0; font-size: 1.35rem; }
+.date-line { margin: 0.5rem 0 0; line-height: 1.45; }
+.date-answer { display: flex; gap: 1.4rem; align-items: center; justify-content: center; }
+.date-empty { display: grid; gap: 0.7rem; justify-items: center; text-align: center; padding: 1.4rem 0; }
+.date-paper { border-radius: 2px; background: #efe8d6; color: #2a2620; border-color: #cbbf9f; font-family: Georgia, 'Times New Roman', serif; }
+.date-paper > header { border-bottom: 3px double #6d6249; padding-bottom: 0.4rem; }
+.date-paper .meta, .date-paper .link { color: #574e3a; }
+.date-matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0.8rem; }
+.date-match { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); padding: 0.8rem 0.9rem; display: grid; gap: 0.6rem; align-content: start; }
+.date-match > header { display: flex; gap: 0.8rem; align-items: flex-start; }
+.date-match p { margin: 0.15rem 0 0; }
+.date-match > .link { justify-self: start; }
+.date-why { margin: 0; }

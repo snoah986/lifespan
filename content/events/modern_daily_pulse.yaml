@@ -9,6 +9,7 @@ events:
     age: {min: 18, max: 90}
     weight: 2
     cooldownYears: 0.4
+    years: {from: 1980}
     title: "Signal failure"
     body: "The departure board flips to DELAYED with no explanation. A hundred people sigh in the same key. Your first meeting is in forty minutes."
     choices:
@@ -32,6 +33,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2010}
     title: "A day early"
     body: "The tracking said Thursday. It is Tuesday, and the box is already behind the bin, slightly damp but intact."
     choices:
@@ -48,6 +50,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2013}
     title: "214 unread"
     body: "The group chat has been going since 6am. There is a plan, a disagreement about the plan, and a photo of someone’s new kitchen."
     choices:
@@ -70,6 +73,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2022}
     title: "£4.20"
     body: "The flat white has gone up again. The board lists the new price in a font that suggests it is doing you a favour."
     choices:
@@ -93,6 +97,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 16, max: 90}
     weight: 2
+    years: {from: 1985}
     title: "The 6am window"
     body: "The gym is nearly empty. The good rack is free, the music is tolerable and nobody is filming anything."
     choices:
@@ -114,6 +119,7 @@ events:
   - id: dp_rent_nudge
     category: housing
     tags: ["#DAILY_PULSE"]
+    years: {from: 1999}
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
@@ -141,6 +147,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 20, max: 90}
     weight: 1
+    years: {from: 2012}
     title: "Three years ago today"
     body: "A memory notification serves up a photo from a better-lit year. Everyone in it looks like they slept."
     choices:
@@ -186,6 +193,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 1998}
     title: "Meeting cancelled"
     body: "The 3pm is off. Forty-five minutes reappear in the day without warning, like finding a tenner in a coat."
     choices:
@@ -208,6 +216,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 16, max: 90}
     weight: 1
+    years: {from: 2009}
     title: "14% and falling"
     body: "The phone dies on the way to somewhere you needed it. The address, the tickets and the person you were meeting all live inside it."
     choices:
@@ -231,6 +240,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 1998}
     title: "Left with number 12"
     body: "Your neighbour took in a delivery. The note through the door says “NO WORRIES!!!” and includes their doorbell code."
     choices:
@@ -247,6 +257,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2008}
     title: "Red across the board"
     body: "The finance feed flashes red. Rates, oil, semiconductors. Nobody on the feed agrees on why, which is how you know it is serious."
     choices:
@@ -316,6 +327,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 2008}
     title: "Reply all"
     body: "Someone replies all to a company-wide email with “please remove me from this list”. Ninety people watch it happen in real time."
     choices:
@@ -338,6 +350,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2010}
     title: "Seven hours"
     body: "No alarm snoozing, no 3am scroll. You wake up before the alarm and the day feels like it has an extra gear."
     choices:
@@ -355,6 +368,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 2010}
     title: "Declined"
     body: "The card declines on a £3.80 coffee. The barista is kind about it in a way that makes it worse."
     choices:
@@ -379,6 +393,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 2002}
     title: "You free this week?"
     body: "A friend you have not seen since before the last big thing texts out of nowhere. No preamble, just the question."
     choices:
@@ -401,6 +416,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 16, max: 90}
     weight: 2
+    years: {from: 2010}
     title: "Ten minutes of news"
     body: "You open the news for the weather and leave ten minutes later with a vague sense of dread and no actual facts."
     choices:
@@ -423,6 +439,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 2017}
     title: "A tenner for old times"
     body: "A regular slides you a note for something you did months ago and had completely forgotten. “Should have given you this at the time.”"
     choices:
@@ -440,6 +457,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 1990}
     title: "The badge photo"
     body: "Security reissues your pass with a photograph taken mid-blink. This is now your face at every door in the building."
     choices:
@@ -462,6 +480,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 1999}
     title: "The quiet carriage"
     body: "Nobody’s phone rings. Nobody takes a call. A baby sleeps. For twenty minutes the country behaves."
     choices:
@@ -478,6 +497,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 2017}
     title: "Notification, then nothing"
     body: "The doorbell camera clips a courier, a box, and then a stranger who is not a courier. By the time you check, the step is empty."
     choices:
@@ -501,6 +521,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2023}
     title: "Drafted for you"
     body: "The assistant writes the email perfectly: tone, length, the small apology in the right place. You read it and feel oddly displaced."
     choices:
@@ -525,6 +546,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 16, max: 90}
     weight: 2
+    years: {from: 2004}
     title: "Three laps"
     body: "The park is quiet, the path is dry and your legs feel better than they have any right to. You leave the phone in your pocket."
     choices:
@@ -543,6 +565,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2005}
     title: "The bill, with graphs"
     body: "The energy statement includes a chart of your usage. The line goes up in the exact weeks you were home most."
     choices:
@@ -567,6 +590,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 16, max: 90}
     weight: 1
+    years: {from: 1980}
     title: "A theory of everything"
     body: "The man beside you on the bus has a complete account of how the world works and has decided you are the audience."
     choices:
@@ -606,6 +630,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2008}
     title: "The 08:12 is cancelled"
     body: "The next train is a contact sport. A man’s rucksack is in your ribs and a stranger’s podcast is in your ear."
     choices:
@@ -629,6 +654,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 1990}
     title: "Inspection, Thursday"
     body: "The agent wants access on Thursday between 9 and 5. The flat is not ready for a stranger with a clipboard."
     choices:
@@ -668,6 +694,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 1985}
     title: "Wallet on the pavement"
     body: "A wallet lies face-down by the kerb. Cards, a travel pass, and enough cash to be interesting."
     choices:
@@ -693,6 +720,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 16, max: 90}
     weight: 1
+    years: {from: 1990}
     title: "The flat becomes an oven"
     body: "Thirty-four degrees outside, thirty-nine in the bedroom. The fan moves the hot air around with real commitment."
     choices:
@@ -717,6 +745,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 2010}
     title: "Something familiar"
     body: "You open three streaming services, find nothing, and return to a show you have already seen twice."
     choices:
@@ -733,6 +762,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 2010}
     title: "A request, out of the blue"
     body: "Someone found your old listing and wants a small job done this week. The rate is not insulting."
     choices:
@@ -779,6 +809,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 1
+    years: {from: 2000}
     title: "Missed call, 8:42pm"
     body: "A parent rang and did not leave a message. That usually means nothing. It does not feel like nothing."
     choices:
@@ -825,6 +856,7 @@ events:
     stages: [adulthood, old_age]
     age: {min: 18, max: 90}
     weight: 2
+    years: {from: 2000}
     title: "Payday round"
     body: "The money lands at midnight and is mostly spoken for by lunchtime. Rent, card, phone, the standing order you keep meaning to cancel."
     choices:

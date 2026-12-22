@@ -1,0 +1,10 @@
+.service-page { display: grid; gap: 1.25rem; max-width: 84rem; }
+.service-card { padding: 1.4rem 1.6rem; border: 1px solid var(--accent-line, #8886); border-radius: 14px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.service-card h2 { margin: 0.2rem 0 0.4rem; font-family: var(--serif); font-size: 2rem; font-weight: 500; }
+.service-card p { margin: 0.35rem 0; }
+.service-where { font-size: 1.1rem; }
+.service-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.9rem; }
+.service-people li { display: flex; align-items: center; gap: 0.8rem; }
+.service-people li > span:last-child { display: grid; gap: 0.15rem; }
+.service-act { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: stretch; }
+.service-act > :only-child { grid-column: 1 / -1; }

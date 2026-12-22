@@ -16,6 +16,7 @@ import { CLUBS, MAJORS, SPORTS, SPORT_LEVELS, SUBJECT_FOCUS, TRACKS, schooling }
 import { CAREERS, type CareerDef } from '../data/careers';
 import type { PathId } from '../paths/types';
 import type { SchoolLife } from './state';
+import { recordSpentNow } from '../systems/youthJustice';
 import { byRegion } from '../world/countries';
 import { yearOfDay } from './calendar';
 
@@ -66,8 +67,14 @@ export function careerDoor(sim: Sim, c: CareerDef): CareerDoor {
       reasons.push(`Needs ${routes.join(', or ')}`);
     }
   }
-  // A conviction closes the professions that vet for one (and the doors stay shut: no spent convictions here).
-  if (open && RECORD_BARRED.has(c.id) && sim.state.player.flags.includes('criminal_record')) {
+  // A current conviction closes a vetted profession. Once every recorded conviction has spent under the era's
+  // rehabilitation rules, the old flag no longer keeps the door shut; legacy saves without case dates stay barred.
+  const recordCases = (sim.state.justiceLedger ?? []).filter((item) =>
+    item.perpetratorIds.includes(sim.state.player.id) && ['convicted', 'paroled'].includes(item.status),
+  );
+  const unspentRecord = sim.state.player.flags.includes('criminal_record')
+    && (recordCases.length === 0 || recordCases.some((item) => !recordSpentNow(sim, item)));
+  if (open && RECORD_BARRED.has(c.id) && unspentRecord) {
     open = false;
     reasons.splice(0, reasons.length, 'Closed by a criminal record');
   }
