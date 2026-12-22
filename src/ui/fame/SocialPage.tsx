@@ -4,7 +4,7 @@ import type { Game } from '../../engine/game';
 import { formatDate, yearOfDay } from '../../engine/calendar';
 import type { SocialAccount, SocialPost } from '../../contracts/fame';
 import { allPlatforms, hasFaded, platformById, platformsNow, POST_TONES, rulesFor, TRENDS, type Platform, type PostTone } from '../../systems/platformRules';
-import { accountOn, badgeState, creatorPay, dmChoices, joinReason, moments, peopleHere, postReason, STRANGER, waitingReplies, writeReason } from '../../systems/socialLife';
+import { accountOn, badgeState, creatorPay, dmChoices, joinReason, mayWrite, moments, peopleHere, postReason, STRANGER, waitingReplies, writeReason } from '../../systems/socialLife';
 import { cashText } from '../../systems/publicMoney';
 import { Group } from '../kit';
 import { count, Do, Note, personName, useAct, whoTheyAre } from './parts';
@@ -163,7 +163,7 @@ function Feed({ game, account, act, locked }: { game: Game; account: SocialAccou
 
 function Messages({ game, app, letters, act, locked, onPage }: { game: Game; app: Platform; letters: NonNullable<Game['state']['social']>['dms']; act: Act; locked?: string; onPage: (p: string) => void }) {
   const s = game.state;
-  const people = peopleHere(game.sim, app.id).filter((n) => n.relationship > -30 && (game.age >= 18 || n.relation || Math.abs((n.birthDay - s.player.birthDay) / 365) <= 3)).sort((a, b) => b.relationship - a.relationship).slice(0, 6);
+  const people = peopleHere(game.sim, app.id).filter((n) => n.relationship > -30 && mayWrite(game.sim, n)).sort((a, b) => b.relationship - a.relationship).slice(0, 6);
   return (
     <>
       <section className="fl-block">

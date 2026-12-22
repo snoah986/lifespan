@@ -27,7 +27,8 @@ const START: Partial<Record<FameTag, number>> = { scandal: 55, charged: 50, conv
 export const storyOf = (sim: Pick<Sim, 'state'>, scandal: Scandal): PublicStory | undefined => sim.state.publicLife?.stories.find((x) => x.about === scandal.aboutId);
 export const liveScandals = (sim: Pick<Sim, 'state'>): Scandal[] => (sim.state.press?.scandals ?? []).filter((x) => x.stage !== 'gone');
 /** A verdict or a charge is a public record: it cannot be denied and no lawyer can bury it. */
-const onRecord = (scandal: Scandal): boolean => /^(case:|log:.*:(case_charged|prison_escape|crime_evidence|syndicate_seized|fraud_settled))/.test(scandal.aboutId);
+const onRecord = (sim: Pick<Sim, 'state'>, scandal: Scandal): boolean =>
+  ['charged', 'convicted'].includes(storyOf(sim, scandal)?.tag ?? '') || /^(case:|log:.*:(case_charged|prison_escape|crime_evidence|syndicate_seized|fraud_settled))/.test(scandal.aboutId);
 const publicist = (sim: Sim): boolean => (sim.state.player.paths.fame.publicistUntil ?? 0) > sim.state.day;
 
 /** New bad news about a known adult becomes a scandal with a life of its own. */
@@ -127,9 +128,9 @@ export type ScandalAnswer = 'apologise' | 'deny' | 'lawyer' | 'ride';
 export function answerBlocker(sim: Sim, scandal: Scandal, how: ScandalAnswer): string | undefined {
   const given = sim.state.publicLife?.answers[scandal.id];
   if (given) return `You already ${{ apologise: 'apologised', deny: 'denied it', lawyer: 'sent the lawyers', ride: 'decided to say nothing' }[given]}.`;
-  if (how === 'deny' && onRecord(scandal)) return 'It is on the public record. Nobody would believe you.';
+  if (how === 'deny' && onRecord(sim, scandal)) return 'It is on the public record. Nobody would believe you.';
   if (how === 'lawyer') {
-    if (onRecord(scandal)) return 'No lawyer can bury a court record.';
+    if (onRecord(sim, scandal)) return 'No lawyer can bury a court record.';
     if (sim.state.player.money.units < weeksPay(sim, 3).units) return `A media lawyer wants ${cashText(sim, weeksPay(sim, 3))}, and you haven’t got it.`;
   }
   return undefined;

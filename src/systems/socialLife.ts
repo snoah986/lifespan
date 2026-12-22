@@ -572,7 +572,7 @@ export function writeTo(sim: Sim, platformId: string, npcId: string): ActionOutc
   const s = sim.state;
   const npc = s.npcs[npcId];
   const account = accountOn(sim, platformId);
-  if (!npc || !account || account.status !== 'active' || !peopleHere(sim, platformId).some((n) => n.id === npcId)) return { ok: false, outcome: 'offline', text: 'You can’t reach them here.' };
+  if (!npc || !account || account.status !== 'active' || !mayWrite(sim, npc) || !peopleHere(sim, platformId).some((n) => n.id === npcId)) return { ok: false, outcome: 'offline', text: 'You can’t reach them here.' };
   publicLife(sim).last[`wrote:${npcId}`] = s.day;
   pushDm(sim, { platformId, npcId, text: 'How are you? It’s been a while.', fromPlayer: true, read: true });
   if (npc.relationship < -20) return { ok: true, outcome: 'seen', text: `${npc.firstName} has read it. That is all.` };
@@ -597,7 +597,7 @@ function pushDm(sim: Sim, dm: Omit<SocialDm, 'id' | 'day'>, thread?: DmThread): 
 }
 
 /** People a player may hear from: under 18, only family and people within three years of their own age. */
-function mayWrite(sim: Sim, n: Npc): boolean {
+export function mayWrite(sim: Sim, n: Npc): boolean {
   const age = playerAge(sim);
   if (age >= 18) return ageOf(n, sim.state.day) >= 18 || Boolean(n.relation);
   return Boolean(n.relation) || Math.abs(ageOf(n, sim.state.day) - age) <= 3;
