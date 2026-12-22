@@ -805,7 +805,7 @@ export class Game {
     ageHealth(p, age, sim.rng.health);
     this.push(...birthdayDepth(sim));
     const unrestStress = Math.round(s.policyModifiers.unrestBp / 500);
-    const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim), areaNow(sim, p.neighbourhood)).crimeExposureBp / 1000);
+    const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim), areaNow(sim, p.neighbourhood)).crimeExposureBp / 1700);
     if (unrestStress + neighbourhoodStress !== 0) p.stress = clamp(p.stress + unrestStress + neighbourhoodStress, 0, 100);
 
     for (const id of tickNpcsYearly(sim)) {

@@ -24,6 +24,12 @@ export function exposureOf(area: AreaFigures): number {
   return Math.round((area.violenceBp - 2_200) * 0.4 + (area.deprivationBp - 3_500) * 0.12);
 }
 
+/**
+ * The city rent series already carries part of what dear districts cost (they are in its average), so only a share of a
+ * district's premium is added on top. Set so a city's average rent stays where the series puts it. Modelled.
+ */
+const DEAR_AREA_SHARE: Record<City, number> = { london: 0.6, new_york: 0.95, berlin: 0.75 };
+
 /** A caller with no packs to hand still gets a district that is neither rich nor poor. */
 const PLAIN_AREA: AreaFigures = {
   deprivationBp: 3_500, rentBp: 0, youthServicesBp: 5_000, policingBp: 5_000, estateShareBp: 2_500, gentrificationBp: 0, violenceBp: 2_200,
@@ -119,7 +125,7 @@ export function neighbourhoodProfile(
   const peakRedlining = nyc && poor && year < 1968;
   const wave = Math.round(area.gentrificationBp * 0.7);
   const base: NeighbourhoodProfile = {
-    rentBp: area.rentBp - (rentRules ? Math.round(wave * 0.3) : 0),
+    rentBp: Math.round(area.rentBp > 0 ? area.rentBp * DEAR_AREA_SHARE[city] : area.rentBp) - (rentRules ? Math.round(wave * 0.3) : 0),
     transitBp: crosstown ? (berlin ? 1600 : 1800) : poor ? (berlin ? 500 : 300) : 900,
     opportunityBp: (crosstown ? 1300 : 0) + (berlin && wave > 0 ? 500 : 0) + (fairHousing ? 600 : 0) - (peakRedlining ? 2200 : 0),
     crimeExposureBp: exposureOf(area) + (peakRedlining ? 400 : 0),
