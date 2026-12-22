@@ -84,17 +84,14 @@ export function startCoaching(sim: Sim): string {
 
 const SQUAD: SquadPlayer['pos'][] = [...Array<'keeper'>(2).fill('keeper'), ...Array<'defender'>(6).fill('defender'), ...Array<'midfielder'>(6).fill('midfielder'), ...Array<'forward'>(4).fill('forward')];
 
-function namesFor(sim: Sim): { first: readonly string[]; last: readonly string[] } {
-  // Surnames and first names already in this world: teammates' children, neighbours, everybody's cousin.
-  const people = Object.values(sim.state.npcs).filter((n) => n.sex === sim.state.player.sex || ladderOf(sim) === 'men');
-  return { first: people.filter((n) => n.sex === (ladderOf(sim) === 'men' ? 'male' : 'female')).map((n) => n.firstName), last: Object.values(sim.state.npcs).map((n) => n.surname) };
-}
+/** Surnames already in this world: teammates' children, neighbours, everybody's cousin. */
+const surnames = (sim: Sim): string[] => Object.values(sim.state.npcs).map((n) => n.surname);
 
 const INITIALS = 'ABCDEFGHJKLMNPRSTW';
 
 function recruit(sim: Sim, club: FootballClub, pos: SquadPlayer['pos'], young: boolean, squad: readonly SquadPlayer[]): SquadPlayer {
   const rng = sim.rng.events;
-  const { last } = namesFor(sim);
+  const last = surnames(sim);
   const comp = competitionOf(sim, club);
   const level = comp ? levelStandard(club.country, club.ladder, comp) : club.strength;
   const surname = last.length ? rng.pick(last) : 'Marsh';

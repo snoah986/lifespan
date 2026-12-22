@@ -343,7 +343,7 @@ function transfersView(sim: Sim, f: FootballLife, club: FootballClub | undefined
 const cuttings = (sim: Sim, events: readonly { id: string; day: number; text: string }[]) => [...events].reverse().slice(0, 12).map((e) => ({ key: e.id, date: formatDate(e.day, sim.state.region), text: e.text }));
 
 const INTERVIEWS = [
-  { id: 'praise', label: 'Talk about the team', hint: 'Credit to the lads. The dressing room likes it; the paper runs it on page nine.' },
+  { id: 'praise', label: 'Talk about the team', hint: 'Credit to the others. The dressing room likes it; the paper runs it on page nine.' },
   { id: 'self', label: 'Talk about yourself', hint: 'Scouts and headline writers prefer it. The dressing room does not.' },
   { id: 'honest', label: 'Say what you think', hint: 'About the pitch, the tactics, the pies. It goes one way or the other.' },
 ];
@@ -368,7 +368,7 @@ function managerView(sim: Sim, f: FootballLife, club: FootballClub | undefined):
     between: !on,
     ...(on && m.role === 'manager' ? { board: boardWord(m) } : {}),
     ...(m.contract ? { wage: `${formatMoney(m.contract.weeklyWage, { date: sim.state.day })} a week, until ${yearOfDay(m.contract.untilDay)}` } : {}),
-    record: r.played ? `${r.played} matches in charge: ${r.won} won, ${r.drawn} drawn, ${r.lost} lost.` : 'No matches in charge yet.',
+    record: r.played ? `${r.played} matches in charge: ${r.won} won, ${r.drawn} drawn, ${r.lost} lost.` : 'No matches in charge yet. Any results on the sheet are the last manager’s.',
     trophies: m.trophies,
     formations: Object.entries(FORMATIONS).map(([id, x]) => ({ id, label: x.label, hint: x.hint, on: m.formation === id })),
     styles: Object.entries(STYLES).map(([id, x]) => ({ id, label: x.label, hint: x.hint, on: m.style === id })),
