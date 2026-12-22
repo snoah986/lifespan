@@ -13,6 +13,7 @@ import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import type { AttributeId } from '../engine/attributes';
 import type { Day } from '../engine/calendar';
 import { NOTABLE_CAREERS, STARTING_METRICS, notableCareer } from './careers';
+import { joinFootball } from '../systems/football';
 import {
   NOTABLE_CAREER_IDS,
   type EdgeDef,
@@ -93,6 +94,9 @@ export function notableIdForTab(tab: string): NotableCareerId | undefined {
 
 export function activeCareerForTab(sim: Sim, tab: string): NotableCareerId | undefined {
   const id = notableIdForTab(tab);
+  // A football scout entry now starts the real football system. Keep its notable track as the entry record,
+  // but never send the player into the old parallel pitch workspace after the real club career exists.
+  if (id === 'footballer' && sim.state.player.football) return undefined;
   return id && trackOf(sim, id)?.active ? id : undefined;
 }
 
@@ -107,6 +111,7 @@ export function entryBlocked(sim: Sim, id: NotableCareerId): string | undefined 
   if (track?.active) return 'You are already on this track.';
   const minAge = id === 'syndicate' ? minimumAge(sim, 'crimeOrganised') : def.minAge;
   if (playerAge(sim) < minAge) return `Opens at ${minAge}.`;
+  if (id === 'footballer' && !state.player.football && playerAge(sim) > 25) return 'The playing window has closed. You can still build a life around sport in another role.';
   if (id === 'royalty' && !state.royalty?.active) return 'This track belongs to a royal birth or marriage.';
   if (track?.cooldownUntil && state.day < track.cooldownUntil) return `They will see you again from ${track.cooldownUntil - state.day} days.`;
   if (state.law?.disbarred && id === 'lawyer') return 'A disbarred lawyer does not practise again.';
@@ -209,6 +214,11 @@ export function completeEntry(sim: Sim, id: NotableCareerId, choiceId: string): 
 /** Wire the meta-track into the system that already owns the deeper mechanics. */
 function activateExistingSystem(sim: Sim, id: NotableCareerId, tier: number): void {
   const s = sim.state;
+  // The notable football audition is the front door, not a second football career.
+  // Once the scout says yes, continue in the same club/fixture engine used by school and matchday.
+  if (id === 'footballer' && !s.player.football) {
+    joinFootball(sim);
+  }
   if (id === 'lawyer' && !s.law?.active) {
     s.law = { active: true, rank: Math.min(2, tier), firm: byRegion(s.region, { uk: 'Fountain Court Chambers', us: 'Hudson & Mercer LLP', de: 'Kanzlei Brandt & Kessler' }), reputation: 45 + tier * 6, ethics: 80, wins: 0, losses: 0, retainerWeeks: 0.6, disbarred: false, bribeExposure: 0 };
     s.player.flags.push('lawyer');

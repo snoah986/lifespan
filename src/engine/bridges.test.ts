@@ -127,7 +127,7 @@ describe('justice bridge', () => {
 
   it('sends the player to prison on a defence conviction, scaled by the sentence multiplier', () => {
     const g = adult('defend');
-    const c = recordCrimeCase(g.sim, { crimeType: 'burglary' });
+    const c = recordCrimeCase(g.sim, { crimeType: 'burglary', forensicClues: ['tool marks'], witnessIds: ['witness-1'] });
     setCaseStatus(g.sim, c.caseId, 'charged');
     g.state.player.paths.crime.heat = 60;
     const begun = g.beginBridgeSession({ kind: 'case', caseId: c.caseId, mode: 'defence' })!;

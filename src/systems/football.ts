@@ -250,6 +250,8 @@ export function leaveFootball(sim: Sim, reason = 'Hung up the boots.'): string |
   f.stopped = { day: sim.state.day, reason };
   f.matchday = undefined;
   f.offer = undefined;
+  // The athlete job is the football career. Never keep paying it after the player has stopped playing.
+  if (sim.state.player.job?.careerId === 'athlete') sim.state.player.job = undefined;
   log(sim, { kind: 'milestone', title: 'Stopped playing', text: `${reason} ${f.apps} games, ${f.goals} goals.`, significance: 2, eventId: 'football_stop' });
   return `${reason} ${f.apps} games, ${f.goals} goals.`;
 }
@@ -681,6 +683,7 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
     }
     case 'football_release': {
       if (choiceId === 'quit') return { text: leaveFootball(sim, 'Released, and done.') ?? '', cards: [] };
+      if (f.tier === 4 && sim.state.player.job?.careerId === 'athlete') sim.state.player.job = undefined;
       const down = Math.max(0, f.tier - 2) as FootballTier;
       f.tier = down;
       f.club = clubName(sim, down);

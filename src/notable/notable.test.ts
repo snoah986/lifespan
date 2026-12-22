@@ -42,6 +42,17 @@ function track(game: Game, id: NotableCareerId, load = 20, coach = 1) {
 }
 
 describe('notable careers: stat-linked entry', () => {
+  it('uses the existing football club engine after the notable scout entry succeeds', () => {
+    const game = life('notable-football-engine', 18);
+    setAttributes(game, 20);
+    const result = game.enterNotableCareer('footballer', 'wonder');
+    expect(result.accepted).toBe(true);
+    expect(game.state.player.football).toBeDefined();
+    expect(game.state.player.football?.stopped).toBeUndefined();
+    expect(game.notableTrack('footballer')?.active).toBe(true);
+    expect(activeCareerForTab(game.sim, 'football')).toBeUndefined();
+  });
+
   it('scores entry from the attributes a choice calls on, and projects it without touching the RNG', () => {
     const game = life('notable-projection');
     setAttributes(game, 20);
@@ -91,6 +102,7 @@ describe('notable careers: stat-linked entry', () => {
     expect(entryBlocked(child.sim, 'founder')).toMatch(/Opens at 16/);
     const commoner = life('notable-commoner', 30);
     expect(entryBlocked(commoner.sim, 'royalty')).toMatch(/royal birth/);
+    expect(entryBlocked(commoner.sim, 'footballer')).toMatch(/playing window/);
   });
 });
 

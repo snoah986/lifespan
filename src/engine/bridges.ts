@@ -21,7 +21,7 @@
  */
 import { yearOfDay } from './calendar';
 import { log } from './events';
-import { setCaseStatus } from './justiceLedger';
+import { openCases, setCaseStatus } from './justiceLedger';
 import { add, formatMoney, money, multiply, type Money } from './money';
 import { clamp, playerAge, type Sim } from './sim';
 import type { VisibleAttributeId } from './attributes';
@@ -544,7 +544,7 @@ function applyCase(sim: Sim, spec: Extract<BridgeSpec, { kind: 'case' }>, r: Min
   // Criminal defence from the case file: the same sentencing as the trial card.
   const v = verdictOf(r, r.score >= 0.5 ? 'acquitted' : 'convicted');
   s.player.paths.crime.charge ??= Math.round(s.player.paths.crime.heat);
-  return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 });
+  return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 }, c.forensicClues.length > 0 || c.witnessIds.length > 0);
 }
 
 function applyMarket(sim: Sim, spec: Extract<BridgeSpec, { kind: 'market' }>, r: MinigameResult): string {
@@ -609,7 +609,9 @@ function applyCard(sim: Sim, spec: Extract<BridgeSpec, { kind: 'card' }>, r: Min
   if (spec.eventId === 'path_trial') {
     applyReputation(sim, r.reputationDelta ?? 0);
     const v = verdictOf(r, r.score >= 0.52 ? 'acquitted' : 'convicted');
-    return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 });
+    const linked = openCases(sim).find((item) => item.perpetratorIds.includes(s.player.id));
+    const evidence = Boolean(linked && (linked.forensicClues.length > 0 || linked.witnessIds.length > 0));
+    return resolveTrialSession(sim, { verdict: v === 'acquitted' ? 'acquitted' : v === 'settled' || v === 'paroled' ? 'settled' : 'convicted', sentenceMultiplier: r.sentenceMultiplier ?? 1 }, evidence);
   }
   if (spec.eventId === 'path_parole') {
     // The board's own win marker is authoritative. A played session can end with a stale "denied" verdict label (the
