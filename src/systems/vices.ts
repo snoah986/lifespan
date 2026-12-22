@@ -1,37 +1,37 @@
 /**
- * Health, vices, paranoia and recovery. A vice buys a quick lift — a good night, a steadier hand, a faster body — and
- * charges for it later in addiction, health, failed tests and leaks. Paranoia is computed from the life being lived:
- * police heat, public heat, open cases, overwork and the things already leaked about you.
+ * Habits, injuries and nerves. A habit is not picked from a menu: nights out, story cards and long bad months feed one,
+ * and once it has hold it costs money, health and people until something is done about it. Paranoia is computed from the
+ * life being lived: police heat, public heat, open cases, overwork and the things already leaked about you.
  */
 import { pace, tooSoon } from '../engine/pace';
 import { ageRuleReason } from '../engine/ageRules';
 import { log } from '../engine/events';
-import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
+import { createRng } from '../engine/rng';
+import { addMoney, clamp, type Sim } from '../engine/sim';
 import { multiply, neg, type Money } from '../engine/money';
-import type { ViceId, ViceState } from '../engine/state';
+import type { Habit, HabitId, ViceState } from '../engine/state';
 import { paths } from '../paths/paths';
 
 const awe = (sim: Sim): Money => sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day);
 
-export interface ViceDef {
-  label: string;
-  hint: string;
-  costWeeks: number;
-  stress: number;
-  happiness: number;
-  risk: number;
-}
+export const HABIT_IDS: readonly HabitId[] = ['drink', 'gamble', 'pills'];
 
-export const VICE_DEFS: Record<ViceId, ViceDef> = {
-  party: { label: 'A big night out', hint: 'Bottle service, a private room and a taxi home at dawn.', costWeeks: 0.8, stress: -12, happiness: 5, risk: 0.06 },
-  drink: { label: 'Drink the week away', hint: 'The pub, then the other pub. Cheap, effective, corrosive.', costWeeks: 0.2, stress: -6, happiness: 3, risk: 0.05 },
-  gamble: { label: 'A serious flutter', hint: 'A private table and a stake that would pay a deposit. It might pay twice.', costWeeks: 1.2, stress: -4, happiness: 2, risk: 0.18 },
-  pills: { label: 'Something to keep going', hint: 'A pill from a person you would not name in daylight. The week gets shorter.', costWeeks: 0.35, stress: -14, happiness: 1, risk: 0.12 },
-  peds: { label: 'A course of PEDs', hint: 'Drugs that build muscle and speed recovery. They can also put your name on a failed test.', costWeeks: 1.5, stress: -2, happiness: 1, risk: 0.1 },
+/** What each habit is called, and what living with it looks like as it gets worse. */
+export const HABITS: Record<HabitId, { label: string; lines: readonly [string, string, string]; weekCost: number }> = {
+  drink: { label: 'Drinking', weekCost: 0.12, lines: ['Most evenings now, and you count the days you miss.', 'Every day, and it starts earlier than it did.', 'You cannot get through a morning without it.'] },
+  gamble: { label: 'Gambling', weekCost: 0.25, lines: ['It was Saturdays. Now it is Tuesdays as well.', 'You know what you have lost, and nobody else does.', 'The rent is a stake you have not placed yet.'] },
+  pills: { label: 'Pills', weekCost: 0.15, lines: ['One to sleep, one to get up.', 'You buy them from someone whose surname you do not know.', 'You count them before you count your money.'] },
 };
 
 export function viceState(sim: Sim): ViceState {
-  return (sim.state.vice ??= { addiction: 0, paranoia: 0, injuries: [], failedTests: 0, rehabLeaks: 0 });
+  const vice = (sim.state.vice ??= { addiction: 0, paranoia: 0, injuries: [], failedTests: 0, rehabLeaks: 0 });
+  // Older saves kept one number for every habit: it becomes the one used last.
+  if (!vice.habits) {
+    vice.habits = {};
+    const last = HABIT_IDS.filter((id) => vice.lastUse?.[id] !== undefined).sort((a, b) => vice.lastUse![b]! - vice.lastUse![a]!)[0];
+    if (vice.addiction >= HOLD) vice.habits[last ?? 'drink'] = { level: vice.addiction, since: vice.lastUse?.[last ?? 'drink'] ?? sim.state.day };
+  }
+  return vice;
 }
 
 export function computeParanoia(sim: Sim): number {
@@ -53,117 +53,151 @@ export function refreshParanoia(sim: Sim): number {
   return state.paranoia;
 }
 
-export function addictionLabel(value: number): string {
-  if (value >= 75) return 'dependent';
-  if (value >= 45) return 'heavy';
-  if (value >= 20) return 'creeping';
-  return 'clear';
+/** The habits this life has, worst first. */
+export function habitsOf(sim: Sim): { id: HabitId; habit: Habit; line: string }[] {
+  const habits = viceState(sim).habits ?? {};
+  return HABIT_IDS.filter((id) => (habits[id]?.level ?? 0) >= HOLD)
+    .map((id) => ({ id, habit: habits[id]!, line: HABITS[id].lines[habits[id]!.level >= 75 ? 2 : habits[id]!.level >= 45 ? 1 : 0] }))
+    .sort((a, b) => b.habit.level - a.habit.level);
 }
 
-/** Take a vice. Returns a readable outcome; the risk is in what follows, not in the refusal. */
-export function useVice(sim: Sim, id: ViceId): string {
-  const s = sim.state;
-  const def = VICE_DEFS[id];
-  if (ageRuleReason(sim, 'vices')) return 'Not yet. The door staff are not stupid.';
-  if (s.player.health < 20) return 'You are too ill for that tonight. A doctor would say the same, louder.';
-  const cost = multiply(awe(sim), def.costWeeks);
-  if (s.player.money.units < cost.units) return 'You cannot cover it this week.';
-  addMoney(sim, neg(cost));
+/** Below this it is a good night out, not a habit, and it fades by itself. */
+const HOLD = 20;
+
+const worst = (vice: ViceState): number => Math.max(0, ...HABIT_IDS.map((id) => vice.habits?.[id]?.level ?? 0));
+
+/** A night, a tip or a bad month feeds a habit. Nights out and story cards call this; there is no menu for it. */
+export function feedHabit(sim: Sim, id: HabitId, amount: number): void {
+  if (ageRuleReason(sim, 'vices')) return;
   const vice = viceState(sim);
-  vice.lastUse = { ...(vice.lastUse ?? {}), [id]: s.day };
-  vice.addiction = clamp(vice.addiction + (id === 'party' ? 4 : id === 'drink' ? 7 : id === 'peds' ? 10 : 8), 0, 100);
-  s.player.stress = clamp(s.player.stress + def.stress, 0, 100);
-  s.player.happiness = clamp(s.player.happiness + def.happiness, 0, 100);
-  let text = `${def.label}: ${id === 'gamble' ? 'the table takes your money and gives you a story' : 'the week goes quiet for a few hours'}.`;
-  if (id === 'gamble') {
-    if (sim.rng.events.chance(0.42)) {
-      const win = multiply(cost, 2.4);
-      addMoney(sim, win);
-      text = 'The table turns. You walk out with more than you brought and a story you will tell badly.';
-    } else {
-      text = 'The table takes it. You tell yourself it was the last hand, and mean it for almost a week.';
-    }
+  const habits = (vice.habits ??= {});
+  const before = habits[id]?.level ?? 0;
+  const pull = 0.7 + (sim.state.player.attributes.addictionVulnerability ?? 10) / 33;
+  const habit = (habits[id] ??= { level: 0, since: sim.state.day });
+  habit.level = clamp(before + amount * pull, 0, 100);
+  if (before < HOLD && habit.level >= HOLD) {
+    habit.since = sim.state.day;
+    log(sim, { kind: 'milestone', title: `${HABITS[id].label} has become a habit`, text: HABITS[id].lines[0], significance: 3, eventId: `habit_${id}` });
   }
-  if (id === 'peds') {
-    s.player.attributes.fitness = clamp(s.player.attributes.fitness + 1, 1, 20);
-    s.player.attributes.stamina = clamp(s.player.attributes.stamina + 1, 1, 20);
-    const athlete = s.player.job?.careerId === 'footballer' || s.player.job?.careerId === 'coach' || (s.player.paths.fame.active && s.player.paths.fame.lane === 'sports');
-    if (athlete && sim.rng.events.chance(0.32)) {
-      vice.failedTests += 1;
-      s.player.flags.push('failed_drug_test');
-      s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) - 15, 0, 100);
-      s.player.paths.fame.heat = clamp(s.player.paths.fame.heat + 20, 0, 100);
-      text = 'The test comes back positive. A provisional suspension lands before the excuse does.';
-    }
-  }
-  if (sim.rng.events.chance(def.risk + vice.addiction / 900)) {
-    if (id === 'pills' || id === 'peds' || id === 'drink') {
-      s.player.health = clamp(s.player.health - 14, 0, 100);
-      const bill = multiply(awe(sim), 1.2);
-      addMoney(sim, neg(bill));
-      text += ' Then your heart goes strange and an ambulance takes you to a bright room.';
-    } else {
-      s.player.stress = clamp(s.player.stress + 10, 0, 100);
-      text += ' The bill and the regret arrive together.';
-    }
-  }
-  refreshParanoia(sim);
-  log(sim, { kind: 'system', title: def.label, text, significance: 1, eventId: `vice_${id}` });
-  return text;
+  vice.addiction = worst(vice);
 }
 
-const RECOVERY: Record<'rehab' | 'clinic' | 'physio', { label: string; weeks: number; hint: string }> = {
-  rehab: { label: 'Check into rehab', weeks: 6, hint: 'Six weeks away from everything, in a room with other people who mean it.' },
-  clinic: { label: 'Private surgery & stem cells', weeks: 26, hint: 'A surgeon, a private wing and a stem-cell course. You buy back health and a little of your prime.' },
-  physio: { label: 'Private physio', weeks: 3, hint: 'A specialist who works weekends. Injuries mend faster than they would in the queue.' },
+/** Story choices that feed a habit. */
+const CHOICE_HABITS: Record<string, [HabitId, number]> = {
+  'pub_dead_cert_tip:put_money_in': ['gamble', 12],
+  'life_old_flame:drink': ['drink', 4],
+  'life_work_trip:one_more': ['drink', 12],
 };
-
-export function recoveryOptions(): typeof RECOVERY {
-  return RECOVERY;
+export function habitFromChoice(sim: Sim, eventId: string, choiceId: string): void {
+  const fed = CHOICE_HABITS[`${eventId}:${choiceId}`];
+  if (fed) feedHabit(sim, ...fed);
 }
 
-export function seekRecovery(sim: Sim, kind: keyof typeof RECOVERY): string {
+export type HabitEffort = 'cut' | 'stop' | 'group' | 'away';
+
+/** Try to do something about a habit. Cutting down is slow; stopping is hard; both can go wrong. */
+export function tackleHabit(sim: Sim, id: HabitId, effort: HabitEffort): string {
+  const vice = viceState(sim);
+  const habit = vice.habits?.[id];
+  if (!habit) return 'There is nothing to give up.';
+  if (effort === 'group') {
+    habit.group = true;
+    habit.effort ??= 'stop';
+    return 'A church hall, twelve chairs and an urn. You say your first name out loud, and nobody is surprised.';
+  }
+  if (effort === 'away') return goAway(sim, id, habit);
+  habit.effort = effort;
+  return effort === 'cut' ? 'You make a rule about weekdays. You tell nobody, in case.' : 'You pour it all away, so to speak, and look at the clock.';
+}
+
+/** Weeks of average pay for six weeks in a clinic. */
+export const CLINIC_WEEKS = 6;
+export const clinicCost = (sim: Sim): Money => multiply(awe(sim), CLINIC_WEEKS);
+
+export function awayBlocker(sim: Sim): string | undefined {
+  if ((sim.state.care?.awayUntil ?? 0) > sim.state.day) return 'You are already away.';
+  if (sim.state.player.money.units < clinicCost(sim).units) return 'You cannot pay for it.';
+  return tooSoon(sim, 'recovery:rehab', 180);
+}
+
+function goAway(sim: Sim, id: HabitId, habit: Habit): string {
+  const why = awayBlocker(sim);
+  if (why) return why;
   const s = sim.state;
   const vice = viceState(sim);
-  const option = RECOVERY[kind];
-  const cost = multiply(awe(sim), option.weeks);
-  if (s.player.money.units < cost.units) return `${option.label} costs ${option.weeks} weeks of average pay. You do not have it.`;
-  const worst = [...vice.injuries].sort((a, b) => b.severity - a.severity)[0];
-  if (kind === 'physio' && !worst) return 'Nothing to treat. Save the money.';
-  const wait = kind === 'clinic' ? 180 : kind === 'rehab' ? 90 : 14;
-  const soon = tooSoon(sim, `recovery:${kind}`, wait);
-  if (soon) return soon;
-  pace(sim, `recovery:${kind}`, wait);
-  addMoney(sim, neg(cost));
-  let text: string;
-  if (kind === 'rehab') {
-    vice.addiction = clamp(vice.addiction - 45, 0, 100);
-    s.player.health = clamp(s.player.health + 4, 0, 100);
-    s.player.stress = clamp(s.player.stress - 12, 0, 100);
-    text = 'Six weeks of plastic chairs and honest sentences. The craving does not vanish; it stops steering.';
-    if (sim.rng.events.chance(0.2 + vice.addiction / 400)) {
-      vice.rehabLeaks += 1;
-      s.player.flags.push('rehab_leak');
-      if (s.player.paths.fame.active) s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) - 8, 0, 100);
-      text += ' A tabloid runs a photograph of the gate. Your privacy is now a story about your privacy.';
-    }
-  } else if (kind === 'clinic') {
-    s.player.health = clamp(s.player.health + 20, 0, 100);
-    s.player.stress = clamp(s.player.stress - 15, 0, 100);
-    vice.paranoia = clamp(vice.paranoia - 10, 0, 100);
-    vice.injuries = [];
-    if (playerAge(sim) < 40) s.player.attributes.fitness = clamp(s.player.attributes.fitness + 1, 1, 20);
-    s.player.flags.push('prime_extended');
-    text = 'A private wing, a surgeon who uses your first name, and a stem-cell course nobody will ever read about. You come out younger than you went in.';
-  } else {
-    vice.injuries = vice.injuries.filter((injury) => injury !== worst);
-    s.player.health = clamp(s.player.health + 8, 0, 100);
-    s.player.attributes.fitness = clamp(s.player.attributes.fitness + 1, 1, 20);
-    text = `The physio gets you moving again. ${worst!.label} is behind you.`;
+  pace(sim, 'recovery:rehab', 180);
+  addMoney(sim, neg(clinicCost(sim)));
+  (s.care ??= { past: {} }).awayUntil = s.day + 42;
+  habit.level = clamp(habit.level - 45, 0, 100);
+  habit.effort = 'stop';
+  vice.addiction = worst(vice);
+  s.player.stress = clamp(s.player.stress - 12, 0, 100);
+  let text = 'Six weeks of plastic chairs and honest sentences. Work has been told you are ill, which is true.';
+  if (s.player.paths.fame.active && sim.rng.events.chance(0.3)) {
+    vice.rehabLeaks += 1;
+    s.player.flags.push('rehab_leak');
+    s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) - 8, 0, 100);
+    text += ' Somebody sells a photograph of you at the gate.';
   }
-  refreshParanoia(sim);
-  log(sim, { kind: 'system', title: option.label, text, significance: 2, eventId: `recovery_${kind}` });
+  log(sim, { kind: 'milestone', title: 'Six weeks away', text, significance: 3, eventId: `habit_away_${id}` });
   return text;
+}
+
+/** What a month does to each habit. Rolls come from a stream of their own, so they never move the rest of the life. */
+function habitsMonthly(sim: Sim): void {
+  const s = sim.state;
+  const vice = viceState(sim);
+  if (ageRuleReason(sim, 'vices')) return;
+  const rng = createRng(`${s.seed}:habit:${s.day}`, 'health');
+  // A long bad patch is where most drinking starts.
+  if (s.player.stress >= 70 && rng.chance(0.12)) feedHabit(sim, 'drink', 9);
+  for (const id of HABIT_IDS) {
+    const habit = vice.habits?.[id];
+    if (!habit) continue;
+    const name = HABITS[id].label.toLowerCase();
+    if (habit.level < HOLD && !habit.effort) {
+      habit.level -= 2;
+      if (habit.level <= 0) delete vice.habits![id];
+      continue;
+    }
+    if (!habit.effort) {
+      habit.level = clamp(habit.level + 1, 0, 100);
+      s.player.stress = clamp(s.player.stress - 2, 0, 100);
+    } else {
+      habit.level -= habit.effort === 'cut' ? 4 : 9;
+      if (habit.effort === 'stop') s.player.stress = clamp(s.player.stress + 2, 0, 100);
+      if (habit.level < 5) {
+        delete vice.habits![id];
+        log(sim, { kind: 'milestone', title: 'You stopped', text: `The ${name} is behind you. You still know the date.`, significance: 3, eventId: `habit_over_${id}` });
+        continue;
+      }
+      const slip = (habit.effort === 'cut' ? 0.1 : 0.2) + (s.player.stress > 65 ? 0.08 : 0) - (habit.group ? 0.1 : 0);
+      if (rng.chance(Math.max(0.03, slip))) {
+        habit.level = clamp(habit.level + 14, 0, 100);
+        habit.effort = undefined;
+        log(sim, { kind: 'event', title: 'A slip', text: `One bad evening, and the ${name} is back as if it had never left.`, significance: 2, eventId: `habit_slip_${id}` });
+      }
+    }
+    addMoney(sim, neg(multiply(awe(sim), HABITS[id].weekCost * 4 * (habit.level / 100))));
+  }
+  vice.addiction = worst(vice);
+}
+
+/** Pay to have an injury mended properly: it heals in half the time left. */
+const PHYSIO_WEEKS = 0.8;
+export const physioCost = (sim: Sim): Money => multiply(awe(sim), PHYSIO_WEEKS);
+export function physioBlocker(sim: Sim): string | undefined {
+  return sim.state.player.money.units < physioCost(sim).units ? 'You cannot pay for it.' : tooSoon(sim, 'recovery:physio', 28);
+}
+export function seePhysio(sim: Sim, injuryId: string): string {
+  const injury = activeInjuries(sim).find((x) => x.id === injuryId);
+  if (!injury) return 'It has mended by itself.';
+  const why = physioBlocker(sim);
+  if (why) return why;
+  pace(sim, 'recovery:physio', 28);
+  addMoney(sim, neg(physioCost(sim)));
+  injury.untilDay = sim.state.day + Math.ceil((injury.untilDay - sim.state.day) / 2);
+  return 'It hurts more than the injury did. You leave with a sheet of exercises and, this time, you do them.';
 }
 
 export function addInjury(sim: Sim, label: string, severity: 1 | 2 | 3, days = 30 * severity): void {
@@ -184,9 +218,7 @@ export function tickVices(sim: Sim): void {
   const vice = viceState(sim);
   if (vice.lastTickDay !== undefined && s.day - vice.lastTickDay < 28) return;
   vice.lastTickDay = s.day;
-  const lastAny = Math.max(0, ...Object.values(vice.lastUse ?? {}).filter((day): day is number => day !== undefined));
-  const clean = s.day - lastAny > 35;
-  vice.addiction = clamp(vice.addiction + (clean ? -3 : 1), 0, 100);
+  habitsMonthly(sim);
   if (vice.addiction >= 60) {
     const damage = vice.addiction >= 85 ? 3 : 1;
     s.player.health = clamp(s.player.health - damage, 0, 100);

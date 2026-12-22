@@ -68,7 +68,8 @@ import { inPrison } from '../paths/paths';
 import { tickDailyPulse } from './dailyPulse';
 import { portfolioNetWorth, tickProperties } from '../world/property';
 import { ensureWill as ensureWillOf, settleEstate as settleEstateOf } from '../systems/estate';
-import { tickVices } from '../systems/vices';
+import { habitFromChoice, tickVices } from '../systems/vices';
+import { careTick } from '../systems/doctor';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
 import { auditStash } from '../systems/lifestyle';
@@ -253,6 +254,7 @@ export class Game {
     if (card.outcome) throw new Error('card already answered');
     if (!card.choices.some((c) => c.id === choiceId)) throw new Error(`"${choiceId}" is not a choice on this card`);
     const text = card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId);
+    if (card.source !== 'system') habitFromChoice(this.sim, card.eventId, choiceId);
     card.outcome = { choiceId, text };
     return text;
   }
@@ -663,6 +665,7 @@ export class Game {
     this.push(...tickDelayedCallbacks(sim));
     this.push(...tickProperties(sim));
     tickVices(sim);
+    careTick(sim);
     tickNpcMemory(sim);
     auditStash(sim);
     finishYouth(sim);

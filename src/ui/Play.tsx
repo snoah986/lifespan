@@ -16,7 +16,7 @@ import { FamilyPanel } from './FamilyPanel';
 import { LifestylePanel } from './LifestylePanel';
 import { ProfilePage } from './ProfilePage';
 import { GlossaryPage } from './GlossaryPage';
-import { HealthMindPage } from './HealthMindPage';
+import { HealthPage } from './HealthPage';
 import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } from '../systems/npcMemory';
 import { useCallback, useEffect, useState } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
@@ -321,7 +321,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                 />
               )}
               {activePage === 'you' && <ProfilePage game={game} onPage={changePage} onChange={refresh} />}
-              {activePage === 'health' && <HealthMindPage game={game} onChange={refresh} />}
+              {activePage === 'health' && <HealthPage game={game} onChange={refresh} />}
               {activePage === 'custody' && (
                 <>
                   <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />

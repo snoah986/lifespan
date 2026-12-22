@@ -11,6 +11,7 @@ import { cityEconomyOf } from './economy';
 import { macroState, policyRateBp } from '../world/cycles';
 import { hubTaxReliefBp } from './travel';
 import { partnerWeeklyIncome } from './partner';
+import { offSick, sickPay } from './doctor';
 
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
@@ -21,7 +22,7 @@ export function weeklyIncome(sim: Sim): Money {
 /** Wages, service pay or benefits (path royalties and pensions come on top). */
 function baseIncome(sim: Sim, awe: Money): Money {
   const p = sim.state.player;
-  if (p.job) return weeklyWage(sim);
+  if (p.job) return offSick(sim) ? multiply(weeklyWage(sim), sickPay(sim)) : weeklyWage(sim);
   const service = serviceWage(sim);
   if (service) return service;
   if (p.retired) return multiply(awe, 0.25); // state pension (+ a little saved)
