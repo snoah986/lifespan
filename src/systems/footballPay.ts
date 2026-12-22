@@ -98,6 +98,13 @@ export function footballForm(s: GameState): number | undefined {
   return f && !f.stopped && f.me?.contract && f.tier >= 2 ? Math.max(0, Math.min(1, f.form / 100)) : undefined;
 }
 
+/** Standing in the game on the same 0–3 scale as a job's rung, for the life's yearly record. */
+export function footballLevel(s: GameState): number {
+  const f = s.player.football;
+  if (!f || !footballContract(s) || !footballJob(s)) return 0;
+  if (f.stopped) return f.after?.manager?.role === 'manager' ? 3 : 2;
+  return f.me?.fullTime ? 3 : 1;
+}
 
 /** Form in whatever sport pays: the football season, or the athlete job in another sport. */
 export function athleteForm(s: GameState): number | undefined {

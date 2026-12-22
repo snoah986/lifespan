@@ -9,6 +9,7 @@ import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { multiply, neg, type Money } from '../engine/money';
 import type { ViceId, ViceState } from '../engine/state';
 import { paths } from '../paths/paths';
+import { athleteForm } from './footballPay';
 
 const awe = (sim: Sim): Money => sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day);
 
@@ -86,7 +87,7 @@ export function useVice(sim: Sim, id: ViceId): string {
   if (id === 'peds') {
     s.player.attributes.fitness = clamp(s.player.attributes.fitness + 1, 1, 20);
     s.player.attributes.stamina = clamp(s.player.attributes.stamina + 1, 1, 20);
-    const athlete = s.player.job?.careerId === 'footballer' || s.player.job?.careerId === 'coach' || (s.player.paths.fame.active && s.player.paths.fame.lane === 'sports');
+    const athlete = athleteForm(s) !== undefined || s.player.job?.careerId === 'coach' || (s.player.paths.fame.active && s.player.paths.fame.lane === 'sports');
     if (athlete && sim.rng.events.chance(0.32)) {
       vice.failedTests += 1;
       s.player.flags.push('failed_drug_test');
