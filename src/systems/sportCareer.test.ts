@@ -84,6 +84,19 @@ describe('shared sports careers', () => {
     expect(g.sportAction('transfer')).toMatch(/no clubs buying/i);
   });
 
+  it('runs German handball club moves and preserves records across save/load', () => {
+    const g = at('handball-save', 23, 2018, 'berlin');
+    expect(g.startSport('handball')).toMatch(/took you on/i);
+    strong(g); g.sportAction('trial');
+    expect(g.sportAction('transfer')).toMatch(/moved to/i);
+    expect(g.state.sport?.discipline).toMatchObject({ kind: 'handball', clubMoves: 1 });
+    const view = sportCareerView(g.sim)!;
+    expect(JSON.stringify(view)).not.toContain('potentialHidden');
+    const restored = deserialiseState(serialiseState(g.state));
+    expect(restored.sport?.discipline).toEqual(g.state.sport?.discipline);
+    expect(restored.sport?.career?.form).toBe(g.state.sport?.career?.form);
+  });
+
   it('loads the original sport state shape without the newly optional career and discipline fields', () => {
     const g = at('sport-legacy-save', 20, 2018);
     g.startSport('boxing');
