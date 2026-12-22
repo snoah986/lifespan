@@ -77,7 +77,7 @@ devices:
     name: Pear touchscreen phone
     kind: smartphone
     from: 2007
-    to: 2018
+    to: 2024
     capabilities: [calls, texts, camera, internet, apps, video, payments, location]
     ageingYears: 3
     price: { amount: 26900, unit: pence, year: 2007 }
