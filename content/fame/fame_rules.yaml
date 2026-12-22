@@ -1,0 +1,54 @@
+# What tagged events do to fame: reach by area (0–100), opinion by audience (−100…100), love and heat.
+# Fed through src/systems/fameLayer.ts (feedFame). "note" is for the person editing this file.
+kind: fame_rules
+id: fame_rules_base
+decayBpPerMonth: 300
+rules:
+  # Sport
+  - { tag: local_talent, delta: { reach: { street: 8 }, opinion: { street: 4 }, love: 1 }, note: A school or club name people on the street have heard. }
+  - { tag: sport_scouted, delta: { reach: { street: 12, city: 2 }, opinion: { street: 5, fans: 2 }, love: 1 } }
+  - { tag: sport_signed, delta: { reach: { street: 24, city: 14, national: 3 }, opinion: { fans: 10, street: 8 }, love: 3 } }
+  - { tag: sport_transfer, delta: { reach: { city: 12, national: 7 }, opinion: { fans: -3, press: 4 }, heat: 6 } }
+  - { tag: sport_goals, delta: { reach: { street: 5, city: 5, national: 3 }, opinion: { fans: 6, young: 2 }, love: 2 }, note: Goals scored in the last quarter of a professional season. }
+  - { tag: sport_season, delta: { reach: { city: 3, national: 2 }, opinion: { fans: 2 } }, note: Turning out every week for a professional club. }
+  - { tag: sport_big_game, delta: { reach: { street: 4, city: 6, national: 5 }, opinion: { fans: 8 }, love: 3 } }
+  - { tag: sport_bad_day, delta: { opinion: { fans: -6, press: -2 }, love: -2, heat: 4 } }
+  - { tag: sport_trophy, delta: { reach: { street: 10, city: 14, national: 10, international: 3 }, opinion: { fans: 15, general: 5 }, love: 5 } }
+  # Work people see
+  - { tag: work_out, delta: { reach: { street: 5, city: 3 }, opinion: { fans: 3, industry: 2 }, love: 1 }, note: "A show, a single, a part, a book: out in the world, no more than that." }
+  - { tag: work_hit, delta: { reach: { street: 10, city: 14, national: 12, international: 3 }, opinion: { fans: 12, industry: 6, young: 5 }, love: 4, heat: 3 } }
+  - { tag: work_flop, delta: { reach: { street: 2 }, opinion: { fans: -4, industry: -5, press: -3 }, love: -2 } }
+  - { tag: tour, delta: { reach: { city: 8, national: 8, international: 2 }, opinion: { fans: 10 }, love: 3, heat: 2 } }
+  - { tag: award, delta: { reach: { street: 8, city: 12, national: 14, international: 6 }, opinion: { industry: 14, press: 5, general: 5 }, love: 4 } }
+  - { tag: breakthrough, delta: { reach: { street: 12, city: 12, national: 9, international: 3 }, opinion: { fans: 5, industry: 5 }, love: 2, heat: 3 }, note: A step up in a public career; scaled by how high the step is. }
+  # Online
+  - { tag: viral_post, delta: { reach: { street: 6, city: 9, national: 8, international: 3 }, opinion: { online: 8, young: 4 }, heat: 4 } }
+  - { tag: online_following, delta: { reach: { street: 1, city: 1, national: 1 }, opinion: { online: 2 } } }
+  - { tag: online_row, delta: { reach: { street: 2, city: 2, national: 1 }, opinion: { online: -6, press: 1 }, love: -3, heat: 8 } }
+  - { tag: deleted_post, delta: { opinion: { online: -5, press: -2 }, love: -2, heat: 7 } }
+  # Politics and office
+  - { tag: candidate, delta: { reach: { street: 8, city: 2 }, opinion: { press: 1 } } }
+  - { tag: elected, delta: { reach: { street: 14, city: 9, national: 6 }, opinion: { older: 5, press: 3 }, love: 1, heat: 3 }, note: Scaled by how high the office is. }
+  - { tag: lost_office, delta: { reach: { city: 2, national: 2 }, opinion: { press: -3 }, love: -1, heat: 3 } }
+  - { tag: statecraft, delta: { reach: { city: 6, national: 10, international: 6 }, opinion: { press: 1 }, heat: 6 } }
+  - { tag: royal_event, delta: { reach: { street: 20, city: 25, national: 25, international: 14 }, opinion: { older: 6, press: 4 }, love: 2, heat: 4 } }
+  # Courts, crime and trouble
+  - { tag: charged, delta: { reach: { street: 14, city: 4 }, opinion: { general: -8, older: -8, press: 2 }, love: -5, heat: 12 } }
+  - { tag: convicted, delta: { reach: { street: 18, city: 7, national: 1 }, opinion: { general: -14, older: -16, industry: -12, street: 2 }, love: -9, heat: 15 } }
+  - { tag: cleared, delta: { reach: { street: 6, city: 2 }, opinion: { general: 5, press: 2 }, love: 4, heat: -8 } }
+  - { tag: notorious, delta: { reach: { street: 12, city: 10, national: 8 }, opinion: { general: -10, street: 8 }, love: -6, heat: 18 }, note: "An escape, a gang trial, a boss who gives evidence." }
+  - { tag: scandal, delta: { reach: { street: 6, city: 6, national: 5 }, opinion: { general: -8, older: -8, industry: -6, press: 3 }, love: -8, heat: 20 } }
+  - { tag: resurfaced, delta: { reach: { city: 3, national: 3 }, opinion: { general: -5, online: -6 }, love: -4, heat: 14 } }
+  - { tag: beef, delta: { reach: { city: 3, national: 3 }, opinion: { young: 3, older: -3 }, love: -1, heat: 9 } }
+  # Business, uniform, luck and life
+  - { tag: business_news, delta: { reach: { street: 5, city: 4 }, opinion: { industry: 6, press: 2 } } }
+  - { tag: business_big, delta: { reach: { street: 8, city: 12, national: 7 }, opinion: { industry: 14, press: 3 }, heat: 2 } }
+  - { tag: service_honour, delta: { reach: { street: 10, city: 4 }, opinion: { older: 8, general: 3 }, love: 3 } }
+  - { tag: lottery_win, delta: { reach: { street: 25, city: 16, national: 8 }, opinion: { general: 2 }, heat: 10 }, note: "For a big win taken with publicity. No system feeds this yet." }
+  - { tag: good_cause, delta: { reach: { street: 5, city: 2 }, opinion: { general: 6, older: 4 }, love: 5, heat: -2 } }
+  - { tag: interview_good, delta: { reach: { city: 3, national: 3 }, opinion: { press: 6, general: 4 }, love: 4, heat: -2 } }
+  - { tag: interview_bad, delta: { reach: { city: 3, national: 3 }, opinion: { press: -6, general: -4 }, love: -4, heat: 10 } }
+  - { tag: apology, delta: { opinion: { general: 5, press: 2 }, love: 3, heat: -10 } }
+  - { tag: caught_lying, delta: { opinion: { general: -10, press: -10 }, love: -7, heat: 16 } }
+  - { tag: private_life, delta: { reach: { street: 2, city: 1 }, heat: 3 }, note: "A wedding, a divorce, a baby: only news when you are already known." }
+  - { tag: selling_out, delta: { opinion: { fans: -3, online: -3 }, love: -1 } }

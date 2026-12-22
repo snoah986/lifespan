@@ -22,6 +22,7 @@ import type { CourtCase, Incident } from '../contracts/incidents';
 import type { WorldEconomyState } from '../contracts/economy';
 import type { SportCareerState } from '../contracts/sport';
 import type { CrimeWorldState } from '../contracts/crime';
+import type { PublicLifeState } from '../systems/fameTypes';
 import type { FameLayerState, InventoryItem, PressState, SocialState } from '../contracts/fame';
 import type { ChapterRecord, DoorRecord } from '../contracts/lifePages';
 
@@ -904,6 +905,8 @@ export interface GameState {
   crimeWorld?: CrimeWorldState;
   /** Fame as a layer on everything (contracts/fame.ts). */
   fameLayer?: FameLayerState;
+  /** Headlines, deals and applications around the fame layer (systems/fameTypes.ts). */
+  publicLife?: PublicLifeState;
   social?: SocialState;
   inventory?: InventoryItem[];
   press?: PressState;

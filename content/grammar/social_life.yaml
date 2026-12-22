@@ -1,0 +1,77 @@
+# Posts, replies and messages. {what} is the thing in the player's life the post is about, {first} the player,
+# {npc} the person writing, {district} home, {app} the platform, {fact} a plain fact from the post's subject.
+# Looked up by name in src/systems/socialLife.ts.
+kind: grammar
+id: social_life
+rules:
+  # The player's captions, by tone
+  social_caption_humble:
+    - "{what}. Still not sure how."
+    - "{what}. Thank you to everyone who put up with me."
+    - "{what}. My mum says well done, so that’s that."
+    - "So, {what}. Back to normal tomorrow."
+  social_caption_flex:
+    - "{what}. Told you."
+    - "{what}. Some people talk."
+    - "{what}. And that’s just this month."
+    - "Remember when you said I couldn’t? {what}."
+  social_caption_cryptic:
+    - "Funny who goes quiet when things change."
+    - "{what}. You know who you are."
+    - "Some things you only learn once."
+    - "Not saying anything. Just: {what}."
+  social_caption_grateful:
+    - "{what}. Couldn’t have done it without the people around me."
+    - "Lucky, and I know it. {what}."
+    - "{what}. To everyone in {district}: this one is yours too."
+  social_caption_day_humble: ["Rain in {district}. Tea. That’s the news.", "Nothing to report from {district}. It was lovely.", "Quiet week. I’ll take it."]
+  social_caption_day_flex: ["Another week, still the best-dressed person in {district}.", "{district} looks better with me in it."]
+  social_caption_day_cryptic: ["Noted.", "Some of you are very loud for people with nothing to say.", "Watch this space. Or don’t."]
+  social_caption_day_grateful: ["Good people in {district}. That’s the post.", "Walked home the long way. Grateful for the street I live on."]
+  social_caption_trend: ["{trend}. Everyone else has, so.", "Fine. {trend}.", "{trend}: my entry, and I’m sorry."]
+  social_caption_advert: ["Been using {brand} for a while now. (This is an advert.)", "{brand} asked me to say something nice, and paid me. It is, though. (Advert.)"]
+  social_caption_collab: ["Me and {npc}. Long overdue.", "{npc} came round. We made this.", "Two idiots from {district}. One is {npc}."]
+  social_caption_sorry: ["I got that one wrong. I’m sorry.", "That post was unkind, and I shouldn’t have written it."]
+
+  # People who know the player, in their own voice
+  social_known_parent: ["So proud of you {first}. Ring your mother. This is your mother.", "Is this where I write it? Well done love.", "Lovely. Are you eating?", "Your nan would have framed this."]
+  social_known_family: ["The whole family is going mad about this {first}", "About time someone in this family did something", "You still owe me a tenner though", "Look at you!"]
+  social_known_partner: ["You left your keys here. Also: proud of you.", "I was there. It was better than it looks.", "The washing-up is also a milestone."]
+  social_known_friend: ["Knew you when you were nobody. You still are, to me", "Get in, {first}", "Drinks. You’re paying.", "Couldn’t happen to a nicer idiot"]
+  social_known_work: ["Does this mean you’re not in Monday", "Well deserved {first}", "The whole floor has seen this, by the way"]
+  social_known_rival: ["Some of us remember how you really got here", "Funny. You never mentioned who helped you.", "Enjoy it while it lasts", "Interesting version of events"]
+  social_known_worried: ["Are you alright? Ring me.", "Take this down {first}. Seriously.", "I’m not angry, I’m on my way round"]
+
+  # Strangers reacting to what the post is about
+  social_crowd_love_work: ["This got me through a night shift", "Been here since the beginning. Well, since March", "{fact}. Deserved every bit of it", "Ok this is actually good"]
+  social_crowd_love_sport: ["{fact}. What a player", "My lad has your name on his back", "Best thing to happen to that club in years", "See you Saturday"]
+  social_crowd_love_politics: ["Finally one who answers a letter", "Voted for you. Don’t make me regret it", "Come to {district} and say that. No, really, please come"]
+  social_crowd_love_family: ["Congratulations! {district} is thrilled", "This is the only good thing on here today", "Beautiful news"]
+  social_crowd_love_trouble: ["Everyone deserves a fair hearing", "Head up. People have short memories", "Whatever they say, you were kind to my dad once"]
+  social_crowd_love_day: ["Honestly, same", "This is my favourite account", "{district} represent"]
+  social_crowd_neutral_work: ["Who is this and why is it on my page", "{fact}? Alright", "It’s fine", "Prefer the old stuff"]
+  social_crowd_neutral_sport: ["Good, but have you seen the fixture list", "{fact}. Let’s see it in February", "Not even my team. Fair play"]
+  social_crowd_neutral_politics: ["And the bins?", "Source?", "Words. We’ll see"]
+  social_crowd_neutral_family: ["Is this news", "Nice coat", "Congrats I suppose"]
+  social_crowd_neutral_trouble: ["Waiting for the other side of this", "What actually happened", "{fact}. Right."]
+  social_crowd_neutral_day: ["ok", "First", "Why am I up"]
+  social_crowd_heat_work: ["{fact} and still can’t reply to people", "Must be nice to be paid for that", "Heard it, saw it, want the time back"]
+  social_crowd_heat_sport: ["{fact}? Against who, a pub side?", "You disappeared in the second half", "Overpaid. Next."]
+  social_crowd_heat_politics: ["Resign", "Funny how you never post the voting record", "My street has had no lights since you got in"]
+  social_crowd_heat_family: ["Nobody asked", "Imagine posting this while people can’t pay the rent", "It won’t last"]
+  social_crowd_heat_trouble: ["Shouldn’t you be talking to a lawyer instead of us", "{fact}. We haven’t forgotten", "The nerve"]
+  social_crowd_heat_day: ["Some of us work", "Was this meant to be deep", "Delete your account"]
+
+  # Messages
+  social_dm_chat: ["Saw your post. Made me laugh on the bus.", "How are you, really? Not the version on here.", "Are you about on Sunday?", "Your {what} is all anyone talks about round here."]
+  social_dm_old_friend: ["{first}? It’s {npc}. It’s been years. I found you on {app}. How did it all turn out?", "I don’t know if you’ll remember me. {npc}. I always wondered what happened to you."]
+  social_dm_loan: ["This is embarrassing, so I’ll just say it. I’m short this month: {amount}. I’d pay you back. {npc}", "I wouldn’t ask if I had anyone else. {amount}, just till things settle."]
+  social_dm_collab: ["We should do something together. Your crowd, my crowd, one afternoon.", "Been watching your page. Fancy making something? Nothing fancy."]
+  social_dm_journalist: ["I write for {outlet}. I’d like to hear your side of things. Twenty minutes, on the record.", "{npc}, {outlet}. We’re running something about you either way. Better with you in it."]
+  social_dm_brand: ["{npc} here, I look after partnerships at {brand}. We think you’re a fit. There’s an offer on your deals page.", "Hello! {brand} would like to pay you for some posts. I’ve sent the terms over."]
+  social_dm_scam: ["CONGRATULATIONS your account is chosen for badge! Send password and small fee to confirm", "Hello dear I am manager of {app} prize office. Kindly pay {amount} to release your winnings", "Your account will be closed TODAY unless you log in at this link"]
+  social_dm_reply_kind: ["Good to hear from you. Truly.", "You daft thing. Come round.", "I’m all right. Better for that."]
+
+  # Verification decisions
+  social_badge_yes: ["We have confirmed this account belongs to a notable person. The badge appears today."]
+  social_badge_yes_paid: ["Your payment and identity check went through. The badge appears today."]

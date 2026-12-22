@@ -1,0 +1,103 @@
+# Phones by era: parody names; prices are single retail anchors from docs/research/fame/item_prices_by_era.md §2 (S6–S19)
+# in the money of that year. The game moves a price between anchors with the price index and converts it for US and
+# German shops, so those are estimates.
+kind: devices
+id: devices_by_era
+devices:
+  - id: home_handset
+    name: Hallway telephone
+    kind: landline
+    from: 1945
+    capabilities: [calls]
+    ageingYears: 25
+    price: { amount: 1200, unit: old_pence, year: 1955 }
+    confidence: medium
+    sources: [{ title: "Retrospective 1950s prices (S6): telephone installation £5", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: brick_mobile
+    name: Halberd portable telephone
+    kind: mobile
+    from: 1985
+    to: 1991
+    capabilities: [calls]
+    ageingYears: 5
+    price: { amount: 195000, unit: pence, year: 1987 }
+    confidence: medium
+    sources: [{ title: "Mobile phone price history (S13): £3,000 in 1985, £1,950 in 1987", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: pocket_beeper
+    name: Bleep pocket pager
+    kind: pager
+    from: 1985
+    to: 2001
+    capabilities: [texts]
+    ageingYears: 8
+    price: { amount: 9000, unit: pence, year: 1988 }
+    confidence: low
+    sources: [{ title: "No pager price was found in the research brief; the price is an estimate", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: digital_mobile
+    name: Nordfon 101
+    kind: mobile
+    from: 1992
+    to: 1997
+    capabilities: [calls, texts]
+    ageingYears: 4
+    price: { amount: 44900, unit: pence, year: 1992 }
+    confidence: low
+    sources: [{ title: "Mobile phone price history (S13, S24): £449 in 1992", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: prepay_mobile
+    name: Nordfon pay-as-you-go
+    kind: mobile
+    from: 1998
+    to: 2009
+    capabilities: [calls, texts]
+    ageingYears: 4
+    price: { amount: 6999, unit: pence, year: 1998 }
+    confidence: medium
+    sources: [{ title: "Pre-pay handset £69.99 including £10 of calls, 1998 (S14)", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: camera_mobile
+    name: Nordfon flip with a camera
+    kind: mobile
+    from: 2003
+    to: 2010
+    capabilities: [calls, texts, camera]
+    ageingYears: 3
+    price: { amount: 15000, unit: pence, year: 2004 }
+    confidence: low
+    sources: [{ title: "Average handset £72.50 in 2000 (S18); a camera model is priced above it as an estimate", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: keyboard_mobile
+    name: Bramble keyboard phone
+    kind: smartphone
+    from: 2005
+    to: 2014
+    capabilities: [calls, texts, camera, internet]
+    ageingYears: 4
+    price: { amount: 24000, unit: pence, year: 2007 }
+    confidence: low
+    sources: [{ title: "Keyboard phones, discontinued 2016 (S5); the price is an estimate", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: smartphone
+    name: Pear touchscreen phone
+    kind: smartphone
+    from: 2007
+    to: 2018
+    capabilities: [calls, texts, camera, internet, apps, video, payments, location]
+    ageingYears: 3
+    price: { amount: 26900, unit: pence, year: 2007 }
+    confidence: high
+    sources: [{ title: "First touchscreen smartphone: £269 with an 18-month contract, UK launch 2007 (S19)", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: big_smartphone
+    name: Pear Max
+    kind: smartphone
+    from: 2019
+    capabilities: [calls, texts, camera, internet, apps, video, streaming, payments, location]
+    ageingYears: 4
+    price: { amount: 35500, unit: pence, year: 2020 }
+    confidence: medium
+    sources: [{ title: "Average mobile handset £355 in 2020 (S18)", publisher: LIFESPAN research brief C-FM-01 }]
+  - id: budget_smartphone
+    name: Kite Lite
+    kind: smartphone
+    from: 2012
+    capabilities: [calls, texts, camera, internet, apps, video, payments, location]
+    ageingYears: 2
+    price: { amount: 11900, unit: pence, year: 2016 }
+    confidence: low
+    sources: [{ title: "A cheap handset well under the 2020 average (S18); the price is an estimate", publisher: LIFESPAN research brief C-FM-01 }]
