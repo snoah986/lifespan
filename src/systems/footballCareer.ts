@@ -1,100 +1,79 @@
 /**
- * Football career beats: what happens between matchdays once there is a club that pays (non-league and up).
+ * What happens at a club between matchdays once it pays: contract talks, a slump, a rival for the shirt, being dropped.
  *
  * - Manager trust (0–100) decides the role: starter, rotation or bench. Bench players get fewer games.
- * - Dressing-room mood (0–100) nudges form and decides how a dressing room reacts to a transfer request.
- * - Contract talks, transfer bids, slumps, a rival for the shirt and being dropped arrive as one card at a time,
- *   with a cooling-off period, so a season is a story rather than a loop of identical matchdays.
+ * - Dressing-room mood (0–100) nudges form.
+ * - One card at a time, with a cooling-off period, so a season is a story rather than a loop.
  *
- * Pure: rolls use the `events` stream (and `npc` for the rival's name).
+ * Transfers and expiring contracts live in footballTransfers.ts. Pure: rolls use `events` (`npc` for the rival).
  */
 import { beatRoll } from '../engine/depthState';
-import { log, systemCard } from '../engine/events';
+import { systemCard } from '../engine/events';
+import { formatMoney, multiply } from '../engine/money';
 import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from '../engine/sim';
-import { multiply } from '../engine/money';
 import type { Card, FootballLife } from '../engine/state';
-import { clubName, moveUp, nextRung, push, tierLabel, weeklyAverage, type FootballTier } from './football';
-import type { Region } from '../world/countries';
+import { adoptClub, clubById, clubByName, competitionOf, ladderOf, levelStandard } from './footballClubs';
+import { ability, averageWage, ensureFootball, findClub, signContract, wageAt } from './footballCore';
+import { nudgeClub, trustOf } from './footballMatch';
+import { push } from './football';
+import { AGENTS, completeMove, ensureAgent, personName, ruleFor, transferBlocked } from './footballTransfers';
 
-export type Role = 'starter' | 'rotation' | 'bench';
+export { moodOf, nudgeClub, roleOf, trustOf, type Role } from './footballMatch';
 
 /** Days between career beats. */
 export const BEAT_GAP_DAYS = 150;
+/** Contract talks open this long before the end. */
+const TALKS_DAYS = 200;
 
-export const trustOf = (f: FootballLife): number => f.trust ?? 50;
-export const moodOf = (f: FootballLife): number => f.mood ?? 60;
-
-export function roleOf(f: FootballLife): Role {
-  if (f.tier < 2) return 'starter';
-  const trust = trustOf(f);
-  if (f.contract?.minutes && trust >= 30) return trust >= 65 ? 'starter' : 'rotation';
-  return trust >= 65 ? 'starter' : trust >= 40 ? 'rotation' : 'bench';
-}
-
-export function nudgeClub(f: FootballLife, d: { trust?: number; mood?: number }): void {
-  if (d.trust) f.trust = clamp(trustOf(f) + d.trust, 0, 100);
-  if (d.mood) f.mood = clamp(moodOf(f) + d.mood, 0, 100);
-}
-
-const PRO_CLUBS: Record<Region, readonly string[]> = {
-  uk: ['Northbridge City', 'Thamesmead United', 'Kingsferry Rovers', 'Ashworth Albion', 'Wexley Athletic', 'Harbour Town'],
-  us: ['Hudson FC', 'Brooklyn Harbor SC', 'Lakeshore United', 'Bay Union', 'Desert Rangers', 'Capital City SC'],
-  de: ['SV Spreetal', 'FC Havelland 09', 'Union Moabit', 'Borussia Elbufer', 'Rot-Weiß Rheinau', 'TSV Isartal'],
-};
-
-function proClub(sim: Sim, not?: string): string {
-  const list = PRO_CLUBS[sim.state.region].filter((c) => c !== not);
-  return sim.rng.events.pick(list);
-}
-
-function beat(sim: Sim, kind: string, title: string, body: string, choices: Card['choices'], bidder?: string): Card {
-  const card = systemCard(sim, kind, { title, body, category: 'career', interrupt: 'people', choices, significance: 3 });
-  if (bidder) card.roles = { bidder };
-  return card;
+function beat(sim: Sim, kind: string, title: string, body: string, choices: Card['choices']): Card {
+  return systemCard(sim, kind, { title, body, category: 'career', interrupt: 'people', choices, significance: 3 });
 }
 
 /** At most one beat per call, after a cooling-off period. Order: crises first, then opportunities. */
 export function careerBeat(sim: Sim, f: FootballLife, days: number): Card | undefined {
   const age = playerAge(sim);
-  if (f.tier < 2 || age < 16 || f.stopped || f.offer || f.matchday) return undefined;
+  if (f.tier < 2 || age < 16 || f.stopped || f.offer || f.matchday || f.me?.story) return undefined;
   const s = sim.state;
+  const me = ensureFootball(sim, f);
   // A slump is counted every check, beat or no beat.
   f.slump = f.form < 35 ? (f.slump ?? 0) + 1 : 0;
+  const c = me.contract;
+  if (me.fullTime && c && !c.onLoanFrom && c.untilDay - s.day < TALKS_DAYS && c.untilDay > s.day && !(f.lastBeatDay !== undefined && s.day - f.lastBeatDay < 60)) {
+    const club = clubById(s, f.clubId)!;
+    const comp = competitionOf(sim, club);
+    if (comp && age < 35 && ability(sim, me) > levelStandard(club.country, club.ladder, comp) - 1.5 && me.stance !== 'wants_out') {
+      f.lastBeatDay = s.day;
+      return contractCard(sim, f);
+    }
+  }
   if (f.lastBeatDay !== undefined && s.day - f.lastBeatDay < BEAT_GAP_DAYS) return undefined;
   const odds = Math.min(1, days / 90) * 0.5;
   let card: Card | undefined;
   if (trustOf(f) < 30 && beatRoll(sim, 'fb_dropped', 0.7)) card = droppedCard(sim, f);
   else if ((f.slump ?? 0) >= 2) card = slumpCard(sim, f);
-  else if (!f.contract || f.contract.until - s.day < 120) card = beatRoll(sim, 'fb_contract', odds * 1.5) ? contractCard(sim, f) : undefined;
-  else if (f.buzz >= 50 && f.form >= 58 && beatRoll(sim, 'fb_transfer', odds)) card = transferCard(sim, f, 'form');
-  else if (!f.rival && beatRoll(sim, 'fb_rival', odds * 0.5)) card = rivalCard(sim, f);
+  else if (me.fullTime && !f.rival && beatRoll(sim, 'fb_rival', odds * 0.4)) card = rivalCard(sim, f);
   if (card) f.lastBeatDay = s.day;
   return card;
 }
 
 function contractCard(sim: Sim, f: FootballLife): Card {
-  const renewing = Boolean(f.contract);
-  return beat(sim, 'football_contract', renewing ? 'Contract talks' : 'Your first contract', `${f.club} want you on paper. Your agent has three ways to play it.`, [
-    { id: 'long_minutes', label: 'Long deal, guaranteed minutes', hint: 'Three years. Less money, a shirt you can count on.', tags: ['+Minutes', '+Manager trust', '-Wage'] },
-    { id: 'short_wage', label: 'Short deal, bigger wage', hint: 'One year. More money now, less security.', tags: ['+Wage', '-Security'] },
-    { id: 'push_move', label: 'Hold out for a move', hint: 'Let it be known you want out. Bids may come; goodwill goes.', tags: ['+Transfer chance', '-Manager trust', '-Dressing room'] },
+  const me = f.me!;
+  const agent = ensureAgent(sim, me);
+  const club = clubById(sim.state, f.clubId)!;
+  const base = multiply(wageAt(sim, f, club), agent ? AGENTS[agent.kind].wage : 1);
+  const wage = (x: number) => `${formatMoney(multiply(base, x), { date: sim.state.day, style: 'compact' })} a week`;
+  const who = agent ? `${personName(sim.state.npcs[agent.npcId])} has three ways to play it.` : 'The chairman offers you a chair and three ways to play it.';
+  return beat(sim, 'football_contract', `Contract talks: ${f.club}`, `${f.club} want you for longer. ${who}`, [
+    { id: 'long_minutes', label: 'Long deal, guaranteed minutes', hint: `Four years, ${wage(0.93)}, and a shirt you can count on.`, tags: ['+Minutes', '+Manager trust', '-Wage'] },
+    { id: 'short_wage', label: 'Short deal, bigger wage', hint: `One more year, ${wage(1.15)}.`, tags: ['+Wage', '-Security'] },
+    { id: 'push_move', label: 'Let it run down', hint: 'Sign nothing. See who rings when it ends.', tags: ['+Transfer chance', '-Manager trust', '-Dressing room'] },
   ]);
 }
 
-function transferCard(sim: Sim, f: FootballLife, why: 'form' | 'request'): Card {
-  const up = nextRung(sim, f.tier, playerAge(sim));
-  const bidder = up !== undefined && up > f.tier ? clubName(sim, up) : proClub(sim, f.club);
-  return beat(sim, 'football_transfer', 'A bigger club bids', `${bidder} have made an offer${why === 'request' ? ' since you made it known you would listen' : ''}. ${f.club} will let you go for the right fee.`, [
-    { id: 'move', label: 'Take the move', hint: 'A bigger stage, more money, and a squad that does not know your name.', tags: ['Step up', '+Wage', 'Bench risk'] },
-    { id: 'stay_hero', label: 'Stay and lead', hint: 'Turn it down publicly. The fans sing your name.', tags: ['+Manager trust', '+Dressing room', '-Scout buzz'] },
-    { id: 'stay_raise', label: 'Stay, for a raise', hint: 'Use the bid to get paid. The manager remembers who asked.', tags: ['+Wage', '-Manager trust'] },
-  ], bidder);
-}
-
 function slumpCard(sim: Sim, f: FootballLife): Card {
-  return beat(sim, 'football_slump', 'A bad run', `Form ${Math.round(f.form)}. The ball bounces off you. The forums have opinions.`, [
+  return beat(sim, 'football_slump', 'A bad run', 'Nothing comes off. The ball bounces off you, and the people behind the dugout have opinions.', [
     { id: 'extra_training', label: 'Extra sessions', hint: 'Stay behind every day until it comes back.', tags: ['+Form', '+Fatigue'] },
-    { id: 'sports_psych', label: 'See a sports psychologist', hint: 'Two weeks’ pay. The head is a muscle too.', tags: ['+Form', '-Stress', 'Costs cash'] },
+    { id: 'sports_psych', label: 'Talk to somebody', hint: 'Two weeks’ pay. The head is a muscle too.', tags: ['+Form', '-Stress', 'Costs cash'] },
     { id: 'go_public', label: 'Talk to the press', hint: 'Say what you think about your service. Loudly.', tags: ['+Scout buzz', '-Manager trust', '+Press heat'] },
   ]);
 }
@@ -102,7 +81,7 @@ function slumpCard(sim: Sim, f: FootballLife): Card {
 function rivalCard(sim: Sim, f: FootballLife): Card {
   const npc = createNpc(sim, sim.rng.npc, { birthDay: birthDayForAge(sim, sim.rng.npc, Math.max(17, playerAge(sim) - 1)), context: 'work', bond: 'acquaintance', relationship: -10, occupation: 'a footballer' });
   f.rival = { name: `${npc.firstName} ${npc.surname}`, since: sim.state.day };
-  const card = beat(sim, 'football_rival', 'Someone wants your shirt', `${npc.firstName} ${npc.surname} signs in the window, plays your position and has already told a journalist about it.`, [
+  const card = beat(sim, 'football_rival', 'Someone wants your shirt', `${npc.firstName} ${npc.surname} signs for ${f.club}, plays your position and has already told a journalist about it.`, [
     { id: 'outwork', label: 'Outwork them', hint: 'First in, last out.', tags: ['+Form', '+Fatigue', 'Keep the shirt'] },
     { id: 'clear_air', label: 'Clear the air', hint: 'A coffee and an honest chat. Rivals can be teammates.', tags: ['+Dressing room', 'Rivalry cools'] },
     { id: 'press_leak', label: 'Brief against them', hint: 'A quiet word to a reporter.', tags: ['-Rival', '-Dressing room', '+Press heat'] },
@@ -112,10 +91,11 @@ function rivalCard(sim: Sim, f: FootballLife): Card {
 }
 
 function droppedCard(sim: Sim, f: FootballLife): Card {
-  return beat(sim, 'football_dropped', 'Dropped', `Your name is not on the teamsheet. Manager trust ${Math.round(trustOf(f))}/100.`, [
+  const loans = f.tier === 4 && ruleFor(sim, 'loan') && !f.me?.contract?.onLoanFrom;
+  return beat(sim, 'football_dropped', 'Dropped', 'Your name is not on the teamsheet. The manager looks at the wall behind you when he says so.', [
     { id: 'knuckle_down', label: 'Knuckle down', hint: 'Say nothing. Train harder. Wait.', tags: ['+Manager trust', 'Slow'] },
     { id: 'demand_answers', label: 'Knock on the manager’s door', hint: 'Ask why. It goes one way or the other.', tags: ['Trust ±10', 'Coin flip'] },
-    { id: 'loan', label: 'Ask for a loan move', hint: 'Drop a level and play every week.', tags: ['-Level', '+Minutes', 'Fresh start'] },
+    ...(loans ? [{ id: 'loan', label: 'Ask for a loan move', hint: 'Drop a level and play every week.', tags: ['-Level', '+Minutes', 'Fresh start'] }] : []),
   ]);
 }
 
@@ -123,61 +103,35 @@ function droppedCard(sim: Sim, f: FootballLife): Card {
 export function resolveCareerBeat(sim: Sim, card: Card, choiceId: string): { text: string; cards: Card[] } {
   const f = sim.state.player.football;
   if (!f || f.stopped) return { text: 'Football is behind you now.', cards: [] };
+  const me = ensureFootball(sim, f);
   const s = sim.state;
   const rng = sim.rng.events;
-  const week = weeklyAverage(sim);
   switch (card.eventId) {
     case 'football_contract': {
+      const agent = me.agent ? AGENTS[me.agent.kind].wage : 1;
       if (choiceId === 'long_minutes') {
-        f.contract = { until: s.day + 3 * 365, wageMult: 0.9, minutes: true };
+        signContract(sim, f, { years: 4, mult: 0.93 * agent, minutes: true });
         nudgeClub(f, { trust: 8 });
-        push(f, 'Signed: 3 years, minutes promised');
-        return { text: 'Three years and a promise of games. Your agent sighs at the number; your mum frames the photo.', cards: [] };
+        push(f, 'Signed: 4 years, minutes promised');
+        return { text: `${formatMoney(me.contract!.weeklyWage, { date: s.day })} a week for four years, and a promise of games. Somebody at home frames the photo.`, cards: [] };
       }
       if (choiceId === 'short_wage') {
-        f.contract = { until: s.day + 365, wageMult: 1.3, minutes: false };
+        signContract(sim, f, { years: 1, mult: 1.15 * agent });
         nudgeClub(f, { trust: -3 });
-        addMoney(sim, multiply(week, f.tier === 4 ? 12 : 2));
         push(f, 'Signed: 1 year, top wage');
-        return { text: 'One year, the best money in the building, and a signing-on fee. Next summer is somebody else’s problem.', cards: [] };
+        return { text: `One year at ${formatMoney(me.contract!.weeklyWage, { date: s.day })} a week. Next summer is somebody else’s problem.`, cards: [] };
       }
-      f.contract = { until: s.day + 180, wageMult: 1, minutes: false };
-      nudgeClub(f, { trust: -12, mood: -6 });
-      f.buzz = clamp(f.buzz + 10, 0, 100);
-      push(f, 'Asked for a move');
-      log(sim, { kind: 'event', title: 'Transfer request', text: `Let it be known at ${f.club} that you want out.`, significance: 2, eventId: 'football_transfer_request' });
-      return { text: 'Word gets round by lunch. The kit man stops saying good morning.', cards: rng.chance(0.55) ? [transferCard(sim, f, 'request')] : [] };
+      nudgeClub(f, { trust: -8, mood: -4 });
+      push(f, 'Letting the contract run down');
+      return { text: 'You sign nothing. The kit man stops saying good morning.', cards: [] };
     }
     case 'football_transfer': {
-      const bidder = card.roles.bidder ?? proClub(sim, f.club);
-      if (choiceId === 'move') {
-        const up = nextRung(sim, f.tier, playerAge(sim));
-        let text: string;
-        if (up !== undefined && up > f.tier) text = moveUp(sim, f, up as FootballTier, bidder);
-        else {
-          f.club = bidder;
-          addMoney(sim, multiply(week, f.tier === 4 ? 20 : 3));
-          log(sim, { kind: 'milestone', title: `Transfer: ${bidder}`, text: `Signed for ${bidder}.`, significance: 3, eventId: 'football_transfer' });
-          text = `You sign for ${bidder}. New city, new shirt, a signing-on fee.`;
-        }
-        f.trust = 40;
-        f.mood = 50;
-        f.rival = undefined;
-        f.contract = { until: s.day + 2 * 365, wageMult: 1.15, minutes: false };
-        push(f, `Transfer: ${bidder}`);
-        if (s.player.paths.fame.active) s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) + 2, 0, 100);
-        return { text: `${text} Nobody in the dressing room knows your name yet: you start on the bench.`, cards: [] };
-      }
-      if (choiceId === 'stay_hero') {
-        nudgeClub(f, { trust: 10, mood: 8 });
-        f.buzz = Math.round(f.buzz * 0.6);
-        push(f, `Turned down ${bidder}`);
-        return { text: 'You turn it down on camera. The fans make a banner. The scouts find someone else to watch.', cards: [] };
-      }
-      nudgeClub(f, { trust: -5 });
-      f.contract = { until: Math.max(f.contract?.until ?? s.day, s.day + 2 * 365), wageMult: (f.contract?.wageMult ?? 1) + 0.2, minutes: f.contract?.minutes ?? false };
-      push(f, 'Stayed, for a raise');
-      return { text: 'The bid becomes a pay rise. The manager signs off on it with the face of a man who will remember.', cards: [] };
+      // A bid card from a save made before the clubs had names of their own.
+      const name = card.roles.bidder;
+      const to = (name ? clubByName(s, s.country, name) ?? adoptClub(sim, s.country, ladderOf(sim), name, { level: 2 }) : undefined) ?? findClub(sim, 4, { key: 'old-bid', not: f.clubId });
+      if (choiceId === 'move' && to && competitionOf(sim, to)) return { text: completeMove(sim, f, { club: to, kind: 'transfer', terms: { years: 2 } }), cards: [] };
+      nudgeClub(f, { trust: choiceId === 'stay_hero' ? 10 : -5 });
+      return { text: 'You stay. The bidders find somebody else to watch.', cards: [] };
     }
     case 'football_slump': {
       f.slump = 0;
@@ -187,7 +141,7 @@ export function resolveCareerBeat(sim: Sim, card: Card, choiceId: string): { tex
         return { text: 'Two hundred shots a day after training. It starts going in again, and your legs hate you.', cards: [] };
       }
       if (choiceId === 'sports_psych') {
-        addMoney(sim, multiply(week, -2));
+        addMoney(sim, multiply(me.fullTime && me.contract ? me.contract.weeklyWage : averageWage(sim), me.fullTime ? -2 : -0.5));
         f.form = clamp(f.form + 6, 0, 100);
         s.player.stress = clamp(s.player.stress - 10, 0, 100);
         return { text: 'Six sessions in a quiet room. You stop replaying the misses at three in the morning.', cards: [] };
@@ -225,19 +179,14 @@ export function resolveCareerBeat(sim: Sim, card: Card, choiceId: string): { tex
         nudgeClub(f, { trust: 8 });
         return { text: 'Head down, mouth shut, best in training. The manager notices, slowly.', cards: [] };
       }
-      if (choiceId === 'demand_answers') {
-        const won = rng.chance(0.5);
-        nudgeClub(f, { trust: won ? 10 : -10, mood: won ? 2 : -4 });
-        return { text: won ? 'You say your piece. He respects it. You start on Saturday.' : 'You say your piece. He does not enjoy it. You are not on the bench either.', cards: [] };
+      if (choiceId === 'loan') {
+        me.stance = 'wants_loan';
+        me.stanceDay = s.day;
+        return { text: transferBlocked(sim, 'commit') ? 'You ask. He nods at the wall.' : 'He says he will make some calls. For once it sounds true.', cards: [] };
       }
-      const down = Math.max(2, f.tier - 1) as FootballTier;
-      const loanClub = clubName(sim, down);
-      f.trust = 70;
-      f.mood = 60;
-      push(f, `Loan: ${loanClub}`);
-      if (down < f.tier) f.tier = down;
-      f.club = loanClub;
-      return { text: `A season at ${loanClub}, ${tierLabel(sim, f.tier).toLowerCase()}. You play every week.`, cards: [] };
+      const won = rng.chance(0.5);
+      nudgeClub(f, { trust: won ? 10 : -10, mood: won ? 2 : -4 });
+      return { text: won ? 'You say your piece. He respects it. You start on Saturday.' : 'You say your piece. He does not enjoy it. You are not on the bench either.', cards: [] };
     }
   }
   return { text: '', cards: [] };

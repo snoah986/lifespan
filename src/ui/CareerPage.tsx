@@ -6,12 +6,28 @@ import { formatMoney } from '../engine/money';
 import { fullName, weeklyWage } from '../engine/sim';
 import { workBoss } from '../systems/career';
 import { CAREER_MOVES, careerMoveBlocker, careerPowerMove, workStanding, workingLife, workmates, type CareerMove } from '../systems/careerOverview';
+import { footballIsLiving, footballIsMain, footballJob, footballWage } from '../systems/footballPay';
 import type { PageId } from './frame/sections';
 import { Portrait } from './frame/Portrait';
 import { PersonLink } from './frame/Profiles';
 import { subjectOf } from './frame/YouPanel';
 import { Action, Group } from './kit';
 import './career.css';
+
+/** Football is the living, or the better paid half of it: the work itself is on the Football page. */
+function FootballWork({ game, onPage }: { game: Game; onPage: (page: PageId) => void }) {
+  const s = game.state;
+  const work = footballJob(s);
+  if (!work) return null;
+  return (
+    <Group title={work.title} meta={work.club}>
+      <p className="meta">
+        Paid {formatMoney(footballWage(s), { date: s.day })} a week before tax, under contract until {work.until}. There is no office: matches, training and terms are on the Football page.
+      </p>
+      <Action label="Go to Football" hint="The next match, the table and your contract." onClick={() => onPage('football')} />
+    </Group>
+  );
+}
 
 const feeling = (n: number) => (n >= 50 ? 'On your side.' : n >= 15 ? 'You get on.' : n > -15 ? 'Civil, no more than that.' : n > -45 ? 'Does not trust you.' : 'Would be glad to see you go.');
 
@@ -33,6 +49,7 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
   };
   return (
     <div className="career-page">
+      {footballIsMain(s) && <FootballWork game={game} onPage={onPage} />}
       {standing ? (
         <section className="career-now">
           <p className="career-doing">{standing.doing}</p>
@@ -40,7 +57,7 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
           <p className="meta">{formatMoney(weeklyWage(sim), { date: s.day })} a week. Your review is every {standing.review}.</p>
         </section>
       ) : (
-        !s.player.retired && game.age >= 15 && <Action label="Look for work" hint="What is going, what it pays, and what they want." onClick={() => onPage('market')} />
+        !s.player.retired && game.age >= 15 && !footballIsLiving(s) && <Action label="Look for work" hint="What is going, what it pays, and what they want." onClick={() => onPage('market')} />
       )}
 
       {note && <p className="result-note" role="status">{note}</p>}

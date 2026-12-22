@@ -128,7 +128,7 @@ export function marryIntoRoyalty(sim: Sim, npcId: string, prenup: boolean): { ok
     treasuryWeeks: 3,
   };
   foundCourt(sim);
-  s.partner = { ...(s.partner ?? { living: 'separate', finances: 'separate', prenup: false, strain: 0, sharedHomeWeeks: 0, incomeWeeks: 0 }), prenup };
+  s.partner = { ...(s.partner ?? { living: 'separate', finances: 'separate', prenup: false, strain: 0 }), prenup };
   headline(sim, 'A royal marriage', `${s.player.firstName} ${s.player.surname} marries ${npc.firstName} ${npc.surname}. The palace issues a short statement.`);
   log(sim, { kind: 'milestone', title: 'Married into the royal house', text: `You are now a royal consort. The title is real; the power is not, yet.`, significance: 5, eventId: 'royal_marriage' });
   return { ok: true, text: prenup ? 'The prenup is signed in a room with two lawyers and no photographers. You are a consort, with terms.' : 'You marry into the house. The title arrives before the wedding cake.' };

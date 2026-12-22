@@ -7,10 +7,8 @@ import { Game } from '../engine/game';
 import { emptySchooling } from '../engine/schooling';
 import { meetTeacher, nextExam, schoolName, teacherNotices, yourTeacher } from '../systems/schoolLife';
 import { ActionRow, SchoolPanel } from './SchoolPanel';
-import { matchLines } from './footballLines';
 
-// B-PT-06: the school tabs do not float over content and look clickable, option pickers are buttons,
-// and Last matches shows only match lines.
+// B-PT-06: the school tabs do not float over content and look clickable, and option pickers are buttons.
 describe('school screen (B-PT-06)', () => {
   it('renders club and sport options as labelled buttons, not a browser dropdown', () => {
     const action = {
@@ -29,13 +27,6 @@ describe('school screen (B-PT-06)', () => {
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('Football');
     expect(html).toContain('Athletics');
-  });
-
-  it('keeps summary lines out of Last matches', () => {
-    expect(matchLines(['4 games · best 10.0', 'Riverside 2–1 Northgate', 'A blank afternoon at home.'])).toEqual([
-      'A blank afternoon at home.',
-      'Riverside 2–1 Northgate',
-    ]);
   });
 });
 

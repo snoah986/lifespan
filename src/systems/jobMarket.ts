@@ -8,6 +8,7 @@
  * and promotions alike: two years for the middle rung, six for the top. A good degree or internships (careerDoor's
  * start level) count as the experience for the middle rung.
  */
+import { athleteJobIsFootball, footballBarsJobs } from './footballPay';
 import { roomFor } from './week';
 import { yearOfDay } from '../engine/calendar';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
@@ -150,6 +151,8 @@ function marketClosed(sim: Sim): string | undefined {
   const p = sim.state.player;
   if (sim.state.ended) return 'The story is over.';
   if (p.retired) return 'You are retired.';
+  const football = footballBarsJobs(sim.state);
+  if (football) return football;
   if (pathOccupied(sim)) return 'Your other life takes all your time.';
   if (p.education.stage !== 'finished') return 'Finish your education first.';
   const age = playerAge(sim);
@@ -166,6 +169,7 @@ export function jobMarket(sim: Sim): JobMarketView {
   const waitDays = last === undefined ? 0 : Math.max(0, last + APPLICATION_GAP_DAYS - s.day);
   const vacancies: Vacancy[] = [];
   for (const c of CAREERS) {
+    if (c.id === 'athlete' && athleteJobIsFootball(sim.state)) continue;
     if ((c.years?.from !== undefined && year < c.years.from) || (c.years?.to !== undefined && year > c.years.to)) continue;
     const rungs = ([2, 1, 0] as const).map((l) => assessVacancy(sim, c, l));
     const own = s.player.job?.careerId === c.id ? s.player.job.level : -1;

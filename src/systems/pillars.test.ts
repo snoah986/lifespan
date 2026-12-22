@@ -9,7 +9,7 @@ import { paths } from '../paths/paths';
 import { computeParanoia, paranoiaSpill, tickVices, viceState } from './vices';
 import { attendParty, auditStash, buyStatus, hideCash, hostParty, partyTier, recoverCash, spendBlackmail, stashTotal, washCash } from './lifestyle';
 import { HUBS, fleeAbroad, hubOf, moveCost, relocationBlocker, relocate, returnHome, taxRateBp, travelState } from './travel';
-import { investInNpc, loyaltyOf, snitchRiskOf, tickNpcMemory } from './npcMemory';
+import { spendTime, loyaltyOf, snitchRiskOf, tickNpcMemory } from './npcMemory';
 import { groomHeir, heirPreview, heirSummary, legacyTitleFor, memoirEligible, releaseWork, transferHeir } from './memoir';
 import { makeWill, settleEstate } from './estate';
 import { weeklyCosts } from './finance';
@@ -206,13 +206,16 @@ describe('travel and relocation', () => {
 });
 
 describe('named NPC memory', () => {
-  it('buys loyalty and lowers snitch risk', () => {
+  it('earns loyalty with an afternoon, not money', () => {
     const g = adult('npc-invest', 35, 20);
     const npc = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 35 * 365, bond: 'friend', context: 'other', relationship: 40 });
     npc.grudge = 30;
     const loyalty = loyaltyOf(npc);
     const risk = snitchRiskOf(g.sim, npc);
-    expect(investInNpc(g.sim, npc.id)).toMatch(/remembers/i);
+    const money = g.state.player.money.units;
+    expect(spendTime(g.sim, npc.id).length).toBeGreaterThan(20);
+    expect(spendTime(g.sim, npc.id)).toBe('You saw them this month.');
+    expect(g.state.player.money.units).toBe(money);
     expect(loyaltyOf(npc)).toBeGreaterThan(loyalty);
     expect(snitchRiskOf(g.sim, npc)).toBeLessThan(risk);
   });

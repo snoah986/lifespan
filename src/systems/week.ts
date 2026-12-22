@@ -17,7 +17,7 @@ import { clamp, playerAge, type Sim } from '../engine/sim';
 import type { Intensity } from '../minigames/types';
 
 export type CommitmentKind =
-  | 'school' | 'club' | 'band' | 'team' | 'earning' | 'football' | 'course'
+  | 'school' | 'club' | 'band' | 'team' | 'earning' | 'football' | 'football_post' | 'course'
   | 'job' | 'military' | 'intelligence' | 'law' | 'founder' | 'studio' | 'politics' | 'fame' | 'crime' | 'royalty' | 'business';
 
 export interface Commitment {
@@ -31,7 +31,7 @@ export interface Commitment {
 /** Hours a week each new commitment asks for when it starts. */
 export const START_HOURS = {
   club: 2, band: 5, team: 4, earning: 6, football: 6, course: 8,
-  job: 40, military: 50, intelligence: 45, law: 45, founder: 45, studio: 30, politics: 15, fame: 6, crime: 15, royalty: 20, business: 10,
+  job: 40, military: 50, intelligence: 45, law: 45, founder: 45, studio: 30, politics: 15, fame: 6, crime: 15, royalty: 20, business: 10, football_post: 40,
 } as const satisfies Record<Exclude<CommitmentKind, 'school'>, number>;
 
 export const JOB_HOURS: Record<Intensity, number> = { minimal: 28, standard: 40, intense: 52 };
@@ -75,12 +75,13 @@ export function commitments(sim: Sim): Commitment[] {
   if (sc?.adultCourse) add('course', sc.adultCourse.label, START_HOURS.course);
 
   const f = p.football && !p.football.stopped ? p.football : undefined;
-  if (f) add('football', f.club, FOOTBALL_HOURS[f.tier] + (f.doubleUp && inSchool(sim) ? 4 : 0));
+  // Top-division football that does not pay a living takes evenings and Saturdays, not the working week.
+  if (f) add('football', f.club, FOOTBALL_HOURS[f.tier === 4 && f.me && !f.me.fullTime ? 2 : f.tier] + (f.doubleUp && inSchool(sim) ? 4 : 0));
+  const post = p.football?.stopped ? p.football.after?.manager : undefined;
+  if (post?.contract) add('football_post', post.role === 'manager' ? 'Managing the club' : 'Coaching the under-18s', post.role === 'manager' ? 50 : 40);
 
   const law = Boolean(s.law?.active);
-  // A professional's contract is paid through the athlete job; the hours are the football's.
-  const pro = p.job?.careerId === 'athlete' && f?.tier === 4;
-  if (p.job && !pro && !(law && p.job.careerId === 'lawyer')) {
+  if (p.job && !(law && p.job.careerId === 'lawyer')) {
     const career = careerById(p.job.careerId);
     add('job', career?.titles[p.job.level] ?? 'Your job', JOB_HOURS[p.job.intensity]);
   }
@@ -167,7 +168,7 @@ export const LEAVE_ACTION: Partial<Record<CommitmentKind, string>> = {
 };
 
 /** Commitments with no way out from here: school runs its course, and the rest are ended where they are run. */
-const FIXED: readonly CommitmentKind[] = ['school', 'team', 'earning', 'royalty', 'business'];
+const FIXED: readonly CommitmentKind[] = ['school', 'team', 'earning', 'royalty', 'business', 'football_post'];
 
 export function canDrop(sim: Sim, c: Commitment): boolean {
   if (FIXED.includes(c.kind)) return false;

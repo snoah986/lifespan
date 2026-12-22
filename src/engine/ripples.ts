@@ -7,6 +7,7 @@
  * drifts are proportional to the state that causes them. Every ripple the player should notice is logged and added to
  * `state.ripples`, which feeds the stage ticker and the Chronicle.
  */
+import { athleteForm } from '../systems/footballPay';
 import { log } from './events';
 import { toMajor, money, multiply, sub, compare, type Money } from './money';
 import { clamp, playerAge, type Sim } from './sim';
@@ -211,8 +212,8 @@ function fameRipples(sim: Sim): void {
   }
 
   // A sports career's form feeds public love. The player can pivot to pundit work or club ownership in Fame.
-  if (fame.lane === 'sports' && s.player.job?.careerId === 'athlete') {
-    const form = s.player.job.performance;
+  const form = athleteForm(s);
+  if (fame.lane === 'sports' && form !== undefined) {
     if (form >= 0.78) { fame.love = clamp((fame.love ?? 50) + 0.45, 0, 100); fame.clout = clamp((fame.clout ?? 0) + 0.35, 0, 100); }
     if (form < 0.3) fame.heat = clamp(fame.heat + 0.25, 0, 100);
   }

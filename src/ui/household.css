@@ -1,0 +1,19 @@
+.household { display: grid; gap: 1.5rem; }
+.household-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+.household-top h2 { margin: 0; font: 500 1.7rem/1.2 var(--serif); }
+.household-top h2 .meta { font: 1rem var(--sans); }
+.household-top p { margin: 0.2rem 0 0; }
+.household-how { font-family: var(--serif); font-size: 1.1rem; }
+.household-note { margin: 0; padding: 0.8rem 1rem; border-left: 3px solid var(--accent); background: var(--accent-soft); font-family: var(--serif); }
+.household-wishes { list-style: none; margin: 0; padding: 0; }
+.household-wishes li { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.household-wishes li:first-child { border-top: 0; }
+.household-wishes p { margin: 0; }
+.household-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+.household-choice > span { min-width: 5.5rem; color: var(--ink-dim); }
+.child-card { display: grid; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.child-card:last-child { border-bottom: 0; }
+.child-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem 2rem; margin: 0; }
+.child-facts dt { color: var(--ink-faint); font-size: 0.85rem; }
+.child-facts dd { margin: 0.15rem 0 0; }
+.household .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.75rem; }

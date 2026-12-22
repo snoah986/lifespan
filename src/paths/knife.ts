@@ -288,6 +288,6 @@ function fear(sim: Sim, st: StreetState): Card | undefined {
 
 function friendAtRisk(sim: Sim, age: number): Npc | undefined {
   if (age > 26) return undefined;
-  return Object.values(sim.state.npcs).filter((n) => alive(n) && n.bond !== 'family' && (n.context === 'school' || n.context === 'neighbourhood') && n.relationship >= 15).sort((a, b) => b.relationship - a.relationship || (a.id < b.id ? -1 : 1))[0];
+  return Object.values(sim.state.npcs).filter((n) => alive(n) && n.bond !== 'family' && (n.context === 'school' || n.context === 'neighbourhood') && n.relationship >= 15).sort((a, b) => b.relationship - a.relationship || a.birthDay - b.birthDay || (fullName(a) < fullName(b) ? -1 : 1))[0];
 }
 

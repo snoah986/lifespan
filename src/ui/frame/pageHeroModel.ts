@@ -13,6 +13,7 @@ import { ageOf, fullName, isAlive } from '../../engine/sim';
 import type { GameState, Npc } from '../../engine/state';
 import { isKnown } from '../../systems/fameLayer';
 import { careerById } from '../../data/careers';
+import { footballIsMain, footballJob, footballWage } from '../../systems/footballPay';
 import { stageWord } from '../kit';
 import { relationLabel } from './dossier';
 import type { PageId } from './sections';
@@ -94,47 +95,42 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         faces: [],
       };
     case 'people': {
-      const sorted = [...people].filter((n) => n.bond !== 'acquaintance' || Math.abs(n.relationship) >= 20).sort(byFeeling);
-      const warm = people.filter((n) => n.relationship >= 40).length;
-      const cold = people.filter((n) => n.relationship <= -20).length;
       const family = people.filter((n) => n.relation !== undefined).length;
-      const closest = [...people].sort((a, b) => b.relationship - a.relationship)[0];
-      const coldest = [...people].sort((a, b) => a.relationship - b.relationship)[0];
-      const lost = Object.values(s.npcs).filter((n) => !isAlive(n)).length;
       return {
         kicker: 'People',
         title: 'Your circle',
-        line: `${count(people.length, 'person', 'people')} in your life, ${family} of them family. ${count(warm, 'thinks', 'think')} well of you; ${cold === 0 ? 'nobody holds a grudge you know of' : `${cold} ${cold === 1 ? "doesn't" : "don't"}`}.`,
-        facts: [
-          { label: 'Closest', value: closest ? name(closest) : 'no one yet', tone: 'good' },
-          { label: 'Coolest towards you', value: coldest && coldest.relationship < 0 ? name(coldest) : 'no one', tone: coldest && coldest.relationship < 0 ? 'bad' : 'neutral' },
-          { label: 'On your side', value: String(warm), tone: 'good' },
-          { label: 'Lost', value: String(lost) },
-        ],
-        faces: sorted.slice(0, 10).map((n) => n.id),
+        line: family === 0 ? 'Friends, colleagues, and the ones who would rather not see you.' : 'Family, friends, and the ones who would rather not see you.',
+        facts: [],
+        faces: [],
       };
     }
     case 'family': {
       const partner = people.find((n) => n.bond === 'spouse') ?? people.find((n) => n.bond === 'partner');
       const kids = people.filter((n) => n.relation === 'child');
       const parents = Object.values(s.npcs).filter((n) => n.relation === 'mother' || n.relation === 'father');
-      const parentsAlive = parents.filter((n) => isAlive(n)).length;
       return {
         kicker: 'People',
         title: 'Love & family',
         line: partner
           ? `${partner.bond === 'spouse' ? 'Married to' : 'With'} ${name(partner)}. ${kids.length ? `${count(kids.length, 'child', 'children')}.` : 'No children.'}`
           : `No one, for now. ${kids.length ? `${count(kids.length, 'child', 'children')}.` : ''}`.trim(),
-        facts: [
-          { label: partner?.bond === 'spouse' ? 'Spouse' : 'Partner', value: partner ? name(partner) : 'no one' },
-          ...(partner ? [word('opinion', partner.relationship, 'How they feel')] : []),
-          { label: 'Children', value: String(kids.length) },
-          { label: 'Parents', value: parents.length === 0 ? 'unknown' : parentsAlive === parents.length ? 'both living' : parentsAlive === 0 ? 'both gone' : 'one living' },
-        ],
+        facts: [],
         faces: [...(partner ? [partner.id] : []), ...kids.map((k) => k.id), ...parents.map((n) => n.id)].slice(0, 10),
       };
     }
     case 'career': {
+      const football = footballIsMain(s) ? footballJob(s) : undefined;
+      if (football)
+        return {
+          kicker: 'Work',
+          title: football.title,
+          line: `Under contract at ${football.club} until ${football.until}.${jobTitle ? ` You also work as ${/^[aeiou]/i.test(jobTitle) ? 'an' : 'a'} ${jobTitle.toLowerCase()}, which pays less.` : ''}`,
+          facts: [
+            { label: 'Club', value: football.club },
+            money(s, 'A week, before tax', footballWage(s)),
+          ],
+          faces: [],
+        };
       const colleagues = people.filter((n) => n.context === 'work').sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || byFeeling(a, b));
       if (!job || !career)
         return {

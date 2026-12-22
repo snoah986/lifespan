@@ -43,6 +43,7 @@ import { courtMonthly, foundCourt } from '../systems/court';
 import { lawMonthly } from '../systems/law';
 import { benchMonthly } from '../systems/lawBench';
 import { tickIncidentInvestigations } from '../systems/investigation';
+import { childrenMonthly } from '../systems/parenting';
 import { partnerMonthly } from '../systems/partner';
 import { careerDoorsMonthly } from '../systems/careerDoors';
 import { chaptersMonthly, closeChapters } from './chapters';
@@ -80,8 +81,13 @@ import { settleHome } from '../systems/homeState';
 import { auditStash } from '../systems/lifestyle';
 import { resetStoredSnitchRisk, tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
-import { footballBirthday, footballView, joinFootball, leaveFootball, resolveFootballChoice, setDoubleUp, setTrainingFocus, tickFootball, type FootballView, type TrainingFocus } from '../systems/football';
-import { resolveCareerBeat } from '../systems/footballCareer';
+import { footballBirthday, tickFootball } from '../systems/football';
+import { retireCard } from '../systems/footballAfter';
+import { footballDo, openMoment, resolveFootballCard, type FootballActionId, type MomentSession } from '../systems/footballActions';
+import { recordMoment } from '../systems/footballMoments';
+import { tickManager } from '../systems/footballManager';
+import { migrateFootball } from '../systems/footballMigration';
+import { footballPage, footballView, type FootballPageView, type FootballView } from '../systems/footballView';
 import { publicMonthly } from '../systems/publicMonth';
 import { FAME_CARD_PREFIX, resolveFameCard } from '../systems/pressLayer';
 import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
@@ -213,6 +219,7 @@ export class Game {
   static load(json: string, content: LoadedContent, opts: GameOptions = {}): Game {
     const game = new Game(deserialiseState(json), content, opts);
     resetStoredSnitchRisk(game.sim);
+    migrateFootball(game.sim);
     convertOldService(game.state);
     if (!game.state.streets && !game.state.ended) wakeStreets(game.sim);
     foundCourt(game.sim);
@@ -336,21 +343,31 @@ export class Game {
     return footballView(this.sim);
   }
 
-  /** One-tap football moves: join a club, set the weekly focus, toggle school fixtures, or stop. */
-  footballAction(action: 'join' | 'focus' | 'double_up' | 'club_only' | 'leave', focus?: TrainingFocus): string | undefined {
+  /** Everything on the Football page, read from state. */
+  footballPage(): FootballPageView {
+    return footballPage(this.sim);
+  }
+
+  /** The buttons on the Football page (systems/footballActions.ts). Returns the line to show, or undefined if it can't be done. */
+  footballAction(action: FootballActionId, arg?: string): string | undefined {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
-    switch (action) {
-      case 'join':
-        return joinFootball(this.sim);
-      case 'focus':
-        return focus ? setTrainingFocus(this.sim, focus) : undefined;
-      case 'double_up':
-        return setDoubleUp(this.sim, true);
-      case 'club_only':
-        return setDoubleUp(this.sim, false);
-      case 'leave':
-        return leaveFootball(this.sim);
-    }
+    const senior = this.state.player.football?.tier === 4;
+    const said = footballDo(this.sim, action, arg);
+    // Walking away from the top game asks what comes next, however you do it.
+    if (action === 'leave' && said && senior) this.push(retireCard(this.sim, this.state.player.football!));
+    return said;
+  }
+
+  /** Open the next key moment of the match on the card, to be played by hand. */
+  beginMoment(): MomentSession | undefined {
+    const card = this.currentCard;
+    return card && !card.outcome && card.eventId === 'football_matchday' && card.choices.some((c) => c.id === 'moments') ? openMoment(this.sim) : undefined;
+  }
+
+  /** Hand back a played moment. After the last one the match is finished and its card answered. */
+  recordMoment(raw: unknown): { text: string; more: boolean } {
+    const r = recordMoment(this.sim, raw);
+    return r.more ? r : { text: `${r.text} ${this.choose('moments')}`, more: false };
   }
 
   /** The job market: every career's vacancy at the rung within reach, with requirements, pay and odds. */
@@ -569,7 +586,7 @@ export class Game {
       return `You leave: ${c.label.toLowerCase()}.`;
     }
     if (c.kind === 'football' && this.state.player.football && !this.state.player.football.stopped) {
-      return leaveFootball(this.sim);
+      return this.footballAction('leave');
     }
     if (c.kind === 'politics') {
       const politics = this.state.politics;
@@ -725,6 +742,7 @@ export class Game {
       warTick(sim);
       economyTick(sim);
       partnerMonthly(sim);
+      childrenMonthly(sim);
       dateAppMonthly(sim);
       familyDebtMonthly(sim);
       careerDoorsMonthly(sim, monthIndex(from) + m + 1);
@@ -759,7 +777,7 @@ export class Game {
     }
 
     // 5b. Football: training, fixtures, knocks, and a matchday card now and then.
-    this.push(...tickFootball(sim, stepDays));
+    this.push(...tickFootball(sim, stepDays), ...tickManager(sim, stepDays));
 
     // 6. Random content events (Poisson, at most two per step)
     const stepYears = stepDays / 365.25;
@@ -822,14 +840,17 @@ export class Game {
       if (relative?.deathDay !== undefined) member.deathDay = relative.deathDay;
     }
 
-    // Placeholder fertility curve for the player's own children until C-M2-02 (fertility by decade) lands. A partnered
+    // A couple who have not talked about children (a plan made with a partner is systems/partner.ts, month by month).
+    // Placeholder curve until C-M2-02 (fertility by decade) lands. A partnered
     // life in its fertile years has a small chance each year of another child, so descendants do not depend on the
     // player choosing the "have a child" card.
     const playerAgeNow = playerAge(sim);
     if (playerAgeNow >= 20 && playerAgeNow <= 40) {
       const partner = Object.values(s.npcs).find((npc) => isAlive(npc) && (npc.bond === 'spouse' || npc.bond === 'partner'));
       const playerChildren = s.legacy.filter((member) => member.relation === 'child' && member.parentId === s.player.id).length;
-      if (partner && playerChildren < 3 && sim.rng.npc.chance(0.06)) {
+      const mother = partner?.sex === 'female' ? partner : partner && p.sex === 'female' ? p : undefined;
+      const possible = partner && partner.sex !== p.sex && mother && ageOf(mother, s.day) >= 18 && ageOf(mother, s.day) < 45 && !s.partner?.expecting;
+      if (partner && playerChildren < 3 && sim.rng.npc.chance(s.partner?.plan ? 0 : 0.06) && possible) {
         const birthDay = s.day - sim.rng.npc.int(0, 364);
         const lastName = partner.sex === 'male' && s.player.sex === 'female' ? partner.surname : s.player.surname;
         const child = createNpc(sim, sim.rng.npc, {
@@ -1052,31 +1073,20 @@ export class Game {
         onEducationTransition(sim, before);
         return text;
       }
-      case 'football_matchday':
-      case 'football_trial':
-      case 'football_pro':
-      case 'football_release': {
-        const { text, cards } = resolveFootballChoice(sim, card, choiceId);
-        this.push(...cards);
-        return text;
-      }
-      case 'football_contract':
-      case 'football_transfer':
-      case 'football_slump':
-      case 'football_rival':
-      case 'football_dropped': {
-        const { text, cards } = resolveCareerBeat(sim, card, choiceId);
-        this.push(...cards);
-        return text;
-      }
       case 'job_search':
         if (choiceId.startsWith('job:')) return startJob(sim, choiceId.slice(4));
         return write(sim, '{{@keep_looking_line}}');
-      default:
+      default: {
+        const football = resolveFootballCard(sim, card, choiceId);
+        if (football) {
+          this.push(...football.cards);
+          return football.text;
+        }
         if (card.eventId.startsWith(FAME_CARD_PREFIX)) return resolveFameCard(sim, card, choiceId);
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);
         if (POWER_CARDS.has(card.eventId)) return resolvePowerChoice(sim, card, choiceId);
         return card.eventId.startsWith('path_') ? resolvePathChoice(sim, card, choiceId) : '';
+      }
     }
   }
 }

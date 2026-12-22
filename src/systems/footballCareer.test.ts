@@ -6,10 +6,15 @@ import { Game } from '../engine/game';
 import type { Card, FixtureStakes, FootballLife } from '../engine/state';
 import { resolveFootballChoice } from './football';
 import { careerBeat, resolveCareerBeat, roleOf } from './footballCareer';
+import { moveUp } from './football';
+import { findClub } from './footballCore';
+import { nextFixture } from './footballSeason';
+import { clubById } from './footballClubs';
+import { resolveTransferChoice } from './footballTransfers';
 
 const content = loadContentDir('content');
 
-/** A 19-year-old at a pro-academy rung, ready for career beats. */
+/** A 19-year-old full-time professional at a named club, ready for career beats. */
 function pro(seed: string): { game: Game; f: FootballLife } {
   const game = Game.start(createLifeState(seed, { year: 1990, city: 'london' }, content), content);
   const s = game.state;
@@ -21,7 +26,7 @@ function pro(seed: string): { game: Game; f: FootballLife } {
   a.fitness = a.coordination = a.stamina = a.stressTolerance = 16;
   game.footballAction('join');
   const f = s.player.football!;
-  f.tier = 3;
+  moveUp(game.sim, f, 4, findClub(game.sim, 4, { key: 'test' })!);
   f.form = 60;
   f.buzz = 20;
   f.offer = undefined;
@@ -30,7 +35,8 @@ function pro(seed: string): { game: Game; f: FootballLife } {
 }
 
 function matchday(game: Game, f: FootballLife, stakes: FixtureStakes, scenario: 'level' | 'leading' | 'chasing'): Card {
-  f.matchday = { opponent: 'Testford Town', comp: stakes === 'cup' ? 'cup' : 'league', knock: false, stakes, scenario };
+  const opponent = clubById(game.state, nextFixture(f.season!)!.opponentId)!.name;
+  f.matchday = { opponent, comp: stakes === 'cup' ? 'cup' : 'league', knock: false, stakes, scenario };
   return systemCard(game.sim, 'football_matchday', { title: 'Matchday', body: '', choices: [] });
 }
 
@@ -63,7 +69,8 @@ describe('football career depth', () => {
       moods.add(f.mood!);
     }
     for (const mood of moods) expect(Math.abs(mood - 60)).toBeGreaterThanOrEqual(2);
-    expect(f.recent.some((line) => line.startsWith('Derby v Testford Town'))).toBe(true);
+    expect(f.recent.some((line) => line.startsWith('Derby v '))).toBe(true);
+    expect(f.recent.some((line) => line.includes('undefined'))).toBe(false);
   });
 
   it('role follows manager trust, with a minutes clause as a floor', () => {
@@ -80,15 +87,18 @@ describe('football career depth', () => {
 
   it('contract talks: a long deal guarantees minutes, a short one pays more', () => {
     const { game, f } = pro('fbc-contract');
-    const card = beatFor(game, f, () => (f.contract = undefined));
+    const me = f.me!;
+    for (const id of Object.keys(me.skills)) me.skills[id] = 19;
+    const card = beatFor(game, f, () => { me.contract!.untilDay = game.state.day + 100; });
     expect(card.eventId).toBe('football_contract');
+    expect(card.title).toContain(f.club);
     expect(card.choices.map((c) => c.id)).toEqual(['long_minutes', 'short_wage', 'push_move']);
     expect(card.choices.every((c) => c.tags?.length)).toBe(true);
     resolveCareerBeat(game.sim, card, 'long_minutes');
     expect(f.contract?.minutes).toBe(true);
-    const long = f.contract!.wageMult;
+    const long = me.contract!.weeklyWage.units;
     resolveCareerBeat(game.sim, card, 'short_wage');
-    expect(f.contract!.wageMult).toBeGreaterThan(long);
+    expect(me.contract!.weeklyWage.units).toBeGreaterThan(long);
   });
 
   it('a slump, a rival and being dropped each arrive as a card with three honest options', () => {
@@ -109,13 +119,16 @@ describe('football career depth', () => {
     }
   });
 
-  it('a transfer bid: staying as the hero wins the dressing room', () => {
+  it('a transfer bid from a named club: blocking it wins the dressing room, and you stay', () => {
     const { game, f } = pro('fbc-transfer');
-    f.contract = { until: game.state.day + 5000, wageMult: 1, minutes: false };
-    const card = beatFor(game, f, () => { f.trust = 60; f.buzz = 70; f.form = 70; f.slump = 0; f.contract!.until = game.state.day + 5000; f.rival = { name: 'A. N. Other', since: 0 }; });
-    expect(card.eventId).toBe('football_transfer');
+    const bidder = findClub(game.sim, 4, { key: 'bidder', not: f.clubId })!;
+    const club = f.clubId;
+    f.me!.story = { stage: 'bid', toClubId: bidder.id, loan: false, day: game.state.day, pushing: false };
     f.mood = 50;
-    resolveCareerBeat(game.sim, card, 'stay_hero');
+    const out = resolveTransferChoice(game.sim, systemCard(game.sim, 'football_bid', { title: '', body: '', choices: [] }), 'block');
+    expect(out.text).toContain(bidder.name);
     expect(f.mood).toBeGreaterThan(50);
+    expect(f.clubId).toBe(club);
+    expect(f.me!.story).toBeUndefined();
   });
 });

@@ -6,11 +6,9 @@
 import { yearOfDay } from '../engine/calendar';
 import { snapshotOf, type AnnalSnapshot } from '../engine/annals';
 import { formatMoney, toMajor, type Money } from '../engine/money';
-import { ageOf, isAlive } from '../engine/sim';
 import type { GameState } from '../engine/state';
 import { PATH_IDS, PATH_LABELS, rankTitle } from '../paths/types';
-import { Gauge, LineChart, Network, Sparkline, type NetNode } from './charts';
-import { Group } from './kit';
+import { Gauge, LineChart } from './charts';
 
 /** Every recorded year plus today, oldest first. */
 export function lifeSeries(state: GameState): AnnalSnapshot[] {
@@ -29,37 +27,6 @@ function Stat({ label, value }: { label: string; value: string | number }) {
       <span>{label}</span>
       <strong>{value}</strong>
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// People tab: the web of allies, family and rivals
-
-export function PeopleWeb({ state }: { state: GameState }) {
-  const living = Object.values(state.npcs).filter(isAlive);
-  const nodes: NetNode[] = living
-    .filter((n) => n.relation || n.bond !== 'acquaintance' || Math.abs(n.relationship) >= 25 || n.grudge >= 25 || n.nemesis)
-    .map((n): NetNode => {
-      const weight = n.nemesis ? -100 : n.grudge >= 40 ? -Math.max(40, n.grudge) : n.relationship;
-      const kind: NetNode['kind'] = n.nemesis ? 'nemesis' : n.grudge >= 40 ? 'rival' : n.relation ? 'family' : n.relationship >= 30 ? 'ally' : 'other';
-      return { id: n.id, label: n.firstName, sub: `${n.relation ?? n.bond.replace('_', ' ')} · ${ageOf(n, state.day)}`, weight, kind };
-    })
-    .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));
-  const series = lifeSeries(state);
-  return (
-    <Group title="Your web" meta={`The ${nodes.length} closest`} collapsible open>
-      <Network nodes={nodes} centre={state.player.firstName} />
-      <div className="web-trends">
-        <div>
-          <span className="meta">Allies by age</span>
-          <Sparkline values={series.map((a) => a.allies)} tone="good" label="Allies over time" />
-        </div>
-        <div>
-          <span className="meta">Rivals by age</span>
-          <Sparkline values={series.map((a) => a.rivals)} tone="bad" label="Rivals over time" />
-        </div>
-      </div>
-    </Group>
   );
 }
 

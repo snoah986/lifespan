@@ -1,60 +1,7 @@
 kind: events
 id: modern_football
-description: "#FOOTBALL_FAME — deadline-day drama, agents, dressing rooms, tabloids, injections, sponsors and the international call-up."
+description: "#FOOTBALL_FAME — dressing rooms, tabloids, injections, sponsors and the international call-up. Transfers, contracts and agents belong to the football engine."
 events:
-  - id: ff_deadline_bid
-    category: career_fame
-    tags: ["#FOOTBALL_FAME"]
-    stages: [adulthood, old_age]
-    age: {min: 16, max: 40}
-    weight: 2
-    cooldownYears: 1
-    when: {path: "player.football.tier", op: ">=", value: 2}
-    years: {from: 2003}
-    title: "Deadline day, 9:40pm"
-    body: "A bid has landed with twenty minutes of the window left. The club has accepted it. Nobody has asked you yet."
-    choices:
-      - id: take_the_move
-        label: "Take the move"
-        outcomes:
-          - text: "The paperwork is faxed, scanned and photographed. You are a player of the new club by 10:58pm."
-            effects:
-              - {type: path, path: fame, standing: 8, heat: 4}
-              - {type: life_stat, stat: stress, delta: 8}
-      - id: turn_it_down
-        label: "Turn it down"
-        outcomes:
-          - text: "You stay. The club is delighted and the agent is not; he mentions it every time you speak for a year."
-            effects:
-              - {type: path, path: fame, standing: -3}
-              - {type: attribute, attribute: loyaltyThreshold, delta: 1}
-
-  - id: ff_agent_commission
-    category: money
-    tags: ["#FOOTBALL_FAME"]
-    stages: [adulthood, old_age]
-    age: {min: 17, max: 40}
-    weight: 2
-    when: {path: "player.football.tier", op: ">=", value: 2}
-    years: {from: 1990}
-    title: "The agent’s percentage"
-    body: "Your agent wants 12% of the new endorsement, not the 8% in the agreement. He says the extra is for ‘the work nobody sees’."
-    choices:
-      - id: pay_it
-        label: "Pay it"
-        outcomes:
-          - text: "The deal goes through and the relationship survives. You are never entirely sure what the extra bought."
-            effects:
-              - {type: money, direction: out, amount: {weeksOfIncome: 0.4}}
-              - {type: life_stat, stat: stress, delta: 3}
-      - id: hold_him_to_terms
-        label: "Hold him to the terms"
-        outcomes:
-          - text: "He backs down, then represents you less enthusiastically for six months."
-            effects:
-              - {type: attribute, attribute: assertiveness, delta: 1}
-              - {type: path, path: fame, standing: -2}
-
   - id: ff_dressing_room_rift
     category: career_fame
     tags: ["#FOOTBALL_FAME"]
@@ -106,6 +53,56 @@ events:
             effects:
               - {type: path, path: fame, standing: 6, heat: 8}
               - {type: attribute, attribute: charisma, delta: 1}
+
+  - id: ff_captains_lift
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 38}
+    weight: 1
+    oncePerLife: true
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "A lift to training"
+    body: "A new signing lives two streets away, does not drive, and has worked out what time your car leaves."
+    choices:
+      - id: give_the_lift
+        label: "Leave ten minutes earlier"
+        outcomes:
+          - text: "By spring you know everything about a town you have never visited, and there is always a coffee in the cup holder."
+            effects:
+              - {type: stat, target: football.mood, delta: 6}
+              - {type: life_stat, stat: happiness, delta: 3}
+      - id: lend_the_timetable
+        label: "Hand over a bus timetable"
+        outcomes:
+          - text: "It is a good timetable. It is mentioned at the Christmas party, twice."
+            effects:
+              - {type: stat, target: football.mood, delta: -4}
+
+  - id: ff_hospital_visit
+    category: career_fame
+    tags: ["#FOOTBALL_FAME"]
+    stages: [adulthood, old_age]
+    age: {min: 18, max: 40}
+    weight: 1
+    cooldownYears: 4
+    when: {path: "player.football.tier", op: ">=", value: 2}
+    title: "The children’s ward"
+    body: "The club sends four players to the hospital every December. This year one of the four is you, and a boy with a drip stand wants to know why you missed that chance in October."
+    choices:
+      - id: stay_all_afternoon
+        label: "Stay all afternoon"
+        outcomes:
+          - text: "You explain the chance three times, with a satsuma as the ball. He is not convinced. You go back in January without the photographer."
+            effects:
+              - {type: life_stat, stat: happiness, delta: 5}
+              - {type: path, path: fame, standing: 2}
+      - id: photo_and_go
+        label: "Do the photograph and go"
+        outcomes:
+          - text: "The picture is on page thirty. You are looking at the door in it."
+            effects:
+              - {type: life_stat, stat: happiness, delta: -2}
 
   - id: ff_injection_offer
     category: health
@@ -286,33 +283,6 @@ events:
             effects:
               - {type: path, path: fame, standing: -1}
               - {type: life_stat, stat: health, delta: 2}
-
-  - id: ff_contract_talks
-    category: money
-    tags: ["#FOOTBALL_FAME"]
-    stages: [adulthood, old_age]
-    age: {min: 18, max: 40}
-    weight: 2
-    cooldownYears: 2
-    when: {path: "player.football.tier", op: ">=", value: 2}
-    years: {from: 2000}
-    title: "Eighteen months left"
-    body: "The sporting director wants to talk about a new contract. He opens with how much the club loves you and closes with a number that has not moved."
-    choices:
-      - id: push_for_more
-        label: "Push for more"
-        outcomes:
-          - text: "You get a better number and a longer term. The relationship is now a negotiation with a fixture list."
-            effects:
-              - {type: money, direction: in, amount: {weeksOfIncome: 0.6}}
-              - {type: life_stat, stat: stress, delta: 4}
-      - id: sign_quickly
-        label: "Sign quickly"
-        outcomes:
-          - text: "The deal is done in a day. The security is real and the ceiling is lower."
-            effects:
-              - {type: money, direction: in, amount: {weeksOfIncome: 0.3}}
-              - {type: life_stat, stat: happiness, delta: 3}
 
   - id: ff_pundit_criticism
     category: celebrity
@@ -547,32 +517,6 @@ events:
           - text: "The photos are fine and the club notices the absence in the small print."
             effects:
               - {type: path, path: fame, standing: -2}
-
-  - id: ff_agent_switch
-    category: money
-    tags: ["#FOOTBALL_FAME"]
-    stages: [adulthood, old_age]
-    age: {min: 18, max: 40}
-    weight: 1
-    when: {path: "player.football.tier", op: ">=", value: 2}
-    years: {from: 2000}
-    title: "A bigger agency calls"
-    body: "A large agency wants to represent you. They have a deck, three clients on the cover and a promise about commercial income."
-    choices:
-      - id: switch
-        label: "Switch"
-        outcomes:
-          - text: "The new agency delivers two endorsements in a month and a schedule you cannot fully control."
-            effects:
-              - {type: money, direction: in, amount: {weeksOfIncome: 0.5}}
-              - {type: life_stat, stat: stress, delta: 5}
-      - id: stay_loyal
-        label: "Stay with your agent"
-        outcomes:
-          - text: "Your agent is visibly moved. He works harder for you than he has in years."
-            effects:
-              - {type: attribute, attribute: loyaltyThreshold, delta: 1}
-              - {type: life_stat, stat: happiness, delta: 3}
 
   - id: ff_match_fixing
     category: crime

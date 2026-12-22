@@ -8,6 +8,7 @@
 import { add, money, multiply, type Money } from './money';
 import { isAlive, netWorth, type Sim } from './sim';
 import type { GameState } from './state';
+import { footballLevel } from '../systems/footballPay';
 
 export interface AnnalSnapshot {
   age: number;
@@ -84,7 +85,7 @@ export function snapshotOf(s: GameState, age: number): AnnalSnapshot {
     household: netWorth(p),
     estate: estateValue(s),
     business: businessEquity(s),
-    careerLevel: p.job ? p.job.level + 1 : 0,
+    careerLevel: Math.max(p.job ? p.job.level + 1 : 0, footballLevel(s)),
     fanbase: Math.round(fame.fanbase ?? 0),
     clout: Math.round(fame.clout ?? 0),
     reputation: Math.round(fame.reputation ?? 50),

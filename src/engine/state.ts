@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { FootballAfter, FootballCareer, FootballMoments, FootballWorld, Season } from '../systems/footballTypes';
 import type { DateAppState } from '../systems/dateApp';
 import type { BridgeSpec } from './bridges';
 import type { AttributeId } from './attributes';
@@ -324,6 +325,11 @@ export interface Npc extends Person {
   wealthWeeks?: number;
   /** A child's path the player has been coaching (systems/parenting.ts). */
   lifePath?: 'academic' | 'football' | 'mma' | 'music';
+  /** Months spent on each thing with the player, and whether a teenager has told them what is wrong. */
+  sessions?: Partial<Record<'academic' | 'football' | 'mma' | 'music', number>>;
+  confided?: boolean;
+  /** A grown child's own address. */
+  livesIn?: string;
   /** Persistent loyalty and snitch pressure across decades (systems/npcMemory.ts). */
   loyalty?: number;
   snitchRisk?: number;
@@ -387,7 +393,7 @@ export interface FootballLife {
   club: string;
   joinedDay: Day;
   /** Weekly training focus (one tap; it stays set). */
-  focus: 'finishing' | 'pace' | 'composure' | 'engine' | 'rest';
+  focus: 'finishing' | 'passing' | 'pace' | 'composure' | 'engine' | 'rest';
   /** Also playing school and cup fixtures. */
   doubleUp: boolean;
   /** 0–100. */
@@ -407,7 +413,7 @@ export interface FootballLife {
   /** Fractional attribute progress from training, banked until it reaches a whole point. */
   progress: Partial<Record<'coordination' | 'fitness' | 'stressTolerance' | 'stamina', number>>;
   /** The featured fixture waiting on its matchday card. */
-  matchday?: { opponent: string; comp: 'league' | 'school' | 'cup'; knock: boolean; stakes?: FixtureStakes; scenario?: 'level' | 'leading' | 'chasing' };
+  matchday?: { opponent: string; comp: 'league' | 'school' | 'cup'; knock: boolean; stakes?: FixtureStakes; scenario?: 'level' | 'leading' | 'chasing'; score?: [number, number]; key?: string; moments?: FootballMoments };
   /** 0–100: how much the manager trusts you (decides the role). Absent in older saves (50). */
   trust?: number;
   /** 0–100: dressing-room mood around you. Absent in older saves (60). */
@@ -421,13 +427,18 @@ export interface FootballLife {
   /** Last career beat (contract talks, a bid, a slump, a rival, being dropped). */
   lastBeatDay?: Day;
   /** A trial offer waiting on its card. */
-  offer?: { tier: 1 | 2 | 3 | 4; club: string };
+  offer?: { tier: 1 | 2 | 3 | 4; club: string; clubId?: string };
   /** No new trial before this day (scouts wait a season after a trial). */
   nextTrialDay?: Day;
   /** Out of the game (quit, released and stopped, or retired). */
   stopped?: { day: Day; reason: string };
   /** Last few results, newest last, for the panel. */
   recent: string[];
+  /** The named club (footballWorld), the season being played, the career around it and what came after. */
+  clubId?: string;
+  season?: Season;
+  me?: FootballCareer;
+  after?: FootballAfter;
 }
 
 /** Interactive school life (schooling.ts, DECISIONS.md #68). Absent in older saves until first used. */
@@ -876,6 +887,8 @@ export interface GameState {
   region: Region;
   day: Day;
   player: Player;
+  /** Named football clubs and their divisions, once football has mattered (systems/footballClubs.ts). */
+  footballWorld?: FootballWorld;
   npcs: Record<string, Npc>;
   memory: MemoryEntry[];
   /** eventId → days it fired. */
@@ -1394,6 +1407,16 @@ export interface ServiceState {
   lastBoardDay?: Day;
 }
 
+export type PartnerWorkStatus = 'full' | 'part' | 'home' | 'retired';
+
+export interface PartnerWish {
+  kind: 'child' | 'near_family' | 'work' | 'marry' | 'time' | 'away';
+  asked: Day;
+  by: Day;
+  /** near_family: where their people live. */
+  area?: string;
+}
+
 export interface PartnerState {
   /** The day you became a couple; absent for couples made by a life event (their first meeting is used). */
   since?: Day;
@@ -1401,13 +1424,21 @@ export interface PartnerState {
   finances: 'separate' | 'joint';
   prenup: boolean;
   strain: number;
-  request?: 'job' | 'career' | 'stay_home' | 'business' | 'image';
   lastTripDay?: Day;
   lastCounselDay?: Day;
-  /** Shared home value in weeks of average earnings. */
-  sharedHomeWeeks: number;
-  /** Weekly partner income in weeks of average earnings. */
-  incomeWeeks: number;
+  /** Who this record is about, so a new partner never inherits the last one's strain. */
+  npcId?: string;
+  /** Their own work. `pay` is in weeks of average earnings. */
+  work?: { title: string; pay: number; status: PartnerWorkStatus };
+  /** What they have asked for, and by when. */
+  wishes?: PartnerWish[];
+  /** Days you did something together, newest last. */
+  evenings?: Day[];
+  /** The last time you let one of their wishes go by. */
+  brokenDay?: Day;
+  plan?: 'trying' | 'wait' | 'done';
+  expecting?: { due: Day; otherId: string };
+  affair?: { npcId: string; since: Day };
 }
 
 export type MacroCycle = 'boom' | 'inflation' | 'recession' | 'crash' | 'wartime' | 'recovery';

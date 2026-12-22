@@ -3,8 +3,11 @@ import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import type { Card } from '../engine/state';
-import { ageBracket, footballBirthday, ladderNote, leaveFootball, release, tickFootball, tierLabel, tierPay } from './football';
+import { ageBracket, footballBirthday, ladderNote, leaveFootball, moveUp, release, tickFootball, tierLabel, tierPay } from './football';
 import { canLookForWork, startJob } from './career';
+import { findClub } from './footballCore';
+import { footballContract, footballIsMain, footballWage } from './footballPay';
+import { weeklyIncome } from './finance';
 
 const content = loadContentDir('content');
 
@@ -32,7 +35,8 @@ function drain(game: Game, pick: (card: Card) => string | undefined = () => unde
   while (game.currentCard) {
     const card = game.currentCard;
     if (card.eventId.startsWith('football_')) seen.push(card);
-    if (card.choices.length && !card.outcome) game.choose(pick(card) ?? card.choices[0]!.id);
+    const wish = pick(card);
+    if (card.choices.length && !card.outcome) game.choose(card.choices.some((c) => c.id === wish) ? wish! : card.choices[0]!.id);
     game.acknowledge();
   }
   return seen;
@@ -102,8 +106,8 @@ describe('football: training, doubling up and the season', () => {
     const matchdays = seen.filter((c) => c.eventId === 'football_matchday');
     expect(matchdays.length).toBeGreaterThan(0);
     const ids = matchdays[0]!.choices.map((c) => c.id).sort();
-    // An ordinary matchday: team, stats and one tactical call; a knock: play on or come off.
-    const tactical = ids.length === 3 && ids.includes('teamplay') && ids.includes('spotlight') && ids.some((id) => ['press_high', 'sit_deep', 'set_piece'].includes(id));
+    // A matchday: team, stats and one tactical call, plus the key moments when it matters; a knock: play on or come off.
+    const tactical = ids.length === (ids.includes('moments') ? 5 : 3) && ids.includes('teamplay') && ids.includes('spotlight') && ids.some((id) => ['press_high', 'sit_deep', 'set_piece'].includes(id));
     expect(tactical || ids.join() === 'play_through,sub_off').toBe(true);
     expect(matchdays.every((c) => (c.outcome?.text.length ?? 0) > 10)).toBe(true);
     expect(matchdays.some((c) => /\d\.\d/.test(c.outcome!.text))).toBe(true);
@@ -139,13 +143,16 @@ describe('football: scouts, trials and pay', () => {
     expect(tierPay(g.sim, 3, 14).line).toMatch(/Pocket money/);
     expect(tierPay(g.sim, 3, 16)).toMatchObject({ line: expect.stringMatching(/Scholarship/) });
     expect(tierPay(g.sim, 2, 20).line).toMatch(/Part-time wage/);
-    // A scholar at 16 is paid each week they are fit.
+    // A scholar at 16 is paid from the contract, through the household accounts and nowhere else.
     const scholar = child('fb-scholar', 16);
     scholar.footballAction('join');
-    scholar.state.player.football!.tier = 3;
+    const f = scholar.state.player.football!;
+    moveUp(scholar.sim, f, 3, findClub(scholar.sim, 3, { key: 'test' })!);
+    expect(footballWage(scholar.state).units).toBeGreaterThan(0n);
+    expect(weeklyIncome(scholar.sim).units).toBeGreaterThanOrEqual(footballWage(scholar.state).units);
     const before = scholar.state.player.money.units;
     tickFootball(scholar.sim, 30);
-    expect(scholar.state.player.money.units).toBeGreaterThan(before);
+    expect(scholar.state.player.money.units).toBe(before);
   });
 
   it('pays women’s football as it paid at the time, and names the closed ladder before 1971', () => {
@@ -208,7 +215,7 @@ describe('football: setbacks and the professional route', () => {
     expect(quitter.football()).toMatchObject({ joined: false, stopped: expect.stringMatching(/Released/) });
   });
 
-  it('an academy player at 18 can sign professional: the athlete career and the sports lane take over', () => {
+  it('an academy player at 18 can sign professional: a football contract and the sports lane, and no ordinary job', () => {
     let signed = false;
     for (let n = 0; n < 30 && !signed; n++) {
       const g = child(`fb-pro-${n}`, 18, { sex: 'male' });
@@ -221,8 +228,13 @@ describe('football: setbacks and the professional route', () => {
       const card = footballBirthday(g.sim)[0];
       if (card?.eventId !== 'football_pro') continue;
       g.state.queue.push(card);
+      const club = g.state.player.football!.offer!.club;
       expect(g.choose('sign')).toMatch(/Professional contract/);
-      expect(g.state.player.job?.careerId).toBe('athlete');
+      expect(g.state.player.job).toBeUndefined();
+      expect(f.club).toBe(club);
+      expect(footballContract(g.state)?.weeklyWage.units).toBeGreaterThan(0n);
+      expect(footballIsMain(g.state)).toBe(true);
+      expect(canLookForWork(g.sim)).toBe(false);
       expect(g.state.player.paths.fame).toMatchObject({ active: true, lane: 'sports' });
       expect(g.football().tier).toBe(4);
       signed = true;

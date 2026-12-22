@@ -231,6 +231,18 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'swipe_moment',
+    moduleId: 'swipe_moment',
+    name: 'Swipe Moment',
+    blurb: 'One chance in a big match: draw the shot, the pass or the free kick, and watch them react.',
+    pointer: true,
+    attributes: { coordination: 13, stressTolerance: 13 },
+    skins: skins([
+      { id: 'football_park', jobId: 'footballer', label: 'Edge of the box', palette: '1960s', year: 1962 },
+      { id: 'football_stadium', jobId: 'footballer', label: 'Edge of the box', palette: '1990s', year: 1994 },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {

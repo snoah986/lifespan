@@ -1,0 +1,2771 @@
+{
+ "kind": "sport",
+ "id": "football",
+ "sportId": "football",
+ "name": "Association football",
+ "countries": [
+  "UK",
+  "US",
+  "DE"
+ ],
+ "skills": [
+  {
+   "id": "finishing",
+   "label": "Finishing",
+   "group": "technical",
+   "feeds": {
+    "coordination": 6000,
+    "stressTolerance": 4000
+   },
+   "words": [
+    {
+     "min": 1,
+     "word": "Toe-pokes and hopes"
+    },
+    {
+     "min": 5,
+     "word": "Shoots straight at the keeper"
+    },
+    {
+     "min": 8,
+     "word": "Scores the easy ones, blazes the rest"
+    },
+    {
+     "min": 11,
+     "word": "Hits the target more often than not"
+    },
+    {
+     "min": 13,
+     "word": "Finishes low and early"
+    },
+    {
+     "min": 15,
+     "word": "Opens the body for the far corner"
+    },
+    {
+     "min": 17,
+     "word": "Needs one chance, not three"
+    },
+    {
+     "min": 19,
+     "word": "Scores goals other people describe for years"
+    }
+   ]
+  },
+  {
+   "id": "passing",
+   "label": "Passing",
+   "group": "technical",
+   "feeds": {
+    "coordination": 6000,
+    "intelligence": 4000
+   },
+   "words": [
+    {
+     "min": 1,
+     "word": "Kicks it where the last one went"
+    },
+    {
+     "min": 5,
+     "word": "Finds a team-mate, eventually"
+    },
+    {
+     "min": 8,
+     "word": "Overhits the simple ball"
+    },
+    {
+     "min": 11,
+     "word": "Keeps it moving"
+    },
+    {
+     "min": 13,
+     "word": "Switches play early"
+    },
+    {
+     "min": 15,
+     "word": "Slips it inside the full-back"
+    },
+    {
+     "min": 17,
+     "word": "Sees the pass before the run"
+    },
+    {
+     "min": 19,
+     "word": "Passes to where the game is about to be"
+    }
+   ]
+  },
+  {
+   "id": "first_touch",
+   "label": "First touch",
+   "group": "technical",
+   "feeds": {
+    "coordination": 8000,
+    "stressTolerance": 2000
+   },
+   "words": [
+    {
+     "min": 1,
+     "word": "The ball bounces off"
+    },
+    {
+     "min": 5,
+     "word": "Needs three touches to stop it"
+    },
+    {
+     "min": 8,
+     "word": "Heavy first touch under pressure"
+    },
+    {
+     "min": 11,
+     "word": "Controls it if given a yard"
+    },
+    {
+     "min": 13,
+     "word": "Kills it dead in space"
+    },
+    {
+     "min": 15,
+     "word": "Takes it on the half-turn"
+    },
+    {
+     "min": 17,
+     "word": "First touch beats the first man"
+    },
+    {
+     "min": 19,
+     "word": "The ball simply stops arguing"
+    }
+   ]
+  },
+  {
+   "id": "positioning",
+   "label": "Positioning",
+   "group": "tactical",
+   "feeds": {
+    "intelligence": 6000,
+    "analytical": 4000
+   },
+   "words": [
+    {
+     "min": 1,
+     "word": "Follows the ball like everybody else"
+    },
+    {
+     "min": 5,
+     "word": "Drifts out of the game"
+    },
+    {
+     "min": 8,
+     "word": "Arrives a second late"
+    },
+    {
+     "min": 11,
+     "word": "Holds the shape when reminded"
+    },
+    {
+     "min": 13,
+     "word": "Reads the runner"
+    },
+    {
+     "min": 15,
+     "word": "Always free, always asking for it"
+    },
+    {
+     "min": 17,
+     "word": "Two moves ahead of the marker"
+    },
+    {
+     "min": 19,
+     "word": "Plays the match as if it had been posted in advance"
+    }
+   ]
+  },
+  {
+   "id": "pace",
+   "label": "Pace",
+   "group": "physical",
+   "feeds": {
+    "fitness": 7000,
+    "stamina": 3000
+   },
+   "words": [
+    {
+     "min": 1,
+     "word": "Runs in treacle"
+    },
+    {
+     "min": 5,
+     "word": "Caught from behind"
+    },
+    {
+     "min": 8,
+     "word": "Quick over a short argument"
+    },
+    {
+     "min": 11,
+     "word": "As fast as the next one"
+    },
+    {
+     "min": 13,
+     "word": "Gets away with half a yard"
+    },
+    {
+     "min": 15,
+     "word": "Leaves full-backs with questions"
+    },
+    {
+     "min": 17,
+     "word": "Recovers with one stride"
+    },
+    {
+     "min": 19,
+     "word": "Quickest on any pitch"
+    }
+   ]
+  },
+  {
+   "id": "stamina",
+   "label": "Engine",
+   "group": "physical",
+   "feeds": {
+    "stamina": 7000,
+    "fitness": 3000
+   },
+   "words": [
+    {
+     "min": 1,
+     "word": "Blowing by half-time"
+    },
+    {
+     "min": 5,
+     "word": "Fades after the hour"
+    },
+    {
+     "min": 8,
+     "word": "Paces it, visibly"
+    },
+    {
+     "min": 11,
+     "word": "Lasts the ninety"
+    },
+    {
+     "min": 13,
+     "word": "Still tracking back at the end"
+    },
+    {
+     "min": 15,
+     "word": "Covers ground nobody asked for"
+    },
+    {
+     "min": 17,
+     "word": "Box to box and back again"
+    },
+    {
+     "min": 19,
+     "word": "Appears to have a spare lung"
+    }
+   ]
+  },
+  {
+   "id": "tackling",
+   "label": "Defending",
+   "group": "technical",
+   "feeds": {
+    "strength": 4000,
+    "courage": 3000,
+    "coordination": 3000
+   },
+   "words": [
+    {
+     "min": 1,
+     "word": "Waves them through"
+    },
+    {
+     "min": 5,
+     "word": "Dives in"
+    },
+    {
+     "min": 8,
+     "word": "Wins it or wins a booking"
+    },
+    {
+     "min": 11,
+     "word": "Gets a foot in"
+    },
+    {
+     "min": 13,
+     "word": "Times the tackle"
+    },
+    {
+     "min": 15,
+     "word": "Wins the second ball"
+    },
+    {
+     "min": 17,
+     "word": "Nobody enjoys playing against you"
+    },
+    {
+     "min": 19,
+     "word": "Takes the ball as if it had been lent"
+    }
+   ]
+  },
+  {
+   "id": "composure",
+   "label": "Composure",
+   "group": "mental",
+   "feeds": {
+    "stressTolerance": 7000,
+    "resilience": 3000
+   },
+   "words": [
+    {
+     "min": 1,
+     "word": "Panics with the ball"
+    },
+    {
+     "min": 5,
+     "word": "Goes quiet after a mistake"
+    },
+    {
+     "min": 8,
+     "word": "Rushes the big moments"
+    },
+    {
+     "min": 11,
+     "word": "Settles once the game does"
+    },
+    {
+     "min": 13,
+     "word": "Calm with a man on"
+    },
+    {
+     "min": 15,
+     "word": "Wants the ball late on"
+    },
+    {
+     "min": 17,
+     "word": "Takes the penalty without being asked"
+    },
+    {
+     "min": 19,
+     "word": "Slows the whole ground down"
+    }
+   ]
+  }
+ ],
+ "positions": [
+  {
+   "id": "forward",
+   "label": "Up front",
+   "keySkills": [
+    "finishing",
+    "first_touch",
+    "pace",
+    "composure"
+   ]
+  },
+  {
+   "id": "winger",
+   "label": "On the wing",
+   "keySkills": [
+    "pace",
+    "passing",
+    "first_touch",
+    "stamina"
+   ]
+  },
+  {
+   "id": "midfielder",
+   "label": "In midfield",
+   "keySkills": [
+    "passing",
+    "positioning",
+    "stamina",
+    "first_touch"
+   ]
+  },
+  {
+   "id": "defender",
+   "label": "At the back",
+   "keySkills": [
+    "tackling",
+    "positioning",
+    "pace",
+    "composure"
+   ]
+  }
+ ],
+ "ageCurve": [
+  {
+   "age": 5,
+   "yearlyChangeBp": 1800
+  },
+  {
+   "age": 8,
+   "yearlyChangeBp": 1300
+  },
+  {
+   "age": 11,
+   "yearlyChangeBp": 1000
+  },
+  {
+   "age": 14,
+   "yearlyChangeBp": 800
+  },
+  {
+   "age": 16,
+   "yearlyChangeBp": 550
+  },
+  {
+   "age": 18,
+   "yearlyChangeBp": 350
+  },
+  {
+   "age": 20,
+   "yearlyChangeBp": 220
+  },
+  {
+   "age": 23,
+   "yearlyChangeBp": 100
+  },
+  {
+   "age": 26,
+   "yearlyChangeBp": 0
+  },
+  {
+   "age": 29,
+   "yearlyChangeBp": -120
+  },
+  {
+   "age": 31,
+   "yearlyChangeBp": -300
+  },
+  {
+   "age": 33,
+   "yearlyChangeBp": -500
+  },
+  {
+   "age": 35,
+   "yearlyChangeBp": -800
+  },
+  {
+   "age": 38,
+   "yearlyChangeBp": -1200
+  }
+ ],
+ "competitions": [
+  {
+   "id": "uk_m1_first",
+   "name": "First Division",
+   "country": "UK",
+   "tier": 1,
+   "level": "professional",
+   "from": 1945,
+   "to": 1991,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 42,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m1_premier_22",
+   "name": "Premier League",
+   "country": "UK",
+   "tier": 1,
+   "level": "professional",
+   "from": 1992,
+   "to": 1994,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 42,
+   "sources": [
+    {
+     "title": "Premier League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Premier_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m1_premier",
+   "name": "Premier League",
+   "country": "UK",
+   "tier": 1,
+   "level": "professional",
+   "from": 1995,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 38,
+   "sources": [
+    {
+     "title": "Premier League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Premier_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m2_second",
+   "name": "Second Division",
+   "country": "UK",
+   "tier": 2,
+   "level": "professional",
+   "from": 1945,
+   "to": 1991,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 42,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m2_first",
+   "name": "First Division",
+   "country": "UK",
+   "tier": 2,
+   "level": "professional",
+   "from": 1992,
+   "to": 2003,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m2_championship",
+   "name": "Championship",
+   "country": "UK",
+   "tier": 2,
+   "level": "professional",
+   "from": 2004,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m3_south_22",
+   "name": "Third Division South",
+   "country": "UK",
+   "tier": 3,
+   "level": "professional",
+   "from": 1945,
+   "to": 1949,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 42,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m3_south",
+   "name": "Third Division South",
+   "country": "UK",
+   "tier": 3,
+   "level": "professional",
+   "from": 1950,
+   "to": 1957,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m3_third",
+   "name": "Third Division",
+   "country": "UK",
+   "tier": 3,
+   "level": "professional",
+   "from": 1958,
+   "to": 1991,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m3_second",
+   "name": "Second Division",
+   "country": "UK",
+   "tier": 3,
+   "level": "professional",
+   "from": 1992,
+   "to": 2003,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m3_league_one",
+   "name": "League One",
+   "country": "UK",
+   "tier": 3,
+   "level": "professional",
+   "from": 2004,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m4_fourth",
+   "name": "Fourth Division",
+   "country": "UK",
+   "tier": 4,
+   "level": "professional",
+   "from": 1958,
+   "to": 1991,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m4_third",
+   "name": "Third Division",
+   "country": "UK",
+   "tier": 4,
+   "level": "professional",
+   "from": 1992,
+   "to": 2003,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m4_league_two",
+   "name": "League Two",
+   "country": "UK",
+   "tier": 4,
+   "level": "professional",
+   "from": 2004,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "English Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/English_Football_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m5_southern",
+   "name": "Southern League",
+   "country": "UK",
+   "tier": 5,
+   "level": "semi_pro",
+   "from": 1945,
+   "to": 1978,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 42,
+   "sources": [
+    {
+     "title": "Southern Football League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Southern_Football_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m5_alliance",
+   "name": "Alliance Premier League",
+   "country": "UK",
+   "tier": 5,
+   "level": "semi_pro",
+   "from": 1979,
+   "to": 1985,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 42,
+   "sources": [
+    {
+     "title": "National League (English football)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/National_League_(English_football)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m5_conference",
+   "name": "Football Conference",
+   "country": "UK",
+   "tier": 5,
+   "level": "semi_pro",
+   "from": 1986,
+   "to": 2014,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 42,
+   "sources": [
+    {
+     "title": "National League (English football)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/National_League_(English_football)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m5_national",
+   "name": "National League",
+   "country": "UK",
+   "tier": 5,
+   "level": "semi_pro",
+   "from": 2015,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 46,
+   "sources": [
+    {
+     "title": "National League (English football)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/National_League_(English_football)"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_m6_isthmian_amateur",
+   "name": "Isthmian League",
+   "country": "UK",
+   "tier": 6,
+   "level": "amateur",
+   "from": 1945,
+   "to": 1973,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 30,
+   "sources": [
+    {
+     "title": "Isthmian League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Isthmian_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_m6_isthmian",
+   "name": "Isthmian League",
+   "country": "UK",
+   "tier": 6,
+   "level": "semi_pro",
+   "from": 1974,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 42,
+   "sources": [
+    {
+     "title": "Isthmian League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Isthmian_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_w1_regional",
+   "name": "Women’s Regional League",
+   "country": "UK",
+   "tier": 1,
+   "level": "amateur",
+   "from": 1971,
+   "to": 1990,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "Women's Football Association",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Women%27s_Football_Association"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "uk_w1_national",
+   "name": "Women’s Premier League National Division",
+   "country": "UK",
+   "tier": 1,
+   "level": "semi_pro",
+   "from": 1991,
+   "to": 2010,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "FA Women's National League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/FA_Women%27s_National_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_w1_wsl_early",
+   "name": "Women’s Super League",
+   "country": "UK",
+   "tier": 1,
+   "level": "semi_pro",
+   "from": 2011,
+   "to": 2017,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "Women's Super League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Women%27s_Super_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_w1_wsl",
+   "name": "Women’s Super League",
+   "country": "UK",
+   "tier": 1,
+   "level": "professional",
+   "from": 2018,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Women's Super League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Women%27s_Super_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_w2_county",
+   "name": "County Women’s League",
+   "country": "UK",
+   "tier": 2,
+   "level": "amateur",
+   "from": 1971,
+   "to": 1990,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "Women's Football Association",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Women%27s_Football_Association"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "uk_w2_southern",
+   "name": "Women’s Premier League Southern Division",
+   "country": "UK",
+   "tier": 2,
+   "level": "amateur",
+   "from": 1991,
+   "to": 2017,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "FA Women's National League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/FA_Women%27s_National_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "uk_w2_championship",
+   "name": "Women’s Championship",
+   "country": "UK",
+   "tier": 2,
+   "level": "semi_pro",
+   "from": 2018,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Women's Super League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Women%27s_Super_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_m1_oberliga",
+   "name": "Oberliga Berlin",
+   "country": "DE",
+   "tier": 1,
+   "level": "semi_pro",
+   "from": 1945,
+   "to": 1962,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Oberliga Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Oberliga_Berlin"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_m1_bundesliga_16",
+   "name": "Bundesliga",
+   "country": "DE",
+   "tier": 1,
+   "level": "professional",
+   "from": 1963,
+   "to": 1964,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 30,
+   "sources": [
+    {
+     "title": "Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bundesliga"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_m1_bundesliga",
+   "name": "Bundesliga",
+   "country": "DE",
+   "tier": 1,
+   "level": "professional",
+   "from": 1965,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 34,
+   "sources": [
+    {
+     "title": "Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bundesliga"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_m2_amateurliga",
+   "name": "Amateurliga Berlin",
+   "country": "DE",
+   "tier": 2,
+   "level": "amateur",
+   "from": 1945,
+   "to": 1962,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 26,
+   "sources": [
+    {
+     "title": "Oberliga Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Oberliga_Berlin"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "de_m2_regionalliga",
+   "name": "Regionalliga Berlin",
+   "country": "DE",
+   "tier": 2,
+   "level": "semi_pro",
+   "from": 1963,
+   "to": 1973,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 26,
+   "sources": [
+    {
+     "title": "Regionalliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Regionalliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_m2_bundesliga_nord",
+   "name": "2. Bundesliga Nord",
+   "country": "DE",
+   "tier": 2,
+   "level": "professional",
+   "from": 1974,
+   "to": 1980,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 38,
+   "sources": [
+    {
+     "title": "2. Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/2._Bundesliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_m2_bundesliga_20",
+   "name": "2. Bundesliga",
+   "country": "DE",
+   "tier": 2,
+   "level": "professional",
+   "from": 1981,
+   "to": 1993,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 38,
+   "sources": [
+    {
+     "title": "2. Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/2._Bundesliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_m2_bundesliga",
+   "name": "2. Bundesliga",
+   "country": "DE",
+   "tier": 2,
+   "level": "professional",
+   "from": 1994,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 34,
+   "sources": [
+    {
+     "title": "2. Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/2._Bundesliga"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_m3_amateurliga",
+   "name": "Amateurliga Berlin",
+   "country": "DE",
+   "tier": 3,
+   "level": "amateur",
+   "from": 1963,
+   "to": 1973,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 30,
+   "sources": [
+    {
+     "title": "Oberliga Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Oberliga_Berlin"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "de_m3_oberliga",
+   "name": "Amateur-Oberliga Berlin",
+   "country": "DE",
+   "tier": 3,
+   "level": "amateur",
+   "from": 1974,
+   "to": 1993,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 30,
+   "sources": [
+    {
+     "title": "Oberliga Berlin",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Oberliga_Berlin"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_m3_regionalliga",
+   "name": "Regionalliga Nordost",
+   "country": "DE",
+   "tier": 3,
+   "level": "semi_pro",
+   "from": 1994,
+   "to": 2007,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 34,
+   "sources": [
+    {
+     "title": "Regionalliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Regionalliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_m3_liga",
+   "name": "3. Liga",
+   "country": "DE",
+   "tier": 3,
+   "level": "professional",
+   "from": 2008,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 38,
+   "sources": [
+    {
+     "title": "3. Liga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/3._Liga"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_m4_oberliga",
+   "name": "Oberliga Nordost",
+   "country": "DE",
+   "tier": 4,
+   "level": "amateur",
+   "from": 1994,
+   "to": 2007,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 30,
+   "sources": [
+    {
+     "title": "Regionalliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Regionalliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_m4_regionalliga",
+   "name": "Regionalliga Nordost",
+   "country": "DE",
+   "tier": 4,
+   "level": "semi_pro",
+   "from": 2008,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 34,
+   "sources": [
+    {
+     "title": "Regionalliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Regionalliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_w1_berlin",
+   "name": "Verbandsliga Berlin",
+   "country": "DE",
+   "tier": 1,
+   "level": "amateur",
+   "from": 1971,
+   "to": 1989,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "Frauen-Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Frauen-Bundesliga"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "de_w1_bundesliga_nord",
+   "name": "Frauen-Bundesliga Nord",
+   "country": "DE",
+   "tier": 1,
+   "level": "semi_pro",
+   "from": 1990,
+   "to": 1996,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "Frauen-Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Frauen-Bundesliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_w1_bundesliga_early",
+   "name": "Frauen-Bundesliga",
+   "country": "DE",
+   "tier": 1,
+   "level": "semi_pro",
+   "from": 1997,
+   "to": 2015,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Frauen-Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Frauen-Bundesliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_w1_bundesliga",
+   "name": "Frauen-Bundesliga",
+   "country": "DE",
+   "tier": 1,
+   "level": "professional",
+   "from": 2016,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Frauen-Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Frauen-Bundesliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_w2_landesliga",
+   "name": "Landesliga Berlin",
+   "country": "DE",
+   "tier": 2,
+   "level": "amateur",
+   "from": 1971,
+   "to": 2003,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "Frauen-Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Frauen-Bundesliga"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "de_w2_zweite",
+   "name": "2. Frauen-Bundesliga",
+   "country": "DE",
+   "tier": 2,
+   "level": "semi_pro",
+   "from": 2004,
+   "seasonMonths": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Frauen-Bundesliga",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Frauen-Bundesliga"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m1_asl",
+   "name": "American Soccer League",
+   "country": "US",
+   "tier": 1,
+   "level": "semi_pro",
+   "from": 1945,
+   "to": 1967,
+   "seasonMonths": [
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "American Soccer League (1933–1983)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/American_Soccer_League_(1933%E2%80%931983)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m1_nasl",
+   "name": "North American Soccer League",
+   "country": "US",
+   "tier": 1,
+   "level": "professional",
+   "from": 1968,
+   "to": 1984,
+   "seasonMonths": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "fixturesPerSeason": 30,
+   "sources": [
+    {
+     "title": "North American Soccer League (1968–1984)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/North_American_Soccer_League_(1968%E2%80%931984)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m1_regional",
+   "name": "American Soccer League",
+   "country": "US",
+   "tier": 1,
+   "level": "semi_pro",
+   "from": 1985,
+   "to": 1989,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "American Professional Soccer League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/American_Professional_Soccer_League"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "us_m1_apsl",
+   "name": "American Professional Soccer League",
+   "country": "US",
+   "tier": 1,
+   "level": "professional",
+   "from": 1990,
+   "to": 1995,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "American Professional Soccer League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/American_Professional_Soccer_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m1_mls_early",
+   "name": "Major League Soccer",
+   "country": "US",
+   "tier": 1,
+   "level": "professional",
+   "from": 1996,
+   "to": 2009,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 32,
+   "sources": [
+    {
+     "title": "Major League Soccer",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Major_League_Soccer"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m1_mls",
+   "name": "Major League Soccer",
+   "country": "US",
+   "tier": 1,
+   "level": "professional",
+   "from": 2010,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 34,
+   "sources": [
+    {
+     "title": "Major League Soccer",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Major_League_Soccer"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m2_cosmopolitan_german",
+   "name": "German American League",
+   "country": "US",
+   "tier": 2,
+   "level": "amateur",
+   "from": 1945,
+   "to": 1976,
+   "seasonMonths": [
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Cosmopolitan Soccer League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cosmopolitan_Soccer_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m2_cosmopolitan",
+   "name": "Cosmopolitan League",
+   "country": "US",
+   "tier": 2,
+   "level": "amateur",
+   "from": 1977,
+   "to": 1994,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Cosmopolitan Soccer League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cosmopolitan_Soccer_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m2_a_league",
+   "name": "A-League",
+   "country": "US",
+   "tier": 2,
+   "level": "professional",
+   "from": 1995,
+   "to": 2004,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 28,
+   "sources": [
+    {
+     "title": "USL Championship",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/USL_Championship"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m2_usl_first",
+   "name": "USL First Division",
+   "country": "US",
+   "tier": 2,
+   "level": "professional",
+   "from": 2005,
+   "to": 2010,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 28,
+   "sources": [
+    {
+     "title": "USL Championship",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/USL_Championship"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m2_usl",
+   "name": "USL Championship",
+   "country": "US",
+   "tier": 2,
+   "level": "professional",
+   "from": 2011,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 34,
+   "sources": [
+    {
+     "title": "USL Championship",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/USL_Championship"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_m3_cosmopolitan",
+   "name": "Cosmopolitan League",
+   "country": "US",
+   "tier": 3,
+   "level": "amateur",
+   "from": 1995,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "Cosmopolitan Soccer League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cosmopolitan_Soccer_League"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_w1_none_early",
+   "name": "Metropolitan Women’s League",
+   "country": "US",
+   "tier": 1,
+   "level": "amateur",
+   "from": 1972,
+   "to": 1994,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "Cosmopolitan Soccer League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cosmopolitan_Soccer_League"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "us_w1_w_league_early",
+   "name": "W-League",
+   "country": "US",
+   "tier": 1,
+   "level": "amateur",
+   "from": 1995,
+   "to": 2000,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "USL W-League (1995–2015)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/USL_W-League_(1995%E2%80%932015)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_w1_wusa",
+   "name": "Women’s United Soccer Association",
+   "country": "US",
+   "tier": 1,
+   "level": "professional",
+   "from": 2001,
+   "to": 2003,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 21,
+   "sources": [
+    {
+     "title": "Women's United Soccer Association",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Women%27s_United_Soccer_Association"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "us_w1_w_league_mid",
+   "name": "W-League",
+   "country": "US",
+   "tier": 1,
+   "level": "amateur",
+   "from": 2004,
+   "to": 2008,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "USL W-League (1995–2015)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/USL_W-League_(1995%E2%80%932015)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_w1_wps",
+   "name": "Women’s Professional Soccer",
+   "country": "US",
+   "tier": 1,
+   "level": "professional",
+   "from": 2009,
+   "to": 2011,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 20,
+   "sources": [
+    {
+     "title": "Women's Professional Soccer",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Women%27s_Professional_Soccer"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "us_w1_w_league_late",
+   "name": "W-League",
+   "country": "US",
+   "tier": 1,
+   "level": "amateur",
+   "from": 2012,
+   "to": 2012,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "USL W-League (1995–2015)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/USL_W-League_(1995%E2%80%932015)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "us_w1_nwsl",
+   "name": "National Women’s Soccer League",
+   "country": "US",
+   "tier": 1,
+   "level": "professional",
+   "from": 2013,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 22,
+   "sources": [
+    {
+     "title": "National Women's Soccer League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/National_Women%27s_Soccer_League"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "us_w2_metropolitan",
+   "name": "Metropolitan Women’s Second Division",
+   "country": "US",
+   "tier": 2,
+   "level": "amateur",
+   "from": 1972,
+   "seasonMonths": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "fixturesPerSeason": 18,
+   "sources": [
+    {
+     "title": "Cosmopolitan Soccer League",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Cosmopolitan_Soccer_League"
+    }
+   ],
+   "confidence": "low"
+  }
+ ],
+ "transferRules": [
+  {
+   "id": "uk_retain_and_transfer",
+   "country": "UK",
+   "mechanism": "transfer",
+   "from": 1945,
+   "to": 1962,
+   "windowMonths": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "note": "Retain-and-transfer: a club could keep a player’s registration even after the contract ended.",
+   "sources": [
+    {
+     "title": "Retain and transfer system",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Retain_and_transfer_system"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_transfer_fee_out_of_contract",
+   "country": "UK",
+   "mechanism": "transfer",
+   "from": 1963,
+   "to": 2001,
+   "windowMonths": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "note": "After the Eastham case (1963) the retain list went, but until December 1995 a club could still ask a fee for a player out of contract. Moves ran until a deadline in late March.",
+   "sources": [
+    {
+     "title": "Retain and transfer system",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Retain_and_transfer_system"
+    },
+    {
+     "title": "Bosman ruling",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bosman_ruling"
+    },
+    {
+     "title": "Transfer window",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Transfer_window"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_transfer_windows",
+   "country": "UK",
+   "mechanism": "transfer",
+   "from": 2002,
+   "windowMonths": [
+    1,
+    7,
+    8
+   ],
+   "note": "Two windows, summer and January, from the 2002–03 season.",
+   "sources": [
+    {
+     "title": "Transfer window",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Transfer_window"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_free_agency",
+   "country": "UK",
+   "mechanism": "free_agency",
+   "from": 1996,
+   "windowMonths": [],
+   "note": "After the Bosman ruling (15 December 1995) a player whose contract has ended moves for nothing.",
+   "sources": [
+    {
+     "title": "Bosman ruling",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bosman_ruling"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_loans",
+   "country": "UK",
+   "mechanism": "loan",
+   "from": 1966,
+   "windowMonths": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "note": "The Football League allowed temporary transfers from the mid-1960s.",
+   "sources": [
+    {
+     "title": "Loan (sports)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Loan_(sports)"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "de_transfer_early",
+   "country": "DE",
+   "mechanism": "transfer",
+   "from": 1945,
+   "to": 1995,
+   "windowMonths": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    1
+   ],
+   "note": "Fees were due between clubs, also for players out of contract, until the Bosman ruling.",
+   "sources": [
+    {
+     "title": "Bosman ruling",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bosman_ruling"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_transfer",
+   "country": "DE",
+   "mechanism": "transfer",
+   "from": 1996,
+   "windowMonths": [
+    1,
+    7,
+    8
+   ],
+   "note": "Moves in summer and in the winter break.",
+   "sources": [
+    {
+     "title": "Transfer window",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Transfer_window"
+    },
+    {
+     "title": "Bosman ruling",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bosman_ruling"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "de_free_agency",
+   "country": "DE",
+   "mechanism": "free_agency",
+   "from": 1996,
+   "windowMonths": [],
+   "note": "After the Bosman ruling a player whose contract has ended moves for nothing.",
+   "sources": [
+    {
+     "title": "Bosman ruling",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bosman_ruling"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_loans",
+   "country": "DE",
+   "mechanism": "loan",
+   "from": 1975,
+   "windowMonths": [
+    1,
+    7,
+    8
+   ],
+   "note": "Loans between professional clubs.",
+   "sources": [
+    {
+     "title": "Loan (sports)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Loan_(sports)"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "us_transfer",
+   "country": "US",
+   "mechanism": "transfer",
+   "from": 1945,
+   "windowMonths": [
+    1,
+    2,
+    3,
+    4,
+    7,
+    8
+   ],
+   "note": "Moves between clubs in the off-season and in midsummer.",
+   "sources": [
+    {
+     "title": "Major League Soccer",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Major_League_Soccer"
+    },
+    {
+     "title": "North American Soccer League (1968–1984)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/North_American_Soccer_League_(1968%E2%80%931984)"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "us_free_agency",
+   "country": "US",
+   "mechanism": "free_agency",
+   "from": 1945,
+   "windowMonths": [],
+   "note": "A player whose contract has ended can look for another club.",
+   "sources": [
+    {
+     "title": "Major League Soccer",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Major_League_Soccer"
+    },
+    {
+     "title": "North American Soccer League (1968–1984)",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/North_American_Soccer_League_(1968%E2%80%931984)"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "us_loans",
+   "country": "US",
+   "mechanism": "loan",
+   "from": 1996,
+   "windowMonths": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "note": "Loans to second-division sides.",
+   "sources": [
+    {
+     "title": "Major League Soccer",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Major_League_Soccer"
+    },
+    {
+     "title": "USL Championship",
+     "publisher": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/USL_Championship"
+    }
+   ],
+   "confidence": "low"
+  }
+ ],
+ "keyMoments": [
+  {
+   "id": "penalty",
+   "kind": "penalty",
+   "label": "Penalty",
+   "skills": [
+    "finishing",
+    "composure"
+   ],
+   "defenders": 0,
+   "keeper": true
+  },
+  {
+   "id": "free_kick",
+   "kind": "free_kick",
+   "label": "Free kick",
+   "skills": [
+    "finishing",
+    "passing"
+   ],
+   "defenders": 4,
+   "keeper": true
+  },
+  {
+   "id": "one_on_one",
+   "kind": "shot",
+   "label": "Through on goal",
+   "skills": [
+    "finishing",
+    "composure"
+   ],
+   "defenders": 1,
+   "keeper": true
+  },
+  {
+   "id": "edge_of_box",
+   "kind": "shot",
+   "label": "Edge of the box",
+   "skills": [
+    "finishing",
+    "first_touch"
+   ],
+   "defenders": 3,
+   "keeper": true
+  },
+  {
+   "id": "through_ball",
+   "kind": "pass",
+   "label": "Through ball",
+   "skills": [
+    "passing",
+    "positioning"
+   ],
+   "defenders": 3,
+   "keeper": false
+  },
+  {
+   "id": "cross",
+   "kind": "cross",
+   "label": "Cross",
+   "skills": [
+    "passing",
+    "pace"
+   ],
+   "defenders": 3,
+   "keeper": false
+  }
+ ]
+}

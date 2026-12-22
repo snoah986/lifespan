@@ -4,11 +4,14 @@
  * loyalty versus snitch risk, so the player can see who is drifting before the statement is signed.
  */
 import { log } from '../engine/events';
-import { addMoney, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
-import { multiply, neg } from '../engine/money';
-import { paths } from '../paths/paths';
+import { addYears, type Day } from '../engine/calendar';
+import { pace, tooSoon } from '../engine/pace';
+import { createRng } from '../engine/rng';
+import { ageOf, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
+import { inPrison, paths } from '../paths/paths';
+import { commitments, weekHours } from './week';
 import type { Npc } from '../engine/state';
-import { recordLeverage, syncContacts } from './contacts';
+import { syncContacts } from './contacts';
 
 export function loyaltyOf(npc: Npc): number {
   return npc.loyalty ?? clamp(Math.round(50 + npc.relationship * 0.4 - npc.grudge * 1.5 + npc.favour * 2), 0, 100);
@@ -35,10 +38,6 @@ export function arcOf(npc: Npc): NonNullable<Npc['arc']> | 'drifting' {
   return 'drifting';
 }
 
-export function arcLabel(arc: ReturnType<typeof arcOf>): string {
-  return arc === 'informant' ? 'talking to someone' : arc === 'rival' ? 'a rival now' : arc === 'lieutenant' ? 'trusted lieutenant' : arc === 'ally' ? 'solid ally' : 'drifting';
-}
-
 /** The people the memory system follows: family, partners, old friends, bosses and crew. */
 export function innerCircle(sim: Sim): Npc[] {
   const crewIds = new Set((paths(sim).crime.crew ?? []).map((member) => member.npcId));
@@ -48,22 +47,66 @@ export function innerCircle(sim: Sim): Npc[] {
     .slice(0, 8);
 }
 
-export function investInNpc(sim: Sim, npcId: string): string {
+/** People who know what you do for a living when it is a crime: the crew, and whoever shares your bed. */
+export function knowsYourCrimes(sim: Sim, npc: Npc): boolean {
+  const crime = paths(sim).crime;
+  return Boolean(crime.active) && ((crime.crew ?? []).some((m) => m.npcId === npc.id) || npc.bond === 'spouse' || npc.bond === 'partner' || npc.arc === 'informant');
+}
+
+/** The last day the two of you are known to have been in the same room. */
+export function lastSeen(sim: Sim, npc: Npc): Day {
+  let day = Math.max(npc.metDay, npc.lastMemoryDay ?? npc.metDay);
+  // The people you grew up with were there every day until you left: home at eighteen, school at sixteen.
+  const together = npc.relation && npc.relation !== 'child' && npc.relation !== 'grandparent' ? 18 : npc.context === 'school' ? 16 : 0;
+  if (together) day = Math.max(day, Math.min(sim.state.day, addYears(sim.state.player.birthDay, together)));
+  if (npc.relation === 'child') day = Math.max(day, Math.min(sim.state.day, addYears(npc.birthDay, 18)));
+  for (const m of sim.state.memory) if (m.npcId === npc.id && m.day > day) day = m.day;
+  for (const e of sim.state.log) if (e.day > day && e.npcIds?.includes(npc.id)) day = e.day;
+  return npc.deathDay === undefined ? day : Math.min(day, npc.deathDay);
+}
+
+/** A child under your roof, or the people whose roof it is. */
+export function livesWithYou(sim: Sim, npc: Npc): boolean {
+  const age = playerAge(sim);
+  if (npc.relation === 'child') return ageOf(npc, sim.state.day) < 18;
+  if (npc.relation === 'mother' || npc.relation === 'father' || npc.relation === 'sibling') return age < 18 && isAlive(npc);
+  return npc.bond === 'spouse';
+}
+
+/** An afternoon with somebody takes hours a full week does not have: about one person a month for every eight free. */
+export function visitsLeft(sim: Sim): number {
+  const room = clamp(Math.floor((weekHours(sim) - commitments(sim).reduce((sum, c) => sum + c.hours, 0)) / 8), 1, 4);
+  const now = Object.entries(sim.state.paced ?? {}).filter(([key, day]) => key.startsWith('visit:') && sim.state.day - day < 28).length;
+  return Math.max(0, room - now);
+}
+
+export function visitBlocker(sim: Sim, npc: Npc): string | undefined {
+  if (inPrison(sim)) return 'They would have to come to you.';
+  return tooSoon(sim, `visit:${npc.id}`) ? 'You saw them this month.' : visitsLeft(sim) === 0 ? 'Your month is full.' : undefined;
+}
+
+const TOGETHER = {
+  young: ['You swap things, lose things and get called in when the lights come on.', 'You spend the afternoon at their house, where the biscuits are better.'],
+  family: ['Sunday, and the good plates. You stay an hour longer than you meant to.', 'You fix a shelf together and talk about nothing, which is the point.'],
+  friend: ['Two drinks turn into four hours. Nobody looks at the time.', 'You walk the long way round, because the talking is not finished.'],
+  cold: ['It is stiff at first. By the end one of you has made a joke, and the other one let it land.', 'You both say it has been too long, and one of you means it.'],
+} as const;
+
+/** Spend an afternoon together. It costs hours, not money, and it is what keeps people. */
+export function spendTime(sim: Sim, npcId: string): string {
   const npc = sim.state.npcs[npcId];
-  if (!npc || !isAlive(npc)) return 'They are not around to invest in.';
-  const cost = multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), 1);
-  if (sim.state.player.money.units < cost.units) return 'That favour costs a week of average pay. You do not have it.';
-  if (playerAge(sim) < 16) return 'You are too young for this kind of favour.';
-  addMoney(sim, neg(cost));
-  npc.loyalty = clamp(loyaltyOf(npc) + 14, 0, 100);
-  npc.relationship = clamp(npc.relationship + 8, -100, 100);
-  npc.favour = clamp(npc.favour + 1, 0, 20);
-  npc.snitchRisk = Math.max(0, snitchRiskOf(sim, npc) - 10);
+  if (!npc || !isAlive(npc)) return 'You go to where they are buried, and stay a while.';
+  const why = visitBlocker(sim, npc);
+  if (why) return why;
+  pace(sim, `visit:${npc.id}`);
+  const before = npc.relationship;
+  npc.relationship = clamp(before + (before >= 60 ? 2 : before >= 0 ? 5 : 4), -100, 100);
+  npc.loyalty = clamp(loyaltyOf(npc) + 5, 0, 100);
+  npc.snitchRisk = Math.max(0, snitchRiskOf(sim, npc) - 6);
   npc.lastMemoryDay = sim.state.day;
-  recordLeverage(sim, npc.id, 'favour', 1, 'Time bought and remembered', 'invest');
-  syncContacts(sim);
-  log(sim, { kind: 'system', title: `Time bought with ${npc.firstName}`, text: 'A favour, a loan, a weekend paid for. It is not friendship, but it is remembered as one.', significance: 2, npcIds: [npc.id], eventId: 'npc_invest' });
-  return `${npc.firstName} remembers this. Loyalty rises; the chance they talk falls.`;
+  sim.state.player.stress = clamp(sim.state.player.stress - 2, 0, 100);
+  const kind = before < 0 ? 'cold' : playerAge(sim) < 13 ? 'young' : npc.relation ? 'family' : 'friend';
+  return createRng(`${sim.state.seed}:visit:${npc.id}:${sim.state.day}`, 'text').pick([...TOGETHER[kind]]);
 }
 
 /** Save migration: older saves stored snitch risk that only ever climbed. Reset each stored value to today's base. */

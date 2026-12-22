@@ -17,7 +17,6 @@ import { LifestylePanel } from './LifestylePanel';
 import { ProfilePage } from './ProfilePage';
 import { GlossaryPage } from './GlossaryPage';
 import { HealthPage } from './HealthPage';
-import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } from '../systems/npcMemory';
 import { useCallback, useEffect, useState } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
@@ -45,7 +44,7 @@ import { BusinessPanel } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { YourCase } from './YourCase';
 import { Action, Group, PanelHead, Pill, Pills } from './kit';
-import { PeopleWeb } from './Analytics';
+import { CirclePage } from './CirclePage';
 import { ObjectivesBox, RivalWatch, StageColumns } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
@@ -53,7 +52,7 @@ import { CrownPage } from './CrownPage';
 import { LawPage } from './LawPage';
 import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
-import { FootballWorkspace } from './FootballWorkspace';
+import { FootballPage } from './FootballPage';
 import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/Shell';
 import { isPriorityTransmission } from './shell/domains';
 import { workMenu } from './frame/workMenu';
@@ -82,6 +81,12 @@ interface ActiveShift {
   input: MinigameInput;
   rng: RandomStream;
   kind: 'shift' | 'path' | 'bridge';
+}
+
+/** A key moment of a football match being played on the pitch (systems/footballMoments.ts). */
+interface ActiveMoment {
+  module: MinigameModule<HTMLElement>;
+  session: NonNullable<ReturnType<Game['beginMoment']>>;
 }
 
 type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'studio' | 'phone' | 'social' | 'shop';
@@ -149,6 +154,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   const [shiftModule, setShiftModule] = useState<MinigameModule<HTMLElement>>();
   const [shift, setShift] = useState<ActiveShift>();
   const [shiftNote, setShiftNote] = useState<string>();
+  const [moment, setMoment] = useState<ActiveMoment>();
+  const isMoment = (id: string) => id === 'moments' && card?.eventId === 'football_matchday';
   useEffect(() => {
     let live = true;
     setShiftModule(undefined);
@@ -194,6 +201,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   };
   /** A card choice that can be played (trial, parole board, press): launch it, or answer it the ordinary way. */
   const chooseOrPlay = (id: string) => {
+    if (isMoment(id)) { void findPlayable(['swipe_moment']).then((found) => (found ? nextMoment(found.module) : choose(id))); return; }
     const spec = game.cardSession(id);
     if (!spec) { choose(id); return; }
     void findPlayable([game.bridgeArchetype(spec)]).then((found) => {
@@ -202,6 +210,17 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
       setShiftNote(undefined);
       setShift({ module: found.module, ...begun, kind: 'bridge' });
     });
+  };
+  /** Each chance opens after the last; when they are used up (or left), the match card is answered. */
+  const nextMoment = (module: MinigameModule<HTMLElement>) => {
+    const session = game.beginMoment();
+    if (session) setMoment({ module, session });
+    else endMoment();
+  };
+  const endMoment = (settled = false) => {
+    setMoment(undefined);
+    if (settled) refresh();
+    else choose('moments');
   };
   const endShift = (note: string, kind: ActiveShift['kind']) => {
     const resolvedCard = kind === 'bridge' ? game.currentCard : undefined;
@@ -267,8 +286,28 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         if (choice && !choice.disabled) chooseOrPlay(choice.id);
       },
     },
-    !shift && !drawerOpen,
+    !shift && !moment && !drawerOpen,
   );
+
+  if (moment) {
+    const { input, rng } = moment.session;
+    return (
+      <MinigameErrorBoundary key={input.sessionId} onFailure={() => endMoment()}>
+        <MinigameHost
+          module={moment.module}
+          input={input}
+          rng={rng}
+          onFinish={(result) => {
+            const before = snapshotFor(game);
+            const { more } = game.recordMoment(result);
+            if (more) nextMoment(moment.module);
+            else { setSnapshot(before); endMoment(true); }
+          }}
+          onAbandon={() => endMoment()}
+        />
+      </MinigameErrorBoundary>
+    );
+  }
 
   if (shift) {
     return (
@@ -328,7 +367,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                   <PrisonStage game={game} />
                 </>
               )}
-              {activePage === 'people' && <People game={game} onChange={refresh} />}
+              {activePage === 'people' && <CirclePage game={game} onChange={refresh} />}
               {activePage === 'log' && <LifeStoryPage game={game} />}
               {activePage === 'family' && <FamilyPanel game={game} onChange={refresh} />}
               {activePage === 'today' && <TodayPage game={game} onChange={refresh} onPage={changePage} />}
@@ -339,7 +378,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'phone' && <PhonePage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'social' && <SocialPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'shop' && <ShopPage game={game} onChange={refresh} />}
-              {activePage === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
+              {activePage === 'football' && <FootballPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
               {activePage === 'property' && <HomePage game={game} onChange={refresh} />}
@@ -442,7 +481,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           cardDay={cardDay}
           note={advanceNote}
           snapshot={snapshot}
-          playable={(choiceId) => Boolean(game.cardSession(choiceId))}
+          playable={(choiceId) => isMoment(choiceId) || Boolean(game.cardSession(choiceId))}
           onChoose={chooseOrPlay}
           onContinue={acknowledge}
         />
@@ -501,110 +540,6 @@ function relationWord(n: Npc): string {
   if (n.context === 'neighbourhood') return 'Neighbour';
   return 'Acquaintance';
 }
-
-function People({ game, onChange }: { game: Game; onChange: () => void }) {
-  const s = game.state;
-  const { openPerson } = useProfiles();
-  const known = new Set(s.memory.map((m) => m.npcId));
-  const people = Object.values(s.npcs)
-    .filter((n) => n.relation || n.bond !== 'acquaintance' || known.has(n.id) || (n.context === 'work' && isAlive(n)))
-    .sort((a, b) => Number(isAlive(b)) - Number(isAlive(a)) || b.relationship - a.relationship);
-  const groups = [
-    { title: 'Family', members: people.filter((n) => n.relation) },
-    { title: 'Partners', members: people.filter((n) => !n.relation && (n.bond === 'partner' || n.bond === 'spouse' || n.bond === 'ex_partner')) },
-    { title: 'Friends and circle', members: people.filter((n) => !n.relation && !['partner', 'spouse', 'ex_partner', 'acquaintance'].includes(n.bond)) },
-    { title: 'Others', members: people.filter((n) => !n.relation && n.bond === 'acquaintance') },
-  ].filter((group) => group.members.length > 0);
-  if (people.length === 0) return <p className="empty">Nobody yet.</p>;
-  const living = people.filter(isAlive).length;
-  return (
-    <div className="people-groups">
-      <PanelHead kicker="People" title="Your circle">
-        <Pills>
-          <Pill label="Known" value={people.length} />
-          <Pill label="Living" value={living} />
-        </Pills>
-      </PanelHead>
-      <PeopleWeb state={s} />
-      <InnerCircle game={game} onChange={onChange} />
-      {groups.map((group) => (
-        <section key={group.title} className="people-group">
-          <h3>{group.title}</h3>
-          <ul className="people">
-            {group.members.map((n) => (
-              <li key={n.id} className={isAlive(n) ? '' : 'dead'}>
-                <Portrait who={subjectOf(n, s.day)} size={44} onClick={() => openPerson(n.id)} />
-                <div>
-                  <PersonLink id={n.id}><strong>{fullName(n)}</strong></PersonLink>
-                  <span className="meta">{relationWord(n)} · {isAlive(n) ? `${ageOf(n, s.day)}${n.occupation ? ` · ${n.occupation}` : ''}` : `died ${yearOfDay(n.deathDay!)}`}</span>
-                </div>
-                {isAlive(n) && <span className={`opinion tone-${statWord('opinion', n.relationship).tone}`} title={`Opinion of you ${n.relationship}`}>{statWord('opinion', n.relationship).word}</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-
-
-function InnerCircle({ game, onChange }: { game: Game; onChange: () => void }) {
-  const [note, setNote] = useState<string>();
-  const { openPerson } = useProfiles();
-  const circle = innerCircle(game.sim);
-  if (circle.length === 0) return null;
-  return (
-    <Group title="Inner circle" meta="loyalty vs the wire" collapsible open>
-      <p className="meta">The people who have been here longest. Loyalty is what they will do for you; snitch risk is what they will do when the police ask.</p>
-      {note && <p className="shift-note">{note}</p>}
-      <ul className="circle-cards">
-        {circle.map((npc) => {
-          const loyalty = loyaltyOf(npc);
-          const risk = snitchRiskOf(game.sim, npc);
-          const loyal = loyalty >= 90 ? 'would do anything' : loyalty >= 70 ? 'solid' : loyalty >= 45 ? 'steady enough' : loyalty >= 25 ? 'wavering' : 'not to be counted on';
-          const talk = risk >= 70 ? 'would talk' : risk >= 45 ? 'might talk' : risk >= 20 ? 'unlikely to talk' : 'would never talk';
-          return (
-            <li key={npc.id}>
-              <Portrait who={subjectOf(npc, game.state.day)} size={56} onClick={() => openPerson(npc.id)} />
-              <div className="circle-card-id">
-                <PersonLink id={npc.id}>
-                  <strong>
-                    {npc.firstName} {npc.surname}
-                  </strong>
-                </PersonLink>
-                <span className="meta">{arcLabel(arcOf(npc))}</span>
-              </div>
-              <dl className="circle-card-facts">
-                <div className={loyalty >= 70 ? 'tone-good' : loyalty < 45 ? 'tone-bad' : ''} title={`Loyalty ${loyalty}`}>
-                  <dt>Loyalty</dt>
-                  <dd>{loyal}</dd>
-                </div>
-                <div className={risk >= 45 ? 'tone-bad' : risk < 20 ? 'tone-good' : ''} title={`Snitch risk ${risk}`}>
-                  <dt>If the police ask</dt>
-                  <dd>{talk}</dd>
-                </div>
-              </dl>
-              <button
-                data-nav
-                type="button"
-                className="circle-card-act"
-                onClick={() => {
-                  setNote(investInNpc(game.sim, npc.id));
-                  onChange();
-                }}
-              >
-                Put a week in
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </Group>
-  );
-}
-
 
 const INTERRUPT_LABELS = { danger: 'Danger and health', people: 'People (deaths, rivals)', money: 'Money and work', history: 'History and the news' } as const;
 

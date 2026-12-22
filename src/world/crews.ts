@@ -118,7 +118,7 @@ export function meetPerson(sim: Sim, id: string, opts: { relationship?: number; 
   const p = st.people[id];
   if (!p) throw new Error(`Unknown street person ${id}`);
   if (p.npcId) return sim.state.npcs[p.npcId]!;
-  const rng = createRng(`${sim.state.seed}:meet:${id}`, 'npc');
+  const rng = createRng(`${sim.state.seed}:meet:${p.firstName}:${p.surname}:${p.birthDay}`, 'npc');
   const npc = createNpc(sim, rng, {
     birthDay: p.birthDay, sex: p.sex, surname: p.surname, bond: p.cousin ? 'family' : 'acquaintance', context: opts.context ?? (p.cousin ? 'family' : 'neighbourhood'),
     relationship: opts.relationship ?? (p.cousin ? 35 : 5), occupation: undefined,

@@ -226,7 +226,7 @@ export function syncRivals(sim: Sim): void {
   const near = new Set(crewsNear(sim, sim.state.player.neighbourhood).map((x) => x.id));
   const order = liveCrews(sim).filter((x) => x.id !== mine?.id)
     .map((x) => ({ x, w: (mine ? (beefWith(mine, x.id)?.heat ?? 0) + (adjacent(sim, mine, x) ? 40 : 0) : 0) + (near.has(x.id) ? 50 : 0) + x.reputation / 4 }))
-    .sort((a, b) => b.w - a.w || (a.x.id < b.x.id ? -1 : 1)).map((o) => o.x);
+    .sort((a, b) => b.w - a.w || (a.x.name < b.x.name ? -1 : 1)).map((o) => o.x);
   const rivals = (scale.rivals ??= {});
   const used = new Set<string>();
   for (const slot of FACTIONS) {

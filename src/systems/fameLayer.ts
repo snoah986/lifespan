@@ -270,7 +270,13 @@ const LOG_RULES: Record<string, LogRule> = {
     const pro = f?.tier === 4;
     return { tag: 'sport_signed', title: e.title, scale: pro ? 1 : 0.35, caps: pro ? { city: 60, national: 45 } : { street: 45, city: 12, national: 0 }, slots: { club: f?.club ?? 'the club' } };
   },
-  football_transfer: (e) => ({ tag: 'sport_transfer', title: e.title, caps: { city: 70, national: 60, international: 20 }, slots: { club: after(e.title) } }),
+  football_transfer: (e, sim) => ({ tag: 'sport_transfer', title: e.title, caps: sim.state.player.football?.tier === 4 ? { city: 70, national: 60, international: 20 } : LOCAL, slots: { club: after(e.title) } }),
+  football_season: (e, sim) => {
+    const f = sim.state.player.football;
+    const boss = Boolean(f?.stopped);
+    const tag = e.title.startsWith('Champions') ? 'sport_trophy' : e.title.startsWith('Relegated') && boss ? 'sport_bad_day' : undefined;
+    return tag ? { tag, title: e.title, scale: boss || f?.tier === 4 ? 1 : 0.4, caps: boss ? { city: 60, national: 45, international: 5 } : TIER_CAPS[f?.tier ?? 0], slots: { club: e.title.startsWith('Champions') ? after(e.title) : f?.club ?? 'the club' } } : undefined;
+  },
   football_transfer_request: (e, sim) => ({ tag: 'sport_bad_day', title: e.title, slots: { club: sim.state.player.football?.club ?? 'the club' } }),
   fame_viral: (e) => ({ tag: 'viral_post', title: e.title }),
   fame_award: (e) => ({ tag: 'award', title: e.title }),
