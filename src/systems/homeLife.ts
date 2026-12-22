@@ -46,7 +46,10 @@ const WORK_ORDER: WorkId[] = ['refurbish', 'bathroom', 'damp', 'heating', 'kitch
 
 export function workCost(sim: Sim, d: Dwelling, id: WorkId): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
-  return askingPrice(max(multiply(awe, WORKS[id].weeks), multiply(dwellingPrice(sim, d), WORKS[id].share)), sim.state.day);
+  // Builders know what a finished house fetches: the work never costs less than nine tenths of what it adds.
+  const adds = sub(dwellingPrice(sim, afterWork(d, id)), dwellingPrice(sim, d));
+  const work = max(multiply(awe, WORKS[id].weeks), multiply(dwellingPrice(sim, d), WORKS[id].share));
+  return askingPrice(max(work, multiply(adds, 0.9)), sim.state.day);
 }
 
 export interface WorkOffer { id: WorkId; label: string; line: string; cost: Money; adds: Money; effect: string; blocker?: string }
@@ -105,12 +108,13 @@ export function improveLet(sim: Sim, propertyId: string, id: WorkId): Outcome {
   const record = sim.state.home?.lets[propertyId];
   const property = sim.state.property?.owned.find((p) => p.id === propertyId);
   if (!record || !property) return no('You do not own that.');
+  const cost = workCost(sim, record.dwelling, id);
   const out = doWork(sim, record.dwelling, id, false);
   if (out.ok) {
     property.value = dwellingPrice(sim, record.dwelling);
     if (record.tenant) record.tenant.content = clamp(record.tenant.content + 8, 0, 100);
     else property.rentWeekly = dwellingRent(sim, record.dwelling);
-    record.notes.push({ day: sim.state.day, text: `${WORKS[id].label}: ${show(sim, workCost(sim, record.dwelling, id))}.` });
+    record.notes.push({ day: sim.state.day, text: `${WORKS[id].label}: ${show(sim, cost)}.` });
   }
   return out;
 }

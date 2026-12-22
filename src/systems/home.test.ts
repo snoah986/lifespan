@@ -415,6 +415,10 @@ describe('life at home', () => {
     expect(g.state.player.assets!.housing.homeValue.units).toBeGreaterThan(before);
     expect(comfortOf(g.state).score).toBeGreaterThan(score);
     expect(improveHome(g.sim, 'heating').ok).toBe(false);
+    // Doing a wreck up is worth doing, but is not a machine for printing money.
+    for (const l of listings(g.sim).filter((x) => x.tenure === 'sale')) {
+      for (const w of worksFor(g.sim, { ...l.dwelling, condition: 22, catch: 'needs_work' }, false)) expect(Number(w.adds.units)).toBeLessThanOrEqual(Number(w.cost.units) * 1.15);
+    }
     // A tenant may paint, and no more.
     expect(worksFor(g.sim, { ...d, condition: 50 }, true).map((w) => w.id)).toEqual(['decorate']);
   });
