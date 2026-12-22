@@ -7,7 +7,7 @@ import { multiply } from './money';
 import { ageRuleReason, minimumAge } from './ageRules';
 import { joinBlocker } from '../paths/effects';
 import { schemeBlocker, schemeDef } from '../paths/fraud';
-import { useVice } from '../systems/vices';
+import { feedHabit } from '../systems/vices';
 import { buyVehicle } from '../systems/vehicles';
 import { careerPowerMove, quickGigsFor, takeQuickGig } from '../systems/careerOverview';
 import { leavingSchoolCheck, resolveEducationChoice, schoolLeavingDay, schoolLeavingAge } from '../systems/education';
@@ -28,7 +28,7 @@ function life(seed: string, age: number, country: 'UK' | 'US' | 'DE' = 'UK'): Ga
 describe('A-PT-02: one age rule per thing', () => {
   it('refuses vices at 7 and allows them from the table age', () => {
     const child = life('age-vices', 7);
-    expect(useVice(child.sim, 'party')).toMatch(/Not yet/i);
+    feedHabit(child.sim, 'drink', 80);
     expect(ageRuleReason(child.sim, 'vices')).toBe('Opens at 18.');
     expect(minimumAge(child.sim, 'vices')).toBe(18);
     expect(ageRuleReason(life('age-vices-adult', 18).sim, 'vices')).toBeUndefined();

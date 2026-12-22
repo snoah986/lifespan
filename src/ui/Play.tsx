@@ -11,12 +11,12 @@ import { PublicLifePanel } from './PublicLifePanel';
 import { HeadlineStrip } from './fame/HeadlineStrip';
 import { PhonePage, ShopPage, SocialPage } from './PhoneSocialShop';
 import '../systems/phoneSocialShop';
-import { PropertyPanel } from './PropertyPanel';
+import { HomePage } from './home/HomePage';
 import { FamilyPanel } from './FamilyPanel';
 import { LifestylePanel } from './LifestylePanel';
 import { ProfilePage } from './ProfilePage';
 import { GlossaryPage } from './GlossaryPage';
-import { HealthMindPage } from './HealthMindPage';
+import { HealthPage } from './HealthPage';
 import { arcLabel, arcOf, innerCircle, investInNpc, loyaltyOf, snitchRiskOf } from '../systems/npcMemory';
 import { useCallback, useEffect, useState } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
@@ -91,7 +91,7 @@ interface ActiveMoment {
 }
 
 type Tab = DrawerTab | 'custody' | 'later' | 'football' | 'service' | 'studio' | 'phone' | 'social' | 'shop';
-const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', property: 'Property', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', studio: 'Label & studio', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
+const TAB_LABEL: Record<Tab, string> = { people: 'People', log: 'Life', family: 'Love', school: 'School', career: 'Career', fame: 'Fame', phone: 'Phone', social: 'Social', shop: 'Shop', football: 'Football', service: 'Service', crime: 'Crime', business: 'Business', property: 'Home', lifestyle: 'Lifestyle', politics: 'Politics', crown: 'Crown', law: 'Law', studio: 'Label & studio', cases: 'Cases', world: 'World', desk: 'Desk', settings: 'Settings', custody: 'Custody', later: 'Later in life' };
 
 const PAGE_LABEL: Record<PageId, string> = {
   ...Object.fromEntries(SECTIONS.flatMap((s) => s.pages.map((p) => [p.id, p.label]))),
@@ -361,7 +361,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                 />
               )}
               {activePage === 'you' && <ProfilePage game={game} onPage={changePage} onChange={refresh} />}
-              {activePage === 'health' && <HealthMindPage game={game} onChange={refresh} />}
+              {activePage === 'health' && <HealthPage game={game} onChange={refresh} />}
               {activePage === 'custody' && (
                 <>
                   <PrisonPanel game={game} onChange={refresh} onPlay={startPathSession} />
@@ -382,7 +382,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'football' && <FootballPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'business' && <BusinessPanel game={game} wide={wideBusiness} onToggleWide={() => setWideBusiness(true)} onExitWorkspace={() => changePage('feed')} onChange={refresh} />}
-              {activePage === 'property' && <PropertyPanel game={game} onChange={refresh} />}
+              {activePage === 'property' && <HomePage game={game} onChange={refresh} />}
               {activePage === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'crown' && <CrownPage game={game} onChange={refresh} />}

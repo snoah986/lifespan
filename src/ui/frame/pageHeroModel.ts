@@ -3,6 +3,7 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
+import { placeOf } from '../../systems/homeState';
 import { cityName } from '../../world/countries';
 import { frontPageHeadline } from '../../engine/anchors';
 import { yearOfDay } from '../../engine/calendar';
@@ -167,18 +168,12 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
     }
     case 'school': {
       const e = p.education;
-      const friends = people.filter((n) => n.context === 'school').sort(byFeeling);
       return {
         kicker: 'Work',
         title: STAGE[e.stage] ?? 'School',
-        line: e.stage === 'finished' ? 'School is behind you now. What it left you is below.' : `${age}, and the timetable runs the week.`,
-        facts: [
-          { label: 'Stage', value: STAGE[e.stage] ?? e.stage },
-          { label: 'Best so far', value: String(e.level).replace(/_/g, ' ') },
-          ...(e.elevenPlus ? [{ label: 'Eleven-plus', value: e.elevenPlus, tone: e.elevenPlus === 'passed' ? ('good' as const) : ('bad' as const) }] : []),
-          { label: 'School friends', value: String(friends.length) },
-        ],
-        faces: friends.slice(0, 8).map((n) => n.id),
+        line: e.stage === 'finished' ? 'School is behind you now. What it left you is below.' : 'The timetable runs the week.',
+        facts: [],
+        faces: [],
       };
     }
     case 'fame': {
@@ -222,14 +217,16 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
     case 'property': {
       const h = p.assets?.housing;
       const owned = s.property?.owned?.length ?? 0;
+      const place = placeOf(s);
+      const mine = place.status === 'own';
       return {
         kicker: 'Money & home',
-        title: 'Home',
-        line: `${p.neighbourhood}. ${TENURE[h?.tenure ?? 'renting']}${owned ? `, and ${count(owned, 'property', 'properties')} besides` : ''}.`,
+        title: place.dwelling.address ? `${place.dwelling.address}, ${place.dwelling.area}` : place.title,
+        line: `${place.dwelling.address ? `${place.title}. ` : ''}${place.line}`,
         facts: [
-          { label: 'Tenure', value: TENURE[h?.tenure ?? 'renting'] ?? 'Renting' },
-          ...(h && h.tenure !== 'renting' ? [money(s, 'Home worth', h.homeValue), money(s, 'Still owed', h.mortgageBalance)] : []),
-          { label: 'Other property', value: String(owned) },
+          ...(h && mine ? [money(s, 'Worth', h.homeValue)] : []),
+          ...(h && mine && h.mortgageBalance.units > 0n ? [money(s, 'Still owed', h.mortgageBalance)] : []),
+          ...(owned ? [{ label: 'Homes you let', value: String(owned) }] : []),
         ],
         faces: [],
       };

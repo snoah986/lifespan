@@ -28,8 +28,7 @@ import { startScheme } from '../src/paths/fraud';
 import { startSyndicate, syndicateMove } from '../src/paths/syndicate';
 import { jobMarket } from '../src/systems/jobMarket';
 import { createNpc } from '../src/engine/sim';
-import { purchasePlan, rentHome, takeMortgage } from '../src/systems/housing';
-import { sub } from '../src/engine/money';
+import { headlessHousehold } from './householdPolicy';
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -52,6 +51,7 @@ const started = performance.now();
 /** Rotating observer personas deliberately exercise one newer system per life without editing engine/path code. */
 function personaActions(personaIndex: number, salt: string): ActionPolicy {
   const fallback = hashActionPolicy(`${salt}:${personaIndex}`);
+  let housedAt = -1;
   return (game) => {
     const s = game.state;
     const age = ageOf(s.player, s.day);
@@ -62,13 +62,9 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
     }
     // Housing persona: sign a tenancy at 19–30, then buy when a lender would have them, so the home lifecycle runs
     // inside real lives and not only in its own tests.
-    if (personaIndex % 4 === 3 && s.player.assets) {
-      const house = s.player.assets.housing;
-      if (age >= 19 && age <= 30 && house.tenure === 'renting' && !house.tenancy) rentHome(game.sim);
-      if (age >= 26 && house.tenure === 'renting') {
-        const plan = purchasePlan(game.sim, { termYears: 25 });
-        if (plan.canBuy) takeMortgage(game.sim, { termYears: 25, rateType: 'variable', depositCash: sub(plan.price, plan.maxLoan) });
-      }
+    if (personaIndex % 4 === 3 && s.player.assets && age >= 19 && age !== housedAt) {
+      housedAt = age;
+      headlessHousehold(game.sim, true);
     }
     // Football persona: a quarter of lives join a club between U6 and U11, pick a focus, and half of those also play
     // for school; matchday, trial and release cards are then answered by the choice policy like any other card.
@@ -130,8 +126,8 @@ function personaActions(personaIndex: number, salt: string): ActionPolicy {
         if (desired && game.pathActions().some((action) => action.id === desired && action.available)) return desired;
       }
       if (!flags.includes('observer_property_persona') && age >= 25) {
-        const text = buyProperty(game.sim, 'flat');
-        if (!text.startsWith('Not enough')) {
+        buyProperty(game.sim, 'flat');
+        if (s.property?.owned.length) {
           setPropertyManager(game.sim, true);
           flags.push('observer_property_persona');
         }

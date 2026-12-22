@@ -14,6 +14,7 @@ import type { Intensity } from '../minigames/types';
 import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
 import type { City, Country } from '../world/historyTypes';
+import type { HomeState } from '../systems/homeTypes';
 import { currencyOfCountry, neighbourhoodsOf, type Region } from '../world/countries';
 import { yearOfDay } from './calendar';
 import { migratePaths, type PathsState } from '../paths/types';
@@ -64,9 +65,37 @@ export interface Injury {
   severity: 1 | 2 | 3;
 }
 
+/** A habit that has taken hold, and what is being done about it (systems/vices.ts). */
+export type HabitId = 'drink' | 'gamble' | 'pills';
+export interface Habit {
+  /** 0–100, never shown: the page says it in words. */
+  level: number;
+  since: Day;
+  effort?: 'cut' | 'stop';
+  /** Goes to a group on a weekday evening. */
+  group?: boolean;
+}
+
+/** The doctor, what they found, and someone to talk to (systems/doctor.ts). */
+export interface CareState {
+  doctorId?: string;
+  city?: City;
+  appointment?: Day;
+  found?: { id: string; day: Day; /** Booked for this day. */ booked?: Day; private?: boolean };
+  /** Finished or left alone: ailment id → day. */
+  past: Record<string, Day>;
+  talk?: { npcId: string; topic: TalkTopic; months: number; paid: boolean };
+  /** The doctor put your name down for someone to talk to: no charge. */
+  referred?: boolean;
+  /** Off sick or away being treated until this day. */
+  awayUntil?: Day;
+}
+export type TalkTopic = 'work' | 'loss' | 'habit' | 'home' | 'self';
+
 export interface ViceState {
-  /** 0–100: how hard the habit has you. */
+  /** 0–100: the worst habit's hold. */
   addiction: number;
+  habits?: Partial<Record<HabitId, Habit>>;
   /** 0–100: double lives, heat, court cases and overwork. */
   paranoia: number;
   lastUse?: Partial<Record<ViceId, Day>>;
@@ -442,6 +471,8 @@ export interface SchoolLife {
   clique?: 'popular' | 'brainy' | 'troublemakers' | 'sporty';
   /** A named rival from school (NPC id). */
   rivalId?: string;
+  /** The teacher at this stage of school (systems/schoolLife.ts). */
+  teacher?: { id: string; stage: string };
   /** Named classmates (NPC ids), the old crew that lasts. */
   classmateIds?: string[];
   /** The route chosen at 16/18. */
@@ -948,12 +979,16 @@ export interface GameState {
   teenLove?: { outings: Record<string, number>; lastAsk?: Day; lastOuting?: Day };
   /** Property portfolio and whether a manager runs it (world/property.ts). */
   property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number; lastPurchaseMonth?: number };
+  /** The home itself: rooms, furniture, lets and listings (systems/homeTypes.ts). */
+  home?: HomeState;
   /** Context-filtered life events (engine/lifeEvents.ts). */
   lifeEvents?: { fired: Record<string, Day>; recent: string[] };
   /** Recent event ids carried to the next generation to keep family stories varied. */
   recentLifeEventIds?: string[];
   /** Vices, addiction, paranoia and injuries. */
   vice?: ViceState;
+  /** Doctor, treatment and talking to someone. */
+  care?: CareState;
   /** Status purchases, hidden cash and private parties. */
   lifestyle?: LifestyleState;
   /** Late-game stakes, monthly beats and their cool-downs (engine/depth.ts and the systems it calls). */

@@ -51,7 +51,7 @@ export function leavingSchoolCheck(sim: Sim): Card[] {
   if (academicScore(sim) + courseworkBonus(sim) + schoolBonus + (sim.rng.events.next() - 0.5) * 4 >= 9.5) ed.level = 1;
   const participation = raisingParticipationAge(sim);
   const choices = [
-    ...(ed.level >= 1 ? [{ id: 'stay_on', label: 'Stay on for A-levels', tags: ['+Qualifications', 'University route', 'No wage yet'] }] : []),
+    ...(ed.level >= 1 ? [{ id: 'stay_on', label: byRegion(s.region, { uk: 'Stay on for A-levels', us: 'Stay for junior and senior year', de: 'Stay on for the Abitur' }), tags: ['+Qualifications', 'University route', 'No wage yet'] }] : []),
     ...(participation ? [{ id: 'training', label: 'Start college or an apprenticeship', tags: ['+Qualifications', 'Training to 18', 'No wage yet'] }] : []),
     ...(participation ? [] : [{ id: 'leave', label: 'Leave school and find work', tags: ['+Wage now', 'Jobs open', 'School ends'] }]),
   ];
@@ -59,7 +59,7 @@ export function leavingSchoolCheck(sim: Sim): Card[] {
   return [systemCard(sim, 'leave_school', {
     title: 'Leaving Age',
     body: write(sim, (ed.level >= 1
-      ? 'Your results are good enough to stay on into the sixth form. Some of your friends have already been promised jobs. {{@leaving_school_mood}}'
+      ? 'Your results are good enough to stay on. Some of your friends have already been promised jobs. {{@leaving_school_mood}}'
       : 'The results are not much to write home about. Most of your year is leaving for work, and nobody expects otherwise. {{@leaving_school_mood}}')
       + (participation ? ` You have to stay in education or training until you are ${participation}.` : '')),
     choices,
@@ -84,6 +84,8 @@ export function onBirthdayEducation(sim: Sim): Card[] {
   }
 
   if (age === 11 && ed.stage === 'primary') {
+    /** How this country decides which school comes next. */
+    const sorting = byRegion(s.region, { uk: 'exam', us: 'none', de: 'letter' });
     ed.stage = 'secondary';
     if (p.socialClass === 'upper' && sim.rng.events.chance(0.6)) {
       ed.school = 'private';
@@ -93,6 +95,14 @@ export function onBirthdayEducation(sim: Sim): Card[] {
         category: 'school',
         significance: 3,
       }));
+    } else if (sorting === 'letter') {
+      // The primary school's recommendation decides: Gymnasium, or not.
+      const recommended = academicScore(sim) + (sim.rng.events.next() - 0.5) * 4 >= 12;
+      ed.school = recommended ? 'grammar' : 'comprehensive';
+      log(sim, { kind: 'milestone', title: recommended ? 'Recommended for the Gymnasium' : 'A new school', text: recommended ? 'The letter from the primary school says Gymnasium. Your parents read it twice.' : 'The letter from the primary school does not say Gymnasium. You start at the Oberschule with most of your class.', significance: 3 });
+    } else if (sorting === 'none') {
+      ed.school = 'comprehensive';
+      log(sim, { kind: 'milestone', title: 'Middle school', text: 'Started at middle school: a locker, a timetable and a different room for everything.', significance: 2 });
     } else if (year <= 1976) {
       const pass = academicScore(sim) + (sim.rng.events.next() - 0.5) * 4 >= 12;
       ed.elevenPlus = pass ? 'passed' : 'failed';

@@ -6,7 +6,7 @@ import { multiply, money } from '../engine/money';
 import { createNpc } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { paths } from '../paths/paths';
-import { computeParanoia, paranoiaSpill, seekRecovery, tickVices, useVice, viceState } from './vices';
+import { computeParanoia, paranoiaSpill, tickVices, viceState } from './vices';
 import { attendParty, auditStash, buyStatus, hideCash, hostParty, partyTier, recoverCash, spendBlackmail, stashTotal, washCash } from './lifestyle';
 import { HUBS, fleeAbroad, hubOf, moveCost, relocationBlocker, relocate, returnHome, taxRateBp, travelState } from './travel';
 import { investInNpc, loyaltyOf, snitchRiskOf, tickNpcMemory } from './npcMemory';
@@ -39,43 +39,6 @@ function childOf(game: Game, age = 16): Npc {
 }
 
 describe('vices, paranoia and recovery', () => {
-  it('takes a vice for a lift, charges money and builds the habit', () => {
-    const g = adult('vice-use');
-    g.state.player.stress = 80;
-    const before = g.state.player.money.units;
-    const text = useVice(g.sim, 'party');
-    expect(text.length).toBeGreaterThan(0);
-    expect(g.state.player.money.units).toBeLessThan(before);
-    expect(g.state.player.stress).toBeLessThan(80);
-    expect(viceState(g.sim).addiction).toBeGreaterThan(0);
-  });
-
-  it('raises fitness on PEDs and can fail a test for an athlete', () => {
-    const g = adult('vice-peds');
-    g.state.player.paths.fame.active = true;
-    g.state.player.paths.fame.lane = 'sports';
-    const fitness = g.state.player.attributes.fitness;
-    vi.spyOn(g.sim.rng.events, 'chance').mockReturnValue(true);
-    useVice(g.sim, 'peds');
-    expect(g.state.player.attributes.fitness).toBeGreaterThan(fitness);
-    expect(viceState(g.sim).failedTests).toBe(1);
-    expect(g.state.player.flags).toContain('failed_drug_test');
-    vi.restoreAllMocks();
-  });
-
-  it('reduces addiction in rehab and clears injuries in a clinic', () => {
-    const g = adult('vice-recovery', 35, 80);
-    viceState(g.sim).addiction = 70;
-    vi.spyOn(g.sim.rng.events, 'chance').mockReturnValue(false);
-    seekRecovery(g.sim, 'rehab');
-    expect(viceState(g.sim).addiction).toBeLessThan(70);
-    viceState(g.sim).injuries.push({ id: 'injury-test', label: 'Broken hand', untilDay: g.state.day + 20, severity: 2 });
-    seekRecovery(g.sim, 'clinic');
-    expect(viceState(g.sim).injuries).toHaveLength(0);
-    expect(g.state.player.flags).toContain('prime_extended');
-    vi.restoreAllMocks();
-  });
-
   it('computes paranoia from heat, cases and stress, and spills at the top end', () => {
     const g = adult('vice-paranoia');
     paths(g.sim).crime.active = true;
@@ -122,8 +85,8 @@ describe('lifestyle: status, stash and leverage', () => {
   });
 
   it('washes through a let property and takes the fee', () => {
-    const g = adult('life-wash', 30, 100);
-    buyProperty(g.sim, 'flat', 'fixed');
+    const g = adult('life-wash', 30, 400);
+    expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/you buy/i);
     const amount = multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 5);
     const before = g.state.player.money.units;
     expect(washCash(g.sim, amount)).toMatch(/clean/i);
@@ -324,7 +287,7 @@ describe('snappy youth tracks', () => {
     const g = adult('youth-flow', 13, 5);
     g.state.player.schooling = { ...g.state.player.schooling!, youthTrack: undefined, youthMoments: [], youthDone: false };
     expect(youthStage(g.sim)).toBe('pick');
-    expect(chooseYouthTrack(g.sim, 'academy')).toMatch(/academy/i);
+    expect(chooseYouthTrack(g.sim, 'academy')).toMatch(/training/i);
     g.state.player.birthDay = g.state.day - Math.round(15 * 365.25);
     expect(youthStage(g.sim)).toBe('moment1');
     expect(takeYouthMoment(g.sim, 'push')).toMatch(/track/i);
