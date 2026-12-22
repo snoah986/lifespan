@@ -5,11 +5,10 @@ import { Game, hashPolicy, playToEnd } from '../engine/game';
 import { multiply } from '../engine/money';
 import { actionFlow } from '../engine/actions';
 import { modelMugging, tickIncidentInvestigations } from './investigation';
+import { uniformMonthly } from './uniform';
 import { chooseTactic, startLawCareer } from './law';
 import { appealCase, ruleCase } from './lawBench';
 import { resolveTakenCase, takeCase } from './lawLadder';
-import { enlist, requestPosting, runPromotionBoard, serveOperation } from './military';
-import { recruitAsset, requestSpyBriefing, runSpyMission, spyMissions } from './spy';
 
 const content = loadContentDir('content');
 
@@ -56,38 +55,19 @@ describe('headless whole lives for world systems (A-WS-03..07)', () => {
     finishLife(g, 'whole-life-law');
   }, 120_000);
 
-  it('military: enlist, post, serve and reach command, then a whole life', () => {
+  it('armed forces: join, serve a tour beside named people, then a whole life', () => {
     const g = adultLife('whole-life-military');
     const s = g.state;
-    expect(enlist(g.sim, 'army').outcome?.ok).toBe(true);
-    expect(requestPosting(g.sim, 'north_command').outcome?.ok).toBe(true);
-    expect(serveOperation(g.sim, 'training').outcome?.ok).toBe(true);
-    for (let step = 0; step < 4; step++) {
-      const service = s.service!;
-      service.ops = 30;
-      service.evaluations = 20;
-      service.intel = 100;
-      service.loyalty = 80;
-      service.lastBoardDay = s.day - 400;
-      expect(runPromotionBoard(g.sim).outcome?.ok).toBe(true);
-    }
-    expect(s.service?.command).toBe(true);
+    s.player.birthDay = s.day - 22 * 365;
+    s.player.health = 90;
+    expect(g.takePathAction('military_enlist')).toBe(true);
+    s.queue = [];
+    s.day += 30;
+    expect(g.takePathAction('military_deploy')).toBe(true);
+    s.queue = [];
+    uniformMonthly(g.sim, 1);
+    expect(s.uniform?.tours).toHaveLength(1);
+    expect(s.npcs[s.uniform!.commanderId]).toBeDefined();
     finishLife(g, 'whole-life-military');
-  }, 120_000);
-
-  it('spy: briefing, asset, Cold War mission and espionage incident, then a whole life', () => {
-    const g = adultLife('whole-life-spy', 1980);
-    const s = g.state;
-    s.world = { ...(s.world ?? {}), tension: 75, wars: [] };
-    expect(requestSpyBriefing(g.sim).outcome?.ok).toBe(true);
-    const mission = spyMissions(g.sim).find((item) => item.source === 'history')!;
-    expect(recruitAsset(g.sim, 'embassy clerk').outcome?.ok).toBe(true);
-    const spy = vi.spyOn(g.sim.rng.service, 'next').mockReturnValueOnce(0).mockReturnValueOnce(0);
-    const run = runSpyMission(g.sim, mission.id, 'unlawful', s.spy!.assets[0]!.id);
-    spy.mockRestore();
-    expect(run.outcome?.outcome).toBe('mission_blown');
-    expect(run.incidents?.[0]?.kind).toBe('espionage');
-    expect(s.incidents?.some((incident) => incident.kind === 'espionage')).toBe(true);
-    finishLife(g, 'whole-life-spy');
   }, 120_000);
 });

@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { DateAppState } from '../systems/dateApp';
 import type { BridgeSpec } from './bridges';
 import type { AttributeId } from './attributes';
 import type { Day } from './calendar';
@@ -23,6 +24,7 @@ import type { WorldEconomyState } from '../contracts/economy';
 import type { SportCareerState } from '../contracts/sport';
 import type { CrimeWorldState } from '../contracts/crime';
 import type { StreetState } from '../world/streetState';
+import type { PublicLifeState } from '../systems/fameTypes';
 import type { FameLayerState, InventoryItem, PressState, SocialState } from '../contracts/fame';
 import type { ChapterRecord, DoorRecord } from '../contracts/lifePages';
 
@@ -288,7 +290,7 @@ export interface Npc extends Person {
   lastReappeared?: Day;
   /** Simulation tier (AGENTS.md invariant 5). Dead NPCs are frozen, never deleted. */
   tier: 'active' | 'background' | 'frozen';
-  /** Dating pool metadata (systems/dating.ts). */
+  /** Dating pool metadata (systems/dateApp.ts). */
   socialStatus?: SocialStatus;
   wealthWeeks?: number;
   /** A child's path the player has been coaching (systems/parenting.ts). */
@@ -907,9 +909,13 @@ export interface GameState {
   streets?: StreetState;
   /** Fame as a layer on everything (contracts/fame.ts). */
   fameLayer?: FameLayerState;
+  /** Headlines, deals and applications around the fame layer (systems/fameTypes.ts). */
+  publicLife?: PublicLifeState;
   social?: SocialState;
   inventory?: InventoryItem[];
   press?: PressState;
+  /** When something that takes time was last done (engine/pace.ts). */
+  paced?: Record<string, Day>;
   /** Career doors and life-story chapters (contracts/lifePages.ts). */
   doors?: DoorRecord[];
   chapters?: ChapterRecord[];
@@ -921,23 +927,22 @@ export interface GameState {
   venture?: VentureState;
   /** Label or film studio (systems/studio.ts). */
   studio?: StudioState;
-  /** Military or intelligence service record (systems/service.ts). */
+  /** Where you serve and with whom (systems/uniform.ts). */
+  uniform?: UniformState;
+  /** Old saves only: the second forces career, turned into the real one on load (systems/uniform.ts). */
   service?: ServiceState;
-  /** Spy game: generated missions and recruited assets (systems/spy.ts). */
+  /** Old saves only: dropped on load. */
   spy?: SpyState;
   /** Historical war anchors and changed-timeline wars (systems/warHistory.ts). */
   warHistory?: WarHistoryState;
   /** Living arrangements, money and marriage management (systems/partner.ts). */
   partner?: PartnerState;
-  /** Dating filters and the current shortlist (systems/dating.ts). */
-  dating?: {
-    filters: { minAge: number; maxAge: number; minWealthWeeks: number; status: 'any' | SocialStatus };
-    candidates: string[];
-    lastBrowseDay?: Day;
-    lastDateDay?: Day;
-  };
+  /** Meeting someone new, by whatever the year offers (systems/dateApp.ts). */
+  dateApp?: DateAppState;
+  /** Going out at sixteen and seventeen (systems/teenLove.ts). */
+  teenLove?: { outings: Record<string, number>; lastAsk?: Day; lastOuting?: Day };
   /** Property portfolio and whether a manager runs it (world/property.ts). */
-  property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number };
+  property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number; lastPurchaseMonth?: number };
   /** Context-filtered life events (engine/lifeEvents.ts). */
   lifeEvents?: { fired: Record<string, Day>; recent: string[] };
   /** Recent event ids carried to the next generation to keep family stories varied. */
@@ -1035,6 +1040,12 @@ export interface BusinessCompany {
   businessType: BusinessType; city: City; neighbourhood: string; founded: Day; treasury: Money; debt: Money; units: number; staff: number; weeklyWage: Money;
   valuation: Money; public: boolean; equityPct: number; auditHeat: number; clout: number;
   marginBp: number; marketingBp: number; staffMorale: number; reputation: number; status: 'operating' | 'distressed' | 'exited';
+  /** Months in a row owing more than the firm is worth; the bank closes it after six. */
+  monthsUnder?: number;
+  /** When each quarterly decision was last taken; one of each a quarter. */
+  decided?: Partial<Record<'research' | 'marketing' | 'cost_cuts' | 'layoffs', Day>>;
+  /** Went under. */
+  folded?: boolean;
   playerManaged: boolean; executives: BusinessExecutive[];
   supplierStrategy: 'local' | 'resilient' | 'discount'; staffAgreement: 'standard' | 'union' | 'lean';
   quarterlyRevenue: Money; quarterlyCosts: Money; quarterToDateRevenue: Money; quarterToDateCosts: Money; operatingMonths: number;
@@ -1067,6 +1078,8 @@ export interface WarCampaign {
   /** Budget in weeks set by Politics (defence orders / budget). */
   budgetWeeks: number;
   peaceOffered?: boolean;
+  /** When the talks opened. */
+  talksSince?: Day;
   peaceTerms?: string;
   outcome?: WarCampaignOutcome;
 }
@@ -1262,6 +1275,26 @@ export interface SpyState {
 }
 
 export type ServiceBranch = 'army' | 'navy' | 'air_force' | 'intel';
+export interface UniformState {
+  as: 'military' | 'intelligence';
+  branch: ServiceBranch;
+  unit: string;
+  base: string;
+  /** Close enough to live at home. */
+  near: boolean;
+  since: Day;
+  commanderId: string;
+  mateIds: string[];
+  /** Intelligence: people met in the field who still write. */
+  contactIds: string[];
+  lostIds: string[];
+  tours: { place: string; from: Day; to?: Day; war?: boolean }[];
+  /** Successes already counted when a field assignment ends. */
+  wins?: number;
+  /** Set when the career ends. */
+  left?: Day;
+}
+
 export interface ServiceState {
   active: boolean;
   branch: ServiceBranch;
@@ -1284,6 +1317,8 @@ export interface ServiceState {
 }
 
 export interface PartnerState {
+  /** The day you became a couple; absent for couples made by a life event (their first meeting is used). */
+  since?: Day;
   living: 'separate' | 'together';
   finances: 'separate' | 'joint';
   prenup: boolean;
@@ -1357,6 +1392,8 @@ export interface AuthoritarianState {
   pressures: AuthoritarianPressures;
   /** Visible risk of overthrow, 0–100. */
   risk: number;
+  /** The day the ruler last faced the crowd and kept the chair. */
+  faced?: Day;
 }
 export interface PoliticsState {
   campaign?: CampaignState;

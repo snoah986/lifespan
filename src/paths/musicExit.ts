@@ -13,6 +13,7 @@ import { createRng } from '../engine/rng';
 import { clamp, newId, playerAge, write, type Sim } from '../engine/sim';
 import type { Card } from '../engine/state';
 import type { MusicScenesPack } from '../contracts/crime';
+import { feedFame } from '../systems/fameLayer';
 import { evidenceAgainst } from '../systems/localJustice';
 import { activeMembers, crewsNear, meetPerson, stirBeef } from '../world/crews';
 import { currentTie } from '../world/streets';
@@ -143,6 +144,11 @@ export function resolveRelease(sim: Sim, c: Card, choiceId: string): string {
   const need = [0, 22, 40, 58, 72][m.rung + 1] ?? 80;
   const up = m.rung < top && m.craft >= need && (result === 'broke_out' || (result === 'moved' && rng.chance(0.7)) || (result === 'local' && m.rung === 0));
   if (up) m.rung++;
+  // The public hears it too, as far as a track from here can carry.
+  if (result !== 'nothing') {
+    const caps = [{ street: 25, city: 4, national: 0, international: 0 }, { street: 40, city: 12, national: 2, international: 0 }, { city: 35, national: 12, international: 2 }, { city: 60, national: 35, international: 10 }][Math.min(3, m.rung)];
+    feedFame(sim, { tag: result === 'broke_out' ? 'work_hit' : 'work_out', title: `A track about ${THEMES[theme] ?? 'you'}`, about: `street-track:${sim.state.day}`, scale: result === 'local' ? 0.4 : 0.8, caps, news: result === 'broke_out', slots: { work: `“${cap(THEMES[theme] ?? 'you')}”`, kind: 'track' } });
+  }
   let text = {
     nothing: 'Forty people hear it, and you know thirty-one of them. It is out, though. Most people never put one out.',
     local: 'It goes round the estate and the two next to it. A child on a bus is playing it, badly, and does not know it is you.',

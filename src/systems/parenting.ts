@@ -2,6 +2,7 @@
  * Hands-on parenting: a school-age child can be coached at a path — homework, football, MMA or music. The work is weekly,
  * costs the player energy and buys the child attributes plus a `lifePath` that survives into the heir's legacy record.
  */
+import { pace } from '../engine/pace';
 import { multiply, neg } from '../engine/money';
 import { addMoney, ageOf, playerAge, type Sim } from '../engine/sim';
 import { log } from '../engine/events';
@@ -68,6 +69,8 @@ export function coachChild(sim: Sim, childId: string, path: LifePath): string {
   const cost = multiply(sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day), focus.costWeeks);
   if (sim.state.player.money.units < cost.units) return 'The club fees are more than you have this week.';
   if (sim.state.player.stress > 92) return 'You are too wrung out to give them a proper session. Rest first.';
+  const soon = pace(sim, `coach:${childId}`);
+  if (soon) return soon;
   addMoney(sim, neg(cost));
   sim.state.player.stress = Math.min(100, sim.state.player.stress + focus.stress);
   for (const attribute of focus.raises) child.attributes[attribute] = Math.min(20, child.attributes[attribute] + 1);

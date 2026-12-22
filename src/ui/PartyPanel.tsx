@@ -10,6 +10,8 @@ import {
   attemptPartyCoup,
   contestPartyElection,
   extendAuthoritarianControl,
+  faceRiskBlocker,
+  faceTheRisk,
   foundParty,
   growParty,
 } from '../systems/politicsParty';
@@ -141,6 +143,9 @@ export function PartyPanel({ game, onChange }: { game: Game; onChange: () => voi
             {ruler.pressures.map((item) => (
               <Meter key={item.id} label={item.label} value={item.value} tone={item.tone} word={item.word} />
             ))}
+          </div>
+          <div className="acts">
+            <Action label="Face the crowd" hint="Settle it today instead of waiting for them. Keep the chair and it stays quiet for a year; lose, and it is over." tag="All or nothing" reason={faceRiskBlocker(game.sim)} onClick={() => actFlow(() => faceTheRisk(game.sim))} />
           </div>
           <h4 className="party-sub">Controls</h4>
           <div className="acts">

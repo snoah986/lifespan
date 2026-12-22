@@ -56,6 +56,9 @@ export function policyRateBp(sim: Sim): number {
   return Math.max(50, base + macroState(sim.state).rateBp);
 }
 
+/** Rising prices and lost jobs wear people down; nobody stays cheerful through them. */
+const CYCLE_DRAG: Partial<Record<MacroCycle, number>> = { inflation: 9, recession: 2 };
+
 /** Confidence, from unrest, a war and the mood of the street. */
 function confidenceNow(sim: Sim): number {
   const s = sim.state;
@@ -64,7 +67,7 @@ function confidenceNow(sim: Sim): number {
   const war = (world.wars ?? []).some((entry) => entry.endedDay === undefined);
   const drift = sim.rng.macro.int(-8, 8);
   const unrest = s.policyModifiers.unrestBp / 120;
-  return Math.round(Math.max(0, Math.min(100, saved * 0.72 + 18 + drift - unrest - (war ? 18 : 0))));
+  return Math.round(Math.max(0, Math.min(100, saved * 0.72 + 18 + drift - unrest - (war ? 18 : 0) - (CYCLE_DRAG[world.economy?.cycle ?? 'recovery'] ?? 0))));
 }
 
 function nextCycle(current: MacroCycle, confidence: number, atWar: boolean, rng: Sim['rng']['macro']): MacroCycle {
@@ -72,6 +75,8 @@ function nextCycle(current: MacroCycle, confidence: number, atWar: boolean, rng:
   if (current === 'wartime') return 'recovery';
   if (current === 'boom' && confidence >= 68 && rng.chance(0.32)) return 'inflation';
   if (current === 'inflation' && confidence < 46 && rng.chance(0.45)) return 'recession';
+  // Prices do not run for ever: rates bite, and it ends softly or in a slump. Two or three years on average (this runs yearly).
+  if (current === 'inflation' && rng.chance(0.4)) return confidence < 62 ? 'recession' : 'recovery';
   if (current === 'recession' && confidence < 26 && rng.chance(0.35)) return 'crash';
   if (current === 'recession' && confidence > 52) return 'recovery';
   if (current === 'crash' && confidence > 34) return 'recovery';

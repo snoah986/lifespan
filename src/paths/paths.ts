@@ -5,6 +5,7 @@
  * Every roll comes from the `events` stream (gameplay) except flavour picks (`text`). Hidden traits steer some rolls
  * but are never named in any card text (AGENTS.md invariant 6).
  */
+import { womensCorps } from './serviceRules';
 import { roomFor } from '../systems/week';
 import { dayFromIso, ymdFromDay, yearOfDay, yearsBetween, type Day } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
@@ -16,7 +17,7 @@ import type { Card } from '../engine/state';
 import { joinBlocker, joinPath, leavePath, nudge, setRank } from './effects';
 import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
-import { openCases, setCaseStatus } from '../engine/justiceLedger';
+import { openCases, recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { addFine } from '../systems/fines';
 import { offenceName } from '../systems/youthJustice';
 import { pathEducationBoost } from '../engine/pipelines';
@@ -202,7 +203,9 @@ function theatresOn(sim: Sim): Theatre[] {
 }
 
 function pickTheatre(sim: Sim): Theatre {
-  const open = theatresOn(sim);
+  // Women in the separate corps were not sent to the fighting.
+  const corps = womensCorps(sim.state.player.sex, sim.state.region, paths(sim).military.branch ?? 'army', sim.state.day);
+  const open = theatresOn(sim).filter((t) => !corps || t.risk === 'peace');
   if (open.length === 0) return { name: 'a garrison posting', risk: 'peace', from: '', to: '' };
   return sim.rng.events.weighted(open.map((t) => ({ item: t, weight: t.risk === 'war' ? 5 : t.risk === 'insurgency' ? 3 : 2 })));
 }
@@ -650,6 +653,7 @@ const ACTIONS: ActionDef[] = [
       nudge(i, { heat: heatOf(15, perf) });
       i.prepared = perf?.score;
       const place = sim.rng.text.pick(s.day < dayFromIso('1991-12-26') ? ['East Berlin', 'Vienna', 'Helsinki', 'Prague', 'a trade delegation in Moscow', 'a hotel in Beirut'] : ['Istanbul', 'Vienna', 'a conference in Geneva', 'Islamabad', 'a port city you are not to name', 'Kyiv']);
+      i.theatre = place;
       return [card(sim, 'path_intelligence', 'An assignment', `A new name, a cover job, a flight to ${place}. You are to meet someone, listen, and come home. You are not to be noticed.`)];
     },
   },
@@ -681,10 +685,10 @@ function enlist(sim: Sim, track: 'enlisted' | 'officer'): Card[] {
   joinPath(sim, 'military', track);
   const m = paths(sim).military;
   const title = rankTitle('military', m, s.region);
-  letter(sim, byRegion(s.region, { uk: 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. You will join as ${title}. Bring this letter, and very little else.`);
+  letter(sim, byRegion(s.region, { uk: m.branch === 'navy' ? 'Royal Navy Careers Office' : m.branch === 'air_force' ? 'RAF Careers Office' : 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. You will join as ${title}. Bring this letter, and very little else.`);
   const body =
     track === 'officer'
-      ? `You pass selection and go to ${byRegion(s.region, { uk: 'Sandhurst', us: 'officer candidate school', de: 'the Army Officer School' })}: forty-four weeks of drill, map-reading and being shouted at in a better accent. You come out as ${title}.`
+      ? `You pass selection and go to ${byRegion(s.region, { uk: m.branch === 'navy' ? 'Dartmouth' : m.branch === 'air_force' ? 'Cranwell' : 'Sandhurst', us: 'officer candidate school', de: m.branch === 'navy' ? 'the Naval School at Mürwik' : m.branch === 'air_force' ? 'the Air Force Officer School' : 'the Army Officer School' })}: forty-four weeks of drill, map-reading and being shouted at in a better accent. You come out as ${title}.`
       : `A haircut, a uniform that fits nowhere, and a corporal who learns your name for all the wrong reasons. Basic training is miserable and then, unexpectedly, it isn't. You are ${title} now.`;
   return [card(sim, 'path_military', track === 'officer' ? 'Commissioned' : 'Joined up', body, { significance: 4 })];
 }
@@ -1232,6 +1236,13 @@ export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): strin
   switch (card.eventId) {
     case 'path_arrest': {
       const text = resolveArrest(sim, choiceId);
+      // Keep the arrest, trial and later vetting tied to one case file, even on older saves where the
+      // original crime did not create one. A charge can exist without proof; a conviction cannot.
+      let linked = openCases(sim).find((item) => item.perpetratorIds.includes(sim.state.player.id));
+      if (!linked) {
+        linked = recordCrimeCase(sim, { crimeType: offenceName(sim), perpetratorIds: [sim.state.player.id] });
+        setCaseStatus(sim, linked.caseId, 'charged');
+      }
       // The plea comes straight after (the arrest card is at the front of the queue).
       sim.state.queue.splice(1, 0, trialCard(sim));
       return text;
@@ -1364,7 +1375,7 @@ function resolveTrial(sim: Sim, choiceId: string): string {
   } else if (choiceId === 'fight') {
     acquitted = sim.rng.events.chance(acquittalOdds(sim, basis, mods.acquittal, skill(sim, ['intelligence', 'assertiveness', 'publicSpeaking']) * 0.2));
     if (!acquitted) months *= 1.4;
-    note = acquitted && !canCharge(basis) ? 'The prosecutor stands up, looks at an empty folder, and offers no evidence. It takes four minutes.' : acquitted ? 'Your barrister takes the prosecution case apart one witness at a time. The jury is out for less than an hour.' : 'The jury is out for a day and a half. Not guilty would have been quicker.';
+    note = acquitted && !canCharge(basis) ? 'The charge has no evidence or witness behind it. The prosecutor looks at an empty folder, and the court dismisses the case.' : acquitted ? 'Your barrister takes the prosecution case apart one witness at a time. The jury is out for less than an hour.' : 'The jury is out for a day and a half. Not guilty would have been quicker.';
   } else {
     acquitted = !canCharge(basis) || sim.rng.events.chance(0.55 + skill(sim, ['manipulation', 'assertiveness']) * 0.15);
     nudge(c, { heat: 15, standing: 5 });
@@ -1378,15 +1389,20 @@ function resolveTrial(sim: Sim, choiceId: string): string {
  * A trial played as a courtroom_trial session (engine/bridges.ts): the module's verdict and sentence multiplier
  * replace the plea roll. Same sentencing rules as the card: lawyer, record and rank still shape the base term.
  */
-export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }): string {
+export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }, evidenceAvailable = true): string {
   const c = paths(sim).crime;
   const severity = c.charge ?? c.heat;
   c.charge = undefined;
   const mods = trialModifiers(sim);
   let months = (2 + severity / 6 + (c.convictions ?? 0) * 4 + c.rank * 2) * mods.sentence;
   // A jury cannot convict on an empty folder, however badly the player performed.
-  if (outcome.verdict === 'convicted' && !canCharge(evidenceAgainst(sim))) return concludeTrial(sim, months, true, 'You do yourself no favours in the box. It does not matter: there is nothing on the file, and the judge says so.');
-  if (outcome.verdict === 'acquitted') return concludeTrial(sim, months, true, 'You hold the room. The prosecution case comes apart one exhibit at a time, and the jury is out for less than an hour.');
+  const evidence = evidenceAvailable && canCharge(evidenceAgainst(sim));
+  if (outcome.verdict === 'acquitted' || (outcome.verdict === 'convicted' && !evidence)) {
+    const note = evidence
+      ? 'You hold the room. The prosecution case comes apart one exhibit at a time, and the jury is out for less than an hour.'
+      : 'The charge has no evidence or witness behind it. The judge throws the case out.';
+    return concludeTrial(sim, months, true, note);
+  }
   const mult = clamp(outcome.sentenceMultiplier, 0.25, 2.5);
   if (outcome.verdict === 'settled') {
     months *= 0.66 * Math.min(1, mult + 0.2);

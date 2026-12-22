@@ -1,0 +1,13 @@
+.life-story { display: grid; gap: 1.25rem; max-width: 60rem; }
+.chapter { border-left: 3px solid var(--line, #8886); padding: 0.25rem 0 0.5rem 1.25rem; }
+.chapter-now { border-left-color: var(--accent); }
+.chapter header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; }
+.chapter header h3 { margin: 0; font-size: 1.5rem; }
+.chapter-no { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.chapter-text { margin: 0.5rem 0 0.75rem; font-size: 1.05rem; line-height: 1.55; }
+.chapter-moments { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.chapter-moments li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0.75rem; }
+.chapter-moments p { margin: 0.1rem 0 0; }
+.chapter-age { font-variant-numeric: tabular-nums; font-weight: 700; opacity: 0.7; text-align: right; }
+.door-offer { display: grid; grid-template-columns: 56px 1fr; gap: 1rem; padding: 1rem; border: 1px solid var(--line, #8886); border-radius: 10px; margin-bottom: 1rem; }
+.door-offer h3 { margin: 0; }

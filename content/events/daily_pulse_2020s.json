@@ -1846,19 +1846,12 @@
         {
           "id": "lend",
           "label": "Send it",
-          "hint": "Costs you a week or so; they will remember.",
+          "hint": "You may or may not see it again.",
           "outcomes": [
             {
               "weight": 3,
-              "text": "\"You're a lifesaver.\" {{role.friend:he:cap}} pays it back three weeks later with a bottle of wine as interest.",
+              "text": "\"You're a lifesaver.\" Three weeks later it comes back in full, and {{role.friend:he}} turns up with a bottle of wine as interest.",
               "effects": [
-                {
-                  "type": "money",
-                  "direction": "out",
-                  "amount": {
-                    "weeksOfIncome": 0.5
-                  }
-                },
                 {
                   "type": "relationship",
                   "role": "friend",
@@ -3026,13 +3019,6 @@
                   "type": "stat",
                   "target": "business.staffMorale",
                   "delta": 6
-                },
-                {
-                  "type": "money",
-                  "direction": "out",
-                  "amount": {
-                    "weeksOfIncome": 0.5
-                  }
                 }
               ]
             }

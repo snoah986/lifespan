@@ -19,7 +19,6 @@ import { FeedGlyph, glyphFor, glyphLabel, glyphSection, type GlyphId } from './F
 import { statWord } from './words';
 import { relationLabel } from './dossier';
 import { sentenceCaseTitle } from './textCase';
-import { StreetPlaces } from '../StreetPlaces';
 
 const FILTERS: { id: 'all' | FeedItem['kind']; label: string }[] = [
   { id: 'all', label: 'Everything' },
@@ -62,7 +61,6 @@ export function Feed({ game, onPage, note, extra }: { game: Game; onPage: (p: Pa
           </ul>
         )}
         {extra}
-        <StreetPlaces game={game} onPage={onPage} />
         <div className="feed-filters seg" role="group" aria-label="Show">
           {FILTERS.map((f) => (
             <button key={f.id} data-nav aria-pressed={filter === f.id} className={filter === f.id ? 'on' : ''} onClick={() => setFilter(f.id)}>
@@ -209,11 +207,13 @@ export function shiftChips(s: GameState, item: FeedItem): Chip[] {
   return out;
 }
 
+const isPartner = (n: { bond: string }): boolean => n.bond === 'spouse' || n.bond === 'partner';
+
 /** Who is in the life now: the people who feel most strongly about you, either way. */
 function YourPeople({ state: s, onPage }: { state: GameState; onPage: (p: PageId) => void }) {
   const people = Object.values(s.npcs)
     .filter((n) => isAlive(n) && (n.bond !== 'acquaintance' || Math.abs(n.relationship) >= 25))
-    .sort((a, b) => Math.abs(b.relationship) - Math.abs(a.relationship) || a.id.localeCompare(b.id))
+    .sort((a, b) => Number(isPartner(b)) - Number(isPartner(a)) || Math.abs(b.relationship) - Math.abs(a.relationship) || a.id.localeCompare(b.id))
     .slice(0, 6);
   const { openPerson } = useProfiles();
   if (!people.length) return null;

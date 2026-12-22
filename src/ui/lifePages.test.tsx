@@ -63,7 +63,7 @@ describe('Profile page (B-LP-02)', () => {
   it('moves "The story, sold" to the fame/press page', () => {
     const pub = readFileSync(join(__dirname, 'PublicLifePanel.tsx'), 'utf8');
     expect(pub).toContain('LegacyDesk');
-    expect(pub).toContain("tab === 'spotlight' && <LegacyDesk");
+    expect(pub).toContain("tab === 'deals' && <LegacyDesk");
   });
 });
 
@@ -119,8 +119,8 @@ describe('Lifestyle split (B-LP-05)', () => {
 
   it('moves VIP parties to the fame page', () => {
     const pub = readFileSync(join(__dirname, 'PublicLifePanel.tsx'), 'utf8');
-    expect(pub).toContain("label: 'Nights out'");
-    expect(pub).toContain("tab === 'nights' && <Parties");
+    expect(pub).toContain('title="Nights out"');
+    expect(pub).toContain('<Parties');
   });
 
   it('age-gates the grown-up parts everywhere', () => {

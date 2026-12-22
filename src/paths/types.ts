@@ -4,6 +4,7 @@
  * This file is data only — state shapes, rank tables and read helpers — so the save loader and the data-path
  * resolver can import it without pulling in the path systems. Pure: no DOM, no React, no PixiJS.
  */
+import { AIR_RANKS, NAVY_RANKS, type UniformBranch } from './serviceRules';
 import type { Day } from '../engine/calendar';
 import type { Money } from '../engine/money';
 import { type Region } from '../world/countries';
@@ -154,6 +155,8 @@ export interface PathState {
   pensioned?: boolean;
   disability?: boolean;
   /** Called up (National Service or the draft) rather than volunteered. */
+  /** Which service (armed forces). Absent = the army. */
+  branch?: UniformBranch;
   /** Where the current or last deployment was. */
   theatre?: string;
   conscript?: boolean;
@@ -345,7 +348,7 @@ export function rankTitle(id: PathId, path: PathState, region: Region): string {
     case 'fame':
       return FAME_RANKS[r]!;
     case 'military':
-      return MILITARY_RANKS[region][path.track ?? 'enlisted'][r]!;
+      return (path.branch === 'navy' ? NAVY_RANKS : path.branch === 'air_force' ? AIR_RANKS : MILITARY_RANKS)[region][path.track ?? 'enlisted'][r]!;
     case 'intelligence':
       return INTELLIGENCE_RANKS[region][r]!;
   }

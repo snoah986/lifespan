@@ -7,7 +7,7 @@ import { add, formatMoney, type Money } from '../engine/money';
 import { addCorrespondence } from '../engine/desk';
 import { isAlive, netWorth, playerAge, type Sim } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
-import { recordFamilyDebt } from './family';
+import { keptEquity, recordFamilyDebt } from './family';
 import { passHeirlooms, playerHeirlooms } from './heirlooms';
 
 
@@ -242,8 +242,10 @@ export function settleEstate(sim: Sim): void {
   if (heirs.length === 0) return;
   const estate = add(netWorth(p), portfolioNetWorth(sim));
   if (estate.units <= 0n) {
-    if (estate.units < 0n) recordFamilyDebt(s, { currency: estate.currency, units: -estate.units });
-    addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: 'The debts outweighed what was left. The estate has been wound up; the unpaid balance passes with the family name to the next generation, debts included.' });
+    // Loans on the home and property stay with them (the heir keeps both); only what is owed beyond that is family debt.
+    const loose = estate.units - keptEquity(s);
+    if (loose < 0n) recordFamilyDebt(s, { currency: estate.currency, units: -loose });
+    addCorrespondence(sim, { kind: 'letter', sender: 'Estate solicitor', subject: 'The estate', body: loose < 0n ? 'The debts outweighed what was left. The estate has been wound up; the unpaid balance passes with the family name to the next generation, debts included.' : 'There was nothing to divide. The home and its loan stay together, and go with the family.' });
     return;
   }
   const weights = heirEntries.map((entry) => Math.max(1, entry.weight));

@@ -84,9 +84,8 @@ export function commitments(sim: Sim): Commitment[] {
     add('job', career?.titles[p.job.level] ?? 'Your job', JOB_HOURS[p.job.intensity]);
   }
   if (law) add('law', 'Your law practice', START_HOURS.law);
-  // One uniform at a time: the older path and the newer service record are the same job.
-  if (p.paths.intelligence.active || (s.service?.active && s.service.branch === 'intel')) add('intelligence', 'Intelligence work', START_HOURS.intelligence);
-  else if (p.paths.military.active || s.service?.active) add('military', 'The armed forces', START_HOURS.military);
+  if (p.paths.intelligence.active) add('intelligence', 'Intelligence work', START_HOURS.intelligence);
+  else if (p.paths.military.active) add('military', 'The armed forces', START_HOURS.military);
   if (s.venture?.active) add('founder', s.venture.name, START_HOURS.founder);
   const pol = s.politics;
   if (pol?.office || pol?.campaign || pol?.party) {
@@ -218,7 +217,6 @@ export function dropCommitment(sim: Sim, id: string): string | undefined {
       break;
     case 'military':
     case 'intelligence':
-      if (s.service) s.service.active = false;
       text = 'You leave the service and hand in the pass.';
       break;
     default:

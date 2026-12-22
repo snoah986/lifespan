@@ -103,6 +103,15 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   };
   next.player = player;
   next.family = legacy.family;
+  // A parent's love life does not pass to their child.
+  delete next.partner;
+  delete next.dateApp;
+  delete next.teenLove;
+  // Their own book, and their own offers.
+  delete next.chapters;
+  delete next.doors;
+  delete next.paced;
+  delete next.uniform;
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.
   delete next.npcs[heirId];
   relabelFamily(next, heirId);
@@ -128,6 +137,8 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   next.recentLifeEventIds = [...(state.recentLifeEventIds ?? state.lifeEvents?.recent ?? [])].slice(-48);
   next.delayedCallbacks = [];
   next.annals = [];
+  // Fame, accounts, deals and the phone were the parent's own.
+  for (const key of ['fameLayer', 'publicLife', 'social', 'press', 'phone', 'shop', 'inventory'] as const) delete next[key];
   // Keep the ancestor's key events and causes so the new life's Chronicle links back to them (A-M2-07).
   const ancestry = recordAncestorHandover(state);
   next.ancestors = ancestry.ancestors;

@@ -339,7 +339,7 @@ export function LawPanel({ game, onChange }: { game: Game; onChange: () => void 
             </ButtonRow>
             <Action
               label="Resolve the case"
-              hint="The verdict is rolled on the legal stream and written to the Inbox."
+              hint="The court gives its verdict. The result goes to your Inbox."
               primary
               reason={active.resolveReason}
               tags={['Fee', 'Reputation', 'Risk']}

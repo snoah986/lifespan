@@ -69,7 +69,7 @@ export function PrisonPanel({ game, onChange, onPlay }: { game: Game; onChange: 
   return (
     <div className="prison-panel">
       <PanelHead kicker="Custody" title="Prison Wing"><Pills><Pill label="Facility" value={FACILITY[prison.facilityCategory]} tone="warn" /><Pill label="Security" value={`Tier ${prison.securityTier}`} /><Pill label="Parole month" value={prison.paroleEligibleMonth} /></Pills></PanelHead>
-      <p className="meta">Choose one routine or yard action each month. Appeals, parole hearings and escape attempts use the existing legal and minigame bridges when available.</p>
+      <p className="meta">One choice a month: how you spend the time inside.</p>
       {Array.from(groups, ([group, groupActions]) => <Group key={group} title={group} meta={`${groupActions.filter((action) => action.available).length} available`}>
         <div className="prison-actions">{groupActions.map((action) => <div className="prison-action" key={action.id}><Action label={action.label} hint={action.hint} reason={action.available ? undefined : action.reason} onClick={() => run(action)} />{playable[action.id] && <button data-nav type="button" className="play-btn" disabled={!action.available} onClick={() => onPlay(action.id)}>Play it</button>}</div>)}</div>
       </Group>)}

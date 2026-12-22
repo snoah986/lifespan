@@ -6,6 +6,7 @@
  * their own; legitimacy then has to be bought, performed or enforced. Background succession and palace checks run on
  * the isolated `royalty` stream.
  */
+import { pace, tooSoon } from '../engine/pace';
 import { log } from '../engine/events';
 import { addMoney, clamp, newId, playerAge, type Sim } from '../engine/sim';
 import { neg } from '../engine/money';
@@ -18,7 +19,7 @@ import type { Country } from '../world/historyTypes';
 import { officeById } from '../paths/politicsOffices';
 import { applyPolicyModifierShock, applySanctionShock } from './economy';
 
-export const UK_HOUSE = 'Windsor';
+export const UK_HOUSE = 'Ashcombe';
 
 function awe(sim: Sim): number {
   const units = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day).units;
@@ -158,6 +159,8 @@ export function royalDuty(sim: Sim, duty: RoyalDuty): { ok: boolean; text: strin
   const r = royaltyOf(sim);
   if (!r?.active) return { ok: false, text: 'You have no royal duties.', tags: [] };
   if (r.rank === 'monarch' && r.autocracy) return { ok: false, text: 'A ruling monarch does not open wings; they sign decrees.', tags: [] };
+  const soon = tooSoon(sim, 'royal_duty');
+  if (soon) return { ok: false, text: soon, tags: [] };
   const s = sim.state;
   const tags: string[] = [];
   let text = '';
@@ -194,6 +197,7 @@ export function royalDuty(sim: Sim, duty: RoyalDuty): { ok: boolean; text: strin
     }
   }
   log(sim, { kind: 'system', title: 'Royal duty', text, significance: 2, eventId: 'royal_duty' });
+  pace(sim, 'royal_duty');
   return { ok: true, text, tags };
 }
 

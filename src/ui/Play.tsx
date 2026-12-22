@@ -8,6 +8,7 @@ import { SchoolPanel } from './SchoolPanel';
 import { CareerPanel } from './CareerPanel';
 import { CrimePanel } from './CrimePanel';
 import { PublicLifePanel } from './PublicLifePanel';
+import { HeadlineStrip } from './fame/HeadlineStrip';
 import { PhonePage, ShopPage, SocialPage } from './PhoneSocialShop';
 import '../systems/phoneSocialShop';
 import { PropertyPanel } from './PropertyPanel';
@@ -44,19 +45,19 @@ import { BusinessPanel } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { CasesPanel } from './CasesPanel';
 import { Action, Group, PanelHead, Pill, Pills } from './kit';
-import { LifeArc, PeopleWeb } from './Analytics';
+import { PeopleWeb } from './Analytics';
 import { ObjectivesBox, RivalWatch, StageColumns } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
 import { RoyaltyPanel } from './RoyaltyPanel';
 import { LawPanel } from './LawPanel';
-import { MilitaryPanel } from './MilitaryPanel';
-import { SpyPanel } from './SpyPanel';
+import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
 import { FootballWorkspace } from './FootballWorkspace';
 import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/Shell';
 import { isPriorityTransmission } from './shell/domains';
 import { workMenu } from './frame/workMenu';
+import { LifeStoryPage } from './LifeStoryPage';
 import { ClubsPage, DoorsPage, JobMarketPage, TodayPage } from './WeekPages';
 import { Rail } from './frame/Rail';
 import { Clock } from './frame/Clock';
@@ -326,16 +327,16 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                 </>
               )}
               {activePage === 'people' && <People game={game} onChange={refresh} />}
-              {activePage === 'log' && <LifeLog game={game} />}
+              {activePage === 'log' && <LifeStoryPage game={game} />}
               {activePage === 'family' && <FamilyPanel game={game} onChange={refresh} />}
               {activePage === 'today' && <TodayPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'clubs' && <ClubsPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} />}
-              {activePage === 'doors' && <DoorsPage game={game} onPage={changePage} />}
+              {activePage === 'doors' && <DoorsPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'phone' && <PhonePage game={game} onChange={refresh} />}
-              {activePage === 'social' && <SocialPage game={game} onChange={refresh} />}
+              {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} />}
+              {activePage === 'phone' && <PhonePage game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'social' && <SocialPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'shop' && <ShopPage game={game} onChange={refresh} />}
               {activePage === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
               {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
@@ -345,8 +346,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
               {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
-              {activePage === 'service' && <MilitaryPanel game={game} onChange={refresh} />}
-              {activePage === 'spy' && <SpyPanel game={game} onChange={refresh} />}
+              {activePage === 'service' && <ServicePage game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
               {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
@@ -422,8 +422,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         </header>
         {imprisoned && <PrisonBanner game={game} />}
         <main className={`frame-page page-${activePage}`} key={activePage} role="region" aria-label={PAGE_LABEL[activePage]}>
-          {TAKEOVER_PAGES.has(activePage) ? <PathTakeover game={game} page={activePage} onExit={() => changePage('feed')}>{pageBody}</PathTakeover> : pageBody}
+          {TAKEOVER_PAGES.has(activePage) ? <PathTakeover game={game} page={activePage} onExit={() => changePage('feed')} siblings={sections.find((sec) => sec.id === section)?.pages} onPage={changePage}>{pageBody}</PathTakeover> : pageBody}
         </main>
+        <HeadlineStrip game={game} onChange={refresh} onPage={changePage} />
         {actionToast && (
           <div className="action-toast" role="status" aria-live="polite">
             <span>{actionToast}</span>
@@ -450,7 +451,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           <PriorityTransmission card={priorityCard} playable={(choiceId) => Boolean(game.cardSession(choiceId))} onChoose={chooseOrPlay} onContinue={acknowledge} />
         </div>
       )}
-      <QuickJump open={jumpOpen} tabs={railOrder} labels={PAGE_LABEL} onClose={() => setJumpOpen(false)} onGo={changePage} />
+      <QuickJump open={jumpOpen} tabs={[...new Set([...railOrder, ...menu.more.map((x) => x.id)])]} labels={PAGE_LABEL} onClose={() => setJumpOpen(false)} onGo={changePage} />
     </div>
     </ProfilesProvider>
   );
@@ -603,30 +604,6 @@ function InnerCircle({ game, onChange }: { game: Game; onChange: () => void }) {
   );
 }
 
-function LifeLog({ game }: { game: Game }) {
-  const s = game.state;
-  const entries = s.log.slice(-60).reverse();
-  const access = youPageAccess(game.age);
-  return (
-    <>
-    <PanelHead kicker="Life" title="The story so far" />
-    {access.showCharts && <LifeArc state={s} />}
-    <h3 className="drawer-sub">Log</h3>
-    <p className="meta">The latest {entries.length} entries; the whole life is in the Chronicle at the end.</p>
-    <ol className="log">
-      {entries.map((l, i) => (
-        <li key={`${l.day}-${i}`} className={`log-${l.kind}`}>
-          <span className="meta">
-            {yearOfDay(l.day)} · age {l.age}
-          </span>
-          <strong>{l.title}{l.significance <= 2 ? <span className="log-badge">Moment</span> : l.significance >= 4 ? <span className="log-badge log-badge-major">Turning point</span> : null}</strong>
-          <p>{l.text}</p>
-        </li>
-      ))}
-    </ol>
-    </>
-  );
-}
 
 const INTERRUPT_LABELS = { danger: 'Danger and health', people: 'People (deaths, rivals)', money: 'Money and work', history: 'History and the news' } as const;
 

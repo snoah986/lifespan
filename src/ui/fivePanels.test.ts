@@ -78,7 +78,10 @@ describe('the new panels render', () => {
     npc.relationship = 70;
     const html = renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }));
     expect(html).toContain('Home and time');
-    expect(html).toContain('Divorce');
+    expect(html).toContain('to marry you');
+    expect(html).not.toContain('Divorce');
+    npc.bond = 'spouse';
+    expect(renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }))).toContain('Divorce');
   });
 
   it('surfaces the living economy in the world tab', () => {
