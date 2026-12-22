@@ -60,7 +60,7 @@ export function momentInput(sim: Sim, sessionId: string): MinigameInput | undefi
   return MinigameInputSchema.parse({
     sessionId,
     archetype: 'swipe_moment',
-    skin: { id: young ? 'football_park' : f.tier >= 2 ? 'football_stadium' : 'football_park', label: momentLabel(sim, context.momentId), palette: `${Math.floor(yearOfDay(s.day) / 10) * 10}s` },
+    skin: { id: young ? 'football_park' : f.tier >= 2 ? 'football_stadium' : 'football_park', jobId: 'footballer', label: momentLabel(sim, context.momentId), palette: `${Math.floor(yearOfDay(s.day) / 10) * 10}s` },
     intensity: 'standard',
     difficulty: level,
     year: yearOfDay(s.day),
