@@ -39,7 +39,6 @@ import { royalTick } from '../systems/royalty';
 import { lawTick } from '../systems/law';
 import '../systems/lawLadder';
 import '../systems/lawBench';
-import '../systems/spy';
 import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
 import { careerDoorsMonthly } from '../systems/careerDoors';
@@ -48,8 +47,7 @@ import { familyDebtMonthly } from '../systems/family';
 import { dateAppMonthly } from '../systems/dateApp';
 import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
-import { serviceTick } from '../systems/service';
-import { militaryTick } from '../systems/military';
+import { convertOldService, uniformMonthly } from '../systems/uniform';
 import { warTick } from '../systems/war';
 import { cityEconomyOf, economyTick, ensureWorldEconomy } from '../systems/economy';
 import { warHistoryTick } from '../systems/warHistory';
@@ -207,6 +205,7 @@ export class Game {
   static load(json: string, content: LoadedContent, opts: GameOptions = {}): Game {
     const game = new Game(deserialiseState(json), content, opts);
     resetStoredSnitchRisk(game.sim);
+    convertOldService(game.state);
     return game;
   }
 
@@ -710,6 +709,7 @@ export class Game {
       dateAppMonthly(sim);
       familyDebtMonthly(sim);
       careerDoorsMonthly(sim, monthIndex(from) + m + 1);
+      uniformMonthly(sim, monthIndex(from) + m + 1);
       chaptersMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
@@ -865,8 +865,6 @@ export class Game {
     authoritarianTick(sim);
     tickMacro(sim);
     royalTick(sim);
-    serviceTick(sim);
-    militaryTick(sim);
     const policyHealth = Math.round(s.policyModifiers.healthBp / 2000);
     const policyStress = Math.round(s.policyModifiers.welfareBp / 2500);
     if (policyHealth !== 0) p.health = clamp(p.health + policyHealth, 0, 100);

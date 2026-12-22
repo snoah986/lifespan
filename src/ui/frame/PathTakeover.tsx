@@ -7,13 +7,12 @@ import type { ReactNode } from 'react';
 import type { Game } from '../../engine/game';
 import { rankTitle } from '../../paths/types';
 import { lawRankName } from '../../systems/law';
-import { militarySummary } from '../../systems/military';
 import { canPlanWar } from '../../systems/war';
-import { branchWord } from '../militaryModel';
+import { servingAs } from '../../systems/uniform';
 import { statWord } from './words';
 import type { PageDef, PageId } from './sections';
 
-export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'spy', 'war', 'studio', 'cases']);
+export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'war', 'studio', 'cases']);
 
 interface Banner {
   kicker: string;
@@ -30,7 +29,6 @@ const FALLBACK: Record<string, { kicker: string; title: string; line: string }> 
   crown: { kicker: 'The institution', title: 'The Crown', line: 'Duty first, and the papers second.' },
   law: { kicker: 'Chambers', title: 'The bar', line: 'Every brief is a reputation on loan.' },
   service: { kicker: 'In uniform', title: 'Service', line: 'Orders, postings and the people beside you.' },
-  spy: { kicker: 'Intelligence', title: 'The station', line: 'Taskings from the wars, the year you live in and the countries that keep everyone awake.' },
   war: { kicker: 'War', title: 'The campaign room', line: 'A theatre map, a war aim and a plan for each month.' },
   studio: { kicker: 'Music and film', title: 'Label & studio', line: 'Sign them, release them, answer the phone when it goes wrong.' },
   cases: { kicker: 'The file room', title: 'Cases', line: 'Charges, investigations and what they found.' },
@@ -48,33 +46,7 @@ export function pathBanner(game: Game, page: PageId): Banner {
     const heat = statWord('heat', s.player.paths.crime.heat, 'Heat');
     return { ...base, line: rankTitle('crime', s.player.paths.crime, s.region), pills: [{ label: 'Police heat', value: heat.word, tone: heat.tone }], active: true };
   }
-  if (page === 'service' && s.service?.active) {
-    const summary = militarySummary(game.sim);
-    if (summary) {
-      return {
-        ...base,
-        active: true,
-        pills: [
-          { label: 'Branch', value: branchWord(s.service.branch) },
-          { label: 'Rank', value: summary.rank },
-          ...(summary.command ? [{ label: 'Command', value: 'Held', tone: 'good' }] : []),
-        ],
-      };
-    }
-  }
-  if (page === 'spy') {
-    const open = (s.spy?.missions ?? []).filter((mission) => mission.status === 'open').length;
-    const assets = (s.spy?.assets ?? []).filter((asset) => asset.active).length;
-    if (open === 0 && assets === 0) return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };
-    return {
-      ...base,
-      active: true,
-      pills: [
-        { label: 'Open taskings', value: String(open), tone: open ? 'accent' : undefined },
-        { label: 'Assets', value: String(assets) },
-      ],
-    };
-  }
+  if (page === 'service') return { ...base, ...(servingAs(s) === 'intelligence' ? { kicker: 'A post in government', title: 'The office', line: 'As far as your family knows, it is paperwork.' } : servingAs(s) ? {} : { line: 'A wage, a rank, somewhere to be sent, and people to be sent there with.' }), pills: [], active: Boolean(servingAs(s)) };
   if (page === 'war') {
     const active = (s.world?.wars ?? []).filter((war) => war.endedDay === undefined).length;
     if (active === 0) return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };

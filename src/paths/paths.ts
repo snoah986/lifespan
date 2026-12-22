@@ -5,6 +5,7 @@
  * Every roll comes from the `events` stream (gameplay) except flavour picks (`text`). Hidden traits steer some rolls
  * but are never named in any card text (AGENTS.md invariant 6).
  */
+import { womensCorps } from './serviceRules';
 import { roomFor } from '../systems/week';
 import { dayFromIso, ymdFromDay, yearOfDay, yearsBetween, type Day } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
@@ -199,7 +200,9 @@ function theatresOn(sim: Sim): Theatre[] {
 }
 
 function pickTheatre(sim: Sim): Theatre {
-  const open = theatresOn(sim);
+  // Women in the separate corps were not sent to the fighting.
+  const corps = womensCorps(sim.state.player.sex, sim.state.region, paths(sim).military.branch ?? 'army', sim.state.day);
+  const open = theatresOn(sim).filter((t) => !corps || t.risk === 'peace');
   if (open.length === 0) return { name: 'a garrison posting', risk: 'peace', from: '', to: '' };
   return sim.rng.events.weighted(open.map((t) => ({ item: t, weight: t.risk === 'war' ? 5 : t.risk === 'insurgency' ? 3 : 2 })));
 }
@@ -646,6 +649,7 @@ const ACTIONS: ActionDef[] = [
       nudge(i, { heat: heatOf(15, perf) });
       i.prepared = perf?.score;
       const place = sim.rng.text.pick(s.day < dayFromIso('1991-12-26') ? ['East Berlin', 'Vienna', 'Helsinki', 'Prague', 'a trade delegation in Moscow', 'a hotel in Beirut'] : ['Istanbul', 'Vienna', 'a conference in Geneva', 'Islamabad', 'a port city you are not to name', 'Kyiv']);
+      i.theatre = place;
       return [card(sim, 'path_intelligence', 'An assignment', `A new name, a cover job, a flight to ${place}. You are to meet someone, listen, and come home. You are not to be noticed.`)];
     },
   },
@@ -677,10 +681,10 @@ function enlist(sim: Sim, track: 'enlisted' | 'officer'): Card[] {
   joinPath(sim, 'military', track);
   const m = paths(sim).military;
   const title = rankTitle('military', m, s.region);
-  letter(sim, byRegion(s.region, { uk: 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. You will join as ${title}. Bring this letter, and very little else.`);
+  letter(sim, byRegion(s.region, { uk: m.branch === 'navy' ? 'Royal Navy Careers Office' : m.branch === 'air_force' ? 'RAF Careers Office' : 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. You will join as ${title}. Bring this letter, and very little else.`);
   const body =
     track === 'officer'
-      ? `You pass selection and go to ${byRegion(s.region, { uk: 'Sandhurst', us: 'officer candidate school', de: 'the Army Officer School' })}: forty-four weeks of drill, map-reading and being shouted at in a better accent. You come out as ${title}.`
+      ? `You pass selection and go to ${byRegion(s.region, { uk: m.branch === 'navy' ? 'Dartmouth' : m.branch === 'air_force' ? 'Cranwell' : 'Sandhurst', us: 'officer candidate school', de: m.branch === 'navy' ? 'the Naval School at Mürwik' : m.branch === 'air_force' ? 'the Air Force Officer School' : 'the Army Officer School' })}: forty-four weeks of drill, map-reading and being shouted at in a better accent. You come out as ${title}.`
       : `A haircut, a uniform that fits nowhere, and a corporal who learns your name for all the wrong reasons. Basic training is miserable and then, unexpectedly, it isn't. You are ${title} now.`;
   return [card(sim, 'path_military', track === 'officer' ? 'Commissioned' : 'Joined up', body, { significance: 4 })];
 }

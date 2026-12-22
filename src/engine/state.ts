@@ -921,9 +921,11 @@ export interface GameState {
   venture?: VentureState;
   /** Label or film studio (systems/studio.ts). */
   studio?: StudioState;
-  /** Military or intelligence service record (systems/service.ts). */
+  /** Where you serve and with whom (systems/uniform.ts). */
+  uniform?: UniformState;
+  /** Old saves only: the second forces career, turned into the real one on load (systems/uniform.ts). */
   service?: ServiceState;
-  /** Spy game: generated missions and recruited assets (systems/spy.ts). */
+  /** Old saves only: dropped on load. */
   spy?: SpyState;
   /** Historical war anchors and changed-timeline wars (systems/warHistory.ts). */
   warHistory?: WarHistoryState;
@@ -1267,6 +1269,26 @@ export interface SpyState {
 }
 
 export type ServiceBranch = 'army' | 'navy' | 'air_force' | 'intel';
+export interface UniformState {
+  as: 'military' | 'intelligence';
+  branch: ServiceBranch;
+  unit: string;
+  base: string;
+  /** Close enough to live at home. */
+  near: boolean;
+  since: Day;
+  commanderId: string;
+  mateIds: string[];
+  /** Intelligence: people met in the field who still write. */
+  contactIds: string[];
+  lostIds: string[];
+  tours: { place: string; from: Day; to?: Day; war?: boolean }[];
+  /** Successes already counted when a field assignment ends. */
+  wins?: number;
+  /** Set when the career ends. */
+  left?: Day;
+}
+
 export interface ServiceState {
   active: boolean;
   branch: ServiceBranch;

@@ -4,6 +4,7 @@
  * forces budget); commanders plan campaigns. Every turn and order resolves through the shared action flow on the
  * `political` stream and writes an Inbox entry when something happens.
  */
+import { commandsForces } from './uniform';
 import { pace, tooSoon } from '../engine/pace';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { log } from '../engine/events';
@@ -181,7 +182,7 @@ export function warPlanOptions(): typeof WAR_PLAN_OPTIONS {
 
 export function canPlanWar(sim: Sim): boolean {
   const s = sim.state;
-  return Boolean(s.service?.command || s.politics?.regime || s.politics?.office?.portfolio === 'defence');
+  return Boolean(commandsForces(s) || s.politics?.regime || s.politics?.office?.portfolio === 'defence');
 }
 
 export function warSummary(sim: Sim, warId: string): WarCampaign | undefined {

@@ -5,7 +5,6 @@ import { Game } from '../engine/game';
 import { add, multiply } from '../engine/money';
 import { buildPrototype, launchProduct, raiseRound, startVenture, ventureMonthly } from './venture';
 import { greenlight, signTalent, startStudio, studioMonthly } from './studio';
-import { promoteService, runServiceOp, startService } from './service';
 import {
   abdicate,
   claimThrone,
@@ -180,19 +179,6 @@ describe('tech, studio and service ladders', () => {
     studioMonthly(game.sim);
     expect(studio.projects[0]!.status).toBe('released');
     expect(game.state.player.money.units).toBeGreaterThan(before);
-  });
-
-  it('runs intelligence operations, gains intel and promotes on merit', () => {
-    const game = adult('service');
-    expect(startService(game.sim, 'intel').ok).toBe(true);
-    vi.spyOn(game.sim.rng.service, 'chance').mockReturnValue(true);
-    expect(runServiceOp(game.sim, 'gathering').ok).toBe(true);
-    expect(runServiceOp(game.sim, 'covert').ok).toBe(true);
-    const svc = game.state.service!;
-    expect(svc.intel).toBeGreaterThan(30);
-    svc.ops = 5;
-    expect(promoteService(game.sim).ok).toBe(true);
-    expect(svc.rank).toBe(1);
   });
 });
 

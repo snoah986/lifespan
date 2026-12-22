@@ -40,7 +40,7 @@ const looking = (sim: Sim): boolean => {
   const p = sim.state.player;
   const age = playerAge(sim);
   return !sim.state.ended && !p.retired && p.education.stage === 'finished' && age >= 16 && age < retirementAge(sim)
-    && p.paths.crime.busy !== 'prison' && !sim.state.service?.active;
+    && p.paths.crime.busy !== 'prison';
 };
 
 /** Once a month: close what has run out, and perhaps hear of something new. */

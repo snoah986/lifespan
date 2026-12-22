@@ -235,3 +235,5 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | C-PV-03 | Content | C | "Just a nudge!" (letting agent emails a PDF) fired in 1967; gate it to the email era | TODO | found taking README screenshots |
 | CX-PV-05 | Business | Codex | Founder Console startup appears under Business and in net worth (52) | DONE | Business page only; the header and Accounts net worth are B-PV-01 |
 
+
+- 2026-12-22: page review done; "Service & intelligence" is one page on the paid career (systems/uniform.ts); the second forces career and the Spy page are gone.

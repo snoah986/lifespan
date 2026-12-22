@@ -34,21 +34,7 @@ function hold(g: Game, officeId = 'uk_pm'): void {
 }
 
 function makeCommander(g: Game): void {
-  g.state.service = {
-    active: true,
-    branch: 'army',
-    rank: 4,
-    loyalty: 60,
-    morale: 60,
-    intel: 10,
-    cover: 100,
-    ops: 0,
-    deployments: 0,
-    station: 'Northern field command',
-    posting: 'Northern field command',
-    postingId: 'north_command',
-    command: true,
-  };
+  Object.assign(g.state.player.paths.military, { active: true, track: 'officer', rank: 5, peakRank: 5, joinedDay: g.state.day - 5000 });
 }
 
 describe('historical war anchors and changed timelines (A-WS-09)', () => {

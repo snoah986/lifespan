@@ -37,7 +37,7 @@ export function currentTheme(s: GameState): ChapterTheme {
   const stage = p.education.stage;
   if (age < 18 && stage !== 'finished') return stage === 'none' ? 'childhood' : 'school';
   if (p.retired) return 'later';
-  if (s.service?.active || p.paths.military.active || p.paths.intelligence.active) return 'service';
+  if (p.paths.military.active || p.paths.intelligence.active) return 'service';
   if (p.office || s.politics?.office || s.politics?.regime) return 'politics';
   if (p.paths.crime.active) return 'crime';
   if (p.football && p.football.tier === 4 && !p.football.stopped) return 'football';

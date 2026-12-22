@@ -50,8 +50,7 @@ import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
 import { RoyaltyPanel } from './RoyaltyPanel';
 import { LawPanel } from './LawPanel';
-import { MilitaryPanel } from './MilitaryPanel';
-import { SpyPanel } from './SpyPanel';
+import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
 import { FootballWorkspace } from './FootballWorkspace';
 import { PriorityTransmission, QuickJump, useQuickJumpHotkey } from './shell/Shell';
@@ -346,8 +345,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'crown' && <RoyaltyPanel game={game} onChange={refresh} />}
               {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
-              {activePage === 'service' && <MilitaryPanel game={game} onChange={refresh} />}
-              {activePage === 'spy' && <SpyPanel game={game} onChange={refresh} />}
+              {activePage === 'service' && <ServicePage game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
               {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
@@ -451,7 +449,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           <PriorityTransmission card={priorityCard} playable={(choiceId) => Boolean(game.cardSession(choiceId))} onChoose={chooseOrPlay} onContinue={acknowledge} />
         </div>
       )}
-      <QuickJump open={jumpOpen} tabs={railOrder} labels={PAGE_LABEL} onClose={() => setJumpOpen(false)} onGo={changePage} />
+      <QuickJump open={jumpOpen} tabs={[...new Set([...railOrder, ...menu.more.map((x) => x.id)])]} labels={PAGE_LABEL} onClose={() => setJumpOpen(false)} onGo={changePage} />
     </div>
     </ProfilesProvider>
   );

@@ -8,7 +8,6 @@ import { playerAge } from '../../engine/sim';
 import type { Game } from '../../engine/game';
 import { joinBlocker } from '../../paths/effects';
 import { currentOffice } from '../../paths/politics';
-import { militaryRules } from '../../systems/military';
 import { byRegion } from '../../world/countries';
 import { roomFor, type CommitmentKind } from '../../systems/week';
 import { offeredDoors } from '../../systems/careerDoors';
@@ -17,7 +16,7 @@ import type { PageDef, PageId } from './sections';
 /** Where each part of the week is run from. */
 export const COMMITMENT_PAGE: Record<CommitmentKind, PageId> = {
   school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', course: 'school',
-  job: 'career', military: 'service', intelligence: 'spy', law: 'law', founder: 'business', studio: 'studio',
+  job: 'career', military: 'service', intelligence: 'service', law: 'law', founder: 'business', studio: 'studio',
   politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business',
 };
 
@@ -45,7 +44,7 @@ export function openDoors(game: Game): Door[] {
     out.push(noRoom ? { ...door, noRoom } : door);
   };
   if (s.player.retired) return out;
-  const serving = Boolean(s.service?.active || s.player.paths.military.active || s.player.paths.intelligence.active);
+  const serving = Boolean(s.player.paths.military.active || s.player.paths.intelligence.active);
   add(!serving && !joinBlocker(sim, 'military'), 'military', { page: 'service', label: 'Join the armed forces', what: 'A uniform, a posting and a pension. It replaces your job.' }, 'job');
   add(age >= 18 && !currentOffice(s) && !s.politics?.campaign && !s.politics?.regime, 'politics', { page: 'politics', label: 'Stand for office', what: 'A council seat is open to anyone who will knock on the doors.' });
   add(age >= 18 && !s.law?.active && !s.law?.disbarred && !s.player.flags.includes('disbarred'), 'law', { page: 'law', label: 'Go into law', what: 'Start at the bottom of a set of chambers, with somebody else’s cases.' }, s.player.job?.careerId === 'lawyer' ? 'job' : undefined);
@@ -85,11 +84,10 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   if (kinds.has('job') && p.job) pages.push({ id: 'career', label: careerById(p.job.careerId)?.titles[p.job.level] ?? 'Your job' });
   else if (careerOpen && age >= 16) more.push({ id: 'career', label: 'Work record', hint: 'Past jobs, reputation and what an interview asks about.' });
 
-  const oldEnough = age >= militaryRules(game.sim).minAge;
+  const oldEnough = age >= 16;
   if (kinds.has('military')) pages.push({ id: 'service', label: 'In uniform' });
   else if (kinds.has('intelligence')) pages.push({ id: 'service', label: 'The service' });
   else if (oldEnough) more.push({ id: 'service', label: 'Armed forces', hint: 'Join up, or read your service record.' });
-  if (kinds.has('intelligence')) pages.push({ id: 'spy', label: 'The station' });
 
   for (const item of game.week().items) {
     if (!LINKED.includes(item.kind)) continue;
