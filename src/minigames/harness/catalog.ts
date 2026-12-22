@@ -231,6 +231,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'node_logic',
+    moduleId: 'node_logic',
+    name: 'Node Logic',
+    blurb: 'Fuse-board wiring: switch wires on to feed every load from the mains without overloading a wire.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, analytical: 14, coordination: 13 },
+    skins: skins([
+      { id: 'electrician_workshop_1950s', jobId: 'electrician', label: "Electrician's mate", palette: '1950s' },
+      { id: 'theatre_electrics_1960s', jobId: 'theatre_electrician', label: 'Theatre electrician', palette: '1960s' },
+      { id: 'substation_engineer_1970s', jobId: 'power_engineer', label: 'Power engineer', palette: '1970s' },
+      { id: 'mill_maintenance_1980s', jobId: 'maintenance_electrician', label: 'Maintenance electrician', palette: '1980s' },
+      { id: 'site_electrician_2000s', jobId: 'site_electrician', label: 'Site electrician', palette: '2000s' },
+      { id: 'server_floor_2020s', jobId: 'data_centre_engineer', label: 'Data centre engineer', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
