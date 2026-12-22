@@ -151,4 +151,33 @@ describe('generation handover', () => {
     expect(next.family?.handovers[0]?.debts).toEqual(pounds(600));
     expect(next.log.at(-1)?.text).toMatch(/debts/i);
   });
+
+  it('relabels the family around the heir so the line can continue', () => {
+    const state = createLifeState('heir-relabel', { year: 1950 }, content);
+    state.day = dayFromIso('2025-06-01');
+    state.ended = true;
+    const sim = { state } as Sim;
+    const rng = createRng('heir-relabel', 'npc');
+    const add = (birth: string, relation: 'child' | 'grandchild' | undefined, parentId?: string, generation = 1) => {
+      const npc = createNpc(sim, rng, { birthDay: dayFromIso(birth), relation, bond: relation ? 'family' : 'spouse', context: 'family' });
+      if (relation) state.legacy.push({ id: npc.id, name: npc.firstName, relation, generation, birthDay: npc.birthDay, parentId: parentId ?? state.player.id });
+      return npc;
+    };
+    const spouse = add('1952-01-01', undefined);
+    const heir = add('1975-01-01', 'child');
+    const sibling = add('1978-01-01', 'child');
+    const ownChild = add('2000-01-01', 'grandchild', heir.id, 2);
+    const niece = add('2002-01-01', 'grandchild', sibling.id, 2);
+
+    const next = continueAsHeir(state, heir.id);
+    expect(['mother', 'father']).toContain(next.npcs[spouse.id]!.relation);
+    expect(next.npcs[spouse.id]!.bond).toBe('family');
+    expect(next.npcs[sibling.id]!.relation).toBe('sibling');
+    expect(next.npcs[ownChild.id]!.relation).toBe('child');
+    expect(next.npcs[niece.id]!.relation).toBeUndefined();
+    // The heir's own child can take over in turn; the sibling cannot.
+    next.ended = true;
+    expect(() => continueAsHeir(next, sibling.id)).toThrow();
+    expect(continueAsHeir(next, ownChild.id).player.id).toBe(ownChild.id);
+  });
 });

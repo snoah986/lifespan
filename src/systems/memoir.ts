@@ -6,7 +6,7 @@
 import { log } from '../engine/events';
 import { addMoney, ageOf, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
 import { formatMoney, multiply, neg, zero, type Money } from '../engine/money';
-import type { Npc } from '../engine/state';
+import { playerGeneration, type Npc } from '../engine/state';
 import { stashTotal } from './lifestyle';
 import { willPreview } from './estate';
 import { readFamily } from './family';
@@ -211,7 +211,7 @@ export function transferHeir(sim: Sim): HeirPacket | undefined {
   if (!person) return undefined;
   let record = s.legacy.find((member) => member.id === packet.heirId);
   if (!record) {
-    record = { id: person.id, name: `${person.firstName} ${person.surname}`, relation: 'child', generation: 1, birthDay: person.birthDay, parentId: s.player.id };
+    record = { id: person.id, name: `${person.firstName} ${person.surname}`, relation: 'child', generation: playerGeneration(s) + 1, birthDay: person.birthDay, parentId: s.player.id };
     s.legacy.push(record);
   }
   record.willSplit = packet.cash;

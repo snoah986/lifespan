@@ -23,6 +23,42 @@ function keptAssetValue(state: GameState, inheritance: Money): Money {
   );
 }
 
+/**
+ * Family labels are relative to the player, so they shift when the heir takes over: the late parent's spouse becomes a
+ * parent, other children become siblings, and only the heir's own children become `child`. Anyone further out
+ * (aunts, uncles, nieces, nephews) stays in the family without a direct label.
+ */
+function relabelFamily(next: GameState, heirId: string): void {
+  const parentOf = new Map(next.legacy.map((member) => [member.id, member.parentId]));
+  const recordOf = new Map(next.legacy.map((member) => [member.id, member]));
+  const label = (npc: Npc): Npc['relation'] => {
+    if (npc.bond === 'spouse' || npc.bond === 'partner') return npc.sex === 'female' ? 'mother' : 'father';
+    switch (npc.relation) {
+      case 'mother': case 'father': return 'grandparent';
+      case 'child': return 'sibling';
+      case 'grandchild': case 'great_grandchild': case 'descendant': {
+        let steps = 1;
+        let parent = parentOf.get(npc.id);
+        while (parent !== undefined && parent !== heirId && steps < 12) {
+          parent = parentOf.get(parent);
+          steps += 1;
+        }
+        if (parent !== heirId) return undefined;
+        return steps === 1 ? 'child' : steps === 2 ? 'grandchild' : steps === 3 ? 'great_grandchild' : 'descendant';
+      }
+      default: return undefined;
+    }
+  };
+  for (const npc of Object.values(next.npcs)) {
+    const partner = npc.bond === 'spouse' || npc.bond === 'partner';
+    if (!npc.relation && !partner) continue;
+    npc.relation = label(npc);
+    npc.bond = 'family';
+    const record = recordOf.get(npc.id);
+    if (record && npc.relation === 'child') record.relation = 'child';
+  }
+}
+
 /** Start the next generation while keeping the family, rivals and world ledgers in the save. */
 export function continueAsHeir(state: GameState, heirId: string): GameState {
   if (!state.ended) throw new Error('The current life must end before an heir can take over.');
@@ -69,6 +105,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   next.family = legacy.family;
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.
   delete next.npcs[heirId];
+  relabelFamily(next, heirId);
   let record = next.legacy.find((member) => member.id === child.id);
   if (!record) {
     const parentRecord = next.legacy.find((member) => member.id === state.player.id);

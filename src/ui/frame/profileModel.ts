@@ -50,10 +50,14 @@ function relationWord(n: Npc): string {
   if (n.relation === 'sibling') return n.sex === 'female' ? 'Sister' : 'Brother';
   if (n.relation === 'child') return n.sex === 'female' ? 'Daughter' : 'Son';
   if (n.relation === 'grandparent') return n.sex === 'female' ? 'Grandmother' : 'Grandfather';
+  if (n.relation === 'grandchild') return n.sex === 'female' ? 'Granddaughter' : 'Grandson';
+  if (n.relation === 'great_grandchild') return n.sex === 'female' ? 'Great-granddaughter' : 'Great-grandson';
+  if (n.relation === 'descendant') return 'Descendant';
   if (n.bond === 'spouse') return n.sex === 'female' ? 'Wife' : 'Husband';
   if (n.bond === 'partner') return 'Partner';
   if (n.bond === 'ex_partner') return 'Former partner';
   if (n.bond === 'friend') return 'Friend';
+  if (n.bond === 'family') return 'Relative';
   if (n.isBoss) return 'Boss';
   if (n.context === 'work') return 'Colleague';
   if (n.context === 'school') return 'From school';

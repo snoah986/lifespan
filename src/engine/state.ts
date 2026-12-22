@@ -1442,6 +1442,11 @@ export interface FineRecord { id: string; amount: Money; dueDay: Day; reason: st
 // ---------------------------------------------------------------------------------------------------------------------
 // Serialisation (bigint-safe)
 
+/** The player's place in the dynasty: 0 for the founder, 1 for their child, and so on. */
+export function playerGeneration(state: GameState): number {
+  return state.legacy.find((member) => member.id === state.player.id)?.generation ?? 0;
+}
+
 export function serialiseState(state: GameState): string {
   return JSON.stringify(state, (_k, v: unknown) => (typeof v === 'bigint' ? { $bigint: v.toString() } : v));
 }

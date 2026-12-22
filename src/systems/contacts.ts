@@ -7,7 +7,7 @@
  * Actions go through the shared action flow as `life.call_in_favour`, `life.dig_for_dirt` and `life.use_leverage`.
  */
 import { formatMoney, multiply, neg } from '../engine/money';
-import { addMoney, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
+import { addMoney, ageOf, clamp, isAlive, playerAge, type Sim } from '../engine/sim';
 import { log } from '../engine/events';
 import { registerActionHandler, resolveAction, type ActionHandler, type ActionResolution } from '../engine/actions';
 import { paths } from '../paths/paths';
@@ -199,6 +199,7 @@ const callFavourHandler: ActionHandler = (sim, request) => {
   const npc = s.npcs[npcId];
   if (!npc || !isAlive(npc)) return refused('They are not around any more.', npcId || undefined);
   if (playerAge(sim) < 16) return refused('You are too young to call in favours of this kind.', npc.id);
+  if (ageOf(npc, s.day) < 18) return refused(`${npc.firstName} is a child. This is not a debt you can collect.`, npc.id);
   if (npc.favour < 1) return refused(`${npc.firstName} does not owe you a favour.`, npc.id);
   const book = ensureContacts(s);
   book.lastCalledDay ??= {};
@@ -230,6 +231,7 @@ const digDirtHandler: ActionHandler = (sim, request, rng) => {
   const npc = s.npcs[npcId];
   if (!npc || !isAlive(npc)) return refused('There is nobody there to ask about.', npcId || undefined);
   if (playerAge(sim) < 16) return refused('You are too young to be digging up other people’s secrets.', npc.id);
+  if (ageOf(npc, s.day) < 18) return refused(`${npc.firstName} is a child. There is nothing there to dig for.`, npc.id);
   const cost = sim.economy.convert(multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), 0.5), s.player.money.currency, s.day);
   if (s.player.money.units < cost.units) return refused('Asking around costs half a week of average pay. You do not have it.', npc.id);
   const book = ensureContacts(s);

@@ -14,21 +14,22 @@ may split its own ticket into new rows directly below it, in the same milestone.
 |----|-----------|------|-------|--------|-------------|
 | A-M2-01 | M2 | A | Audit inheritance, heirs, estate, World State, contacts, causality → docs/agents/AUDIT_M2.md | DONE | feat/a-m2-01-audit-inheritance |
 | A-M2-02 | M2 | A | Wills as a real life beat; intestacy from the laws pack | DONE | feat/a-m2-02-wills |
-| A-M2-03 | M2 | A | Descendants simulated as full NPCs (≥ 1.2 per life) | REVIEW | feat/a-m2-03-descendants |
-| A-M2-04 | M2 | A | World State passes to the heir | REVIEW | feat/a-m2-04-world-state-to-heir |
-| A-M2-05 | M2 | A | Heirlooms with a history | REVIEW | feat/a-m2-05-heirlooms |
-| A-M2-06 | M2 | A | Contacts & Leverage book on the favour/grudge ledger | REVIEW | feat/a-m2-06-contacts-leverage |
-| A-M2-07 | M2 | A | Causality across generations | REVIEW | feat/a-m2-07-cross-generation-causality |
-| A-M2-08 | M2 | A | Sealed ancestor folder in the save | REVIEW | feat/a-m2-08-sealed-ancestor-folder |
-| A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | REVIEW | fix/a-bug-01-courier-front-page |
-| A-BUG-02 | Standing | A | Save migration resets inflated snitch risk | REVIEW | fix/a-bug-02-snitch-risk |
+| A-M2-03 | M2 | A | Descendants simulated as full NPCs (≥ 1.2 per life) | DONE | feat/a-m2-03-descendants |
+| A-M2-04 | M2 | A | World State passes to the heir | DONE | feat/a-m2-04-world-state-to-heir |
+| A-M2-05 | M2 | A | Heirlooms with a history | DONE | feat/a-m2-05-heirlooms |
+| A-M2-06 | M2 | A | Contacts & Leverage book on the favour/grudge ledger | DONE | feat/a-m2-06-contacts-leverage |
+| A-M2-07 | M2 | A | Causality across generations | DONE | feat/a-m2-07-cross-generation-causality |
+| A-M2-08 | M2 | A | Sealed ancestor folder in the save | DONE | feat/a-m2-08-sealed-ancestor-folder |
+| A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | DONE | fix/a-bug-01-courier-front-page |
+| A-BUG-02 | Standing | A | Save migration resets inflated snitch risk | DONE | fix/a-bug-02-snitch-risk |
+| A-M2-09 | M2 | A | Family debt fixes: a net-negative estate is recorded as family debt while the heir also keeps the mortgaged home and property that caused it (counted twice); debt left after the handover is never paid during the heir's life, only at the next death | TODO | heir.ts, estate.ts, family.ts |
 | A-S-01 | Standing | A | Post the list of events that never fire (500 lives) in HANDOFF for C | TODO | |
 | B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | DONE | feat/b-round2 |
 | B-S-02 | Standing | B | Saves screen | DONE | feat/b-round2 |
 | B-S-03 | Standing | B | Help glossary | DONE | feat/b-round2 |
 | B-S-04 | Standing | B | Dead-end sweep | DONE | feat/b-round2 |
 | B-S-05 | Standing | B | Tappable street (6–10 places) | DONE | feat/b-round2 |
-| B-M2-01 | M2 | B | Screens for each finished A-M2 system (split as A delivers) | BLOCKED(A-M2 not delivered) | |
+| B-M2-01 | M2 | B | Screens for each finished A-M2 system: heirlooms in the will editor, Contacts & Leverage book, sealed ancestor folders on the Desk, family record (see HANDOFF.md) | TODO | |
 | C-S-01 | Standing | C | Childhood events to 250+, no age band under 100 | DONE | feat/c-c-s-01-childhood-events |
 | C-S-02 | Standing | C | Fix or flag never-firing events (after A-S-01) | TODO | |
 | C-S-03 | Standing | C | Sourced UK death rates by cause and decade | BLOCKED(proposal) | proposal: new pack kind "mortality" + metric share_of_deaths_per_10000 — see docs/agents/PROPOSALS.md |
