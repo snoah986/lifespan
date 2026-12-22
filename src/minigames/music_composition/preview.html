@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Music Composition — preview</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #241a33; }
+      body { display: flex; flex-direction: column; font: 12px/1.4 "Helvetica Neue", Arial, sans-serif; color: #f4ecfb; }
+      #toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 8px 14px; background: #332548; border-bottom: 2px solid #120c1a; }
+      #toolbar strong { font: 700 13px/1 "Arial Black", Impact, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+      #toolbar label { display: flex; align-items: center; gap: 6px; color: #bda9d0; }
+      select, button, input[type="range"] { font: inherit; color: #f4ecfb; background: #3e2e57; border: 1px solid #54407a; border-radius: 6px; padding: 4px 6px; }
+      button { cursor: pointer; }
+      button:hover { border-color: #ff9dd0; }
+      #readout { margin-left: auto; display: flex; gap: 16px; align-items: center; color: #bda9d0; }
+      #live { color: #ff9dd0; font-family: "Courier New", monospace; font-weight: 700; }
+      #result { font-family: "Courier New", monospace; }
+      #host { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+      #host canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="toolbar">
+      <strong>Music Composition</strong>
+      <label>Job
+        <select id="skin">
+          <option value="dance_hall_1950s">Dance hall band, 1955</option>
+          <option value="beat_group_1960s">Beat group, 1964</option>
+          <option value="session_1970s">Tape room session, 1973</option>
+          <option value="synth_studio_1980s">Synth studio, 1986</option>
+          <option value="studio_demo_2000s">Producer's room, 2003</option>
+          <option value="bedroom_producer_2020s">Bedroom producer, 2023</option>
+        </select>
+      </label>
+      <label>Intensity
+        <select id="intensity">
+          <option value="minimal">Minimal</option>
+          <option value="standard" selected>Standard</option>
+          <option value="intense">Intense</option>
+        </select>
+      </label>
+      <label>Difficulty
+        <input id="difficulty" type="range" min="0" max="100" value="45" />
+      </label>
+      <button id="restart" type="button">Restart set</button>
+      <div id="readout">
+        <span>set <span id="live">0%</span></span>
+        <span id="result">idle</span>
+      </div>
+    </div>
+    <div id="host"></div>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>
