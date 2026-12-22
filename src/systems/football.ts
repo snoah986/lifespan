@@ -721,7 +721,11 @@ export function resolveFootballChoice(sim: Sim, card: Card, choiceId: string): {
         moments: { swing: 1.1 * big },
       };
       const how: Approach = { ...(APPROACH[choiceId] ?? APPROACH.teamplay!) };
-      if ((choiceId === 'moments' || choiceId === 'moments_auto') && md.moments) how.moments = momentGoals(sim, f);
+      if ((choiceId === 'moments' || choiceId === 'moments_auto') && md.moments) {
+        how.moments = momentGoals(sim, f);
+        // Taking a chance or wasting one is most of what people remember.
+        how.bonus = (how.bonus ?? 0) + md.moments.results.reduce((n, r) => n + (r.success ? 0.2 : -0.35), 0);
+      }
       const m = finishMatch(sim, f, choiceId, how);
       const chances = md.moments?.results ?? [];
       f.matchday = undefined;

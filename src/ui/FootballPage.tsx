@@ -65,7 +65,7 @@ function Cover({ v, game }: { v: FootballPageView; game: Game }) {
       </p>
       {f ? (
         <>
-          <p className="prog-when">{f.comp}</p>
+          {(f.comp !== v.club!.division || v.manager) && <p className="prog-when">{f.comp}</p>}
           <h1>
             <span className="prog-side" style={colours(f.home)}><i aria-hidden />{f.home.name}</span>
             <span className="prog-v">v</span>

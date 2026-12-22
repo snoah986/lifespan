@@ -13,6 +13,14 @@ import { resolveSwipeSkin, type SwipeSkin } from './skins';
 
 export interface SwipeLayout { width: number; height: number; scale: number; pitch: { x: number; y: number; w: number; h: number }; goalY: number; font: { small: number; body: number; title: number } }
 
+/** A stroke that began near the ball is slid on to it: the start moves, the end stays where the pen left it. */
+export function fromBall(ball: Point, drawn: readonly Point[]): Point[] {
+  const first = drawn[0];
+  if (!first) return [];
+  const n = Math.max(1, drawn.length - 1);
+  return drawn.map((p, i) => ({ x: p.x + (ball.x - first.x) * (1 - i / n), y: p.y + (ball.y - first.y) * (1 - i / n) }));
+}
+
 /** Fits the half-pitch between a title strip and a caption strip at any size from a small window to 4K. */
 export function computeSwipeLayout(width: number, height: number): SwipeLayout {
   const w = Math.max(320, Number.isFinite(width) ? width : 1280);
@@ -142,8 +150,8 @@ export class SwipeMomentGame implements MinigameHandle {
       for (let i = 1; i < s.drawing.length; i++) length += Math.hypot(s.drawing[i]!.x - s.drawing[i - 1]!.x, s.drawing[i]!.y - s.drawing[i - 1]!.y);
       // A slow careful line is a placed ball; a flick across the pitch in a fifth of a second is everything you have.
       const power = Math.min(1, Math.max(0.1, (length / took - 12) / 88));
-      const drawn = [...s.drawing];
-      if (strike(s, drawn, power, this.callbacks.rng)) this.lastDrawn = [s.start, ...drawn];
+      const drawn = fromBall(s.start, s.drawing);
+      if (strike(s, drawn, power, this.callbacks.rng)) this.lastDrawn = drawn;
       else s.drawing = [];
     }
   }
@@ -190,10 +198,10 @@ export class SwipeMomentGame implements MinigameHandle {
     c.fillStyle = skin.ink;
     c.textBaseline = 'alphabetic';
     c.textAlign = 'left';
-    c.font = `700 ${l.font.title}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+    c.font = `700 ${l.font.title}px "Newsreader Variable", Georgia, serif`;
     c.fillText(this.input.skin.label, l.pitch.x, l.font.title * 1.55);
-    c.font = `${l.font.body}px Georgia, serif`;
-    c.fillText(instruction(s), l.pitch.x, l.font.title * 1.55 + l.font.body * 1.45);
+    c.font = `${l.font.body}px "Inter Variable", system-ui, sans-serif`;
+    c.fillText(instruction(s), l.pitch.x, l.font.title * 1.55 + l.font.body * 1.45, l.pitch.w * 0.76);
     c.textAlign = 'right';
     if (params.club) c.fillText(`${params.club} ${params.home ?? 0}–${params.away ?? 0} ${params.opponent ?? ''}`, l.pitch.x + l.pitch.w, l.font.title * 1.4);
     c.fillText(`Chance ${s.ctx.chainIndex + 1} of ${s.ctx.chainLength}`, l.pitch.x + l.pitch.w, l.font.title * 1.55 + l.font.body * 1.45);
@@ -260,7 +268,7 @@ export class SwipeMomentGame implements MinigameHandle {
           c.arc(b.x, b.y, r * 1.8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.charge / CHARGE_TIME));
           c.stroke();
         }
-      } else pen([s.start, ...s.drawing], 0.9, []);
+      } else pen(fromBall(s.start, s.drawing), 0.9, []);
     } else pen(this.lastDrawn, 0.35, [4, 9]);
 
     const ball = px(s.ball);
@@ -277,11 +285,11 @@ export class SwipeMomentGame implements MinigameHandle {
     c.textAlign = 'center';
     c.fillStyle = skin.ink;
     if (s.end) {
-      c.font = `700 ${l.font.title}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+      c.font = `700 ${l.font.title}px "Newsreader Variable", Georgia, serif`;
       c.fillStyle = succeeded(s) ? skin.accent : skin.ink;
       c.fillText(END_WORDS[s.end], l.width / 2, y + l.font.body * 0.6);
     } else {
-      c.font = `${l.font.small}px Georgia, serif`;
+      c.font = `${l.font.small}px "Inter Variable", system-ui, sans-serif`;
       c.fillText('Mouse or touch: draw from the ball and let go. A quick stroke is a harder kick.', l.width / 2, y);
       c.fillText('Pad or keys: move the cross, shoulder buttons or [ ] bend it, hold A or Enter and release.  B or Esc: leave it to ability.', l.width / 2, y + l.font.small * 1.5);
       if (this.paused) c.fillText('Paused', l.width / 2, y + l.font.small * 3);

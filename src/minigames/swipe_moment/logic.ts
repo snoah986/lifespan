@@ -363,7 +363,7 @@ export function instruction(state: SwipeState): string {
   switch (state.ctx.kind) {
     case 'penalty': return 'Draw the penalty. The keeper has to guess.';
     case 'free_kick': return 'Draw the free kick round the wall.';
-    case 'pass': return 'Draw the pass behind the last defender, into a team-mate’s run.';
+    case 'pass': return 'Draw the pass behind the last defender, into a run.';
     case 'cross': return 'Draw the cross on to a head.';
     default: return 'Draw the shot past the keeper.';
   }
