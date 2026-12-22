@@ -6,10 +6,16 @@ import { money } from '../engine/money';
 import { actionFlow, actionInbox } from '../engine/actions';
 import { addMonths } from '../engine/calendar';
 import { currentMonthForEconomy } from './cityEconomy';
-import { appointExecutive, businessLocationOptions, businessMonthlyProjection, businessStoryChoice, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
+import { advanceBusinessScale, assignBusinessManager, appointExecutive, businessLocationOptions, businessMonthlyProjection, businessScaleReadiness, businessStoryChoice, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, inheritBusinessOwnership, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, scaleBusinessToFranchise, sellBusinessOwnership, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { draftBill, startCampaign, whipBill } from '../paths/politics';
 import { imprison } from '../paths/paths';
+import { ventureMonthly } from '../systems/venture';
+import { migrateLegacyVentureToBusiness } from '../systems/businessVentureAdapter';
+import { createNpc } from '../engine/sim';
+import { signBusinessDeal, businessDealCandidates } from './business';
+import { divorce } from '../systems/partner';
+import { settleEstate } from '../systems/estate';
 
 const content = loadContentDir('content');
 function fresh(seed: string) { const game = Game.start(createLifeState(seed, { year: 1980 }, content), content); game.state.player.money = money(game.state.player.money.currency, 100_000_000n); return game; }
@@ -44,6 +50,24 @@ describe('business, campaigns, and justice ledger', () => {
     tickBusinesses(g.sim);
     expect(c.treasury.units - before).toBe(expectedChange);
     expect(() => foundBusiness(g.sim, 'Off-map Shop', 'retail', money('GBP', 1n), 'Atlantis')).toThrow(/current city map/);
+  });
+
+  it('keeps a small firm local until it proves itself, then gates national and global growth', () => {
+    const g = fresh('business-scale-ladder');
+    g.state.player.money = money('GBP', 10_000_000_000n);
+    const c = foundBusiness(g.sim, 'Steady Corner', 'retail', money('GBP', 5_000_000_000n));
+    expect(businessScaleReadiness(g.sim, c.id).reasons).toContain('Open at least two sites or operating units.');
+    expect(() => advanceBusinessScale(g.sim, c.id)).toThrow();
+    scaleBusiness(g.sim, c.id, 1);
+    advanceBusinessScale(g.sim, c.id);
+    expect(c.scaleTier).toBe('city');
+    c.units = 5; c.staff = 12; c.reputation = 72; c.clout = 28;
+    advanceBusinessScale(g.sim, c.id);
+    expect(c.scaleTier).toBe('national');
+    expect(businessScaleReadiness(g.sim, c.id).reasons).toContain('Build at least 15 sites or operating units.');
+    c.units = 15; c.staff = 100; c.reputation = 82; c.clout = 80; c.auditHeat = 5;
+    advanceBusinessScale(g.sim, c.id);
+    expect(c.scaleTier).toBe('global');
   });
 
   it('routes player business actions through the shared flow and files results in the Inbox', () => {
@@ -206,6 +230,50 @@ describe('business, campaigns, and justice ledger', () => {
     expect(g.state.npcs[acquisition.executives[0]!.npcId]?.occupation).toBe('Operations director');
   });
 
+  it('keeps business management, sale and inheritance in the same company ledger', () => {
+    const g = fresh('business-ownership-ledger');
+    const c = foundBusiness(g.sim, 'Family Workshop', 'retail', money('GBP', 100_000_000n));
+    scaleBusiness(g.sim, c.id, 3); appointExecutive(g.sim, c.id, 'Operations manager');
+    const managerId = c.executives[0]!.npcId;
+    assignBusinessManager(g.sim, c.id, managerId);
+    expect(c.managementNpcId).toBe(managerId);
+    const buyer = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 35 * 365, context: 'work', occupation: 'shop owner' });
+    const beforeCash = g.state.player.money.units;
+    expect(sellBusinessOwnership(g.sim, c.id, buyer.id, 25).units).toBeGreaterThan(0n);
+    expect(g.state.player.money.units).toBeGreaterThan(beforeCash);
+    expect(c.equityPct).toBe(75);
+    const heir = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 22 * 365, context: 'family', occupation: 'student' });
+    inheritBusinessOwnership(g.sim, c.id, [{ npcId: heir.id, equityPct: 75 }]);
+    expect(c.equityPct).toBe(0);
+    expect(c.ownerNpcId).toBe(heir.id);
+    const loaded = Game.load(g.save(), content).state.business!;
+    expect(loaded.ownershipTransfers?.map((entry) => entry.reason)).toEqual(['sale', 'inheritance']);
+    expect(loaded.companies[0]?.outsideOwners).toHaveLength(2);
+  });
+
+  it('splits a business stake with a spouse when a joint-finance marriage ends', () => {
+    const g = fresh('business-divorce-settlement');
+    const c = foundBusiness(g.sim, 'Shared Corner', 'retail', money('GBP', 100_000_000n));
+    const spouse = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 28 * 365, context: 'romance', bond: 'spouse', occupation: 'teacher' });
+    g.state.partner = { living: 'together', finances: 'joint', prenup: false, strain: 20, sharedHomeWeeks: 0, incomeWeeks: 0 };
+    expect(divorce(g.sim).ok).toBe(true);
+    expect(c.equityPct).toBe(60);
+    expect(c.outsideOwners).toContainEqual({ npcId: spouse.id, equityPct: 40 });
+    expect(g.state.business?.ownershipTransfers?.[0]?.reason).toBe('divorce');
+  });
+
+  it('passes company ownership to a living heir when the estate is settled', () => {
+    const g = fresh('business-heir-transfer');
+    const c = foundBusiness(g.sim, 'Parker Repairs', 'retail', money('GBP', 10_000_000n));
+    const child = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 20 * 365, context: 'family', bond: 'family', occupation: 'apprentice' });
+    child.relation = 'child';
+    g.state.legacy.push({ id: child.id, name: `${child.firstName} ${child.surname}`, relation: 'child', generation: 1, birthDay: child.birthDay, parentId: g.state.player.id });
+    settleEstate(g.sim);
+    expect(c.equityPct).toBe(0);
+    expect(c.ownerNpcId).toBe(child.id);
+    expect(g.state.business?.ownershipTransfers?.at(-1)).toMatchObject({ companyId: c.id, npcId: child.id, reason: 'inheritance', equityPct: 100 });
+  });
+
   it('repays company debt directly from treasury and lowers owner stress', () => {
     const g = fresh('business-debt-repayment');
     const c = foundBusiness(g.sim, 'Working Capital Co', 'retail', money('GBP', 48_000_000n));
@@ -239,6 +307,49 @@ describe('business, campaigns, and justice ledger', () => {
     expect(loaded.companies[0]?.businessType).toBe('local');
     expect(loaded.companies[0]?.neighbourhood).toBe(g.state.player.neighbourhood);
     expect(loaded.positions[0]?.currentValue.units).toBe(loaded.positions[0]?.invested.units);
+  });
+
+  it('bridges a legacy startup into the company ledger once and avoids a second monthly tick', () => {
+    const g = fresh('legacy-startup-bridge');
+    g.state.player.money = money('GBP', 10_000_000_000n);
+    g.state.venture = { active: true, name: 'Tiny Tools', product: 'A useful calendar', stage: 'launched', users: 350, mrrWeeks: 2.2, equityPct: 100, valuationWeeks: 70, boardControl: 100, regulatoryHeat: 4, outages: 0, raisedWeeks: 30, status: 'operating' };
+    const first = migrateLegacyVentureToBusiness(g.sim)!;
+    expect(first.businessType).toBe('startup');
+    expect(g.state.venture?.businessCompanyId).toBe(first.id);
+    expect(migrateLegacyVentureToBusiness(g.sim)?.id).toBe(first.id);
+    expect(g.state.business?.companies.filter((item) => item.businessType === 'startup')).toHaveLength(1);
+    const value = first.valuation.units;
+    expect(ventureMonthly(g.sim)).toEqual([]);
+    expect(first.valuation.units).toBe(value);
+  });
+
+  it('keeps franchise royalty costs explicit and promotes a proven local operator to a large company flow', () => {
+    const g = fresh('business-type-flows');
+    g.state.player.money = money('GBP', 10_000_000_000n);
+    const franchise = scaleBusinessToFranchise(g.sim, 'coffee');
+    expect(franchise.businessType).toBe('franchise');
+    expect(franchise.royaltyBp).toBe(600);
+    expect(businessMonthlyProjection(g.sim, franchise.id).costs.units).toBeGreaterThan(0n);
+    const local = foundBusiness(g.sim, 'Five Borough Shops', 'retail', money('GBP', 4_000_000_000n));
+    scaleBusiness(g.sim, local.id, 4);
+    expect(local.businessType).toBe('large_company');
+  });
+
+  it('offers compatible notable partners and saves a signed deal with its terms and end date', () => {
+    const g = fresh('notable-business-deal');
+    const c = foundBusiness(g.sim, 'Northline Studio', 'media', money('GBP', 100_000_000n));
+    const notable = createNpc(g.sim, g.sim.rng.npc, { birthDay: g.state.day - 30 * 365, context: 'work', occupation: 'music producer', relationship: 70 });
+    notable.socialStatus = 'celebrity';
+    expect(businessDealCandidates(g.sim, c.id).some((candidate) => candidate.npcId === notable.id)).toBe(true);
+    const before = c.treasury.units;
+    const deal = signBusinessDeal(g.sim, c.id, notable.id, 'Northline tour jackets', 12, 'balanced');
+    expect(c.treasury.units).toBeLessThan(before);
+    expect(deal).toMatchObject({ companyId: c.id, notableNpcId: notable.id, durationMonths: 12, terms: 'balanced', status: expect.stringMatching(/active|dropped/) });
+    expect(deal.endsDay).toBe(g.state.day + 360);
+    expect(deal.cashCost.units).toBeGreaterThan(0n);
+    const loaded = Game.load(g.save(), content).state.business?.deals?.[0];
+    expect(loaded).toMatchObject({ id: deal.id, product: 'Northline tour jackets', durationMonths: 12, terms: 'balanced', risk: deal.risk, reach: deal.reach });
+    expect(actionFlow(g.sim).history.at(-1)).toMatchObject({ system: 'business', kind: 'notable_deal', ok: true });
   });
 
   it('records cases and persists investigation, charge, and verdict details', () => {

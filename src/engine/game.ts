@@ -37,6 +37,7 @@ import { royalTick } from '../systems/royalty';
 import { lawTick } from '../systems/law';
 import { partnerMonthly } from '../systems/partner';
 import { ventureMonthly } from '../systems/venture';
+import { migrateLegacyVentureToBusiness } from '../systems/businessVentureAdapter';
 import { studioMonthly } from '../systems/studio';
 import { serviceTick } from '../systems/service';
 import { POWER_CARDS, monthlyPower, resolvePowerChoice } from '../paths/powerCards';
@@ -769,6 +770,9 @@ export class Game {
     for (let m = 0; m < months; m++) {
       this.push(...monthlyWork(sim, this.runner));
       this.push(...tickPaths(sim));
+      // Older saves keep the single-startup record. Bridge it once, before the
+      // canonical company tick, so it cannot receive both monthly updates.
+      migrateLegacyVentureToBusiness(sim);
       tickBusinesses(sim, monthIndex(from) + m + 1);
       monthlyRipples(sim);
       lawTick(sim);

@@ -6,6 +6,7 @@
  * household income and the relationship. Strain is the slow meter, and counselling is the expensive brake.
  */
 import { log } from '../engine/events';
+import { settleBusinessDivorce } from '../world/business';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
 import { money, neg, type Money } from '../engine/money';
 import type { GameState, PartnerState } from '../engine/state';
@@ -235,6 +236,9 @@ export function divorce(sim: Sim): { ok: boolean; text: string; tags: string[] }
   if (partner.bond !== 'spouse' && s.partner?.living !== 'together') return { ok: false, text: 'There is nothing legal to dissolve. Move out instead.', tags: [] };
   const state = (s.partner ??= defaults());
   const keepPct = state.prenup ? 0.65 : state.finances === 'joint' ? 0.45 : 0.55;
+  // The settlement also reaches the company ledger. A prenup protects more of
+  // the founder stake; joint finances make the transferred share larger.
+  settleBusinessDivorce(sim, partner.id, state.prenup ? 0.15 : state.finances === 'joint' ? 0.4 : 0.25);
   const before = s.player.money.units;
   const kept = BigInt(Math.round(Number(before) * keepPct));
   s.player.money = money(s.player.money.currency, kept);

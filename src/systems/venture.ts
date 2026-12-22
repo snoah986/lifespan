@@ -165,7 +165,8 @@ export function fightBoard(sim: Sim): { ok: boolean; text: string; tags: string[
 export function ventureMonthly(sim: Sim): string[] {
   const s = sim.state;
   const v = ventureOf(sim);
-  if (!v?.active || v.stage === 'idea' || v.stage === 'mvp') return [];
+  // Once bridged, src/world/business.ts owns the monthly company cycle.
+  if (!v?.active || v.businessCompanyId || v.stage === 'idea' || v.stage === 'mvp') return [];
   const notes: string[] = [];
   const confidence = s.world?.economy?.confidence ?? 60;
   const growth = v.stage === 'scale' ? 0.035 : v.stage === 'growth' ? 0.055 : 0.075;

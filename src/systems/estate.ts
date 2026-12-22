@@ -7,6 +7,7 @@ import { add, formatMoney, type Money } from '../engine/money';
 import { addCorrespondence } from '../engine/desk';
 import { isAlive, netWorth, playerAge, type Sim } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
+import { inheritBusinessOwnership } from '../world/business';
 
 
 export const CHARITY_ID = 'charity';
@@ -218,6 +219,22 @@ export function settleEstate(sim: Sim): void {
     heirEntries = intestacyHeirs(sim);
   }
   const heirs = heirEntries.map((entry) => entry.id);
+  // Company shares follow the same named-will/intestacy split as the estate.
+  // Keep the business on the canonical ledger and record each handover there.
+  const companyHeirs = heirEntries.filter((entry) => entry.id !== CHARITY_ID && s.npcs[entry.id] && isAlive(s.npcs[entry.id]!));
+  if (companyHeirs.length) {
+    const totalCompanyWeight = companyHeirs.reduce((sum, entry) => sum + Math.max(1, entry.weight), 0);
+    for (const company of s.business?.companies ?? []) {
+      if (company.status === 'exited' || company.equityPct <= 0) continue;
+      let left = company.equityPct;
+      const shares = companyHeirs.map((entry, index) => {
+        const pct = index === companyHeirs.length - 1 ? left : Math.floor(company.equityPct * Math.max(1, entry.weight) / totalCompanyWeight);
+        left -= pct;
+        return { npcId: entry.id, equityPct: pct };
+      }).filter((share) => share.equityPct > 0);
+      if (shares.length) inheritBusinessOwnership(sim, company.id, shares);
+    }
+  }
   if (heirs.length === 0) return;
   const estate = add(netWorth(p), portfolioNetWorth(sim));
   if (estate.units <= 0n) {
