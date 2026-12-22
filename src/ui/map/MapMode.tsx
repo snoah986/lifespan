@@ -156,7 +156,7 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
               key={d.name}
               data-nav
               className={`map-label cls-${d.cls}${d.name === selected ? ' on' : ''}${d.home ? ' home' : ''}`}
-              style={{ left: `${d.x * 100}%`, top: `${d.y * 100}%`, transform: `translate(-50%, -50%) scale(${1 / view.scale})` }}
+              style={{ left: `${d.x * 100}%`, top: `${d.labelY * 100}%`, transform: `translate(-50%, -50%) scale(${1 / view.scale})` }}
               onPointerDown={(e) => e.stopPropagation()}
               onPointerUp={(e) => e.stopPropagation()}
               onClick={() => pick(d)}

@@ -20,6 +20,7 @@ import { mediaDistributionAt } from '../world/historicalRuntime';
 import { multiply, type Money } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
 import { recordCrimeCase, openCases } from '../engine/justiceLedger';
+import { pace, tooSoon } from '../engine/pace';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { nudge } from './effects';
@@ -425,8 +426,8 @@ export function fameDeepActions(): ActionDef[] {
       id: 'fame_charity', path: 'fame', group: 'Public life', free: true,
       label: () => 'Back a local cause', hint: 'Give time and money to a city cause. Reputation rises, and the press may take an interest.',
       show: (sim) => active(sim) && fame(sim).rank >= 1,
-      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 2).units ? undefined : 'You cannot afford the donation and event costs.',
-      run: (sim) => { const f = fame(sim); pay(sim, multiply(awe(sim), -2)); nudge(f, { reputation: 8, standing: 4, heat: 2 }); f.fanbase = clamp((f.fanbase ?? 0) + 2, 0, 100); log(sim, { kind: 'milestone', title: 'A local cause', text: 'A neighbourhood fundraiser raises money and puts your name beside a cause people care about.', significance: 2, eventId: 'fame_charity' }); letter(sim, 'Community organiser', 'Thank you for showing up', 'The local group thanks you for the donation and the afternoon you gave them.'); return [card(sim, 'path_fame', 'A local cause', 'The hall is full, the raffle tickets sell, and people see a different side of you.', { significance: 2 })]; },
+      blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 2).units ? tooSoon(sim, 'fame_charity') : 'You cannot afford the donation and event costs.',
+      run: (sim) => { const f = fame(sim); pace(sim, 'fame_charity'); pay(sim, multiply(awe(sim), -2)); nudge(f, { reputation: 8, standing: 4, heat: 2 }); f.fanbase = clamp((f.fanbase ?? 0) + 2, 0, 100); log(sim, { kind: 'milestone', title: 'A local cause', text: 'A neighbourhood fundraiser raises money and puts your name beside a cause people care about.', significance: 2, eventId: 'fame_charity' }); letter(sim, 'Community organiser', 'Thank you for showing up', 'The local group thanks you for the donation and the afternoon you gave them.'); return [card(sim, 'path_fame', 'A local cause', 'The hall is full, the raffle tickets sell, and people see a different side of you.', { significance: 2 })]; },
     },
     {
       id: 'fame_comeback', path: 'fame', group: 'Public life',

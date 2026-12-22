@@ -88,6 +88,8 @@ export interface District {
   /** 0–1 across the map. */
   x: number;
   y: number;
+  /** Where the name is written: on the district, or nudged up or down so names do not sit on each other. */
+  labelY: number;
   rent: Money;
   rentText: string;
   /** 0–1 per layer, for colour. */
@@ -205,6 +207,7 @@ export function cityMap(game: Game): CityMap {
       cls: d.cls,
       x: pos.x,
       y: pos.y,
+      labelY: pos.y,
       rent: rents[i]!,
       rentText: rentText(rents[i]!, city, s.day),
       values: {
@@ -232,6 +235,7 @@ export function cityMap(game: Game): CityMap {
     };
   });
 
+  spreadLabels(districts, aspect);
   return {
     city,
     aspect,
@@ -243,6 +247,28 @@ export function cityMap(game: Game): CityMap {
 
 function dist(a: [number, number], b: [number, number]): number {
   return Math.hypot(a[0] - b[0], (a[1] - b[1]) * 0.62);
+}
+
+/** Push names apart, up and down, until none overlap. Sizes are shares of a map about 620 pixels wide. */
+export function spreadLabels(ds: Pick<District, 'name' | 'x' | 'y' | 'labelY' | 'home'>[], aspect: number): void {
+  const width = (d: (typeof ds)[number]) => (d.name.length * 6.8 + 18 + (d.home ? 14 : 0)) / 620;
+  const height = (25 / 620) * aspect;
+  for (let round = 0; round < 60; round++) {
+    let moved = false;
+    for (let i = 0; i < ds.length; i++) {
+      for (let j = i + 1; j < ds.length; j++) {
+        const [a, b] = [ds[i]!, ds[j]!];
+        if (Math.abs(a.x - b.x) >= (width(a) + width(b)) / 2) continue;
+        const over = height - Math.abs(a.labelY - b.labelY);
+        if (over <= 0.0005) continue;
+        const [up, down] = a.labelY < b.labelY || (a.labelY === b.labelY && a.y <= b.y) ? [a, b] : [b, a];
+        up.labelY = Math.max(height / 2, up.labelY - over / 2);
+        down.labelY = Math.min(1 - height / 2, down.labelY + over / 2);
+        moved = true;
+      }
+    }
+    if (!moved) return;
+  }
 }
 
 /**

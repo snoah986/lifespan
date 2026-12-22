@@ -10,7 +10,7 @@ import { formatDate, yearOfDay, yearsBetween } from '../engine/calendar';
 import { log } from '../engine/events';
 import { pace, tooSoon, YEAR } from '../engine/pace';
 import { createRngSet, type RandomStream } from '../engine/rng';
-import { clamp, createNpc, isAlive, playerAge, type Sim } from '../engine/sim';
+import { clamp, createNpc, isAlive, playerAge, withArticle, type Sim } from '../engine/sim';
 import type { GameState, Npc, UniformState } from '../engine/state';
 import { inPrison } from '../paths/paths';
 import { branchLabel, womensCorps, type UniformBranch } from '../paths/serviceRules';
@@ -133,7 +133,7 @@ export function uniformMonthly(sim: Sim, month: number): void {
     if (as === 'intelligence' && path.successes > (u.wins ?? 0)) {
       const c = createNpc(sim, rng, { birthDay: s.day - rng.int(26, 55) * 365, context: 'work', bond: 'acquaintance', relationship: 30, occupation: rng.pick(['translator', 'shipping clerk', 'journalist', 'engineer', 'hotel manager']) });
       u.contactIds.push(c.id);
-      log(sim, { kind: 'system', title: 'Somebody who talks', text: `${c.firstName} ${c.surname}, a ${c.occupation} you met in ${last.place}, agrees to write to you. The letters are not about the weather.`, significance: 2, npcIds: [c.id], eventId: 'uniform_contact' });
+      log(sim, { kind: 'system', title: 'Somebody who talks', text: `${c.firstName} ${c.surname}, ${withArticle(c.occupation ?? 'stranger')} you met in ${last.place}, agrees to write to you. The letters are not about the weather.`, significance: 2, npcIds: [c.id], eventId: 'uniform_contact' });
     }
   }
   u.wins = path.successes;

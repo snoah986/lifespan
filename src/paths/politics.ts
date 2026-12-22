@@ -50,7 +50,7 @@ import {
   type PoliticsCountry,
   type Portfolio,
 } from './politicsOffices';
-import { byCountry, isNationalLeaderOffice } from '../world/countries';
+import { byRegion, byCountry, isNationalLeaderOffice } from '../world/countries';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // State
@@ -501,6 +501,12 @@ export interface DraftBillInput {
   discipline?: number;
 }
 
+/** Councillors move motions; bills belong to a parliament. */
+function untitledBill(s: GameState): string {
+  const council = ['uk_councillor', 'us_council'].includes(s.politics?.office?.officeId ?? '') || /council/i.test(officeById(s.politics?.office?.officeId ?? '')?.title ?? '');
+  return council ? 'A council motion' : byRegion(s.region, { uk: 'A private member’s bill', us: 'A bill of your own', de: 'A bill of your own' });
+}
+
 function draftBillNow(sim: Sim, input: DraftBillInput): string {
   const s = sim.state;
   if (!canLegislate(s)) throw new Error('Only an office holder can table a bill.');
@@ -508,7 +514,7 @@ function draftBillNow(sim: Sim, input: DraftBillInput): string {
   const lobby = input.lobby ?? [];
   const bill: BillRecord = {
     id: `bill_${s.nextId++}`,
-    title: input.title.trim() || 'A private member’s bill',
+    title: input.title.trim() || untitledBill(s),
     area: input.area,
     direction: input.direction,
     clauses: [input.area, input.direction],
@@ -1382,12 +1388,12 @@ registerActionHandler('politics', 'draft_bill', (sim, request) => {
   };
   try {
     const billId = draftBillNow(sim, input);
-    const text = `A bill is drafted: ${title || 'A private member’s bill'}.`;
+    const text = `Drafted: ${title || untitledBill(sim.state)}.`;
     return {
       ok: true,
       outcome: 'bill_drafted',
       text,
-      inbox: { title: `Bill drafted: ${title || 'Private member’s bill'}`, text, tone: 'neutral' as const, importance: 2 },
+      inbox: { title: `Drafted: ${title || untitledBill(sim.state)}`, text, tone: 'neutral' as const, importance: 2 },
       tags: ['politics', 'bill'],
       data: { billId, title },
     };

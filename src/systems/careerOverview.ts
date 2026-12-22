@@ -98,7 +98,7 @@ export function careerPowerMove(sim: Sim, move: CareerMove): string {
       p.stress = clamp(p.stress + 6, 0, 100);
       p.health = clamp(p.health - 1, 0, 100);
       p.happiness = clamp(p.happiness - 2, 0, 100);
-      text = `Three late finishes and a Saturday, and the work is on the boss's desk before anyone else's. You are a ${role} who turns up; that is now a fact in the file.`;
+      text = `Three late finishes and a Saturday, and the work is on the boss's desk before anyone else's. You are ${withArticle(role)} who turns up; that is now a fact in the file.`;
       log(sim, { kind: 'system', title: 'Career move', text: 'Overtime: visible output, and a weekend gone.', significance: 2, eventId: 'career_overtime' });
       break;
     case 'take_credit':

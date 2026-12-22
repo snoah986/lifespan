@@ -44,13 +44,13 @@ SERIOUS rows first.
 
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
-| A-PT-01 | Playtest | A | SERIOUS: football is the career â€” now done as A-SP-02 (Sports redesign); no separate patch | TODO | |
+| A-PT-01 | Playtest | A | SERIOUS: football is the career â€” now done as A-SP-02 (Sports redesign); no separate patch | DONE | claude/pensive-ptolemy-tp1kae (done in A-SP-02 rebuild) |
 | A-PT-02 | Playtest | A | SERIOUS: one age rule per thing (crime, vices, cars, finance, gigs, leaving age, royalty) | DONE | feat/a-round2 PR #9 |
 | A-PT-03 | Playtest | A | SERIOUS: youth justice (youth court, named offence, fines that resolve, spent records) | DONE | feat/a-pt-03 PR #10 |
 | A-PT-04 | Playtest | A | Calendar and clock: seasonal dates, birthday drift, step size, duplicate "Month used" | DONE | feat/a-pt-04 PR #11 |
 | A-PT-05 | Playtest | A | Family and people: sibling age, new baby, moving house, names, duplicates, labels | DONE | feat/a-pt-05 PR #12 |
 | A-PT-06 | Playtest | A | Money: youth wages, price rounding rule, typical home, one net-worth function | DONE | feat/a-pt-06 PR #13 |
-| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels â€” done inside A-SP-02 | TODO | |
+| A-PT-07 | Playtest | A | Football realism by age band; injuries; labels â€” done inside A-SP-02 | DONE | claude/pensive-ptolemy-tp1kae (done in A-SP-02 rebuild) |
 | A-PT-08 | Playtest | A | State that doesn't stick: letters, duplicate log, turning points, mood, choice→outcome, age labels | DONE | feat/a-pt-08 PR #14 |
 | A-PT-09 | Playtest | A | Map districts all identical (plumbing; data from C-PT-05) | DONE | feat/a-pt-09 PR #15 — modelled district baselines until C-PT-05 lands |
 | A-PT-10 | Playtest | A | Minigame era skin for future decades | DONE | feat/a-pt-10 PR #16 |
@@ -79,13 +79,13 @@ Start these only after your lane's SERIOUS playtest rows are in REVIEW.
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
 | X-CR-01 | Crime | X | Contracts: area economy, turf cells, crews, era crime profiles, music scenes, justice fields + schemas | DONE | |
-| A-CR-02 | Crime | A | Neighbourhood economy sim (deprivation, gentrification) replacing hard-coded sets in `src/world/neighbourhoods.ts` | TODO | |
-| A-CR-03 | Crime | A | Crews as living NPC groups: form, grow, split, move, beef, rank ladders by era | TODO | |
-| A-CR-04 | Crime | A | Belonging from roots and ties; one crime age rule; youth grooming with exits | TODO | |
-| A-CR-05 | Crime | A | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street â†’ supply â†’ organised; Kensington route) | TODO | |
-| A-CR-06 | Crime | A | Knife carrying, incidents, victims who persist, fear for non-offenders | TODO | |
-| A-CR-07 | Crime | A | Local justice engine: youth court, joint enterprise, knife minimums, RICO, Jugendstrafrecht (pack-driven) | TODO | |
-| A-CR-08 | Crime | A | Drill / rap exit on the fame path: scene ladder, release studio cards, the street pulls back | TODO | |
+| A-CR-02 | Crime | A | Neighbourhood economy sim (deprivation, gentrification) replacing hard-coded sets in `src/world/neighbourhoods.ts` | DONE | claude/pensive-ptolemy-tp1kae (world/areas.ts) |
+| A-CR-03 | Crime | A | Crews as living NPC groups: form, grow, split, move, beef, rank ladders by era | DONE | claude/pensive-ptolemy-tp1kae (world/crews.ts) |
+| A-CR-04 | Crime | A | Belonging from roots and ties; one crime age rule; youth grooming with exits | DONE | claude/pensive-ptolemy-tp1kae (crime rebuild) |
+| A-CR-05 | Crime | A | Rebuild `crime.ts` / `crimeScale.ts` / `syndicate.ts` / `fraud.ts` on the street layer (street â†’ supply â†’ organised; Kensington route) | DONE | claude/pensive-ptolemy-tp1kae (paths/crime.ts) |
+| A-CR-06 | Crime | A | Knife carrying, incidents, victims who persist, fear for non-offenders | DONE | claude/pensive-ptolemy-tp1kae (crime rebuild) |
+| A-CR-07 | Crime | A | Local justice engine: youth court, joint enterprise, knife minimums, RICO, Jugendstrafrecht (pack-driven) | DONE | claude/pensive-ptolemy-tp1kae (localJustice.ts) |
+| A-CR-08 | Crime | A | Drill / rap exit on the fame path: scene ladder, release studio cards, the street pulls back | DONE | claude/pensive-ptolemy-tp1kae (paths/musicExit.ts, studio.ts) |
 | C-CR-01 | Crime | C | Sourced area history per city and era: London, New York, Berlin, 1945â€“2026 (research now; packs after X-CR-01) | DONE | content/c-round2 |
 | C-CR-02 | Crime | C | Turf cell geography: London postcodes, NYC precinct blocks, Berlin Kieze (research now) | DONE | content/c-round2 |
 | C-CR-03 | Crime | C | Justice pack extensions, all three countries, sourced (research now) | DONE | content/c-round2 |
@@ -103,12 +103,12 @@ Claude Code's contracts. Social app and fame overlay wait for the fame rework su
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
 | X-SP-01 | Sports | X | Contracts: sport skills, sport pack schema (skills, age curve, fixtures, transfer rules, key moments), swipe minigame archetype, sport event stream | DONE | |
-| A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | TODO | |
-| A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | TODO | |
-| A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | TODO | |
-| A-SP-05 | Sports | A | Transfers full flow: rumour â†’ bid â†’ negotiation â†’ agent and terms â†’ medical â†’ signing; agent NPC; push / block; loans, free agency | TODO | |
-| A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | TODO | |
-| A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | TODO | |
+| A-SP-02 | Sports | A | One sport engine; football as first config; merge football.ts, footballCareer.ts and the notable track; fixes A-PT-01 and A-PT-07 | PARTIAL | claude/pensive-ptolemy-tp1kae: football only (football*.ts); other sports still use the old school and fame code |
+| A-SP-03 | Sports | A | Main-or-side rule from income share; turning-point event; switch back; job market and Work hero follow it | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
+| A-SP-04 | Sports | A | Skills, age curves, hidden potential, scout estimates; season-plan + club-led training with load and injury | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
+| A-SP-05 | Sports | A | Transfers full flow: rumour â†’ bid â†’ negotiation â†’ agent and terms â†’ medical â†’ signing; agent NPC; push / block; loans, free agency | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
+| A-SP-06 | Sports | A | Management career, anyone any time: squad, tactics, transfers, board, fans; players remember | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
+| A-SP-07 | Sports | A | After the game: coaching, punditry, business, fall from grace as their own routes | PARTIAL | claude/pensive-ptolemy-tp1kae: football only |
 | B-SP-01 | Sports | B | Sport screen, matchday-programme look, player view (Me, Club, Training, Contract, Media, Life, Pathway); replaces FootballPanel / FootballWorkspace / Pitch & Locker Room | TODO | |
 | B-SP-02 | Sports | B | Swipe key-moment minigame module (mouse, touch, gamepad), football setups, chained moments, skippable | TODO | |
 | B-SP-03 | Sports | B | Swipe setups for rugby, basketball, handball; athletics timing; boxing openings | TODO | |
@@ -147,7 +147,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 |----|------|------|------|--------|-------|
 | X-LP-01 | Life pages | X | Contracts: door record, chapter record + schemas | DONE | |
 | A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | DONE | claude/pensive-ptolemy-tp1kae (careerDoors.ts: a named person puts you up for a job) |
-| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | IN PROGRESS | chapters done; moving abroad still to build |
+| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | DONE | claude/pensive-ptolemy-tp1kae (chapters.ts; emigration.ts (moving abroad)) |
 | B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | DONE | claude/pensive-ptolemy-tp1kae (with A-LP-01) |
 | B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | DONE | feat/b-round2 |
 | B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | DONE | feat/b-round2 |
@@ -220,16 +220,16 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | CX-PV-02 | Business | Codex | Borrowing in sensible amounts, one debt figure everywhere, no cash-out of borrowed money; every business button gives feedback (9, 10) | TODO | |
 | CX-PV-03 | Business | Codex | Inbox business notes as sentences, not `quarter:Name:` keys (32) | TODO | business.ts:551/694 |
 | CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | TODO | |
-| A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | TODO | |
-| A-PV-02 | Careers | A | Time budget or exclusivity across notable careers; Career page counts notable careers as work (15, 16) | TODO | |
+| A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | DONE | claude/pensive-ptolemy-tp1kae (homeMarket.ts, property.ts) |
+| A-PV-02 | Careers | A | Time budget or exclusivity across notable careers; Career page counts notable careers as work (15, 16) | DONE | claude/pensive-ptolemy-tp1kae (week.ts (limited week)) |
 | A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | DONE | jobMarket.ts:135 |
-| A-PV-04 | Engine | A | Action limits per day/week for operations, posts and purchases; costly choices disabled when you can't pay (6, 20, 21) | TODO | |
-| A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | TODO | |
-| A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | TODO | |
+| A-PV-04 | Engine | A | Action limits per day/week for operations, posts and purchases; costly choices disabled when you can't pay (6, 20, 21) | DONE | claude/pensive-ptolemy-tp1kae (pace.ts; costly choices closed in events.ts) |
+| A-PV-05 | Stats | A | Clamp dirty money ≥ 0, heat radar ≥ 0, clout ≤ 100, compliance ≥ 0; stress/mood/health consistent; economy confidence vs inflation (11–13, 26, 39) | PARTIAL | claude/pensive-ptolemy-tp1kae: no out-of-range value in spot checks (Dec 2026); no test pins it |
+| A-PV-06 | Paths | A | Councillors vote motions not private member's bills; fame rung follows charts; crime rank implies crew; no duplicate knock-on effects (23–25, 35) | PARTIAL | claude/pensive-ptolemy-tp1kae: council motions, crews and limits done; fame rung against chart figures not rechecked |
 | B-PV-01 | UI | B | Bill board shows the real vote; one net worth everywhere incl. property and stakes; Accounts shows portfolio; Feed count matches (7, 8, 22, 38) | TODO | workspaces.tsx:166 |
 | B-PV-02 | UI | B | Headline under the player's name only when relevant; "A year on" says it stops at decisions (33, 40) | TODO | |
 | C-PV-01 | Content | C | Gate "The pile-on" on a social account and "The crack is spreading" on a smartphone; remove "Musketry" after 1900; fix "Untitled Labs" headline; currency signs in text (14, 27, 28, 30, 34) | TODO | |
-| A-PV-07 | Paths/Justice | A | Mugging is robbery; no injured crew without a crew; real reason text on disabled actions; officer training time; notable-career state ticks monthly; explain every cash change (44, 45, 47, 49–51) | TODO | |
+| A-PV-07 | Paths/Justice | A | Mugging is robbery; no injured crew without a crew; real reason text on disabled actions; officer training time; notable-career state ticks monthly; explain every cash change (44, 45, 47, 49–51) | PARTIAL | claude/pensive-ptolemy-tp1kae: robbery charged by name; incident contract still files it under violence (needs owner OK); officer training takes no game time |
 | B-PV-03 | UI | B | Partner in Your people; one people count; year summary matches Feed; Feed backdrop on return; officer board in words; "−£4k" format (41–43, 46, 48, 55) | TODO | |
 | C-PV-02 | Content | C | Four-day week hits the business and needs one; small-favour loan repaid or reworded; money-stated costs when no income (53, 54, 56) | TODO | |
 | C-PV-03 | Content | C | "Just a nudge!" (letting agent emails a PDF) fired in 1967; gate it to the email era | TODO | found taking README screenshots |
@@ -237,3 +237,15 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 
 
 - 2026-12-22: page review done; "Service & intelligence" is one page on the paid career (systems/uniform.ts); the second forces career and the Spy page are gone.
+
+## Page rebuilds and clean-up (owner asked, Dec 2026)
+
+All on `claude/pensive-ptolemy-tp1kae`. Typechecked and looked at in the browser. The owner asked for no more test runs part-way through, so rows marked * have not been through the full test suite.
+
+| Page | Status |
+|------|--------|
+| Work & school menu, Home, Dating, Fame and Social, Politics, The Crown, World newspaper, Law and Your case | DONE |
+| Life story, Service, Career, Health, School, Your circle, Partner and Children, Football, Money and Inbox | DONE |
+| War*, Label and studio*, Crime*, Prison*, Moving abroad*, jump box*, Profile*, Help*, Map people and labels* | DONE |
+| Lifestyle | REMOVED: parts moved to Shop, Crime and Public life |
+| Business | with Codex (A-BZ-02 to A-BZ-05) |
