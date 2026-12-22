@@ -231,6 +231,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'athletic_match',
+    moduleId: 'athletic_match',
+    name: 'Athletic Match',
+    blurb: 'Timing and energy: hit the zone, spend energy and breathe between efforts.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, stamina: 13, fitness: 13 },
+    skins: skins([
+      { id: 'sprint_track_1950s', jobId: 'athlete', label: 'Sprinter', palette: '1950s' },
+      { id: 'boxing_ring_1960s', jobId: 'boxer', label: 'Boxer', palette: '1960s' },
+      { id: 'field_event_1970s', jobId: 'athlete', label: 'Field athlete', palette: '1970s' },
+      { id: 'distance_race_1980s', jobId: 'runner', label: 'Distance runner', palette: '1980s' },
+      { id: 'sprint_meet_2000s', jobId: 'athlete', label: 'Track sprinter', palette: '2000s' },
+      { id: 'boxing_night_2020s', jobId: 'boxer', label: 'Boxing bout', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
