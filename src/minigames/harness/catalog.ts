@@ -339,6 +339,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'display_staging_2020s', jobId: 'display_designer', label: 'Display designer', palette: '2020s' },
     ]),
   },
+  {
+    archetype: 'source_verification',
+    moduleId: 'source_verification',
+    name: 'Source Verification',
+    blurb: 'Weigh a claim against three exhibits: pick the decisive record, or say none settles it.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES },
+    skins: skins([
+      { id: 'press_desk_1950s', jobId: 'journalist', label: 'Fact-checker', palette: '1950s' },
+      { id: 'police_records_1960s', jobId: 'police_clerk', label: 'Records clerk', palette: '1960s' },
+      { id: 'archive_room_1970s', jobId: 'archivist', label: 'Archivist', palette: '1970s' },
+      { id: 'audit_office_1980s', jobId: 'auditor', label: 'Auditor', palette: '1980s' },
+      { id: 'archive_records_1990s', jobId: 'records_officer', label: 'Records officer', palette: '1990s' },
+      { id: 'compliance_desk_2020s', jobId: 'compliance_officer', label: 'Compliance officer', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
