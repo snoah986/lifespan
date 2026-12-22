@@ -126,20 +126,20 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | Id | Milestone | Lane | Title | Status | Branch / PR |
 |----|-----------|------|-------|--------|-------------|
 | X-FM-01 | Fame | X | Contracts: fame layer, device and platform packs, social model, item and shop packs, press model + schemas | DONE | |
-| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | TODO | |
-| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | TODO | |
-| A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | TODO | |
-| A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | TODO | |
-| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | TODO | |
-| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | TODO | |
-| B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | TODO | |
-| B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | TODO | |
-| B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | TODO | |
-| B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | TODO | |
-| B-FM-05 | Fame | B | Chronicle legacy page | TODO | |
+| A-FM-02 | Fame | A | Fame layer engine: reach by area, audiences, love / heat, decay; event â†’ fame mapping; move fame path onto it | DONE | fameLayer.ts |
+| A-FM-03 | Fame | A | Phones: ownership routes, era devices, ageing and lag, theft / hack / search risks, contracts and bills | PARTIAL | left: hacking, police search, lag, leaks from a stolen phone |
+| A-FM-04 | Fame | A | Social engine: posts, comments (NPCs + crowd), DMs, followers, algorithm, trends, collabs, beefs, money, consequences | DONE | socialLife.ts |
+| A-FM-05 | Fame | A | Shops by era and neighbourhood, online shopping, inventory with effects and wear, status and style | DONE | goods.ts |
+| A-FM-06 | Fame | A | Press engine: outlets by era, headlines from events, interviews, scandal lifecycle, PR team | PARTIAL | left: rumour planting, phone-hacking plots |
+| A-FM-07 | Fame | A | Fame effects: perks, privacy, people change, pressure on the mind; lanes into careers (acting, author / TV) | PARTIAL | left: acting and author/TV lanes |
+| B-FM-01 | Fame | B | Phone page: real phone screen per era, home, lock screen, notifications, lag and cracks; messages app | PARTIAL | left: lock screen, notifications, cracks |
+| B-FM-02 | Fame | B | Social app screens (feed, profile, post composer, comments, DMs, analytics) for each era's platform | PARTIAL | left: analytics |
+| B-FM-03 | Fame | B | Shop and inventory screens; Public life becomes the fame view | DONE |  |
+| B-FM-04 | Fame | B | Fame overlay: frame by tier, live reactions, heat mood, off switch | PARTIAL | headline strip done; left: frame by tier, live reactions |
+| B-FM-05 | Fame | B | Chronicle legacy page | PARTIAL | a section, not a page yet |
 | C-FM-01 | Fame | C | Sourced histories: phones, platforms (launch / fade years, features), press by era, item prices by era (research now) | DONE | content/c-round2 |
-| C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | TODO | |
-| C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | TODO | |
+| C-FM-02 | Fame | C | Parody names: apps, phone brands, shops, papers, outlets | DONE | content/fame |
+| C-FM-03 | Fame | C | Grammars: captions, comments by voice, DMs, headlines, interviews, obituaries; event text | PARTIAL | left: obituaries, more comment variety |
 
 ## Life pages (Notable careers, You pages, Lifestyle) â€” see docs/LIFE_PAGES_REDESIGN.md
 
