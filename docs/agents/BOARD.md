@@ -220,7 +220,7 @@ Owner approved the plan on 19 Dec 2026. Systems work is isolated on `codex/busin
 | CX-PV-02 | Business | Codex | Borrowing in sensible amounts, one debt figure everywhere, no cash-out of borrowed money; every business button gives feedback (9, 10) | TODO | |
 | CX-PV-03 | Business | Codex | Inbox business notes as sentences, not `quarter:Name:` keys (32) | TODO | business.ts:551/694 |
 | CX-PV-04 | Phone/Social | Codex | One follower count; reply queue; post limit per week; era-correct device list (21, 29, 36, 37) | TODO | |
-| A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | TODO | |
+| A-PV-01 | Property | A | Flat prices and rents from the same city figures as the typical home (4–6% yield); enforce 4.5× income; one purchase per month (4, 5) | DONE | codex/lane-a-completion |
 | A-PV-02 | Careers | A | Time budget or exclusivity across notable careers; Career page counts notable careers as work (15, 16) | TODO | |
 | A-PV-03 | Justice | A | Record blocks vetting; spent record no longer cuts job odds; no conviction without evidence or plea (17–19) | DONE | codex/lane-a-completion |
 | A-PV-04 | Engine | A | Action limits per day/week for operations, posts and purchases; costly choices disabled when you can't pay (6, 20, 21) | TODO | |
