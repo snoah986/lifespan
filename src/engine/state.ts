@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { DateAppState } from '../systems/dateApp';
 import type { BridgeSpec } from './bridges';
 import type { AttributeId } from './attributes';
 import type { Day } from './calendar';
@@ -287,7 +288,7 @@ export interface Npc extends Person {
   lastReappeared?: Day;
   /** Simulation tier (AGENTS.md invariant 5). Dead NPCs are frozen, never deleted. */
   tier: 'active' | 'background' | 'frozen';
-  /** Dating pool metadata (systems/dating.ts). */
+  /** Dating pool metadata (systems/dateApp.ts). */
   socialStatus?: SocialStatus;
   wealthWeeks?: number;
   /** A child's path the player has been coaching (systems/parenting.ts). */
@@ -926,13 +927,10 @@ export interface GameState {
   warHistory?: WarHistoryState;
   /** Living arrangements, money and marriage management (systems/partner.ts). */
   partner?: PartnerState;
-  /** Dating filters and the current shortlist (systems/dating.ts). */
-  dating?: {
-    filters: { minAge: number; maxAge: number; minWealthWeeks: number; status: 'any' | SocialStatus };
-    candidates: string[];
-    lastBrowseDay?: Day;
-    lastDateDay?: Day;
-  };
+  /** Meeting someone new, by whatever the year offers (systems/dateApp.ts). */
+  dateApp?: DateAppState;
+  /** Going out at sixteen and seventeen (systems/teenLove.ts). */
+  teenLove?: { outings: Record<string, number>; lastAsk?: Day; lastOuting?: Day };
   /** Property portfolio and whether a manager runs it (world/property.ts). */
   property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number };
   /** Context-filtered life events (engine/lifeEvents.ts). */
@@ -1281,6 +1279,8 @@ export interface ServiceState {
 }
 
 export interface PartnerState {
+  /** The day you became a couple; absent for couples made by a life event (their first meeting is used). */
+  since?: Day;
   living: 'separate' | 'together';
   finances: 'separate' | 'joint';
   prenup: boolean;

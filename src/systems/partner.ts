@@ -11,6 +11,7 @@ import { money, neg, type Money } from '../engine/money';
 import type { GameState, PartnerState } from '../engine/state';
 import type { Npc } from '../engine/state';
 import { partnerOf } from './dating';
+import { youngCouple } from './teenLove';
 
 export type PartnerRequest = 'job' | 'career' | 'stay_home' | 'business' | 'image';
 
@@ -61,6 +62,7 @@ export function moveIn(sim: Sim): { ok: boolean; text: string; tags: string[] } 
   const s = sim.state;
   const partner = partnerOf(sim);
   if (!partner) return { ok: false, text: 'You are not seeing anybody.', tags: [] };
+  if (youngCouple(sim)) return { ok: false, text: 'Not until you are both 18.', tags: [] };
   const state = (s.partner ??= defaults());
   if (state.living === 'together') return { ok: false, text: 'You already live together.', tags: [] };
   if (partner.relationship < 50) return { ok: false, text: `${partner.firstName} wants ${50 - Math.round(partner.relationship)}% more affection before sharing a lease.`, tags: [] };
@@ -183,7 +185,7 @@ export type FamilyPlan = 'trying' | 'wait' | 'done';
 export function planFamily(sim: Sim, plan: FamilyPlan): { ok: boolean; text: string; tags: string[] } {
   const partner = partnerOf(sim);
   if (!partner) return { ok: false, text: 'No partner.', tags: [] };
-  if (playerAge(sim) < 20) return { ok: false, text: 'Not yet.', tags: [] };
+  if (playerAge(sim) < 20 || youngCouple(sim)) return { ok: false, text: 'Not yet.', tags: [] };
   const state = (sim.state.partner ??= defaults());
   sim.state.player.flags = sim.state.player.flags.filter((flag) => !flag.startsWith('family_plan_'));
   sim.state.player.flags.push(`family_plan_${plan}`);
@@ -215,7 +217,7 @@ export function counseling(sim: Sim): { ok: boolean; text: string; tags: string[
 export function haveAffair(sim: Sim): { ok: boolean; text: string; tags: string[] } {
   const s = sim.state;
   const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.', tags: [] };
+  if (!partner || youngCouple(sim)) return { ok: false, text: 'No.', tags: [] };
   const state = (s.partner ??= defaults());
   partner.relationship = clamp(partner.relationship - 18, -100, 100);
   state.strain = clamp(state.strain + 20, 0, 100);
@@ -228,11 +230,25 @@ export function haveAffair(sim: Sim): { ok: boolean; text: string; tags: string[
   return { ok: true, text: caught ? 'It is found out. The story is on the front page before you have worked out what to say.' : 'Nobody finds out. The secrecy is its own kind of cost.', tags: caught ? ['Affection −18', 'Scandal'] : ['Affection −18', 'Not caught'] };
 }
 
+/** End it with somebody you are neither married to nor living with. No lawyers, no split. */
+export function breakUp(sim: Sim): { ok: boolean; text: string; tags: string[] } {
+  const s = sim.state;
+  const partner = partnerOf(sim);
+  if (!partner) return { ok: false, text: 'No partner.', tags: [] };
+  if (partner.bond === 'spouse' || s.partner?.living === 'together') return { ok: false, text: 'You share a home or a certificate. That takes a divorce or a split.', tags: [] };
+  partner.bond = 'ex_partner';
+  partner.relationship = clamp(partner.relationship - 25, -100, 100);
+  s.partner = defaults();
+  s.player.happiness = clamp(s.player.happiness - 5, 0, 100);
+  log(sim, { kind: 'milestone', title: `The end of you and ${partner.firstName}`, text: 'Nobody shouted. That was the sad part.', significance: 3, npcIds: [partner.id], eventId: 'partner_break_up' });
+  return { ok: true, text: `You end it with ${partner.firstName}. A jumper comes back in a carrier bag.`, tags: ['Over'] };
+}
+
 export function divorce(sim: Sim): { ok: boolean; text: string; tags: string[] } {
   const s = sim.state;
   const partner = partnerOf(sim);
   if (!partner) return { ok: false, text: 'You are not married or living with a partner.', tags: [] };
-  if (partner.bond !== 'spouse' && s.partner?.living !== 'together') return { ok: false, text: 'There is nothing legal to dissolve. Move out instead.', tags: [] };
+  if (partner.bond !== 'spouse' && s.partner?.living !== 'together') return { ok: false, text: 'There is nothing legal to dissolve. You can simply end it.', tags: [] };
   const state = (s.partner ??= defaults());
   const keepPct = state.prenup ? 0.65 : state.finances === 'joint' ? 0.45 : 0.55;
   const before = s.player.money.units;

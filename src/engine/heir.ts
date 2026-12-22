@@ -103,6 +103,10 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   };
   next.player = player;
   next.family = legacy.family;
+  // A parent's love life does not pass to their child.
+  delete next.partner;
+  delete next.dateApp;
+  delete next.teenLove;
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.
   delete next.npcs[heirId];
   relabelFamily(next, heirId);

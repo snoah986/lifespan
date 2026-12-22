@@ -42,6 +42,7 @@ import '../systems/lawBench';
 import '../systems/spy';
 import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
+import { dateAppMonthly } from '../systems/dateApp';
 import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
 import { serviceTick } from '../systems/service';
@@ -703,6 +704,7 @@ export class Game {
       warTick(sim);
       economyTick(sim);
       partnerMonthly(sim);
+      dateAppMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
       this.push(...monthlyDepth(sim));

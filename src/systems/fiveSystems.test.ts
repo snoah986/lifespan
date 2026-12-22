@@ -222,7 +222,9 @@ describe('partner hub', () => {
     const game = adult('proposal');
     const s = game.state;
     const npc = Object.values(s.npcs)[0]!;
-    npc.bond = 'acquaintance';
+    npc.bond = 'partner';
+    npc.sex = s.player.sex === 'female' ? 'male' : 'female';
+    npc.metDay = s.day - 400;
     npc.relationship = 60;
     npc.socialStatus = 'comfortable';
     npc.deathDay = undefined;
