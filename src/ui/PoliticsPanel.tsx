@@ -9,6 +9,8 @@ import type { Game } from '../engine/game';
 import type { BridgeSpec } from '../engine/bridges';
 import { BILL_OPTIONS, officePowerTags, type BillArea, type BillDirection } from '../paths/politicsOffices';
 import { WAR_COUNTRIES } from '../systems/war';
+import { claimThrone } from '../systems/royalty';
+import { officeById } from '../paths/politicsOffices';
 import {
   LOBBY_GROUPS,
   abandonCampaign,
@@ -324,6 +326,17 @@ export function PoliticsPanel({ game, war = false, onPage, onChange, onBridge, o
               </ButtonRow>
             </div>
           ))}
+        </Group>
+      )}
+
+      {!age && s.royalty?.rank !== 'monarch' && (p.regime ? tab === 'power' : tab === 'seat' && officeById(s.politics?.office?.officeId)?.tier === 'executive') && (
+        <Group title="A crown of your own" meta="Nobody has ever been voted back out of one" collapsible>
+          <Action
+            label="Crown yourself"
+            hint="Declare a monarchy with yourself on top, and rule by decree. If the army is not behind you, you lose everything the same day."
+            reason={lock || undefined}
+            onClick={() => apply(claimThrone(game.sim).text)}
+          />
         </Group>
       )}
 

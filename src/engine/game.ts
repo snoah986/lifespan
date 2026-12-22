@@ -36,6 +36,7 @@ import { tickPolitics } from '../paths/politics';
 import { runDueActions } from './actions';
 import { tickMacro } from '../world/cycles';
 import { royalTick } from '../systems/royalty';
+import { courtMonthly, foundCourt } from '../systems/court';
 import { lawTick } from '../systems/law';
 import '../systems/lawLadder';
 import '../systems/lawBench';
@@ -208,6 +209,7 @@ export class Game {
     const game = new Game(deserialiseState(json), content, opts);
     resetStoredSnitchRisk(game.sim);
     convertOldService(game.state);
+    foundCourt(game.sim);
     return game;
   }
 
@@ -712,6 +714,7 @@ export class Game {
       familyDebtMonthly(sim);
       careerDoorsMonthly(sim, monthIndex(from) + m + 1);
       uniformMonthly(sim, monthIndex(from) + m + 1);
+      courtMonthly(sim);
       chaptersMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);

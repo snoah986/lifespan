@@ -1140,8 +1140,8 @@ export interface RoyaltyState {
   title: string;
   /** Where the player stands in the line, 1 being next. */
   successionRank?: number;
-  /** The visible line of succession, rivals included. */
-  line?: { name: string; relation: string; rank: number }[];
+  /** The visible line of succession, rivals included (a copy of what the court works out). */
+  line?: { name: string; relation: string; rank: number; id?: string }[];
   legitimacy: number;
   publicApproval: number;
   powers: 'ceremonial' | 'ruling';
@@ -1155,6 +1155,30 @@ export interface RoyaltyState {
   disinherited: boolean;
   abdicatedDay?: Day;
   treasuryWeeks: number;
+  /** The family itself: who reigns, who follows, and what is in the diary (systems/court.ts). */
+  court?: CourtState;
+}
+
+/** One member of the house by blood. Kept after death, because their children still have a place in the line. */
+export interface RoyalKin { id: string; parentId?: string; birthDay: Day; sex: Sex; name: string }
+
+export interface RoyalEngagement { id: string; title: string; place: string; child: boolean; done?: string }
+
+export interface CourtState {
+  kin: RoyalKin[];
+  monarchId?: string;
+  /** Everyone who has reigned, for titles. */
+  reigned: string[];
+  /** Struck out, abdicated or renounced: no place in the line (their children keep theirs). */
+  out: string[];
+  /** The throne was taken, not inherited: there is no older house behind it. */
+  selfMade?: boolean;
+  coronationDue?: Day;
+  diary?: RoyalEngagement;
+  papers: { day: Day; text: string }[];
+  consent?: { npcId: string; given: boolean };
+  steppedBack?: Day;
+  nannyId?: string;
 }
 
 export type LegalCaseKind = 'criminal' | 'civil' | 'corporate' | 'political' | 'cartel';

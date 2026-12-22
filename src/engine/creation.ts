@@ -301,7 +301,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     const generation = npc.relation === 'grandparent' ? -2 : npc.relation === 'sibling' ? 0 : -1;
     state.legacy.push({ id: npc.id, name: fullName(npc), relation, generation, birthDay: npc.birthDay, parentId: state.player.id });
   }
-  if (country === 'UK' && (opts.background === 'royal' || rng.creation.chance(0.02))) royalBirth(sim);
+  if (country === 'UK' && (opts.background === 'royal' || royalChance(rng.creation.chance(0.01), socialClass))) royalBirth(sim);
   // One named family object comes into the world with the baby (A-M2-05).
   const week = sim.economy.averageWeeklyEarnings(country, birthDay);
   const keeper = parents[0];
@@ -321,6 +321,9 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
   for (const name of Object.keys(rng) as RngStreamName[]) state.rng[name] = rng[name].getState();
   return state;
 }
+
+/** About one British birth in a thousand: the roll, and a family of that class. */
+const royalChance = (rolled: boolean, socialClass: SocialClass): boolean => rolled && socialClass === 'upper';
 
 export function previewFamily(state: GameState): FamilyMemberPreview[] {
   const order = ['mother', 'father', 'sibling', 'grandparent'];
