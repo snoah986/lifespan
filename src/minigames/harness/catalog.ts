@@ -231,6 +231,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'code_puzzle',
+    moduleId: 'code_puzzle',
+    name: 'Code Puzzle',
+    blurb: 'Order a short program by hand: every line runs in turn and prints the target output.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, analytical: 14, mathAptitude: 13 },
+    skins: skins([
+      { id: 'punch_room_1950s', jobId: 'key_punch_operator', label: 'Card punch operator', palette: '1950s' },
+      { id: 'mainframe_terminal_1960s', jobId: 'computer_operator', label: 'Mainframe operator', palette: '1960s' },
+      { id: 'micro_desk_1980s', jobId: 'programmer', label: 'Home computer programmer', palette: '1980s' },
+      { id: 'office_pc_1990s', jobId: 'it_support', label: 'Office IT support', palette: '1990s' },
+      { id: 'web_studio_2000s', jobId: 'web_developer', label: 'Web developer', palette: '2000s' },
+      { id: 'laptop_2020s', jobId: 'software_engineer', label: 'Software engineer', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
