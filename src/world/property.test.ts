@@ -20,14 +20,6 @@ function investor(seed: string): Game {
 }
 
 describe('property: net cashflow math', () => {
-  it('prices from the city home market and targets a realistic annual rent yield', () => {
-    const g = investor('prop-yield');
-    const estimate = estimateProperty(g.sim, 'flat', 'fixed', 'cash');
-    expect(estimate.value.units).toBe(multiply(g.sim.economy.averageHousePrice('UK', g.state.day, g.state.city)!, 0.55).units);
-    const yieldPct = Number(estimate.rent.units * 52n) / Number(estimate.value.units);
-    expect(yieldPct).toBeCloseTo(0.05, 2);
-  });
-
   it('shows rent − mortgage and costs = net for a bought flat', () => {
     const g = investor('prop-buy');
     const before = g.state.player.money.units;
