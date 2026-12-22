@@ -280,6 +280,7 @@ export function createLifeState(seed: string, opts: CreationOptions, content: Lo
     ...person,
     socialClass,
     neighbourhood,
+    birthplace: { city, area: neighbourhood },
     money: zero,
     education: { level: 0, stage: 'none' },
     retired: false,

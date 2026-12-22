@@ -36,29 +36,25 @@ describe('Profile page (B-LP-02)', () => {
     const lines = wishLines(game);
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(line).toMatch(/^You would like to /);
-    expect(comingLine([], [], game.state.day)).toContain('Nothing on the horizon');
+    expect(comingLine([], game.state.day)).toBe('');
   });
 
-  it('shows portrait, attribute words, reputation, people, wishes and rivals to an adult', () => {
+  it('shows portrait, attribute words, reputation and wishes to an adult', () => {
     const game = lifeAtAge(30);
     game.state.player.reputationTags = ['reliable'];
-    const html = renderToStaticMarkup(createElement(ProfilePage, { game, onPage: () => {}, onChange: () => {} }));
+    const html = renderToStaticMarkup(createElement(ProfilePage, { game }));
     expect(html).toContain('What you are made of');
-    expect(html).toContain('Reputation');
-    expect(html).toContain('People who matter');
-    expect(html).toContain('Wishes');
-    expect(html).toContain('Rivals');
-    expect(html).toContain('What');
-    expect(html).toContain('coming:');
+    expect(html).toContain('What people say about you');
+    expect(html).toContain('What you want');
+    expect(html).not.toContain('on offer');
     expect(html).not.toContain('The story, sold');
     expect(html).not.toContain('Objectives');
   });
 
   it('keeps adult Profile sections away from a child', () => {
-    const html = renderToStaticMarkup(createElement(ProfilePage, { game: lifeAtAge(6), onPage: () => {}, onChange: () => {} }));
-    expect(html).toContain('Wishes');
-    expect(html).not.toContain('People who matter');
-    expect(html).not.toContain('Rivals');
+    const html = renderToStaticMarkup(createElement(ProfilePage, { game: lifeAtAge(6) }));
+    expect(html).toContain('What you want');
+    expect(html).not.toContain('What you are made of');
   });
 
   it('moves "The story, sold" to the fame/press page', () => {

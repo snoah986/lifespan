@@ -51,7 +51,7 @@ describe('help glossary (B-S-03)', () => {
     const html = renderToStaticMarkup(createElement(GlossaryPage));
     expect(html).toContain('What the words mean');
     expect(html).toContain('Estate');
-    expect(html).toContain('Search terms');
+    expect(html).toContain('Find a word');
     expect(SECTIONS.find((s) => s.id === 'world')!.pages.map((p) => p.id)).toContain('help');
   });
 });

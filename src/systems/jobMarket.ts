@@ -23,7 +23,7 @@ import { credentialCareerAccess } from '../world/migration';
 import { macroState } from '../world/cycles';
 import { assessJobOffer, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
-import { byRegion, justiceJurisdictionOf } from '../world/countries';
+import { byRegion, justiceJurisdictionOf, type Region } from '../world/countries';
 import { recordSpentNow } from './youthJustice';
 
 export { LEVEL_EXPERIENCE_YEARS };
@@ -67,9 +67,10 @@ export function experienceMonths(sim: Sim, careerId: string): number {
   return sim.state.player.experience?.[careerId] ?? 0;
 }
 
-function qualificationName(sim: Sim, level: number): string {
-  const region = sim.state.region;
-  const year = yearOfDay(sim.state.day);
+const qualificationName = (sim: Sim, level: number): string => schoolLevelName(sim.state.region, yearOfDay(sim.state.day), level);
+
+/** What a level of schooling was called there and then. */
+export function schoolLevelName(region: Region, year: number, level: number): string {
   if (level <= 0) return 'None';
   if (level === 1) return byRegion(region, { us: 'High school credits', uk: year < 1988 ? 'O-levels' : 'GCSEs', de: 'Mittlere Reife' });
   if (level === 2) return byRegion(region, { us: 'High school diploma', uk: 'A-levels', de: 'Abitur' });

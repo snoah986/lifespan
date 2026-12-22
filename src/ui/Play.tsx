@@ -356,7 +356,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                   }
                 />
               )}
-              {activePage === 'you' && <ProfilePage game={game} onPage={changePage} onChange={refresh} />}
+              {activePage === 'you' && <ProfilePage game={game} />}
               {activePage === 'health' && <HealthPage game={game} onChange={refresh} />}
               {activePage === 'custody' && (
                 <PrisonPage game={game} onChange={refresh} onPlay={startPathSession} />

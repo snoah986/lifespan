@@ -554,6 +554,8 @@ export interface MemoryCard {
 
 export interface Player extends Person {
   socialClass: SocialClass;
+  /** Where they were born, and where their parents’ home still is. Missing in older saves. */
+  birthplace?: { city: City; area: string };
   neighbourhood: string;
   money: Money;
   education: Education;

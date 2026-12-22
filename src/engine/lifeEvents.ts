@@ -13,6 +13,7 @@ import { ConditionSchema } from './conditionTypes';
 import { CitySchema, IdSchema } from '../world/historyTypes';
 import { TextTemplateSchema } from '../writing/types';
 import { addMoney, check, clamp, playerAge, write, type Sim } from './sim';
+import type { RandomStream } from './rng';
 import { currencySymbol, money, neg, type Money } from './money';
 import type { Card, CardChoice } from './state';
 import { EVENT_CATEGORIES, INTERRUPT_CATEGORIES, LIFE_STAGES, EffectSchema } from './eventTypes';
@@ -388,11 +389,11 @@ export function lifeEventCandidates(sim: Sim, defs: readonly LifeEventDefinition
     .sort((a, b) => a.def.id.localeCompare(b.def.id));
 }
 
-export function pickLifeEvent(sim: Sim, defs: readonly LifeEventDefinition[], recentLives: readonly string[] = []): LifeEventDefinition | undefined {
+export function pickLifeEvent(sim: Sim, defs: readonly LifeEventDefinition[], recentLives: readonly string[] = [], rng: Pick<RandomStream, 'next'> = sim.rng.events): LifeEventDefinition | undefined {
   const candidates = lifeEventCandidates(sim, defs, recentLives);
   if (candidates.length === 0) return undefined;
   const total = candidates.reduce((sum, c) => sum + c.weight, 0);
-  let roll = sim.rng.events.next() * total;
+  let roll = rng.next() * total;
   for (const candidate of candidates) {
     roll -= candidate.weight;
     if (roll <= 0) return candidate.def;

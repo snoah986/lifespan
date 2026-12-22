@@ -1,6 +1,5 @@
 /** Help and glossary page (B-S-03): searchable plain-words explanation of every term the UI uses. */
 import { useState } from 'react';
-import { PanelHead } from './kit';
 import { searchGlossary } from './frame/glossary';
 
 export function GlossaryPage() {
@@ -9,12 +8,16 @@ export function GlossaryPage() {
   const groups = [...new Set(results.map((r) => r.group))];
   return (
     <div className="glossary-page">
-      <PanelHead kicker="Help" title="What the words mean">
-        <p className="meta">Every term the screens use, in plain words. Type to search, or scroll the list.</p>
-      </PanelHead>
+      <h1>What the words mean</h1>
+      <ul className="glossary-keys">
+        <li><kbd>Enter</kbd> let time pass</li>
+        <li><kbd>Space</kbd> or <kbd>Ctrl K</kbd> jump to a page</li>
+        <li><kbd>1</kbd> to <kbd>9</kbd> pick an answer</li>
+        <li><kbd>Esc</kbd> close</li>
+      </ul>
       <label className="glossary-search">
-        <span>Search terms</span>
-        <input data-nav data-autofocus type="search" value={q} placeholder="Try “estate”, “heat” or “paranoia”" onChange={(e) => setQ(e.target.value)} />
+        <span className="sr-only">Search the words</span>
+        <input data-nav data-autofocus type="search" value={q} placeholder="Find a word" onChange={(e) => setQ(e.target.value)} />
       </label>
       {results.length === 0 ? (
         <p className="empty">No term matches “{q}”. Try a shorter word, or clear the search to see every term.</p>

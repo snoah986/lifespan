@@ -174,15 +174,29 @@ export class Game {
       .map((candidate) => candidate.def);
   }
 
-  /** Present one event now (the Life tab). Returns false if it is not on offer. */
-  takeLifeEvent(id: string): boolean {
-    if (this.state.ended || this.blocked) return false;
-    const def = this.lifeEventOffers(3).find((candidate) => candidate.id === id);
-    if (!def) return false;
+  /** About once a year something comes along on its own. Rolled aside, so no other roll moves. */
+  private lifeEventMonthly(month: number): void {
+    const s = this.state;
+    if (s.ended || s.queue.length > 0) return;
+    const rng = createRng(`${s.seed}:life-event:${month}`, 'events');
+    if (!rng.chance(0.09)) return;
+    const def = pickLifeEvent(this.sim, this.lifeEventDefs(), this.recentLifeEvents, rng);
+    if (def) this.present(def);
+  }
+
+  private present(def: LifeEventDefinition): void {
     this.state.queue.unshift(presentLifeEvent(this.sim, def));
     this.recentLifeEvents.push(def.id);
     if (this.recentLifeEvents.length > 24) this.recentLifeEvents.splice(0, this.recentLifeEvents.length - 24);
     this.state.recentLifeEventIds = [...this.recentLifeEvents];
+  }
+
+  /** Present one event now. Returns false if it is not on offer. */
+  takeLifeEvent(id: string): boolean {
+    if (this.state.ended || this.blocked) return false;
+    const def = this.lifeEventOffers(3).find((candidate) => candidate.id === id);
+    if (!def) return false;
+    this.present(def);
     return true;
   }
 
@@ -756,6 +770,7 @@ export class Game {
       this.push(...publicMonthly(sim));
       this.push(...tickFines(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
+      this.lifeEventMonthly(monthIndex(from) + m + 1);
     }
     tickFinance(sim, stepDays / 7);
     // The home: monthly rent or mortgage, arrears, and repossession or eviction when the money is not there.

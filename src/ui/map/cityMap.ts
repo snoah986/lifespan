@@ -7,6 +7,7 @@
  * business, where is it dangerous, what is near".
  */
 import { rentText } from '../../systems/homeMarket';
+import { household } from '../../systems/homeState';
 import type { Game } from '../../engine/game';
 import type { Money } from '../../engine/money';
 
@@ -153,8 +154,18 @@ export function cityMap(game: Game): CityMap {
   // Where people are usually found: family and partners at home; others near home, or near work for colleagues.
   const nearHome = [...names].sort((a, b) => dist(coords[a.name]!, coords[home] ?? coords[a.name]!) - dist(coords[b.name]!, coords[home] ?? coords[b.name]!));
   const people: Record<string, string[]> = {};
+  const born = s.player.birthplace;
+  const shared = new Set(household(s).map((h) => h.npc.id));
   for (const n of Object.values(s.npcs)) {
     if (!isAlive(n) || (!n.relation && n.bond === 'acquaintance' && n.context !== 'work')) continue;
+    // An address the game knows comes first: who you live with, a grown child's flat, the house you were born in.
+    const known = shared.has(n.id) ? home : n.livesIn ?? (n.relation === 'mother' || n.relation === 'father' ? born?.city === s.city ? born.area : undefined : undefined);
+    if (known && coords[known]) {
+      (people[known] ??= []).push(n.id);
+      continue;
+    }
+    // Family left behind in another country is not on this map.
+    if (born && born.city !== s.city && n.relation && n.relation !== 'child' && n.relation !== 'grandchild') continue;
     const atHome = n.relation === 'mother' || n.relation === 'father' || n.bond === 'spouse' || (n.relation === 'sibling' && game.age < 20) || (n.relation === 'child' && ageOf(n, s.day) < 18);
     const pool = atHome ? [nearHome[0]!] : n.context === 'work' ? names : nearHome.slice(0, 8);
     const where = pool[fnv(n.id) % pool.length]!.name;

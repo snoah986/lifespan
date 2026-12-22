@@ -8,13 +8,14 @@ import { fameRecord } from '../systems/fameLegacy';
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
 import { formatDate, yearOfDay } from './calendar';
 import { formatMoney } from './money';
-import { ageOf, fullName, isAlive, netWorth } from './sim';
+import { schoolLevelName } from '../systems/jobMarket';
+import { ageOf, fullName, isAlive, netWorth, withArticle } from './sim';
 import { describeSchooling } from './schooling';
 import { ancestorsOf } from './ancestry';
 import type { AncestorEvent, AncestorRecord, GameState, LogEntry, MemoryCard, Npc, SessionRecord } from './state';
 import { causeLabel } from '../systems/health';
 import type { PathState, PathsState } from '../paths/types';
-import { byRegion, type Region } from '../world/countries';
+import { byRegion, cityName, countryOfCity, regionOfCountry, type Region } from '../world/countries';
 
 export interface ChronicleSection {
   heading: string;
@@ -54,7 +55,23 @@ const SCHOOL_NAMES: Record<string, string> = {
   private: 'a fee-paying school',
 };
 
-const QUALIFICATIONS = ['no formal qualifications', 'O-levels', 'A-levels', 'a degree'];
+const schoolWords = (state: GameState): string => {
+  const kind = state.player.education.school ?? '';
+  const region = regionOfCountry(countryOfCity(state.player.birthplace?.city ?? state.city));
+  return kind === 'comprehensive' ? byRegion(region, { uk: 'the local comprehensive', us: 'the local public high school', de: 'the local secondary school' }) : SCHOOL_NAMES[kind] ?? '';
+};
+
+/** The papers you left school with, by their name in that country and year. */
+function papers(state: GameState): string {
+  const p = state.player;
+  const home = countryOfCity(p.birthplace?.city ?? state.city);
+  const region = regionOfCountry(home);
+  const level = p.education.level;
+  if (level <= 0) return 'no formal qualifications';
+  return schoolLevelName(region, yearOfDay(p.birthDay) + 16, level).replace(/^(A degree|High school)/, (m) => m.toLowerCase()).replace("Bachelor's", 'a bachelor’s').replace(/^high school diploma/, 'a high school diploma');
+}
+
+const bornIn = (state: GameState): string => `${state.player.birthplace?.area ?? state.player.neighbourhood}, ${cityName(state.player.birthplace?.city ?? state.city)}`;
 
 function relationOf(n: Npc): string {
   if (n.relation) return n.relation;
@@ -88,10 +105,10 @@ export function buildChronicle(state: GameState): Chronicle {
   })();
 
   const infobox = [
-    { label: 'Born', value: `${born}, ${p.neighbourhood}, London` },
+    { label: 'Born', value: `${born}, ${bornIn(state)}` },
     ...(died ? [{ label: 'Died', value: `${died} (aged ${ageAtEnd})` }] : []),
     ...(p.deathCause ? [{ label: 'Cause of death', value: causeLabel(p.deathCause) }] : []),
-    { label: 'Education', value: `${SCHOOL_NAMES[p.education.school ?? ''] ?? 'none'}; ${QUALIFICATIONS[p.education.level]}` },
+    { label: 'Education', value: `${schoolWords(state) || 'none'}; ${papers(state)}` },
     ...(lastJobTitle ? [{ label: 'Occupation', value: lastJobTitle }] : []),
     ...(spouses.length ? [{ label: 'Spouse', value: spouses.map(fullName).join(', ') }] : []),
     { label: 'Children', value: String(children.length) },
@@ -101,8 +118,8 @@ export function buildChronicle(state: GameState): Chronicle {
   const parents = npcs.filter((n) => n.relation === 'mother' || n.relation === 'father');
   const siblings = npcs.filter((n) => n.relation === 'sibling');
   const early: string[] = [
-    `${fullName(p)} was born on ${born} in ${p.neighbourhood}, London` +
-      (parents.length ? `, to ${parents.map((n) => `${fullName(n)}${n.occupation ? `, a ${n.occupation}` : ''}`).join(', and ')}` : '') +
+    `${fullName(p)} was born on ${born} in ${bornIn(state)}` +
+      (parents.length ? `, to ${parents.map((n) => `${fullName(n)}${n.occupation ? `, ${/^(a|an|the) /.test(n.occupation) ? n.occupation : withArticle(n.occupation)}` : ''}`).join(', and ')}` : '') +
       '.' +
       (siblings.length ? ` ${p.pronouns === 'she' ? 'She' : 'He'} grew up with ${siblings.length} older ${siblings.length === 1 ? 'sibling' : 'siblings'}.` : ''),
   ];
@@ -110,9 +127,9 @@ export function buildChronicle(state: GameState): Chronicle {
   for (const l of childhood) early.push(`At ${l.age}: ${l.text}`);
 
   const education: string[] = [];
-  if (p.education.elevenPlus) education.push(`${p.education.elevenPlus === 'passed' ? 'Passed' : 'Failed'} the eleven-plus and went to ${SCHOOL_NAMES[p.education.school ?? '']}.`);
-  else if (p.education.school) education.push(`Went to ${SCHOOL_NAMES[p.education.school]}.`);
-  education.push(`Left education with ${QUALIFICATIONS[p.education.level]}.`);
+  if (p.education.elevenPlus) education.push(`${p.education.elevenPlus === 'passed' ? 'Passed' : 'Failed'} the eleven-plus and went to ${schoolWords(state)}.`);
+  else if (p.education.school) education.push(`Went to ${schoolWords(state)}.`);
+  education.push(`Left education with ${papers(state)}.`);
   education.push(...describeSchooling(p.schooling, state.region));
 
   const career = byKind(state.log, ['milestone', 'system'])

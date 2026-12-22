@@ -22,6 +22,7 @@ export function jumpResults(pages: readonly PageId[], labels: Partial<Record<str
     if (label === q) return 0;
     if (label.startsWith(q)) return 1;
     if (label.split(/\W+/).some((w) => w.startsWith(q))) return 2;
+    if (i.page.startsWith(q) || i.section.toLowerCase().startsWith(q)) return 2.5;
     return (ALSO[i.page] ?? '').split(' ').some((w) => w.startsWith(q)) ? 3 : label.includes(q) ? 4 : 9;
   };
   return items.map((i, at) => ({ i, at, r: rank(i) })).filter((x) => x.r < 9).sort((a, b) => a.r - b.r || a.at - b.at).map((x) => x.i);
