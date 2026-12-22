@@ -73,6 +73,17 @@ describe('shared sports careers', () => {
     if (g.state.sport?.discipline?.kind === 'basketball') expect(g.state.sport.discipline.draftPick).toBeGreaterThan(0);
   });
 
+  it('tracks athletics events and personal bests without a club buying-transfer flow', () => {
+    const g = at('athletics-meet', 22, 2018);
+    expect(g.startSport('athletics')).toMatch(/took you on/i);
+    strong(g); g.sportAction('trial');
+    expect(g.state.sport?.contract).toBeUndefined();
+    for (let year = 2018; year <= 2022; year++) for (let month = 1; month <= 12; month++) tickSport(g.sim, monthKey(year, month));
+    expect(g.state.sport?.discipline?.kind).toBe('athletics');
+    if (g.state.sport?.discipline?.kind === 'athletics') expect(g.state.sport.discipline.personalBests['100m']).toBeGreaterThan(0);
+    expect(g.sportAction('transfer')).toMatch(/no clubs buying/i);
+  });
+
   it('loads the original sport state shape without the newly optional career and discipline fields', () => {
     const g = at('sport-legacy-save', 20, 2018);
     g.startSport('boxing');
