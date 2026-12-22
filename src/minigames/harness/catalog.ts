@@ -231,6 +231,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'resource_management',
+    moduleId: 'resource_management',
+    name: 'Resource Management',
+    blurb: 'Scarce stock, three loud needs: allocate units, serve urgent demand and keep a reserve for the next beat.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES },
+    skins: skins([
+      { id: 'corner_shop_1950s', jobId: 'shopkeeper', label: 'Shopkeeper', palette: '1950s' },
+      { id: 'farm_harvest_1960s', jobId: 'farmer', label: 'Farmer', palette: '1960s' },
+      { id: 'ward_supplies_1970s', jobId: 'nurse', label: 'Ward sister', palette: '1970s' },
+      { id: 'depot_loading_1980s', jobId: 'storekeeper', label: 'Storekeeper', palette: '1980s' },
+      { id: 'control_room_2000s', jobId: 'controller', label: 'Network controller', palette: '2000s' },
+      { id: 'control_room_2020s', jobId: 'controller', label: 'Control room operator', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
