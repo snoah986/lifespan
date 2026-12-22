@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { neighbourhoodProfile } from './neighbourhoods';
+import { loadContentDir } from '../content/loader';
+import { historicalArea } from './areas';
+import { neighbourhoodProfile as profile } from './neighbourhoods';
+import type { City } from './historyTypes';
+
+const content = loadContentDir('content');
+/** A district on its own sourced figures, as the game calls it. */
+const neighbourhoodProfile = (city: City, name: string, year: number) =>
+  profile(city, name, year, [], undefined, historicalArea(content, city, name, year));
 
 describe('map districts (A-PT-09)', () => {
   it('London districts have their own rent, transport and housing values', () => {

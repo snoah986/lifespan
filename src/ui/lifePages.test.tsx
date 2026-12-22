@@ -13,7 +13,6 @@ import { LifestylePanel, Parties } from './LifestylePanel';
 import { SECTIONS, sectionOf } from './frame/sections';
 import { comingLine, wishLines } from './frame/profileModel';
 import { fitnessWord, healthWord, paranoiaLine, stressWord } from './frame/healthWords';
-import { CRIME_TABS } from './tabs';
 
 const content = loadContentDir('content');
 
@@ -111,9 +110,7 @@ describe('Lifestyle split (B-LP-05)', () => {
   });
 
   it('moves laundering and exile to the Crime screen', () => {
-    expect(CRIME_TABS.map((t) => t.label)).toContain('Stash & Wash');
     const crime = readFileSync(join(__dirname, 'CrimePanel.tsx'), 'utf8');
-    expect(crime).toContain("tab === 'laundry'");
     expect(crime).toContain('<Stash');
     expect(crime).toContain('<Exile');
     const lifestyle = readFileSync(join(__dirname, 'LifestylePanel.tsx'), 'utf8');

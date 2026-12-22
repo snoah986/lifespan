@@ -22,6 +22,9 @@ import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
 import { tickFinance, weeklyCosts } from '../systems/finance';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { areaNow } from '../world/areas';
+import { tickStreets } from '../world/streets';
+import { wakeStreets } from '../paths/streetLife';
 import { addCorrespondence } from './desk';
 import { add, formatMoney, multiply } from './money';
 import { givenName } from '../data/names';
@@ -218,6 +221,7 @@ export class Game {
     resetStoredSnitchRisk(game.sim);
     migrateFootball(game.sim);
     convertOldService(game.state);
+    if (!game.state.streets && !game.state.ended) wakeStreets(game.sim);
     foundCourt(game.sim);
     // Homes and lets on saves from before the Home page get their addresses here.
     settleHome(game.sim);
@@ -701,8 +705,8 @@ export class Game {
 
     // 1. Death
     const year = yearOfDay(to);
-    if (sim.rng.health.chance(stepMortality(p, year, ageBefore, stepDays))) {
-      this.die(pickCause(sim.rng.health, ageBefore, year));
+    if (sim.rng.health.chance(stepMortality(p, year, ageBefore, stepDays)) || s.streets?.fatal) {
+      this.die(s.streets?.fatal ?? pickCause(sim.rng.health, ageBefore, year));
       return;
     }
 
@@ -721,6 +725,8 @@ export class Game {
     // 4. Follow-ups: scheduled story cards, then queued actions through the shared action flow.
     this.push(...dueScheduled(sim, to));
     runDueActions(sim, to);
+
+    tickStreets(sim, stepDays);
 
     // 5. Work and money
     const months = monthIndex(to) - monthIndex(from);
@@ -821,7 +827,7 @@ export class Game {
     ageHealth(p, age, sim.rng.health);
     this.push(...birthdayDepth(sim));
     const unrestStress = Math.round(s.policyModifiers.unrestBp / 500);
-    const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim)).crimeExposureBp / 1000);
+    const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim), areaNow(sim, p.neighbourhood)).crimeExposureBp / 1700);
     if (unrestStress + neighbourhoodStress !== 0) p.stress = clamp(p.stress + unrestStress + neighbourhoodStress, 0, 100);
 
     for (const id of tickNpcsYearly(sim)) {

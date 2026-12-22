@@ -9,6 +9,7 @@ import { registerActionHandler, resolveAction, type QueuedRequest } from '../eng
 import type { ActionOutcome } from '../contracts/actions';
 import type { CourtCase, Evidence, Incident, IncidentDraft, IncidentKind } from '../contracts/incidents';
 import { setCaseStatus } from '../engine/justiceLedger';
+import { yearOfDay } from '../engine/calendar';
 import { newId, type Sim } from '../engine/sim';
 import type { JusticeCase } from '../engine/state';
 
@@ -40,7 +41,8 @@ export function incidentKindForCrime(crimeType: string): IncidentKind {
   const type = crimeType.toLowerCase();
   if (/fraud|scam|scheme|shell|insider|tax|grant|tender|accounting/.test(type)) return 'fraud';
   if (/bribe|bribery|corruption|political bribe/.test(type)) return 'corruption';
-  if (/deal|drug|traffick|conspiracy_to_supply|supply/.test(type)) return 'drugs';
+  if (/deal|drug|traffick|supply_line|conspiracy_to_supply|supply/.test(type)) return 'drugs';
+  if (/knife_attack/.test(type)) return 'violence';
   if (/weapon|gun|knife|firearm/.test(type)) return 'weapons';
   if (/espionage|spy|intel|leak|classified/.test(type)) return 'espionage';
   if (/war_crime|war crime|civilian|prisoner/.test(type)) return 'war_crime';
@@ -49,9 +51,18 @@ export function incidentKindForCrime(crimeType: string): IncidentKind {
   if (/business_misconduct|antitrust|environmental liability|misconduct/.test(type)) return 'business_misconduct';
   if (/negligence/.test(type)) return 'negligence';
   if (/assault|violence|violent|murder|protection|blackmail|gang_conflict/.test(type)) return 'violence';
-  if (/shoplift|fence|burglary|car_theft|mugg|theft|robbery|heist|joint_enterprise/.test(type)) return 'theft';
+  // Taking something from a person by force or fear is robbery, a crime of violence, not a theft.
+  if (/mugg|robbery/.test(type)) return 'violence';
+  if (/shoplift|fence|burglary|car_theft|theft|heist|joint_enterprise/.test(type)) return 'theft';
   return 'other';
 }
+
+/** What prosecutors call it: robbery by its own name (the incident contract files it under violence), the rest by kind. */
+export function chargeFor(incident: Pick<Incident, 'kind' | 'actionId' | 'summary'>, crimeType?: string): string {
+  if (incident.kind === 'violence' && (incident.actionId === ROBBERY_ACTION || /mugg|robbery/.test(crimeType ?? ''))) return crimeType === 'armed_robbery' ? 'armed robbery' : 'robbery';
+  return CHARGE_BY_INCIDENT[incident.kind];
+}
+const ROBBERY_ACTION = 'modelled_mugging';
 
 export function evidenceStrength(incident: Pick<Incident, 'evidence'>): number {
   return incident.evidence.reduce((sum, entry) => sum + entry.strength, 0);
@@ -121,7 +132,7 @@ export function modelMugging(sim: Sim, opts: { offenderIds?: string[]; witnessId
   return fileIncident(
     sim,
     {
-      kind: 'theft',
+      kind: 'violence',
       place: { where: s.city, neighbourhood: p.neighbourhood, country: s.country },
       offenderIds: opts.offenderIds ?? [p.id],
       victimIds: [],
@@ -131,10 +142,10 @@ export function modelMugging(sim: Sim, opts: { offenderIds?: string[]; witnessId
         { kind: 'report', strength: 25, heldBy: 'police', note: 'The report was logged the same evening.' },
       ],
       severity: 2,
-      summary: opts.summary ?? 'A mugging on a residential street: a wallet and phone taken, and a description given to police.',
+      summary: opts.summary ?? `A robbery on a residential street: a wallet${yearOfDay(s.day) >= 1995 ? ' and phone' : ''} taken, and a description given to police.`,
       jurisdiction: 'police',
     },
-    { actionId: 'modelled_mugging' },
+    { actionId: ROBBERY_ACTION },
   );
 }
 
@@ -184,7 +195,8 @@ function investigateHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
       tags: ['law', 'investigation'],
     };
   }
-  const charge = CHARGE_BY_INCIDENT[incident.kind];
+  const linked = matchJusticeCase(sim, incident);
+  const charge = chargeFor(incident, linked?.crimeType);
   const courtCase: CourtCase = {
     id: newId(sim, 'cc'),
     incidentId: incident.id,
@@ -195,7 +207,6 @@ function investigateHandler(sim: Sim, request: QueuedRequest): ActionOutcome {
     filedDay: sim.state.day,
     hearingDay: sim.state.day + 14 + incident.severity * 14,
   };
-  const linked = matchJusticeCase(sim, incident);
   if (linked) {
     courtCase.justiceCaseId = linked.caseId;
     if (linked.status === 'unsolved' || linked.status === 'investigating') setCaseStatus(sim, linked.caseId, 'charged');

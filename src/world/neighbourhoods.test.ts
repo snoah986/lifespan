@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { neighbourhoodProfile } from './neighbourhoods';
+import { loadContentDir } from '../content/loader';
+import { historicalArea } from './areas';
+import { neighbourhoodProfile as profile } from './neighbourhoods';
+import type { City } from './historyTypes';
+
+const content = loadContentDir('content');
+/** A district on its own sourced figures, as the game calls it. */
+const neighbourhoodProfile = (city: City, name: string, year: number, laws: string[] = []) =>
+  profile(city, name, year, laws, undefined, historicalArea(content, city, name, year));
 
 describe('historical neighborhood modifiers', () => {
   it('models discriminatory housing access and later fair-housing protections', () => {

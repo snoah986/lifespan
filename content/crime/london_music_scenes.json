@@ -1,0 +1,138 @@
+{
+ "kind": "music_scenes",
+ "id": "london_music_scenes",
+ "city": "london",
+ "scenes": [
+  {
+   "id": "ldn_sound_system",
+   "genre": "sound_system",
+   "from": 1978,
+   "to": 1989,
+   "platforms": [
+    "sound systems",
+    "cassettes"
+   ],
+   "gatekeepers": [
+    "the man who owns the sound",
+    "a record-shop counter"
+   ],
+   "ladder": [
+    "bedroom tapes",
+    "a turn on the mic",
+    "a dubplate people ask for",
+    "an independent single",
+    "a proper record deal"
+   ],
+   "policing": [
+    "Dances are closed down on noise and licensing grounds."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ldn_jungle_garage",
+   "genre": "jungle_and_garage",
+   "from": 1990,
+   "to": 2001,
+   "platforms": [
+    "pirate radio",
+    "tape packs"
+   ],
+   "gatekeepers": [
+    "the pirate station manager",
+    "a rave promoter"
+   ],
+   "ladder": [
+    "bedroom tapes",
+    "a graveyard slot on pirate radio",
+    "a tape pack appearance",
+    "an independent twelve-inch",
+    "a proper record deal"
+   ],
+   "policing": [
+    "Pirate transmitters are seized and stations move roof."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ldn_grime",
+   "genre": "grime",
+   "from": 2002,
+   "to": 2011,
+   "platforms": [
+    "pirate radio",
+    "mixtapes",
+    "DVD series"
+   ],
+   "gatekeepers": [
+    "the pirate station manager",
+    "the man with the video camera"
+   ],
+   "ladder": [
+    "bedroom recordings",
+    "a pirate radio set",
+    "a mixtape that travels",
+    "an independent deal",
+    "a major deal and a tour"
+   ],
+   "policing": [
+    "Venues are asked for performers' details on a police risk form before a show."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ldn_drill",
+   "genre": "uk_drill",
+   "from": 2012,
+   "platforms": [
+    "online freestyle series",
+    "video sites",
+    "streaming"
+   ],
+   "gatekeepers": [
+    "the freestyle channel's producer",
+    "a playlist editor",
+    "an independent label"
+   ],
+   "ladder": [
+    "bedroom recordings",
+    "a freestyle series",
+    "a track that travels",
+    "an independent deal",
+    "a major deal and a tour"
+   ],
+   "policing": [
+    "Police ask for videos to be taken down.",
+    "Lyrics are read out in court as evidence."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  }
+ ]
+}

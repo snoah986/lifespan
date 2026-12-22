@@ -102,6 +102,7 @@ describe('crime', () => {
     const c = game.state.player.paths.crime;
     c.heat = 100;
     c.rank = 3;
+    recordCrimeCase(game.sim, { crimeType: 'burglary', forensicClues: ['trace evidence'] }); // no charge without evidence
     let arrest;
     for (let i = 0; i < 200 && !arrest; i++) arrest = tickPaths(game.sim).find((card) => card.eventId === 'path_arrest');
     expect(arrest).toBeDefined();
@@ -142,6 +143,9 @@ describe('crime', () => {
     const c = game.state.player.paths.crime;
     c.rank = 4;
     c.standing = 100;
+    tickPaths(game.sim);
+    expect(c.rank).toBe(4); // the organised end needs people: nobody runs it alone
+    c.crew = [1, 2, 3].map((i) => ({ npcId: `none${i}`, role: 'driver' as const, loyalty: 70 }));
     tickPaths(game.sim);
     expect(c.rank).toBe(5);
     expect(game.state.brokenAnchors).toContain('crime_syndicate_new_york');

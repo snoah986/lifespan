@@ -17,6 +17,7 @@ import { STREETS } from '../data/streets';
 import { neighbourhoodsOf } from '../world/countries';
 import type { City } from '../world/historyTypes';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { areaNow } from '../world/areas';
 import { cityEconomyOf } from './economy';
 import { homePrice } from './finance';
 import type { CatchId, Dwelling, DwellingKind, HomeListing, WorkId } from './homeTypes';
@@ -142,7 +143,7 @@ export function rentText(weekly: Money, city: City, day: Day): string {
 
 /** The area's pull on rent and price, from its own profile and any housing law in force. */
 function areaPressureBp(sim: Sim, city: City, area: string): number {
-  const profile = neighbourhoodProfile(city, area, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim, city));
+  const profile = neighbourhoodProfile(city, area, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim, city), areaNow(sim, area, city));
   return profile.rentBp + (city === sim.state.city ? sim.state.policyModifiers.housingCostBp : 0);
 }
 

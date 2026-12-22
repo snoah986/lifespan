@@ -1,0 +1,136 @@
+{
+ "kind": "music_scenes",
+ "id": "new_york_music_scenes",
+ "city": "new_york",
+ "scenes": [
+  {
+   "id": "nyc_park_jams",
+   "genre": "early_hip_hop",
+   "from": 1975,
+   "to": 1985,
+   "platforms": [
+    "park jams",
+    "cassettes"
+   ],
+   "gatekeepers": [
+    "the DJ who owns the speakers",
+    "a club booker"
+   ],
+   "ladder": [
+    "practice tapes",
+    "a turn at a park jam",
+    "a cassette people copy",
+    "an independent single",
+    "a proper record deal"
+   ],
+   "policing": [
+    "Jams are shut down for want of a permit."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "nyc_golden",
+   "genre": "ny_hip_hop",
+   "from": 1986,
+   "to": 2004,
+   "platforms": [
+    "late-night radio",
+    "mixtapes"
+   ],
+   "gatekeepers": [
+    "the late-night radio host",
+    "the mixtape DJ"
+   ],
+   "ladder": [
+    "practice tapes",
+    "a mixtape verse",
+    "a street single",
+    "an independent deal",
+    "a major deal and a tour"
+   ],
+   "policing": [
+    "Clubs drop rap nights after trouble at the door."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "nyc_blog",
+   "genre": "ny_hip_hop",
+   "from": 2005,
+   "to": 2014,
+   "platforms": [
+    "mixtape sites",
+    "video sites"
+   ],
+   "gatekeepers": [
+    "the mixtape DJ",
+    "a blog editor"
+   ],
+   "ladder": [
+    "bedroom recordings",
+    "a freestyle online",
+    "a mixtape that travels",
+    "an independent deal",
+    "a major deal and a tour"
+   ],
+   "policing": [
+    "Promoters are asked for extra security on rap bills."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "nyc_drill",
+   "genre": "ny_drill",
+   "from": 2015,
+   "platforms": [
+    "video sites",
+    "short video",
+    "streaming"
+   ],
+   "gatekeepers": [
+    "a producer with a following",
+    "a playlist editor"
+   ],
+   "ladder": [
+    "bedroom recordings",
+    "a freestyle series",
+    "a track that travels",
+    "an independent deal",
+    "a major deal and a tour"
+   ],
+   "policing": [
+    "Performers are dropped from festival bills on police advice.",
+    "Lyrics are offered to juries as evidence."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  }
+ ]
+}

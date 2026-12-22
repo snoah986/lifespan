@@ -6,6 +6,7 @@ import { kindName, rentText, roomRent } from '../../systems/homeMarket';
 import { haveRound, houseWarming, improveHome, knockNextDoor, lodgerBlocker, lodgerGoes, marksHere, neighboursOf, takeLodger, visitBlocker, warmingOffer, worksFor } from '../../systems/homeLife';
 import { household, placeOf } from '../../systems/homeState';
 import { neighbourhoodProfile } from '../../world/neighbourhoods';
+import { areaNow } from '../../world/areas';
 import { Facts } from '../kit';
 import { Portrait } from '../frame/Portrait';
 import { subjectOf } from '../frame/YouPanel';
@@ -27,7 +28,7 @@ export function HomeLifeTab({ game, say }: { game: Game; say: Say }) {
   const marks = marksHere(s);
   const works = mine && adult ? worksFor(game.sim, d, place.status !== 'own') : [];
   const warming = warmingOffer(game.sim);
-  const area = neighbourhoodProfile(d.city, d.area, yearOfDay(s.day), s.activeLaws);
+  const area = neighbourhoodProfile(d.city, d.area, yearOfDay(s.day), s.activeLaws, undefined, areaNow(game.sim, d.area, d.city));
   const lodger = s.home?.lodger;
   const visit = visitBlocker(game.sim);
   return (

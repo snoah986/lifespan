@@ -14,7 +14,7 @@ import { justiceRulesAt } from '../world/historicalRuntime';
 /** Readable name for an offence recorded as a case or operation id. */
 export const OFFENCE_NAMES: Record<string, string> = {
   shoplift: 'shoplifting',
-  mugging: 'mugging',
+  mugging: 'robbery',
   fence: 'handling stolen goods',
   deal: 'dealing',
   burglary: 'burglary',
@@ -24,6 +24,9 @@ export const OFFENCE_NAMES: Record<string, string> = {
   heist: 'conspiracy to rob',
   protection: 'blackmail',
   smuggling: 'smuggling',
+  supply_line: 'conspiracy to supply',
+  knife_possession: 'carrying a knife',
+  knife_attack: 'wounding',
   syndicate: 'organised crime',
   gang_conflict: 'violent disorder',
   joint_enterprise: 'joint enterprise',

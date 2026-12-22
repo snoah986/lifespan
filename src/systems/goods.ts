@@ -9,6 +9,7 @@ import { addMoney, clamp, isAlive, newId, playerAge, type Sim } from '../engine/
 import { formatMoney, fromContent, multiply, neg, roundToCoin, type Money } from '../engine/money';
 import { neighbourhoodsOf } from '../world/countries';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { areaNow } from '../world/areas';
 import type { DevicesPack, InventoryItem, ItemsPack, ShopsPack } from '../contracts/fame';
 import type { ActionOutcome } from '../contracts/actions';
 import type { ShopState } from '../engine/state';
@@ -227,7 +228,7 @@ export function goodsMonthly(sim: Sim): void {
     return;
   }
   if (!POCKET.has(d.kind)) return;
-  const exposure = neighbourhoodProfile(s.city, s.player.neighbourhood, yearOfDay(s.day), s.activeLaws).crimeExposureBp;
+  const exposure = neighbourhoodProfile(s.city, s.player.neighbourhood, yearOfDay(s.day), s.activeLaws, undefined, areaNow(sim, s.player.neighbourhood)).crimeExposureBp;
   if (sideRng(sim, `theft:${s.day}`).chance(clamp(0.0025 + exposure / 500_000, 0.001, 0.01))) {
     delete s.phone;
     s.player.stress = clamp(s.player.stress + 3, 0, 100);

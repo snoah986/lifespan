@@ -7,6 +7,7 @@ import { dayFromYmd, yearOfDay } from '../engine/calendar';
 import { addMoney, isAlive, netWorth, playerAge, weeklyWage, type Sim } from '../engine/sim';
 import { inPrison, pathExtraIncome, serviceWage } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { areaNow } from '../world/areas';
 import { cityEconomyOf } from './economy';
 import { macroState, policyRateBp } from '../world/cycles';
 import { countryOfCity } from '../world/countries';
@@ -178,7 +179,7 @@ export interface HomePurchase {
 
 /** The numbers shown before buying: full price, cash needed, loan and monthly payment. */
 export function homePurchase(sim: Sim, rateType: 'fixed' | 'variable' | 'cash' = 'variable', price = homePrice(sim), area = sim.state.player.neighbourhood): HomePurchase {
-  const localAccessBp = neighbourhoodProfile(sim.state.city, area, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim)).housingAccessBp;
+  const localAccessBp = neighbourhoodProfile(sim.state.city, area, yearOfDay(sim.state.day), sim.state.activeLaws, cityEconomyOf(sim), areaNow(sim, area)).housingAccessBp;
   const depositRateBp = rateType === 'cash' ? 10_000 : Math.max(500, minDepositBp(sim.state.country, yearOfDay(sim.state.day)) - Math.round((sim.state.policyModifiers.housingAccessBp + localAccessBp) / 10));
   const deposit = rateType === 'cash' ? price : scale(price, BigInt(depositRateBp), 10_000n);
   const mortgage = sub(price, deposit);

@@ -16,14 +16,16 @@
 import { addYears, ymdFromDay, yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
 import { add, multiply, money, sub, zero } from '../engine/money';
-import { birthDayForAge, clamp, createNpc, write, type Sim } from '../engine/sim';
+import { birthDayForAge, clamp, createNpc, playerAge, write, type Sim } from '../engine/sim';
 import { openCases, recordCrimeCase } from '../engine/justiceLedger';
 import { evidenceFromClues, fileIncident, incidentKindForCrime, modelMugging } from '../systems/investigation';
 import { applyCrimeShock, type CrimeShockKind } from '../systems/economy';
 import type { AttributeId } from '../engine/attributes';
 import type { Card } from '../engine/state';
 import { leavePath, nudge } from './effects';
-import { isYouth, offenceName, youthCourtName } from '../systems/youthJustice';
+import { offenceName } from '../systems/youthJustice';
+import { besideYou, evidenceAgainst, policeCar, triedAsYouth, youthCourt } from '../systems/localJustice';
+import { afterOperation, crewRecruit, placeFor, streetNeeds } from './street';
 import { addToStash, awe, card, cash, crimeHeat, heatOf, imprison, letter, paths, pay, progress, roll, skill, yieldOf, type ActionDef, type PathPerformance } from './paths';
 import type { ContactKind, CrewMember, CrewRole, PathState } from './types';
 import {
@@ -47,6 +49,7 @@ import {
   localBribeAvailable,
   opsecOf,
   poachOdds,
+  rivalName,
   prepBonus,
   prepLevel,
   taskforceForms,
@@ -105,6 +108,7 @@ export const OPERATIONS: readonly OpDef[] = [
   { id: 'heist', label: () => 'Plan a heist', hint: 'Months of planning for one night. Needs three in the crew, one of them a fixer.', rank: 3, needs: (_s, c) => (crewOf(c).length >= 3 && hasRole(c, 'fixer') ? undefined : 'Needs a crew of three, including a fixer.'), odds: 0.58, take: [8, 25], heat: 30, standing: 30, danger: 0.06, attrs: ['analytical', 'assertiveness', 'coordination'] },
   { id: 'protection', label: () => 'Run a protection racket', hint: 'Shops pay so nothing happens to their windows. Steady money for a year. Needs muscle.', rank: 3, needs: (_s, c) => (hasRole(c, 'muscle') ? undefined : 'Needs muscle in the crew.'), odds: 0.7, take: [2, 5], heat: 16, standing: 20, danger: 0.05, attrs: ['assertiveness', 'manipulation'] },
   { id: 'smuggling', label: () => 'Smuggle through the docks', hint: 'Containers, lorries, a customs officer looking the other way. Needs a customs or port contact.', rank: 4, needs: (sim) => (hasContact(sim, 'customs') || hasContact(sim, 'port') ? undefined : 'Needs a customs or port contact on the payroll.'), odds: 0.66, take: [10, 30], heat: 18, standing: 26, attrs: ['networking', 'analytical'] },
+  { id: 'supply_line', label: (sim) => (yearOfDay(sim.state.day) >= 2008 ? 'Run a line out of town' : 'Supply the next town'), hint: 'The phone rings somewhere smaller than here. Somebody younger than you gets on the train. You will tell yourself they offered.', rank: 2, needs: (sim) => streetNeeds(sim, 'supply_line'), odds: 0.7, take: [2.5, 6], heat: 17, standing: 20, danger: 0.03, attrs: ['networking', 'assertiveness'] },
   { id: 'syndicate', label: () => 'Syndicate business', hint: 'Other people’s crews, your percentage. The work of a boss.', rank: 5, odds: 0.7, take: [20, 60], heat: 20, standing: 20, attrs: ['assertiveness', 'networking', 'manipulation'] },
 ];
 
@@ -117,14 +121,29 @@ const OP_SHOCKS: Readonly<Partial<Record<string, CrimeShockKind>>> = {
   syndicate: 'syndicate',
 };
 
+function operationOdds(sim: Sim, op: OpDef, done: number): number {
+  const c = paths(sim).crime;
+  const crewBonus = crewOf(c).length * 0.02 + (hasRole(c, 'lookout') ? 0.04 : 0);
+  const degreeBonus = op.id === 'fraud' && sim.state.player.education.level >= 3 ? 0.08 : 0;
+  return op.odds + skill(sim, op.attrs) * 0.2 + degreeBonus + Math.min(0.1, done * 0.01) + crewBonus - c.heat / 300 - (c.solo && op.rank >= 3 ? 0.1 : 0);
+}
+
+/** What a job risks, for the crime page to put into words. */
+export function operationRisk(sim: Sim, actionId: string): { heat: number; odds: number; danger?: number } | undefined {
+  const op = OPERATIONS.find((o) => `crime_op_${o.id}` === actionId);
+  return op && { heat: op.heat, odds: operationOdds(sim, op, paths(sim).crime.expertise?.[op.id] ?? 0), danger: op.danger };
+}
+
+/** An outsider's way in is paper, not corners: fraud opens to them a rung earlier. */
+const opRank = (sim: Sim, op: OpDef): number => (op.id === 'fraud' && sim.state.streets?.route === 'outsider' ? 1 : op.rank);
+
 function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
   const c = paths(sim).crime;
   c.operations++;
   const done = ((c.expertise ??= {})[op.id] = (c.expertise[op.id] ?? 0) + 1);
-  const crewBonus = crewOf(c).length * 0.02 + (hasRole(c, 'lookout') ? 0.04 : 0);
-  const degreeBonus = op.id === 'fraud' && sim.state.player.education.level >= 3 ? 0.08 : 0;
-  const odds = op.odds + skill(sim, op.attrs) * 0.2 + degreeBonus + Math.min(0.1, done * 0.01) + crewBonus - c.heat / 300 - (c.solo && op.rank >= 3 ? 0.1 : 0);
+  const odds = operationOdds(sim, op, done);
   const name = op.label(sim);
+  const place = placeFor(sim, op.id);
   if (op.danger && sim.rng.events.chance(op.danger)) {
     const p = sim.state.player;
     p.health = clamp(p.health - 12, 0, 100);
@@ -139,7 +158,7 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
     if (op.id === 'mugging') {
       modelMugging(sim, {
         offenderIds: caseFile.perpetratorIds,
-        summary: `A mugging reported near ${sim.state.player.neighbourhood}: a wallet and phone taken on the street.`,
+        summary: `A robbery reported near ${place.label}: a wallet${yearOfDay(sim.state.day) >= 1995 ? ' and phone' : ''} taken on the street.`,
       });
     } else {
       const evidence = evidenceFromClues(caseFile.forensicClues, caseFile.witnessIds);
@@ -148,28 +167,35 @@ function runOperation(sim: Sim, op: OpDef, perf?: PathPerformance): Card[] {
         sim,
         {
           kind: incidentKindForCrime(op.id),
-          place: { where: sim.state.city, neighbourhood: sim.state.player.neighbourhood, country: sim.state.country },
+          place: { where: sim.state.city, neighbourhood: place.district, country: sim.state.country },
           offenderIds: caseFile.perpetratorIds,
           evidence,
           severity: op.rank >= 3 ? 4 : 2,
-          summary: `${name}: a reported offence investigated by police.`,
+          summary: `${name}, ${place.label}: reported to police.`,
           jurisdiction: 'police',
         },
         { actionId: 'crime_operation' },
       );
     }
     c.successes++;
-          nudge(c, { standing: progress(c, op.standing), heat: crimeHeat(sim, op.heat, perf) });
+    const street = afterOperation(sim, op.id, place, true);
+    nudge(c, { standing: progress(c, op.standing), heat: crimeHeat(sim, op.heat, perf) });
     const shockKind = OP_SHOCKS[op.id];
     if (shockKind) applyCrimeShock(sim, shockKind, { actor: { type: 'player' }, origin: 'player_choice', label: name });
     if (op.id === 'protection') c.racket = { weekly: multiply(awe(sim), 0.3 + c.rank * 0.1), until: addYears(sim.state.day, 1) };
     for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty + 3, 0, 100);
-    return [card(sim, 'path_crime', name, `It comes off. Your end is ${cash(sim, take)}, in the stash until it can be cleaned.${op.id === 'protection' ? ' The shops on the parade will be paying every week from now on.' : ''}`, { significance: op.rank >= 3 ? 4 : 2 })];
+    return [card(sim, 'path_crime', name, `${place.label.charAt(0).toUpperCase()}${place.label.slice(1)}. It comes off. Your end is ${cash(sim, take)}, in the stash until it can be cleaned.${op.id === 'protection' ? ' The shops on the parade will be paying every week from now on.' : ''}${street}`, { significance: op.rank >= 3 ? 4 : 2 })];
   }
   c.setbacks++;
-        nudge(c, { standing: -Math.round(op.standing / 3), heat: crimeHeat(sim, op.heat * 1.8, perf) });
+  afterOperation(sim, op.id, place, false);
+  // Somebody saw a face: that is a case, and now there is something to charge on.
+  if (sim.rng.events.chance(0.6)) {
+    const seen = recordCrimeCase(sim, { crimeType: op.id, perpetratorIds: [sim.state.player.id], forensicClues: ['a statement with a description in it'], witnessIds: [] });
+    fileIncident(sim, { kind: incidentKindForCrime(op.id), place: { where: sim.state.city, neighbourhood: place.district, country: sim.state.country }, offenderIds: [sim.state.player.id], evidence: evidenceFromClues(seen.forensicClues), severity: op.rank >= 3 ? 4 : 2, summary: `${name}, ${place.label}: attempted, and seen.`, jurisdiction: 'police' }, { actionId: op.id === 'mugging' ? 'modelled_mugging' : 'crime_operation' });
+  }
+  nudge(c, { standing: -Math.round(op.standing / 3), heat: crimeHeat(sim, op.heat * 1.8, perf) });
   for (const m of crewOf(c)) m.loyalty = clamp(m.loyalty - 5, 0, 100);
-  return [card(sim, 'path_crime', `${name}: it went wrong`, 'Someone was early, someone was late, and someone saw your face. You get away with nothing but a description.', { significance: op.rank >= 3 ? 4 : 2 })];
+  return [card(sim, 'path_crime', `${name}: it went wrong`, `${place.label.charAt(0).toUpperCase()}${place.label.slice(1)}. Someone was early, someone was late, and someone saw your face. You get away with nothing but a description.`, { significance: op.rank >= 3 ? 4 : 2 })];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -386,6 +412,9 @@ export function crimeEndgame(sim: Sim, id: EndgameId): Card[] {
   return [card(sim, 'path_crime', 'The long view', 'You name a successor, keep a cut and spend the first quiet week of your adult life doing nothing at all.', { significance: 5 })];
 }
 
+/** Is a real crew behind this rival slot? (True for saves that have not named theirs yet.) */
+const bound = (sim: Sim, id: string): boolean => { const r = paths(sim).crime.crimeScale?.rivals; return !r || Boolean(r[id]); };
+
 export function crimeDeepActions(): ActionDef[] {
   const active = (sim: Sim) => paths(sim).crime.active;
   const ops: ActionDef[] = OPERATIONS.map((op) => ({
@@ -394,8 +423,8 @@ export function crimeDeepActions(): ActionDef[] {
     group: 'Jobs',
     label: op.label,
     hint: op.hint,
-    show: (sim: Sim) => active(sim) && paths(sim).crime.rank >= Math.max(0, op.rank - 1),
-    blocker: (sim: Sim) => (paths(sim).crime.rank < op.rank ? `Needs standing as ${op.rank >= 4 ? 'a lieutenant' : op.rank >= 3 ? 'a fixer' : 'a regular'} first.` : op.needs?.(sim, paths(sim).crime)),
+    show: (sim: Sim) => active(sim) && paths(sim).crime.rank >= Math.max(0, opRank(sim, op) - 1),
+    blocker: (sim: Sim) => (paths(sim).crime.rank < opRank(sim, op) ? `Needs standing as ${op.rank >= 4 ? 'a lieutenant' : op.rank >= 3 ? 'a fixer' : 'a regular'} first.` : op.needs?.(sim, paths(sim).crime)),
     run: (sim: Sim, perf?: PathPerformance) => runOperation(sim, op, perf),
   }));
   const people: ActionDef[] = [
@@ -412,7 +441,8 @@ export function crimeDeepActions(): ActionDef[] {
         const c = paths(sim).crime;
         const role = recruitRole(sim, c);
         const rng = sim.rng.npc;
-        const npc = createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(18, 45)), context: 'other', bond: 'acquaintance', occupation: `crew ${role}`, relationship: 20 });
+        // Your own people first; strangers only when there is nobody left on the wall.
+        const npc = crewRecruit(sim) ?? createNpc(sim, rng, { birthDay: birthDayForAge(sim, rng, rng.int(18, 45)), context: 'other', bond: 'acquaintance', occupation: `crew ${role}`, relationship: 20 });
         (c.crew ??= []).push({ npcId: npc.id, role, loyalty: 50 + Math.round(skill(sim, ['charisma', 'assertiveness']) * 20) });
         log(sim, { kind: 'system', title: 'New face in the crew', text: `${npc.firstName} ${npc.surname} comes in as ${ROLE_LABEL[role]}.`, significance: 2, npcIds: [npc.id], eventId: 'crime_crew' });
         return [card(sim, 'path_crime', 'A new face', `${npc.firstName} ${npc.surname} comes recommended as ${role === 'muscle' ? 'muscle' : `a ${ROLE_LABEL[role]}`}. You buy a drink, ask nothing directly, and shake on it.`, { significance: 2 })];
@@ -711,7 +741,7 @@ export function crimeDeepActions(): ActionDef[] {
         nudge(c, { heat: 14 });
         sim.state.player.stress = clamp(sim.state.player.stress + 5, 0, 100);
         if (sim.rng.events.chance(0.35)) sim.state.player.health = clamp(sim.state.player.health - 7, 0, 100);
-        return [card(sim, 'path_crime', 'Pushed back', 'The push fails. A crew member is hurt, the street is watching, and the police have another reason to ask questions.', { significance: 4, interrupt: 'danger' })];
+        return [card(sim, 'path_crime', 'Pushed back', `The push fails. ${crewOf(c).length ? 'One of your own is hurt' : 'You come away on your own, with nothing to show for it'}, the street is watching, and the police have another reason to ask questions.`, { significance: 4, interrupt: 'danger' })];
       },
     },
     {
@@ -745,9 +775,9 @@ export function crimeDeepActions(): ActionDef[] {
       id: `crime_faction_sitdown_${faction.id}`,
       path: 'crime',
       group: 'Crew and turf',
-      label: () => `Ask ${faction.name} for a sit-down`,
+      label: (sim) => `Ask ${rivalName(paths(sim).crime, faction.id)} for a sit-down`,
       hint: 'Bring a trusted fixer, offer tribute or give up a little turf, and try to stop the feud for a year.',
-      show: (sim) => active(sim) && paths(sim).crime.rank >= 1 && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) !== 'allied' && (paths(sim).crime.crimeScale?.factions[faction.id] ?? 0) < 0,
+      show: (sim) => active(sim) && bound(sim, faction.id) && paths(sim).crime.rank >= 1 && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) !== 'allied' && (paths(sim).crime.crimeScale?.factions[faction.id] ?? 0) < 0,
       blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 3).units ? undefined : `A sit-down needs ${cash(sim, multiply(awe(sim), 3))} for tribute and the fixer.`,
       run: (sim) => {
         const c = paths(sim).crime;
@@ -760,40 +790,40 @@ export function crimeDeepActions(): ActionDef[] {
           scale.factionPacts![faction.id] = { kind: 'truce', until: addYears(sim.state.day, 1) };
           scale.turf = Math.max(0, (scale.turf ?? 20) - 4);
           nudge(c, { heat: -10 });
-          return [card(sim, 'path_crime', 'A quiet table', `The tribute is paid and ${faction.name} agree to a year's truce. You give up a little ground; the crew gets a quieter stretch.`, { significance: 3 })];
+          return [card(sim, 'path_crime', 'A quiet table', `The tribute is paid and ${rivalName(c, faction.id)} agree to a year's truce. You give up a little ground; the crew gets a quieter stretch.`, { significance: 3 })];
         }
         scale.factions[faction.id] = clamp(relation - 12, -100, 100);
         nudge(c, { heat: 7 });
         for (const member of crewOf(c)) member.loyalty = clamp(member.loyalty - 3, 0, 100);
-        return [card(sim, 'path_crime', 'The sit-down breaks up', `${faction.name} take the tribute and leave without a deal. Your own crew ask why they should trust the next promise.`, { significance: 3 })];
+        return [card(sim, 'path_crime', 'The sit-down breaks up', `${rivalName(c, faction.id)} take the tribute and leave without a deal. Your own crew ask why they should trust the next promise.`, { significance: 3 })];
       },
     },
     {
       id: `crime_faction_alliance_${faction.id}`,
       path: 'crime', group: 'Crew and turf',
-      label: () => `Offer ${faction.name} an alliance`,
+      label: (sim) => `Offer ${rivalName(paths(sim).crime, faction.id)} an alliance`,
       hint: 'A good relationship can turn into a two-year joint venture. More money, more people tied to the same case.',
-      show: (sim) => active(sim) && paths(sim).crime.rank >= 1 && (paths(sim).crime.crimeScale?.factions[faction.id] ?? 0) >= 20 && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) !== 'allied',
+      show: (sim) => active(sim) && bound(sim, faction.id) && paths(sim).crime.rank >= 1 && (paths(sim).crime.crimeScale?.factions[faction.id] ?? 0) >= 20 && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) !== 'allied',
       blocker: (sim) => sim.state.player.money.units >= multiply(awe(sim), 4).units ? undefined : `Needs ${cash(sim, multiply(awe(sim), 4))} for the first shared score.`,
       run: (sim, perf) => {
         const c = paths(sim).crime; const scale = ensureScale(c); const relation = scale.factions[faction.id] ?? 0;
         pay(sim, multiply(awe(sim), -4));
         if (!roll(sim, 0.5 + relation / 400 + skill(sim, ['charisma', 'networking']) * 0.15, perf)) {
           scale.factions[faction.id] = clamp(relation - 14, -100, 100); nudge(c, { heat: 4 });
-          return [card(sim, 'path_crime', 'The offer gets turned down', `${faction.name} take the money for the meeting and keep their own people. Trust slips, and the cash is gone.`, { significance: 2 })];
+          return [card(sim, 'path_crime', 'The offer gets turned down', `${rivalName(c, faction.id)} take the money for the meeting and keep their own people. Trust slips, and the cash is gone.`, { significance: 2 })];
         }
         scale.factions[faction.id] = clamp(relation + 30, -100, 100);
         scale.factionPacts![faction.id] = { kind: 'alliance', until: addYears(sim.state.day, 2) };
         nudge(c, { standing: 5, heat: 3 });
-        return [card(sim, 'path_crime', 'A deal between crews', `${faction.name} agree to work together for two years. The next shared score can pay well; everyone now shares the same risk.`, { significance: 3 })];
+        return [card(sim, 'path_crime', 'A deal between crews', `${rivalName(c, faction.id)} agree to work together for two years. The next shared score can pay well; everyone now shares the same risk.`, { significance: 3 })];
       },
     },
     {
       id: `crime_faction_joint_${faction.id}`,
       path: 'crime', group: 'Crew and turf',
-      label: () => `Run a joint score with ${faction.name}`,
+      label: (sim) => `Run a joint score with ${rivalName(paths(sim).crime, faction.id)}`,
       hint: 'Share the take and the heat. If trust breaks, both crews may end up in the same case file.',
-      show: (sim) => active(sim) && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) === 'allied',
+      show: (sim) => active(sim) && bound(sim, faction.id) && factionDiplomacy(paths(sim).crime, faction.id, sim.state.day) === 'allied',
       run: (sim, perf) => {
         const c = paths(sim).crime; const scale = ensureScale(c); const relation = scale.factions[faction.id] ?? 50;
         const gross = multiply(awe(sim), 8 + sim.rng.events.next() * 8);
@@ -810,7 +840,7 @@ export function crimeDeepActions(): ActionDef[] {
           if (!openCases(sim).some((caseFile) => caseFile.crimeType === 'joint_enterprise' && caseFile.perpetratorIds.includes(sim.state.player.id))) {
             recordCrimeCase(sim, { crimeType: 'joint_enterprise', perpetratorIds: [sim.state.player.id, ...crewOf(c).map((member) => member.npcId)], forensicClues: ['shared crew messages', 'money trail from a joint score'], witnessIds: witness && witness.loyalty < 45 ? [witness.npcId] : [] });
           }
-          return [card(sim, 'path_crime', 'The alliance cracks', `${faction.name} take the best share and leave you with a paper trail. The crews are now rivals, and a shared case may follow.`, { significance: 5, interrupt: 'danger' })];
+          return [card(sim, 'path_crime', 'The alliance cracks', `${rivalName(c, faction.id)} take the best share and leave you with a paper trail. The crews are now rivals, and a shared case may follow.`, { significance: 5, interrupt: 'danger' })];
         }
         const shared = multiply(gross, 0.5); addToStash(sim, c, shared);
         scale.factions[faction.id] = clamp(relation + 5, -100, 100);
@@ -1469,10 +1499,11 @@ export function arrestCard(sim: Sim): Card {
   const top = multiply(awe(sim), 15);
   const can = (m: ReturnType<typeof awe>) => s.player.money.units >= m.units;
   const offence = offenceName(sim);
-  const youth = isYouth(sim);
-  const courtNote = youth ? ` Because you are under 18, the case goes to the ${youthCourtName(sim)} and an appropriate adult will sit with you.` : '';
+  const youth = triedAsYouth(sim);
+  const beside = besideYou(sim);
+  const courtNote = `${youth ? ` ${playerAge(sim) < 18 ? 'Because of your age' : 'Because you are not yet settled in life, in the court’s words,'} the case goes to the ${youthCourt(sim)}.` : ''}${beside ? ` There will be ${beside} with you.` : ''}`;
   return {
-    ...card(sim, 'path_arrest', `Charged: ${offence}`, write(sim, `A knock at six in the morning: two detectives, a warrant and a {{uk:Black Maria|us:squad car}} at the kerb. After a long day in an interview room you are charged with ${offence}.${courtNote}${c.rank >= 2 ? ' They know more about your business than you would like.' : ''} First, who is going to defend you?`), { significance: 4, interrupt: 'danger' }),
+    ...card(sim, 'path_arrest', `Charged: ${offence}`, write(sim, `A knock at six in the morning: two detectives, a warrant and ${policeCar(sim)} at the kerb. After a long day in an interview room you are charged with ${offence}.${courtNote}${c.rank >= 2 ? ' They know more about your business than you would like.' : ''} First, who is going to defend you?`), { significance: 4, interrupt: 'danger' }),
     choices: [
       { id: 'duty', label: byRegion(s.region, { uk: 'The duty solicitor', us: 'The public defender', de: 'A court-appointed defence lawyer' }), hint: 'Free, overworked, and meeting you for the first time this morning.' },
       ...(can(good) ? [{ id: 'brief', label: `A good ${byRegion(s.region, { uk: 'brief', us: 'lawyer', de: 'Anwalt' })} (${cash(sim, good)})`, hint: 'Better odds in court and a better deal on a plea.' }] : []),
@@ -1484,8 +1515,10 @@ export function arrestCard(sim: Sim): Card {
 export function trialCard(sim: Sim): Card {
   const c = paths(sim).crime;
   const offence = offenceName(sim);
-  const youth = isYouth(sim);
-  const where = youth ? ` In the ${youthCourtName(sim)} an appropriate adult sits beside you.` : '';
+  const beside = besideYou(sim);
+  const strength = evidenceAgainst(sim).strength;
+  const held = strength >= 110 ? ' They have a great deal: things in bags, and people who saw.' : strength >= 60 ? ' They have something in a bag and somebody who will say so.' : strength >= 20 ? ' It is thinner than they are pretending.' : ' There is almost nothing in it.';
+  const where = `${triedAsYouth(sim) ? ` The hearing is in the ${youthCourt(sim)}${beside ? `, with ${beside} beside you` : ''}.` : ''}${held}`;
   const choices: Card['choices'] = [
     { id: 'plead_guilty', label: 'Plead guilty', hint: 'A lighter sentence, and it is over sooner.' },
     { id: 'fight', label: 'Fight it in court', hint: 'Walk free, or go down for longer. A good lawyer helps.' },

@@ -1,0 +1,44 @@
+# Fictional crew names and street voice for the crime layer (docs/CRIME_REDESIGN.md §5, §10; C-CR-04, C-CR-06).
+# Every name is invented. No real gang, firm, family or estate is named, and none may be added.
+kind: grammar
+id: crime_streets
+description: Invented crew names per city and era, and short lines in local voice.
+rules:
+  crew_name_ldn_firm:
+    - "the {{Pettifer|Stannard|Mundy|Thackray|Prewett|Gossage|Tidmarsh|Hallam|Kemble|Ludlow}} firm"
+    - "the {{Pettifer|Stannard|Mundy|Thackray|Prewett|Gossage|Tidmarsh|Hallam|Kemble|Ludlow}} brothers"
+  crew_name_ldn_estate:
+    - "the {{Larkspur|Tallow|Osier|Cinder|Quarry|Saltbox|Brindle|Lantern}} {{Court|Walk|House|Point}} lot"
+    - "the {{Gossage|Tidmarsh|Hallam|Kemble|Mundy|Sorrell}} firm"
+    - "the {{Third Floor|Top Deck|Garages|Boiler House|Long Landing}} boys"
+  crew_name_ldn_crew:
+    - "{{Tallow|Cinder|Osier|Quarry|Brindle|Lantern|Marl|Saltbox}} {{Block|Yard|Road|Bridge}}"
+    - "the {{Night Bus|Back Stairs|Chain Link|Low Lights|Shutter}} crew"
+    - "the {{Sorrell|Dacre|Hallam|Winstone|Kemble}} firm"
+  crew_name_ldn_postcode:
+    - "{{Tallow|Cinder|Osier|Quarry|Brindle|Lantern|Marl|Saltbox|Pewter|Flint|Alder|Bracken}} {{Block|Yard|Road|Side|Gate}}"
+    - "{{Dead End|Last Stop|Top Deck|No Signal|Low Lights|Lift's Broken|Back Stairs}}"
+  crew_name_nyc_family:
+    - "the {{Marchesani|Taglieri|Sorrenti|Bellavance|Calabrone|Petrakis}} family"
+    - "the {{Avenue Kings|Copper Lions|Night Sparrows|Rooftop Dukes|Tin Saints}}"
+  crew_name_nyc_crisis:
+    - "the {{Rooftop Dukes|Copper Lions|Ash Street Kings|Burnt Block Saints|Tin Saints|Third Rail Barons}}"
+    - "the {{Marchesani|Taglieri|Sorrenti|Calabrone}} family"
+  crew_name_nyc_corner:
+    - "the {{Blue Stoop|Red Awning|Payphone|Four Corners|Steel Gate|Broken Light}} crew"
+    - "the {{Marchesani|Taglieri|Sorrenti|Bellavance}} family"
+  crew_name_nyc_block:
+    - "{{Stoop|Hydrant|Rooftop|Steel Gate|Back Court|Water Tower}} {{Side|Set|Boys}}"
+  crew_name_nyc_project:
+    - "{{Hydrant|Rooftop|Back Court|Water Tower|Elevator|Stairwell B|Side Door}} {{Gang|Set|Side}}"
+    - "{{Never Home|Broken Elevator|Top Floor|No Reply}}"
+  crew_name_ber_ring:
+    - "the {{Potsdam|Coal Yard|Cigarette|Sector|Ruin Street|Nylon}} ring"
+  crew_name_ber_gang:
+    - "the {{Hinterhof|Coal Cellar|Tram Shed|Canal Bank|Firewall|Back House}} {{boys|gang|bunch}}"
+  crew_name_ber_kiez:
+    - "the {{Hinterhof|Canal Bank|Depot|Platform Two|Back House|Lamplight}} {{boys|gang}}"
+    - "the {{Hallstein|Rosenow|Falkner|Brandis|Quast}} house"
+  crew_name_ber_crew:
+    - "{{Hinterhof|Depot|Platform Two|Canal|Spätkauf|Ringbahn|Block Seven}} {{Bande|Crew|Side}}"
+    - "the {{Hallstein|Rosenow|Falkner|Brandis|Quast|Lindauer}} house"

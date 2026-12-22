@@ -1,0 +1,303 @@
+{
+ "kind": "crime_eras",
+ "id": "new_york_crime_eras",
+ "city": "new_york",
+ "eras": [
+  {
+   "id": "nyc_families",
+   "from": 1945,
+   "to": 1969,
+   "crimeTypes": {
+    "drugs": 2500,
+    "organised": 5500,
+    "fraud": 1000,
+    "property": 5000,
+    "violence": 2000,
+    "exploitation": 500
+   },
+   "products": [
+    "numbers_and_goods",
+    "heroin"
+   ],
+   "styles": [
+    "family",
+    "gang"
+   ],
+   "ladders": [
+    {
+     "id": "nyc_family_ladder",
+     "style": "family",
+     "ranks": [
+      "associate",
+      "soldier",
+      "capo",
+      "boss"
+     ]
+    },
+    {
+     "id": "nyc_club_ladder",
+     "style": "gang",
+     "ranks": [
+      "junior",
+      "member",
+      "vice-president",
+      "president"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_nyc_family",
+   "knifeCarryBp": 800,
+   "note": "Waterfront and numbers families beside neighbourhood street clubs. Modelled: the opened sources cover housing, jobs and law for these years.",
+   "sources": [
+    {
+     "title": "Manhattan Projects: The Rise and Fall of Urban Renewal in Cold War New York",
+     "publisher": "Samuel Zipp (PDF hosted by Sholetteseminars)",
+     "url": "https://www.sholetteseminars.com/wp-content/uploads/2020/01/the-rise-and-fall-of-urban-rene.pdf"
+    },
+    {
+     "title": "New York City's Economy — A Perspective on its Problems",
+     "publisher": "Federal Reserve Bank of New York, Quarterly Review, Summer 1977",
+     "url": "https://www.newyorkfed.org/medialibrary/media/research/quarterly_review/1977v2/v2n2article8.pdf"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "nyc_crisis",
+   "from": 1970,
+   "to": 1983,
+   "crimeTypes": {
+    "drugs": 5000,
+    "organised": 5000,
+    "fraud": 1500,
+    "property": 5500,
+    "violence": 4000,
+    "exploitation": 1500
+   },
+   "products": [
+    "heroin"
+   ],
+   "styles": [
+    "gang",
+    "family"
+   ],
+   "ladders": [
+    {
+     "id": "nyc_crisis_ladder",
+     "style": "gang",
+     "ranks": [
+      "junior",
+      "member",
+      "war captain",
+      "president"
+     ]
+    },
+    {
+     "id": "nyc_crisis_family_ladder",
+     "style": "family",
+     "ranks": [
+      "associate",
+      "soldier",
+      "capo",
+      "boss"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_nyc_crisis",
+   "knifeCarryBp": 1200,
+   "note": "Fiscal crisis, fires and a police force cut by a fifth; federal racketeering law from 1970.",
+   "sources": [
+    {
+     "title": "The Impact of New York City's 1975 Fiscal Crisis on the Tuberculosis, HIV, and Homicide Syndemic",
+     "publisher": "PMC / National Library of Medicine",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1470515"
+    },
+    {
+     "title": "Justice Manual 9-110.000 — Organized Crime and Racketeering (RICO)",
+     "publisher": "U.S. Department of Justice",
+     "url": "https://www.justice.gov/jm/jm-9-110000-organized-crime-and-racketeering"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "nyc_corners",
+   "from": 1984,
+   "to": 1999,
+   "crimeTypes": {
+    "drugs": 7000,
+    "organised": 4000,
+    "fraud": 1500,
+    "property": 4500,
+    "violence": 6000,
+    "exploitation": 2500
+   },
+   "products": [
+    "crack"
+   ],
+   "styles": [
+    "crew",
+    "family"
+   ],
+   "ladders": [
+    {
+     "id": "nyc_corner_ladder",
+     "style": "crew",
+     "ranks": [
+      "lookout",
+      "runner",
+      "corner manager",
+      "boss"
+     ]
+    },
+    {
+     "id": "nyc_corner_family_ladder",
+     "style": "family",
+     "ranks": [
+      "associate",
+      "soldier",
+      "capo",
+      "boss"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_nyc_corner",
+   "knifeCarryBp": 1000,
+   "note": "The crack years and the long fall after 1990.",
+   "sources": [
+    {
+     "title": "DEA 1985–1990: The Crack Epidemic",
+     "publisher": "Drug Enforcement Administration",
+     "url": "https://www.dea.gov/sites/default/files/2018-07/1985-1990%20p%2058-67.pdf"
+    },
+    {
+     "title": "NYC crime report: Tackling crime, disorder and fear / NYPD in the 1990s",
+     "publisher": "NYC Police Department",
+     "url": "https://www.nyc.gov/html/nypd/html/home/POA/pdf/Tackling_Crime.pdf"
+    },
+    {
+     "title": "Crime Continues to Fall: Murder Down 60.2 Percent Since 1993",
+     "publisher": "NYC Mayor's Press Office",
+     "url": "https://www.nyc.gov/html/om/html/98a/pr006-98.html"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "nyc_blocks",
+   "from": 2000,
+   "to": 2009,
+   "crimeTypes": {
+    "drugs": 5000,
+    "organised": 2500,
+    "fraud": 3000,
+    "property": 3500,
+    "violence": 3500,
+    "exploitation": 2000
+   },
+   "products": [
+    "cocaine"
+   ],
+   "styles": [
+    "crew",
+    "network"
+   ],
+   "ladders": [
+    {
+     "id": "nyc_block_ladder",
+     "style": "crew",
+     "ranks": [
+      "younger",
+      "member",
+      "older",
+      "shot-caller"
+     ]
+    },
+    {
+     "id": "nyc_block_supply_ladder",
+     "style": "network",
+     "ranks": [
+      "driver",
+      "broker",
+      "partner",
+      "supplier"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_nyc_block",
+   "knifeCarryBp": 900,
+   "note": "Smaller block crews under heavy street stops.",
+   "sources": [
+    {
+     "title": "NYPD Tackling Crime (reused for NYPD/stop data)",
+     "publisher": "NYC Police Department",
+     "url": "https://www.nyc.gov/html/nypd/html/home/POA/pdf/Tackling_Crime.pdf"
+    },
+    {
+     "title": "Stop-and-Frisk Data",
+     "publisher": "NYCLU",
+     "url": "https://www.nyclu.org/data/stop-and-frisk-data"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "nyc_projects",
+   "from": 2010,
+   "crimeTypes": {
+    "drugs": 4500,
+    "organised": 2500,
+    "fraud": 4500,
+    "property": 3500,
+    "violence": 3500,
+    "exploitation": 2500
+   },
+   "products": [
+    "cocaine",
+    "pills"
+   ],
+   "styles": [
+    "crew",
+    "network"
+   ],
+   "ladders": [
+    {
+     "id": "nyc_project_ladder",
+     "style": "crew",
+     "ranks": [
+      "younger",
+      "member",
+      "older",
+      "shot-caller"
+     ]
+    },
+    {
+     "id": "nyc_supply_ladder",
+     "style": "network",
+     "ranks": [
+      "driver",
+      "broker",
+      "partner",
+      "supplier"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_nyc_project",
+   "knifeCarryBp": 900,
+   "note": "Block and building crews whose arguments start online; stops collapse after 2013 and shootings jump in 2020.",
+   "sources": [
+    {
+     "title": "Stop-and-Frisk Data",
+     "publisher": "NYCLU",
+     "url": "https://www.nyclu.org/data/stop-and-frisk-data"
+    },
+    {
+     "title": "The State of the City on Crime 2024",
+     "publisher": "Vital City",
+     "url": "https://www.vitalcitynyc.org/articles/vital-signs-state-of-the-city-on-crime-2024"
+    }
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

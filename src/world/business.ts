@@ -13,6 +13,7 @@ import type { RandomStream } from '../engine/rng';
 import { citySectorEconomy, currentMonthForEconomy, economySectorForBusiness, recordBusinessEconomyShock, tickCityEconomy } from './cityEconomy';
 import { cityName, countryOfCity, currencyOfCity, currencyOfCountry, neighbourhoodsOf } from './countries';
 import { neighbourhoodProfile } from './neighbourhoods';
+import { areaNow } from './areas';
 
 const ledger = (sim: Sim) => (sim.state.business ??= { companies: [], positions: [], marketAssets: [] });
 const currentCurrency = (sim: Sim): Currency => currencyOfCountry(sim.state.country);
@@ -94,7 +95,7 @@ export function businessLocationOptions(sim: Sim, city: BusinessCompany['city'] 
   const groups = neighbourhoodsOf(city, yearOfDay(sim.state.day));
   const names = [...new Set([...groups.working, ...groups.middle, ...groups.upper])];
   return names.map((neighbourhood) => {
-    const p = neighbourhoodProfile(city, neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws ?? []);
+    const p = neighbourhoodProfile(city, neighbourhood, yearOfDay(sim.state.day), sim.state.activeLaws ?? [], undefined, areaNow(sim, neighbourhood, city));
     const rentScore = p.rentBp + p.transitBp * 0.35;
     const flowScore = p.opportunityBp + p.transitBp - p.crimeExposureBp * 0.2;
     return { city, neighbourhood,
@@ -646,7 +647,7 @@ function operatingFlow(sim: Sim, c: BusinessCompany, disruption: boolean, custod
   const country = countryOfCity(c.city);
   const weekly = sim.economy.averageWeeklyEarnings(country, sim.state.day);
   const year = yearOfDay(sim.state.day);
-  const profile = neighbourhoodProfile(c.city, c.neighbourhood, year, sim.state.activeLaws ?? []);
+  const profile = neighbourhoodProfile(c.city, c.neighbourhood, year, sim.state.activeLaws ?? [], undefined, areaNow(sim, c.neighbourhood, c.city));
   const market = citySectorEconomy(sim, c.city, economySectorForBusiness(c.sector));
   const cityDemand = market ? clamp(market.outputBp / 10_000, 0.7, 1.35) * clamp(1 + market.confidence / 500, 0.75, 1.2) : 1;
   const demand = clamp((1 + (profile.opportunityBp + profile.transitBp - profile.crimeExposureBp * 0.2) / 50_000) * cityDemand, 0.55, 1.5);

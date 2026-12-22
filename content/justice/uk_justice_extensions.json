@@ -1,0 +1,324 @@
+{
+ "kind": "justice_extensions",
+ "id": "uk_justice_extensions",
+ "country": "UK",
+ "rules": [
+  {
+   "id": "uk_juvenile_court_before_1998",
+   "kind": "youth_court",
+   "label": "juvenile court",
+   "from": 1945,
+   "to": 1997,
+   "under18": true,
+   "note": "Children were already tried apart from adults; the name and exact powers of the time are not researched yet.",
+   "sources": [
+    {
+     "title": "Modelled on the later sourced rule; the period before it has no research entry yet",
+     "publisher": "LIFESPAN"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "uk_youth_court_10_17",
+   "kind": "youth_court",
+   "label": "youth court",
+   "from": 1998,
+   "under18": true,
+   "note": "Ages 10 to 17. Three magistrates or a district judge, no jury, no public; a parent or guardian must come if the child is under 16.",
+   "sources": [
+    {
+     "title": "Youth crime",
+     "publisher": "CPS",
+     "url": "https://www.cps.gov.uk/types-crime/youth-crime"
+    },
+    {
+     "title": "Criminal courts: Youth courts",
+     "publisher": "GOV.UK",
+     "url": "https://www.gov.uk/courts/youth-courts"
+    },
+    {
+     "title": "Young people and the law: age of criminal responsibility",
+     "publisher": "GOV.UK",
+     "url": "https://www.gov.uk/age-of-criminal-responsibility"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_appropriate_adult_under18",
+   "kind": "appropriate_adult",
+   "label": "appropriate adult",
+   "from": 1984,
+   "under18": true,
+   "note": "No interview of a child in police detention goes ahead without a parent, social worker or other responsible adult who is not police.",
+   "sources": [
+    {
+     "title": "Being an appropriate adult",
+     "publisher": "GOV.UK",
+     "url": "https://www.gov.uk/government/publications/guidance-for-appropriate-adults/being-an-appropriate-adult"
+    },
+    {
+     "title": "PACE Code C 2023 (accessible)",
+     "publisher": "GOV.UK",
+     "url": "https://www.gov.uk/government/publications/pace-code-c-2023/pace-code-c-2023-accessible"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_referral_order_2002",
+   "kind": "youth_disposal",
+   "label": "referral order",
+   "from": 2002,
+   "under18": true,
+   "maximumTermMonths": 12,
+   "note": "First conviction with a guilty plea: a contract with a youth offender panel instead of a punishment.",
+   "sources": [
+    {
+     "title": "House of Commons Home Affairs Committee, Minutes of Evidence, 25 Nov 2002",
+     "publisher": "UK Parliament",
+     "url": "https://publications.parliament.uk/pa/cm200203/cmselect/cmhaff/147/2120302.htm"
+    },
+    {
+     "title": "The Introduction of Referral Orders into the Youth Justice System: Final report",
+     "publisher": "Home Office (Kent repository)",
+     "url": "https://kar.kent.ac.uk/308/1/Uglow_Introduction_of_referral_2002.pdf"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_youth_rehab_order_2009",
+   "kind": "youth_disposal",
+   "label": "youth rehabilitation order",
+   "from": 2010,
+   "under18": true,
+   "maximumTermMonths": 36,
+   "note": "One community order with requirements, replacing a drawerful of older ones (in force 30 November 2009).",
+   "sources": [
+    {
+     "title": "Criminal Justice and Immigration Act 2008, Part 1",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/2008/4/part/1"
+    },
+    {
+     "title": "Justice Committee Written Evidence, 15 July 2009",
+     "publisher": "UK Parliament",
+     "url": "http://publications.parliament.uk/pa/cm200809/cmselect/cmjust/497/497we06.htm"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_detention_training_order_2000",
+   "kind": "youth_disposal",
+   "label": "detention and training order",
+   "from": 2000,
+   "under18": true,
+   "minimumTermMonths": 4,
+   "maximumTermMonths": 24,
+   "note": "Custody for a child: half inside, half under supervision.",
+   "sources": [
+    {
+     "title": "Sentencing Act 2020, cross-heading: Detention and training orders",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/2020/17/part/10/chapter/2/crossheading/detention-and-training-orders"
+    },
+    {
+     "title": "Crime and Disorder Act 1998 s.73",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/1998/37/section/73"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_joint_enterprise_before_2016",
+   "kind": "joint_enterprise",
+   "label": "joint enterprise, foresight enough",
+   "from": 1984,
+   "to": 2015,
+   "convictionChangeBp": 1500,
+   "note": "Before the Supreme Court changed it, foreseeing what somebody else might do could be enough to share the conviction.",
+   "sources": [
+    {
+     "title": "Modelled on the later sourced rule; the period before it has no research entry yet",
+     "publisher": "LIFESPAN"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "uk_jogee_joint_enterprise_2016",
+   "kind": "joint_enterprise",
+   "label": "joint enterprise after Jogee",
+   "from": 2016,
+   "convictionChangeBp": -1500,
+   "note": "R v Jogee, 18 February 2016: foresight is only evidence. The prosecution must show the person meant to help or encourage.",
+   "sources": [
+    {
+     "title": "R v Jogee (Appellant)",
+     "publisher": "UK Supreme Court",
+     "url": "https://www.supremecourt.uk/cases/uksc-2015-0015"
+    },
+    {
+     "title": "Secondary Liability: charging decisions on principals and accessories",
+     "publisher": "CPS",
+     "url": "https://www.cps.gov.uk/prosecution-guidance/secondary-liability-charging-decisions-principals-and-accessories"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_knife_repeat_minimum_2015",
+   "kind": "knife_minimum_term",
+   "label": "second knife conviction: six months",
+   "from": 2015,
+   "minimumTermMonths": 6,
+   "note": "Offences from 17 July 2015: a second conviction for carrying means at least six months for an adult, unless the circumstances are exceptional.",
+   "sources": [
+    {
+     "title": "Sentencing Act 2020 s.315",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/2020/17/section/315"
+    },
+    {
+     "title": "Knife and Offensive Weapon Sentencing Statistics Technical Guide",
+     "publisher": "GOV.UK",
+     "url": "https://www.gov.uk/government/publications/technical-guide-to-knife-possession-sentencing-statistics/knife-and-offensive-weapon-sentencing-statistics-technical-guide"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_knife_repeat_minimum_youth_2015",
+   "kind": "knife_minimum_term",
+   "label": "second knife conviction at 16 or 17: four months",
+   "from": 2015,
+   "minimumTermMonths": 4,
+   "under18": true,
+   "note": "The same rule for 16 and 17 year olds: at least a four-month detention and training order.",
+   "sources": [
+    {
+     "title": "Sentencing Act 2020 s.315",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/2020/17/section/315"
+    },
+    {
+     "title": "Knife and Offensive Weapon Sentencing Statistics Technical Guide",
+     "publisher": "GOV.UK / Ministry of Justice",
+     "url": "https://www.gov.uk/government/publications/technical-guide-to-knife-possession-sentencing-statistics/knife-and-offensive-weapon-sentencing-statistics-technical-guide"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_pace_search_1984",
+   "kind": "stop_and_search",
+   "label": "stop and search on reasonable grounds",
+   "from": 1984,
+   "to": 1993,
+   "searchRateBp": 900,
+   "note": "Police and Criminal Evidence Act 1984, section 1.",
+   "sources": [
+    {
+     "title": "Police and Criminal Evidence Act 1984 s.1",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/1984/60/section/1"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_section60_stop_search_1994",
+   "kind": "stop_and_search",
+   "label": "stop and search, section 60 areas",
+   "from": 1994,
+   "searchRateBp": 1400,
+   "note": "An inspector can authorise searches without suspicion in one place for up to 24 hours when serious violence is expected.",
+   "sources": [
+    {
+     "title": "Criminal Justice and Public Order Act 1994 s.60",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/1994/33/section/60"
+    },
+    {
+     "title": "Police and Criminal Evidence Act 1984 s.1",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/1984/60/section/1"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_svro_2023",
+   "kind": "violence_reduction_order",
+   "label": "Serious Violence Reduction Order (pilot, not London)",
+   "from": 2023,
+   "note": "Adults convicted over a blade can be searched without grounds in the four pilot forces. London is not one of them.",
+   "sources": [
+    {
+     "title": "Serious violence reduction orders: statutory guidance version 1",
+     "publisher": "GOV.UK / Home Office",
+     "url": "https://www.gov.uk/government/publications/serious-violence-reduction-orders-svros/serious-violence-reduction-orders-statutory-guidance-version-1-accessible"
+    },
+    {
+     "title": "PCSC Act 2022 (Commencement No. 6 and Piloting) Regulations 2023, Part 3",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/uksi/2023/387/part/3/made"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_modern_slavery_county_lines_2015",
+   "kind": "modern_slavery",
+   "label": "Modern Slavery Act: running children on a line",
+   "from": 2015,
+   "minimumTermMonths": 36,
+   "maximumTermMonths": 216,
+   "note": "In force 31 July 2015. Using children to carry drugs is prosecuted as exploitation, and a child made to do it has a defence.",
+   "sources": [
+    {
+     "title": "Modern Slavery Act 2015, Part 1",
+     "publisher": "legislation.gov.uk",
+     "url": "https://www.legislation.gov.uk/ukpga/2015/30/part/1"
+    },
+    {
+     "title": "Modern Slavery and human trafficking: offences and defences, including s.45",
+     "publisher": "CPS",
+     "url": "https://www.cps.gov.uk/prosecution-guidance/modern-slavery-and-human-trafficking-offences-and-defences-including-section-45"
+    },
+    {
+     "title": "County Lines Offending",
+     "publisher": "CPS",
+     "url": "https://www.cps.gov.uk/prosecution-guidance/county-lines-offending"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "uk_youth_record_2023",
+   "kind": "record_spent",
+   "label": "youth records spent sooner",
+   "from": 2023,
+   "under18": true,
+   "spentAfterMonths": 6,
+   "note": "Rehabilitation periods for under-18s were halved: six months after custody of under a year, two years after one to four.",
+   "sources": [
+    {
+     "title": "Guidance on the Rehabilitation of Offenders Act 1974 and the Exceptions Order 1975",
+     "publisher": "GOV.UK",
+     "url": "https://www.gov.uk/government/publications/new-guidance-on-the-rehabilitation-of-offenders-act-1974/guidance-on-the-rehabilitation-of-offenders-act-1974-and-the-exceptions-order-1975"
+    },
+    {
+     "title": "Rehabilitation Periods",
+     "publisher": "GOV.UK",
+     "url": "https://www.gov.uk/guidance/rehabilitation-periods"
+    }
+   ],
+   "confidence": "high"
+  }
+ ]
+}

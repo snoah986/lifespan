@@ -9,6 +9,7 @@
  *
  * Pure: reads state only.
  */
+import { AGE_RULES } from './ageRules';
 import { playerAge, type Sim } from './sim';
 import type { Card, SchoolLife } from './state';
 
@@ -35,11 +36,11 @@ const RULES: Partial<Record<DrawerTab, Rule>> = {
   career: { age: 13, what: 'Saturday jobs, then a career ladder.', inUse: (sim) => Boolean(sim.state.player.job) },
   fame: { age: 13, what: 'Public life: deals, beefs and the spotlight.', inUse: (sim) => sim.state.player.paths.fame.active },
   crime: {
-    age: 13,
-    what: 'The trade: street jobs, crew, heat and stash.',
+    age: AGE_RULES.crime,
+    what: 'The streets round you, and who runs on them.',
     inUse: (sim) => {
       const p = sim.state.player;
-      return p.paths.crime.active || p.paths.crime.heat > 0 || p.flags.includes('teen_hustler') || p.flags.includes('police_caution');
+      return Boolean(sim.state.streets?.grooming ?? sim.state.streets?.ties.some((t) => t.leftDay === undefined)) || p.paths.crime.active || p.paths.crime.heat > 0 || p.flags.includes('teen_hustler') || p.flags.includes('police_caution');
     },
   },
   business: { age: 16, what: 'Companies, shares and deals.', inUse: (sim) => (sim.state.business?.companies.some((c) => c.playerManaged) ?? false) },

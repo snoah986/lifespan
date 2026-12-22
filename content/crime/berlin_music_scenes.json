@@ -1,0 +1,103 @@
+{
+ "kind": "music_scenes",
+ "id": "berlin_music_scenes",
+ "city": "berlin",
+ "scenes": [
+  {
+   "id": "ber_breaks",
+   "genre": "early_deutschrap",
+   "from": 1985,
+   "to": 1996,
+   "platforms": [
+    "youth-centre jams",
+    "cassettes"
+   ],
+   "gatekeepers": [
+    "the youth-centre worker with the key",
+    "a jam organiser"
+   ],
+   "ladder": [
+    "practice tapes",
+    "a slot at a youth-centre jam",
+    "a tape people copy",
+    "an independent record",
+    "a proper record deal"
+   ],
+   "policing": [
+    "The youth centre closes at ten and means it."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ber_tapes",
+   "genre": "berlin_battle_rap",
+   "from": 1997,
+   "to": 2008,
+   "platforms": [
+    "battle nights",
+    "mixtapes"
+   ],
+   "gatekeepers": [
+    "the battle-night host",
+    "a small label in a back courtyard"
+   ],
+   "ladder": [
+    "bedroom recordings",
+    "a battle night",
+    "a tape that travels",
+    "an independent deal",
+    "a major deal and a tour"
+   ],
+   "policing": [
+    "Records are put on the youth-protection index and sold from under the counter."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ber_street",
+   "genre": "deutschrap",
+   "from": 2009,
+   "platforms": [
+    "video sites",
+    "streaming"
+   ],
+   "gatekeepers": [
+    "a video channel's producer",
+    "a playlist editor",
+    "an independent label"
+   ],
+   "ladder": [
+    "bedroom recordings",
+    "a freestyle online",
+    "a track that travels",
+    "an independent deal",
+    "a major deal and a tour"
+   ],
+   "policing": [
+    "Police watch video shoots; investigators read the lyrics."
+   ],
+   "sources": [
+    {
+     "title": "Crime redesign plan §9: drill and rap as a way out",
+     "publisher": "LIFESPAN project document",
+     "note": "Scene dates and rungs are modelled; no music research file exists yet."
+    }
+   ],
+   "confidence": "low"
+  }
+ ]
+}

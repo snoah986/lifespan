@@ -12,6 +12,7 @@ import type { Card, Npc } from '../engine/state';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { pathOccupied } from '../paths/paths';
 import { neighbourhoodProfile } from '../world/neighbourhoods';
+import { areaNow } from '../world/areas';
 import { cityEconomyOf } from './economy';
 import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { careerDoor } from '../engine/pipelines';
@@ -255,7 +256,7 @@ export function monthlyWork(sim: Sim, runner?: MinigameRunner): Card[] {
   const yearsAtLevel = yearsBetween(job.levelSince, s.day);
   const boss = workBoss(sim);
   const politicsBonus = boss ? Math.max(-0.01, Math.min(0.02, boss.relationship / 5000)) : 0;
-  const profile = neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim));
+  const profile = neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim), areaNow(sim, p.neighbourhood));
   const neighbourhoodOpportunity = profile.opportunityBp + Math.round(profile.transitBp / 2);
   const accessMultiplier = 1 + (sim.state.policyModifiers.employmentAccessBp + neighbourhoodOpportunity) / 10_000;
   const experienced = (exp[c.id] ?? 0) >= (LEVEL_EXPERIENCE_YEARS[Math.min(2, job.level + 1)] ?? 6) * 12;

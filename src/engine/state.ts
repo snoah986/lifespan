@@ -25,6 +25,7 @@ import type { CourtCase, Incident } from '../contracts/incidents';
 import type { WorldEconomyState } from '../contracts/economy';
 import type { SportCareerState } from '../contracts/sport';
 import type { CrimeWorldState } from '../contracts/crime';
+import type { StreetState } from '../world/streetState';
 import type { PublicLifeState } from '../systems/fameTypes';
 import type { FameLayerState, InventoryItem, PressState, SocialState } from '../contracts/fame';
 import type { ChapterRecord, DoorRecord } from '../contracts/lifePages';
@@ -948,6 +949,8 @@ export interface GameState {
   sport?: SportCareerState;
   /** Areas, turf cells and crews (contracts/crime.ts). */
   crimeWorld?: CrimeWorldState;
+  /** The street layer's own records: crew people, places lived, ties and aftermath (world/streetState.ts). */
+  streets?: StreetState;
   /** Fame as a layer on everything (contracts/fame.ts). */
   fameLayer?: FameLayerState;
   /** Headlines, deals and applications around the fame layer (systems/fameTypes.ts). */
@@ -1615,7 +1618,6 @@ export function deserialiseState(json: string): GameState {
     company.sharePrice ??= { currency, units: company.valuation.units / 1000n || 1n };
     company.dividendYield ??= 0.02;
     company.publicFloatPct ??= company.public ? 20 : 0;
-    company.custodyOversight ??= 'unmanaged';
     company.reputation ??= 60;
     company.status ??= 'operating';
     company.playerManaged ??= true;

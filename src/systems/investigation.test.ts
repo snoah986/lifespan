@@ -1,3 +1,4 @@
+import { recordCrimeCase } from '../engine/justiceLedger';
 import { describe, expect, it, vi } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
@@ -35,7 +36,8 @@ describe('incidents to court cases (A-WS-03)', () => {
     tickIncidentInvestigations(g.sim);
     const courtCase = g.state.courtCases?.find((item) => item.incidentId === incident.id);
     expect(courtCase).toBeDefined();
-    expect(courtCase!.charges).toContain('theft');
+    expect(courtCase!.charges).toEqual(['robbery']);
+    expect(incident.kind).toBe('violence');
     expect(courtCase!.defendantIds).toEqual([g.state.player.id]);
     expect(courtCase!.status).toBe('filed');
     expect(courtCase!.court).toBe('magistrates');
@@ -49,7 +51,7 @@ describe('incidents to court cases (A-WS-03)', () => {
       ok: true,
       outcome: 'case_filed',
     });
-    expect(actionInbox(g.sim).at(-1)).toMatchObject({ system: 'law', title: 'Case filed: theft' });
+    expect(actionInbox(g.sim).at(-1)).toMatchObject({ system: 'law', title: 'Case filed: robbery' });
   });
 
   it('does not file a case on weak evidence; it stays under investigation', () => {
@@ -67,6 +69,7 @@ describe('incidents to court cases (A-WS-03)', () => {
     const crime = g.state.player.paths.crime;
     crime.heat = 100;
     crime.rank = 3;
+    recordCrimeCase(g.sim, { crimeType: 'burglary', forensicClues: ['trace evidence'] });
     let arrest;
     for (let i = 0; i < 200 && !arrest; i++) arrest = tickPaths(g.sim).find((card) => card.eventId === 'path_arrest');
     expect(arrest).toBeDefined();

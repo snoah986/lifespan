@@ -15,8 +15,7 @@ import { addMoney, birthDayForAge, clamp, createNpc, playerAge, type Sim } from 
 import type { Card, SyndicateState } from '../engine/state';
 import { week } from '../engine/depthState';
 import { recordCrimeCase } from '../engine/justiceLedger';
-import { ensureScale, FACTIONS } from './crimeScale';
-import { joinBlocker, joinPath } from './effects';
+import { ensureScale, FACTIONS, factionsOf, rivalName } from './crimeScale';
 import { inPrison, paths } from './paths';
 import { addInto, bribedJudgeDismisses, cashText, cooledFor, enforcement, markUsed, ventureRoll, ventureState } from './ventures';
 import { byCountry } from '../world/countries';
@@ -50,12 +49,12 @@ export interface SyndicateStart {
 
 export function syndicateStarts(sim: Sim): SyndicateStart[] {
   const s = sim.state;
-  const base = playerAge(sim) < minimumAge(sim, 'crimeSyndicate') ? `Over ${minimumAge(sim, 'crimeSyndicate')}s only.` : syndicateOf(sim) ? 'You already run one.' : inPrison(sim) ? 'Not from a cell.' : paths(sim).crime.active ? undefined : joinBlocker(sim, 'crime');
+  const base = playerAge(sim) < minimumAge(sim, 'crimeSyndicate') ? `Over ${minimumAge(sim, 'crimeSyndicate')}s only.` : syndicateOf(sim) ? 'You already run one.' : inPrison(sim) ? 'Not from a cell.' : !paths(sim).crime.active || paths(sim).crime.rank < 3 ? 'Money alone will not do it. Nobody follows somebody they have not worked for: get as far as running things first.' : undefined;
   const gate = (cost: Money) => base ?? (s.player.money.units < cost.units ? `Needs ${cashText(sim, cost)} of your own money.` : undefined);
   const found = weeks(sim, FOUND_WEEKS);
   const takeover = weeks(sim, TAKEOVER_WEEKS);
   return [
-    { id: 'found', label: 'Bankroll a new syndicate', hint: 'Your money, a few hard people, a city route.', cost: found, tags: ['Rank: Organised', '1 lieutenant', 'City route', '+Police heat'], reason: gate(found) },
+    { id: 'found', label: 'Bankroll a new syndicate', hint: 'Your money, your people, and routes across the city.', cost: found, tags: ['Rank: Organised', '1 lieutenant', 'City route', '+Police heat'], reason: gate(found) },
     { id: 'takeover', label: 'Buy out an established firm', hint: 'The old boss retires to Spain. His people are yours.', cost: takeover, tags: ['Rank: Cartel', '3 lieutenants', 'Port route', 'Rival war likely'], reason: gate(takeover) },
   ];
 }
@@ -70,8 +69,6 @@ export function startSyndicate(sim: Sim, id: SyndicateStart['id']): string {
   if (!start) return 'Not on offer.';
   if (start.reason) return start.reason;
   const s = sim.state;
-  if (!paths(sim).crime.active && !joinPath(sim, 'crime')) return 'The underworld will not have you.';
-  // joinPath replaces the path object, so read it afterwards.
   const crime = paths(sim).crime;
   addMoney(sim, neg(start.cost));
   const takeover = id === 'takeover';
@@ -181,10 +178,11 @@ export function syndicateMove(sim: Sim, id: SyndicateMove['id']): string {
         syn.informants -= 1;
         return 'The phones tell the story. Someone leaves the city and does not write.';
       }
+      if (!syn.lieutenants.length) return 'A week of suspicion and nothing found. There is nobody working for you to suspect, which narrows it down to people who are not.';
       for (const l of syn.lieutenants) l.loyalty = clamp(l.loyalty - 6, 0, 100);
       return 'A week of suspicion and nothing found. Your own people are frightened of you now.';
     case 'war': {
-      const faction = syn.rivalWar?.faction ?? rng.pick(FACTIONS).id;
+      const faction = syn.rivalWar?.faction ?? rng.pick(factionsOf(crime, sim.state.day).length ? factionsOf(crime, sim.state.day) : FACTIONS).id;
       syn.rivalWar = { faction, intensity: clamp((syn.rivalWar?.intensity ?? 20) + 25, 0, 100), since: syn.rivalWar?.since ?? sim.state.day };
       syn.turf = clamp(syn.turf + 12, 0, 100);
       crime.heat = clamp(crime.heat + 10, 0, 100);
@@ -319,7 +317,7 @@ export function syndicateView(sim: Sim) {
     pipeline: syn.pipeline,
     lieutenants: syn.lieutenants.map((l) => ({ name: `${sim.state.npcs[l.npcId]?.firstName ?? 'Someone'} ${sim.state.npcs[l.npcId]?.surname ?? ''}`.trim(), role: l.role, loyalty: Math.round(l.loyalty) })),
     routes: ROUTES.map((r) => ({ id: r.id, label: r.label, control: Math.round(syn.routes[r.id] ?? 0) })),
-    war: syn.rivalWar ? { name: FACTIONS.find((f) => f.id === syn.rivalWar!.faction)?.name ?? 'a rival firm', intensity: Math.round(syn.rivalWar.intensity) } : undefined,
+    war: syn.rivalWar ? { name: rivalName(paths(sim).crime, syn.rivalWar.faction), intensity: Math.round(syn.rivalWar.intensity) } : undefined,
     monthly: cashText(sim, syndicateGross(sim, syn)),
     invested: cashText(sim, syn.invested),
     washShare: Math.round(Math.min(0.75, syn.pipeline * 0.25) * 100),
