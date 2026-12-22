@@ -231,6 +231,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'diagnostic_puzzle',
+    moduleId: 'diagnostic_puzzle',
+    name: 'Diagnostic Puzzle',
+    blurb: 'Read the symptoms, pick the tests that narrow the causes and commit a diagnosis before the clock runs down.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES, analytical: 15, memory: 14 },
+    skins: skins([
+      { id: 'garage_bay_1950s', jobId: 'mechanic', label: 'Motor mechanic', palette: '1950s' },
+      { id: 'radio_shop_1960s', jobId: 'radio_repairer', label: 'Radio repairer', palette: '1960s' },
+      { id: 'clinic_room_1970s', jobId: 'doctor', label: 'House doctor', palette: '1970s' },
+      { id: 'hospital_ward_1980s', jobId: 'doctor', label: 'Registrar', palette: '1980s' },
+      { id: 'helpdesk_1990s', jobId: 'it_technician', label: 'IT technician', palette: '1990s' },
+      { id: 'clinic_2020s', jobId: 'doctor', label: 'Clinic lead', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
