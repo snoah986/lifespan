@@ -129,7 +129,7 @@ function search(sim: Sim, st: StreetState): Card | undefined {
     foundWithKnife(sim);
     return card(sim, 'path_search', 'Stopped with it on you', `${who} stop you outside a shop and ask if there is anything in your pockets you should not have. You both already know. It goes in a clear bag with your name on the label.`, { significance: 4, interrupt: 'danger' });
   }
-  if (!clearOf(sim, st, 'search', 3 * 365)) return undefined;
+  if (!clearOf(sim, st, 'search', 6 * 365)) return undefined;
   mark(sim, st, 'search');
   st.wary = clamp(st.wary + 5, 0, 100);
   sim.state.player.stress = clamp(sim.state.player.stress + 2, 0, 100);

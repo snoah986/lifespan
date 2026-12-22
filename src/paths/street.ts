@@ -339,7 +339,7 @@ export function streetActions(): ActionDef[] {
         const boss = leaderOf(t.crew);
         joinCrew(sim, t.crew, t.inputs.grewUpInCell || t.inputs.grewUpNextDoor ? 'asked' : 'built_ties');
         const npc = boss ? meetPerson(sim, boss.npcId) : m ? meetPerson(sim, m.npcId) : undefined;
-        return [card(sim, 'path_street', `Running with ${t.crew.name}`, `${npc ? `${fullName(npc)} looks you over, says ${hisOf(npc)} own name as if you did not know it, and nods.` : 'Somebody nods.'} You start at the bottom, as ${withArticle(rankName(sim.content, t.crew, 0))}, on ${groundOf(sim, t.crew)}.`, { significance: 4 })];
+        return [card(sim, 'path_street', `Running with ${t.crew.name}`, `${npc ? `${fullName(npc)} looks you over, says ${hisOf(npc)} own name as if you did not know it, and nods.` : 'Somebody nods.'} You start as ${withArticle(rankName(sim.content, t.crew, currentTie(sim.state.streets)?.rank ?? 0, sim.state.player.sex))}, on ${groundOf(sim, t.crew)}.`, { significance: 4 })];
       },
     },
     {

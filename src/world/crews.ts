@@ -50,9 +50,10 @@ export function ladderOf(content: Pick<LoadedContent, 'crimeEras'>, crew: Pick<C
   }
   return ['member', 'member', 'member'];
 }
-export function rankName(content: Pick<LoadedContent, 'crimeEras'>, crew: Pick<Crew, 'city' | 'ladderId'>, rank: number): string {
+export function rankName(content: Pick<LoadedContent, 'crimeEras'>, crew: Pick<Crew, 'city' | 'ladderId'>, rank: number, sex?: string): string {
   const l = ladderOf(content, crew);
-  return l[Math.max(0, Math.min(l.length - 1, rank))]!;
+  const name = l[Math.max(0, Math.min(l.length - 1, rank))]!;
+  return sex === 'female' ? name.replace(/brother/, 'sister') : name;
 }
 
 /** How likely a place is to hold a crew, in bp. Hardship and violence make it; money, and somewhere to go, unmake it. */

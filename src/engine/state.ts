@@ -1503,7 +1503,6 @@ export function deserialiseState(json: string): GameState {
     company.sharePrice ??= { currency, units: company.valuation.units / 1000n || 1n };
     company.dividendYield ??= 0.02;
     company.publicFloatPct ??= company.public ? 20 : 0;
-    company.custodyOversight ??= 'unmanaged';
     company.reputation ??= 60;
     company.status ??= 'operating';
     company.playerManaged ??= true;

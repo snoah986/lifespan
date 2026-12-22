@@ -132,7 +132,7 @@ export function joinCrew(sim: Sim, crew: Crew, how: CrewTie['how']): void {
   st.route = 'street';
   sim.state.crimeWorld!.divergedDay ??= sim.state.day;
   joinPath(sim, 'crime');
-  log(sim, { kind: 'milestone', title: `Running with ${crew.name}`, text: how === 'groomed' ? `You were ${playerAge(sim)}. It was not a decision anybody that age can make.` : `${groundOf(sim, crew)}. You start as ${withArticle(rankName(sim.content, crew, rank))}.`, significance: 4, eventId: 'street_joined' });
+  log(sim, { kind: 'milestone', title: `Running with ${crew.name}`, text: how === 'groomed' ? `You were ${playerAge(sim)}. It was not a decision anybody that age can make.` : `${groundOf(sim, crew)}. You start as ${withArticle(rankName(sim.content, crew, rank, sim.state.player.sex))}.`, significance: 4, eventId: 'street_joined' });
 }
 export const withArticle = (w: string): string => (/^(the|a|an) /.test(w) ? w : `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`);
 

@@ -59,7 +59,7 @@ export function streetView(sim: Sim): StreetView {
     if (!f) continue;
     seen.add(m.npcId);
     const own = role.get(m.npcId);
-    people.push({ id: m.npcId, name: `${f.firstName} ${f.surname}`, met: Boolean(f.npc), what: `${rankName(sim.content, crew, m.rank)}, ${yearsBetween(f.birthDay, today)}${own ? `, your ${own.role}` : ''}`, how: own ? loyaltyWord(own.loyalty) : f.npc?.bond === 'family' ? 'family' : f.npc ? likes(f.npc.relationship) : 'you know the name, not the person' });
+    people.push({ id: m.npcId, name: `${f.firstName} ${f.surname}`, met: Boolean(f.npc), what: `${rankName(sim.content, crew, m.rank, f.sex)}, ${yearsBetween(f.birthDay, today)}${own ? `, your ${own.role}` : ''}`, how: own ? loyaltyWord(own.loyalty) : f.npc?.bond === 'family' ? 'family' : f.npc ? likes(f.npc.relationship) : 'you know the name, not the person' });
   }
   if (c.active || c.busy) for (const m of c.crew ?? []) {
     const npc = s.npcs[m.npcId];
@@ -102,7 +102,7 @@ export function streetView(sim: Sim): StreetView {
   const age = playerAge(sim);
   const standing = c.busy === 'prison' ? `Inside until ${yearOfDay(c.busyUntil ?? today)}. What you can do in there is under Custody.`
     : tie && crew && age < 18 ? `You are ${age}, and adults are sending you to do things. There is a way out below, and it works.`
-      : crew && tie ? `You run with ${crew.name}, as ${withArticle(rankName(sim.content, crew, tie.rank))}.`
+      : crew && tie ? `You run with ${crew.name}, as ${withArticle(rankName(sim.content, crew, tie.rank, s.player.sex))}.`
         : c.active ? `${st?.route === 'outsider' ? 'You sell to people like yourself and answer to nobody local' : 'You work for yourself'}. In the trade you are known as: ${rankTitle('crime', c, s.region).toLowerCase()}.${why.length ? ` ${crewTitle(best!.crew)} know that ${why.slice(0, 2).join(' and ')}.` : ''}`
           : st?.grooming ? 'Somebody older has been very kind to you lately.'
             : (c.convictions ?? 0) > 0 || (st?.ties.length ?? 0) > 0 ? 'You are out of it. The record is not.'
@@ -110,7 +110,7 @@ export function streetView(sim: Sim): StreetView {
   const m = st?.music;
   return {
     standing, inLife: c.active || Boolean(tie),
-    ...(crew && tie ? { crew: { name: crewTitle(crew), ground: groundOf(sim, crew), you: withArticle(rankName(sim.content, crew, tie.rank)), since: yearOfDay(tie.joinedDay), ...(climb ? { next: climb } : {}) } } : {}),
+    ...(crew && tie ? { crew: { name: crewTitle(crew), ground: groundOf(sim, crew), you: withArticle(rankName(sim.content, crew, tie.rank, s.player.sex)), since: yearOfDay(tie.joinedDay), ...(climb ? { next: climb } : {}) } } : {}),
     people,
     ...(link && c.active && !tie ? { link: `${link.firstName} ${link.surname}, ${link.occupation ?? 'who supplies you'}${climb ? `. ${climb}` : '.'}` } : {}),
     across, where,
