@@ -13,6 +13,7 @@ import { macroState, policyRateBp } from '../world/cycles';
 import { countryOfCity } from '../world/countries';
 import type { City, Country } from '../world/historyTypes';
 import { hubTaxReliefBp } from './travel';
+import { statusUpkeep } from './lifestyle';
 import { partnerWeeklyIncome } from './partnerWork';
 import { footballIsLiving, footballWage } from './footballPay';
 import { offSick, sickPay } from './doctor';
@@ -87,6 +88,7 @@ function costLines(sim: Sim, housing: Money, signed: boolean): AccountLine[] {
     { label: 'Food, bills and everything else', weekly: compare(lifestyle, floor) > 0 ? lifestyle : floor },
     { label: children === 1 ? 'Your child' : 'Your children', weekly: childCost },
     { label: 'The car', weekly: add(vehicleCost, carCost) },
+    { label: 'Crew, guards and moorings', weekly: statusUpkeep(sim) },
     { label: 'Extra tax', weekly: tax },
   ];
 }

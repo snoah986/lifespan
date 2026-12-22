@@ -15,7 +15,7 @@ import { jobWords, streetView, type StreetView } from '../paths/streetView';
 import { usePlayable } from './PathsPanel';
 import { Action, Group, PanelHead } from './kit';
 import { FraudGroup, SyndicateGroup } from './VenturesPanel';
-import { Exile, Stash } from './LifestylePanel';
+import { Exile, Stash } from './HiddenMoney';
 import { ageRuleReason } from '../engine/ageRules';
 
 const HIDDEN_GROUPS = new Set(['Prison', 'Routine & rehabilitation', 'Licence conditions', 'Yard politics & hustles', 'People & correspondence', 'Legal & escape routes']);

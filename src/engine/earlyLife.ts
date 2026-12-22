@@ -13,7 +13,7 @@ import { AGE_RULES } from './ageRules';
 import { playerAge, type Sim } from './sim';
 import type { Card, SchoolLife } from './state';
 
-export type DrawerTab = 'people' | 'log' | 'family' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'property' | 'lifestyle' | 'politics' | 'crown' | 'law' | 'cases' | 'world' | 'desk' | 'settings';
+export type DrawerTab = 'people' | 'log' | 'family' | 'school' | 'career' | 'fame' | 'crime' | 'business' | 'property' | 'politics' | 'crown' | 'law' | 'cases' | 'world' | 'desk' | 'settings';
 
 export interface TabAccess {
   tab: DrawerTab;
@@ -44,7 +44,6 @@ const RULES: Partial<Record<DrawerTab, Rule>> = {
     },
   },
   business: { age: 16, what: 'Companies, shares and deals.', inUse: (sim) => (sim.state.business?.companies.some((c) => c.playerManaged) ?? false) },
-  lifestyle: { age: 16, what: 'Nights out, travel and the stash.' },
   cases: { age: 16, what: 'Court cases and investigations.', inUse: (sim) => (sim.state.justiceLedger ?? []).some((c) => c.perpetratorIds.includes(sim.state.player.id) && (c.status === 'investigating' || c.status === 'charged')) },
   desk: { age: 16, what: 'Letters, bills and email.', inUse: (sim) => sim.state.inbox.some((m) => !m.read) },
   property: { age: 5, what: 'Your own room, and later your own front door.', inUse: (sim) => (sim.state.property?.owned.length ?? 0) > 0 },

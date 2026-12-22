@@ -8,7 +8,6 @@ import { multiply } from '../engine/money';
 import { week } from '../engine/depthState';
 import { makePlay } from '../systems/wealth';
 import { BigPlays } from './WealthPanel';
-import { LifestylePanel } from './LifestylePanel';
 
 const content = loadContentDir('content');
 
@@ -31,10 +30,5 @@ describe('depth panels render', () => {
     expect(html).toContain('10x or zero');
     expect(html).toContain('Locked: selling costs 25%');
     expect(html).toMatch(/Sell for/);
-  });
-
-  it('renders the lifestyle tab without throwing', () => {
-    const html = renderToStaticMarkup(createElement(LifestylePanel, { game: adult('ui-life', 500), onChange: () => {} }));
-    expect(html.length).toBeGreaterThan(0);
   });
 });

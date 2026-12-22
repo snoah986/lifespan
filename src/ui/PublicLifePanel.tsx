@@ -15,7 +15,7 @@ import { deviceAbilities, liveAccounts } from '../systems/socialLife';
 import { platformById, platformsNow } from '../systems/platformRules';
 import { FAME_AREAS, type FameAudience } from '../contracts/fame';
 import { LegacyDesk } from './LegacyDesk';
-import { Parties } from './LifestylePanel';
+import { Parties } from './Parties';
 import { PathsPanel } from './PathsPanel';
 import { ProjectStudio } from './ProjectStudio';
 import { FrontPage } from './fame/FrontPage';

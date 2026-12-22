@@ -21,6 +21,8 @@ export interface StatusItem {
   hint: string;
   weeks: number;
   tier: number;
+  /** Weeks of average pay a year to keep it: crew, moorings, wages, fuel. */
+  yearly?: number;
   clout: number;
   attractiveness?: number;
   fame?: number;
@@ -29,12 +31,34 @@ export interface StatusItem {
 
 export const STATUS_ITEMS: StatusItem[] = [
   { id: 'watch', label: 'A custom watch', hint: 'Small, heavy, and recognised by exactly the right people.', weeks: 9, tier: 1, clout: 4, attractiveness: 1 },
-  { id: 'security', label: 'A security detail', hint: 'Two quiet men and a car that is always outside. Nobody asks their names.', weeks: 14, tier: 1, clout: 5, safety: 8 },
+  { id: 'security', label: 'A security detail', hint: 'Two quiet men and a car that is always outside. Nobody asks their names.', weeks: 14, tier: 1, yearly: 70, clout: 5, safety: 8 },
   { id: 'supercar', label: 'A supercar', hint: 'Loud in a way that opens doors and closes others.', weeks: 32, tier: 2, clout: 10, attractiveness: 2, fame: 1 },
   { id: 'penthouse', label: 'A penthouse', hint: 'The address does more for the guest list than the view does.', weeks: 130, tier: 3, clout: 20, attractiveness: 1 },
-  { id: 'jet', label: 'A private jet', hint: 'Aircraft tail numbers are a social language. This is your accent.', weeks: 260, tier: 4, clout: 32, fame: 2 },
-  { id: 'yacht', label: 'A yacht', hint: 'The afterparty venue that cannot be raided without a coastguard.', weeks: 320, tier: 4, clout: 40, fame: 3 },
+  { id: 'jet', label: 'A private jet', hint: 'Aircraft tail numbers are a social language. This is your accent.', weeks: 260, tier: 4, yearly: 80, clout: 32, fame: 2 },
+  { id: 'yacht', label: 'A yacht', hint: 'The afterparty venue that cannot be raided without a coastguard.', weeks: 320, tier: 4, yearly: 55, clout: 40, fame: 3 },
 ];
+
+/** What the shop still sells. Cars are in the garage and homes on the Home page; old saves keep what they bought. */
+export const FOR_SALE = STATUS_ITEMS.filter((i) => i.id !== 'supercar' && i.id !== 'penthouse');
+
+/** Keeping it all, for one week. */
+export function statusUpkeep(sim: Sim): Money {
+  const weeks = STATUS_ITEMS.reduce((n, i) => n + (hasStatus(sim, i.id) ? i.yearly ?? 0 : 0), 0);
+  return multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), weeks / 52);
+}
+
+/** Sell it, or let the men go. Half of what it costs today, and it stops costing you. */
+export function sellStatus(sim: Sim, id: string): string {
+  const item = STATUS_ITEMS.find((entry) => entry.id === id);
+  if (!item || !hasStatus(sim, id)) return 'You do not have one.';
+  const state = lifestyleState(sim);
+  state.items = state.items.filter((x) => x !== id);
+  state.clout = clamp(state.clout - item.clout, 0, 100);
+  if (id === 'security') return 'You shake their hands. The car is gone by the evening.';
+  const back = multiply(awe(sim), item.weeks / 2);
+  addMoney(sim, back);
+  return `Sold for ${cash(sim, back)}. The buyer does not haggle, which tells you something.`;
+}
 
 export function lifestyleState(sim: Sim): LifestyleState {
   if (!sim.state.lifestyle) {
@@ -72,7 +96,7 @@ export function buyStatus(sim: Sim, id: string): string {
   }
   if (item.fame) sim.state.player.flags.push('flashy_assets');
   log(sim, { kind: 'milestone', title: `Bought: ${item.label}`, text: `${item.label} joins the estate. It is not an investment; it is a sentence in a language other people read.`, significance: 2, eventId: `status_${id}` });
-  return `${item.label} is yours. Clout +${item.clout}.`;
+  return `${item.label} is yours. People will notice.`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -105,7 +129,7 @@ export function hideCash(sim: Sim, method: StashMethod, amount: Money): string {
 export function recoverCash(sim: Sim, method: StashMethod): string {
   const state = lifestyleState(sim);
   const amount = state.stash[method];
-  if (amount.units <= 0n) return 'That stash is empty.';
+  if (amount.units <= 0n) return 'There is nothing there.';
   state.stash[method] = zero(amount.currency);
   addMoney(sim, amount);
   return `${cash(sim, amount)} comes back into the account.`;
@@ -166,7 +190,7 @@ export function washCash(sim: Sim, amount: Money, method?: WashMethod): string {
     leak = ' A wallet you used turns up in a court filing; the police take an interest.';
   } else if (crime.active) crime.heat = clamp(crime.heat + 3, 0, 100);
   log(sim, { kind: 'system', title: 'Money washed', text: `${cash(sim, amount)} ${def.label.toLowerCase()}, minus ${cash(sim, fee)}.`, significance: 2, eventId: 'wash_cash' });
-  return `The books absorb it. You lose ${cash(sim, fee)} to the fee and gain a clean explanation. Scrutiny ${Math.round(state.scrutiny)}/100.${leak}`;
+  return `The books absorb it. You lose ${cash(sim, fee)} to the fee and gain a clean explanation.${leak}`;
 }
 
 /** Monthly check: a high-heat life can lose part of a stash to a freeze or a search. */
@@ -189,13 +213,13 @@ export function auditStash(sim: Sim): void {
 
 export function spendBlackmail(sim: Sim): string {
   const state = lifestyleState(sim);
-  if (state.blackmail < 30) return 'Not enough leverage yet. You need 30.';
+  if (state.blackmail < 30) return 'You do not know enough yet to frighten anybody.';
   state.blackmail -= 30;
   const crime = paths(sim).crime;
   crime.heat = clamp(crime.heat - 22, 0, 100);
   addMoney(sim, multiply(awe(sim), 4));
   log(sim, { kind: 'system', title: 'A favour called in', text: 'A photograph, a name and a quiet conversation. A problem stops being a problem.', significance: 3, eventId: 'blackmail_spent' });
-  return 'Leverage spent: heat falls and a favour comes back as cash.';
+  return 'A problem goes away, and an envelope arrives.';
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -205,7 +229,7 @@ export type GuestTier = 'mixed' | 'power' | 'underworld';
 export type PartySecurity = 'nda' | 'phones' | 'none';
 export type PartyVibe = 'networking' | 'wild' | 'charity';
 
-export const PARTY_GUEST_LABELS: Record<GuestTier, string> = { mixed: 'Mixed room', power: 'Power and money', underworld: 'Underworld' };
+export const PARTY_GUEST_LABELS: Record<GuestTier, string> = { mixed: 'Mixed room', power: 'Power and money', underworld: 'People with no business cards' };
 export const PARTY_SECURITY_LABELS: Record<PartySecurity, string> = { nda: 'NDAs at the door', phones: 'Phones in a bowl', none: 'No checks' };
 export const PARTY_VIBE_LABELS: Record<PartyVibe, string> = { networking: 'Networking', wild: 'Wild', charity: 'Charity gala' };
 export const PARTY_OUTCOME_LABELS: Record<PartyRecord['outcome'], string> = {
@@ -297,7 +321,7 @@ export function attendParty(sim: Sim): string {
   state.parties.push(record);
   log(sim, { kind: 'milestone', title: record.outcome === 'clean' ? 'Inside the room' : 'A photograph gets out', text: record.outcome === 'clean' ? `${guests} people, none of whom are photographed arriving. You leave with names and favours.` : 'A phone camera catches more than the room agreed. The photograph is everywhere by morning.', significance: 3, eventId: 'party_attend' });
   return record.outcome === 'clean'
-    ? `You spend the night in a room where a minister, a striker and a man nobody introduces are laughing together. Clout +${8 + tier * 4}.`
+    ? `You spend the night in a room where a minister, a striker and a man nobody introduces are laughing together. People remember you were there.`
     : 'It is a good night until a phone comes out. The photograph is online before the cars arrive.';
 }
 
@@ -330,7 +354,7 @@ export function hostParty(sim: Sim, config: PartyConfig): string {
   feedHabit(sim, config.wildness >= 3 ? 'pills' : 'drink', 3 + config.wildness * 3);
   const risk = partyRisk(sim, config);
   const record: PartyRecord = { day: s.day, kind: 'hosted', headline: `${PARTY_GUEST_LABELS[config.guestTier]} ${PARTY_VIBE_LABELS[config.vibe].toLowerCase()} party`, guests: guestCount, wildness: config.wildness, outcome: 'clean' };
-  let text = `${guestCount} guests, ${PARTY_SECURITY_LABELS[config.security].toLowerCase()}, and a night that will be described differently by everyone there. Clout +${gain}.`;
+  let text = `${guestCount} guests, ${PARTY_SECURITY_LABELS[config.security].toLowerCase()}, and a night that will be described differently by everyone there.`;
   if (sim.rng.events.chance(risk)) {
     const hazard = sim.rng.events.next();
     if (hazard < 0.45) {

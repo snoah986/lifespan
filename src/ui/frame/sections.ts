@@ -9,7 +9,7 @@ import type { GameState } from '../../engine/state';
 export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'public' | 'crime' | 'government' | 'world';
 
 export type PageId =
-  | 'feed' | 'inbox' | 'you' | 'log' | 'lifestyle' | 'health'
+  | 'feed' | 'inbox' | 'you' | 'log' | 'health'
   | 'people' | 'family'
   | 'today' | 'clubs' | 'market' | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
@@ -31,7 +31,7 @@ export interface SectionDef {
 
 export const SECTIONS: readonly SectionDef[] = [
   { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }, { id: 'inbox', label: 'Inbox' }] },
-  { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'lifestyle', label: 'Lifestyle' }, { id: 'health', label: 'Health and mind' }] },
+  { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
   { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'today', label: 'Today' }, { id: 'school', label: 'School' }, { id: 'clubs', label: 'Clubs' }, { id: 'football', label: 'Football' }, { id: 'career', label: 'Career' }, { id: 'service', label: 'Service & intelligence' }, { id: 'market', label: 'Job market' }] },
   { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Money' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'shop', label: 'Shop' }] },

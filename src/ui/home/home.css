@@ -88,3 +88,7 @@
   .let-card > header, .let-tenant { grid-template-columns: auto minmax(0, 1fr); }
   .let-card > header > .facts, .let-tenant > .deal-col { grid-column: 1 / -1; }
 }
+
+.abroad { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; }
+.abroad h3 { margin: 0; font: 500 1.3rem var(--serif); }
+.abroad p { margin: 0.3rem 0 0.7rem; }

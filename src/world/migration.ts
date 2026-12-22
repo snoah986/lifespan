@@ -5,6 +5,7 @@ import type { MigrationRulesPack as MigrationPack } from './historyTypes';
 import type { ImmigrationStatus } from '../engine/state';
 
 export type MigrationRoute = 'student' | 'work' | 'family' | 'exceptional_ability';
+/** `home`: a citizen going back to where they came from needs nobody's leave. */
 
 function activeRule(packs: readonly MigrationPack[], destination: Country, year: number) {
   return packs.flatMap((pack) => pack.rules).find((rule) => rule.destination === destination && year >= rule.fromYear && (rule.toYear === undefined || year <= rule.toYear));
@@ -25,27 +26,29 @@ function routeFor(sim: Sim, allowed: readonly MigrationRoute[], familyRequiresMa
 export interface MigrationAssessment {
   eligible: boolean;
   reason: string;
-  route?: MigrationRoute;
+  route?: MigrationRoute | 'home';
   ruleId?: string;
 }
 
-export function assessMigration(sim: Sim, destination: Country): MigrationAssessment {
+/** `ownMerit`: leave out the family route, for a player whose partner is from here and has nobody over there either. */
+export function assessMigration(sim: Sim, destination: Country, ownMerit = false): MigrationAssessment {
+  if (sim.state.immigration?.homeCountry === destination) return { eligible: true, reason: 'You are a citizen there.', route: 'home' };
   const year = yearOfDay(sim.state.day);
   const rule = activeRule(sim.content.migrationRules, destination, year);
-  if (!rule) return { eligible: false, reason: `No ${destination} migration rules are loaded for ${year}.` };
+  if (!rule) return { eligible: false, reason: 'Nobody is being let in this year.' };
   const age = yearsBetween(sim.state.player.birthDay, sim.state.day);
-  if (age < rule.minimumAge) return { eligible: false, reason: `This route requires age ${rule.minimumAge} or older.`, ruleId: rule.id };
-  const route = routeFor(sim, rule.routes, rule.familyRouteRequiresMarriage, rule.exceptionalAbilityThreshold);
-  if (!route) return { eligible: false, reason: 'You do not currently meet a student, sponsored-work, family-reunification or exceptional-ability route.', ruleId: rule.id };
-  if (route === 'work' && rule.sponsorRequired && !sim.state.player.job) return { eligible: false, reason: 'A qualifying employer sponsor is required.', ruleId: rule.id };
+  if (age < rule.minimumAge) return { eligible: false, reason: `You have to be ${rule.minimumAge}.`, ruleId: rule.id };
+  const route = routeFor(sim, ownMerit ? rule.routes.filter((r) => r !== 'family') : rule.routes, rule.familyRouteRequiresMarriage, rule.exceptionalAbilityThreshold);
+  if (!route) return { eligible: false, reason: 'They will not have you without a job, a place to study or family there.', ruleId: rule.id };
+  if (route === 'work' && rule.sponsorRequired && !sim.state.player.job) return { eligible: false, reason: 'An employer has to vouch for you.', ruleId: rule.id };
   const convictions = sim.state.player.paths.crime.convictions ?? 0;
   const rehabilitation = sim.state.activeLaws.some((id) => id.includes('rehabilitation_offenders') || id.includes('clean_slate')) || sim.state.player.flags.includes('record_spent');
-  if (convictions > 0 && !rehabilitation) return { eligible: false, reason: 'An unspent criminal record blocks this modeled route.', ruleId: rule.id };
-  return { eligible: true, reason: 'Eligible under the era-specific modeled route.', route, ruleId: rule.id };
+  if (convictions > 0 && !rehabilitation) return { eligible: false, reason: 'They will not let you in with your record.', ruleId: rule.id };
+  return { eligible: true, reason: 'They will have you.', route, ruleId: rule.id };
 }
 
 export function establishMigration(sim: Sim, assessment: MigrationAssessment, destination: Country, homeCountry: Country): ImmigrationStatus | undefined {
-  if (!assessment.eligible || !assessment.ruleId || !assessment.route) return undefined;
+  if (!assessment.eligible || !assessment.ruleId || !assessment.route || assessment.route === 'home') return undefined;
   const rule = sim.content.migrationRules.flatMap((pack) => pack.rules).find((candidate) => candidate.id === assessment.ruleId)!;
   const status: ImmigrationStatus = {
     routeId: rule.id,

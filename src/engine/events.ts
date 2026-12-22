@@ -29,12 +29,14 @@ import { ATTRIBUTES } from './attributes';
 import { breakAnchor } from './anchors';
 import { ensureWill, makeWill } from '../systems/estate';
 import { anchorWeightBoost } from './worldView';
-import { cityName, countryOfCity, countryProfile, currencyOfCountry, lawAppliesIn, neighbourhoodsOf, regionOfCountry } from '../world/countries';
+import { cityName, cityProfile, countryOfCity, countryProfile, currencyOfCountry, lawAppliesIn, neighbourhoodsOf, regionOfCountry } from '../world/countries';
+import type { City } from '../world/historyTypes';
 import { assessMigration, establishMigration } from '../world/migration';
 import { activeHistoricalLaws } from '../world/historicalRuntime';
 import { registerActionHandler, resolveAction, type QueuedRequest } from './actions';
 import type { ActionOutcome } from '../contracts/actions';
 import { businessStoryChoice } from '../world/business';
+import { movePlayerHome as rehouse } from '../systems/homeRelocate';
 import { applyPolicyModifierShock } from '../systems/economy';
 
 
@@ -624,6 +626,63 @@ function moneyAmount(sim: Sim, amount: Extract<Effect, { type: 'money' }>['amoun
   return sim.economy.convert(inflated, sim.state.player.money.currency, sim.state.day);
 }
 
+/** Change every amount held in the old money, in place, wherever it sits inside `at`. */
+function convertHeld(at: unknown, from: Money['currency'], convert: (m: Money) => Money): void {
+  if (!at || typeof at !== 'object') return;
+  for (const [key, value] of Object.entries(at as Record<string, unknown>)) {
+    if (!value || typeof value !== 'object') continue;
+    const m = value as Partial<Money>;
+    if (typeof m.units === 'bigint' && m.currency) {
+      if (m.currency === from) (at as Record<string, unknown>)[key] = convert(m as Money);
+    } else convertHeld(value, from, convert);
+  }
+}
+
+/** Move the life to another country: papers, job, money, city and laws. False when the papers are refused. */
+export function crossBorder(sim: Sim, to: City, ownMerit = false): boolean {
+  const s = sim.state;
+  if (to === s.city) return false;
+  const destinationCountry = countryOfCity(to);
+  const assessment = assessMigration(sim, destinationCountry, ownMerit);
+  if (!assessment.eligible) {
+    const agency = countryProfile(destinationCountry).immigrationAgency.formal;
+    log(sim, { kind: 'system', title: 'A move is not approved', text: assessment.reason, significance: 3 });
+    addCorrespondence(sim, { kind: correspondenceKind(sim), sender: agency, subject: 'Application cannot proceed', body: assessment.reason });
+    return false;
+  }
+  // Where the papers say you are from does not change with the second move.
+  const homeCountry = s.immigration?.homeCountry ?? s.country;
+  const priorCity = cityName(s.city);
+  if (s.player.job) {
+    const severance = multiply(weeklyWage(sim), 4);
+    if (severance.units > 0n) addMoney(sim, severance);
+    s.player.job = undefined;
+    s.player.retired = false;
+    log(sim, { kind: 'system', title: 'Your last day', text: `You give up your job in ${priorCity}, with four weeks’ pay.`, significance: 3 });
+    addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: `${priorCity} personnel office`, subject: 'Your notice and final pay', body: 'Thank you for your work. Four weeks’ pay has been added to your last wages.' });
+    s.eventHistory.job_search = [];
+  }
+  const country = destinationCountry;
+  const currency = currencyOfCountry(country);
+  const convert = (value: Money) => sim.economy.convert(value, currency, s.day);
+  const was = s.player.money.currency;
+  convertHeld(s.player, was, convert);
+  convertHeld(s.lifestyle, was, convert);
+  convertHeld(s.home, was, convert);
+  for (const npc of Object.values(s.npcs)) convertHeld(npc.inheritance ? npc : undefined, was, convert);
+  if (s.player.assets) s.player.assets.lastValuationDay = s.day;
+  s.city = to;
+  s.country = country;
+  s.region = regionOfCountry(country);
+  if (s.travel) Object.assign(s.travel, { hub: cityProfile(to).hub, since: s.day, moves: s.travel.moves + 1, exile: false });
+  if (assessment.route === 'home') delete s.immigration;
+  else establishMigration(sim, assessment, country, homeCountry);
+  syncHistoricalLaws(sim);
+  s.player.neighbourhood = sim.rng.events.pick(neighbourhoodsOf(to, yearOfDay(s.day))[s.player.socialClass]);
+  addCorrespondence(sim, { kind: correspondenceKind(sim), sender: countryProfile(country).immigrationAgency.short, subject: 'Your arrival', body: `Your arrival in ${cityName(to)} is on file. Keep this letter with your papers.` });
+  return true;
+}
+
 export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record<string, string>, eventId?: string): void {
   const s = sim.state;
   for (const fx of effects) {
@@ -772,63 +831,9 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         });
         break;
       }
-      case 'emigrate': {
-        if (fx.city === s.city) break;
-        const destinationCountry = countryOfCity(fx.city);
-        const assessment = assessMigration(sim, destinationCountry);
-        if (!assessment.eligible) {
-          const agency = countryProfile(destinationCountry).immigrationAgency.formal;
-          log(sim, { kind: 'system', title: 'A move is not approved', text: assessment.reason, significance: 3 });
-          addCorrespondence(sim, { kind: correspondenceKind(sim), sender: agency, subject: 'Application cannot proceed', body: assessment.reason });
-          break;
-        }
-        const homeCountry = s.country;
-        const priorCity = cityName(s.city);
-        if (s.player.job) {
-          const oldJob = s.player.job;
-          const severance = multiply(weeklyWage(sim), 4);
-          if (severance.units > 0n) addMoney(sim, severance);
-          s.player.job = undefined;
-          s.player.retired = false;
-          log(sim, { kind: 'system', title: 'Employment ended on emigration', text: `Your ${oldJob.careerId.replace(/_/g, ' ')} position in ${priorCity} ended with four weeks of severance. You will need to find work locally after the move.`, significance: 3 });
-          addCorrespondence(sim, { kind: correspondenceKind(sim, 'job_notice'), sender: `${priorCity} personnel office`, subject: 'Your notice and final pay', body: `Your employment ended when you moved abroad. Four weeks of severance were added to your final pay.` });
-          s.eventHistory.job_search = [];
-        }
-        const country = destinationCountry;
-        const currency = currencyOfCountry(country);
-        const convert = (value: Money) => sim.economy.convert(value, currency, s.day);
-        s.player.money = convert(s.player.money);
-        s.player.peakMoney = convert(s.player.peakMoney);
-        if (s.player.assets) {
-          s.player.assets.savings = convert(s.player.assets.savings);
-          s.player.assets.indexFund = convert(s.player.assets.indexFund);
-          s.player.assets.pensionPot = convert(s.player.assets.pensionPot);
-          s.player.assets.housing.homeValue = convert(s.player.assets.housing.homeValue);
-          s.player.assets.housing.mortgageBalance = convert(s.player.assets.housing.mortgageBalance);
-          const tenancy = s.player.assets.housing.tenancy;
-          if (tenancy) {
-            tenancy.rentWeekly = convert(tenancy.rentWeekly);
-            tenancy.depositHeld = convert(tenancy.depositHeld);
-            tenancy.arrearsOwed = convert(tenancy.arrearsOwed);
-          }
-          const loan = s.player.assets.housing.loan;
-          if (loan) loan.arrearsOwed = convert(loan.arrearsOwed);
-          const vehicle = s.player.assets.vehicle;
-          if (vehicle) {
-            vehicle.weeklyPayment = convert(vehicle.weeklyPayment);
-            vehicle.weeklyUpkeep = convert(vehicle.weeklyUpkeep);
-          }
-          s.player.assets.lastValuationDay = s.day;
-        }
-        s.city = fx.city;
-        s.country = country;
-        s.region = regionOfCountry(country);
-        establishMigration(sim, assessment, country, homeCountry);
-        syncHistoricalLaws(sim);
-        s.player.neighbourhood = sim.rng.events.pick(neighbourhoodsOf(fx.city, yearOfDay(s.day))[s.player.socialClass]);
-        addCorrespondence(sim, { kind: correspondenceKind(sim), sender: countryProfile(country).immigrationAgency.short, subject: `Move to ${cityName(fx.city)} recorded`, body: `Your move to ${cityName(fx.city)} is complete. Household accounts have been converted at the historical exchange-rate estimate.` });
+      case 'emigrate':
+        if (crossBorder(sim, fx.city)) rehouse(sim);
         break;
-      }
       case 'political_office':
         s.player.office = { office: fx.office, party: fx.party, from: s.day };
         breakAnchor(sim, fx.anchor, 'office');

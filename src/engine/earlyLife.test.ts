@@ -26,7 +26,7 @@ describe('early life: later-in-life tabs', () => {
   it('tucks adult tabs away for a child and opens them by age', () => {
     const tabs = (g: Game) => laterInLife(g.sim).map((t) => t.tab);
     const kid = at('el-kid', 8);
-    expect(tabs(kid)).toEqual(expect.arrayContaining(['career', 'fame', 'crime', 'business', 'lifestyle', 'cases', 'desk', 'politics']));
+    expect(tabs(kid)).toEqual(expect.arrayContaining(['career', 'fame', 'crime', 'business', 'cases', 'desk', 'politics']));
     expect(tabAccess(kid.sim, 'school').open).toBe(true);
     // The Home page starts with a child's own room; signing for a home still waits for eighteen.
     expect(tabAccess(kid.sim, 'property').open).toBe(true);

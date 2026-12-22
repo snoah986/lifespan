@@ -86,14 +86,6 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
         faces: most.slice(0, 8).map(([id]) => id),
       };
     }
-    case 'lifestyle':
-      return {
-        kicker: 'You',
-        title: 'How you live',
-        line: `${p.neighbourhood}, ${cityName(s.city)}. ${TENURE[p.assets?.housing.tenure ?? 'renting'] ?? 'Renting'}.`,
-        facts: [word('stress', p.stress, 'Stress'), word('happiness', p.happiness, 'Mood'), money(s, 'In hand', p.money)],
-        faces: [],
-      };
     case 'people': {
       const family = people.filter((n) => n.relation !== undefined).length;
       return {

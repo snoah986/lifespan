@@ -9,7 +9,7 @@ import { Game } from '../engine/game';
 import { ProfilePage } from './ProfilePage';
 import { HealthPage } from './HealthPage';
 import { feedHabit } from '../systems/vices';
-import { LifestylePanel, Parties } from './LifestylePanel';
+import { Parties } from './Parties';
 import { SECTIONS, sectionOf } from './frame/sections';
 import { comingLine, wishLines } from './frame/profileModel';
 import { fitnessWord, healthWord, paranoiaLine, stressWord } from './frame/healthWords';
@@ -27,7 +27,7 @@ function lifeAtAge(age: number): Game {
 describe('Profile page (B-LP-02)', () => {
   it('is one of four light You pages and includes Health and mind', () => {
     const you = SECTIONS.find((s) => s.id === 'you')!;
-    expect(you.pages.map((p) => p.label)).toEqual(['Profile', 'Life story', 'Lifestyle', 'Health and mind']);
+    expect(you.pages.map((p) => p.label)).toEqual(['Profile', 'Life story', 'Health and mind']);
     expect(sectionOf('health')).toBe('you');
   });
 
@@ -97,25 +97,10 @@ describe('Health and mind page (B-LP-03)', () => {
 });
 
 describe('Lifestyle split (B-LP-05)', () => {
-  it('keeps only Style and Moving abroad on the Lifestyle page and drops the clout/access chips', () => {
-    const html = renderToStaticMarkup(createElement(LifestylePanel, { game: lifeAtAge(30), onChange: () => {} }));
-    expect(html).toContain('Style &amp; possessions');
-    expect(html).toContain('Moving abroad');
-    expect(html).not.toContain('Stash &amp; Wash');
-    expect(html).not.toContain('VIP Parties');
-    expect(html).not.toContain('Clout');
-    expect(html).not.toContain('Leverage');
-    expect(html).not.toContain('Access');
-    expect(html).not.toContain('Exile');
-  });
-
   it('moves laundering and exile to the Crime screen', () => {
     const crime = readFileSync(join(__dirname, 'CrimePanel.tsx'), 'utf8');
     expect(crime).toContain('<Stash');
     expect(crime).toContain('<Exile');
-    const lifestyle = readFileSync(join(__dirname, 'LifestylePanel.tsx'), 'utf8');
-    expect(lifestyle).toContain('export function Stash');
-    expect(lifestyle).toContain('export function Exile');
   });
 
   it('moves VIP parties to the fame page', () => {
@@ -126,10 +111,6 @@ describe('Lifestyle split (B-LP-05)', () => {
 
   it('age-gates the grown-up parts everywhere', () => {
     const child = lifeAtAge(8);
-    const html = renderToStaticMarkup(createElement(LifestylePanel, { game: child, onChange: () => {} }));
-    expect(html).not.toContain('Style &amp; possessions');
-    expect(html).not.toContain('Moving abroad');
-    expect(html).toContain('grown-up');
     const parties = renderToStaticMarkup(createElement(Parties, { game: child, onChange: () => {} }));
     expect(parties).toContain('Not yet');
     expect(parties).not.toContain('Host your own');

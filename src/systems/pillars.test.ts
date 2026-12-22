@@ -66,7 +66,7 @@ describe('lifestyle: status, stash and leverage', () => {
   it('buys status for clout and attractiveness', () => {
     const g = adult('life-status', 30, 100);
     const appearance = g.state.player.attributes.appearance;
-    expect(buyStatus(g.sim, 'supercar')).toMatch(/clout/i);
+    expect(buyStatus(g.sim, 'supercar')).toMatch(/yours/i);
     expect(g.state.lifestyle?.clout).toBeGreaterThan(0);
     expect(g.state.player.attributes.appearance).toBeGreaterThan(appearance);
     expect(buyStatus(g.sim, 'supercar')).toMatch(/already/i);

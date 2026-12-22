@@ -8,6 +8,7 @@ import { yearOfDay } from '../../engine/calendar';
 import type { Game } from '../../engine/game';
 import { formatMoney, multiply, type Money } from '../../engine/money';
 import { FURNITURE, SLOT_WORD, buyFurniture, familyThings, furnitureBlocker, furnitureFor, furniturePrice, inOwnRoom, moveFurniture, resaleValue, sellFurniture, wearWord, type FurnitureModel } from '../../systems/furniture';
+import { abroadOffers, moveAbroad } from '../../systems/emigration';
 import { catchText, kindName, listings, openCatch, rentText } from '../../systems/homeMarket';
 import { LET_LOANS, buyToLet, buyToLive, letQuote, liveQuote, moveInBlocker, moveIntoOwned, rentListing, rentQuote, sellPresentHome, type BuyQuote, type Finance, type Leave } from '../../systems/homeMoves';
 import { GARDEN_WORD, bedroomsOf, comfortOf, placeOf, roomsOf } from '../../systems/homeState';
@@ -250,6 +251,29 @@ export function loanWords(game: Game, q: BuyQuote): string {
   return `${m(q.deposit)} down and ${m(q.fees)} fees, then ${m(q.monthly)} a month at ${(q.rateBp / 100).toFixed(2)}%`;
 }
 
+/** Another country, for good. */
+function Abroad({ game, say }: { game: Game; say: Say }) {
+  const offers = abroadOffers(game.sim);
+  const m = roundly(game);
+  const every = offers.every((o) => o.blocker === offers[0]!.blocker) ? offers[0]?.blocker : undefined;
+  return (
+    <Group title="Leave the country" collapsible>
+      <p>You would give up your job, sell what you own here and start again in a rented place.</p>
+      {every ? <p className="meta">{every}</p> : (
+        <div className="abroad">
+          {offers.map((o) => (
+            <div key={o.city}>
+              <h3>{o.name}</h3>
+              <p>{[o.route, o.family].filter(Boolean).join(' ')}</p>
+              <Deal label={`Move to ${o.name}`} why={o.blocker} detail={`${m(o.cost)} for the fares and the freight.`} onClick={() => say(moveAbroad(game.sim, o.city))} />
+            </div>
+          ))}
+        </div>
+      )}
+    </Group>
+  );
+}
+
 function MoveTab({ game, say }: { game: Game; say: Say }) {
   const s = game.state;
   const [show, setShow] = useState<'rent' | 'sale' | 'mine'>('rent');
@@ -304,6 +328,7 @@ function MoveTab({ game, say }: { game: Game; say: Say }) {
         </div>
       )}
       <p className="meta">Homes stay on the market for about three months.</p>
+      <Abroad game={game} say={say} />
     </>
   );
 }

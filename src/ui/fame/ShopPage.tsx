@@ -4,7 +4,7 @@ import type { Game } from '../../engine/game';
 import { isAlive } from '../../engine/sim';
 import { formatMoney } from '../../engine/money';
 import { buyReason, contractMonthly, EFFECT_WORDS, giftReason, goodsIn, phoneReason, phonesIn, priceNow, shopsNow, type Device, type Good, type Shop } from '../../systems/goods';
-import { hasStatus, STATUS_ITEMS } from '../../systems/lifestyle';
+import { FOR_SALE, hasStatus, sellStatus, STATUS_ITEMS } from '../../systems/lifestyle';
 import { weeksPay } from '../../systems/publicMoney';
 import { Garage } from '../Garage';
 import { Group } from '../kit';
@@ -24,6 +24,7 @@ export function ShopPage({ game, onChange }: { game: Game; onChange: () => void 
   const { act, note, locked } = useAct(game, onChange);
   const [at, setAt] = useState('');
   const [who, setWho] = useState('');
+  const [sold, setSold] = useState('');
   const sim = game.sim;
   const s = game.state;
   const shops = shopsNow(sim);
@@ -65,8 +66,19 @@ export function ShopPage({ game, onChange }: { game: Game; onChange: () => void 
         {!goods.length && !phones.length && <p className="meta">Nothing on the shelves for you this year.</p>}
       </section>
       {game.age >= 18 && (
-        <Group title="Things that say something about you" meta="Watches, cars, planes" collapsible>
-          <ul className="fl-ways">{STATUS_ITEMS.map((i) => { const price = weeksPay(sim, i.weeks); return <li key={i.id}><div><strong>{i.label}</strong><p>{i.hint}</p></div><Do label={`Buy, ${cash(price)}`} reason={locked ?? (hasStatus(sim, i.id) ? 'You already have one.' : s.player.money.units < price.units ? 'You haven’t got that.' : undefined)} onClick={() => act('buy_status', { item: i.id })} /></li>; })}</ul>
+        <Group title="Things that say something about you" meta="Watches, boats, planes" collapsible>
+          <ul className="fl-ways">
+            {STATUS_ITEMS.filter((i) => FOR_SALE.includes(i) || hasStatus(sim, i.id)).map((i) => {
+              const price = weeksPay(sim, i.weeks);
+              const mine = hasStatus(sim, i.id);
+              return (
+                <li key={i.id}><div><strong>{i.label}</strong><p>{i.hint}{i.yearly ? ` It costs about ${cash(weeksPay(sim, i.yearly))} a year to keep.` : ''}</p></div>
+                  {mine ? <Do label={i.id === 'security' ? 'Let them go' : 'Sell it'} onClick={() => { setSold(sellStatus(sim, i.id)); onChange(); }} />
+                    : <Do label={`Buy, ${cash(price)}`} reason={locked ?? (s.player.money.units < price.units ? 'You haven’t got that.' : undefined)} onClick={() => act('buy_status', { item: i.id })} />}</li>
+              );
+            })}
+          </ul>
+          <Note text={sold} />
         </Group>
       )}
       <Garage game={game} onChange={onChange} />
