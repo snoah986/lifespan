@@ -1,321 +1,502 @@
 /**
- * The partner hub: living together, money, work, children, strain and the end of it.
- *
- * Every action is direct and priced. Moving in, upgrading the shared home, dates and trips are visible costs with visible
- * effects; joint money and prenups change what a divorce does; asking a partner to change work is a real trade between
- * household income and the relationship. Strain is the slow meter, and counselling is the expensive brake.
+ * The person you share your life with. They have work of their own (partnerWork.ts), things they want by a certain date,
+ * and the right to say no. How things are between you is pulled up and down by what is really going on: a week with no
+ * room in it, a promise that lapsed, a new baby, a trip. Children come month by month, from the plan the two of you made.
  */
+import { addYears, yearOfDay } from '../engine/calendar';
+import { bearChild, log } from '../engine/events';
+import { addMoney, ageOf, birthDayForAge, clamp, createNpc, isAlive, playerAge, type Sim } from '../engine/sim';
+import { money, multiply, neg, type Money } from '../engine/money';
 import { pace, tooSoon } from '../engine/pace';
-import { log } from '../engine/events';
-import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
-import { money, neg, type Money } from '../engine/money';
-import type { GameState, PartnerState } from '../engine/state';
-import type { Npc } from '../engine/state';
+import { createRng, type RandomStream } from '../engine/rng';
+import type { Npc, PartnerState, PartnerWish, Person } from '../engine/state';
+import { neighbourhoodsOf } from '../world/countries';
 import { partnerOf } from './dating';
+import { movePlayerHome } from './homeRelocate';
+import { placeOf } from './homeState';
+import { partnerJob } from './partnerWork';
 import { youngCouple } from './teenLove';
+import { weekView } from './week';
 
-export type PartnerRequest = 'job' | 'career' | 'stay_home' | 'business' | 'image';
+export interface Answer {
+  ok: boolean;
+  text: string;
+}
+const no = (text: string): Answer => ({ ok: false, text });
+const yes = (text: string): Answer => ({ ok: true, text });
 
-export const PARTNER_REQUESTS: { id: PartnerRequest; label: string; hint: string }[] = [
-  { id: 'job', label: 'Ask them to get a job', hint: 'Household income up a little; they notice the ask.' },
-  { id: 'career', label: 'Ask them to change careers', hint: 'More income, more strain, a longer conversation.' },
-  { id: 'stay_home', label: 'Ask them to stay home', hint: 'Income down, relationship and strain up.' },
-  { id: 'business', label: 'Ask them to co-run a business', hint: 'A real partner in the venture; costs money to set up.' },
-  { id: 'image', label: 'Ask them to work on your image', hint: 'Public reputation up; they become part of the brand.' },
-];
-
-function weeksMoney(sim: Sim, weeks: number): Money {
-  const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
-  return money(sim.state.player.money.currency, BigInt(Math.round(Number(awe.units) * weeks)));
+function price(sim: Sim, weeks: number): Money {
+  const s = sim.state;
+  return multiply(sim.economy.convert(sim.economy.averageWeeklyEarnings(s.country, s.day), s.player.money.currency, s.day), weeks);
 }
 
-function spend(sim: Sim, weeks: number): boolean {
-  const cost = weeksMoney(sim, weeks);
-  if (sim.state.player.money.units < cost.units) return false;
-  addMoney(sim, neg(cost));
-  return true;
-}
+const defaults = (): PartnerState => ({ living: 'separate', finances: 'separate', prenup: false, strain: 15 });
 
-function defaults(): PartnerState {
-  return { living: 'separate', finances: 'separate', prenup: false, strain: 0, sharedHomeWeeks: 0, incomeWeeks: 0 };
+/** The record of this couple. A new partner starts clean; a baby already on the way is not forgotten. */
+function recordFor(sim: Sim, partner: Npc): PartnerState {
+  const s = sim.state;
+  const old = s.partner;
+  if (!old || (old.npcId !== undefined && old.npcId !== partner.id)) s.partner = { ...defaults(), ...(old?.expecting ? { expecting: old.expecting } : {}) };
+  const p = s.partner!;
+  p.npcId = partner.id;
+  if (partner.bond === 'spouse') p.living = 'together';
+  p.work ??= partnerJob(sim, partner);
+  return p;
 }
 
 export function partnerState(sim: Sim): PartnerState | undefined {
   const partner = partnerOf(sim);
+  return partner ? recordFor(sim, partner) : undefined;
+}
+
+/** The same record for looking only: nothing is written. */
+export function partnerView(sim: Sim): PartnerState | undefined {
+  const partner = partnerOf(sim);
   if (!partner) return undefined;
-  return (sim.state.partner ??= defaults());
+  const p = sim.state.partner;
+  const mine = p && (p.npcId === undefined || p.npcId === partner.id) ? p : defaults();
+  return { ...mine, living: partner.bond === 'spouse' ? 'together' : mine.living, work: partnerJob(sim, partner) };
 }
 
-export function partnerView(s: GameState): PartnerState | undefined {
-  return partnerOfState(s) ? (s.partner ?? defaults()) : undefined;
+const kids = (sim: Sim): Npc[] => Object.values(sim.state.npcs).filter((n) => n.relation === 'child' && isAlive(n));
+const youngest = (sim: Sim): number => Math.min(99, ...kids(sim).map((k) => ageOf(k, sim.state.day)));
+
+// ---------------------------------------------------------------------------------------------------------------------
+// How things are
+
+interface Pressure {
+  weight: number;
+  why: string;
 }
 
-function partnerOfState(s: GameState): Npc | undefined {
-  return Object.values(s.npcs).find((npc) => (npc.bond === 'spouse' || npc.bond === 'partner') && npc.deathDay === undefined);
-}
-
-function headline(sim: Sim, title: string, text: string): void {
-  sim.state.headlines ??= [];
-  sim.state.headlines.push({ day: sim.state.day, kind: 'divergence', title, text });
-}
-
-export function moveIn(sim: Sim): { ok: boolean; text: string; tags: string[] } {
+/** What is pulling on the two of you, heaviest first. */
+function pressures(sim: Sim, partner: Npc, p: PartnerState): Pressure[] {
   const s = sim.state;
-  const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'You are not seeing anybody.', tags: [] };
-  if (youngCouple(sim)) return { ok: false, text: 'Not until you are both 18.', tags: [] };
-  const state = (s.partner ??= defaults());
-  if (state.living === 'together') return { ok: false, text: 'You already live together.', tags: [] };
-  if (partner.relationship < 50) return { ok: false, text: `${partner.firstName} wants ${50 - Math.round(partner.relationship)}% more affection before sharing a lease.`, tags: [] };
-  if (!spend(sim, 1.4)) return { ok: false, text: 'Deposit, van and the second set of keys cost money you do not have.', tags: [] };
-  state.living = 'together';
-  state.sharedHomeWeeks = Math.max(state.sharedHomeWeeks, 3);
-  partner.relationship = clamp(partner.relationship + 5, -100, 100);
-  state.strain = clamp(state.strain + 2, 0, 100);
-  s.player.happiness = clamp(s.player.happiness + 5, 0, 100);
-  log(sim, { kind: 'milestone', title: 'Moved in', text: `You and ${partner.firstName} share an address.`, significance: 3, eventId: 'partner_move_in' });
-  return { ok: true, text: `You move in together. The first argument is about where the plates go.`, tags: ['Shared home 3 weeks', 'Happiness +5'] };
+  const out: Pressure[] = [];
+  const last = Math.max(p.evenings?.at(-1) ?? 0, p.since ?? 0);
+  if (weekView(sim).over) out.push({ weight: 25, why: 'You are never home, and the dinners have stopped being kept warm.' });
+  if (p.brokenDay !== undefined && s.day - p.brokenDay < 540) out.push({ weight: 20, why: `You let something go by that ${partner.firstName} had asked for.` });
+  if (s.day - last > 180) out.push({ weight: 15, why: 'It is a long time since the two of you did anything on purpose.' });
+  if (p.affair) out.push({ weight: 18, why: 'You are somewhere else, even when you are home.' });
+  if (partner.relationship < 40) out.push({ weight: 20, why: 'The warmth went out of it a while ago.' });
+  if (youngest(sim) < 2) out.push({ weight: 10, why: 'Nobody in the house is sleeping.' });
+  return out.sort((a, b) => b.weight - a.weight);
 }
 
-export function upgradeHome(sim: Sim): { ok: boolean; text: string; tags: string[] } {
-  const s = sim.state;
+/** One sentence on how things are, with the reason. */
+export function howThingsAre(sim: Sim): string {
   const partner = partnerOf(sim);
-  const state = partner ? (s.partner ??= defaults()) : undefined;
-  if (!partner || !state) return { ok: false, text: 'There is no partner to share a bigger place with.', tags: [] };
-  if (state.living !== 'together') return { ok: false, text: 'Move in first.', tags: [] };
-  const cost = 1.5 + state.sharedHomeWeeks * 0.2;
-  if (!spend(sim, cost)) return { ok: false, text: `The upgrade costs about ${cost.toFixed(1)} weeks of income.`, tags: [] };
-  state.sharedHomeWeeks += 2;
-  partner.relationship = clamp(partner.relationship + 3, -100, 100);
-  state.strain = clamp(state.strain - 2, 0, 100);
-  return { ok: true, text: 'A bigger place, a better address, and a mortgage conversation you postpone.', tags: [`Home ${state.sharedHomeWeeks} weeks`, 'Cost ' + cost.toFixed(1) + ' weeks'] };
+  const p = partnerView(sim);
+  if (!partner || !p) return '';
+  const why = pressures(sim, partner, p)[0]?.why;
+  if (p.strain > 70) return `It is close to the end. ${why ?? 'You are polite to each other, which is worse.'}`;
+  if (p.strain > 45) return `Things are difficult. ${why ?? 'Most conversations end one sentence early.'}`;
+  if (p.strain > 25) return why ?? 'You rub along. Most weeks are ordinary, and most of those are good.';
+  return partner.relationship >= 70 ? 'You are happy together, and other people have noticed.' : 'Things are easy between you.';
 }
 
-export function dateNight(sim: Sim): { ok: boolean; text: string; tags: string[] } {
-  const s = sim.state;
-  const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.', tags: [] };
-  if (!spend(sim, 0.45)) return { ok: false, text: 'Dinner costs money.', tags: [] };
-  partner.relationship = clamp(partner.relationship + 4, -100, 100);
-  const state = partnerState(sim)!;
-  state.strain = clamp(state.strain - 4, 0, 100);
-  return { ok: true, text: 'A table, a film neither of you wanted to see, and the walk home.', tags: ['Affection +4', 'Strain −4'] };
-}
+// ---------------------------------------------------------------------------------------------------------------------
+// Things to do together, once a month
 
-export function tripAway(sim: Sim): { ok: boolean; text: string; tags: string[] } {
-  const s = sim.state;
-  const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.', tags: [] };
-  const state = (s.partner ??= defaults());
-  if (!spend(sim, 3)) return { ok: false, text: 'A trip costs about three weeks of income.', tags: [] };
-  partner.relationship = clamp(partner.relationship + 8, -100, 100);
-  state.strain = clamp(state.strain - 12, 0, 100);
-  state.lastTripDay = s.day;
-  s.player.happiness = clamp(s.player.happiness + 4, 0, 100);
-  return { ok: true, text: 'Four days somewhere with no diary. It is the best you have got on in years.', tags: ['Affection +8', 'Strain −12', 'Cost 3 weeks'] };
-}
+export type Together = 'in' | 'out' | 'away' | 'family' | 'talk';
 
-export function setFinances(sim: Sim, mode: 'joint' | 'separate'): { ok: boolean; text: string } {
-  const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.' };
-  const state = (sim.state.partner ??= defaults());
-  if (mode === 'joint' && partner.relationship < 55) return { ok: false, text: 'A joint account needs more trust than this.' };
-  state.finances = mode;
-  state.strain = clamp(state.strain + (mode === 'joint' ? -1 : 2), 0, 100);
-  return { ok: true, text: mode === 'joint' ? 'One account, two names, and every purchase visible to both.' : 'Separate accounts. Simpler in the short term, sharper in a divorce.' };
-}
-
-export function setPrenup(sim: Sim, on: boolean): { ok: boolean; text: string } {
-  const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.' };
-  const state = (sim.state.partner ??= defaults());
-  if (partner.bond === 'spouse') return { ok: false, text: 'A prenup is signed before the marriage, not after.' };
-  state.prenup = on;
-  partner.relationship = clamp(partner.relationship + (on ? -3 : 2), -100, 100);
-  return { ok: true, text: on ? 'The prenup is drafted. The conversation is more expensive than the lawyer.' : 'The prenup is dropped. That is a decision, not a gesture.' };
-}
-
-/** What was agreed, for the record. */
-const ASKED: Record<PartnerRequest, string> = {
-  job: 'agreed to look for work',
-  career: 'agreed to put their career first for a while',
-  stay_home: 'agreed to stay at home',
-  business: 'agreed to come into the business',
-  image: 'agreed to be seen with you a little more',
+export const TOGETHER: Record<Together, { label: string; hint: string; weeks: number; affection: number; ease: number; text: string }> = {
+  in: { label: 'A night in', hint: 'Something in the oven and nobody at the door.', weeks: 0, affection: 3, ease: 5, text: 'You cook, badly, together. It is the best evening of the month.' },
+  out: { label: 'A night out', hint: 'A table, a film, the walk home.', weeks: 0.25, affection: 4, ease: 7, text: 'A table, a film neither of you wanted to see, and the walk home.' },
+  away: { label: 'A weekend away', hint: 'Somewhere with no diary.', weeks: 2, affection: 7, ease: 14, text: 'Two nights somewhere with no diary. You remember what you talked about before all this.' },
+  family: { label: 'See their family', hint: 'Lunch, questions, a second helping.', weeks: 0.05, affection: 5, ease: 3, text: 'Lunch goes on until it is dark. You are asked the same question by three different people.' },
+  talk: { label: 'Talk something through', hint: 'The conversation you have both been walking around.', weeks: 0, affection: 1, ease: 9, text: 'You say it, and then they say it. Nobody wins, which turns out to be the point.' },
 };
 
-export function askPartner(sim: Sim, request: PartnerRequest): { ok: boolean; text: string; tags: string[] } {
+export const togetherPrice = (sim: Sim, kind: Together): Money => price(sim, TOGETHER[kind].weeks);
+
+export function togetherBlocker(sim: Sim, kind: Together): string | undefined {
+  if (!partnerOf(sim)) return 'No partner.';
+  return tooSoon(sim, 'partner_month') ? 'You have had your evening this month.' : sim.state.player.money.units < togetherPrice(sim, kind).units ? 'You cannot afford that this month.' : undefined;
+}
+
+export function doTogether(sim: Sim, kind: Together): Answer {
+  const why = togetherBlocker(sim, kind);
+  if (why) return no(why);
+  const s = sim.state;
+  const partner = partnerOf(sim)!;
+  const p = recordFor(sim, partner);
+  const t = TOGETHER[kind];
+  pace(sim, 'partner_month');
+  addMoney(sim, neg(togetherPrice(sim, kind)));
+  partner.relationship = clamp(partner.relationship + t.affection, -100, 100);
+  partner.lastMemoryDay = s.day;
+  p.strain = clamp(p.strain - t.ease, 0, 100);
+  p.evenings = [...(p.evenings ?? []), s.day].slice(-24);
+  if (kind === 'away') p.lastTripDay = s.day;
+  s.player.happiness = clamp(s.player.happiness + (kind === 'away' ? 4 : 2), 0, 100);
+  settleWishes(sim, partner, p);
+  return yes(t.text);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// What they want
+
+const FRIENDS_WANT: Record<PartnerWish['kind'], (sim: Sim, partner: Npc, w: PartnerWish) => string> = {
+  child: () => 'wants to have a child with you.',
+  near_family: (_s, _n, w) => `wants to live in ${w.area}, near their family.`,
+  work: () => 'wants to go back to work.',
+  marry: () => 'would like to be married.',
+  time: () => 'wants three evenings with you, and no work talk in any of them.',
+  away: () => 'wants to get away, only the two of you.',
+};
+
+export const wishText = (sim: Sim, partner: Npc, w: PartnerWish): string => `${partner.firstName} ${FRIENDS_WANT[w.kind](sim, partner, w)}`;
+
+function granted(sim: Sim, p: PartnerState, w: PartnerWish): boolean {
+  const s = sim.state;
+  switch (w.kind) {
+    case 'child': return p.expecting !== undefined || kids(sim).some((k) => k.birthDay > w.asked);
+    case 'near_family': return s.player.neighbourhood === w.area;
+    case 'work': return p.work?.status === 'full' || p.work?.status === 'part';
+    case 'marry': return partnerOf(sim)?.bond === 'spouse';
+    case 'time': return (p.evenings ?? []).filter((d) => d >= w.asked).length >= 3;
+    case 'away': return (p.lastTripDay ?? -1) >= w.asked;
+  }
+}
+
+/** Tick off what has come true. */
+function settleWishes(sim: Sim, partner: Npc, p: PartnerState): void {
+  for (const w of [...(p.wishes ?? [])]) {
+    if (!granted(sim, p, w)) continue;
+    p.wishes = p.wishes!.filter((x) => x !== w);
+    partner.relationship = clamp(partner.relationship + 7, -100, 100);
+    p.strain = clamp(p.strain - 10, 0, 100);
+    log(sim, { kind: 'system', title: `${partner.firstName} got what they asked for`, text: `They do not mention it. They hum in the kitchen for a week.`, significance: 2, npcIds: [partner.id], eventId: 'partner_wish' });
+  }
+}
+
+/** Say no to it plainly. It costs less than letting the date go by. */
+export function refuseWish(sim: Sim, kind: PartnerWish['kind']): Answer {
+  const partner = partnerOf(sim);
+  const p = partnerState(sim);
+  if (!partner || !p?.wishes?.some((w) => w.kind === kind)) return no('They have not asked for that.');
+  p.wishes = p.wishes.filter((w) => w.kind !== kind);
+  partner.relationship = clamp(partner.relationship - (kind === 'child' ? 9 : 4), -100, 100);
+  p.strain = clamp(p.strain + (kind === 'child' ? 12 : 5), 0, 100);
+  return yes(`You say no, and you say why. ${partner.firstName} thanks you for that, a day later.`);
+}
+
+function newWish(sim: Sim, partner: Npc, p: PartnerState, rng: RandomStream): void {
+  const s = sim.state;
+  if ((p.wishes?.length ?? 0) >= 2 || !rng.chance(0.07)) return;
+  const open: PartnerWish[] = [];
+  const ask = (kind: PartnerWish['kind'], days: number, area?: string) => {
+    if (!p.wishes?.some((w) => w.kind === kind)) open.push({ kind, asked: s.day, by: s.day + days, ...(area ? { area } : {}) });
+  };
+  const together = s.day - (p.since ?? partner.metDay);
+  if (couldConceive(sim, partner) && p.plan === undefined && !p.expecting && kids(sim).length < 2 && ageOf(partner, s.day) >= 25 && together > 400) ask('child', 900);
+  if (p.work?.status === 'home' && youngest(sim) > 3) ask('work', 300);
+  if (partner.bond === 'partner' && together > 900) ask('marry', 540);
+  if (p.living === 'together' && together > 1200) {
+    const area = createRng(`${s.seed}:kin:${partner.id}:${s.city}`, 'npc').pick(Object.values(neighbourhoodsOf(s.city, yearOfDay(s.day))).flat());
+    if (area !== s.player.neighbourhood && !s.player.flags.includes(`moved_for_${partner.id}`)) ask('near_family', 1000, area);
+  }
+  ask('time', 150);
+  if (s.day - (p.lastTripDay ?? 0) > 400) ask('away', 240);
+  if (open.length === 0) return;
+  const wish = rng.pick(open);
+  p.wishes = [...(p.wishes ?? []), wish];
+  log(sim, { kind: 'system', title: `Something ${partner.firstName} wants`, text: `${wishText(sim, partner, wish)} It is said lightly, while looking at something else.`, significance: 2, npcIds: [partner.id], eventId: 'partner_wish' });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The big conversations, which they can refuse
+
+export function moveIn(sim: Sim): Answer {
   const s = sim.state;
   const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.', tags: [] };
-  if (partner.relationship < 45) return { ok: false, text: `${partner.firstName} will not take a career conversation on ${Math.round(partner.relationship)}% affection.`, tags: [] };
-  const state = (s.partner ??= defaults());
-  const soon = tooSoon(sim, 'partner_talk');
-  if (soon) return { ok: false, text: soon, tags: [] };
-  if (request === 'business' && !spend(sim, 3)) return { ok: false, text: 'Setting up a partner in the business costs money you do not have.', tags: [] };
-  const tags: string[] = [];
-  switch (request) {
-    case 'job':
-      state.incomeWeeks = 0.8;
-      state.strain = clamp(state.strain + 3, 0, 100);
-      partner.relationship = clamp(partner.relationship - 3, -100, 100);
-      tags.push('Partner income +0.8w', 'Strain +3', 'Affection −3');
-      break;
-    case 'career':
-      state.incomeWeeks = 1.5;
-      state.strain = clamp(state.strain + 6, 0, 100);
-      partner.relationship = clamp(partner.relationship - 4, -100, 100);
-      tags.push('Partner income +1.5w', 'Strain +6');
-      break;
-    case 'stay_home':
-      state.incomeWeeks = 0;
-      partner.relationship = clamp(partner.relationship + 5, -100, 100);
-      state.strain = clamp(state.strain - 4, 0, 100);
-      tags.push('Partner income 0', 'Affection +5', 'Strain −4');
-      break;
-    case 'business':
-      state.incomeWeeks = 1.2;
-      partner.relationship = clamp(partner.relationship - 2, -100, 100);
-      state.strain = clamp(state.strain + 5, 0, 100);
-      s.player.flags.push('partner_runs_business');
-      tags.push('Partner income +1.2w', 'Strain +5', 'Cost 3 weeks');
-      break;
-    case 'image':
-      s.player.paths.fame.reputation = clamp((s.player.paths.fame.reputation ?? 50) + 3, 0, 100);
-      partner.relationship = clamp(partner.relationship - 3, -100, 100);
-      state.strain = clamp(state.strain + 2, 0, 100);
-      tags.push('Reputation +3', 'Affection −3');
-      break;
+  if (!partner) return no('You are not seeing anybody.');
+  if (youngCouple(sim) || playerAge(sim) < 18) return no('Not until you are both 18.');
+  const p = recordFor(sim, partner);
+  if (p.living === 'together') return no('You already live together.');
+  if (partner.relationship < 50) return no(`${partner.firstName} likes having somewhere to go home to. Not yet.`);
+  p.living = 'together';
+  const place = placeOf(s).status;
+  let where = `${partner.firstName} arrives with four boxes and a plant that will outlive both of you.`;
+  if (place === 'family' || place === 'relative' || place === 'room' || place === 'care') {
+    const moved = movePlayerHome(sim, { why: `You and ${partner.firstName} take a place together.` });
+    if (!moved.ok) {
+      p.living = 'separate';
+      return no(moved.message);
+    }
+    where = moved.message;
+  } else log(sim, { kind: 'milestone', title: 'Moved in', text: `You and ${partner.firstName} share an address.`, significance: 3, npcIds: [partner.id], eventId: 'partner_move_in' });
+  partner.relationship = clamp(partner.relationship + 5, -100, 100);
+  s.player.happiness = clamp(s.player.happiness + 5, 0, 100);
+  return yes(where);
+}
+
+export function setFinances(sim: Sim, mode: 'joint' | 'separate'): Answer {
+  const partner = partnerOf(sim);
+  const p = partnerState(sim);
+  if (!partner || !p) return no('No partner.');
+  if (mode === p.finances) return no(mode === 'joint' ? 'You already share an account.' : 'You already keep your own accounts.');
+  if (mode === 'joint' && (p.living !== 'together' || partner.relationship < 55)) return no(`${partner.firstName} would rather keep their own account for now.`);
+  p.finances = mode;
+  p.strain = clamp(p.strain + (mode === 'joint' ? -2 : 5), 0, 100);
+  return yes(mode === 'joint' ? 'One account, two names, and every purchase visible to both.' : 'You go back to two accounts. The bank asks if everything is all right.');
+}
+
+export function setPrenup(sim: Sim, on: boolean): Answer {
+  const partner = partnerOf(sim);
+  const p = partnerState(sim);
+  if (!partner || !p) return no('No partner.');
+  if (partner.bond === 'spouse') return no('A prenup is signed before the marriage, not after.');
+  if (on && partner.relationship < 45) return no(`${partner.firstName} reads the first page and hands it back.`);
+  p.prenup = on;
+  partner.relationship = clamp(partner.relationship + (on ? -3 : 2), -100, 100);
+  return yes(on ? 'The prenup is signed. The conversation cost more than the lawyer.' : 'You tear it up. That is a decision, not a gesture.');
+}
+
+/** Ask them to work full time, part time or not at all. It is their job, so it is their answer. */
+export function askWork(sim: Sim, status: 'full' | 'part' | 'home'): Answer {
+  const partner = partnerOf(sim);
+  const p = partnerState(sim);
+  if (!partner || !p) return no('No partner.');
+  if (p.work!.status === 'retired') return no(`${partner.firstName} has done their years.`);
+  if (p.work!.status === status) return no('That is how things are already.');
+  const soon = pace(sim, 'partner_talk', 90);
+  if (soon) return no(soon);
+  const small = youngest(sim) < 5;
+  const keen = p.wishes?.some((w) => w.kind === 'work');
+  const agree = status === 'full' ? keen || (partner.relationship >= 45 && !small) : status === 'part' ? partner.relationship >= 50 || small : partner.relationship >= 60 && (small || partner.attributes.ambition < 9);
+  if (!agree) {
+    p.strain = clamp(p.strain + 5, 0, 100);
+    return no(status === 'full' ? `“And who is here at half past three?” says ${partner.firstName}. The answer is no.` : `“I like my job,” says ${partner.firstName}. “You could give up yours.” The answer is no.`);
   }
-  pace(sim, 'partner_talk');
-  state.request = request;
-  log(sim, { kind: 'system', title: 'A conversation with your partner', text: `${partner.firstName} ${ASKED[request]}.`, significance: 2, eventId: 'partner_request' });
-  return { ok: true, text: `You have the conversation. ${partner.firstName} agrees, with conditions.`, tags };
+  p.work = { ...p.work!, status };
+  partner.relationship = clamp(partner.relationship + (keen && status !== 'home' ? 3 : -2), -100, 100);
+  settleWishes(sim, partner, p);
+  const text = status === 'full' ? `${partner.firstName} goes full time. There is a new coat, and a list on the fridge.` : status === 'part' ? `${partner.firstName} goes down to three days a week.` : `${partner.firstName} gives in their notice. The leaving card says things nobody had said before.`;
+  log(sim, { kind: 'system', title: `${partner.firstName}’s work`, text, significance: 2, npcIds: [partner.id], eventId: 'partner_work' });
+  return yes(text);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Children
+
+function motherOf(sim: Sim, partner: Npc): Person | undefined {
+  return partner.sex === sim.state.player.sex ? undefined : partner.sex === 'female' ? partner : sim.state.player;
+}
+
+function couldConceive(sim: Sim, partner: Npc): boolean {
+  const mother = motherOf(sim, partner);
+  if (!mother) return false;
+  const age = ageOf(mother, sim.state.day);
+  return age >= 18 && age < 45;
+}
+
+/** Chance of a pregnancy in one month of trying, by the mother's age. */
+export function monthlyChance(motherAge: number): number {
+  return motherAge < 18 || motherAge >= 45 ? 0 : motherAge < 30 ? 0.17 : motherAge < 35 ? 0.13 : motherAge < 40 ? 0.08 : 0.025;
 }
 
 export type FamilyPlan = 'trying' | 'wait' | 'done';
 
-export function planFamily(sim: Sim, plan: FamilyPlan): { ok: boolean; text: string; tags: string[] } {
+export function planFamily(sim: Sim, plan: FamilyPlan): Answer {
   const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.', tags: [] };
-  if (playerAge(sim) < 20 || youngCouple(sim)) return { ok: false, text: 'Not yet.', tags: [] };
-  const state = (sim.state.partner ??= defaults());
-  sim.state.player.flags = sim.state.player.flags.filter((flag) => !flag.startsWith('family_plan_'));
-  sim.state.player.flags.push(`family_plan_${plan}`);
+  if (!partner) return no('No partner.');
+  if (playerAge(sim) < 18 || youngCouple(sim)) return no('Not yet.');
+  const p = recordFor(sim, partner);
+  if (p.plan === plan) return no('That is what you both agreed.');
   if (plan === 'trying') {
+    if (p.expecting) return no('There is one on the way already.');
+    if (!couldConceive(sim, partner)) return no(motherOf(sim, partner) ? 'It is too late for that now. You both knew, and you both say it anyway.' : 'It would take somebody else’s help. That is a longer road.');
+    if (partner.relationship < 45) return no(`“With things as they are?” says ${partner.firstName}. The answer is no.`);
+    if (kids(sim).length >= 3 && partner.relationship < 75) return no(`${partner.firstName} looks at the shoes in the hall. The answer is no.`);
+    p.plan = plan;
     partner.relationship = clamp(partner.relationship + 3, -100, 100);
-    state.strain = clamp(state.strain + 2, 0, 100);
-    return { ok: true, text: 'You agree to try. The appointments, the tests and the waiting are now part of the marriage.', tags: ['Affection +3', 'Trying'] };
+    return yes('You agree to try. Nobody tells their mother.');
   }
-  if (plan === 'wait') {
-    state.strain = clamp(state.strain - 2, 0, 100);
-    return { ok: true, text: 'Not yet, but the conversation has been had properly.', tags: ['Strain −2'] };
+  p.plan = plan;
+  const wanted = p.wishes?.some((w) => w.kind === 'child');
+  if (wanted) {
+    refuseWish(sim, 'child');
+    return yes(`${partner.firstName} had hoped for something else. They say it is fine, and fold the same towel twice.`);
   }
-  state.strain = clamp(state.strain - 1, 0, 100);
-  return { ok: true, text: 'You decide the family is what it is. It is a relief to stop being asked.', tags: ['Family decided'] };
+  return yes(plan === 'wait' ? 'Not yet. You will know when, you tell each other.' : 'You decide the family is what it is. It is a relief to stop being asked.');
 }
 
-export function counseling(sim: Sim): { ok: boolean; text: string; tags: string[] } {
+function childrenTick(sim: Sim, partner: Npc | undefined): void {
   const s = sim.state;
+  const expecting = s.partner?.expecting;
+  if (expecting) {
+    const mother = s.player.sex === 'female' ? s.player : s.npcs[expecting.otherId];
+    if (!mother || ('deathDay' in mother && mother.deathDay !== undefined)) delete s.partner!.expecting;
+    else if (s.day >= expecting.due) bearChild(sim, expecting.otherId);
+    return;
+  }
+  const p = s.partner;
+  if (!partner || !p?.plan || !couldConceive(sim, partner)) return;
+  const trying = monthlyChance(ageOf(motherOf(sim, partner)!, s.day));
+  // Plans fail: more often before the pill reached everybody.
+  const chance = p.plan === 'trying' ? trying : trying * (yearOfDay(s.day) < 1967 ? 0.05 : 0.012) * (p.plan === 'done' ? 0.5 : 1);
+  if (!createRng(`${s.seed}:conceive:${s.day}`, 'npc').chance(chance)) return;
+  p.expecting = { due: s.day + 250, otherId: partner.id };
+  const surprise = p.plan !== 'trying';
+  if (!surprise) p.plan = 'wait';
+  log(sim, { kind: 'milestone', title: 'A baby on the way', text: `${surprise ? 'It was not the plan. ' : ''}${s.player.sex === 'female' ? `You tell ${partner.firstName} in the kitchen, holding the edge of the sink.` : `${partner.firstName} tells you in the kitchen, holding the edge of the sink.`}`, significance: 4, npcIds: [partner.id], eventId: 'partner_expecting' });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// When it strains
+
+export function counseling(sim: Sim): Answer {
   const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.', tags: [] };
-  const state = (s.partner ??= defaults());
-  const soon = tooSoon(sim, 'partner_counsel');
-  if (soon) return { ok: false, text: soon, tags: [] };
-  if (!spend(sim, 1.5)) return { ok: false, text: 'A course of counselling costs about 1.5 weeks.', tags: [] };
-  pace(sim, 'partner_counsel');
-  state.strain = clamp(state.strain - 18, 0, 100);
+  const p = partnerState(sim);
+  if (!partner || !p) return no('No partner.');
+  const soon = tooSoon(sim, 'partner_counsel', 90);
+  if (soon) return no(soon);
+  const cost = price(sim, 1);
+  if (sim.state.player.money.units < cost.units) return no('You cannot afford a course of it.');
+  if (partner.relationship < 5) return no(`${partner.firstName} says it is a bit late to pay somebody to listen.`);
+  pace(sim, 'partner_counsel', 90);
+  addMoney(sim, neg(cost));
+  p.strain = clamp(p.strain - 18, 0, 100);
   partner.relationship = clamp(partner.relationship + 6, -100, 100);
-  state.lastCounselDay = s.day;
-  return { ok: true, text: 'An hour a week in a room with a plant. It helps, which is not the same as fixing it.', tags: ['Strain −18', 'Affection +6', 'Cost 1.5 weeks'] };
+  p.lastCounselDay = sim.state.day;
+  return yes('An hour a week in a room with a plant. It helps, which is not the same as fixing it.');
 }
 
-export function haveAffair(sim: Sim): { ok: boolean; text: string; tags: string[] } {
+/** Somebody you already know, if there is anybody, or somebody new. */
+export function startAffair(sim: Sim): Answer {
   const s = sim.state;
   const partner = partnerOf(sim);
-  if (!partner || youngCouple(sim)) return { ok: false, text: 'No.', tags: [] };
-  const soon = pace(sim, 'partner_affair');
-  if (soon) return { ok: false, text: soon, tags: [] };
-  const state = (s.partner ??= defaults());
-  partner.relationship = clamp(partner.relationship - 18, -100, 100);
-  state.strain = clamp(state.strain + 20, 0, 100);
-  const caught = sim.rng.npc.chance(0.4);
-  const known = s.player.paths.fame.active || Boolean(s.politics?.office);
-  if (caught) {
-    if (known) s.player.paths.fame.heat = clamp(s.player.paths.fame.heat + 15, 0, 100);
-    s.player.flags.push('partner_scandal');
-    if (known) headline(sim, 'A story about the marriage', `${s.player.firstName} ${s.player.surname} is photographed somewhere they should not have been.`);
+  if (!partner || youngCouple(sim) || playerAge(sim) < 18) return no('No.');
+  const p = recordFor(sim, partner);
+  if (p.affair) return no('There is one already.');
+  const soon = pace(sim, 'partner_affair', 365);
+  if (soon) return no(soon);
+  const age = playerAge(sim);
+  const rng = createRng(`${s.seed}:affair:${s.day}`, 'npc');
+  const known = Object.values(s.npcs).filter((n) => isAlive(n) && !n.relation && n.id !== partner.id && n.sex === partner.sex && n.relationship >= 10 && ageOf(n, s.day) >= 21 && Math.abs(ageOf(n, s.day) - age) <= 12);
+  const other = known.length ? rng.pick(known) : createNpc(sim, rng, { sex: partner.sex, birthDay: birthDayForAge(sim, rng, Math.max(21, age + rng.int(-5, 5))), context: 'romance', relationship: 40 });
+  other.relationship = Math.max(other.relationship, 40);
+  p.affair = { npcId: other.id, since: s.day };
+  log(sim, { kind: 'system', title: `You and ${other.firstName}`, text: `It starts with a lift home from ${other.firstName} ${other.surname}. You sit in the parked car for a long time.`, significance: 3, npcIds: [other.id], eventId: 'affair_begins' });
+  return yes(`It starts with a lift home from ${other.firstName} ${other.surname}. Now there is something you do not say.`);
+}
+
+export function endAffair(sim: Sim): Answer {
+  const p = partnerState(sim);
+  const other = p?.affair && sim.state.npcs[p.affair.npcId];
+  if (!p?.affair) return no('There is nothing to end.');
+  delete p.affair;
+  if (other && isAlive(other)) {
+    other.relationship = clamp(other.relationship - 30, -100, 100);
+    other.grudge = clamp(other.grudge + 4, 0, 20);
   }
-  return { ok: true, text: caught ? (known ? 'It is found out. The story is on the front page before you have worked out what to say.' : `${partner.firstName} finds out, from somebody who thought they already knew.`) : 'Nobody finds out. The secrecy is its own kind of cost.', tags: caught ? ['Affection −18', 'Scandal'] : ['Affection −18', 'Not caught'] };
+  return yes(`You end it with ${other?.firstName ?? 'them'}, in a car park. Nobody at home knows there was anything to end.`);
+}
+
+const inPublicEye = (sim: Sim): boolean => sim.state.player.paths.fame.active || Boolean(sim.state.politics?.office) || Boolean(sim.state.royalty?.active);
+
+function affairTick(sim: Sim, partner: Npc, p: PartnerState, rng: RandomStream): void {
+  const s = sim.state;
+  if (!p.affair || !rng.chance(0.07)) return;
+  const other = s.npcs[p.affair.npcId];
+  const tellers = Object.values(s.npcs).filter((n) => isAlive(n) && n.id !== partner.id && n.id !== other?.id && ageOf(n, s.day) >= 16 && (n.bond === 'friend' || n.relation === 'sibling' || n.context === 'work'));
+  const teller = tellers.length ? rng.pick(tellers) : undefined;
+  delete p.affair;
+  partner.relationship = clamp(partner.relationship - 35, -100, 100);
+  partner.grudge = clamp(partner.grudge + 8, 0, 20);
+  p.strain = clamp(p.strain + 40, 0, 100);
+  if (!s.player.flags.includes('partner_scandal')) s.player.flags.push('partner_scandal');
+  log(sim, { kind: 'milestone', title: `${partner.firstName} knows`, text: `${teller ? `${teller.firstName} ${teller.surname} told them` : 'They found a receipt'}. ${partner.firstName} says ${other ? `${other.firstName}’s name` : 'the name'} once, to see what your face does.`, significance: 5, npcIds: [partner.id, ...(other ? [other.id] : []), ...(teller ? [teller.id] : [])], eventId: 'affair_found_out' });
+  if (inPublicEye(sim)) {
+    s.player.paths.fame.heat = clamp(s.player.paths.fame.heat + 15, 0, 100);
+    (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title: 'A story about the marriage', text: `${s.player.firstName} ${s.player.surname} is photographed somewhere they should not have been.` });
+  }
+}
+
+/** What you keep of the money when a shared home is divided. */
+export function keepShare(sim: Sim): number {
+  const p = partnerView(sim);
+  return p?.prenup ? 0.65 : p?.finances === 'joint' ? 0.45 : 0.55;
+}
+
+function part(sim: Sim, partner: Npc, theyLeft: boolean): Answer {
+  const s = sim.state;
+  const married = partner.bond === 'spouse';
+  const shared = married || partnerView(sim)?.living === 'together';
+  const keep = keepShare(sim);
+  if (shared) s.player.money = money(s.player.money.currency, (s.player.money.units * BigInt(Math.round(keep * 100))) / 100n);
+  partner.bond = 'ex_partner';
+  partner.relationship = clamp(partner.relationship - (shared ? 30 : 25), -100, 100);
+  s.partner = { ...defaults(), ...(s.partner?.expecting ? { expecting: s.partner.expecting } : {}) };
+  if (!s.partner.expecting) delete s.partner;
+  if (married) s.player.flags.push('divorced');
+  s.player.happiness = clamp(s.player.happiness - (theyLeft ? 12 : shared ? 8 : 5), 0, 100);
+  const settled = shared ? ` You keep ${Math.round(keep * 100)}% of the money.` : '';
+  const text = theyLeft ? `${partner.firstName} leaves on a weekday, with a suitcase that was already packed.${settled}` : shared ? `It ends with signatures and a van.${settled}` : 'Nobody shouted. That was the sad part.';
+  log(sim, { kind: 'milestone', title: married ? 'Divorce' : `The end of you and ${partner.firstName}`, text, significance: married ? 5 : 3, npcIds: [partner.id], eventId: married ? 'partner_divorce' : 'partner_break_up' });
+  if (married && inPublicEye(sim)) (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title: 'The marriage ends', text: 'A short statement asks for privacy. The settlement is not in it.' });
+  return yes(shared ? text : `You end it with ${partner.firstName}. A jumper comes back in a carrier bag.`);
 }
 
 /** End it with somebody you are neither married to nor living with. No lawyers, no split. */
-export function breakUp(sim: Sim): { ok: boolean; text: string; tags: string[] } {
-  const s = sim.state;
+export function breakUp(sim: Sim): Answer {
   const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'No partner.', tags: [] };
-  if (partner.bond === 'spouse' || s.partner?.living === 'together') return { ok: false, text: 'You share a home or a certificate. That takes a divorce or a split.', tags: [] };
-  partner.bond = 'ex_partner';
-  partner.relationship = clamp(partner.relationship - 25, -100, 100);
-  s.partner = defaults();
-  s.player.happiness = clamp(s.player.happiness - 5, 0, 100);
-  log(sim, { kind: 'milestone', title: `The end of you and ${partner.firstName}`, text: 'Nobody shouted. That was the sad part.', significance: 3, npcIds: [partner.id], eventId: 'partner_break_up' });
-  return { ok: true, text: `You end it with ${partner.firstName}. A jumper comes back in a carrier bag.`, tags: ['Over'] };
+  if (!partner) return no('No partner.');
+  if (partnerView(sim)!.living === 'together') return no('You share a home. That takes a divorce or a split.');
+  return part(sim, partner, false);
 }
 
-export function divorce(sim: Sim): { ok: boolean; text: string; tags: string[] } {
-  const s = sim.state;
+export function divorce(sim: Sim): Answer {
   const partner = partnerOf(sim);
-  if (!partner) return { ok: false, text: 'You are not married or living with a partner.', tags: [] };
-  if (partner.bond !== 'spouse' && s.partner?.living !== 'together') return { ok: false, text: 'There is nothing legal to dissolve. You can simply end it.', tags: [] };
-  const state = (s.partner ??= defaults());
-  const keepPct = state.prenup ? 0.65 : state.finances === 'joint' ? 0.45 : 0.55;
-  const before = s.player.money.units;
-  const kept = BigInt(Math.round(Number(before) * keepPct));
-  s.player.money = money(s.player.money.currency, kept);
-  partner.bond = 'ex_partner';
-  partner.relationship = clamp(partner.relationship - 30, -100, 100);
-  s.partner = { ...defaults(), prenup: state.prenup };
-  s.player.flags.push('divorced');
-  s.player.happiness = clamp(s.player.happiness - 8, 0, 100);
-  headline(sim, 'The marriage ends', 'A short statement asks for privacy. The settlement is not in it.');
-  log(sim, { kind: 'milestone', title: 'Divorce', text: `The marriage is dissolved. You keep ${Math.round(keepPct * 100)}% of the money, and the rest is the price.`, significance: 5, eventId: 'partner_divorce' });
-  return { ok: true, text: `The marriage ends. You keep ${Math.round(keepPct * 100)}% of the accounts${state.prenup ? ', because the prenup holds' : ''}.`, tags: [`Kept ${Math.round(keepPct * 100)}%`, 'Divorced'] };
+  if (!partner || partnerView(sim)!.living !== 'together') return no('There is nothing to divide. You can simply end it.');
+  return part(sim, partner, false);
 }
 
-/** Weekly income from a working partner, added to household income. */
-export function partnerWeeklyIncome(sim: Sim): Money {
-  const partner = partnerOf(sim);
-  const state = sim.state.partner;
-  if (!partner || !state?.incomeWeeks) return money(sim.state.player.money.currency, 0n);
-  return weeksMoney(sim, state.incomeWeeks);
-}
+// ---------------------------------------------------------------------------------------------------------------------
 
-/** A month of shared life: strain drifts up with neglect, down with money and time. */
-export function partnerMonthly(sim: Sim): string[] {
+/** A month of shared life. */
+export function partnerMonthly(sim: Sim): void {
   const s = sim.state;
   const partner = partnerOf(sim);
-  if (!partner) return [];
-  const state = (s.partner ??= defaults());
-  const drift = state.living === 'together' ? 1 : 0.4;
-  const relief = (state.lastTripDay !== undefined && s.day - state.lastTripDay < 180 ? 1 : 0) + (state.finances === 'joint' ? 0.3 : 0);
-  state.strain = clamp(Math.round((state.strain + drift - relief) * 10) / 10, 0, 100);
-  if (state.strain > 55 && sim.rng.npc.chance(0.08)) {
+  if (!partner || youngCouple(sim)) return childrenTick(sim, undefined);
+  const p = recordFor(sim, partner);
+  p.work = partnerJob(sim, partner);
+  partner.occupation ??= p.work.title;
+  const rng = createRng(`${s.seed}:partner:${partner.id}:${s.day}`, 'npc');
+  childrenTick(sim, partner);
+  settleWishes(sim, partner, p);
+  for (const w of (p.wishes ?? []).filter((x) => x.by < s.day)) {
+    p.wishes = p.wishes!.filter((x) => x !== w);
+    p.brokenDay = s.day;
+    const small = w.kind === 'time' || w.kind === 'away';
+    p.strain = clamp(p.strain + (small ? 5 : 10), 0, 100);
+    partner.relationship = clamp(partner.relationship - (small ? 3 : 7), -100, 100);
+    log(sim, { kind: 'system', title: `${partner.firstName} has stopped asking`, text: `${wishText(sim, partner, w)} The date they had in mind has gone by.`, significance: 3, npcIds: [partner.id], eventId: 'partner_wish_lapsed' });
+  }
+  newWish(sim, partner, p, rng);
+  affairTick(sim, partner, p, rng);
+
+  // Strain moves a little each month towards what the life around it deserves.
+  const pull = 15 + pressures(sim, partner, p).reduce((sum, x) => sum + x.weight, 0) - (s.day - (p.lastTripDay ?? -999) < 180 ? 10 : 0) - (s.day - (p.lastCounselDay ?? -999) < 365 ? 8 : 0);
+  p.strain = clamp(p.strain + clamp(pull - p.strain, -2, 2), 0, 100);
+  // Ordinary months mend small things.
+  if (p.strain < 45 && partner.relationship < 60) partner.relationship += 1;
+  if (p.strain > 75 && rng.chance(0.06)) {
+    part(sim, partner, true);
+  } else if (p.strain > 50 && rng.chance(0.08)) {
     partner.relationship = clamp(partner.relationship - 3, -100, 100);
-    return [`${partner.firstName} says the two of you need to talk. The sentence sits in the room.`];
+    log(sim, { kind: 'system', title: '“We need to talk”', text: `${partner.firstName} says it from the doorway. ${pressures(sim, partner, p)[0]?.why ?? ''}`.trim(), significance: 3, npcIds: [partner.id], eventId: 'partner_talk' });
   }
-  if (state.strain > 80 && sim.rng.npc.chance(0.06)) {
-    partner.bond = 'ex_partner';
-    s.partner = defaults();
-    s.player.happiness = clamp(s.player.happiness - 12, 0, 100);
-    return [`${partner.firstName} leaves. The flat is very quiet and the equipment is still there.`];
-  }
-  return [];
 }
 
-export function partnerSummary(s: GameState): { name: string; living: string; finances: string; strain: number; affection: number; incomeWeeks: number } | undefined {
-  const partner = partnerOfState(s);
-  if (!partner) return undefined;
-  const state = s.partner ?? defaults();
-  return { name: `${partner.firstName} ${partner.surname}`, living: state.living, finances: state.finances, strain: state.strain, affection: partner.relationship, incomeWeeks: state.incomeWeeks };
+/** How long the two of you have been together, in whole years. */
+export function yearsTogether(sim: Sim): number {
+  const partner = partnerOf(sim);
+  if (!partner) return 0;
+  const from = sim.state.partner?.since ?? partner.metDay;
+  let n = 0;
+  while (addYears(from, n + 1) <= sim.state.day) n += 1;
+  return n;
 }

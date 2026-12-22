@@ -6,7 +6,7 @@ import { multiply } from '../engine/money';
 import { ageOf, createNpc } from '../engine/sim';
 import { answerProfile, answerRequest, dateAppMonthly, dateBlocker, datingClosed, datingServices, deckBlocker, drawDeck, goOnDate, joinDating, makeOfficial, matchesOf, officialBlocker, sayHello, serviceBlocker, setDatingChoices } from './dateApp';
 import { availableStatuses, partnerOf, proposeBlocker, proposeTo } from './dating';
-import { breakUp, haveAffair, moveIn, planFamily } from './partner';
+import { breakUp, startAffair, moveIn, planFamily } from './partner';
 import { askOut, teenCircle, teenOuting } from './teenLove';
 
 const content = loadContentDir('content');
@@ -226,7 +226,7 @@ describe('sixteen and seventeen', () => {
     expect(peer.bond).toBe('partner');
     expect(teenOuting(g.sim)).toContain(peer.firstName);
     expect(moveIn(g.sim).ok).toBe(false);
-    expect(haveAffair(g.sim).ok).toBe(false);
+    expect(startAffair(g.sim).ok).toBe(false);
     expect(planFamily(g.sim, 'trying').ok).toBe(false);
     expect(proposeBlocker(g.sim, peer.id)).toMatch(/young/);
   });

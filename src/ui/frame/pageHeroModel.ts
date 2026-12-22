@@ -107,19 +107,13 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       const partner = people.find((n) => n.bond === 'spouse') ?? people.find((n) => n.bond === 'partner');
       const kids = people.filter((n) => n.relation === 'child');
       const parents = Object.values(s.npcs).filter((n) => n.relation === 'mother' || n.relation === 'father');
-      const parentsAlive = parents.filter((n) => isAlive(n)).length;
       return {
         kicker: 'People',
         title: 'Love & family',
         line: partner
           ? `${partner.bond === 'spouse' ? 'Married to' : 'With'} ${name(partner)}. ${kids.length ? `${count(kids.length, 'child', 'children')}.` : 'No children.'}`
           : `No one, for now. ${kids.length ? `${count(kids.length, 'child', 'children')}.` : ''}`.trim(),
-        facts: [
-          { label: partner?.bond === 'spouse' ? 'Spouse' : 'Partner', value: partner ? name(partner) : 'no one' },
-          ...(partner ? [word('opinion', partner.relationship, 'How they feel')] : []),
-          { label: 'Children', value: String(kids.length) },
-          { label: 'Parents', value: parents.length === 0 ? 'unknown' : parentsAlive === parents.length ? 'both living' : parentsAlive === 0 ? 'both gone' : 'one living' },
-        ],
+        facts: [],
         faces: [...(partner ? [partner.id] : []), ...kids.map((k) => k.id), ...parents.map((n) => n.id)].slice(0, 10),
       };
     }

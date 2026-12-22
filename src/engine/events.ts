@@ -219,6 +219,28 @@ function createForRole(sim: Sim, role: Role, courted: boolean): Npc | undefined 
   }
 }
 
+/** A child is born to the player today: the person, the family record, the announcement and the will. */
+export function bearChild(sim: Sim, otherId?: string): Npc {
+  const s = sim.state;
+  const partner = otherId ? s.npcs[otherId] : Object.values(s.npcs).find((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n));
+  const child = createNpc(sim, sim.rng.npc, {
+    birthDay: s.day,
+    // Children took their father's surname in almost every family of the period.
+    surname: partner && partner.sex === 'male' && s.player.sex === 'female' ? partner.surname : s.player.surname,
+    parents: partner ? [s.player, partner] : [s.player],
+    relation: 'child',
+    bond: 'family',
+    context: 'family',
+    relationship: 60,
+  });
+  if (s.partner) delete s.partner.expecting;
+  log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
+  addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${child.firstName} ${child.surname} has been entered in the family record.` });
+  s.legacy.push({ id: child.id, name: fullName(child), relation: 'child', generation: playerGeneration(s) + 1, birthDay: child.birthDay, parentId: s.player.id });
+  ensureWill(sim, 'childbirth');
+  return child;
+}
+
 /** Cast every role, or return undefined if a required role can't be filled. `preset` binds roles up front. */
 export function castRoles(sim: Sim, ev: EventDef, preset: Record<string, string> = {}): Record<string, string> | undefined {
   const roles: Record<string, string> = { ...preset };
@@ -695,24 +717,9 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
         }
         break;
       }
-      case 'have_child': {
-        const partner = Object.values(s.npcs).find((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n));
-        const child = createNpc(sim, sim.rng.npc, {
-          birthDay: s.day,
-          // Children took their father's surname in almost every family of the period.
-          surname: partner && partner.sex === 'male' && s.player.sex === 'female' ? partner.surname : s.player.surname,
-          parents: partner ? [s.player, partner] : [s.player],
-          relation: 'child',
-          bond: 'family',
-          context: 'family',
-          relationship: 60,
-        });
-        log(sim, { kind: 'milestone', title: 'A child is born', text: `${child.firstName} ${child.surname} was born.`, significance: 5, npcIds: [child.id] });
-        addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Local register office', subject: 'A new arrival', body: `The birth of ${child.firstName} ${child.surname} has been entered in the family record.` });
-        s.legacy.push({ id: child.id, name: fullName(child), relation: 'child', generation: playerGeneration(s) + 1, birthDay: child.birthDay, parentId: s.player.id });
-        ensureWill(sim, 'childbirth');
+      case 'have_child':
+        bearChild(sim);
         break;
-      }
       case 'correspondence':
         addCorrespondence(sim, {
           kind: correspondenceKind(sim, fx.kind ?? 'letter'),

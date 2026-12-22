@@ -514,7 +514,7 @@ export function makeOfficial(sim: Sim, npcId: string): string {
   for (const other of matchesOf(sim)) drop(sim, other.match.npcId);
   s.dateApp!.matches = [];
   s.dateApp!.deck = [];
-  s.partner = { since: s.day, living: 'separate', finances: 'separate', prenup: false, strain: 0, sharedHomeWeeks: 0, incomeWeeks: 0 };
+  s.partner = { since: s.day, living: 'separate', finances: 'separate', prenup: false, strain: 0 };
   s.player.happiness = clamp(s.player.happiness + 8, 0, 100);
   log(sim, { kind: 'milestone', title: `Together with ${npc.firstName}`, text: `You and ${npc.firstName} ${npc.surname} stopped seeing other people. Neither of you made a speech about it.`, significance: 4, npcIds: [npc.id], eventId: 'dating_official' });
   addCorrespondence(sim, { kind: correspondenceKind(sim), sender: `${npc.firstName} ${npc.surname}`, subject: 'About last night', body: 'I told my sister about you. She has questions. Bring biscuits.' });

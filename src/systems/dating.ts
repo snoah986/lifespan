@@ -87,7 +87,8 @@ export function proposeTo(sim: Sim, npcId: string): string {
   addMoney(sim, neg(ringCost(sim)));
   npc.bond = 'spouse';
   npc.relationship = Math.min(100, npc.relationship + 10);
-  s.partner ??= { living: 'separate', finances: 'separate', prenup: false, strain: 0, sharedHomeWeeks: 0, incomeWeeks: 0 };
+  s.partner ??= { living: 'separate', finances: 'separate', prenup: false, strain: 0 };
+  s.partner.living = 'together';
   s.player.happiness = Math.min(100, s.player.happiness + 10);
   const civil = npc.sex === s.player.sex && sameSexUnion(sim) === 'partnership';
   log(sim, { kind: 'milestone', title: civil ? 'Civil partnership' : 'Married', text: civil ? `Registered a partnership with ${npc.firstName} ${npc.surname}. Everybody present called it a wedding.` : `Married ${npc.firstName} ${npc.surname}.`, significance: 5, npcIds: [npc.id], eventId: 'married' });

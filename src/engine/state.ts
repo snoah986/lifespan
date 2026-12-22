@@ -323,6 +323,11 @@ export interface Npc extends Person {
   wealthWeeks?: number;
   /** A child's path the player has been coaching (systems/parenting.ts). */
   lifePath?: 'academic' | 'football' | 'mma' | 'music';
+  /** Months spent on each thing with the player, and whether a teenager has told them what is wrong. */
+  sessions?: Partial<Record<'academic' | 'football' | 'mma' | 'music', number>>;
+  confided?: boolean;
+  /** A grown child's own address. */
+  livesIn?: string;
   /** Persistent loyalty and snitch pressure across decades (systems/npcMemory.ts). */
   loyalty?: number;
   snitchRisk?: number;
@@ -1391,6 +1396,16 @@ export interface ServiceState {
   lastBoardDay?: Day;
 }
 
+export type PartnerWorkStatus = 'full' | 'part' | 'home' | 'retired';
+
+export interface PartnerWish {
+  kind: 'child' | 'near_family' | 'work' | 'marry' | 'time' | 'away';
+  asked: Day;
+  by: Day;
+  /** near_family: where their people live. */
+  area?: string;
+}
+
 export interface PartnerState {
   /** The day you became a couple; absent for couples made by a life event (their first meeting is used). */
   since?: Day;
@@ -1398,13 +1413,21 @@ export interface PartnerState {
   finances: 'separate' | 'joint';
   prenup: boolean;
   strain: number;
-  request?: 'job' | 'career' | 'stay_home' | 'business' | 'image';
   lastTripDay?: Day;
   lastCounselDay?: Day;
-  /** Shared home value in weeks of average earnings. */
-  sharedHomeWeeks: number;
-  /** Weekly partner income in weeks of average earnings. */
-  incomeWeeks: number;
+  /** Who this record is about, so a new partner never inherits the last one's strain. */
+  npcId?: string;
+  /** Their own work. `pay` is in weeks of average earnings. */
+  work?: { title: string; pay: number; status: PartnerWorkStatus };
+  /** What they have asked for, and by when. */
+  wishes?: PartnerWish[];
+  /** Days you did something together, newest last. */
+  evenings?: Day[];
+  /** The last time you let one of their wishes go by. */
+  brokenDay?: Day;
+  plan?: 'trying' | 'wait' | 'done';
+  expecting?: { due: Day; otherId: string };
+  affair?: { npcId: string; since: Day };
 }
 
 export type MacroCycle = 'boom' | 'inflation' | 'recession' | 'crash' | 'wartime' | 'recovery';

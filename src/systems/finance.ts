@@ -12,7 +12,7 @@ import { macroState, policyRateBp } from '../world/cycles';
 import { countryOfCity } from '../world/countries';
 import type { City, Country } from '../world/historyTypes';
 import { hubTaxReliefBp } from './travel';
-import { partnerWeeklyIncome } from './partner';
+import { partnerWeeklyIncome } from './partnerWork';
 import { offSick, sickPay } from './doctor';
 import { unsignedRent } from './homeState';
 

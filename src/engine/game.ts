@@ -40,6 +40,7 @@ import { courtMonthly, foundCourt } from '../systems/court';
 import { lawMonthly } from '../systems/law';
 import { benchMonthly } from '../systems/lawBench';
 import { tickIncidentInvestigations } from '../systems/investigation';
+import { childrenMonthly } from '../systems/parenting';
 import { partnerMonthly } from '../systems/partner';
 import { careerDoorsMonthly } from '../systems/careerDoors';
 import { chaptersMonthly, closeChapters } from './chapters';
@@ -719,6 +720,7 @@ export class Game {
       warTick(sim);
       economyTick(sim);
       partnerMonthly(sim);
+      childrenMonthly(sim);
       dateAppMonthly(sim);
       familyDebtMonthly(sim);
       careerDoorsMonthly(sim, monthIndex(from) + m + 1);
@@ -816,14 +818,17 @@ export class Game {
       if (relative?.deathDay !== undefined) member.deathDay = relative.deathDay;
     }
 
-    // Placeholder fertility curve for the player's own children until C-M2-02 (fertility by decade) lands. A partnered
+    // A couple who have not talked about children (a plan made with a partner is systems/partner.ts, month by month).
+    // Placeholder curve until C-M2-02 (fertility by decade) lands. A partnered
     // life in its fertile years has a small chance each year of another child, so descendants do not depend on the
     // player choosing the "have a child" card.
     const playerAgeNow = playerAge(sim);
     if (playerAgeNow >= 20 && playerAgeNow <= 40) {
       const partner = Object.values(s.npcs).find((npc) => isAlive(npc) && (npc.bond === 'spouse' || npc.bond === 'partner'));
       const playerChildren = s.legacy.filter((member) => member.relation === 'child' && member.parentId === s.player.id).length;
-      if (partner && playerChildren < 3 && sim.rng.npc.chance(0.06)) {
+      const mother = partner?.sex === 'female' ? partner : partner && p.sex === 'female' ? p : undefined;
+      const possible = partner && partner.sex !== p.sex && mother && ageOf(mother, s.day) >= 18 && ageOf(mother, s.day) < 45 && !s.partner?.expecting;
+      if (partner && playerChildren < 3 && sim.rng.npc.chance(s.partner?.plan ? 0 : 0.06) && possible) {
         const birthDay = s.day - sim.rng.npc.int(0, 364);
         const lastName = partner.sex === 'male' && s.player.sex === 'female' ? partner.surname : s.player.surname;
         const child = createNpc(sim, sim.rng.npc, {

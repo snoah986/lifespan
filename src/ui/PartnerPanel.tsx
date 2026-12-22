@@ -1,146 +1,124 @@
-/**
- * Partner sub-tab inside Love: the shared home, the money, the work conversation, family plans, strain and the exit.
- * All rules live in systems/partner.ts; this file is a status header and priced actions.
- */
+/** The person you share your life with: their work, what they want, this month's evening, and the conversations that matter. */
 import { useState } from 'react';
 import type { Game } from '../engine/game';
+import { formatDate, yearOfDay } from '../engine/calendar';
 import { formatMoney } from '../engine/money';
+import { ageOf } from '../engine/sim';
 import { partnerOf, proposeBlocker, proposeTo, ringCost } from '../systems/dating';
+import { TOGETHER, askWork, breakUp, counseling, divorce, doTogether, endAffair, howThingsAre, keepShare, moveIn, partnerView, planFamily, refuseWish, setFinances, setPrenup, startAffair, togetherBlocker, togetherPrice, wishText, yearsTogether, type Answer, type Together } from '../systems/partner';
+import { partnerWage } from '../systems/partnerWork';
 import { teenOuting, youngCouple } from '../systems/teenLove';
-import {
-  PARTNER_REQUESTS,
-  askPartner,
-  breakUp,
-  counseling,
-  dateNight,
-  divorce,
-  haveAffair,
-  moveIn,
-  partnerSummary,
-  planFamily,
-  setFinances,
-  setPrenup,
-  tripAway,
-  upgradeHome,
-  type PartnerRequest,
-} from '../systems/partner';
-import { Action, ButtonRow, Group, LockNote, Meter, PanelHead, Pill, Pills } from './kit';
+import { Portrait } from './frame/Portrait';
+import { PersonLink, useProfiles } from './frame/Profiles';
+import { subjectOf } from './frame/YouPanel';
+import { Action, Group } from './kit';
+import './household.css';
+
+const WORK = { full: '', part: ', part time', home: 'At home at the moment', retired: 'Retired' } as const;
+const cap = (t: string) => t[0]!.toUpperCase() + t.slice(1);
 
 export function PartnerPanel({ game, onChange }: { game: Game; onChange: () => void }) {
+  const { sim } = game;
   const s = game.state;
-  const partner = partnerOf(game.sim);
-  const summary = partnerSummary(s);
+  const partner = partnerOf(sim);
+  const p = partnerView(sim);
+  const { openPerson } = useProfiles();
   const [note, setNote] = useState<string>();
-  const act = (fn: () => { ok: boolean; text: string }) => {
-    const result = fn();
-    setNote(result.text);
+  const [sure, setSure] = useState(false);
+  const act = (fn: () => Answer) => () => {
+    setNote(fn().text);
+    setSure(false);
     onChange();
   };
+  if (!partner || !p) return <p className="empty">Nobody, for now.</p>;
+  const locked = game.blocked || s.ended ? 'Answer the card first.' : undefined;
+  const cash = (m: Parameters<typeof formatMoney>[0]) => formatMoney(m, { date: s.day });
+  const young = youngCouple(sim);
+  const years = yearsTogether(sim);
+  const job = p.work!;
+  const married = partner.bond === 'spouse';
+  const talks = p.expecting ? undefined : p.plan;
 
-  if (!partner || !summary) {
-    return (
-      <div>
-        <PanelHead kicker="Love" title="No partner yet">
-          <Pills>
-            <Pill label="Partner" value="None" />
-            <Pill label="Home" value="—" />
-          </Pills>
-        </PanelHead>
-        <LockNote title="Dating comes first">Meet somebody in the Dating tab, get to know them, then move in or propose. This tab opens when there is a partner or spouse.</LockNote>
-      </div>
-    );
-  }
-
-  if (youngCouple(game.sim)) {
-    return (
-      <div>
-        <PanelHead kicker="Going out with" title={summary.name} />
-        {note && <p className="shift-note" role="status">{note}</p>}
-        <div className="acts">
-          <Action label="See each other" hint="Chips, a wall, the last bus." onClick={() => act(() => ({ ok: true, text: teenOuting(game.sim) }))} />
-          <Action label="End it kindly" hint="In person, not by note." onClick={() => act(() => breakUp(game.sim))} />
-        </div>
-      </div>
-    );
-  }
-
-  const state = s.partner ?? { living: 'separate' as const, finances: 'separate' as const, prenup: false, strain: 0, sharedHomeWeeks: 0, incomeWeeks: 0 };
   return (
-    <div>
-      <PanelHead kicker="Partner" title={summary.name}>
-        <Pills>
-          <Pill label="Living" value={summary.living === 'together' ? 'Together' : 'Apart'} />
-          <Pill label="Money" value={summary.finances === 'joint' ? 'Joint' : 'Separate'} />
-          {summary.incomeWeeks > 0 && <Pill label="Their pay" value={summary.incomeWeeks >= 1.4 ? 'A good wage' : summary.incomeWeeks >= 1 ? 'A full wage' : 'A modest wage'} tone="good" />}
-          {state.prenup && <Pill value="Prenup" tone="accent" />}
-        </Pills>
-      </PanelHead>
-      <Meter label="Strain" value={state.strain} tone={state.strain > 55 ? 'bad' : 'good'} word={state.strain > 80 ? 'Close to the end' : state.strain > 55 ? 'You need to talk' : state.strain > 25 ? 'Some' : 'Hardly any'} />
-      {note && <p className="meta">{note}</p>}
-
-      <Group title="Home and time" meta={summary.living === 'together' ? 'One address' : 'Separate addresses'} collapsible open>
-        <div className="acts">
-          {summary.living !== 'together' && <Action label="Move in together" hint="They have to be close to you. Deposit and keys cost about a week and a half’s wages." onClick={() => act(() => moveIn(game.sim))} />}
-          {summary.living === 'together' && <Action label="Upgrade the shared home" hint="Bigger place, better address, real cost." onClick={() => act(() => upgradeHome(game.sim))} />}
-          <Action label="A date night" hint="About half a week’s wages. Good for both of you." onClick={() => act(() => dateNight(game.sim))} />
-          <Action label="Take a trip" hint="Three weeks’ wages. The best cure for strain there is." onClick={() => act(() => tripAway(game.sim))} />
+    <div className="household">
+      <header className="household-top">
+        <Portrait who={subjectOf(partner, s.day)} size={104} onClick={() => openPerson(partner.id)} />
+        <div>
+          <h2><PersonLink id={partner.id}>{`${partner.firstName} ${partner.surname}`}</PersonLink></h2>
+          {!young && <p>{ageOf(partner, s.day)}. {job.status === 'home' || job.status === 'retired' ? WORK[job.status] : `${cap(job.title)}${WORK[job.status]}, ${cash(partnerWage(sim, partner))} a week`}.</p>}
+          <p className="meta">{years < 1 ? `Together since ${formatDate(s.partner?.since ?? partner.metDay, s.region)}.` : `Together ${years === 1 ? 'a year' : `${years} years`}.`}{married ? ' Married.' : p.living === 'together' ? ' You share a home.' : ''}{p.expecting ? ` A baby is due in ${formatDate(p.expecting.due, s.region).split(' ').slice(1).join(' ')}.` : ''}</p>
+          <p className="household-how">{young ? 'It is all new, and it is all anybody talks about.' : howThingsAre(sim)}</p>
         </div>
-      </Group>
+      </header>
+      {note && <p className="household-note" role="status">{note}</p>}
 
-      {partner.bond !== 'spouse' && (
-        <Group title="The question" meta="Not married" collapsible open>
-          <Action
-            label={`Ask ${partner.firstName} to marry you`}
-            hint={`A ring: ${formatMoney(ringCost(game.sim), { date: s.day })}.`}
-            reason={proposeBlocker(game.sim, partner.id)}
-            onClick={() => act(() => ({ ok: true, text: proposeTo(game.sim, partner.id) }))}
-          />
-        </Group>
+      {young ? (
+        <div className="acts">
+          <Action label="See each other" hint="Chips, a wall, the last bus." reason={locked} onClick={act(() => ({ ok: true, text: teenOuting(sim) }))} />
+          <Action label="End it kindly" hint="In person, not by note." reason={locked} onClick={act(() => breakUp(sim))} />
+        </div>
+      ) : (
+        <>
+          {(p.wishes?.length ?? 0) > 0 && (
+            <Group title={`What ${partner.firstName} wants`}>
+              <ul className="household-wishes">
+                {p.wishes!.map((w) => (
+                  <li key={w.kind}>
+                    <p>{wishText(sim, partner, w)} <span className="meta">By {w.by - s.day > 400 ? yearOfDay(w.by) : formatDate(w.by, s.region).split(' ').slice(1).join(' ')}.</span></p>
+                    <button data-nav type="button" disabled={Boolean(locked)} onClick={act(() => refuseWish(sim, w.kind))}>Say no</button>
+                  </li>
+                ))}
+              </ul>
+            </Group>
+          )}
+
+          <Group title="This month, together" meta="One evening a month">
+            <div className="acts">
+              {(Object.keys(TOGETHER) as Together[]).map((k) => {
+                const cost = togetherPrice(sim, k);
+                return <Action key={k} label={TOGETHER[k].label} hint={`${TOGETHER[k].hint}${cost.units > 0n ? ` About ${cash(cost)}.` : ''}`} reason={locked ?? togetherBlocker(sim, k)} onClick={act(() => doTogether(sim, k))} />;
+              })}
+            </div>
+          </Group>
+
+          <Group title="The big conversations" meta="They can say no">
+            <div className="acts">
+              {p.living !== 'together' && <Action label="Move in together" hint="One address, one kettle." reason={locked} onClick={act(() => moveIn(sim))} />}
+              {!married && <Action label={`Ask ${partner.firstName} to marry you`} hint={`A ring: ${cash(ringCost(sim))}.`} reason={locked ?? proposeBlocker(sim, partner.id)} onClick={act(() => ({ ok: true, text: proposeTo(sim, partner.id) }))} />}
+              {job.status !== 'retired' && job.status !== 'full' && <Action label="Ask them to work full time" hint={`${cap(job.title)}, five days.`} reason={locked} onClick={act(() => askWork(sim, 'full'))} />}
+              {job.status !== 'retired' && job.status !== 'part' && <Action label="Ask them to work part time" hint="Three days a week, and the wage to match." reason={locked} onClick={act(() => askWork(sim, 'part'))} />}
+              {job.status !== 'retired' && job.status !== 'home' && <Action label="Ask them to stay at home" hint="Their wage stops. Somebody is always in." reason={locked} onClick={act(() => askWork(sim, 'home'))} />}
+            </div>
+            {!p.expecting && (
+              <div className="household-choice" role="group" aria-label="Children">
+                <span>Children</span>
+                {([['trying', 'Try for a child'], ['wait', 'Wait'], ['done', 'No more']] as const).map(([id, label]) => (
+                  <button key={id} data-nav type="button" className={`seg${talks === id ? ' active' : ''}`} aria-pressed={talks === id} disabled={Boolean(locked)} onClick={act(() => planFamily(sim, id))}>{label}</button>
+                ))}
+              </div>
+            )}
+            <div className="household-choice" role="group" aria-label="Money">
+              <span>Money</span>
+              {([['joint', 'One account'], ['separate', 'Two accounts']] as const).map(([id, label]) => (
+                <button key={id} data-nav type="button" className={`seg${p.finances === id ? ' active' : ''}`} aria-pressed={p.finances === id} disabled={Boolean(locked)} onClick={act(() => setFinances(sim, id))}>{label}</button>
+              ))}
+              {!married && <button data-nav type="button" className={`seg${p.prenup ? ' active' : ''}`} aria-pressed={p.prenup} disabled={Boolean(locked)} onClick={act(() => setPrenup(sim, !p.prenup))}>{p.prenup ? 'Prenup signed' : 'Sign a prenup'}</button>}
+            </div>
+          </Group>
+
+          <Group title="When it is hard" collapsible open={p.strain > 45}>
+            <div className="acts">
+              <Action label="See a counsellor" hint="An hour a week for a season. About a week’s wage." reason={locked} onClick={act(() => counseling(sim))} />
+              {p.affair ? <Action label={`End it with ${s.npcs[p.affair.npcId]?.firstName ?? 'them'}`} hint="Before somebody else ends it for you." reason={locked} onClick={act(() => endAffair(sim))} /> : <Action label="Have an affair" hint="These things come out, usually from somebody you both know." reason={locked} onClick={act(() => startAffair(sim))} />}
+              {sure ? (
+                <Action label={p.living === 'together' ? (married ? 'Yes, divorce' : 'Yes, separate') : 'Yes, end it'} hint={p.living === 'together' ? `You keep ${Math.round(keepShare(sim) * 100)}% of the money.` : 'No lawyers. Just the conversation.'} reason={locked} onClick={act(() => (p.living === 'together' ? divorce(sim) : breakUp(sim)))} />
+              ) : (
+                <Action label={married ? 'Divorce' : p.living === 'together' ? 'Separate' : 'End it'} hint="It cannot be taken back." reason={locked} onClick={() => setSure(true)} />
+              )}
+            </div>
+          </Group>
+        </>
       )}
-
-      <Group title="Money" meta={summary.finances === 'joint' ? 'One account' : 'Two accounts'} collapsible>
-        <ButtonRow>
-          <Action label="Joint accounts" hint="They have to trust you. Less strain; a divorce costs more." onClick={() => act(() => setFinances(game.sim, 'joint'))} />
-          <Action label="Separate accounts" hint="Simpler now, sharper later." onClick={() => act(() => setFinances(game.sim, 'separate'))} />
-        </ButtonRow>
-        {partner.bond !== 'spouse' && (
-          <Action
-            label={state.prenup ? 'Drop the prenup' : 'Sign a prenup'}
-            hint="Agreed before the marriage. Protects more of the money in a divorce."
-            tag={state.prenup ? 'Signed' : 'Not signed'}
-            onClick={() => act(() => setPrenup(game.sim, !state.prenup))}
-          />
-        )}
-        <p className="meta">A prenup keeps 65% of the accounts in a divorce; joint money without one keeps 45%.</p>
-      </Group>
-
-      <Group title="Work and the household" meta="Income vs. affection" collapsible open>
-        <div className="acts">
-          {PARTNER_REQUESTS.map((request) => (
-            <Action key={request.id} label={request.label} hint={request.hint} onClick={() => act(() => askPartner(game.sim, request.id as PartnerRequest))} />
-          ))}
-        </div>
-      </Group>
-
-      <Group title="Family" meta={s.player.flags.find((flag) => flag.startsWith('family_plan_'))?.replace('family_plan_', '') ?? 'No plan yet'} collapsible>
-        <ButtonRow>
-          <Action label="Try for a child" hint="The appointments and the waiting become part of the marriage." onClick={() => act(() => planFamily(game.sim, 'trying'))} />
-          <Action label="Wait" hint="The conversation has been had properly." onClick={() => act(() => planFamily(game.sim, 'wait'))} />
-          <Action label="Decide the family is complete" hint="A relief, and a decision." onClick={() => act(() => planFamily(game.sim, 'done'))} />
-        </ButtonRow>
-      </Group>
-
-      <Group title="When it strains" meta="Help, or an ending" collapsible>
-        <ButtonRow>
-          <Action label="Counselling" hint="A week and a half’s wages. It helps a lot." onClick={() => act(() => counseling(game.sim))} />
-          <Action label="Have an affair" hint="It will hurt them, and it may well come out." tag="Risk" onClick={() => act(() => haveAffair(game.sim))} />
-        </ButtonRow>
-        {partner.bond === 'spouse' || state.living === 'together' ? (
-          <Action label={partner.bond === 'spouse' ? 'Divorce' : 'Separate'} hint="Split the accounts and end it. A prenup keeps more." tag="Final" onClick={() => act(() => divorce(game.sim))} />
-        ) : (
-          <Action label="End it" hint="No lawyers, no split. Just the conversation." tag="Final" onClick={() => act(() => breakUp(game.sim))} />
-        )}
-      </Group>
     </div>
   );
 }

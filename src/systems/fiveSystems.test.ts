@@ -16,7 +16,8 @@ import {
 import { courtMonthly } from './court';
 import type { RoyaltyState } from '../engine/state';
 import { homePrice } from './finance';
-import { dateNight, divorce, moveIn, partnerWeeklyIncome, setFinances, setPrenup } from './partner';
+import { divorce, doTogether, moveIn, setFinances, setPrenup } from './partner';
+import { partnerWeeklyIncome } from './partnerWork';
 import { CYCLE_LABELS, macroState, policyRateBp, tickMacro } from '../world/cycles';
 import { proposeTo } from './dating';
 import { politicsOf } from '../paths/politics';
@@ -156,7 +157,7 @@ describe('partner hub', () => {
     npc.relationship = 75;
     expect(moveIn(game.sim).ok).toBe(true);
     expect(s.partner?.living).toBe('together');
-    expect(dateNight(game.sim).ok).toBe(true);
+    expect(doTogether(game.sim, 'out').ok).toBe(true);
     expect(setFinances(game.sim, 'joint').ok).toBe(true);
     expect(setPrenup(game.sim, true).ok).toBe(true);
     expect(s.partner?.prenup).toBe(true);

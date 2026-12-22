@@ -9,8 +9,9 @@ import { formatMoney } from '../engine/money';
 import { beneficiaryOptions, makeWill, willPreview, CHARITY_ID } from '../systems/estate';
 import { playerAge } from '../engine/sim';
 import { partnerOf } from '../systems/dating';
-import { PARENTING_FOCUS, childAge, childrenOf, coachChild, type LifePath } from '../systems/parenting';
+import { childrenOf } from '../systems/parenting';
 import { clearDebtBlocker, clearFamilyDebt, familyDebt } from '../systems/family';
+import { ChildrenPanel } from './ChildrenPanel';
 import { DatingPage } from './DatingPage';
 import { PartnerPanel } from './PartnerPanel';
 import { Action, Group, Pill, Pills } from './kit';
@@ -31,18 +32,12 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
   const age = playerAge(game.sim);
   const partner = partnerOf(game.sim);
   const subTabs = SUB_TABS.filter((entry) =>
-    entry.id === 'will' ? willOpen(game.sim) : entry.id === 'dating' ? age >= 16 && !partner : entry.id === 'partner' ? Boolean(partner) : age >= 18 || childrenOf(game.sim).length > 0,
+    entry.id === 'will' ? willOpen(game.sim) : entry.id === 'dating' ? age >= 16 && !partner : entry.id === 'partner' ? Boolean(partner) : childrenOf(game.sim).length > 0,
   );
   const shown: FamilyTab | undefined = subTabs.some((entry) => entry.id === tab) ? tab : subTabs[0]?.id;
   const money = (value: Parameters<typeof formatMoney>[0]) => formatMoney(value, { date: s.day });
   return (
     <div className="family-workspace">
-      {shown === 'will' && (
-        <Pills>
-          <Pill label="Estate" value={money(willPreview(game.sim).estate)} tone="accent" />
-          <Pill label="Will" value={willPreview(game.sim).signed ? 'Signed' : 'Not signed'} tone={willPreview(game.sim).signed ? 'good' : 'bad'} />
-        </Pills>
-      )}
       {subTabs.length === 0 && <p className="meta">Family is the people you were given. They are in Your circle; the rest comes later.</p>}
       <div className="family-subtabs" role="tablist" aria-label="Love and family">
         {subTabs.map((entry) => (
@@ -60,7 +55,7 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
       </div>
       {shown === 'dating' && <DatingPage game={game} onChange={onChange} />}
       {shown === 'partner' && <PartnerPanel game={game} onChange={onChange} />}
-      {shown === 'children' && <Children game={game} onChange={onChange} />}
+      {shown === 'children' && <ChildrenPanel game={game} onChange={onChange} />}
       {shown === 'will' && familyDebt(s).units > 0n && (
         <Group title="What the family still owes" meta={money(familyDebt(s))} collapsible open>
           <p className="meta">It came with the name. The creditors take a twentieth of your cash each month until it is gone.</p>
@@ -68,57 +63,6 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
         </Group>
       )}
       {shown === 'will' && <Will game={game} onChange={onChange} />}
-    </div>
-  );
-}
-
-function Children({ game, onChange }: { game: Game; onChange: () => void }) {
-  const [note, setNote] = useState<string>();
-  const children = childrenOf(game.sim);
-  const coach = (id: string, path: LifePath) => {
-    setNote(coachChild(game.sim, id, path));
-    onChange();
-  };
-  if (children.length === 0) {
-    return <p className="meta">No children yet. They arrive through relationships and the story, and school-age children can be coached here.</p>;
-  }
-  return (
-    <div className="parenting-list">
-      {note && <p className="shift-note">{note}</p>}
-      {children.map((child) => (
-        <Group
-          key={child.id}
-          title={`${child.firstName} ${child.surname}`}
-          meta={`age ${childAge(game.sim, child)}${child.lifePath ? ` · ${child.lifePath}` : ''}`}
-          collapsible
-          open
-        >
-          <p className="meta">
-            Fitness {child.attributes.fitness} · intelligence {child.attributes.intelligence} · creativity {child.attributes.creativity} ·
-            resilience {child.attributes.resilience}
-          </p>
-          <p className="meta">
-            {child.lifePath
-              ? `On the ${child.lifePath} path. It carries into the heir record when this life ends.`
-              : 'No path yet. A few weeks of coaching sets one.'}
-          </p>
-          <div className="parenting-actions">
-            {(Object.keys(PARENTING_FOCUS) as LifePath[]).map((path) => (
-              <button
-                key={path}
-                data-nav
-                type="button"
-                className={`seg${child.lifePath === path ? ' active' : ''}`}
-                disabled={childAge(game.sim, child) > 18}
-                onClick={() => coach(child.id, path)}
-              >
-                {PARENTING_FOCUS[path].label}
-              </button>
-            ))}
-          </div>
-          <p className="meta">Each session costs fees and a little of your week. School age only.</p>
-        </Group>
-      ))}
     </div>
   );
 }

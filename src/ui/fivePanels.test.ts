@@ -64,14 +64,15 @@ describe('the new panels render', () => {
 
   it('gates the partner hub until there is a partner', () => {
     const game = adult('ui-partner');
-    expect(renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }))).toContain('No partner yet');
+    expect(renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }))).toContain('Nobody, for now');
     const npc = Object.values(game.state.npcs)[0]!;
     npc.bond = 'partner';
     npc.relationship = 70;
     const html = renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }));
-    expect(html).toContain('Home and time');
+    expect(html).toContain('This month, together');
     expect(html).toContain('to marry you');
     expect(html).not.toContain('Divorce');
+    expect(html).not.toMatch(/Strain|undefined|NaN/);
     npc.bond = 'spouse';
     expect(renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }))).toContain('Divorce');
   });

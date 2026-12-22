@@ -7,7 +7,7 @@ import { createRng } from '../engine/rng';
 import { schoolStage, examName } from '../engine/schooling';
 import { birthDayForAge, clamp, createNpc, isAlive, playerAge, type Sim } from '../engine/sim';
 import type { Npc, SchoolLife } from '../engine/state';
-import { byRegion } from '../world/countries';
+import { byRegion, type Region } from '../world/countries';
 import { schoolLeavingDay } from './education';
 
 const FOUNDERS = { uk: ['St Alban’s', 'Holloway Road', 'St Bride’s', 'Coopers’', 'St Jude’s', 'Fairfield'], us: ['Lincoln', 'Franklin', 'Riverside', 'Eastgate', 'Hamilton', 'Parkside'], de: ['Linden', 'Humboldt', 'Lessing', 'Rosen', 'Goethe', 'Park'] } as const;
@@ -39,9 +39,14 @@ export function schoolYear(sim: Sim): string | undefined {
   const stage = schoolStage(sim);
   if (stage === 'university') return ['First year', 'Second year', 'Final year'][clamp(age - 18, 0, 2)];
   if (!stage || stage === 'adult') return undefined;
+  return yearGroup(s.region, yearOfDay(s.day), age);
+}
+
+/** What a year at school is called there and then, for anybody aged 5 to 17. */
+export function yearGroup(region: Region, year: number, age: number): string {
   const nth = age - 5;
-  return byRegion(s.region, {
-    uk: stage === 'college' ? (age < 17 ? 'Lower sixth' : 'Upper sixth') : yearOfDay(s.day) >= 1990 ? `Year ${Math.max(1, age - 4)}` : stage === 'primary' ? (age < 7 ? 'Infants' : 'Juniors') : `${FORMS[clamp(age - 11, 0, 4)]} form`,
+  return byRegion(region, {
+    uk: age >= 16 ? (age < 17 ? 'Lower sixth' : 'Upper sixth') : year >= 1990 ? `Year ${Math.max(1, age - 4)}` : age < 11 ? (age < 7 ? 'Infants' : 'Juniors') : `${FORMS[clamp(age - 11, 0, 4)]} form`,
     us: nth < 1 ? 'Kindergarten' : `Grade ${Math.min(12, nth)}`,
     de: `Class ${clamp(nth, 1, 13)}`,
   });
