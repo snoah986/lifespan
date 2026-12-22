@@ -94,6 +94,10 @@ export interface AreaDrivers {
   neighbourGentrificationBp: number;
   /** Share of the district's cells being fought over, 0–1. */
   contested: number;
+  /** The last sourced figures for the district: what it drifts around. */
+  anchor: AreaFigures;
+  /** Decade-long luck of this district, −1…1: a works opens, a line closes. Slow, so places really do change. */
+  fortune: number;
   /** City-wide mood this year, −1…1: the same roll for every district, so a bad year is a bad year. */
   mood: number;
 }
@@ -107,23 +111,35 @@ export function simulateArea(prev: AreaState, drivers: AreaDrivers, rng: RandomS
 
   // Money moves next door first, and only into places with something left to buy.
   const room = 1 - prev.gentrificationBp / 9_000;
-  const pull = Math.max(0, drivers.neighbourGentrificationBp - prev.gentrificationBp) * 0.035;
-  const gentrificationBp = bp(prev.gentrificationBp + Math.max(0, pull + 60 * property + 40 * jitter()) * room - (property < -0.3 ? 80 : 0));
+  const pull = Math.max(0, drivers.neighbourGentrificationBp - prev.gentrificationBp) * 0.018;
+  const gentrificationBp = bp(prev.gentrificationBp + Math.max(0, pull + 60 * property + 30 * jitter()) * room - (property < -0.3 ? 80 : 0));
   const rise = gentrificationBp - prev.gentrificationBp;
 
-  const deprivationBp = bp(prev.deprivationBp + jobless * 28 - rise * 0.5 - (drivers.welfareBp / 100) * 2 + 60 * jitter() + (3_000 - prev.deprivationBp) * 0.01);
-  const youthServicesBp = bp(prev.youthServicesBp + (drivers.welfareBp / 100) * 4 + (5_000 - prev.youthServicesBp) * 0.03 + 120 * drivers.mood);
+  const { anchor } = drivers;
+  const drift = (gentrificationBp - anchor.gentrificationBp) * 0.35;
+  const deprivationAim = anchor.deprivationBp - drift + jobless * 260 - (drivers.welfareBp / 100) * 18 - drivers.fortune * 1_100;
+  const deprivationBp = bp(prev.deprivationBp + (deprivationAim - prev.deprivationBp) * 0.1 + 50 * jitter());
+  const youthServicesBp = bp(prev.youthServicesBp + (anchor.youthServicesBp + (drivers.welfareBp / 100) * 45 - prev.youthServicesBp) * 0.08 + 120 * drivers.mood);
   const estateShareBp = bp(prev.estateShareBp - rise * 0.25);
   // Trouble follows hardship and the lack of anything to do, with a lag; police follow trouble, with a longer one.
-  const wanted = 250 + deprivationBp * 0.75 - youthServicesBp * 0.12 - gentrificationBp * 0.12 + drivers.contested * 1_400 - 500 * drivers.mood;
-  const violenceBp = bp(prev.violenceBp + (wanted - prev.violenceBp) * 0.12 + 140 * jitter());
-  const policingBp = bp(prev.policingBp + (3_600 + violenceBp * 0.35 + drivers.policeBp * 0.5 - prev.policingBp) * 0.1);
-  const demandBp = bp(prev.drugMarket.demandBp + (1_500 + deprivationBp * 0.4 + gentrificationBp * 0.2 - prev.drugMarket.demandBp) * 0.08 + 80 * jitter());
+  const wanted = anchor.violenceBp + (deprivationBp - anchor.deprivationBp) * 0.8 - (youthServicesBp - anchor.youthServicesBp) * 0.2 + drivers.contested * 700 - 500 * drivers.mood;
+  const violenceBp = bp(prev.violenceBp + (wanted - prev.violenceBp) * 0.15 + 120 * jitter());
+  const policingBp = bp(prev.policingBp + (anchor.policingBp + (violenceBp - anchor.violenceBp) * 0.4 + drivers.policeBp * 0.5 - prev.policingBp) * 0.1);
+  const demandBp = bp(prev.drugMarket.demandBp + (anchor.drugMarket.demandBp + (deprivationBp - anchor.deprivationBp) * 0.4 - prev.drugMarket.demandBp) * 0.08 + 80 * jitter());
   return {
     ...prev, year: prev.year + 1, simulated: true, deprivationBp, youthServicesBp, estateShareBp, gentrificationBp, violenceBp, policingBp,
     rentBp: signed(prev.rentBp + rise * 0.7),
     drugMarket: { product: prev.drugMarket.product, demandBp },
   };
+}
+
+/** A district's fortunes: one roll per decade, moving in a straight line between them. */
+function fortuneOf(seed: string, city: City, district: string, year: number): number {
+  const node = (decade: number) => (createRng(`${seed}:fortune:${city}:${district}:${decade}`, 'world').next() - 0.5) * 2;
+  const decade = Math.floor(year / 10);
+  // Nothing has happened yet in the first simulated decade: start level and grow into it.
+  const from = decade <= 202 ? 0 : node(decade);
+  return from + (node(decade + 1) - from) * ((year % 10) / 10);
 }
 
 export interface AdvanceContext {
@@ -159,6 +175,7 @@ export function areasFor(ctx: AdvanceContext, year: number, prev: readonly AreaS
     now = now.map((a) => {
       const near = ctx.neighbours(a.district).map((d) => byName.get(d)?.gentrificationBp ?? 0);
       return simulateArea(a, {
+        anchor: historicalArea(ctx.content, ctx.city, a.district, last) ?? a, fortune: fortuneOf(ctx.seed, ctx.city, a.district, y),
         economy: ctx.economy, welfareBp: ctx.welfareBp, policeBp: ctx.policeBp, mood,
         neighbourGentrificationBp: near.length ? near.reduce((x, v) => x + v, 0) / near.length : a.gentrificationBp,
         contested: ctx.contested(a.district),

@@ -1,0 +1,152 @@
+{
+ "kind": "justice_extensions",
+ "id": "de_justice_extensions",
+ "country": "DE",
+ "rules": [
+  {
+   "id": "de_jgg_youth_court_1953",
+   "kind": "youth_court",
+   "label": "Jugendgericht (youth court)",
+   "from": 1953,
+   "under18": true,
+   "note": "Ages 14 to 17, and often 18 to 20. Below 14 nobody can be guilty of a crime.",
+   "sources": [
+    {
+     "title": "§ 19 StGB Schuldunfähigkeit des Kindes",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/stgb/__19.html"
+    },
+    {
+     "title": "Jugendgerichtsgesetz (JGG)",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/jgg/BJNR007510953.html"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_jgg_jugendgerichtshilfe_38",
+   "kind": "appropriate_adult",
+   "label": "Jugendgerichtshilfe (youth court service)",
+   "from": 1953,
+   "under18": true,
+   "note": "The youth office reports on home, school and character and sits in on the hearing. It is not a lawyer.",
+   "sources": [
+    {
+     "title": "§ 38 JGG Jugendgerichtshilfe",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/jgg/__38.html"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_jgg_educational_measures_9",
+   "kind": "youth_disposal",
+   "label": "Weisungen (instructions)",
+   "from": 1953,
+   "under18": true,
+   "maximumTermMonths": 6,
+   "note": "Education before punishment: courses, work, a helper with a file.",
+   "sources": [
+    {
+     "title": "§ 9 JGG Arten",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/jgg/__9.html"
+    },
+    {
+     "title": "§ 45 JGG Absehen von der Verfolgung",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/jgg/__45.html"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_jgg_jugendarrest_16",
+   "kind": "youth_disposal",
+   "label": "Jugendarrest (short youth detention)",
+   "from": 1953,
+   "under18": true,
+   "maximumTermMonths": 1,
+   "note": "A weekend to four weeks. Not a criminal penalty in law, whatever it feels like.",
+   "sources": [
+    {
+     "title": "§ 16 JGG Jugendarrest",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/jgg/__16.html"
+    },
+    {
+     "title": "§ 13 JGG Arten und Anwendung",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/jgg/__13.html"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_jgg_jugendstrafe_17",
+   "kind": "youth_disposal",
+   "label": "Jugendstrafe (youth custody)",
+   "from": 1953,
+   "under18": true,
+   "minimumTermMonths": 6,
+   "maximumTermMonths": 120,
+   "note": "The last resort, and suspended on probation where a year or less will do.",
+   "sources": [
+    {
+     "title": "§ 17 JGG Form und Voraussetzungen",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/jgg/__17.html"
+    },
+    {
+     "title": "§ 21 JGG Strafaussetzung",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/jgg/__21.html"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_clan_crime_policing_2022",
+   "kind": "clan_policing",
+   "label": "clan-crime policing",
+   "from": 2022,
+   "searchRateBp": 900,
+   "note": "A national police definition since 2022, aimed at individual offenders and not at families. In practice: business checks, tax men and tow trucks.",
+   "sources": [
+    {
+     "title": "Drucksache 21/5139",
+     "publisher": "Deutscher Bundestag",
+     "url": "https://dserver.bundestag.de/btd/21/051/2105139.pdf"
+    },
+    {
+     "title": "Bundeslagebild Organisierte Kriminalität 2025",
+     "publisher": "Bundeskriminalamt (BKA)",
+     "url": "https://www.bka.de/SharedDocs/Downloads/DE/Publikationen/JahresberichteUndLagebilder/OrganisierteKriminalitaet/organisierteKriminalitaetBundeslagebild2025.pdf?__blob=publicationFile&v=5"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "de_asset_confiscation_2017",
+   "kind": "asset_confiscation",
+   "label": "confiscation of the proceeds",
+   "from": 2017,
+   "note": "In force 1 July 2017: courts take what a crime brought in, and what it was turned into, sentence or no sentence.",
+   "sources": [
+    {
+     "title": "§ 73 StGB Einziehung von Taterträgen bei Tätern und Teilnehmern",
+     "publisher": "gesetze-im-internet.de",
+     "url": "https://www.gesetze-im-internet.de/stgb/__73.html"
+    },
+    {
+     "title": "Drucksache 19/8795 (Antwort: Reform der Vermögensabschöpfung)",
+     "publisher": "Deutscher Bundestag",
+     "url": "https://dserver.bundestag.de/btd/19/087/1908795.pdf"
+    }
+   ],
+   "confidence": "high"
+  }
+ ]
+}

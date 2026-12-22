@@ -1,0 +1,255 @@
+{
+ "kind": "justice_extensions",
+ "id": "us_justice_extensions",
+ "country": "US",
+ "rules": [
+  {
+   "id": "ny_family_court_before_2018",
+   "kind": "youth_court",
+   "label": "Family Court",
+   "from": 1962,
+   "to": 2018,
+   "under18": true,
+   "note": "Under-16s went to Family Court; at 16 New York tried a child as an adult until Raise the Age. Modelled from the later rule's own description.",
+   "sources": [
+    {
+     "title": "Modelled on the later sourced rule; the period before it has no research entry yet",
+     "publisher": "LIFESPAN"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ny_family_court_juvenile_delinquent",
+   "kind": "youth_court",
+   "label": "Family Court",
+   "from": 2019,
+   "under18": true,
+   "note": "Over 7 and under 18: Family Court, no adult jail, no criminal record.",
+   "sources": [
+    {
+     "title": "Crimes Committed by Children Between 7-18",
+     "publisher": "New York Courts",
+     "url": "https://www.nycourts.gov/help/criminal/crimes-committed-children-between-7-18"
+    },
+    {
+     "title": "Raise the Age (RTA)",
+     "publisher": "New York Courts",
+     "url": "https://www.nycourts.gov/help/criminal/raise-age-rta"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ny_raise_the_age_2018",
+   "kind": "raise_the_age",
+   "label": "Raise the Age",
+   "from": 2018,
+   "under18": true,
+   "note": "16 year olds from 1 October 2018 and 17 year olds from 1 October 2019 stop being adults in court. Felonies start in the Youth Part.",
+   "sources": [
+    {
+     "title": "Raise the Age (RTA)",
+     "publisher": "New York Courts",
+     "url": "https://www.nycourts.gov/help/criminal/raise-age-rta"
+    },
+    {
+     "title": "Raise the Age Overview and Implementation",
+     "publisher": "NY.gov",
+     "url": "https://www.ny.gov/sites/default/files/atoms/files/RTAWebsitePresentation.pdf"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ny_youthful_offender_1971",
+   "kind": "youth_disposal",
+   "label": "youthful offender finding",
+   "from": 1971,
+   "under18": true,
+   "maximumTermMonths": 48,
+   "note": "Under 19 with no earlier felony: the judge can replace the conviction with a sealed finding, four years at most.",
+   "sources": [
+    {
+     "title": "Youthful Offenders",
+     "publisher": "New York Courts",
+     "url": "https://www.nycourts.gov/help/criminal/youthful-offenders"
+    },
+    {
+     "title": "People v Rudolph (2013 NY Slip Op 04840)",
+     "publisher": "New York Courts",
+     "url": "https://www.nycourts.gov/reporter/3dseries/2013/2013_04840.htm"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ny_plea_bargaining",
+   "kind": "plea_bargaining",
+   "label": "plea bargain",
+   "from": 1996,
+   "note": "In 1996, 91% of felony convictions in state courts came from guilty pleas.",
+   "sources": [
+    {
+     "title": "State Court Sentencing of Convicted Felons, 1996",
+     "publisher": "Bureau of Justice Statistics",
+     "url": "https://bjs.ojp.gov/content/pub/pdf/scsc9604.pdf"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ny_rockefeller_drug_laws_1973",
+   "kind": "drug_sentencing",
+   "label": "Rockefeller drug laws",
+   "from": 1973,
+   "to": 2008,
+   "minimumTermMonths": 36,
+   "note": "Mandatory terms up to life with parole for selling or holding serious quantities. The months here are a game figure.",
+   "sources": [
+    {
+     "title": "How the Rockefeller Laws Hit the Streets: Drug Policing and the Politics of State Competence in New York City, 1973–1989",
+     "publisher": "Modern American History (Cambridge University Press)",
+     "url": "https://www.cambridge.org/core/journals/modern-american-history/article/how-the-rockefeller-laws-hit-the-streets-drug-policing-and-the-politics-of-state-competence-in-new-york-city-19731989/EFF4D46EFF8F8839D2BEFF226797E461"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ny_rockefeller_reform_2009",
+   "kind": "drug_sentencing",
+   "label": "drug-law reform and diversion",
+   "from": 2009,
+   "minimumTermMonths": 0,
+   "note": "Judges may choose probation, local jail or treatment for many non-violent drug cases.",
+   "sources": [
+    {
+     "title": "How the Rockefeller Laws Hit the Streets: Drug Policing and the Politics of State Competence in New York City, 1973–1989",
+     "publisher": "Modern American History (Cambridge University Press)",
+     "url": "https://www.cambridge.org/core/journals/modern-american-history/article/how-the-rockefeller-laws-hit-the-streets-drug-policing-and-the-politics-of-state-competence-in-new-york-city-19731989/EFF4D46EFF8F8839D2BEFF226797E461"
+    },
+    {
+     "title": "Silver, Assembly Hail Progress in Ten-Year Battle to Reform Rockefeller Drug Laws",
+     "publisher": "New York State Assembly",
+     "url": "https://assembly.state.ny.us/Press/20090327a/"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "us_rico_1970",
+   "kind": "rico",
+   "label": "RICO",
+   "from": 1970,
+   "minimumTermMonths": 60,
+   "maximumTermMonths": 240,
+   "convictionChangeBp": 1500,
+   "note": "Federal racketeering law: belonging to and running the enterprise is itself the case.",
+   "sources": [
+    {
+     "title": "Justice Manual 9-110.000 — Organized Crime and Racketeering (RICO)",
+     "publisher": "U.S. Department of Justice",
+     "url": "https://www.justice.gov/jm/jm-9-110000-organized-crime-and-racketeering"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "us_three_strikes_1994",
+   "kind": "three_strikes",
+   "label": "federal three strikes",
+   "from": 1994,
+   "minimumTermMonths": 240,
+   "note": "Life for a third serious violent felony in a federal case. The months here are a game figure.",
+   "sources": [
+    {
+     "title": "1032. Sentencing Enhancement—'Three Strikes' Law",
+     "publisher": "U.S. Department of Justice",
+     "url": "https://www.justice.gov/archives/usam/criminal-resource-manual-1032-sentencing-enhancement-three-strikes-law"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ny_persistent_felony_1967",
+   "kind": "three_strikes",
+   "label": "persistent felony offender",
+   "from": 1967,
+   "to": 1993,
+   "minimumTermMonths": 120,
+   "note": "After two earlier felonies a court may sentence as for the gravest class. The months here are a game figure.",
+   "sources": [
+    {
+     "title": "New York Penal Law § 70.10",
+     "publisher": "NYSenate.gov",
+     "url": "https://www.nysenate.gov/legislation/laws/PEN/70.10"
+    },
+    {
+     "title": "People v. Starks",
+     "publisher": "CourtListener",
+     "url": "https://www.courtlistener.com/opinion/6326927/people-v-starks/"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "ny_stop_and_frisk_2002_2013",
+   "kind": "stop_and_search",
+   "label": "stop-and-frisk",
+   "from": 2002,
+   "to": 2013,
+   "searchRateBp": 3500,
+   "note": "Recorded stops rise from 97,296 in 2002 to nearly 700,000 in 2011. Most people stopped had done nothing.",
+   "sources": [
+    {
+     "title": "Stop-and-Frisk Data",
+     "publisher": "NYCLU",
+     "url": "https://www.nyclu.org/data/stop-and-frisk-data"
+    },
+    {
+     "title": "Stop-and-Frisk in the de Blasio Era (2019)",
+     "publisher": "NYCLU",
+     "url": "https://www.nyclu.org/report/stop-and-frisk-de-blasio-era-2019"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ny_floyd_2013",
+   "kind": "stop_and_search",
+   "label": "stops after the Floyd ruling",
+   "from": 2014,
+   "searchRateBp": 500,
+   "note": "A federal judge ruled the practice unconstitutional on 12 August 2013; stops fell to about 10,000 a year.",
+   "sources": [
+    {
+     "title": "Stop-and-Frisk Data",
+     "publisher": "NYCLU",
+     "url": "https://www.nyclu.org/data/stop-and-frisk-data"
+    },
+    {
+     "title": "Floyd, et al. v. City of New York, et al.",
+     "publisher": "Center for Constitutional Rights",
+     "url": "https://ccrjustice.org/home/what-we-do/our-cases/floyd-et-al-v-city-new-york-et-al"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "ny_clean_slate_2024",
+   "kind": "record_spent",
+   "label": "Clean Slate Act",
+   "from": 2025,
+   "spentAfterMonths": 96,
+   "note": "In effect from 16 November 2024: most misdemeanours seal after three years, most felonies after eight.",
+   "sources": [
+    {
+     "title": "New York State's Clean Slate Act",
+     "publisher": "New York Courts",
+     "url": "https://ww2.nycourts.gov/cleanslate"
+    }
+   ],
+   "confidence": "high"
+  }
+ ]
+}

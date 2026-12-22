@@ -1,0 +1,236 @@
+{
+ "kind": "crime_eras",
+ "id": "london_crime_eras",
+ "city": "london",
+ "eras": [
+  {
+   "id": "ldn_firms",
+   "from": 1945,
+   "to": 1969,
+   "crimeTypes": {
+    "drugs": 500,
+    "organised": 4000,
+    "fraud": 1500,
+    "property": 6000,
+    "violence": 1500,
+    "exploitation": 500
+   },
+   "products": [
+    "ration_goods",
+    "pills"
+   ],
+   "styles": [
+    "firm"
+   ],
+   "ladders": [
+    {
+     "id": "ldn_firm_ladder",
+     "style": "firm",
+     "ranks": [
+      "runner",
+      "frontman",
+      "lieutenant",
+      "guv'nor"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_ldn_firm",
+   "knifeCarryBp": 200,
+   "note": "Firms, docks and warehouses. Modelled: opened sources give jobs and housing for these years, not street crime.",
+   "sources": [
+    {
+     "title": "LDDC Monograph: Initiating Urban Change (Before the LDDC)",
+     "publisher": "London Docklands Development Corporation (archived)",
+     "url": "https://web.archive.org/web/20171207093331/http://www.lddc-history.org.uk/beforelddc/index.html"
+    },
+    {
+     "title": "Public Housing in Poplar: The 1940s to the early 1990s",
+     "publisher": "British History Online (Survey of London)",
+     "url": "https://www.british-history.ac.uk/survey-london/vols43-4/pp37-54"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ldn_estates",
+   "from": 1970,
+   "to": 1989,
+   "crimeTypes": {
+    "drugs": 3000,
+    "organised": 3500,
+    "fraud": 1500,
+    "property": 6000,
+    "violence": 2500,
+    "exploitation": 1000
+   },
+   "products": [
+    "cannabis",
+    "heroin"
+   ],
+   "styles": [
+    "gang",
+    "firm"
+   ],
+   "ladders": [
+    {
+     "id": "ldn_estate_ladder",
+     "style": "gang",
+     "ranks": [
+      "hanger-on",
+      "regular",
+      "face",
+      "top man"
+     ]
+    },
+    {
+     "id": "ldn_late_firm_ladder",
+     "style": "firm",
+     "ranks": [
+      "runner",
+      "frontman",
+      "lieutenant",
+      "guv'nor"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_ldn_estate",
+   "knifeCarryBp": 500,
+   "note": "Inner-city decline, estates and burglary beside the last of the old firms.",
+   "sources": [
+    {
+     "title": "Race, policing and the 1980s riots",
+     "publisher": "University of Warwick Modern Records Centre",
+     "url": "https://warwick.ac.uk/services/library/mrc/studying/docs/racism/1980s"
+    },
+    {
+     "title": "Unemployment and Jobs: London Statistics, HL Deb 14 November 1985 vol 468 cc483-4WA",
+     "publisher": "Hansard",
+     "url": "https://api.parliament.uk/historic-hansard/written-answers/1985/nov/14/unemployment-and-jobs-london-statistics"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ldn_crews",
+   "from": 1990,
+   "to": 2009,
+   "crimeTypes": {
+    "drugs": 5000,
+    "organised": 3000,
+    "fraud": 2500,
+    "property": 4500,
+    "violence": 3500,
+    "exploitation": 2000
+   },
+   "products": [
+    "crack",
+    "heroin"
+   ],
+   "styles": [
+    "crew",
+    "firm"
+   ],
+   "ladders": [
+    {
+     "id": "ldn_crew_ladder",
+     "style": "crew",
+     "ranks": [
+      "younger",
+      "runner",
+      "older",
+      "top boy"
+     ]
+    },
+    {
+     "id": "ldn_new_firm_ladder",
+     "style": "firm",
+     "ranks": [
+      "driver",
+      "collector",
+      "partner",
+      "head of the firm"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_ldn_crew",
+   "knifeCarryBp": 1500,
+   "note": "Estate crews selling for suppliers above them; phones arrive half-way through.",
+   "sources": [
+    {
+     "title": "Housing in London 2017: The Evidence Base for the Mayor's Housing Strategy",
+     "publisher": "Greater London Authority / London Datastore",
+     "url": "https://data.london.gov.uk/download/24rpx/27e10d40-bb04-4028-95a6-606bd13d7777/Housing-in-London-2017-report.pdf"
+    },
+    {
+     "title": "The Royal Docks — a short history",
+     "publisher": "Royal Docks Trust",
+     "url": "https://www.royaldockstrust.org.uk/area.html"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ldn_postcodes",
+   "from": 2010,
+   "crimeTypes": {
+    "drugs": 6000,
+    "organised": 3000,
+    "fraud": 4000,
+    "property": 3500,
+    "violence": 5000,
+    "exploitation": 5000
+   },
+   "products": [
+    "class_a",
+    "cannabis"
+   ],
+   "styles": [
+    "crew",
+    "network"
+   ],
+   "ladders": [
+    {
+     "id": "ldn_postcode_ladder",
+     "style": "crew",
+     "ranks": [
+      "younger",
+      "older",
+      "running a line",
+      "link"
+     ]
+    },
+    {
+     "id": "ldn_supply_ladder",
+     "style": "network",
+     "ranks": [
+      "driver",
+      "broker",
+      "partner",
+      "supplier"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_ldn_postcode",
+   "knifeCarryBp": 2500,
+   "note": "Postcode crews, out-of-town drug lines and the use of children to run them; knife offences peak in 2019/20 and rise again after the pandemic.",
+   "sources": [
+    {
+     "title": "NCA Intelligence Assessment: County Lines, Gangs, and Safeguarding (12 August 2015)",
+     "publisher": "National Crime Agency",
+     "url": "https://www.nationalcrimeagency.gov.uk/who-we-are/publications/359-nca-intelligence-assessment-county-lines-gangs-and-safeguarding-2015/file"
+    },
+    {
+     "title": "County Lines, Violence, Exploitation and Drug Supply: National Briefing Report (November 2017)",
+     "publisher": "National Crime Agency",
+     "url": "https://www.nationalcrimeagency.gov.uk/who-we-are/publications/234-county-lines-violen-ce-exploitation-drug-supply-2017/file"
+    },
+    {
+     "title": "Knife crime statistics: England and Wales (SN04304, 24 October 2025)",
+     "publisher": "House of Commons Library",
+     "url": "https://researchbriefings.files.parliament.uk/documents/SN04304/SN04304.pdf"
+    }
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

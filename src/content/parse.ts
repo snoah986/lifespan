@@ -535,6 +535,8 @@ export function crossCheck(
     });
   });
   for (const f of files) {
+    // Crew names are drawn from the rule an era names (world/crews.ts).
+    if (f.pack.kind === 'crime_eras') for (const era of f.pack.eras) usedRules.add(era.crewNameRule);
     for (const { path, text } of templatesOf(f.pack)) {
       for (const rule of referencedRules(text)) {
         usedRules.add(rule);

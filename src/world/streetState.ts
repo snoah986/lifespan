@@ -90,6 +90,8 @@ export interface StreetState {
   city: City;
   /** Calendar year the areas and crews were last brought up to. */
   year: number;
+  /** Per city: the last year its crews were run, so a city left behind can catch up. */
+  cityYear: Partial<Record<City, number>>;
   /** Month index of the last monthly pass. */
   month: number;
   nextId: number;
@@ -125,7 +127,7 @@ export const districtKey = (city: City, district: string): string => `${city}:${
 
 export function newStreetState(city: City, year: number, month: number): StreetState {
   return {
-    city, year, month, nextId: 1, people: {}, news: [], pressureYears: {}, push: {}, lived: {}, grewUp: [], ties: [],
+    city, year, month, cityYear: {}, nextId: 1, people: {}, news: [], pressureYears: {}, push: {}, lived: {}, grewUp: [], ties: [],
     refused: {}, vouched: {}, insideWith: [], last: {}, wary: 0,
   };
 }

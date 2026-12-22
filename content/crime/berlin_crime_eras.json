@@ -1,0 +1,241 @@
+{
+ "kind": "crime_eras",
+ "id": "berlin_crime_eras",
+ "city": "berlin",
+ "eras": [
+  {
+   "id": "ber_rings",
+   "from": 1945,
+   "to": 1960,
+   "crimeTypes": {
+    "drugs": 500,
+    "organised": 4500,
+    "fraud": 2000,
+    "property": 6000,
+    "violence": 1500,
+    "exploitation": 500
+   },
+   "products": [
+    "ration_goods"
+   ],
+   "styles": [
+    "network"
+   ],
+   "ladders": [
+    {
+     "id": "ber_ring_ladder",
+     "style": "network",
+     "ranks": [
+      "carrier",
+      "trader",
+      "ring man",
+      "head of the ring"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_ber_ring",
+   "knifeCarryBp": 200,
+   "note": "Black market first, then smuggling across an open sector border.",
+   "sources": [
+    {
+     "title": "Berlin after 1945",
+     "publisher": "Berlin.de",
+     "url": "https://www.berlin.de/en/history/8481782-8619314-berlin-after-1945.en.html"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ber_island",
+   "from": 1961,
+   "to": 1989,
+   "crimeTypes": {
+    "drugs": 3500,
+    "organised": 3000,
+    "fraud": 1500,
+    "property": 5000,
+    "violence": 2500,
+    "exploitation": 1000
+   },
+   "products": [
+    "pills",
+    "heroin"
+   ],
+   "styles": [
+    "gang",
+    "network"
+   ],
+   "ladders": [
+    {
+     "id": "ber_gang_ladder",
+     "style": "gang",
+     "ranks": [
+      "hanger-on",
+      "member",
+      "spokesman",
+      "leader"
+     ]
+    },
+    {
+     "id": "ber_island_ladder",
+     "style": "network",
+     "ranks": [
+      "courier",
+      "trader",
+      "partner",
+      "head of the house"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_ber_gang",
+   "knifeCarryBp": 700,
+   "note": "An island city: Kiez gangs in the old tenements, dealing in the inner districts.",
+   "sources": [
+    {
+     "title": "Berlin after 1945",
+     "publisher": "Berlin.de",
+     "url": "https://www.berlin.de/en/history/8481782-8619314-berlin-after-1945.en.html"
+    },
+    {
+     "title": "Heimwerken als Protest",
+     "publisher": "Zeithistorische Forschungen / Reinhild Kreis",
+     "url": "https://zeithistorische-forschungen.de/1-2017/5449"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ber_reunified",
+   "from": 1990,
+   "to": 2009,
+   "crimeTypes": {
+    "drugs": 4500,
+    "organised": 4000,
+    "fraud": 3000,
+    "property": 5000,
+    "violence": 3500,
+    "exploitation": 1500
+   },
+   "products": [
+    "heroin",
+    "cannabis"
+   ],
+   "styles": [
+    "gang",
+    "clan"
+   ],
+   "ladders": [
+    {
+     "id": "ber_kiez_ladder",
+     "style": "gang",
+     "ranks": [
+      "little brother",
+      "member",
+      "older",
+      "leader"
+     ]
+    },
+    {
+     "id": "ber_house_ladder",
+     "style": "clan",
+     "ranks": [
+      "errand boy",
+      "collector",
+      "right hand",
+      "head of the house"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_ber_kiez",
+   "knifeCarryBp": 1100,
+   "note": "Reunification, lost factory work and a doubled city.",
+   "sources": [
+    {
+     "title": "Berlins Industrie nach der Wiedervereinigung",
+     "publisher": "Investitionsbank Berlin / Joachim Fischer",
+     "url": "https://www.ibb.de/media/dokumente/publikationen/wirtschaft-in-berlin/weitere-publikationen/studie_industrie_zv.pdf"
+    },
+    {
+     "title": "Producing gentrifiable neighborhoods: race, stigma and struggle in Berlin-Neukölln",
+     "publisher": "Housing Studies / Taylor & Francis",
+     "url": "https://www.tandfonline.com/doi/full/10.1080/02673037.2022.2042494"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "ber_kieze",
+   "from": 2010,
+   "crimeTypes": {
+    "drugs": 5500,
+    "organised": 4500,
+    "fraud": 4500,
+    "property": 3500,
+    "violence": 3000,
+    "exploitation": 2500
+   },
+   "products": [
+    "cocaine",
+    "cannabis"
+   ],
+   "styles": [
+    "crew",
+    "clan",
+    "network"
+   ],
+   "ladders": [
+    {
+     "id": "ber_crew_ladder",
+     "style": "crew",
+     "ranks": [
+      "little brother",
+      "runner",
+      "older",
+      "link"
+     ]
+    },
+    {
+     "id": "ber_modern_house_ladder",
+     "style": "clan",
+     "ranks": [
+      "errand boy",
+      "collector",
+      "right hand",
+      "head of the house"
+     ]
+    },
+    {
+     "id": "ber_supply_ladder",
+     "style": "network",
+     "ranks": [
+      "courier",
+      "broker",
+      "partner",
+      "supplier"
+     ]
+    }
+   ],
+   "crewNameRule": "crew_name_ber_crew",
+   "knifeCarryBp": 1300,
+   "note": "Kiez crews below, family-run houses above; police work through business checks and seized property.",
+   "sources": [
+    {
+     "title": "Lagebild Clankriminalität Berlin 2024",
+     "publisher": "Polizei Berlin / LKA",
+     "url": "https://www.berlin.de/sen/inneres/presse/weitere-informationen/lagebild-clankriminalitaet-berlin-2024.pdf?ts=1755680104"
+    },
+    {
+     "title": "Polizeiliche Kriminalstatistik Berlin 2024",
+     "publisher": "Polizei Berlin",
+     "url": "https://www.berlin.de/polizei/_assets/verschiedenes/pks/pks-2024.pdf"
+    },
+    {
+     "title": "Kriminalitätsatlas Berlin",
+     "publisher": "Berlin Open Data / Polizei Berlin",
+     "url": "https://daten.berlin.de/datensaetze/kriminalitatsatlas-berlin"
+    }
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

@@ -11,6 +11,7 @@ import type { LoadedContent } from '../content/parse';
 import type { CrimeWorldState } from '../contracts/crime';
 import type { City } from './historyTypes';
 import { cityEconomyOf } from '../systems/economy';
+import { refreshCells, seedCity, tickCrews } from './crews';
 import { areasFor, lastSourcedYear, type AdvanceContext } from './areas';
 import { districtKey, newStreetState, type StreetState } from './streetState';
 
@@ -66,7 +67,14 @@ function advanceContext(sim: Sim, city: City, world: CrimeWorldState): AdvanceCo
   };
 }
 
+/** The crew the player runs with now, if any. */
+export const currentTie = (st: StreetState | undefined) => st?.ties.find((t) => t.leftDay === undefined);
+
+/** Most years of crew life replayed when a player returns to a city they left. */
+const CATCH_UP = 12;
+
 function moveToYear(sim: Sim, world: CrimeWorldState, st: StreetState, city: City, year: number): void {
+  const last = st.cityYear[city];
   world.areas = areasFor(advanceContext(sim, city, world), year, world.areas);
   // What the player did to a place fades: half of it is gone in about four years.
   for (const [key, p] of Object.entries(st.push)) {
@@ -76,6 +84,10 @@ function moveToYear(sim: Sim, world: CrimeWorldState, st: StreetState, city: Cit
   }
   st.city = city;
   st.year = year;
+  seedCity(sim, city, year);
+  if (last !== undefined) for (let y = Math.max(last + 1, year - CATCH_UP + 1); y <= year; y++) tickCrews(sim, city, y, currentTie(st)?.crewId);
+  else refreshCells(sim, city);
+  st.cityYear[city] = year;
 }
 
 /** The street layer for this life, created on first use (new lives and saves from before it alike). */
