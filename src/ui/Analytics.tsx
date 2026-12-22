@@ -9,7 +9,7 @@ import { formatMoney, toMajor, type Money } from '../engine/money';
 import { ageOf, isAlive } from '../engine/sim';
 import type { GameState } from '../engine/state';
 import { PATH_IDS, PATH_LABELS, rankTitle } from '../paths/types';
-import { Gauge, LineChart, Network, Sparkline, Timeline, type NetNode } from './charts';
+import { Gauge, LineChart, Network, Sparkline, type NetNode } from './charts';
 import { Group } from './kit';
 
 /** Every recorded year plus today, oldest first. */
@@ -59,65 +59,6 @@ export function PeopleWeb({ state }: { state: GameState }) {
           <Sparkline values={series.map((a) => a.rivals)} tone="bad" label="Rivals over time" />
         </div>
       </div>
-    </Group>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// World tab: where history bent
-
-export function DivergenceTimeline({ state }: { state: GameState }) {
-  const born = yearOfDay(state.player.birthDay);
-  const now = yearOfDay(state.day);
-  const marks = [
-    ...(state.anchorLog ?? []).map((a) => ({ year: yearOfDay(a.day), label: `${a.anchor.replace(/_/g, ' ')} (${a.domain})`, tone: 'bad' as const })),
-    ...(state.headlines ?? []).filter((h) => h.kind === 'counterfactual').map((h) => ({ year: yearOfDay(h.day), label: h.title, tone: 'info' as const })),
-    ...(state.politics?.bills ?? []).filter((b) => b.status === 'passed').map((b) => ({ year: yearOfDay(b.day), label: `Bill passed: ${b.title}`, tone: 'good' as const })),
-    ...(state.ripples ?? []).map((r) => ({ year: yearOfDay(r.day), label: r.title, tone: 'accent' as const })),
-  ];
-  const series = lifeSeries(state);
-  return (
-    <Group title="Where history bent" meta={`${born}–${now}`}>
-      <Timeline from={born} to={Math.max(now, born + 1)} marks={marks} />
-      <div className="legend">
-        <span>
-          <i style={{ background: 'var(--bad)' }} />
-          Broken anchors
-        </span>
-        <span>
-          <i style={{ background: 'var(--info)' }} />
-          History that never happened
-        </span>
-        <span>
-          <i style={{ background: 'var(--good)' }} />
-          Laws you passed
-        </span>
-        <span>
-          <i style={{ background: 'var(--accent)' }} />
-          Knock-on effects
-        </span>
-      </div>
-      {(state.ripples ?? []).length > 0 && (
-        <>
-          <h4>Knock-on effects</h4>
-          <ul className="ripples">
-            {[...(state.ripples ?? [])].reverse().slice(0, 8).map((r, i) => (
-              <li key={`${r.day}-${i}`}>
-                <span className="ripple-path">
-                  {r.from} → {r.to.filter((t) => t !== r.from).join(' · ') || r.from}
-                </span>
-                <strong>{r.title}</strong>
-                <span className="meta">
-                  {yearOfDay(r.day)} · {r.text}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {series.some((a) => a.divergences > 0) && (
-        <LineChart label="Divergences by age" ages={series.map((a) => a.age)} series={[{ label: 'Anchors broken', tone: 'bad', values: series.map((a) => a.divergences), area: true }]} height={90} />
-      )}
     </Group>
   );
 }

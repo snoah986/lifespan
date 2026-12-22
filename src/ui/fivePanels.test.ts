@@ -6,14 +6,12 @@ import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { royalBirth } from '../systems/royalty';
-import { startLawCareer } from '../systems/law';
 import { startVenture } from '../systems/venture';
 import { CrownPage } from './CrownPage';
-import { LawPanel } from './LawPanel';
 import { StudioPanel } from './StudioPanel';
 import { VenturePanel } from './VenturePanel';
 import { PartnerPanel } from './PartnerPanel';
-import { WorldPanel } from './WorldPanel';
+import { NewspaperPage } from './NewspaperPage';
 import { PoliticsPanel } from './PoliticsPanel';
 
 const content = loadContentDir('content');
@@ -54,15 +52,6 @@ describe('the new panels render', () => {
     expect(html).not.toContain('Take the throne');
   });
 
-  it('renders the law ladder and its case workspace', () => {
-    const game = adult('ui-law');
-    expect(renderToStaticMarkup(createElement(LawPanel, { game, onChange: () => {} }))).toContain('Join a chambers');
-    startLawCareer(game.sim);
-    const html = renderToStaticMarkup(createElement(LawPanel, { game, onChange: () => {} }));
-    expect(html).toContain('Take a case');
-    expect(html).toContain('Trainee solicitor');
-  });
-
   it('gives the start-up and the label their own pages', () => {
     const game = adult('ui-venture');
     expect(renderToStaticMarkup(createElement(VenturePanel, { game, onChange: () => {} }))).toContain('No company yet');
@@ -87,11 +76,11 @@ describe('the new panels render', () => {
     expect(renderToStaticMarkup(createElement(PartnerPanel, { game, onChange: () => {} }))).toContain('Divorce');
   });
 
-  it('surfaces the living economy in the world tab', () => {
+  it('reads as a newspaper: prices, who runs things, no basis points', () => {
     const game = adult('ui-world');
-    const html = renderToStaticMarkup(createElement(WorldPanel, { game }));
-    expect(html).toContain('The economy');
-    expect(html).toContain('Boom');
-    expect(html).toContain('Confidence');
+    const html = renderToStaticMarkup(createElement(NewspaperPage, { game }));
+    expect(html).toContain('What things cost');
+    expect(html).toContain('Prime Minister');
+    expect(html).not.toMatch(/\dbp|Confidence/);
   });
 });

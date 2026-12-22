@@ -139,7 +139,7 @@ describe('Inbox screen (B-WS-01)', () => {
     expect(action.links.find((l) => l.kind === 'person')).toMatchObject({ id: npc.id, label: `${npc.firstName} ${npc.surname}`.trim() });
     expect(action.links.find((l) => l.kind === 'place' && l.id === 'london')).toMatchObject({ label: 'London', page: 'map' });
     expect(action.links.find((l) => l.kind === 'place' && l.id === 'falklands')).toMatchObject({ label: 'Falklands' });
-    expect(action.links.find((l) => l.kind === 'incident')).toMatchObject({ id: 'inc-1', label: 'Incident: A bike was taken from outside the shop.', page: 'cases' });
+    expect(action.links.find((l) => l.kind === 'incident')).toMatchObject({ id: 'inc-1', label: 'A bike was taken from outside the shop.' });
     expect(action.links.find((l) => l.kind === 'case')).toMatchObject({ id: 'case-1', label: 'Case: Theft of a bicycle', page: 'cases' });
     expect(action.links.find((l) => l.kind === 'war')).toMatchObject({ id: 'war-1', label: 'War: Argentina', page: 'war' });
     expect(action.links.find((l) => l.kind === 'business')).toMatchObject({ id: 'biz-1', label: 'Business: Northside Coffee', page: 'business' });

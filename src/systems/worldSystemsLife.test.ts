@@ -6,9 +6,8 @@ import { multiply } from '../engine/money';
 import { actionFlow } from '../engine/actions';
 import { modelMugging, tickIncidentInvestigations } from './investigation';
 import { uniformMonthly } from './uniform';
-import { chooseTactic, startLawCareer } from './law';
+import { hearing, startLawCareer, takeCase } from './law';
 import { appealCase, ruleCase } from './lawBench';
-import { resolveTakenCase, takeCase } from './lawLadder';
 
 const content = loadContentDir('content');
 
@@ -35,17 +34,18 @@ describe('headless whole lives for world systems (A-WS-03..07)', () => {
     const s = g.state;
     startLawCareer(g.sim);
     s.law!.rank = 2;
+    delete s.law!.training;
     const first = modelMugging(g.sim, { offenderIds: ['npc_whole_life_defendant'] });
     tickIncidentInvestigations(g.sim);
     const courtCase = s.courtCases!.find((item) => item.incidentId === first.id)!;
-    expect(takeCase(g.sim, courtCase.id, 'defence').outcome?.ok).toBe(true);
-    expect(chooseTactic(g.sim, 'trial').ok).toBe(true);
-    expect(resolveTakenCase(g.sim).outcome?.ok).toBe(true);
+    expect(takeCase(g.sim, courtCase.id, 'defence').ok).toBe(true);
+    s.day = s.law!.cases![0]!.hearingDay;
+    expect(hearing(g.sim, s.law!.cases![0]!.id, 'fight').ok).toBe(true);
     expect(courtCase.verdict).toBeDefined();
 
     s.law!.rank = 3;
     s.law!.reputation = 70;
-    const second = modelMugging(g.sim);
+    const second = modelMugging(g.sim, { offenderIds: ['npc_whole_life_second'] });
     tickIncidentInvestigations(g.sim);
     const judged = s.courtCases!.find((item) => item.incidentId === second.id)!;
     expect(ruleCase(g.sim, judged.id, 'guilty', 10).outcome?.ok).toBe(true);

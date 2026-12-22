@@ -16,7 +16,6 @@ import {
 import { courtMonthly } from './court';
 import type { RoyaltyState } from '../engine/state';
 import { homePrice } from './finance';
-import { chooseTactic, resolveLawCase, reviewEvidence, startLawCareer, takeLawCase } from './law';
 import { dateNight, divorce, moveIn, partnerWeeklyIncome, setFinances, setPrenup } from './partner';
 import { CYCLE_LABELS, macroState, policyRateBp, tickMacro } from '../world/cycles';
 import { proposeTo } from './dating';
@@ -111,34 +110,6 @@ describe('royalty', () => {
     expect(abdicate(game.sim).ok).toBe(true);
     expect(s.royalty?.rank).toBe('royal');
     expect(s.royalty?.autocracy).toBeUndefined();
-  });
-});
-
-describe('playable law cases', () => {
-  it('works evidence, tactic, witness and leverage into a verdict', () => {
-    const game = adult('law-case');
-    const s = game.state;
-    expect(startLawCareer(game.sim).ok).toBe(true);
-    expect(takeLawCase(game.sim, 'criminal').ok).toBe(true);
-    const c = s.law!.activeCase!;
-    expect(c.evidence.length).toBe(4);
-    expect(reviewEvidence(game.sim, c.evidence[0]!.id).ok).toBe(true);
-    expect(reviewEvidence(game.sim, c.evidence[1]!.id).ok).toBe(true);
-    expect(chooseTactic(game.sim, 'trial').ok).toBe(true);
-    const before = s.player.money.units;
-    vi.spyOn(game.sim.rng.legal, 'next').mockReturnValue(0);
-    const verdict = resolveLawCase(game.sim);
-    expect(verdict.ok).toBe(true);
-    expect(s.law?.wins).toBe(1);
-    expect(s.law?.activeCase?.stage).toBe('closed');
-    expect(s.player.money.units).toBeGreaterThan(before);
-  });
-
-  it('refuses a plea in a civil case', () => {
-    const game = adult('law-civil');
-    startLawCareer(game.sim);
-    takeLawCase(game.sim, 'civil');
-    expect(chooseTactic(game.sim, 'plea').ok).toBe(false);
   });
 });
 

@@ -37,7 +37,7 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Accounts & post' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'shop', label: 'Shop' }] },
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'studio', label: 'Label & studio' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
-  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Cases' }] },
+  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Your case' }] },
   { id: 'world', label: 'Explore', glyph: '◇', pages: [{ id: 'map', label: 'The city' }, { id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
 ];
 
@@ -95,6 +95,8 @@ export function quietPages(s: GameState): Set<PageId> {
   const out = new Set<PageId>();
   if (!s.studio?.active) out.add('studio');
   if (!s.royalty?.active) out.add('crown');
+  if (!s.law?.active) out.add('law');
+  if (!(s.justiceLedger ?? []).some((c) => (c.status === 'charged' || c.status === 'investigating') && c.perpetratorIds.includes(s.player.id))) out.add('cases');
   return out;
 }
 
