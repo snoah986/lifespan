@@ -7,6 +7,7 @@ import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { week } from '../engine/depthState';
 import { startSyndicate } from '../paths/syndicate';
+import { joinPath } from '../paths/effects';
 import { CrimePanel } from './CrimePanel';
 import { VenturesRoom } from './VenturesPanel';
 
@@ -28,6 +29,8 @@ describe('Crime enterprise panel', () => {
     game.state.player.birthDay = game.state.day - Math.round(40 * 365.25);
     game.state.player.money = multiply(week(game.sim), 4000);
     game.state.queue = [];
+    joinPath(game.sim, 'crime');
+    game.state.player.paths.crime.rank = 3; // money alone no longer buys a way in
     startSyndicate(game.sim, 'found');
     const html = renderToStaticMarkup(createElement(VenturesRoom, { game, onChange: () => {} }));
     expect(html).toContain('Customs heat');

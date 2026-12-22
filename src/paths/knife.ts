@@ -91,7 +91,7 @@ function offered(sim: Sim, st: StreetState): Card | undefined {
   const age = playerAge(sim);
   if (age < 13 || age > 18 || st.knife || sim.state.queue.length) return undefined;
   const common = commonness(sim);
-  if (!streetRoll(sim, 'offered').chance(common * violence(sim) * 0.09)) return undefined;
+  if (!streetRoll(sim, 'offered').chance(common * violence(sim) * 0.05)) return undefined;
   knifeOf(st);
   return systemCard(sim, 'path_knife', {
     title: 'What he keeps in his bag',
@@ -187,7 +187,7 @@ export function resolveRow(sim: Sim, id: string): string {
   if (id === 'show' && rng.chance(0.42)) return somebodyElse(sim, st, rng.chance(0.22));
   if (id === 'walk') return `They take your ${yearNow(sim) >= 1995 ? 'phone' : 'watch'} and call you something. You are home in twenty minutes with all your blood in, which is what winning looks like.`;
   if (id === 'run') return 'You are faster than you have ever been. You stop four streets later, laughing, and then not laughing.';
-  if (id === 'show') return 'Everybody goes very still. Somebody’s phone is out. They leave, and so do you, and by the morning people who were not there know exactly what you are carrying.';
+  if (id === 'show') return 'Everybody goes very still. Somebody at a window has seen it. They leave, and so do you, and by the morning people who were not there know exactly what you are carrying.';
   p.health = clamp(p.health - rng.int(2, 6), 1, 100);
   return 'You stand there, and get knocked down for it, and that is all it is: a lip, a coat, a story. You were lucky and you do not know it.';
 }

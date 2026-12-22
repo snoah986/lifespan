@@ -42,6 +42,8 @@ export function heatWords(heat: number): string {
   return heat <= 5 ? 'The police are not thinking about you.' : heat < 25 ? 'Your name has come up once or twice.' : heat < 50 ? 'They know your name and ask after you.' : heat < 75 ? 'Somebody is building a file.' : 'They are coming; it is a matter of which morning.';
 }
 
+const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export function streetView(sim: Sim): StreetView {
   const s = sim.state;
   const st = s.streets;
@@ -72,7 +74,7 @@ export function streetView(sim: Sim): StreetView {
   const holders = s.crimeWorld ? crewsIn(sim, home) : [];
   if (door && s.crimeWorld) {
     const mine = holders.filter((x) => x.id !== crew?.id);
-    if (mine.length) where.push(`${mine.map(crewTitle).join(' and ')} hold ${mine.map((x) => groundOf(sim, x)).join(' and ')}, which is where you live.`);
+    if (mine.length) where.push(...mine.map((x) => `${upper(crewTitle(x))} hold streets in ${home}. Their ground is ${groundOf(sim, x)}.`));
     else if (!crew) {
       const near = crewsNear(sim, home)[0];
       where.push(near ? `Nobody holds your streets. ${crewTitle(near)} are the nearest, in ${groundOf(sim, near)}.` : `Nobody holds ${door.label === home ? home : `${door.label} or anywhere touching it`}.`);
@@ -91,7 +93,7 @@ export function streetView(sim: Sim): StreetView {
 
   const basis = evidenceAgainst(sim);
   const against = c.active || c.heat > 5 || canCharge(basis)
-    ? { hot: c.heat >= 50 || basis.strength >= 60, text: `${heatWords(c.heat)}${canCharge(basis) ? ` What they could put in front of a court: ${basis.item ? offenceName(sim) : 'something with your name on it'}, on ${basis.strength >= 110 ? 'strong evidence' : basis.strength >= 60 ? 'decent evidence' : 'thin evidence'}.` : c.active ? ' They can prove nothing, so far.' : ''}` }
+    ? { hot: c.heat >= 50, text: `${canCharge(basis) && c.heat < 25 ? 'Nobody is pushing it yet, but it is written down.' : heatWords(c.heat)}${canCharge(basis) ? ` What they could put in front of a court: ${basis.item ? offenceName(sim) : 'something with your name on it'}, on ${basis.strength >= 110 ? 'strong evidence' : basis.strength >= 60 ? 'decent evidence' : 'thin evidence'}.` : c.active ? ' They can prove nothing, so far.' : ''}` }
     : undefined;
 
   const climb = c.active ? climbBlocker(sim, c.rank + 1) : undefined;

@@ -71,7 +71,7 @@ export function musicActions(): ActionDef[] {
         const gain = (3 + skill(sim, ['creativity', 'resilience']) * 2.5 + streetRoll(sim, 'session').next() * 3) * (1 - m.craft / 130);
         m.craft = clamp(m.craft + gain, 0, 100);
         sim.state.player.stress = clamp(sim.state.player.stress - 2, 0, 100);
-        return [card(sim, 'path_music', 'Studio time', m.craft < 35 ? 'Forty takes. The last one is nearly not embarrassing.' : m.craft < 65 ? 'You throw away a verse other people would have kept. That is new.' : 'The engineer stops looking at his phone halfway through.', { significance: 1 })];
+        return [card(sim, 'path_music', 'Studio time', m.craft < 35 ? 'Forty takes. The last one is nearly not embarrassing.' : m.craft < 65 ? 'You throw away a verse other people would have kept. That is new.' : `The engineer stops ${yearNow(sim) < 2000 ? 'reading the racing page' : 'looking at his phone'} halfway through.`, { significance: 1 })];
       },
     },
     {
@@ -125,7 +125,7 @@ export function releaseHow(sim: Sim, theme: string): Card {
 export function resolveRelease(sim: Sim, c: Card, choiceId: string): string {
   const st = sim.state.streets!;
   const m = st.music;
-  if (!m) return 'The file is lost with the laptop.';
+  if (!m) return 'The recording is gone. Nobody can say who had it last.';
   const theme = c.eventId.replace('path_release_', '');
   const rng = streetRoll(sim, `release:${m.releases.length}`);
   const tie = currentTie(st);

@@ -9,6 +9,7 @@ import { resolveSyndicateCard, startSyndicate, syndicateMove, syndicateMoves, sy
 import { resolveFraudCard, schemeBlocker, schemeDef, startScheme, sweetenPartners, tickFraud } from './fraud';
 import { bribeOfficial, draftBill, politicsOf, whipBill, whipOdds } from './politics';
 import { monthlyPower, resolvePowerChoice } from './powerCards';
+import { joinPath } from './effects';
 import { paths } from './paths';
 import { crimeBrief } from './crimeBrief';
 import { applyEffects } from '../engine/events';
@@ -25,6 +26,14 @@ function adult(seed: string, opts: { weeks?: number; age?: number; year?: number
   return game;
 }
 
+/** The syndicate is the top of the ladder (docs/CRIME_REDESIGN.md): only somebody who already runs things may found one. */
+function boss(seed: string, opts: { weeks?: number; age?: number; year?: number } = {}): Game {
+  const game = adult(seed, opts);
+  joinPath(game.sim, 'crime');
+  paths(game.sim).crime.rank = 3;
+  return game;
+}
+
 const tagged = (rows: { tags: string[] }[]) => rows.every((r) => r.tags.length > 0);
 
 function seat(g: Game, officeId: string, portfolio?: 'defence'): void {
@@ -33,9 +42,13 @@ function seat(g: Game, officeId: string, portfolio?: 'defence'): void {
 
 describe('bankrolled syndicates', () => {
   it('needs serious capital; a takeover brings lieutenants, routes, rank and a rival war', () => {
-    const poor = adult('syn-poor', { weeks: 100 });
+    const poor = boss('syn-poor', { weeks: 100 });
     expect(syndicateStarts(poor.sim)[0]!.reason).toMatch(/Needs/);
-    const g = adult('syn', { weeks: 4000 });
+    const stranger = adult('syn-stranger', { weeks: 4000 });
+    expect(syndicateStarts(stranger.sim)[0]!.reason).toMatch(/Money alone/);
+    expect(startSyndicate(stranger.sim, 'found')).toMatch(/Money alone/);
+    expect(stranger.state.syndicate).toBeUndefined();
+    const g = boss('syn', { weeks: 4000 });
     expect(startSyndicate(g.sim, 'takeover')).toMatch(/yours/);
     const syn = g.state.syndicate!;
     expect(syn.lieutenants).toHaveLength(3);
@@ -47,7 +60,7 @@ describe('bankrolled syndicates', () => {
   });
 
   it('money comes in each month, split between laundered cash and the stash; fronts widen the pipeline', () => {
-    const g = adult('syn-tick', { weeks: 4000 });
+    const g = boss('syn-tick', { weeks: 4000 });
     startSyndicate(g.sim, 'found');
     const stash = paths(g.sim).crime.stash?.units ?? 0n;
     tickSyndicate(g.sim);
@@ -59,7 +72,7 @@ describe('bankrolled syndicates', () => {
   });
 
   it('informants open a case, enough heat brings the raid, and a bought judge throws it out', () => {
-    const g = adult('syn-raid', { weeks: 4000 });
+    const g = boss('syn-raid', { weeks: 4000 });
     startSyndicate(g.sim, 'takeover');
     const syn = g.state.syndicate!;
     syn.informants = 4;
@@ -84,7 +97,7 @@ describe('bankrolled syndicates', () => {
 
 describe('the crime brief sees the syndicate', () => {
   it('counts syndicate raid odds and points a boss at the informant', () => {
-    const g = adult('syn-brief', { weeks: 4000 });
+    const g = boss('syn-brief', { weeks: 4000 });
     startSyndicate(g.sim, 'takeover');
     g.state.syndicate!.informants = 2;
     const brief = crimeBrief(g.sim);
@@ -130,7 +143,7 @@ describe('partnered white-collar fraud', () => {
   });
 
   it('round-trips through a save, and drops the old draft shape instead of misreading it', () => {
-    const g = adult('fraud-save', { weeks: 4000 });
+    const g = boss('fraud-save', { weeks: 4000 });
     startSyndicate(g.sim, 'found');
     startScheme(g.sim, 'tax_grant', 1, 0.7);
     const restored = deserialiseState(serialiseState(g.state));

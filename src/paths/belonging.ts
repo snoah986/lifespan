@@ -16,7 +16,7 @@ import type { Card, Npc } from '../engine/state';
 import type { BelongingInputs, Crew } from '../contracts/crime';
 import { areaNow } from '../world/areas';
 import { byRegion, neighbourhoodsOf } from '../world/countries';
-import { activeMembers, cellById, crewById, crewPressure, crewTitle, crewsNear, faceOf, groundOf, isYoungStyle, meetPerson, rankName } from '../world/crews';
+import { ladderOf, activeMembers, cellById, crewById, crewPressure, crewTitle, crewsNear, faceOf, groundOf, isYoungStyle, meetPerson, rankName } from '../world/crews';
 import { currentTie, ensureStreets, pushArea } from '../world/streets';
 import type { CrewTie, StreetState } from '../world/streetState';
 import { joinPath, nudge } from './effects';
@@ -123,12 +123,16 @@ export function joinCrew(sim: Sim, crew: Crew, how: CrewTie['how']): void {
   const st = ensureStreets(sim)!.st;
   const old = currentTie(st);
   if (old) { old.leftDay = sim.state.day; old.leftHow = 'moved to another crew'; }
-  st.ties.push({ crewId: crew.id, rank: 0, joinedDay: sim.state.day, how, tests: 0 });
+  // Somebody with a name in the trade, or a past in this crew, does not start again with the children.
+  const known = sim.state.player.paths.crime.rank;
+  const past = Math.max(0, ...st.ties.filter((t) => t.crewId === crew.id).map((t) => t.rank));
+  const rank = playerAge(sim) < 18 ? 0 : Math.min(ladderOf(sim.content, crew).length - 2, Math.max(past, known >= 4 ? 2 : known >= 2 ? 1 : 0));
+  st.ties.push({ crewId: crew.id, rank, joinedDay: sim.state.day, how, tests: 0 });
   st.grooming = undefined;
   st.route = 'street';
   sim.state.crimeWorld!.divergedDay ??= sim.state.day;
   joinPath(sim, 'crime');
-  log(sim, { kind: 'milestone', title: `Running with ${crew.name}`, text: how === 'groomed' ? `You were ${playerAge(sim)}. It was not a decision anybody that age can make.` : `${groundOf(sim, crew)}. You start as ${withArticle(rankName(sim.content, crew, 0))}.`, significance: 4, eventId: 'street_joined' });
+  log(sim, { kind: 'milestone', title: `Running with ${crew.name}`, text: how === 'groomed' ? `You were ${playerAge(sim)}. It was not a decision anybody that age can make.` : `${groundOf(sim, crew)}. You start as ${withArticle(rankName(sim.content, crew, rank))}.`, significance: 4, eventId: 'street_joined' });
 }
 export const withArticle = (w: string): string => (/^(the|a|an) /.test(w) ? w : `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`);
 

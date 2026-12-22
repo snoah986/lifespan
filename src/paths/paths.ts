@@ -949,7 +949,7 @@ function drifted(sim: Sim, id: 'crime' | 'fame'): boolean {
   return true;
 }
 
-function arrest(sim: Sim): Card {
+export function arrest(sim: Sim): Card {
   const s = sim.state;
   const c = paths(sim).crime;
   const basis = evidenceAgainst(sim);

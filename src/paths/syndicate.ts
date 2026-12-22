@@ -16,7 +16,6 @@ import type { Card, SyndicateState } from '../engine/state';
 import { week } from '../engine/depthState';
 import { recordCrimeCase } from '../engine/justiceLedger';
 import { ensureScale, FACTIONS, factionsOf, rivalName } from './crimeScale';
-import { joinBlocker, joinPath } from './effects';
 import { inPrison, paths } from './paths';
 import { addInto, bribedJudgeDismisses, cashText, cooledFor, enforcement, markUsed, ventureRoll, ventureState } from './ventures';
 import { byCountry } from '../world/countries';
@@ -50,12 +49,12 @@ export interface SyndicateStart {
 
 export function syndicateStarts(sim: Sim): SyndicateStart[] {
   const s = sim.state;
-  const base = playerAge(sim) < minimumAge(sim, 'crimeSyndicate') ? `Over ${minimumAge(sim, 'crimeSyndicate')}s only.` : syndicateOf(sim) ? 'You already run one.' : inPrison(sim) ? 'Not from a cell.' : paths(sim).crime.active ? undefined : joinBlocker(sim, 'crime');
+  const base = playerAge(sim) < minimumAge(sim, 'crimeSyndicate') ? `Over ${minimumAge(sim, 'crimeSyndicate')}s only.` : syndicateOf(sim) ? 'You already run one.' : inPrison(sim) ? 'Not from a cell.' : !paths(sim).crime.active || paths(sim).crime.rank < 3 ? 'Money alone will not do it. Nobody follows somebody they have not worked for: get as far as running things first.' : undefined;
   const gate = (cost: Money) => base ?? (s.player.money.units < cost.units ? `Needs ${cashText(sim, cost)} of your own money.` : undefined);
   const found = weeks(sim, FOUND_WEEKS);
   const takeover = weeks(sim, TAKEOVER_WEEKS);
   return [
-    { id: 'found', label: 'Bankroll a new syndicate', hint: 'Your money, a few hard people, a city route.', cost: found, tags: ['Rank: Organised', '1 lieutenant', 'City route', '+Police heat'], reason: gate(found) },
+    { id: 'found', label: 'Bankroll a new syndicate', hint: 'Your money, your people, and routes across the city.', cost: found, tags: ['Rank: Organised', '1 lieutenant', 'City route', '+Police heat'], reason: gate(found) },
     { id: 'takeover', label: 'Buy out an established firm', hint: 'The old boss retires to Spain. His people are yours.', cost: takeover, tags: ['Rank: Cartel', '3 lieutenants', 'Port route', 'Rival war likely'], reason: gate(takeover) },
   ];
 }
@@ -70,8 +69,6 @@ export function startSyndicate(sim: Sim, id: SyndicateStart['id']): string {
   if (!start) return 'Not on offer.';
   if (start.reason) return start.reason;
   const s = sim.state;
-  if (!paths(sim).crime.active && !joinPath(sim, 'crime')) return 'The underworld will not have you.';
-  // joinPath replaces the path object, so read it afterwards.
   const crime = paths(sim).crime;
   addMoney(sim, neg(start.cost));
   const takeover = id === 'takeover';

@@ -283,7 +283,7 @@ export function tidyTie(sim: Sim): void {
   const crew = crewById(sim, tie.crewId);
   const c = crimeOf(sim);
   if (!crew || crew.foldedDay !== undefined) { tie.leftDay = sim.state.day; tie.leftHow = 'the crew ended'; }
-  else if (!c.active && c.busy !== 'prison' && playerAge(sim) >= AGE_RULES.crime) leaveCrew(sim, 'went straight', 1);
+  else if (!c.active && c.busy !== 'prison' && playerAge(sim) >= AGE_RULES.crime) leaveCrew(sim, 'left the life', 1);
   else if (crew.city !== sim.state.city) leaveCrew(sim, 'moved away', 0);
   else if (c.busy === 'prison' && !st.insideWith.includes(crew.id)) st.insideWith.push(crew.id);
 }
