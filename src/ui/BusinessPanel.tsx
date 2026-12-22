@@ -182,13 +182,13 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
           ) : (
             <>
             {owned.map((c, i) => <CompanyCard key={c.id} open={i === 0} game={game} c={c} lock={lock} marketStake={marketStake} run={run} />)}
-            {startup && <Group title={startup.name} meta={`${startup.stage} · managed in Career`} tone="active">
+            {startup && <Group title={startup.name} meta={`${startup.stage} · run from Start a business`} tone="active">
               <Facts rows={[
                 ['Company value', cashOf(game, local(startup.valuation))],
                 ['Your share', `${startup.equityPct.toFixed(1)}%`],
                 ['Your stake', cashOf(game, local(startup.value))],
               ]} />
-              <p className="meta">This is your Founder Console company. Run releases, funding rounds and board choices from Career.</p>
+              <p className="meta">This is your Founder Console company. Run releases, funding rounds and board choices from Start a business.</p>
             </Group>}
             </>
           )}
@@ -465,7 +465,7 @@ export function BusinessPanel({ game, wide, onToggleWide, onExitWorkspace, onCha
             {startup && <div className="listing holding-card">
               <span className="listing-name">{startup.name} <span className="meta">{startup.stage} · {startup.equityPct.toFixed(1)}% yours</span></span>
               <strong className="listing-price">{cashOf(game, local(startup.value))}</strong>
-              <p className="meta">Manage the company in Career.</p>
+              <p className="meta">Manage it from Start a business.</p>
             </div>}
           </Group>
           {passive.length > 0 && (
