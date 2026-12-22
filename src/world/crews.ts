@@ -14,7 +14,7 @@ import type { LoadedContent } from '../content/parse';
 import { addYears, yearOfDay, yearsBetween, type Day } from '../engine/calendar';
 import { multiply } from '../engine/money';
 import { createRng, type RandomStream } from '../engine/rng';
-import { createNpc, textContext, type Sim } from '../engine/sim';
+import { createNpc, personSeed, textContext, type Sim } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { givenName, surname } from '../data/names';
 import { renderTemplate } from '../writing/render';
@@ -118,7 +118,7 @@ export function meetPerson(sim: Sim, id: string, opts: { relationship?: number; 
   const p = st.people[id];
   if (!p) throw new Error(`Unknown street person ${id}`);
   if (p.npcId) return sim.state.npcs[p.npcId]!;
-  const rng = createRng(`${sim.state.seed}:meet:${p.firstName}:${p.surname}:${p.birthDay}`, 'npc');
+  const rng = createRng(`${sim.state.seed}:meet:${personSeed(p)}`, 'npc');
   const npc = createNpc(sim, rng, {
     birthDay: p.birthDay, sex: p.sex, surname: p.surname, bond: p.cousin ? 'family' : 'acquaintance', context: opts.context ?? (p.cousin ? 'family' : 'neighbourhood'),
     relationship: opts.relationship ?? (p.cousin ? 35 : 5), occupation: undefined,

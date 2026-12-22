@@ -1,17 +1,16 @@
 /**
- * Inbox model (B-WS-01, docs/WORLD_SYSTEMS.md §2, §9): one list for every action result (state.actions.inbox) and
- * every letter or email (state.inbox), with letters as one more kind. Pure: no React, no game writes, so the merge,
- * filters, ordering and links are tested headlessly.
+ * Inbox model: what is waiting for an answer, and every action result (state.actions.inbox) and letter (state.inbox)
+ * newest first. Pure: no React, no game writes.
  */
-import { ACTION_SYSTEMS, type ActionRefs, type ActionSystem, type InboxEntry, type InboxTone } from '../contracts/actions';
+import type { ActionRefs, ActionSystem, InboxEntry, InboxTone } from '../contracts/actions';
 import type { Day } from '../engine/calendar';
+import type { Sim } from '../engine/sim';
 import type { GameState } from '../engine/state';
+import { offeredDoors } from '../systems/careerDoors';
+import { partnerOf } from '../systems/dating';
+import { partnerView, wishText } from '../systems/partner';
 import { warCountry } from '../systems/war';
 import type { PageId } from './frame/sections';
-
-/** Filter chips: all, each action system, and letters. */
-export type InboxFilter = 'all' | 'letters' | ActionSystem;
-export type InboxOrder = 'newest' | 'important';
 
 export interface InboxLink {
   kind: 'person' | 'place' | 'case' | 'incident' | 'war' | 'business';
@@ -30,7 +29,7 @@ export interface InboxItem {
   title: string;
   text: string;
   /** Filter group the item belongs to: an action system, or 'letters'. */
-  group: Exclude<InboxFilter, 'all'>;
+  group: 'letters' | ActionSystem;
   /** Plain label above the title ("Politics", "Law", "Letter", "Bill"). */
   label: string;
   tone: InboxTone | 'neutral';
@@ -39,6 +38,8 @@ export interface InboxItem {
   importanceWord: string;
   read: boolean;
   sender?: string;
+  /** The regular household account, folded into one line. */
+  bill?: boolean;
   links: InboxLink[];
 }
 
@@ -175,6 +176,7 @@ function fromLetter(state: GameState, item: GameState['inbox'][number]): InboxIt
     importanceWord: importanceWord(importance),
     read: item.read,
     sender: item.sender,
+    ...(/^Household account/.test(item.sender) ? { bill: true } : {}),
     links: [],
   };
 }
@@ -183,31 +185,37 @@ function fromLetter(state: GameState, item: GameState['inbox'][number]): InboxIt
 export function buildInbox(state: GameState): InboxItem[] {
   const actions = (state.actions?.inbox ?? []).map((entry) => fromAction(state, entry));
   const letters = (state.inbox ?? []).map((item) => fromLetter(state, item));
-  return sortInbox([...actions, ...letters], 'newest');
+  return [...actions, ...letters].sort(newestFirst);
 }
 
-/** Filter chips in a stable order: All, each system that has something, then Letters. Counts match the list. */
-export function inboxFilterOptions(items: readonly InboxItem[]): { id: InboxFilter; label: string; count: number; unread: number }[] {
-  const out: { id: InboxFilter; label: string; count: number; unread: number }[] = [
-    { id: 'all', label: 'All', count: items.length, unread: items.filter((i) => !i.read).length },
-  ];
-  for (const system of ACTION_SYSTEMS) {
-    const mine = items.filter((i) => i.group === system);
-    if (mine.length) out.push({ id: system, label: SYSTEM_LABELS[system], count: mine.length, unread: mine.filter((i) => !i.read).length });
+const newestFirst = (a: InboxItem, b: InboxItem) => b.day - a.day || b.importance - a.importance || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
+export interface Waiting {
+  id: string;
+  text: string;
+  go: string;
+  page: PageId;
+}
+
+/** Things other people are waiting to hear from you about, wherever in the life they are kept. */
+export function needsAnswer(sim: Sim): Waiting[] {
+  const s = sim.state;
+  const out: Waiting[] = [];
+  if (s.ended) return out;
+  for (const c of s.queue) if (c.choices.length > 0 && !c.outcome) out.push({ id: c.id, text: c.title, go: 'Decide', page: 'feed' });
+  for (const d of offeredDoors(sim)) out.push({ id: d.id, text: `${d.opener} has put your name forward: ${d.title.toLowerCase()}. It will not wait past ${d.daysLeft} days.`, go: 'See the offer', page: 'market' });
+  const uni = s.player.education.applications;
+  if (uni && !uni.accepted && uni.entries.some((e) => e.outcome === 'offer') && s.player.education.stage !== 'university') out.push({ id: 'university', text: 'You have a university offer to answer.', go: 'See the offer', page: 'school' });
+  const partner = partnerOf(sim);
+  if (partner) for (const w of partnerView(sim)?.wishes ?? []) out.push({ id: `wish-${w.kind}`, text: wishText(sim, partner, w), go: 'Talk about it', page: 'family' });
+  for (const p of s.property?.owned ?? []) {
+    const waiting = s.home?.lets[p.id]?.applicants?.length ?? 0;
+    if (waiting > 0) out.push({ id: `let-${p.id}`, text: `${waiting === 1 ? 'Somebody wants' : `${waiting} people want`} to rent your empty place.`, go: 'Choose a tenant', page: 'property' });
   }
-  const letters = items.filter((i) => i.group === 'letters');
-  if (letters.length) out.push({ id: 'letters', label: 'Letters', count: letters.length, unread: letters.filter((i) => !i.read).length });
   return out;
 }
 
-export function filterInbox(items: readonly InboxItem[], filter: InboxFilter): InboxItem[] {
-  if (filter === 'all') return [...items];
-  return items.filter((i) => i.group === filter);
-}
-
-export function sortInbox(items: readonly InboxItem[], order: InboxOrder): InboxItem[] {
-  const byKey = (a: InboxItem, b: InboxItem) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
-  return [...items].sort((a, b) =>
-    order === 'important' ? b.importance - a.importance || b.day - a.day || byKey(a, b) : b.day - a.day || b.importance - a.importance || byKey(a, b),
-  );
+/** The one number on the menu: what is waiting, plus what is unread. Household bills do not count. */
+export function inboxCount(sim: Sim): number {
+  return needsAnswer(sim).filter((w) => w.page !== 'feed').length + buildInbox(sim.state).filter((i) => !i.read && !i.bill).length;
 }

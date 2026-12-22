@@ -1071,6 +1071,8 @@ export interface GameState {
   queue: Card[];
   log: LogEntry[];
   inbox: Correspondence[];
+  /** Weekly costs (money units) when the household account last wrote. */
+  billTold?: string;
   rng: Record<RngStreamName, RngState>;
   textMemory: Record<string, number[]>;
   nextId: number;

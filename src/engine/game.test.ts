@@ -236,7 +236,7 @@ describe('relationships and the Desk', () => {
     expect(Object.values(game.state.npcs).find((npc) => npc.id === childId)?.relation).toBe('child');
   });
 
-  it('puts appointment notices and quarterly household statements on the Desk', () => {
+  it('sends appointment notices, and a household account when the costs are new', () => {
     const preEmail = Game.start(createLifeState('job-notice', { year: 1980 }, content), content);
     startJob(preEmail.sim, 'office_clerk');
     expect(preEmail.state.inbox.some((item) => item.kind === 'job_notice')).toBe(true);
@@ -245,7 +245,7 @@ describe('relationships and the Desk', () => {
     modern.state.player.education.stage = 'finished';
     modern.state.day = Math.ceil((modern.state.player.birthDay + 20 * 365) / 91) * 91 - 7;
     modern.step();
-    expect(modern.state.inbox.some((item) => item.kind === 'email' && item.subject === 'Quarterly household account')).toBe(true);
+    expect(modern.state.inbox.some((item) => item.kind === 'email' && item.sender === 'Household accounts')).toBe(true);
   });
 
   it('creates a child through the have-child effect and records their family milestone', () => {

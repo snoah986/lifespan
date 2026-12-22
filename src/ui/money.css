@@ -1,0 +1,16 @@
+.money-page { display: grid; gap: 1.5rem; }
+.money-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; }
+.money-book h3 { margin: 0 0 0.5rem; font: 500 1.25rem var(--serif); }
+.money-book dl { margin: 0; }
+.money-book dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--line); }
+.money-book dd { margin: 0; font-variant-numeric: tabular-nums; }
+.money-left { grid-column: 1 / -1; margin: 0; padding-top: 1rem; border-top: 2px solid var(--line); font: 1.35rem var(--serif); }
+.money-left strong { color: var(--good); font-weight: 500; }
+.money-left.bad strong { color: var(--bad); }
+.money-note { margin: 0; color: var(--accent); }
+.money-pots { list-style: none; margin: 0; padding: 0; }
+.money-pots li { display: grid; grid-template-columns: minmax(0, 1fr) 9rem 11rem 11rem; gap: 1rem; align-items: center; padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.money-pots li:first-child { border-top: 0; }
+.money-pots li.money-debt { grid-template-columns: minmax(0, 1fr) 9rem 11rem; }
+.money-pots p { margin: 0.15rem 0 0; }
+.money-sum { text-align: right; font-variant-numeric: tabular-nums; }

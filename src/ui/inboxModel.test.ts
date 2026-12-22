@@ -11,11 +11,8 @@ import type { InboxEntry } from '../contracts/actions';
 import { InboxPanel } from './InboxPanel';
 import {
   buildInbox,
-  filterInbox,
   importanceWord,
-  inboxFilterOptions,
   placeLabel,
-  sortInbox,
   type InboxItem,
 } from './inboxModel';
 import { SECTIONS } from './frame/sections';
@@ -108,31 +105,6 @@ describe('Inbox screen (B-WS-01)', () => {
     expect(unreadActionInboxCount(game.sim)).toBe(1);
   });
 
-  it('filters by system and letters, and counts unread in each chip', () => {
-    const { game } = inboxGame();
-    const items = buildInbox(game.state);
-    const chips = inboxFilterOptions(items);
-    expect(chips[0]).toMatchObject({ id: 'all', label: 'All', unread: 2 });
-    expect(chips.find((c) => c.id === 'politics')).toMatchObject({ label: 'Politics', count: 1, unread: 1 });
-    expect(chips.find((c) => c.id === 'law')).toMatchObject({ label: 'Law', count: 1, unread: 0 });
-    expect(chips.find((c) => c.id === 'letters')).toMatchObject({ label: 'Letters', count: 1, unread: 1 });
-    expect(chips.some((c) => c.id === 'spy')).toBe(false);
-    expect(filterInbox(items, 'letters').map((i) => i.id)).toEqual(['mail-1']);
-    expect(filterInbox(items, 'politics').map((i) => i.id)).toEqual(['inbox-1']);
-    expect(filterInbox(items, 'all')).toHaveLength(items.length);
-  });
-
-  it('orders by newest or most important, in words', () => {
-    const { game } = inboxGame();
-    const items = buildInbox(game.state);
-    expect(sortInbox(items, 'newest')[0]!.id).toBe('inbox-1');
-    expect(sortInbox(items, 'important').map((i) => i.importance)).toEqual([...sortInbox(items, 'important').map((i) => i.importance)].sort((a, b) => b - a));
-    expect(sortInbox(items, 'important')[0]!.id).toBe('inbox-1');
-    expect(importanceWord(1)).toBe('Minor');
-    expect(importanceWord(5)).toBe('Life-changing');
-    expect(importanceWord(99)).toBe('Life-changing');
-  });
-
   it('links people, places, incidents, cases, wars and businesses and skips missing ids', () => {
     const { game, npc } = inboxGame();
     const action = buildInbox(game.state).find((i) => i.id === 'inbox-1')!;
@@ -153,19 +125,13 @@ describe('Inbox screen (B-WS-01)', () => {
     const html = renderToStaticMarkup(createElement(InboxPanel, { game, onChange: () => {}, onPage: () => {} }));
     expect(html).toContain('War with Argentina');
     expect(html).toContain('Your tax bill');
-    expect(html).toContain('Life-changing');
-    expect(html).toContain('Politics 1');
-    expect(html).toContain('Letters 1');
-    expect(html).toContain('Newest first');
-    expect(html).toContain('Most important first');
-    expect(html).toContain('Mark all read');
+    expect(html).toContain('To read');
     expect(html).toContain('War: Argentina');
     expect(html).toContain(npc.firstName);
-    expect(html).toContain('New results');
     const feed = SECTIONS.find((s) => s.id === 'feed')!;
     expect(feed.pages.map((p) => p.id)).toContain('inbox');
     const play = readFileSync(join(__dirname, 'Play.tsx'), 'utf8');
-    expect(play).toContain('unreadActionInboxCount(game.sim)');
+    expect(play).toContain('inboxCount(game.sim)');
     expect(play).toContain('<InboxPanel');
     const panel = readFileSync(join(__dirname, 'InboxPanel.tsx'), 'utf8');
     expect(panel).toContain('markActionInboxRead(game.sim');

@@ -63,6 +63,9 @@ export function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n));
 }
 
+/** Names a person in a side roll's seed. Internal ids shift with unrelated bookkeeping, so they must not be used. */
+export const personSeed = (p: { firstName: string; surname: string; birthDay: Day }): string => `${p.firstName}:${p.surname}:${p.birthDay}`;
+
 /** Normal-ish random value (sum of uniforms), clamped to the attribute range. */
 function rollStat(rng: RandomStream, mean: number, spread: number, lo = 1, hi = 20): number {
   const n = (rng.next() + rng.next() + rng.next() - 1.5) / 1.5; // ~[-1,1], bell-shaped

@@ -760,18 +760,22 @@ export class Game {
     tickFinance(sim, stepDays / 7);
     // The home: monthly rent or mortgage, arrears, and repossession or eviction when the money is not there.
     this.push(...tickHousing(sim, stepDays / 7));
-    // Send a household account statement per quarter, separate from the costs already debited.
-    if (ageNow >= 16) {
-      for (let quarter = Math.floor(from / 91) + 1; quarter <= Math.floor(to / 91); quarter++) {
-        const statementDay = Math.min(to, quarter * 91);
-        const amount = formatMoney(multiply(weeklyCosts(sim), 13), { date: statementDay });
-        const modern = yearOfDay(statementDay) >= 1995;
+    // The household account writes when something has changed, or when it cannot be paid; not every quarter for life.
+    if (ageNow >= 16 && Math.floor(to / 91) > Math.floor(from / 91)) {
+      const costs = weeklyCosts(sim).units;
+      const told = s.billTold === undefined ? undefined : BigInt(s.billTold);
+      const short = p.money.units < 0n;
+      const moved = told === undefined || costs * 5n > told * 6n || costs * 6n < told * 5n;
+      if (costs > 0n && (moved || short)) {
+        s.billTold = costs.toString();
+        const amount = formatMoney(multiply(weeklyCosts(sim), 13), { date: to });
+        const modern = yearOfDay(to) >= 1995;
         addCorrespondence(sim, {
           kind: modern ? 'email' : 'bill',
           sender: modern ? 'Household accounts' : 'Household account book',
-          subject: 'Quarterly household account',
-          body: `The rent, food and household accounts for the past quarter come to ${amount}. These regular costs are already reflected in your balance.`,
-          day: statementDay,
+          subject: short ? 'The account is overdrawn' : 'Quarterly household account',
+          body: short ? `The quarter came to ${amount}, and there was not enough to cover it.` : `Rent, food and the rest now come to ${amount} a quarter. It has already been paid.`,
+          day: to,
         });
       }
     }
