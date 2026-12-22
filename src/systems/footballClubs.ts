@@ -46,7 +46,7 @@ const TEAMS: Record<string, number> = {
 export const teamsIn = (c: Competition): number => TEAMS[c.id] ?? Math.round(c.fixturesPerSeason / 2) + 1;
 
 /** Divisions that only take clubs from the home region. */
-const REGIONAL = /^(uk_m3_south|uk_m5_southern|uk_m6_|de_m1_oberliga|de_m2_amateurliga|de_m2_regionalliga|de_m3_amateurliga|de_m3_oberliga|de_m3_regionalliga|de_m4_|us_m1_asl|us_m2_cosmopolitan|us_m3_|de_w1_berlin|de_w2_landesliga|us_w1_none|us_w1_w_league|us_w2_)/;
+const REGIONAL = /^(uk_m3_south|uk_m5_southern|uk_m6_|de_m1_oberliga|de_m2_amateurliga|de_m2_regionalliga|de_m3_amateurliga|de_m3_oberliga|de_m3_regionalliga|de_m4_|us_m1_asl|us_m2_cosmopolitan|us_m3_|de_w1_berlin|de_w2_landesliga|us_w1_none|us_w1_w_league)/;
 
 export const pointsRule = (country: Country, year: number): PointsRule => {
   if (country === 'UK') return year >= 1981 ? 'three' : 'two';
@@ -128,10 +128,16 @@ function slice(world: LeagueWorld, country: Country, ladder: Ladder, order: read
   for (const [i, comp] of comps.entries()) {
     const regional = REGIONAL.test(comp.id);
     const level: string[] = [];
+    // Regional divisions further down still need clubs from the region: the national ones leave them enough.
+    const reserved = comps.slice(i + 1).filter((c) => REGIONAL.test(c.id)).reduce((n, c) => n + teamsIn(c), 0);
+    let spare = regional ? Infinity : left.filter((id) => isHome(country, ladder, world.clubs[id]!)).length - reserved;
     for (let k = 0; k < left.length && level.length < teamsIn(comp); ) {
       const club = world.clubs[left[k]!]!;
-      if (!regional || isHome(country, ladder, club) || club.id === keep) level.push(...left.splice(k, 1));
-      else k++;
+      const home = isHome(country, ladder, club);
+      if (club.id === keep || (regional ? home : !home || spare > 0)) {
+        if (home) spare--;
+        level.push(...left.splice(k, 1));
+      } else k++;
     }
     // The player's club never falls off the edge of the simulated leagues.
     if (i === comps.length - 1 && keep && left.includes(keep)) {

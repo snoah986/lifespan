@@ -27,7 +27,10 @@ Irwell Bank, *Medhurst Town, Dunmere Athletic, Carrow Cross, Wolverley Albion, *
 Ormsby Vale, *Estuary Town, Clayhanger, Thornaby Moor, *Stourbrook, Longmarsh, Cragside United, *Weald County, Barrowden,
 Millom Bridge, *Oxmoor City, Stavely Works, Hatherleigh, *Reedham Town, Kirkby Cross, Selbrook, *Folkesmere, Winterbourne
 Athletic, Pikesworth, *Guildmere City, Denholme, Saltersgate, *Ashcombe Forest, Priorsfield, Wharfedale Works,
-*Luddesdown, Cobridge Vale, Ansley Colliery, *Basingford Town, Tewksworth, Marram Sands, *Crayhurst, Holbeach Moor,
+*Luddesdown, Cobridge Vale, Ansley Colliery, *Basingford Town, Tewksworth, Marram Sands, Ferrybridge Works, Ollerdale, Barmoor Colliery, Clitherdale, Garswick, Haverthwaite, Ribbleside, Tansley Mill, Wickersgill, Cleckthorpe,
+Dearnebridge, Loxton Vale, Ainsdale Sands Rovers, Birkmoor, Fleetmere, Hucklow, Ravenscar Cliff, Thorpe Marsh, Wensley Bridge, Alvechase,
+Kidsgrove Potters, Blaymoor Miners, Seaburn Shore, Goolewater, Nethercote Loom, Penwortham Moss,
+*Crayhurst, Holbeach Moor,
 *Epping Vale, Brigham Priory, *Harlington Borough, *Bermondsey Tanners, *Woolwich Reach, *Leyton Marsh, *Tooting Vale,
 *Ealing Common, *Hackney Wick Albion, *Dartmoor Heath, *Staines Lock, *Barking Creek, *Kingsbury Green, *Lewisham Hope,
 *Purfleet Quay, *Harrow Weald Works, *Romford Market, *Chertsey Lock, *Enfield Chase, *Bromley Common, *Slough Trading,
@@ -71,7 +74,7 @@ Hudson Comets, Bay City Current, Lakeshore Belles, Capital Monuments, Emerald So
 
 export const CLUB_SEEDS: Record<Country, { men: ClubSeed[]; women: ClubSeed[] }> = {
   UK: { men: UK, women: UK.slice(0, 26).map((c) => ({ ...c, name: `${c.name} Ladies` })) },
-  DE: { men: DE, women: [...DE.filter((c) => c.home).slice(0, 14), ...DE.filter((c) => !c.home).slice(0, 14)].map((c) => ({ ...c, name: `${c.name} Frauen` })) },
+  DE: { men: DE, women: [...DE.filter((c) => c.home).slice(0, 22), ...DE.filter((c) => !c.home).slice(0, 10)].map((c) => ({ ...c, name: `${c.name} Frauen` })) },
   US: { men: US, women: US_WOMEN },
 };
 
