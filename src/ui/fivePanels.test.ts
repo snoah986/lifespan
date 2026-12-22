@@ -6,10 +6,8 @@ import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
 import { multiply } from '../engine/money';
 import { royalBirth } from '../systems/royalty';
-import { startLawCareer } from '../systems/law';
 import { startVenture } from '../systems/venture';
 import { CrownPage } from './CrownPage';
-import { LawPanel } from './LawPanel';
 import { StudioPanel } from './StudioPanel';
 import { VenturePanel } from './VenturePanel';
 import { PartnerPanel } from './PartnerPanel';
@@ -52,15 +50,6 @@ describe('the new panels render', () => {
     expect(html).toContain('Step back from duties');
     expect(html).not.toContain('Legitimacy');
     expect(html).not.toContain('Take the throne');
-  });
-
-  it('renders the law ladder and its case workspace', () => {
-    const game = adult('ui-law');
-    expect(renderToStaticMarkup(createElement(LawPanel, { game, onChange: () => {} }))).toContain('Join a chambers');
-    startLawCareer(game.sim);
-    const html = renderToStaticMarkup(createElement(LawPanel, { game, onChange: () => {} }));
-    expect(html).toContain('Take a case');
-    expect(html).toContain('Trainee solicitor');
   });
 
   it('gives the start-up and the label their own pages', () => {

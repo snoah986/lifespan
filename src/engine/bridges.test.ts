@@ -82,47 +82,16 @@ describe('justice bridge', () => {
     expect(g.state.player.flags).toContain('criminal_record');
   });
 
-  it('sends an open case to heist_ops as a detective file, with the case-file context', () => {
-    const g = adult('case-ctx');
-    const suspect = npcId(g);
-    const c = recordCrimeCase(g.sim, { crimeType: 'burglary', perpetratorIds: [suspect], forensicClues: ['glove print'], witnessIds: [], stolenAmount: 48000n });
-    const input = bridgeSessionInput(g.sim, { kind: 'case', caseId: c.caseId, mode: 'investigate' }, 's1');
-    expect(input.archetype).toBe('heist_ops');
-    expect(resolveHeistSkin(input).id).toBe('detective_case');
-    expect(input.context).toMatchObject({ caseId: c.caseId, suspectId: suspect, forensicClues: ['glove print'], stolenAmount: 10, city: 'london', year: c.year });
-    expect(input.targetDurationSec).toBe(ROUTINE_SECONDS);
-    // Hidden traits never reach a module.
-    expect(JSON.stringify(input)).not.toMatch(/karma|ambition|manipulation|addictive/);
-  });
-
   it('routes every court mode to the matching courtroom_trial skin', () => {
     const g = adult('case-skins', 'new_york');
-    const other = recordCrimeCase(g.sim, { crimeType: 'robbery', perpetratorIds: [npcId(g)] });
-    setCaseStatus(g.sim, other.caseId, 'charged');
     const mine = recordCrimeCase(g.sim, { crimeType: 'burglary' });
     setCaseStatus(g.sim, mine.caseId, 'charged');
     const fraud = recordCrimeCase(g.sim, { crimeType: 'fraud' });
     setCaseStatus(g.sim, fraud.caseId, 'charged');
     const skin = (spec: BridgeSpec) => resolveCourtSkin(bridgeSessionInput(g.sim, spec, 'x')).id;
-    expect(skin({ kind: 'case', caseId: other.caseId, mode: 'prosecution' })).toBe('prosecution_brief');
     expect(skin({ kind: 'case', caseId: mine.caseId, mode: 'defence' })).toBe('criminal_defense');
     expect(skin({ kind: 'case', caseId: fraud.caseId, mode: 'civil' })).toBe('civil_regulatory');
-    expect(g.bridgeUnavailable({ kind: 'case', caseId: mine.caseId, mode: 'prosecution' })).toMatch(/yourself/);
     expect(g.bridgeUnavailable({ kind: 'case', caseId: mine.caseId, mode: 'civil' })).toMatch(/criminal matter/);
-  });
-
-  it('applies a prosecution verdict, sentence multiplier and reputation', () => {
-    const g = adult('prosecute');
-    const c = recordCrimeCase(g.sim, { crimeType: 'robbery', perpetratorIds: [npcId(g)] });
-    setCaseStatus(g.sim, c.caseId, 'charged');
-    g.state.player.paths.fame.active = true;
-    g.state.player.paths.fame.reputation = 50;
-    const begun = g.beginBridgeSession({ kind: 'case', caseId: c.caseId, mode: 'prosecution' })!;
-    g.recordBridgeSession(played(begun.input, 0.8, { verdict: 'convicted', sentenceMultiplier: 2, payoutMultiplier: 1, reputationDelta: 0.5 }));
-    expect(c.status).toBe('convicted');
-    expect(c.sentenceYears).toBe(4);
-    expect(g.state.player.paths.fame.reputation).toBe(60);
-    expect(g.state.sessions?.at(-1)).toMatchObject({ ref: 'bridge_case', archetype: 'courtroom_trial', played: true });
   });
 
   it('sends the player to prison on a defence conviction, scaled by the sentence multiplier', () => {
@@ -147,16 +116,6 @@ describe('justice bridge', () => {
     expect(c.status).toBe('settled');
     expect(c.settlement!.units).toBeGreaterThan(0n);
     expect(g.state.player.money.units).toBe(before - c.settlement!.units);
-  });
-
-  it('a detective session moves a case from investigating to charged', () => {
-    const g = adult('detective');
-    const c = recordCrimeCase(g.sim, { crimeType: 'fraud', perpetratorIds: [npcId(g)] });
-    setCaseStatus(g.sim, c.caseId, 'investigating');
-    const begun = g.beginBridgeSession({ kind: 'case', caseId: c.caseId, mode: 'investigate' })!;
-    g.recordBridgeSession(played(begun.input, 0.75, { metrics: { caseOpened: 1, evidence: 9 }, incidents: ['warrant_filed'] }));
-    expect(c.status).toBe('charged');
-    expect(c.forensicClues).toContain('warrant filed');
   });
 
   it('plays the trial card as a courtroom session and answers it with the verdict', () => {
@@ -303,9 +262,10 @@ describe('fame and politics triggers', () => {
   it('auto-resolves every bridge deterministically with a valid, capped result', () => {
     const run = () => {
       const g = adult('auto-all');
-      const c = recordCrimeCase(g.sim, { crimeType: 'robbery', perpetratorIds: [npcId(g)] });
+      const c = recordCrimeCase(g.sim, { crimeType: 'robbery' });
+      setCaseStatus(g.sim, c.caseId, 'charged');
       startCampaign(g.sim, { officeId: 'uk_councillor', district: 'City', planks: [], funding: 'grassroots', groundGame: 50, media: 50 });
-      const specs: BridgeSpec[] = [{ kind: 'case', caseId: c.caseId, mode: 'investigate' }, { kind: 'debate' }, { kind: 'buyout', listingId: 'parcel_route' }];
+      const specs: BridgeSpec[] = [{ kind: 'case', caseId: c.caseId, mode: 'defence' }, { kind: 'debate' }, { kind: 'buyout', listingId: 'parcel_route' }];
       return specs.map((spec) => {
         const r = autoBridgeResult(g.sim, spec);
         expect(MinigameResultSchema.parse(r).autoResolved).toBe(true);

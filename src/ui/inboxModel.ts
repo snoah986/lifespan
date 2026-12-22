@@ -96,6 +96,12 @@ export function placeLabel(id: string): string {
 
 const short = (text: string, max = 64) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
 
+/** Where a court matter lives: your own case, or the lawyer's desk. Otherwise it is only news. */
+function courtPage(state: GameState, people: readonly string[]): { page?: 'cases' | 'law' } {
+  if (people.some((id) => id === 'player' || id === state.player.id)) return { page: 'cases' };
+  return state.law?.active ? { page: 'law' } : {};
+}
+
 function refLinks(state: GameState, refs: ActionRefs): InboxLink[] {
   const out: InboxLink[] = [];
   const seen = new Set<string>();
@@ -115,12 +121,12 @@ function refLinks(state: GameState, refs: ActionRefs): InboxLink[] {
   for (const id of refs.incidentIds ?? []) {
     const incident = (state.incidents ?? []).find((i) => i.id === id);
     if (!incident) continue;
-    add({ kind: 'incident', id, label: `Incident: ${short(incident.summary)}`, page: 'cases' });
+    add({ kind: 'incident', id, label: short(incident.summary), ...courtPage(state, incident.offenderIds) });
   }
   for (const id of refs.caseIds ?? []) {
     const courtCase = (state.courtCases ?? []).find((c) => c.id === id);
     if (!courtCase) continue;
-    add({ kind: 'case', id, label: `Case: ${short(courtCase.charges.join(', '))}`, page: 'cases' });
+    add({ kind: 'case', id, label: `Case: ${short(courtCase.charges.join(', '))}`, ...courtPage(state, courtCase.defendantIds) });
   }
   for (const id of refs.warIds ?? []) {
     const war = (state.world?.wars ?? []).find((w) => w.id === id);

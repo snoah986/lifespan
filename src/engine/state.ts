@@ -1182,48 +1182,67 @@ export interface CourtState {
 }
 
 export type LegalCaseKind = 'criminal' | 'civil' | 'corporate' | 'political' | 'cartel';
-export type LegalTactic = 'trial' | 'settle' | 'plea';
-export type LegalWitness = 'call' | 'discredit' | 'skip';
-export type LegalLeverage = 'legal' | 'aggressive' | 'bribe';
-export interface LegalEvidence { id: string; label: string; strength: number; found: boolean; }
+/** One paper in a lawyer's file. What it is worth stays unread until the papers have been (systems/law.ts). */
+export interface LegalEvidence { id: string; label: string; strength: number; }
+/** The work a lawyer can put into a case before the hearing. */
+export type LegalPrep = 'papers' | 'client' | 'witness' | 'expert' | 'lean' | 'bribe';
 export interface LegalCase {
   id: string;
   title: string;
   client: string;
   clientNpcId?: string;
+  /** The lawyer on the other side. */
+  opponentId?: string;
   kind: LegalCaseKind;
   charge: string;
   stake: 'small' | 'major' | 'high';
   evidence: LegalEvidence[];
-  reviewed: string[];
-  tactic?: LegalTactic;
-  witness?: LegalWitness;
-  leverage?: LegalLeverage;
+  /** 0-100: how the case stands for your side before anybody works on it. Shown in words, once the papers are read. */
+  merit: number;
+  prep: LegalPrep[];
+  /** The search for another witness found nobody. */
+  noWitness?: boolean;
+  /** What the preparation turned up, in the order it was done. */
+  notes: string[];
   fee: Money;
   stage: 'review' | 'closed';
-  result?: 'won' | 'lost' | 'settled' | 'plea';
+  result?: 'won' | 'lost' | 'settled';
   outcome?: string;
   openedDay: Day;
-  /** Which side of the case the player is on (systems/lawLadder.ts). */
-  side?: 'prosecution' | 'defence';
-  /** Link to the CourtCase and Incident the brief came from. */
-  courtCaseId?: string;
-  incidentId?: string;
+  hearingDay: Day;
+  /** Which side of the case the player is on. */
+  side: 'prosecution' | 'defence';
+  /** The CourtCase and Incident the brief came from. */
+  courtCaseId: string;
+  incidentId: string;
 }
+/** Two branches in Britain; one way in elsewhere. */
+export type LawRoute = 'solicitor' | 'barrister' | 'attorney' | 'rechtsanwalt';
 export interface LawState {
   active: boolean;
+  /** 0 in training, 1 qualified, 2 silk or partner, 3 the bench. */
   rank: number;
   firm: string;
+  route?: LawRoute;
+  /** Until you qualify. `lectures` ends the unpaid part: a conversion year or law school. */
+  training?: { from: Day; until: Day; lectures?: Day; study: number; fails: number };
+  qualifiedDay?: Day;
   reputation: number;
   ethics: number;
   wins: number;
   losses: number;
-  /** Weekly retainer in weeks of average earnings. */
-  retainerWeeks: number;
   disbarred: boolean;
-  activeCase?: LegalCase;
-  lastCaseDay?: Day;
+  cases?: LegalCase[];
+  /** Lawyers met across the court more than once. */
+  opponents?: string[];
+  /** Preparation done this month, and which month. */
+  prep?: { month: number; done: number };
+  /** Something was done that should not have been; the higher, the likelier somebody complains. */
   bribeExposure: number;
+  complaint?: { byId: string; about: string; day: Day; hearingDay: Day };
+  suspendedUntil?: Day;
+  /** What the month was, when no case was in it. */
+  note?: string;
 }
 
 export interface VentureState {

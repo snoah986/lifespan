@@ -43,14 +43,14 @@ import { focusFirst, useNav } from './nav';
 import { saveIdFor, saves } from './platform';
 import { BusinessPanel } from './BusinessPanel';
 import { PoliticsPanel } from './PoliticsPanel';
-import { CasesPanel } from './CasesPanel';
+import { YourCase } from './YourCase';
 import { Action, Group, PanelHead, Pill, Pills } from './kit';
 import { PeopleWeb } from './Analytics';
 import { ObjectivesBox, RivalWatch, StageColumns } from './Stage';
 import type { BridgeSpec } from '../engine/bridges';
 import { PrisonBanner, PrisonPanel, PrisonStage } from './Prison';
 import { CrownPage } from './CrownPage';
-import { LawPanel } from './LawPanel';
+import { LawPage } from './LawPage';
 import { ServicePage } from './ServicePage';
 import { StudioPanel } from './StudioPanel';
 import { FootballWorkspace } from './FootballWorkspace';
@@ -345,10 +345,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'lifestyle' && <LifestylePanel game={game} onChange={refresh} />}
               {(activePage === 'politics' || activePage === 'war') && <PoliticsPanel war={activePage === 'war'} onPage={changePage} game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'crown' && <CrownPage game={game} onChange={refresh} />}
-              {activePage === 'law' && <LawPanel game={game} onChange={refresh} />}
+              {activePage === 'law' && <LawPage game={game} onChange={refresh} onBridge={startBridge} />}
               {activePage === 'service' && <ServicePage game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
-              {activePage === 'cases' && <CasesPanel game={game} onChange={refresh} onBridge={startBridge} onAutoBridge={autoBridge} />}
+              {activePage === 'cases' && <YourCase game={game} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
               {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
