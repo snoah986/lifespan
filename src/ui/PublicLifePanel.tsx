@@ -19,7 +19,7 @@ import { Parties } from './LifestylePanel';
 import { PathsPanel } from './PathsPanel';
 import { ProjectStudio } from './ProjectStudio';
 import { FrontPage } from './fame/FrontPage';
-import { count, Do, Note, useAct } from './fame/parts';
+import { count, Do, following, Note, useAct } from './fame/parts';
 import { Group } from './kit';
 
 export const PUBLIC_LIFE_TABS = [
@@ -99,7 +99,7 @@ function KnownPage({ game, onChange, onPlay, onPage = () => {} }: PageProps) {
       {(accounts.length > 0 || (apps.length > 0 && deviceAbilities(game.sim).has('internet'))) && (
         <p className="fl-social-link">
           <button data-nav type="button" onClick={() => onPage('social')}>
-            {accounts.length ? `Your apps: ${accounts.map((a) => `${platformById(game.sim, a.platformId)?.name}, ${count(a.followers, 'follower')}`).join(' · ')}` : `You are not on ${apps.slice(0, 2).map((p) => p.name).join(' or ')}. See the apps`}
+            {accounts.length ? `Your apps: ${accounts.map((a) => `${platformById(game.sim, a.platformId)?.name}, ${following(a.followers)}`).join(' · ')}` : `You are not on ${apps.slice(0, 2).map((p) => p.name).join(' or ')}. See the apps`}
           </button>
         </p>
       )}
@@ -179,10 +179,10 @@ function PressTab({ game, onChange }: { game: Game; onChange: () => void }) {
         ) : <p className="fl-why">{blocked}</p>}
         {past.length > 0 && <ul className="fl-list">{past.map((i) => <li key={i.day}>{outletById(game.sim, i.outletId)?.name}, {formatDate(i.day, s.region)}: {i.outcome === 'good' ? 'went well' : i.outcome === 'bad' ? 'went badly' : 'came and went'}</li>)}</ul>}
       </section>
-      <section className="fl-block">
+      {!s.player.paths.fame.active && <section className="fl-block">
         <h3>Someone to answer the phone</h3>
         <Do label="Hire a publicist for a year" small={cashText(game.sim, weeksPay(game.sim, 4))} reason={locked ?? prBlocker(game.sim)} onClick={() => act('hire_pr')} />
-      </section>
+      </section>}
       {older.length > 0 && <Group title="Cuttings" meta={count(older.length, 'older story', 'older stories')} collapsible><ul className="fl-list">{older.map((x) => <li key={x.id}><b>{x.coverage[0]!.headline}</b> {outletById(game.sim, x.coverage[0]!.outletId)?.name}, {yearOfDay(x.day)}</li>)}</ul></Group>}
     </>
   );
@@ -193,8 +193,8 @@ const WHO: Record<FameAudience, string> = { general: 'People in general', young:
 function FansTab({ game }: { game: Game }) {
   const s = game.state;
   const layer = fameLayer(game.sim);
-  // Fans, and strangers online, only have a view once there are some.
-  const shown = (Object.keys(WHO) as FameAudience[]).filter((a) => Math.abs(layer.opinion[a]) >= 4 && (a !== 'online' || platformsNow(game.sim).length > 0));
+  // Only the ones who have made up their minds; strangers online once there is an online.
+  const shown = (Object.keys(WHO) as FameAudience[]).filter((a) => Math.abs(layer.opinion[a]) >= 15 && (a !== 'online' || platformsNow(game.sim).length > 0));
   const best = [...shown].sort((a, b) => layer.opinion[b] - layer.opinion[a]);
   const circle = s.player.paths.fame.fameCircle ?? [];
   return (
@@ -205,7 +205,7 @@ function FansTab({ game }: { game: Game }) {
       </section>
       <section className="fl-block">
         <h3>What they think</h3>
-        {best.length ? <ul className="fl-list">{best.map((a) => <li key={a} className={layer.opinion[a] < -14 ? 'tone-bad' : undefined}><b>{WHO[a]}</b> {opinionWord(layer.opinion[a])}</li>)}</ul> : <p className="meta">They know the name. They have not decided about the person.</p>}
+        {best.length ? <ul className="fl-list">{best.map((a) => <li key={a} className={layer.opinion[a] < -14 ? 'tone-bad' : undefined}><b>{WHO[a]}</b> {opinionWord(layer.opinion[a])}</li>)}<li>Everyone else is still deciding.</li></ul> : <p className="meta">They know the name. They have not decided about the person.</p>}
       </section>
       {circle.length > 0 && <section className="fl-block"><h3>Your people</h3><ul className="fl-list">{circle.map((m) => <li key={m.npcId}><b>{s.npcs[m.npcId] ? `${s.npcs[m.npcId]!.firstName} ${s.npcs[m.npcId]!.surname}` : 'Someone from before'}</b> {m.role === 'day_one' ? 'there from the start' : 'your manager'}, {m.loyalty >= 70 ? 'would take a call at four in the morning' : m.loyalty >= 40 ? 'loyal while it is going well' : 'has started asking what is in it for them'}</li>)}</ul></section>}
     </>

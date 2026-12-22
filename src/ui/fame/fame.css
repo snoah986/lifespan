@@ -102,7 +102,7 @@
 .handset-mobile .handset-date { color: #333d28; }
 .handset-landline, .handset-pager { min-height: 9rem; border-radius: 0.8rem; }
 
-.headline-strip { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.8rem; background: var(--bg-elev); border-top: 1px solid var(--line-strong); }
+.headline-strip { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.8rem; background: var(--bg-elev); border-top: 1px solid var(--line-strong); }
 .headline-strip-open { flex: 1; min-width: 0; display: flex; gap: 1.6rem; overflow: hidden; white-space: nowrap; background: transparent; border: 0; text-align: left; padding: 0.35rem 0; color: var(--ink-dim); }
 .headline-strip-open b { color: var(--ink); margin-right: 0.3rem; }
 .headline-strip-off { flex: 0 0 auto; font-size: 0.78rem; }

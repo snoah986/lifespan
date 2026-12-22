@@ -258,6 +258,7 @@ export function makePost(sim: Sim, input: PostInput): ActionOutcome {
 
   const warmth = clamp(0.55 + layer.love / 280 + layer.opinion.online / 320 - layer.heat / 260 + (rules.tones[input.tone] - 1) * 0.35 - (moment.theme === 'trouble' ? 0.2 : 0) - (moment.theme === 'politics' ? 0.12 : 0) - (deal ? 0.15 : 0) - rules.bite * 0.12, 0.08, 0.92);
   const comments = commentsFor(sim, account, { id, what: moment.what || 'This', theme: moment.theme, tone: input.tone, reach }, warmth);
+  reach = Math.max(reach, comments.length);
   const heatCount = comments.filter((c) => c.tone === 'heat').length;
   const loveCount = comments.filter((c) => c.tone === 'love').length;
   const likes = Math.round(reach * (0.03 + warmth * 0.09));

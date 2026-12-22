@@ -362,3 +362,15 @@ describe('saves', () => {
     expect(fameIncome(g.sim)).toBeUndefined();
   });
 });
+
+describe('a story on the day of the monthly read', () => {
+  it('still becomes a scandal next month', () => {
+    const g = life(1995);
+    famous(g);
+    pressMonthly(g.sim);
+    feedFame(g.sim, { tag: 'scandal', title: 'Later the same day', about: 'same-day' });
+    month(g);
+    pressMonthly(g.sim);
+    expect(liveScandals(g.sim).map((x) => x.aboutId)).toContain('same-day');
+  });
+});

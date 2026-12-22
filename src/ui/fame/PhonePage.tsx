@@ -5,7 +5,7 @@ import { formatDate, yearOfDay } from '../../engine/calendar';
 import { belongings, deviceById, goodById, phoneWord, repairCost, repairReason } from '../../systems/goods';
 import { liveAccounts } from '../../systems/socialLife';
 import { platformById } from '../../systems/platformRules';
-import { count, Do, Note, personName, useAct } from './parts';
+import { count, Do, following, Note, personName, useAct } from './parts';
 
 export function PhonePage({ game, onChange, onPage = () => {} }: { game: Game; onChange: () => void; onPage?: (page: string) => void }) {
   const { act, note, locked } = useAct(game, onChange);
@@ -27,7 +27,7 @@ export function PhonePage({ game, onChange, onPage = () => {} }: { game: Game; o
           <span className="handset-date">{formatDate(s.day, s.region)}</span>
           <strong>{d.name}</strong>
           {smart || d.capabilities.includes('internet') ? (
-            accounts.length ? accounts.map((a) => <button key={a.platformId} data-nav type="button" onClick={() => onPage('social')}><b>{platformById(game.sim, a.platformId)?.name}</b><small>{a.status === 'dark' ? 'quiet' : count(a.followers, 'follower')}</small></button>)
+            accounts.length ? accounts.map((a) => <button key={a.platformId} data-nav type="button" onClick={() => onPage('social')}><b>{platformById(game.sim, a.platformId)?.name}</b><small>{a.status === 'dark' ? 'quiet' : following(a.followers)}</small></button>)
               : <button data-nav type="button" onClick={() => onPage('social')}>Find an app</button>
           ) : <p>{d.kind === 'landline' ? 'It sits in the hall.' : d.kind === 'pager' ? 'No messages.' : 'Signal: some.'}</p>}
         </div>

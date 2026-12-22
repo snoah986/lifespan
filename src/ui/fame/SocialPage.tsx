@@ -7,7 +7,7 @@ import { allPlatforms, hasFaded, platformById, platformsNow, POST_TONES, rulesFo
 import { accountOn, badgeState, creatorPay, dmChoices, joinReason, mayWrite, moments, peopleHere, postReason, STRANGER, waitingReplies, writeReason } from '../../systems/socialLife';
 import { cashText } from '../../systems/publicMoney';
 import { Group } from '../kit';
-import { count, Do, Note, personName, useAct, whoTheyAre } from './parts';
+import { count, Do, following, Note, personName, useAct, whoTheyAre } from './parts';
 
 type Props = { game: Game; onChange: () => void; onPage?: (page: string) => void };
 
@@ -38,7 +38,7 @@ export function SocialPage({ game, onChange, onPage = () => {} }: Props) {
                   return (
                     <li key={p.id}><button data-nav type="button" className={`app-tile app-${p.id}`} onClick={() => setOpen(p.id)}>
                       <AppMark app={p} />
-                      <span><strong>{p.name}</strong><small>@{a.handle}{a.verified ? ' ✓' : ''}</small><small>{a.status === 'dark' ? 'You have gone quiet' : count(a.followers, 'follower')}{unread ? ` · ${count(unread, 'message')} waiting` : ''}</small></span>
+                      <span><strong>{p.name}</strong><small>@{a.handle}{a.verified ? ' ✓' : ''}</small><small>{a.status === 'dark' ? 'You have gone quiet' : following(a.followers)}{unread ? ` · ${count(unread, 'message')} waiting` : ''}</small></span>
                     </button></li>
                   );
                 })}
@@ -98,7 +98,7 @@ function AppPage({ game, app, onChange, onPage, onBack }: { game: Game; app: Pla
       <p><button data-nav type="button" className="link" onClick={onBack}>← All apps</button></p>
       <header className="app-head">
         <AppMark app={app} />
-        <div><h2>{app.name}</h2><p>@{account.handle}{account.verified && <span className="tick" title="Verified"> ✓ verified</span>}, {count(account.followers, 'follower')}</p><p className="meta">{rules.crowd}</p></div>
+        <div><h2>{app.name}</h2><p>@{account.handle}{account.verified && <span className="tick" title="Verified"> ✓ verified</span>}, {following(account.followers)}</p><p className="meta">{rules.crowd}</p></div>
       </header>
       <Note text={note} />
       <div className="sub-tabs" role="tablist" aria-label={app.name}>
@@ -115,9 +115,9 @@ function AppPage({ game, app, onChange, onPage, onBack }: { game: Game; app: Pla
             <div className="fl-row" role="group" aria-label="What about">
               {[...subjects.map((m) => ({ id: m.id, label: m.what })), { id: 'day', label: 'An ordinary day' }].map((m) => <button key={m.id} data-nav type="button" className={m.id === chosen ? 'fl-pick on' : 'fl-pick'} aria-pressed={m.id === chosen} onClick={() => setAbout(m.id)}>{m.label}</button>)}
             </div>
-            <div className="fl-row">{POST_TONES.map((t) => <Do key={t} label={TONE_WORDS[t].label} small={TONE_WORDS[t].small} onClick={() => act('post_social', { platform: app.id, tone: t, about: chosen })} />)}</div>
-            {trends.length > 0 && <div className="fl-row"><span className="fl-small">Everyone is doing:</span>{trends.map((t) => <Do key={t.id} label={t.label} onClick={() => act('post_social', { platform: app.id, tone: t.kind === 'spiky' ? 'cryptic' : 'humble', trend: t.id })} />)}</div>}
-            {owed.map((d) => <div className="fl-row" key={d.id}><Do label={`Post the ${d.brand} advert`} small={`You owe them ${count(d.postsOwed ?? 0, 'post')}.`} onClick={() => act('post_social', { platform: app.id, tone: 'humble', deal: d.id })} /></div>)}
+            <div className="fl-row">{POST_TONES.map((t) => <Do key={t} off={Boolean(cannot)} label={TONE_WORDS[t].label} small={TONE_WORDS[t].small} onClick={() => act('post_social', { platform: app.id, tone: t, about: chosen })} />)}</div>
+            {trends.length > 0 && <div className="fl-row"><span className="fl-small">Everyone is doing:</span>{trends.map((t) => <Do key={t.id} off={Boolean(cannot)} label={t.label} onClick={() => act('post_social', { platform: app.id, tone: t.kind === 'spiky' ? 'cryptic' : 'humble', trend: t.id })} />)}</div>}
+            {owed.map((d) => <div className="fl-row" key={d.id}><Do off={Boolean(cannot)} label={`Post the ${d.brand} advert`} small={`You owe them ${count(d.postsOwed ?? 0, 'post')}.`} onClick={() => act('post_social', { platform: app.id, tone: 'humble', deal: d.id })} /></div>)}
             {cannot && <p className="fl-why">{cannot}</p>}
           </section>
           <Feed game={game} account={account} act={act} locked={locked} />
@@ -143,7 +143,7 @@ function Feed({ game, account, act, locked }: { game: Game; account: SocialAccou
         <article className="post" key={p.id}>
           <header><strong>@{account.handle}</strong><span className="meta">{formatDate(p.day, s.region)}</span></header>
           <p className="post-words">{p.caption}</p>
-          <p className="meta">{count(p.reach, 'person', 'people')} {seen[p.kind]}, {count(p.likes, 'like')}{p.brandDealId ? ', advert' : ''}</p>
+          <p className="meta">{count(p.reach, 'person', 'people')} {seen[p.kind]}{p.likes > 0 ? `, ${count(p.likes, 'like')}` : ''}{p.brandDealId ? ', advert' : ''}</p>
           {p.comments.length > 0 && <ul className="post-replies">{p.comments.map((c) => {
             const me = c.npcId === s.player.id;
             const npc = c.npcId && !me ? s.npcs[c.npcId] : undefined;
@@ -163,7 +163,7 @@ function Feed({ game, account, act, locked }: { game: Game; account: SocialAccou
 
 function Messages({ game, app, letters, act, locked, onPage }: { game: Game; app: Platform; letters: NonNullable<Game['state']['social']>['dms']; act: Act; locked?: string; onPage: (p: string) => void }) {
   const s = game.state;
-  const people = peopleHere(game.sim, app.id).filter((n) => n.relationship > -30 && mayWrite(game.sim, n)).sort((a, b) => b.relationship - a.relationship).slice(0, 6);
+  const people = peopleHere(game.sim, app.id).filter((n) => (n.relation || n.bond !== 'acquaintance' || n.relationship > 5) && n.relationship > -30 && mayWrite(game.sim, n)).sort((a, b) => b.relationship - a.relationship).slice(0, 6);
   return (
     <>
       <section className="fl-block">

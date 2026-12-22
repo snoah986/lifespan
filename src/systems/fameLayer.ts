@@ -173,7 +173,8 @@ function headlineFor(sim: Sim, feed: FameFeed, key: string): string {
   };
   const rule = `headline_${feed.tag}`;
   const text = sim.content.grammarRules.has(rule) ? sideWrite(sim, `{{@${rule}}}`, key, slots) : '';
-  return text || `${slots.name}: ${feed.title}`;
+  const line = text || `${slots.name}: ${feed.title}`;
+  return line[0]!.toUpperCase() + line.slice(1);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

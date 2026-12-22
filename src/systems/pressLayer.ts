@@ -46,7 +46,7 @@ function openScandals(sim: Sim): void {
     p.scandals.push({ id, startedDay: story.day, stage: strength < 45 ? 'rumour' : 'story', aboutId: story.about, outletIds: story.coverage.map((c) => c.outletId), strength });
     story.scandalId = id;
   }
-  publicLife(sim).last.press = sim.state.day + 1;
+  publicLife(sim).last.press = sim.state.day;
 }
 
 function stageFor(scandal: Scandal, peaked: boolean): Scandal['stage'] {
