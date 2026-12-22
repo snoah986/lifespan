@@ -76,6 +76,7 @@ describe('redesign contracts', () => {
   });
 
   it('leaves the shipped content valid', () => {
-    expect(loadContentDir('content').sports).toEqual([]);
+    // Football is the first sport pack in the game.
+    expect(loadContentDir('content').sports.map((p) => p.sportId)).toEqual(['football']);
   });
 });

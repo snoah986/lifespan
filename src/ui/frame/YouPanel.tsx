@@ -2,11 +2,12 @@
  * The you-panel beside the feed: your face, where and when you are, and how you are, in words first with the exact
  * number on hover (docs/UI_DESIGN.md). Only visible attributes appear (AGENTS.md invariant 6).
  */
+import { footballIsMain, footballJob, footballWage } from '../../systems/footballPay';
 import type { Game } from '../../engine/game';
 import type { Person } from '../../engine/state';
 import type { Day } from '../../engine/calendar';
 import { yearOfDay } from '../../engine/calendar';
-import { formatMoney, wholeMajor, type Money } from '../../engine/money';
+import { add, formatMoney, wholeMajor, type Money } from '../../engine/money';
 import { estateValue } from '../../engine/annals';
 import { ageOf, fullName, isAlive, weeklyWage } from '../../engine/sim';
 import { careerById } from '../../data/careers';
@@ -69,6 +70,7 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
   const p = s.player;
   const job = p.job;
   const career = job && careerById(job.careerId);
+  const week = add(weeklyWage(game.sim), footballWage(s));
   const milestone = nextMilestone(game);
   const access = youPageAccess(game.age);
   return (
@@ -80,14 +82,14 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
           <p className="meta">
             {stageWord(game.age)}, {game.age} · {p.neighbourhood}
           </p>
-          <p className="meta">{job && career ? `${career.titles[job.level]}` : p.retired ? 'Retired' : p.education.stage !== 'finished' && p.education.stage !== 'none' ? 'At school' : game.age < 5 ? 'Too young for anything but this' : 'Not working'}</p>
+          <p className="meta">{footballIsMain(s) ? `${footballJob(s)?.title}, ${footballJob(s)?.club}` : job && career ? `${career.titles[job.level]}` : p.retired ? 'Retired' : p.education.stage !== 'finished' && p.education.stage !== 'none' ? 'At school' : game.age < 5 ? 'Too young for anything but this' : 'Not working'}</p>
         </div>
       </div>
       {access.showMoney && (
         <dl className="you-money">
           <MoneyDrill label="In hand" text={formatMoney(p.money, { date: s.day })} drill="money" value={whole(p.money)} negative={p.money.units < 0n} />
           <MoneyDrill label="Worth" text={formatMoney(estateValue(s), { date: s.day })} drill="estate" value={whole(estateValue(s))} negative={estateValue(s).units < 0n} />
-          {job && <MoneyDrill label="A week" text={formatMoney(weeklyWage(game.sim), { date: s.day })} value={0} negative={weeklyWage(game.sim).units < 0n} />}
+          {week.units !== 0n && <MoneyDrill label="A week" text={formatMoney(week, { date: s.day })} value={0} negative={week.units < 0n} />}
         </dl>
       )}
       <div className="you-stats">

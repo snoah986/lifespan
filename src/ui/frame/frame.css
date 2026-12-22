@@ -426,15 +426,6 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
   --path-display: var(--sans); --path-weight: 800; --path-case: uppercase; --path-tracking: 0.02em;
 }
 .frame.path-empire { --accent: #d4a24a; --path-banner: linear-gradient(120deg, #2a2012, #120e0a 60%); }
-/* Football: floodlit grass and chalk. */
-.frame.path-football {
-  --accent: #7fd88f; --bg-raised: #10201a; --bg-elev: #162a21; --bg-sunk: #0a1410;
-  --path-bg-solid: #0b1712;
-  --path-bg: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 6rem, transparent 6rem 12rem), #0b1712;
-  --path-banner: linear-gradient(180deg, #1f4a32, #10261b);
-  --path-texture: radial-gradient(circle at 50% 120%, transparent 9rem, rgba(255, 255, 255, 0.18) 9rem 9.15rem, transparent 9.15rem), linear-gradient(90deg, transparent 49.9%, rgba(255, 255, 255, 0.18) 49.9% 50.1%, transparent 50.1%);
-  --path-display: var(--sans); --path-weight: 800; --path-case: uppercase; --path-numbers: var(--sans);
-}
 /* Politics: green benches and dispatch-box brass. */
 .frame.path-politics {
   --accent: #c9b06b; --bg-raised: #13201b; --bg-elev: #1a2a23; --bg-sunk: #0b1310;

@@ -13,6 +13,7 @@ import { ageOf, fullName, isAlive } from '../../engine/sim';
 import type { GameState, Npc } from '../../engine/state';
 import { isKnown } from '../../systems/fameLayer';
 import { careerById } from '../../data/careers';
+import { footballIsMain, footballJob, footballWage } from '../../systems/footballPay';
 import { stageWord } from '../kit';
 import { relationLabel } from './dossier';
 import type { PageId } from './sections';
@@ -118,6 +119,18 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       };
     }
     case 'career': {
+      const football = footballIsMain(s) ? footballJob(s) : undefined;
+      if (football)
+        return {
+          kicker: 'Work',
+          title: football.title,
+          line: `Under contract at ${football.club} until ${football.until}.${jobTitle ? ` You also work as ${/^[aeiou]/i.test(jobTitle) ? 'an' : 'a'} ${jobTitle.toLowerCase()}, which pays less.` : ''}`,
+          facts: [
+            { label: 'Club', value: football.club },
+            money(s, 'A week, before tax', footballWage(s)),
+          ],
+          faces: [],
+        };
       const colleagues = people.filter((n) => n.context === 'work').sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || byFeeling(a, b));
       if (!job || !career)
         return {

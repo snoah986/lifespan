@@ -15,7 +15,7 @@ import type { PageDef, PageId } from './sections';
 
 /** Where each part of the week is run from. */
 export const COMMITMENT_PAGE: Record<CommitmentKind, PageId> = {
-  school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', course: 'school',
+  school: 'school', club: 'clubs', band: 'clubs', team: 'clubs', earning: 'school', football: 'football', football_post: 'football', course: 'school',
   job: 'career', military: 'service', intelligence: 'service', law: 'law', founder: 'business', studio: 'studio',
   politics: 'politics', fame: 'fame', crime: 'crime', royalty: 'crown', business: 'business',
 };
@@ -77,7 +77,7 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
   } else if (kinds.has('course')) pages.push({ id: 'school', label: 'Night course' });
   else if (stage === 'finished') more.push({ id: 'school', label: 'Learning', hint: age >= 18 ? 'Your school record, and courses for adults.' : 'Your school record.' });
 
-  if (kinds.has('football')) pages.push({ id: 'football', label: 'Football' });
+  if (kinds.has('football') || kinds.has('football_post')) pages.push({ id: 'football', label: 'Football' });
   else if (age >= 5 && (age <= 25 || p.football)) more.push({ id: 'football', label: 'Football', hint: p.football ? 'Your playing record.' : 'Join a local club.' });
 
   const careerOpen = !later.includes('career');

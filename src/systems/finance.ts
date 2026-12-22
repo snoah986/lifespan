@@ -13,13 +13,14 @@ import { countryOfCity } from '../world/countries';
 import type { City, Country } from '../world/historyTypes';
 import { hubTaxReliefBp } from './travel';
 import { partnerWeeklyIncome } from './partnerWork';
+import { footballIsLiving, footballWage } from './footballPay';
 import { offSick, sickPay } from './doctor';
 import { unsignedRent } from './homeState';
 
 export function weeklyIncome(sim: Sim): Money {
   const awe = sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day);
   if (inPrison(sim)) return money(awe.currency, 0n);
-  return add(add(baseIncome(sim, awe), pathExtraIncome(sim)), partnerWeeklyIncome(sim));
+  return add(add(add(baseIncome(sim, awe), footballWage(sim.state)), pathExtraIncome(sim)), partnerWeeklyIncome(sim));
 }
 
 /** Wages, service pay or benefits (path royalties and pensions come on top). */
@@ -28,9 +29,14 @@ function baseIncome(sim: Sim, awe: Money): Money {
   if (p.job) return offSick(sim) ? multiply(weeklyWage(sim), sickPay(sim)) : weeklyWage(sim);
   const service = serviceWage(sim);
   if (service) return service;
+  // Football pays its own wage; the state only tops up a part-timer who earns less than the dole.
+  if (footballIsLiving(sim.state)) return money(awe.currency, 0n);
   if (p.retired) return multiply(awe, 0.25); // state pension (+ a little saved)
   if (p.education.stage === 'university') return multiply(awe, 0.3); // grant
-  if (playerAge(sim) >= 16 && p.education.stage === 'finished') return multiply(awe, 0.15); // dole
+  if (playerAge(sim) >= 16 && p.education.stage === 'finished') { // dole
+    const dole = multiply(awe, 0.15), wage = footballWage(sim.state);
+    return wage.units >= dole.units ? money(awe.currency, 0n) : wage.units > 0n ? sub(dole, wage) : dole;
+  }
   return money(awe.currency, 0n);
 }
 
