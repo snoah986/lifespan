@@ -307,6 +307,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'clinic_2020s', jobId: 'doctor', label: 'Clinic lead', palette: '2020s' },
     ]),
   },
+  {
+    archetype: 'surveillance_monitor',
+    moduleId: 'surveillance_monitor',
+    name: 'Surveillance Monitor',
+    blurb: 'Watch four feeds, flag real incidents and dismiss routine activity before the countdown clears.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES },
+    skins: skins([
+      { id: 'factory_line_1950s', jobId: 'foreman', label: 'Line foreman', palette: '1950s' },
+      { id: 'signal_box_1960s', jobId: 'signal_operator', label: 'Signal operator', palette: '1960s' },
+      { id: 'cctv_room_1980s', jobId: 'security_guard', label: 'Security guard', palette: '1980s' },
+      { id: 'customs_desk_1990s', jobId: 'customs_officer', label: 'Customs officer', palette: '1990s' },
+      { id: 'network_ops_2000s', jobId: 'operations_analyst', label: 'Operations analyst', palette: '2000s' },
+      { id: 'security_desk_2020s', jobId: 'security_officer', label: 'Security officer', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
