@@ -73,6 +73,7 @@ import { meetTeacher, teacherNotices } from '../systems/schoolLife';
 import { careTick } from '../systems/doctor';
 import { tickFines } from '../systems/fines';
 import { tickHousing } from '../systems/housing';
+import { settleHome } from '../systems/homeState';
 import { auditStash } from '../systems/lifestyle';
 import { resetStoredSnitchRisk, tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
@@ -211,6 +212,8 @@ export class Game {
     resetStoredSnitchRisk(game.sim);
     convertOldService(game.state);
     foundCourt(game.sim);
+    // Homes and lets on saves from before the Home page get their addresses here.
+    settleHome(game.sim);
     return game;
   }
 

@@ -1,0 +1,336 @@
+/**
+ * Money & home → Home. The home you live in, cut open; the market, to move; the homes you let, with the people in them;
+ * and life at home. Rules live in src/systems (homeState, furniture, homeMoves, lettings, homeLife); this is layout, and
+ * every button that is closed says why beside itself.
+ */
+import { useState, type ReactNode } from 'react';
+import { yearOfDay } from '../../engine/calendar';
+import type { Game } from '../../engine/game';
+import { formatMoney, multiply, type Money } from '../../engine/money';
+import { FURNITURE, SLOT_WORD, buyFurniture, familyThings, furnitureBlocker, furnitureFor, furniturePrice, inOwnRoom, moveFurniture, resaleValue, sellFurniture, wearWord, type FurnitureModel } from '../../systems/furniture';
+import { catchText, kindName, listings, openCatch, rentText } from '../../systems/homeMarket';
+import { LET_LOANS, buyToLet, buyToLive, letQuote, liveQuote, moveInBlocker, moveIntoOwned, rentListing, rentQuote, sellPresentHome, type BuyQuote, type Finance, type Leave } from '../../systems/homeMoves';
+import { GARDEN_WORD, bedroomsOf, comfortOf, placeOf, roomsOf } from '../../systems/homeState';
+import type { HomeListing } from '../../systems/homeTypes';
+import { housingView, remortgage } from '../../systems/housing';
+import { countryOfCity } from '../../world/countries';
+import { Facts, Group } from '../kit';
+import { Facade, HomeCutaway } from './HomeCutaway';
+import { FurnitureThumb } from './furnitureArt';
+import { HomeLifeTab } from './HomeLifeTab';
+import { LetsTab } from './LetsTab';
+
+export interface Said { ok: boolean; message: string }
+export type Say = (result: Said) => void;
+
+/** A button with its price or effect, and the reason it is closed right under it. */
+export function Deal({ label, detail, why, onClick, main }: { label: string; detail?: ReactNode; why?: string | undefined; onClick: () => void; main?: boolean }) {
+  return (
+    <div className={`deal${why ? ' deal-shut' : ''}`}>
+      <button data-nav type="button" className={main ? 'deal-main' : ''} disabled={Boolean(why)} onClick={onClick}>{label}</button>
+      {(why ?? detail) && <span className="deal-note">{why ?? detail}</span>}
+    </div>
+  );
+}
+
+/** Sums over a few hundred do not need their pennies. */
+export interface DealItem { key: string; label: string; detail?: ReactNode; why?: string | undefined; onClick: () => void; main?: boolean }
+/** Several ways to do one thing. When the same reason shuts them all, it is said once. */
+export function Deals({ items }: { items: DealItem[] }) {
+  const why = items[0]?.why;
+  if (items.length > 1 && why && items.every((i) => i.why === why)) {
+    return (
+      <div className="deal deal-shut deal-all">
+        <div className="deal">{items.map((i) => <button key={i.key} data-nav type="button" disabled>{i.label}</button>)}</div>
+        <span className="deal-note">{why}</span>
+      </div>
+    );
+  }
+  return <>{items.map(({ key, ...i }) => <Deal key={key} {...i} />)}</>;
+}
+
+export const roundly = (game: Game) => (m: Money): string => formatMoney(m, { date: game.state.day }).replace(/(\d{3,})\.\d\d$/, '$1');
+
+export const cap = (t: string): string => t.slice(0, 1).toUpperCase() + t.slice(1);
+
+type Tab = 'home' | 'move' | 'lets' | 'life';
+
+export function HomePage({ game, onChange }: { game: Game; onChange: () => void }) {
+  const [tab, setTab] = useState<Tab>('home');
+  const [note, setNote] = useState<Said>();
+  const s = game.state;
+  const adult = game.age >= 18;
+  const inside = placeOf(s).status === 'cell';
+  const lets = s.property?.owned.length ?? 0;
+  const tabs: [Tab, string][] = [['home', 'Your home'], ...(adult && !inside ? ([['move', 'Move']] as [Tab, string][]) : []), ...(adult && (!inside || lets) ? ([['lets', lets ? `Homes you let (${lets})` : 'Homes you let']] as [Tab, string][]) : []), ...(inside ? [] : ([['life', 'Life at home']] as [Tab, string][]))];
+  const now = tabs.some(([id]) => id === tab) ? tab : 'home';
+  const say: Say = (r) => { setNote(r); onChange(); };
+  return (
+    <div className="home-page">
+      <div className="family-subtabs" role="tablist" aria-label="Home">
+        {tabs.map(([id, label]) => <button key={id} data-nav type="button" role="tab" aria-selected={now === id} className={now === id ? 'active' : ''} onClick={() => { setTab(id); setNote(undefined); }}>{label}</button>)}
+      </div>
+      {note && <p className={`home-note${note.ok ? '' : ' bad'}`} role="status">{note.message}</p>}
+      {now === 'home' && <YourHome game={game} say={say} />}
+      {now === 'move' && <MoveTab game={game} say={say} />}
+      {now === 'lets' && <LetsTab game={game} say={say} />}
+      {now === 'life' && <HomeLifeTab game={game} say={say} />}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Your home
+
+const effect = (m: FurnitureModel): string => {
+  const out: string[] = [];
+  if (m.comfort > 0) out.push(m.comfort >= 6 ? 'Much more comfortable' : m.comfort >= 3 ? 'More comfortable' : 'A little more comfortable');
+  if (m.mood > 0) out.push(m.mood >= 3 ? 'lifts the mood' : 'a small pleasure');
+  if (m.company >= 3) out.push('good for company');
+  const text = out.join(', ');
+  return text ? text[0]!.toUpperCase() + text.slice(1) : 'Does its job';
+};
+
+function YourHome({ game, say }: { game: Game; say: Say }) {
+  const s = game.state;
+  const place = placeOf(s);
+  const rooms = roomsOf(place, s);
+  const [picked, setPicked] = useState<string>();
+  const room = rooms.find((r) => r.id === picked) ?? rooms.find((r) => r.mine) ?? rooms[0]!;
+  const comfort = comfortOf(s);
+  const d = place.dwelling;
+  const mine = inOwnRoom(s, room);
+  const have = s.home?.furniture ?? [];
+  const here = have.filter((f) => f.room === room.id);
+  const stored = have.filter((f) => !f.room);
+  const theirs = familyThings(s, room).filter((m) => !here.some((f) => FURNITURE[f.model]?.slot === m.slot));
+  const shop = mine ? furnitureFor(game.sim, room) : [];
+  const m = roundly(game);
+  const snag = openCatch(d).comfort < 0;
+  return (
+    <>
+      <section className="home-stage" aria-label="Your home, room by room">
+        <HomeCutaway state={s} room={room.id} onRoom={setPicked} />
+        <div className="home-rooms" role="group" aria-label="Rooms">
+          {rooms.map((r) => <button key={r.id} data-nav type="button" aria-pressed={r.id === room.id} className={r.id === room.id ? 'active' : ''} onClick={() => setPicked(r.id)}>{r.label}</button>)}
+        </div>
+      </section>
+      <div className="home-under">
+        <section className="home-live">
+          <h3>{comfort.word}</h3>
+          {comfort.reasons.length > 0 && <ul>{comfort.reasons.map((r) => <li key={r.text} className={r.good ? 'good' : 'bad'}>{r.text}</li>)}</ul>}
+          {snag && place.status !== 'cell' && place.status !== 'barracks' && <p className="home-catch">{catchText(d)}</p>}
+          {place.waiting && <p className="home-catch">Outside, {place.waiting.address} is waiting, and so are its bills.</p>}
+        </section>
+        <Paperwork game={game} say={say} />
+      </div>
+
+      <section className="home-room" aria-label={room.label}>
+        <h3>{room.label}</h3>
+        {!mine && <p className="meta">{place.furnish === 'none' ? 'Nothing here is yours to change.' : 'The family’s things. Your own room is yours to change.'}</p>}
+        {here.length + theirs.length > 0 && (
+          <div className="fur-grid">
+            {here.map((f) => {
+              const model = FURNITURE[f.model]!;
+              const value = resaleValue(game.sim, f);
+              return (
+                <article key={f.id} className="fur-card">
+                  <FurnitureThumb art={model.art} tired={f.condition < 35} />
+                  <div><strong>{model.name}</strong><span className="fur-sub">{wearWord(f)} · {yearOfDay(f.bought)}</span>
+                    <button data-nav type="button" className="link" onClick={() => say(sellFurniture(game.sim, f.id))}>{value.units > 0n ? `Sell for ${m(value)}` : 'Throw out'}</button></div>
+                </article>
+              );
+            })}
+            {theirs.map((t) => <article key={t.id} className="fur-card fur-theirs"><FurnitureThumb art={t.art} /><div><strong>{t.name}</strong><span className="fur-sub">{place.furnish === 'all' ? 'The landlord’s' : 'The family’s'}</span></div></article>)}
+          </div>
+        )}
+        {mine && here.length + theirs.length === 0 && <p className="meta">Empty. It echoes.</p>}
+        {stored.length > 0 && mine && (
+          <>
+            <h4>In storage</h4>
+            <div className="fur-grid">
+              {stored.map((f) => {
+                const model = FURNITURE[f.model]!;
+                const fits = model.rooms.includes(room.type);
+                return (
+                  <article key={f.id} className="fur-card"><FurnitureThumb art={model.art} tired={f.condition < 35} /><div><strong>{model.name}</strong><span className="fur-sub">{wearWord(f)}{fits ? '' : ' · does not go in this room'}</span>
+                    {fits && <button data-nav type="button" className="link" onClick={() => say(moveFurniture(game.sim, f.id, room.id))}>Put it here</button>}
+                    <button data-nav type="button" className="link" onClick={() => say(sellFurniture(game.sim, f.id))}>{resaleValue(game.sim, f).units > 0n ? `Sell for ${m(resaleValue(game.sim, f))}` : 'Throw out'}</button></div></article>
+                );
+              })}
+            </div>
+          </>
+        )}
+        {shop.length > 0 && (
+          <>
+            <h4>In the shops, {yearOfDay(s.day)}</h4>
+            <div className="fur-grid fur-shop">
+              {shop.map((model) => {
+                const why = furnitureBlocker(game.sim, room, model);
+                return (
+                  <article key={model.id} className={`fur-card${why ? ' fur-shut' : ''}`}>
+                    <FurnitureThumb art={model.art} />
+                    <div>
+                      <strong>{model.name}</strong>
+                      <span className="fur-sub">{SLOT_WORD[model.slot]} · {effect(model)}</span>
+                      <span className="fur-line">{model.line}</span>
+                      <button data-nav type="button" disabled={Boolean(why)} onClick={() => say(buyFurniture(game.sim, room.id, model.id))}>Buy · {m(furniturePrice(game.sim, model))}</button>
+                      {why && <span className="deal-note">{why}</span>}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** Rent book or mortgage, in figures, with only the lines that are true of this home. */
+function Paperwork({ game, say }: { game: Game; say: Say }) {
+  const s = game.state;
+  const place = placeOf(s);
+  const [sure, setSure] = useState(false);
+  if (game.age < 18 || !s.player.assets || !['own', 'rented', 'council'].includes(place.status)) return null;
+  const v = housingView(game.sim);
+  const d = place.dwelling;
+  const m = roundly(game);
+  const rows: [string, ReactNode][] = [
+    ['Size', `${d.sqm} m², built ${d.builtYear}`],
+    ...(v.rentWeekly ? ([['Rent', rentText(v.rentWeekly, d.city, s.day)]] as [string, ReactNode][]) : []),
+    ...(place.status === 'own' ? ([['Worth', m(v.homeValue)]] as [string, ReactNode][]) : []),
+    ...(v.mortgageBalance.units > 0n ? ([['Still owed', m(v.mortgageBalance)], ...(v.monthly ? [['Each month', `${m(v.monthly)} for ${years(v.monthsLeft ?? 0)}, at ${((v.rateBp ?? 0) / 100).toFixed(2)}%`]] : [])] as [string, ReactNode][]) : []),
+    ...(v.arrearsMonths > 0 || v.arrearsWeeks > 0 ? ([['Behind by', m(v.arrearsOwed)]] as [string, ReactNode][]) : []),
+    ...(v.history.repossessions > 0 ? ([['Repossessed', times(v.history.repossessions)]] as [string, ReactNode][]) : []),
+    ...(v.history.evictions > 0 ? ([['Evicted', times(v.history.evictions)]] as [string, ReactNode][]) : []),
+  ];
+  return (
+    <section className="home-paper">
+      <Facts rows={rows} />
+      {place.status === 'own' && (
+        <div className="deal-row">
+          {v.tenure === 'mortgaged' && <Deal label={s.player.assets.housing.rateType === 'fixed' ? 'Go back to a variable rate' : 'Fix the rate for five years'} why={v.arrearsMonths > 0 ? 'Not while you are behind.' : undefined} onClick={() => say(remortgage(game.sim, s.player.assets!.housing.rateType === 'fixed' ? 'variable' : 'fixed'))} />}
+          <Deal label={sure ? 'Yes, sell it' : 'Sell and rent a room'} detail={sure ? `You would clear about ${m(multiply(v.equity, 1))} before fees.` : 'To move and sell in one go, choose a home under Move.'} onClick={() => { if (sure) say(sellPresentHome(game.sim)); setSure(!sure); }} />
+        </div>
+      )}
+    </section>
+  );
+}
+const years = (months: number): string => (months >= 24 ? `${Math.round(months / 12)} more years` : `${months} more months`);
+const times = (n: number): string => (n === 1 ? 'Once' : n === 2 ? 'Twice' : `${n} times`);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The listings
+
+export function ListingCard({ game, listing, children }: { game: Game; listing: HomeListing; children: ReactNode }) {
+  const d = listing.dwelling;
+  const year = yearOfDay(game.state.day);
+  const beds = bedroomsOf(d);
+  const flat = d.kind !== 'house' && d.kind !== 'big_house';
+  return (
+    <article className="listing-card">
+      <Facade kind={d.kind} city={d.city} garden={d.garden} tired={d.condition < 40} lit={d.sqm % 2 === 0} />
+      <div className="listing-body">
+        <span className="listing-area">{d.area}</span>
+        <strong>{d.address}</strong>
+        <span className="listing-kind">{kindName(d, year)}, {d.sqm} m², {d.builtYear}{d.garden ? `, ${GARDEN_WORD[d.city]}` : ''}{beds > 1 && !/bedroom|room flat/i.test(kindName(d, year)) && !flat ? `, ${beds} bedrooms` : ''}</span>
+        <p className="listing-catch">{catchText(d)}</p>
+        <span className="home-price">{listing.tenure === 'rent' ? rentText(listing.rentWeekly, d.city, game.state.day) : roundly(game)(listing.price)}</span>
+        <div className="deal-row">{children}</div>
+      </div>
+    </article>
+  );
+}
+
+export function loanWords(game: Game, q: BuyQuote): string {
+  const m = roundly(game);
+  if (q.loan.units <= 0n) return `${m(q.price)} and ${m(q.fees)} in fees`;
+  return `${m(q.deposit)} down and ${m(q.fees)} fees, then ${m(q.monthly)} a month at ${(q.rateBp / 100).toFixed(2)}%`;
+}
+
+function MoveTab({ game, say }: { game: Game; say: Say }) {
+  const s = game.state;
+  const [show, setShow] = useState<'rent' | 'sale' | 'mine'>('rent');
+  const [leave, setLeave] = useState<Leave>('sell');
+  const owner = (s.player.assets?.housing.tenure ?? 'renting') !== 'renting';
+  const market = listings(game.sim);
+  const owned = s.property?.owned ?? [];
+  const list = market.filter((l) => l.tenure === show && !l.letOnly).sort((a, b) => Number(a.price.units - b.price.units));
+  const m = roundly(game);
+  return (
+    <>
+      <div className="home-filters">
+        <div className="home-rooms" role="group" aria-label="What to look at">
+          <button data-nav type="button" aria-pressed={show === 'rent'} className={show === 'rent' ? 'active' : ''} onClick={() => setShow('rent')}>To rent</button>
+          <button data-nav type="button" aria-pressed={show === 'sale'} className={show === 'sale' ? 'active' : ''} onClick={() => setShow('sale')}>To buy</button>
+          {owned.length > 0 && <button data-nav type="button" aria-pressed={show === 'mine'} className={show === 'mine' ? 'active' : ''} onClick={() => setShow('mine')}>Ones you own</button>}
+        </div>
+        {owner && (
+          <div className="home-rooms" role="group" aria-label="What to do with your present home">
+            <button data-nav type="button" aria-pressed={leave === 'sell'} className={leave === 'sell' ? 'active' : ''} onClick={() => setLeave('sell')}>Sell this one</button>
+            <button data-nav type="button" aria-pressed={leave === 'keep'} className={leave === 'keep' ? 'active' : ''} onClick={() => setLeave('keep')}>Keep it, to let</button>
+          </div>
+        )}
+      </div>
+      {show === 'mine' ? (
+        <div className="listing-grid">
+          {owned.map((p) => {
+            const record = s.home?.lets[p.id];
+            if (!record) return null;
+            const tenant = record.tenant && s.npcs[record.tenant.npcId];
+            return (
+              <ListingCard key={p.id} game={game} listing={{ id: p.id, slot: 0, dwelling: record.dwelling, tenure: 'sale', price: p.value, rentWeekly: p.rentWeekly, untilMonth: 0 }}>
+                <Deal main label="Move in" why={moveInBlocker(game.sim, p) ?? (tenant ? `${tenant.firstName} lives there. Give notice under Homes you let, and it is yours when the keys come back.` : undefined)}
+                  detail={owner ? (leave === 'keep' ? 'Your present home is let.' : 'Your present home is sold.') : 'No rent to anybody.'} onClick={() => say(moveIntoOwned(game.sim, p.id, leave))} />
+              </ListingCard>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="listing-grid">
+          {list.map((l) => (
+            <ListingCard key={l.id} game={game} listing={l}>
+              {l.tenure === 'rent' ? (() => {
+                const q = rentQuote(game.sim, l, leave);
+                return <Deal main label="Take it" why={q.blockers[0]} detail={`${m(q.deposit)} deposit. ${q.left.units >= 0n ? `Leaves you about ${m(q.left)} a week.` : `You would be ${m(multiply(q.left, -1))} short every week.`}`} onClick={() => say(rentListing(game.sim, l.id, leave))} />;
+              })() : <Deals items={(['mortgage', 'cash'] as const).map((how) => {
+                const q = liveQuote(game.sim, l, how, leave);
+                return { key: how, main: how === 'mortgage', label: how === 'mortgage' ? 'Buy with a mortgage' : 'Buy outright', why: q.blockers[0], detail: loanWords(game, q), onClick: () => say(buyToLive(game.sim, l.id, how, leave)) };
+              })} />}
+            </ListingCard>
+          ))}
+        </div>
+      )}
+      <p className="meta">Homes stay on the market for about three months.</p>
+    </>
+  );
+}
+
+const FINANCE: [Finance, string][] = [['btl', ''], ['mortgage', 'Borrow on your income'], ['cash', 'Buy outright']];
+
+/** Homes for sale, priced as a landlord would look at them. */
+export function LetMarket({ game, say }: { game: Game; say: Say }) {
+  const s = game.state;
+  const year = yearOfDay(s.day);
+  const rule = LET_LOANS[countryOfCity(s.city)];
+  const m = roundly(game);
+  return (
+    <Group title="For sale" meta="To buy and let" collapsible open>
+      <div className="listing-grid">
+        {listings(game.sim).filter((l) => l.tenure === 'sale').sort((a, b) => Number(a.price.units - b.price.units)).map((l) => (
+          <ListingCard key={l.id} game={game} listing={l}>
+            <span className="listing-rent">Would let for {rentText(l.rentWeekly, l.dwelling.city, s.day)}</span>
+            <Deals items={FINANCE.filter(([how]) => how !== 'btl' || year >= rule.from).map(([how, label]) => {
+              const q = letQuote(game.sim, l, how);
+              const left = q.monthlyLeft && (q.monthlyLeft.units >= 0n ? `${m(q.monthlyLeft)} a month left from the rent` : `${m(multiply(q.monthlyLeft, -1))} a month to find on top of the rent`);
+              return { key: how, main: how === 'btl', label: how === 'btl' ? cap(rule.name) : label, why: q.blockers[0], detail: `${loanWords(game, q)}. ${left}.`, onClick: () => say(buyToLet(game.sim, l.id, how)) };
+            })} />
+          </ListingCard>
+        ))}
+      </div>
+      {year < rule.from && <p className="meta">{rule.early} A landlord pays cash or borrows on their own income.</p>}
+    </Group>
+  );
+}

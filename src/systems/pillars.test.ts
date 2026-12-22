@@ -85,8 +85,8 @@ describe('lifestyle: status, stash and leverage', () => {
   });
 
   it('washes through a let property and takes the fee', () => {
-    const g = adult('life-wash', 30, 100);
-    buyProperty(g.sim, 'flat', 'fixed');
+    const g = adult('life-wash', 30, 400);
+    expect(buyProperty(g.sim, 'flat', 'fixed', 'cash')).toMatch(/you buy/i);
     const amount = multiply(g.sim.economy.averageWeeklyEarnings('UK', g.state.day), 5);
     const before = g.state.player.money.units;
     expect(washCash(g.sim, amount)).toMatch(/clean/i);
@@ -287,7 +287,7 @@ describe('snappy youth tracks', () => {
     const g = adult('youth-flow', 13, 5);
     g.state.player.schooling = { ...g.state.player.schooling!, youthTrack: undefined, youthMoments: [], youthDone: false };
     expect(youthStage(g.sim)).toBe('pick');
-    expect(chooseYouthTrack(g.sim, 'academy')).toMatch(/academy/i);
+    expect(chooseYouthTrack(g.sim, 'academy')).toMatch(/training/i);
     g.state.player.birthDay = g.state.day - Math.round(15 * 365.25);
     expect(youthStage(g.sim)).toBe('moment1');
     expect(takeYouthMoment(g.sim, 'push')).toMatch(/track/i);

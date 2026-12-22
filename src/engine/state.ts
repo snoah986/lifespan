@@ -13,6 +13,7 @@ import type { Intensity } from '../minigames/types';
 import type { SocialClass } from '../data/london';
 import type { QualificationLevel } from '../data/careers';
 import type { City, Country } from '../world/historyTypes';
+import type { HomeState } from '../systems/homeTypes';
 import { currencyOfCountry, neighbourhoodsOf, type Region } from '../world/countries';
 import { yearOfDay } from './calendar';
 import { migratePaths, type PathsState } from '../paths/types';
@@ -970,6 +971,8 @@ export interface GameState {
   teenLove?: { outings: Record<string, number>; lastAsk?: Day; lastOuting?: Day };
   /** Property portfolio and whether a manager runs it (world/property.ts). */
   property?: { owned: OwnedProperty[]; manager: boolean; lastMonth?: number; lastPurchaseMonth?: number };
+  /** The home itself: rooms, furniture, lets and listings (systems/homeTypes.ts). */
+  home?: HomeState;
   /** Context-filtered life events (engine/lifeEvents.ts). */
   lifeEvents?: { fired: Record<string, Day>; recent: string[] };
   /** Recent event ids carried to the next generation to keep family stories varied. */
