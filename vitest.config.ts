@@ -5,6 +5,7 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'tools/**/*.test.ts'],
+    setupFiles: ['src/testing/yieldBetweenTests.ts'],
     // Windows is roughly 3× slower than the machines these budgets were first written on, and a whole-life test plays
     // a complete life (or several) in one go. These are ceilings for a slow machine, not expected runtimes: an
     // individual test that needs more states its own budget in the test body.

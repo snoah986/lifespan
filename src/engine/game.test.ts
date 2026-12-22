@@ -128,13 +128,15 @@ describe('a whole life, headless', () => {
     expect(a.save()).toBe(b.save());
   }, 120_000); // two complete lives birth to death; Windows is several times slower than the dev machine
 
-  it('produces plausible lives across eras', () => {
+  it('produces plausible lives across eras', async () => {
     const ages: number[] = [];
     for (let i = 0; i < 12; i++) {
       const g = playLife(`era-${i}`, 1945 + i * 5);
       ages.push(ageOf(g.state.player, g.state.player.deathDay!));
       expect(g.state.stats.missingText).toBe(0);
       expect(g.state.log.length).toBeGreaterThan(0);
+      // Hand the worker back between lives (see src/testing/yieldBetweenTests.ts).
+      await new Promise((resolve) => setTimeout(resolve, 0));
     }
     const mean = ages.reduce((a, b) => a + b, 0) / ages.length;
     expect(mean).toBeGreaterThan(55);
