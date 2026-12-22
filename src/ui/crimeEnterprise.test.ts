@@ -11,14 +11,15 @@ import { CrimePanel } from './CrimePanel';
 import { VenturesRoom } from './VenturesPanel';
 
 describe('Crime enterprise panel', () => {
-  it('renders organised crime and money schemes beside the four crime rooms', () => {
+  it('shows somebody with no ties to crime a quiet page: their streets, no meters, no syndicate for sale', () => {
     const content = loadContentDir('content');
     const game = Game.start(createLifeState('crime-enterprise-ui', { year: 2000, city: 'london' }, content), content);
     const html = renderToStaticMarkup(createElement(CrimePanel, { game, onChange: () => {}, onPlay: () => {} }));
-    expect(html).toContain('Scores &amp; Ops');
-    expect(html).toContain('Crew &amp; Turf');
-    expect(html).toContain('Bankroll a syndicate');
-    expect(html).toContain('White-collar schemes');
+    expect(html).toContain('Not your world');
+    expect(html).toContain(game.state.player.neighbourhood);
+    expect(html).not.toContain('role="meter"');
+    expect(html).not.toContain('Bankroll');
+    expect(html).not.toMatch(/\b0%|0\/100/);
   });
 
   it('shows the running syndicate once bankrolled', () => {

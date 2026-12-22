@@ -167,7 +167,7 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
                 <span className="map-pins">
                   {layer === 'people' && d.people.length > 0 && <span className="map-pin pin-people">{d.people.length}</span>}
                   {layer === 'business' && d.holdings.length > 0 && <span className="map-pin pin-business">{d.holdings.length}</span>}
-                  {layer === 'danger' && d.turf && <span className="map-pin pin-turf">turf</span>}
+                  {layer === 'danger' && d.crewPin && <span className="map-pin pin-turf">{d.crewPin}</span>}
                   {d.seat && <span className="map-pin pin-seat">seat</span>}
                 </span>
               )}
@@ -188,7 +188,7 @@ export function MapMode({ game, onChange, onPage }: { game: Game; onChange: () =
             </div>
           ))}
         </dl>
-        {sel.turf && <p className="map-flag bad">Your syndicate holds these streets.</p>}
+        {layer === 'danger' && sel.streetLines.map((line) => <p className="map-flag bad" key={line}>{line}</p>)}
         {sel.seat && <p className="map-flag">The seat you are fighting for.</p>}
         {sel.people.length > 0 && (
           <section>

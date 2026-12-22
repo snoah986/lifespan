@@ -18,6 +18,7 @@ import type { SocialClass } from '../../data/london';
 import { rentFor } from '../../systems/housing';
 import { fnv } from '../../render/portrait';
 import { neighbourhoodsOf } from '../../world/countries';
+import { districtStreets } from './streetLayer';
 
 /** [lat, lon] of each neighbourhood's centre, approximately. */
 const COORDS: Record<City, Record<string, [number, number]>> = {
@@ -75,7 +76,7 @@ export const LAYERS: { id: LayerId; label: string; hint: string }[] = [
   { id: 'live', label: 'Where to live', hint: 'Rent for a place like yours, and what the street is like. Pick one to move.' },
   { id: 'people', label: 'Your people', hint: 'Where the people in your life are usually to be found.' },
   { id: 'business', label: 'Business & property', hint: 'What you own and run, and where.' },
-  { id: 'danger', label: 'Turf & heat', hint: 'How rough each district is, your syndicate’s turf and the seat you are fighting for.' },
+  { id: 'danger', label: 'Turf & heat', hint: 'How rough each district is, which crew holds which streets, and where that is being argued about.' },
   { id: 'services', label: 'Getting about', hint: 'Transport links and the work within reach.' },
 ];
 
@@ -93,7 +94,11 @@ export interface District {
   home: boolean;
   people: string[];
   holdings: { kind: 'company' | 'property'; id: string; label: string }[];
+  /** The player's crew holds streets here. */
   turf: boolean;
+  /** Who holds streets here, short enough for a pin. */
+  crewPin?: string;
+  streetLines: string[];
   seat: boolean;
 }
 
@@ -168,12 +173,10 @@ export function cityMap(game: Game): CityMap {
     (holdings[where] ??= []).push({ kind: 'property', id: p.id, label: p.kind === 'hmo' ? 'Shared house' : p.kind === 'commercial' ? 'Commercial unit' : p.kind === 'flat' ? 'Flat' : 'House' });
   }
 
-  // Turf: a syndicate holds the roughest districts first, as many as its turf allows.
+  // Turf: the crews and streets the simulation keeps (world/crews.ts), district by district.
   const cityEconomy = s.worldEconomy?.cities.find((entry) => entry.city === city);
   const profiles = names.map((d) => neighbourhoodProfile(city, d.name, year, s.activeLaws, cityEconomy, areaNow(game.sim, d.name)));
-  const turfCount = Math.round(((s.syndicate?.turf ?? 0) / 100) * Math.min(8, names.length));
-  const roughest = names.map((d, i) => ({ name: d.name, crime: profiles[i]!.crimeExposureBp })).sort((a, b) => b.crime - a.crime || a.name.localeCompare(b.name));
-  const turf = new Set(roughest.slice(0, turfCount).map((d) => d.name));
+  const streets = new Map(names.map((d) => [d.name, districtStreets(game.sim, d.name)]));
   const seatName = s.politics?.campaign?.district;
   const heat = s.player.paths.crime.heat / 100;
 
@@ -194,7 +197,7 @@ export function cityMap(game: Game): CityMap {
         live: rentRel,
         people: Math.min(1, (people[d.name]?.length ?? 0) / 4),
         business: Math.min(1, (holdings[d.name]?.length ?? 0) / 2),
-        danger: Math.min(1, crime * 0.75 + (turf.has(d.name) ? 0.25 : 0) + (d.name === home ? heat * 0.3 : 0)),
+        danger: Math.min(1, crime * 0.75 + (streets.get(d.name)!.held ? 0.12 : 0) + (streets.get(d.name)!.contested ? 0.15 : 0) + (d.name === home ? heat * 0.3 : 0)),
         services: Math.max(0, Math.min(1, (pr.transitBp + pr.opportunityBp + 600) / 4000)),
       },
       words: [
@@ -202,12 +205,15 @@ export function cityMap(game: Game): CityMap {
         { label: 'Transport', value: word(pr.transitBp, ['poor', 'patchy', 'good', 'excellent']) },
         { label: 'Work within reach', value: word(pr.opportunityBp, ['scarce', 'some', 'plenty', 'a great deal']) },
         { label: 'Streets', value: word(pr.crimeExposureBp, ['quiet', 'mostly quiet', 'rough in places', 'rough']) },
+        ...(streets.get(d.name)!.words ? [{ label: 'Who holds them', value: streets.get(d.name)!.words! }] : []),
         { label: 'Housing', value: word(pr.housingAccessBp, ['closed to many', 'hard to get', 'open', 'open']) },
       ],
       home: d.name === home,
       people: people[d.name] ?? [],
       holdings: holdings[d.name] ?? [],
-      turf: turf.has(d.name),
+      turf: streets.get(d.name)!.yours,
+      ...(streets.get(d.name)!.pin ? { crewPin: streets.get(d.name)!.pin } : {}),
+      streetLines: streets.get(d.name)!.lines,
       seat: Boolean(seatName && seatName.includes(d.name)),
     };
   });
