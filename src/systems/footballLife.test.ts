@@ -304,6 +304,14 @@ describe('football: the living', () => {
 });
 
 describe('football: after playing', () => {
+  it('a professional who stops of their own accord is asked what comes next', () => {
+    const { g } = joined('fl-walk', 24, 4);
+    g.footballAction('leave');
+    expect(g.currentCard?.eventId).toBe('football_after');
+    expect(g.choose('coaching')).toMatch(/under-18s/);
+    expect(g.state.player.football!.after!.manager!.contract).toBeDefined();
+  });
+
   it('a coach becomes a manager of a named club, whose results count, and can be sacked', () => {
     const { g, f } = joined('fl-boss', 24, 4, { year: 1988 });
     g.state.player.birthDay -= 12 * 365;

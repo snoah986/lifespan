@@ -72,7 +72,8 @@ import { tickHousing } from '../systems/housing';
 import { auditStash } from '../systems/lifestyle';
 import { resetStoredSnitchRisk, tickNpcMemory } from '../systems/npcMemory';
 import { finishYouth } from '../systems/youth';
-import { footballBirthday, leaveFootball, tickFootball } from '../systems/football';
+import { footballBirthday, tickFootball } from '../systems/football';
+import { retireCard } from '../systems/footballAfter';
 import { footballDo, openMoment, resolveFootballCard, type FootballActionId, type MomentSession } from '../systems/footballActions';
 import { recordMoment } from '../systems/footballMoments';
 import { tickManager } from '../systems/footballManager';
@@ -332,7 +333,11 @@ export class Game {
   /** The buttons on the Football page (systems/footballActions.ts). Returns the line to show, or undefined if it can't be done. */
   footballAction(action: FootballActionId, arg?: string): string | undefined {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
-    return footballDo(this.sim, action, arg);
+    const senior = this.state.player.football?.tier === 4;
+    const said = footballDo(this.sim, action, arg);
+    // Walking away from the top game asks what comes next, however you do it.
+    if (action === 'leave' && said && senior) this.push(retireCard(this.sim, this.state.player.football!));
+    return said;
   }
 
   /** Open the next key moment of the match on the card, to be played by hand. */
@@ -563,7 +568,7 @@ export class Game {
       return `You leave: ${c.label.toLowerCase()}.`;
     }
     if (c.kind === 'football' && this.state.player.football && !this.state.player.football.stopped) {
-      return leaveFootball(this.sim);
+      return this.footballAction('leave');
     }
     if (c.kind === 'politics') {
       const politics = this.state.politics;
