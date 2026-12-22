@@ -10,6 +10,7 @@ import { beneficiaryOptions, makeWill, willPreview, CHARITY_ID } from '../system
 import { playerAge } from '../engine/sim';
 import { partnerOf } from '../systems/dating';
 import { PARENTING_FOCUS, childAge, childrenOf, coachChild, type LifePath } from '../systems/parenting';
+import { clearDebtBlocker, clearFamilyDebt, familyDebt } from '../systems/family';
 import { DatingPage } from './DatingPage';
 import { PartnerPanel } from './PartnerPanel';
 import { Action, Group, Pill, Pills } from './kit';
@@ -60,6 +61,12 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
       {shown === 'dating' && <DatingPage game={game} onChange={onChange} />}
       {shown === 'partner' && <PartnerPanel game={game} onChange={onChange} />}
       {shown === 'children' && <Children game={game} onChange={onChange} />}
+      {shown === 'will' && familyDebt(s).units > 0n && (
+        <Group title="What the family still owes" meta={money(familyDebt(s))} collapsible open>
+          <p className="meta">It came with the name. The creditors take a twentieth of your cash each month until it is gone.</p>
+          <Action label="Pay it all off" hint={money(familyDebt(s))} reason={clearDebtBlocker(s)} onClick={() => { clearFamilyDebt(game.sim); onChange(); }} />
+        </Group>
+      )}
       {shown === 'will' && <Will game={game} onChange={onChange} />}
     </div>
   );

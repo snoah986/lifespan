@@ -42,6 +42,7 @@ import '../systems/lawBench';
 import '../systems/spy';
 import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
+import { familyDebtMonthly } from '../systems/family';
 import { dateAppMonthly } from '../systems/dateApp';
 import { ventureMonthly } from '../systems/venture';
 import { studioMonthly } from '../systems/studio';
@@ -705,6 +706,7 @@ export class Game {
       economyTick(sim);
       partnerMonthly(sim);
       dateAppMonthly(sim);
+      familyDebtMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
       this.push(...monthlyDepth(sim));
@@ -971,8 +973,8 @@ export class Game {
 
   /**
    * Divide the estate on death. Only living heirs inherit (the will's, else the living children), the estate is
-   * split exactly (the remainder goes to the first heir), and debts are never passed on: an estate in the red
-   * is written off.
+   * split exactly (the remainder goes to the first heir). Debt beyond what the kept home and property carry themselves
+   * passes on as family debt.
    */
   private settleEstate(): void {
     settleEstateOf(this.sim);

@@ -1030,6 +1030,10 @@ export interface BusinessCompany {
   businessType: BusinessType; city: City; neighbourhood: string; founded: Day; treasury: Money; debt: Money; units: number; staff: number; weeklyWage: Money;
   valuation: Money; public: boolean; equityPct: number; auditHeat: number; clout: number;
   marginBp: number; marketingBp: number; staffMorale: number; reputation: number; status: 'operating' | 'distressed' | 'exited';
+  /** Months in a row owing more than the firm is worth; the bank closes it after six. */
+  monthsUnder?: number;
+  /** Went under. */
+  folded?: boolean;
   playerManaged: boolean; executives: BusinessExecutive[];
   supplierStrategy: 'local' | 'resilient' | 'discount'; staffAgreement: 'standard' | 'union' | 'lean';
   quarterlyRevenue: Money; quarterlyCosts: Money; quarterToDateRevenue: Money; quarterToDateCosts: Money; operatingMonths: number;
@@ -1354,6 +1358,8 @@ export interface AuthoritarianState {
   pressures: AuthoritarianPressures;
   /** Visible risk of overthrow, 0–100. */
   risk: number;
+  /** The day the ruler last faced the crowd and kept the chair. */
+  faced?: Day;
 }
 export interface PoliticsState {
   campaign?: CampaignState;

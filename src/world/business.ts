@@ -517,6 +517,26 @@ export function businessMonthlyProjection(sim: Sim, companyId: string): Business
     customerFlow: option?.customerFlow ?? 'steady', rentLevel: option?.rent ?? 'typical' };
 }
 
+/** How long the bank waits once a firm owes more than it is worth. */
+const MONTHS_TO_FOLD = 6;
+
+/** The end of a firm that could not pay: limited liability, so the owner loses the firm and what they put in, no more. */
+function foldCompany(sim: Sim, c: BusinessCompany): void {
+  c.folded = true;
+  c.status = 'exited';
+  c.playerManaged = false;
+  c.equityPct = 0;
+  c.monthsUnder = undefined;
+  c.treasury = zero(c.treasury.currency);
+  c.debt = zero(c.debt.currency);
+  c.valuation = zero(c.valuation.currency);
+  c.sharePrice = money(c.valuation.currency, 1n);
+  for (const p of ledger(sim).positions) if (p.companyId === c.id) p.currentValue = zero(p.currentValue.currency);
+  adjustOwnerStress(sim, 12);
+  log(sim, { kind: 'milestone', title: `${c.name} goes under`, text: `The bank would not wait any longer. ${c.staff > 0 ? 'You told the staff yourself.' : 'You handed back the keys yourself.'}`, significance: 4, eventId: 'business_folded' });
+  notice(sim, 'The receiver', `${c.name} has closed`, 'The remaining assets have gone to the creditors. Your own savings are not touched.');
+}
+
 /** Monthly cash flow with sector exposure, wages, quarterly accounts, and share repricing. */
 function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMonth: number): string[] {
   tickCityEconomy(sim, atMonth);
@@ -525,6 +545,7 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
   const baseMacro = year >= 2020 ? 0.97 : year >= 2008 && year <= 2010 ? 0.82 : year >= 1973 && year <= 1982 ? 0.91 : 1.015;
   const macro = baseMacro * (1 + (sim.state.world?.economy?.businessBp ?? 0) / 10_000);
   for (const c of ledger(sim).companies) {
+    if (c.folded) continue;
     const custody = sim.state.player.paths.crime.busy === 'prison' && c.playerManaged && c.status !== 'exited';
     let custodyFactor = 1;
     if (custody) {
@@ -543,9 +564,13 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
     const disruption = c.supplierStrategy === 'discount' && rng.chance(0.02);
     const flowResult = operatingFlow(sim, c, disruption, custodyFactor, macro);
     const { revenue, costs } = flowResult;
-    if (disruption) { c.reputation = Math.max(0, c.reputation - 2); notable.push(`supply:${c.name}:A late delivery cut into this month's takings.`); }
+    if (disruption) { c.reputation = Math.max(0, c.reputation - 2); notable.push(`A late delivery cut into this month’s takings at ${c.name}.`); }
     const flow = revenue.units - costs.units;
-    c.treasury = money(c.treasury.currency, c.treasury.units + flow < 0n ? 0n : c.treasury.units + flow);
+    // A loss is paid by somebody: company cash first, then the bank. When the debt outgrows the firm, the bank stops.
+    const after = c.treasury.units + flow;
+    c.treasury = money(c.treasury.currency, after < 0n ? 0n : after);
+    const yours = c.equityPct > 0 && c.status !== 'exited';
+    if (yours && after < 0n) c.debt = money(c.debt.currency, c.debt.units - after);
     c.quarterToDateRevenue = add(c.quarterToDateRevenue, revenue); c.quarterToDateCosts = add(c.quarterToDateCosts, costs); c.operatingMonths++;
     if (c.operatingMonths >= 3) {
       c.quarterlyRevenue = c.quarterToDateRevenue; c.quarterlyCosts = c.quarterToDateCosts;
@@ -553,17 +578,29 @@ function tickBusinessesCore(sim: Sim, rng: RandomStream, _actionId: string, atMo
       c.dividendYield = clamp(c.quarterlyRevenue.units > 0n ? Number(c.quarterlyRevenue.units - c.quarterlyCosts.units) / Number(c.valuation.units || 1n) * 4 : 0, 0, 0.12);
       const dividend = multiply(c.valuation, c.dividendYield / 4);
       if (dividend.units > 0n && c.treasury.units > dividend.units) sweepDividendCore(sim, c.id, dividend);
-      notable.push(`quarter:${c.name}:money in ${formatMoney(c.quarterlyRevenue, { date: sim.state.day })}; costs ${formatMoney(c.quarterlyCosts, { date: sim.state.day })}.`);
+      notable.push(`${c.name} took ${formatMoney(c.quarterlyRevenue, { date: sim.state.day })} this quarter and cost ${formatMoney(c.quarterlyCosts, { date: sim.state.day })} to run.`);
     }
     c.auditHeat = clamp(c.auditHeat + (c.sector === 'finance' && c.debt.units > c.valuation.units ? 2 : -0.5), 0, 100);
     const growth = c.sector === 'tech' || c.sector === 'media' ? 1.025 : 1.012;
-    c.valuation = add(multiply(c.valuation, growth), multiply(revenue, c.sector === 'tech' || c.sector === 'media' ? 1.1 : 0.45));
+    // A firm that loses money is worth a little less every month, whatever it turns over.
+    c.valuation = flow < 0n ? multiply(c.valuation, 0.96) : add(multiply(c.valuation, growth), multiply(revenue, c.sector === 'tech' || c.sector === 'media' ? 1.1 : 0.45));
     // Anchor the valuation to what the business actually earns. Without a cap the monthly "valuation + share of
     // revenue" step compounds for a one-unit corner shop until it reads like a listed giant; growth sectors are
     // allowed a wider multiple than shops and cafés, but still a multiple of current earnings.
     const earningsCap = multiply(revenue, c.sector === 'tech' || c.sector === 'media' ? 90 : 48);
     if (revenue.units > 0n && c.valuation.units > earningsCap.units) c.valuation = earningsCap;
     if (c.auditHeat > 70) c.valuation = multiply(c.valuation, 0.98);
+    if (yours) {
+      const under = c.debt.units > c.valuation.units;
+      c.monthsUnder = under ? (c.monthsUnder ?? 0) + 1 : undefined;
+      c.status = under ? 'distressed' : 'operating';
+      if (c.monthsUnder === 1) notice(sim, 'The bank', `${c.name}: your borrowing`, `${c.name} now owes more than it is worth. Put money in, cut costs or sell. We can wait ${MONTHS_TO_FOLD} months.`);
+      if ((c.monthsUnder ?? 0) > MONTHS_TO_FOLD) {
+        foldCompany(sim, c);
+        notable.push(`${c.name} closed. The bank took what was left.`);
+        continue;
+      }
+    }
     c.sharePrice = money(c.valuation.currency, c.valuation.units / 1000n || 1n);
     for (const p of ledger(sim).positions) if (p.companyId === c.id && ['public_stock', 'private_equity'].includes(p.kind)) {
       p.currentValue = multiply(c.sharePrice, p.shares);

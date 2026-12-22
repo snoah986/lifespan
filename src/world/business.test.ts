@@ -261,4 +261,23 @@ describe('business, campaigns, and justice ledger', () => {
     expect(['passed', 'failed']).toContain(bill?.status);
     if (bill?.status === 'passed') { expect(g.state.policyModifiers.housingAccessBp).toBeGreaterThan(before); expect(g.state.headlines?.some(h => h.title.includes('Housing access'))).toBe(true); }
   });
+
+  it('turns losses into debt, lowers the value, and closes a firm the bank gives up on', () => {
+    const g = fresh('business-goes-under');
+    const c = foundBusiness(g.sim, 'Doomed Shop', 'retail', money('GBP', 100_000n));
+    c.staff = 200; // a wage bill no corner shop can carry
+    c.weeklyWage = money(c.treasury.currency, 200_000n);
+    c.treasury = money(c.treasury.currency, 0n);
+    const value = c.valuation.units;
+    tickBusinesses(g.sim);
+    expect(c.treasury.units).toBe(0n);
+    expect(c.debt.units).toBeGreaterThan(0n);
+    expect(c.valuation.units).toBeLessThan(value);
+    const cash = g.state.player.money.units;
+    for (let month = 0; month < 12 && !c.folded; month++) { g.state.day = addMonths(g.state.day, 1); tickBusinesses(g.sim); }
+    expect(c.folded).toBe(true);
+    expect(c.status).toBe('exited');
+    expect(g.state.player.money.units).toBe(cash);
+    expect(g.state.log.some((entry) => entry.eventId === 'business_folded')).toBe(true);
+  });
 });

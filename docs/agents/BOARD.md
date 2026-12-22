@@ -22,7 +22,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-M2-08 | M2 | A | Sealed ancestor folder in the save | DONE | feat/a-m2-08-sealed-ancestor-folder |
 | A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | DONE | fix/a-bug-01-courier-front-page |
 | A-BUG-02 | Standing | A | Save migration resets inflated snitch risk | DONE | fix/a-bug-02-snitch-risk |
-| A-M2-09 | M2 | A | Family debt fixes: a net-negative estate is recorded as family debt while the heir also keeps the mortgaged home and property that caused it (counted twice); debt left after the handover is never paid during the heir's life, only at the next death | TODO | heir.ts, estate.ts, family.ts |
+| A-M2-09 | M2 | A | Family debt fixes: a net-negative estate is recorded as family debt while the heir also keeps the mortgaged home and property that caused it (counted twice); debt left after the handover is never paid during the heir's life, only at the next death | DONE | heir.ts, estate.ts, family.ts |
 | A-S-01 | Standing | A | Post the list of events that never fire (500 lives) in HANDOFF for C | TODO | |
 | B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | DONE | feat/b-round2 |
 | B-S-02 | Standing | B | Saves screen | DONE | feat/b-round2 |
@@ -173,7 +173,7 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | A-WS-10 | Politics | A | Own party (incl. fascist), elections or coup, authoritarian rule with visible pressures and random risk of overthrow | DONE | merged by X |
 | A-WS-11 | Economy | A | City × sector economy: seed from content/economics, monthly tick, apply shocks from actions; feed the neighbourhood economy (`systems/economy.ts` is the single owner of seeding and the tick; business shocks are applied by `world/cityEconomy.ts` only) | DONE | merged by X |
 | A-WS-12 | World | A | Read the world packs once C fills them: `warHistory.ts` anchors from `content.warAnchors`, `politicsParty.ts` franchise/terms from `content.electionRules`, military ranks and courts from `military_ranks`/`court_ladders`; keep the built-in tables as fallback. Remove names from `RUNTIME_GRAMMAR_ROOTS` as handlers call C-WS-03 rules | BLOCKED(C-WS-04..06) | |
-| A-WS-13 | Politics | A | Player-facing action for the yearly overthrow check (`authoritarian_check`) so the ruler's pressures panel can offer "face the risk" (B handoff) | TODO | |
+| A-WS-13 | Politics | A | Player-facing action for the yearly overthrow check (`authoritarian_check`) so the ruler's pressures panel can offer "face the risk" (B handoff) | DONE | |
 | B-WS-01 | World | B | Inbox screen: action results (by system, importance, links to people/places/cases/wars) plus letters as one kind; unread badge from unreadActionInboxCount | DONE | feat/b-ws-01 PR #18 |
 | B-WS-02 | Law | B | Law screens: case file, courtroom, bench ruling, defend-yourself choice | DONE | feat/b-ws-02 PR #25 · bench follow-up PR #30 |
 | B-WS-03 | Military | B | Military screens: branch, rank, posting, unit, command | REVIEW | feat/b-ws-03 PR #31 |
