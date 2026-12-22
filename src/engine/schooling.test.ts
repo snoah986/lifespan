@@ -179,7 +179,7 @@ describe('school life: college and university', () => {
       for (const a of game.schoolActions().filter((x) => x.available && x.id !== 'drop_out' && x.id !== 'act_up')) game.takeSchoolAction(a.id);
       while (game.currentCard) {
         const card = game.currentCard;
-        if (card.choices.length > 0 && !card.outcome) game.choose(card.choices[0]!.id);
+        if (card.choices.length > 0 && !card.outcome) game.choose((card.choices.find((x) => !x.disabled) ?? card.choices[0]!).id);
         game.acknowledge();
       }
       game.advance('step');

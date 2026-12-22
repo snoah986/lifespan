@@ -171,7 +171,7 @@ function emptyState(seed: string, mode: 'ironman' | 'free', city: City): GameSta
     headlines: [],
     snitchRiskMigrated: true,
     world: {},
-    business: { companies: [], positions: [] },
+    business: { companies: [], positions: [], deals: [], ownershipTransfers: [] },
     politics: { bills: [] },
     justiceLedger: [],
     fines: [],

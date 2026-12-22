@@ -44,7 +44,7 @@ function answer(g: Game, pick: (c: Card) => string | undefined = () => undefined
     const c = g.currentCard;
     seen.push(c);
     const wish = pick(c);
-    if (c.choices.length && !c.outcome) g.choose(c.choices.some((x) => x.id === wish) ? wish! : c.choices[0]!.id);
+    if (c.choices.length && !c.outcome) g.choose(c.choices.some((x) => x.id === wish) ? wish! : (c.choices.find((x) => !x.disabled) ?? c.choices[0]!).id);
     g.acknowledge();
   }
   return seen;

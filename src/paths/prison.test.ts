@@ -8,8 +8,8 @@ import { releaseOnLicence } from './crime';
 
 const content = loadContentDir('content');
 
-function inmate(seed: string): Game {
-  const game = Game.start(createLifeState(seed, { year: 1995, city: 'london' }, content), content);
+function inmate(seed: string, year = 1995): Game {
+  const game = Game.start(createLifeState(seed, { year, city: 'london' }, content), content);
   const s = game.state;
   s.player.birthDay = s.day - Math.round(30 * 365.25);
   s.player.education = { ...s.player.education, stage: 'finished', level: 2 };
@@ -21,15 +21,15 @@ function inmate(seed: string): Game {
 
 describe('prison: drone contraband', () => {
   it('offers the drone inside and never outside', () => {
-    const inside = inmate('drone-inside');
+    const inside = inmate('drone-inside', 2016);
     expect(inPrison(inside.sim)).toBe(true);
     expect(listPathActions(inside.sim).some((action) => action.id === 'prison_drone')).toBe(true);
-    const free = Game.start(createLifeState('drone-free', { year: 1995, city: 'london' }, content), content);
+    const free = Game.start(createLifeState('drone-free', { year: 2016, city: 'london' }, content), content);
     expect(listPathActions(free.sim).some((action) => action.id === 'prison_drone')).toBe(false);
   });
 
   it('lands contraband, credit and heat on success', () => {
-    const g = inmate('drone-success');
+    const g = inmate('drone-success', 2016);
     vi.spyOn(g.sim.rng.events, 'chance').mockReturnValue(true);
     const prison = paths(g.sim).crime.prison!;
     const cards = runPathAction(g.sim, 'prison_drone');
@@ -42,7 +42,7 @@ describe('prison: drone contraband', () => {
   });
 
   it('costs behaviour and adds segregation when the drone is caught', () => {
-    const g = inmate('drone-fail');
+    const g = inmate('drone-fail', 2016);
     vi.spyOn(g.sim.rng.events, 'chance').mockReturnValue(false);
     const prison = paths(g.sim).crime.prison!;
     const before = prison.behaviour;

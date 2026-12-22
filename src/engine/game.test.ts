@@ -75,7 +75,7 @@ describe('character creation', () => {
     expect(game.state.inbox.some((item) => item.subject === 'Your notice and final pay')).toBe(true);
     expect(game.state.player.assets!.savings).toEqual(game.sim.economy.convert(pounds(20), 'USD', game.state.day));
     expect(game.state.player.assets!.housing.homeValue.currency).toBe('USD');
-    expect(game.state.inbox.at(-1)?.subject).toContain('New York');
+    expect(game.state.inbox.at(-1)?.body).toContain('New York');
   });
 
   it('shows the date-correct US President and New York Mayor on political history cards', () => {
@@ -409,7 +409,7 @@ describe('played shifts', () => {
     for (let i = 0; i < 5000 && !g.state.player.job && !g.state.ended; i++) {
       while (g.currentCard) {
         const c = g.currentCard;
-        if (c.choices.length && !c.outcome) g.choose(c.choices.find((x) => x.id.startsWith('job:'))?.id ?? c.choices[0]!.id);
+        if (c.choices.length && !c.outcome) g.choose((c.choices.find((x) => x.id.startsWith('job:')) ?? c.choices.find((x) => !x.disabled) ?? c.choices[0]!).id);
         g.acknowledge();
       }
       if (!g.state.player.job) g.advance('step');
@@ -445,7 +445,7 @@ describe('played shifts', () => {
     for (let i = 0; i < 10 && (g.state.player.job?.playedShifts?.length ?? 0) > 0; i++) {
       while (g.currentCard) {
         const c = g.currentCard;
-        if (c.choices.length && !c.outcome) g.choose(c.choices[0]!.id);
+        if (c.choices.length && !c.outcome) g.choose((c.choices.find((x) => !x.disabled) ?? c.choices[0]!).id);
         g.acknowledge();
       }
       g.advance('step');

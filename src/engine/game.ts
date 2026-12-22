@@ -215,6 +215,8 @@ export class Game {
   static start(state: GameState, content: LoadedContent, opts: GameOptions = {}): Game {
     const game = new Game(structuredClone(state), content, opts);
     const s = game.state;
+    // The city is already going on around the cot; a life saved on its first day must not start it differently.
+    if (!s.streets && !s.ended) wakeStreets(game.sim);
     if (s.log.length === 0) {
       const p = s.player;
       const family = Object.values(s.npcs).filter((n) => n.relation === 'mother' || n.relation === 'father');

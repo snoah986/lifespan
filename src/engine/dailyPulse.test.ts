@@ -26,7 +26,7 @@ const quietBeat = (id: string): EventDef =>
 function drain(g: Game): void {
   for (let guard = 0; g.currentCard && guard < 100; guard++) {
     const c = g.currentCard;
-    if (c.choices.length && !c.outcome) g.choose(c.choices[0]!.id);
+    if (c.choices.length && !c.outcome) g.choose((c.choices.find((x) => !x.disabled) ?? c.choices[0]!).id);
     g.acknowledge();
   }
 }

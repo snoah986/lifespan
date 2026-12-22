@@ -127,7 +127,7 @@ describe('lifestyle: VIP parties', () => {
     const g = adult('party-clean', 35, 700);
     vi.spyOn(g.sim.rng.events, 'chance').mockReturnValue(false);
     const text = hostParty(g.sim, { guestTier: 'power', security: 'nda', vibe: 'networking', wildness: 1 });
-    expect(text).toMatch(/clout/i);
+    expect(text).toMatch(/guests/i);
     expect(g.state.lifestyle?.clout).toBeGreaterThan(0);
     expect(g.state.lifestyle?.blackmail).toBeGreaterThan(0);
     expect(g.state.lifestyle?.parties.at(-1)?.outcome).toBe('clean');
