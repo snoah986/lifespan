@@ -702,6 +702,28 @@ export interface AncestorRecord {
   events: AncestorEvent[];
 }
 
+/** A read-only snapshot of a dead ancestor's Chronicle, kept in the save (systems/ancestorFolder.ts, A-M2-08). */
+export interface SealedAncestorFolder {
+  /** The ancestor's player id. */
+  id: string;
+  name: string;
+  relation: string;
+  generation: number;
+  /** Day the life ended and the folder was sealed. */
+  sealedDay: Day;
+  lifespan: string;
+  obituary: string;
+  infobox: { label: string; value: string }[];
+  sections: { heading: string; paragraphs: string[] }[];
+  timeline: { year: number; age: number; kind: LogEntry['kind']; title: string; text: string }[];
+  causality: { title: string; day: number; causes: { interaction: string; day: number; age: number; npc: string; ancestor?: string; generation?: number }[] }[];
+  /** Hidden traits are printed here because the ancestor is dead (Chronicle rule). */
+  hiddenTraits: { id: string; label: string; value: number }[];
+  score: { total: number; breakdown: { label: string; points: number }[] };
+  /** Always true: the folder is a snapshot; openSealedFolder returns a copy. */
+  readOnly: true;
+}
+
 /** One property in the player's portfolio (src/world/property.ts). */
 export interface OwnedProperty {
   id: string;
@@ -1003,6 +1025,8 @@ export interface GameState {
   legacy: LegacyRecord[];
   /** Dead ancestors' key events for cross-generation causality (A-M2-07). */
   ancestors?: AncestorRecord[];
+  /** Dead ancestors' sealed Chronicle snapshots (A-M2-08). */
+  sealedAncestors?: SealedAncestorFolder[];
   /** One snapshot per birthday for the analytics views (engine/annals.ts); absent in older saves. */
   annals?: AnnalSnapshot[];
   /** Recent cross-system ripples (engine/ripples.ts), newest last. */

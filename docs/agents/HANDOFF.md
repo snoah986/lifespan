@@ -233,4 +233,8 @@ For C (`content/`):
 - `state.ancestors?: AncestorRecord[]` (`src/engine/state.ts`) holds each dead ancestor's key public events (`id`, `day`, `age`, `kind`, `title`, `text`, `significance`, optional `eventId`, `npcIds`, `causes`). `buildChronicle(state)` now also returns `ancestors` and its `causality[].causes[]` rows may carry `ancestor` (name) and `generation` when the cause is an ancestor's event. Existing cause rows are unchanged.
 - `ChronicleView.tsx` can show `x.ancestor` when present and list `c.ancestors` in a family-record section; no engine call is needed beyond `buildChronicle`.
 - `resolvePath` reads `ancestor.name`, `ancestor.relation`, `ancestor.generation`, `ancestor.events` for content conditions/text.
+### 2026-12-21 — A-M2-08 sealed ancestor folder (for B)
+- `state.sealedAncestors?: SealedAncestorFolder[]` (`src/engine/state.ts`): each folder holds `id`, `name`, `relation`, `generation`, `sealedDay`, `lifespan`, `obituary`, `infobox`, `sections`, `timeline`, `causality`, `hiddenTraits`, `score` and `readOnly: true`. Every folder is a snapshot of a dead ancestor's Chronicle, added on death and carried, cloned, into later generations.
+- Use `sealedAncestorList(state)` from `src/systems/ancestorFolder.ts` for the Desk list (newest first: `id`, `name`, `relation`, `generation`, `lifespan`, `sealedDay`, `readOnly`). Call `openSealedFolder(state, id)` to read one; it returns a copy, so render it read-only and never write back. `sealedAncestorsOf(state)` returns the raw saved folders.
+- The snapshot carries the same shapes as `buildChronicle(state)` (`Chronicle`), so existing Chronicle presentation pieces can render it with no changes.
 

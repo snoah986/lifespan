@@ -5,6 +5,7 @@ import { add, zero, type Money } from './money';
 import { emptyPaths } from '../paths/types';
 import { settleFamilyHandover } from '../systems/family';
 import { recordAncestorHandover } from './ancestry';
+import { MAX_SEALED_ANCESTORS, buildSealedFolder, sealedAncestorsOf } from '../systems/ancestorFolder';
 import type { GameState, Npc, Player } from './state';
 
 /** What already sits in the family's name and should not also be handed over as cash. */
@@ -93,6 +94,10 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   // Keep the ancestor's key events and causes so the new life's Chronicle links back to them (A-M2-07).
   const ancestry = recordAncestorHandover(state);
   next.ancestors = ancestry.ancestors;
+  // Keep the dead ancestor's Chronicle as a sealed, read-only folder for the new life's Desk (A-M2-08).
+  const existingFolder = sealedAncestorsOf(state).find((entry) => entry.id === state.player.id);
+  const sealedFolder = existingFolder ?? buildSealedFolder(state);
+  next.sealedAncestors = [...sealedAncestorsOf(state).filter((entry) => entry.id !== sealedFolder.id), sealedFolder].slice(-MAX_SEALED_ANCESTORS);
   next.log = [{
     day: next.day,
     age: ageOf(player, next.day),
