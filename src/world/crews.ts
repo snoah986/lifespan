@@ -103,6 +103,7 @@ function newPerson(sim: Sim, st: StreetState, rng: RandomStream, city: City, age
   const birthDay = addYears(sim.state.day, -age) - rng.int(0, 364);
   const last = opts.surname ?? surname(region, rng);
   const p: StreetPerson = { id: `sp${(st.nextId++).toString(36)}`, firstName: givenName(region, sex, yearOfDay(birthDay), rng, last), surname: last, sex, birthDay };
+  for (let i = 0; i < 4 && p.firstName === last; i++) p.firstName = givenName(region, sex, yearOfDay(birthDay), rng, last);
   if (opts.cousin) p.cousin = true;
   st.people[p.id] = p;
   return p;

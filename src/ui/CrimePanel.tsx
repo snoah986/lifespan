@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import type { Game } from '../engine/game';
 import { formatDate } from '../engine/calendar';
 import { ACTION_COOLDOWN_DAYS, type PathActionView } from '../paths/paths';
-import { COOLDOWN_REASON, crimeBrief, sortMoves } from '../paths/crimeBrief';
+import { COOLDOWN_REASON, sortMoves } from '../paths/crimeBrief';
 import { operationRisk } from '../paths/crime';
 import { jobWords, streetView, type StreetView } from '../paths/streetView';
 import { usePlayable } from './PathsPanel';
@@ -28,6 +28,7 @@ const RUNNING: readonly { group: string; title: string }[] = [
   { group: 'Money', title: 'Somewhere to put the money' },
 ];
 const WAY_OUT_IDS = new Set(['street_way_out', 'street_leave', 'crime_go_straight', 'knife_leave', 'crime_lie_low']);
+const isWayOut = (id: string) => WAY_OUT_IDS.has(id) || id.startsWith('crime_end_');
 
 interface Common { game: Game; onAct: (id: string) => void; onPlay: (id: string) => void; playable: Record<string, string | null> }
 
@@ -70,6 +71,7 @@ function People({ view }: { view: StreetView }) {
     <section className="street-part" aria-label="Who you run with">
       <h3>Who you run with</h3>
       {view.crew && <p>{view.crew.name}, {view.crew.ground}. You have been {view.crew.you} since {view.crew.since}.{view.crew.next ? ` ${view.crew.next}` : ''}</p>}
+      {view.crew && view.people.length === 0 && <p>There is only you left at the moment. The others are inside, or gone.</p>}
       {view.link && <p>You answer to {view.link}</p>}
       {view.people.length > 0 && (
         <ul className="street-people">
@@ -116,12 +118,12 @@ export function CrimePanel({ game, onChange, onPlay }: { game: Game; onChange: (
   const grown = !ageRuleReason(game.sim, 'crimeOrganised');
   const inside = c.busy === 'prison';
 
-  const wayOut = actions.filter((a) => a.group === 'Another way' || WAY_OUT_IDS.has(a.id));
+  const wayOut = actions.filter((a) => a.group === 'Another way' || isWayOut(a.id));
   const running = c.active && c.rank >= 2 ? RUNNING.map((r) => ({ ...r, list: actions.filter((a) => a.group === r.group) })).filter((r) => r.list.length) : [];
   const grouped = new Set<string>([...RUNNING.map((r) => r.group), 'Another way']);
   // Taking somebody on is street work too: a beginner sees it once it is possible.
   const early = c.rank < 2 ? actions.filter((a) => a.id === 'crime_recruit' && a.available) : [];
-  const offers = [...actions.filter((a) => !grouped.has(a.group ?? '') && !WAY_OUT_IDS.has(a.id)), ...early];
+  const offers = [...actions.filter((a) => !grouped.has(a.group ?? '') && !isWayOut(a.id)), ...early];
   const used = c.lastActionDay !== undefined && s.day - c.lastActionDay < ACTION_COOLDOWN_DAYS;
   const involved = view.inLife || inside || Boolean(view.against);
 
@@ -167,7 +169,6 @@ export function CrimePanel({ game, onChange, onPlay }: { game: Game; onChange: (
             <h3>On offer this month</h3>
             {inside ? <p>Nothing. The work goes on without you.</p> : (
               <>
-                {c.active && !used && <p className="meta">{crimeBrief(game.sim).nextStep}</p>}
                 {used && <p>You have done your month’s work. The next chance is {formatDate(c.lastActionDay! + ACTION_COOLDOWN_DAYS, s.region)}.</p>}
                 <Moves {...common} actions={offers} empty={used ? undefined : <p>Nothing worth the risk has come up.</p>} />
               </>

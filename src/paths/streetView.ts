@@ -112,12 +112,12 @@ export function streetView(sim: Sim): StreetView {
     standing, inLife: c.active || Boolean(tie),
     ...(crew && tie ? { crew: { name: crewTitle(crew), ground: groundOf(sim, crew), you: withArticle(rankName(sim.content, crew, tie.rank)), since: yearOfDay(tie.joinedDay), ...(climb ? { next: climb } : {}) } } : {}),
     people,
-    ...(link && c.active ? { link: `${link.firstName} ${link.surname}, ${link.occupation ?? 'who supplies you'}${climb ? `. ${climb}` : '.'}` } : {}),
+    ...(link && c.active && !tie ? { link: `${link.firstName} ${link.surname}, ${link.occupation ?? 'who supplies you'}${climb ? `. ${climb}` : '.'}` } : {}),
     across, where,
     ...(against ? { against } : {}),
     ...(c.stash && c.stash.units > 0n ? { money: `${formatMoney(c.stash, { date: today })} in cash that has no explanation. If they come, it goes.` } : {}),
     carrying: st?.knife?.carrying ?? false,
-    ...(m ? { music: m.outDay !== undefined ? 'The music got you out. It still has you up at two in the morning, for better reasons.' : `As far as ${rungName(sim, m)}${m.releases.length ? `, with ${m.releases.length} track${m.releases.length === 1 ? '' : 's'} out` : ''}. ${sceneNow(sim) ? `Next: ${sceneNow(sim)!.ladder[m.rung + 1] ?? 'whatever comes after that'}.` : ''}` } : {}),
+    ...(m ? { music: m.outDay !== undefined ? 'The music got you out. It still has you up at two in the morning, for better reasons.' : `As far as ${rungName(sim, m)}${m.releases.length ? `, with ${m.releases.length} track${m.releases.length === 1 ? '' : 's'} out` : ''}. ${sceneNow(sim)?.ladder[m.rung + 1] ? `Next: ${sceneNow(sim)!.ladder[m.rung + 1]}.` : ''}` } : {}),
     news: (st?.news ?? []).filter((n) => today - n.day < 3 * 365 && (n.crewId === crew?.id || n.district === home || crewsNearIds(sim, home).has(n.crewId ?? ''))).slice(-3).reverse().map((n) => n.text),
   };
 }
@@ -133,5 +133,5 @@ export function jobWords(sim: Sim, actionId: string, risk: { heat: number; odds:
   const chance = risk.odds >= 0.78 ? 'Usually comes off.' : risk.odds >= 0.6 ? 'Comes off more often than not.' : risk.odds >= 0.45 ? 'About even.' : 'More likely to go wrong.';
   const noise = risk.heat >= 24 ? ' Every detective in the city would work it.' : risk.heat >= 13 ? ' It would be investigated properly.' : risk.heat >= 7 ? ' It would be written down.' : '';
   const hurt = risk.danger && risk.danger >= 0.05 ? ' Somebody could be hurt.' : '';
-  return `${place.label}.${owner} ${chance}${noise}${hurt}`;
+  return `${upper(place.label)}.${owner} ${chance}${noise}${hurt}`;
 }

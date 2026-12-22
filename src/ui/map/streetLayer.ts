@@ -28,14 +28,14 @@ export function districtStreets(sim: Sim, district: string): DistrictStreets {
   let yours = false;
   for (const cell of cells) {
     const now = state.get(cell.id);
-    const crew = crewById(sim, now?.heldBy);
+    const crew = crewById(sim, now?.ownerCrewId);
     if (now?.contested) contested = true;
     if (!crew || crew.foldedDay !== undefined) continue;
     const title = crewTitle(crew);
     if (crew.id === mine) yours = true;
     if (!names.includes(title)) names.push(title);
     const label = cell.label === district ? 'The middle of it' : cell.label;
-    lines.push(`${label}: ${crew.id === mine ? 'yours' : title}${now?.contested ? ', and somebody else wants it' : ''}.`);
+    lines.push(`${label}: ${crew.id === mine ? 'your crew' : title}${now?.contested ? ', and somebody else wants it' : ''}.`);
   }
   const news = (s.streets?.news ?? []).filter((n) => n.district === district && s.day - n.day < 2 * 365).slice(-2).reverse();
   for (const n of news) lines.push(n.text);
