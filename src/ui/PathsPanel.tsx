@@ -134,6 +134,32 @@ function groupActions(actions: PathActionView[]): [string, PathActionView[]][] {
   return [...groups].sort(([a], [b]) => (a === '' ? -1 : b === '' ? 1 : 0));
 }
 
+function ActionList({ actions, onAct, onPlay, playable }: { actions: PathActionView[]; onAct: (id: string) => void; onPlay?: (id: string) => void; playable: Record<string, string | null> }) {
+  return (
+    <>
+      {groupActions(actions).map(([group, list]) => (
+        <div className="path-actions" key={group || 'main'} role="group" aria-label={group || 'Actions'}>
+          {group && <h4 className="path-group">{group}</h4>}
+          {list.map((a) => {
+            const session = playable[a.id];
+            const reason = a.available ? undefined : a.reason ?? 'Not available now.';
+            return (
+              <div className={session && onPlay ? 'path-action' : 'path-action solo'} key={a.id}>
+                <Action label={a.label} hint={`${a.hint ?? ''}${a.available && session === null ? ' Left to chance: no minigame for this yet.' : ''}`.trim()} reason={reason} onClick={() => onAct(a.id)} />
+                {session && onPlay && (
+                  <button data-nav type="button" className="play-btn" disabled={!a.available} title="Play it yourself: how well you do decides how it goes." onClick={() => onPlay(a.id)}>
+                    Play it
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </>
+  );
+}
+
 function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; id: PathId; actions: PathActionView[]; onAct: (id: string) => void; onPlay?: (id: string) => void; playable: Record<string, string | null> }) {
   const path = game.state.player.paths[id];
   const label = PATH_LABELS[id];
@@ -172,31 +198,13 @@ function PathCard({ game, id, actions, onAct, onPlay, playable }: { game: Game; 
         </>
       )}
       {!touched && <p className="meta">{statusLine(game, id, path)}.</p>}
-      {groupActions(actions).map(([group, list]) => (
-        <div className="path-actions" key={group || 'main'} role="group" aria-label={group || 'Actions'}>
-          {group && <h4 className="path-group">{group}</h4>}
-          {list.map((a) => {
-            const session = playable[a.id];
-            const reason = a.available ? undefined : a.reason ?? 'Not available now.';
-            return (
-              <div className={session && onPlay ? 'path-action' : 'path-action solo'} key={a.id}>
-                <Action label={a.label} hint={`${a.hint ?? ''}${a.available && session === null ? ' Left to chance: no minigame for this yet.' : ''}`.trim()} reason={reason} onClick={() => onAct(a.id)} />
-                {session && onPlay && (
-                  <button data-nav type="button" className="play-btn" disabled={!a.available} title="Play it yourself: how well you do decides how it goes." onClick={() => onPlay(a.id)}>
-                    Play it
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ))}
+      <ActionList actions={actions} onAct={onAct} onPlay={onPlay} playable={playable} />
     </Group>
   );
 }
 
 /** The path dashboards with their actions. Pass `paths` to scope the panel to one workspace (fame, forces). */
-export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other lives', actionGroups }: { game: Game; onChange: () => void; onPlay?: (actionId: string) => void; paths?: readonly PathId[]; heading?: string; actionGroups?: readonly string[] }) {
+export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other lives', actionGroups, actionsOnly }: { game: Game; onChange: () => void; onPlay?: (actionId: string) => void; paths?: readonly PathId[]; heading?: string; actionGroups?: readonly string[]; /** Just the buttons: the page around them already says how things stand. */ actionsOnly?: boolean }) {
   const actions = game.pathActions();
   const playable = usePlayable(game, actions.map((a) => a.id));
   const locked = game.blocked || game.state.ended;
@@ -209,6 +217,12 @@ export function PathsPanel({ game, onChange, onPlay, paths, heading = 'Other liv
   // path actions available to simulation callers, but don't offer a bypass in UI.
   const entryActions = new Set(['crime_join', 'fame_start', 'military_enlist', 'military_commission', 'intel_apply']);
   const groupAllowed = (a: PathActionView) => !entryActions.has(a.id) && (!actionGroups || actionGroups.includes(a.group ?? ''));
+  if (actionsOnly) return (
+    <div className="paths-panel">
+      {locked && <p className="meta">Answer the card in front of you first.</p>}
+      {shown.map((id) => <ActionList key={id} actions={actions.filter((a) => a.path === id && groupAllowed(a)).map((a) => (locked ? { ...a, available: false, reason: a.reason ?? 'Answer the current card first.' } : a))} onAct={act} onPlay={locked ? undefined : onPlay} playable={playable} />)}
+    </div>
+  );
   return (
     <div className="paths-panel">
       <h3 className="drawer-sub">{heading}</h3>

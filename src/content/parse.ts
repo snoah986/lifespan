@@ -101,6 +101,8 @@ interface ParsedDoc {
 }
 
 /** Grammar roots invoked from engine code rather than content templates. Keep in sync with system calls to `write()`. */
+/** Rule families looked up by name at runtime (systems/fameLayer.ts, systems/socialLife.ts; their tests check each name). */
+const RUNTIME_GRAMMAR_PREFIXES = ['headline_', 'press_label_', 'social_'] as const;
 const RUNTIME_GRAMMAR_ROOTS = new Set([
   'birth_line', 'new_school_feeling', 'parent_pride', 'eleven_plus_fail_reaction', 'leaving_school_mood',
   'job_search_intro', 'first_day_at_work', 'keep_looking_line', 'promotion_line', 'dismissal_line',
@@ -573,7 +575,7 @@ export function crossCheck(
 
   // Grammar rules must be referenced by content or an explicit runtime template root.
   for (const rule of content.grammarRules.keys()) {
-    if (!usedRules.has(rule) && !RUNTIME_GRAMMAR_ROOTS.has(rule)) {
+    if (!usedRules.has(rule) && !RUNTIME_GRAMMAR_ROOTS.has(rule) && !RUNTIME_GRAMMAR_PREFIXES.some((prefix) => rule.startsWith(prefix))) {
       const owner = files.find((f) => f.file === ruleOwner.get(rule));
       if (owner) err(owner, ['rules', rule], `unreferenced grammar rule "${rule}"`);
     }

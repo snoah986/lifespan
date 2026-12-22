@@ -8,6 +8,7 @@ import { SchoolPanel } from './SchoolPanel';
 import { CareerPanel } from './CareerPanel';
 import { CrimePanel } from './CrimePanel';
 import { PublicLifePanel } from './PublicLifePanel';
+import { HeadlineStrip } from './fame/HeadlineStrip';
 import { PhonePage, ShopPage, SocialPage } from './PhoneSocialShop';
 import '../systems/phoneSocialShop';
 import { PropertyPanel } from './PropertyPanel';
@@ -333,9 +334,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'market' && <JobMarketPage game={game} onChange={refresh} />}
               {activePage === 'doors' && <DoorsPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'career' && <CareerPanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} />}
-              {activePage === 'phone' && <PhonePage game={game} onChange={refresh} />}
-              {activePage === 'social' && <SocialPage game={game} onChange={refresh} />}
+              {activePage === 'fame' && <PublicLifePanel game={game} onChange={refresh} onPlay={startPathSession} onPage={changePage} />}
+              {activePage === 'phone' && <PhonePage game={game} onChange={refresh} onPage={changePage} />}
+              {activePage === 'social' && <SocialPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'shop' && <ShopPage game={game} onChange={refresh} />}
               {activePage === 'football' && <FootballWorkspace game={game} onChange={refresh} />}
               {activePage === 'crime' && <CrimePanel game={game} onChange={refresh} onPlay={startPathSession} />}
@@ -423,6 +424,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
         <main className={`frame-page page-${activePage}`} key={activePage} role="region" aria-label={PAGE_LABEL[activePage]}>
           {TAKEOVER_PAGES.has(activePage) ? <PathTakeover game={game} page={activePage} onExit={() => changePage('feed')} siblings={sections.find((sec) => sec.id === section)?.pages} onPage={changePage}>{pageBody}</PathTakeover> : pageBody}
         </main>
+        <HeadlineStrip game={game} onChange={refresh} onPage={changePage} />
         {actionToast && (
           <div className="action-toast" role="status" aria-live="polite">
             <span>{actionToast}</span>

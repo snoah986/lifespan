@@ -10,6 +10,7 @@ import { estateValue } from '../../engine/annals';
 import { formatMoney } from '../../engine/money';
 import { ageOf, fullName, isAlive } from '../../engine/sim';
 import type { GameState, Npc } from '../../engine/state';
+import { isKnown } from '../../systems/fameLayer';
 import { careerById } from '../../data/careers';
 import { stageWord } from '../kit';
 import { relationLabel } from './dossier';
@@ -174,12 +175,13 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       };
     }
     case 'fame': {
-      const last = s.annals?.at(-1);
+      const known = isKnown({ state: s });
+      const running = (s.press?.scandals ?? []).filter((x) => x.stage !== 'gone' && x.stage !== 'fading').length;
       return {
-        kicker: 'Work',
-        title: 'Public life',
-        line: last && last.fanbase > 0 ? 'People who have never met you have opinions about you.' : 'Nobody outside your own street knows your name. Yet.',
-        facts: [word('opinion', last?.reputation ?? 0, 'Reputation'), { label: 'Fans', value: String(last?.fanbase ?? 0) }, { label: 'Clout', value: String(last?.clout ?? 0) }],
+        kicker: 'Public life',
+        title: known ? 'People know who you are' : 'Fame',
+        line: known ? (running ? 'And this month they have something to say about it.' : 'People who have never met you have opinions about you.') : 'Nobody outside your own street knows your name. Yet.',
+        facts: [],
         faces: [],
       };
     }

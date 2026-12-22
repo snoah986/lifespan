@@ -2,6 +2,7 @@
  * The left rail (docs/UI_DESIGN.md): eight groups, each with its pages, each group with its accent colour. Pure data
  * and gating, so which pages a life can see is testable without a DOM. Page ids are the panel keys Play renders.
  */
+import { yearOfDay } from '../../engine/calendar';
 import { ageOf } from '../../engine/sim';
 import type { GameState } from '../../engine/state';
 
@@ -77,9 +78,16 @@ export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
   }
   if (out.has('politics')) out.add('war');
   if (!s.phone) out.delete('phone');
-  if (!s.phone && !s.shop?.owned.some((id) => id === 'laptop' || id === 'tablet')) out.delete('social');
+  if (!canGoOnline(s)) out.delete('social');
   if (v.later.length) out.add('later');
   return out;
+}
+
+/** There is somewhere to go online (1985: the first boards) and something to do it with, or an account already. */
+function canGoOnline(s: GameState): boolean {
+  if (s.social?.accounts.length) return true;
+  if (yearOfDay(s.day) < 1985) return false;
+  return Boolean(s.phone && /smartphone|keyboard/.test(s.phone.deviceId)) || Boolean(s.shop?.owned.some((id) => id === 'laptop' || id === 'tablet'));
 }
 
 /** Pages a life can open but does not need in the menu: found under Doors until they are part of it. */

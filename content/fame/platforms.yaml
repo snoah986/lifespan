@@ -1,0 +1,97 @@
+# Social platforms by era: parody names on real launch dates (docs/research/fame/phones_platforms.md §2).
+# Age rules, verification rules and what each app rewards live beside the simulation in src/systems/platformRules.ts.
+kind: platforms
+id: platforms_by_era
+platforms:
+  - id: message_board
+    name: The Noticeboard
+    kind: forum
+    launchYear: 1985
+    fadeYear: 2009
+    features: [profile, groups, dms]
+    needs: [internet]
+    countries: [UK, US, DE]
+    confidence: low
+    sources: [{ title: "Phones and platforms: sourced history, Platform-era map", publisher: LIFESPAN research brief C-FM-01, note: "The brief says bulletin boards and forums exist in the 1980s–90s and gives no single launch date; the years here are a reading of that, not a record." }]
+  - id: my_corner
+    name: MyCorner
+    kind: music
+    launchYear: 2003
+    fadeYear: 2012
+    features: [profile, photos, dms, groups]
+    needs: [internet]
+    countries: [US, UK, DE]
+    confidence: medium
+    sources: [{ title: Myspace, publisher: Wikipedia, url: "https://en.wikipedia.org/wiki/Myspace", note: "First version ready August 2003; UK version announced January 2006; losing users fast by 2011." }]
+  - id: friend_circle
+    name: Friend Circle
+    kind: social_network
+    launchYear: 2004
+    features: [profile, photos, long_video, groups, dms, reposts, verification, brand_deals, live]
+    needs: [internet]
+    countries: [US, UK, DE]
+    confidence: high
+    sources: [{ title: Facebook, publisher: Wikipedia, url: "https://en.wikipedia.org/wiki/Facebook", note: "Founded 4 February 2004 as a college network; open to the public later." }]
+  - id: viewtube
+    name: ViewTube
+    kind: video
+    launchYear: 2005
+    features: [profile, long_video, live, verification, creator_fund, brand_deals, subscriptions]
+    needs: [internet]
+    countries: [US, UK, DE]
+    confidence: high
+    sources: [{ title: YouTube, publisher: Wikipedia, url: "https://en.wikipedia.org/wiki/YouTube", note: Founded 14 February 2005. }]
+  - id: chirper
+    name: Chirper
+    kind: social_network
+    launchYear: 2006
+    features: [profile, photos, reposts, trends, dms, verification, brand_deals]
+    needs: [internet]
+    countries: [US, UK, DE]
+    confidence: high
+    sources: [{ title: Twitter, publisher: Wikipedia, url: "https://en.wikipedia.org/wiki/Twitter", note: "Launched 2006; changed hands in 2022 and changed its name in 2023." }]
+  - id: loop
+    name: Loop
+    kind: photo
+    launchYear: 2010
+    features: [profile, photos, short_video, stories, live, dms, trends, verification, brand_deals]
+    needs: [internet, apps, camera]
+    countries: [US, UK, DE]
+    confidence: high
+    sources: [{ title: Instagram, publisher: Wikipedia, url: "https://en.wikipedia.org/wiki/Instagram", note: Launched October 2010. }]
+  - id: blink
+    name: Blink
+    kind: messaging
+    launchYear: 2011
+    features: [photos, stories, dms]
+    needs: [internet, apps, camera]
+    countries: [US, UK, DE]
+    confidence: high
+    sources: [{ title: Timeline of social media, publisher: Wikipedia, url: "https://en.wikipedia.org/wiki/Timeline_of_social_media", note: "A disappearing-picture app launched in 2011." }]
+  - id: ditto
+    name: Ditto
+    kind: short_video
+    launchYear: 2016
+    features: [profile, short_video, live, trends, dms, verification, creator_fund, brand_deals, tips]
+    needs: [internet, apps, camera, video]
+    countries: [US, UK, DE]
+    confidence: medium
+    sources: [{ title: Timeline of social media, publisher: Wikipedia, url: "https://en.wikipedia.org/wiki/Timeline_of_social_media", note: "Short-video platform, launched 2016." }]
+  - id: commons
+    name: Commons
+    kind: social_network
+    launchYear: 2023
+    features: [profile, photos, reposts, dms]
+    needs: [internet]
+    countries: [US, UK, DE]
+    confidence: medium
+    sources: [{ title: Timeline of social media, publisher: Wikipedia, url: "https://en.wikipedia.org/wiki/Timeline_of_social_media", note: "Alternative microblogs opened in closed beta in 2023." }]
+  - id: murmur
+    name: Murmur
+    kind: streaming
+    launchYear: 2033
+    features: [profile, live, dms, trends, verification, brand_deals, tips]
+    needs: [internet, apps]
+    countries: [US, UK, DE]
+    confidence: low
+    sources: [{ title: "Invented for the game: not a historical fact", publisher: LIFESPAN, note: "After 2026 every platform is fiction (phones_platforms.md §3.8)." }]
