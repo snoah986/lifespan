@@ -20,7 +20,7 @@ may split its own ticket into new rows directly below it, in the same milestone.
 | A-M2-06 | M2 | A | Contacts & Leverage book on the favour/grudge ledger | REVIEW | feat/a-m2-06-contacts-leverage |
 | A-M2-07 | M2 | A | Causality across generations | REVIEW | feat/a-m2-07-cross-generation-causality |
 | A-M2-08 | M2 | A | Sealed ancestor folder in the save | REVIEW | feat/a-m2-08-sealed-ancestor-folder |
-| A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | TODO | |
+| A-BUG-01 | Standing | A | Evening Courier shows an out-of-date front page | REVIEW | fix/a-bug-01-courier-front-page |
 | A-BUG-02 | Standing | A | Save migration resets inflated snitch risk | TODO | |
 | A-S-01 | Standing | A | Post the list of events that never fire (500 lives) in HANDOFF for C | TODO | |
 | B-S-01 | Standing | B | Sound: SFX, era music, mute and volume | DONE | feat/b-round2 |

@@ -4,7 +4,7 @@
  */
 import type { Game } from '../engine/game';
 import { yearOfDay } from '../engine/calendar';
-import { paperName } from '../engine/anchors';
+import { frontPageHeadlines, paperName } from '../engine/anchors';
 import { crackdownActive } from '../engine/worldView';
 import { CYCLE_LABELS, CYCLE_NOTES, macroState, policyRateBp } from '../world/cycles';
 import { Group, PanelHead, Pill, Pills } from './kit';
@@ -19,7 +19,7 @@ function unrestWord(bp: number): string {
 
 export function WorldPanel({ game }: { game: Game }) {
   const s = game.state;
-  const headlines = [...(s.headlines ?? [])].reverse().slice(0, 30);
+  const headlines = frontPageHeadlines(s);
   const anchors = s.anchorLog ?? [];
   const mood = unrestWord(s.policyModifiers.unrestBp);
   const macro = macroState(s);

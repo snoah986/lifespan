@@ -225,3 +225,9 @@ Files: `src/systems/ancestorFolder.ts`, `src/systems/ancestorFolder.test.ts`, `s
 Checks: focused ancestor folder + heir 5 tests passed; `npm run typecheck` exit 0; `npm test` 204 files / 1536 tests passed; `npm run validate:content` exit 0 (104 files, 974 events); observer (50 lives, seed demo) 1762.6 ms/life before (main run) and 1763.4 ms/life (88.2 s total) after, 0.16 descendants per life, wills 90.0%, heir packets 1, 0.00 missing text (same bands as before).
 Assumed: a folder keeps the full snapshot (no file-size trimming) with the newest 10 ancestors; the snapshot is rebuilt on each seal for the same ancestor (idempotent); `continueAsHeir` never overwrites an existing sealed folder.
 Next: M2 lane A rows are in REVIEW; pick up standing bugs / next board rows.
+### 2026-12-21 — A-BUG-01 Evening Courier front page — REVIEW
+Did: added `frontPageHeadline(state)` and `frontPageHeadlines(state, limit)` to `src/engine/anchors.ts`: the front page is the latest headline dated on or before today (ties go to the most recently added), never a future-dated edition. Wired the World panel's Evening Courier list and the world page hero to use those helpers instead of array position `.at(-1)` / blind reverse. Added test coverage in `src/engine/anchors.test.ts`.
+Files: `src/engine/anchors.ts`, `src/engine/anchors.test.ts`, `src/ui/WorldPanel.tsx`, `src/ui/frame/pageHeroModel.ts`, docs.
+Checks: `npm run typecheck` exit 0; `npm test` 203 files / 1534 passed; `npm run validate:content` exit 0; observer pending on PR branch.
+Assumed: headlines can be out of order or dated after today in migrated/legacy saves; the engine helper is the single front-page lookup for UI callers.
+Next: A-BUG-02, A-S-01.

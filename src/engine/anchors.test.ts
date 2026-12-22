@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from './creation';
 import { Game } from './game';
-import { breakAnchor } from './anchors';
+import { breakAnchor, frontPageHeadline, frontPageHeadlines } from './anchors';
 import { anchorWeightBoost, anchorsReferenced, worldField } from './worldView';
 import { applyEffects, isEligible, syncHistoricalLaws } from './events';
 import { check } from './sim';
@@ -124,6 +124,20 @@ describe('world state anchors', () => {
     expect(game.state.headlines!.some((h) => h.kind === 'counterfactual' && h.historyId === 'right_to_buy_1980')).toBe(true);
     const chronicle = buildChronicle(game.state);
     expect(chronicle.sections.some((s) => s.heading === 'How history diverged')).toBe(true);
+  });
+
+  it('front page takes the latest headline on or before today, never a future edition', () => {
+    const game = adult('front-page');
+    const s = game.state;
+    s.headlines = [
+      { day: s.day - 400, kind: 'divergence', title: 'Old news', text: '' },
+      { day: s.day + 30, kind: 'divergence', title: 'Tomorrow', text: '' },
+      { day: s.day - 2, kind: 'divergence', title: 'Recent', text: '' },
+    ];
+    expect(frontPageHeadline(s)?.title).toBe('Recent');
+    expect(frontPageHeadlines(s).map((h) => h.title)).toEqual(['Recent', 'Old news']);
+    s.headlines.push({ day: s.day, kind: 'counterfactual', title: 'Today', text: '', historyId: 'x', anchor: 'x' });
+    expect(frontPageHeadline(s)?.title).toBe('Today');
   });
 
   it('break_anchor effects go through the same record', () => {
