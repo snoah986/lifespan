@@ -231,6 +231,22 @@ export const HARNESS_GAMES: readonly HarnessGame[] = [
       { id: 'parole_board_1990s', jobId: 'resettlement_officer', label: "Applicant's advocate", palette: '1990s' },
     ]),
   },
+  {
+    archetype: 'placement_puzzle',
+    moduleId: 'placement_puzzle',
+    name: 'Placement Puzzle',
+    blurb: 'Pack the bay under rules: fragile pieces stay clear above, heavy pieces sit on the floor.',
+    pointer: true,
+    attributes: { ...COMMON_ATTRIBUTES },
+    skins: skins([
+      { id: 'warehouse_loading_1950s', jobId: 'warehouse_hand', label: 'Warehouse hand', palette: '1950s' },
+      { id: 'shop_window_1960s', jobId: 'window_dresser', label: 'Window dresser', palette: '1960s' },
+      { id: 'composing_room_1970s', jobId: 'typesetter', label: 'Typesetter', palette: '1970s' },
+      { id: 'circuit_board_1980s', jobId: 'electronics_assembler', label: 'Electronics assembler', palette: '1980s' },
+      { id: 'cargo_packing_1990s', jobId: 'freight_handler', label: 'Freight handler', palette: '1990s' },
+      { id: 'display_staging_2020s', jobId: 'display_designer', label: 'Display designer', palette: '2020s' },
+    ]),
+  },
 ];
 
 export function findHarnessGame(archetype: string): HarnessGame | undefined {
