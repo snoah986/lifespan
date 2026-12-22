@@ -14,6 +14,7 @@ import { CLEARANCE_LABELS, MAX_RANK, rankTitle } from '../paths/types';
 import {
   CAREER_MOVES,
   QUICK_GIGS,
+  careerMoveBlocker,
   careerPowerMove,
   careerReceipts,
   careerSpotlight,
@@ -103,7 +104,7 @@ function PowerPlays({ game, onChange }: { game: Game; onChange: () => void }) {
     onChange();
   };
   return (
-    <Group title="On-the-job power plays" meta="Once each, whenever you like" collapsible open>
+    <Group title="On-the-job power plays" meta="One a month" collapsible open>
       <p className="meta">Small moves that change how the job sees you. They cost stress, favours or a little goodwill.</p>
       {note && <p className="shift-note">{note}</p>}
       <div className="power-plays">
@@ -112,7 +113,7 @@ function PowerPlays({ game, onChange }: { game: Game; onChange: () => void }) {
             key={id}
             label={CAREER_MOVES[id].label}
             hint={CAREER_MOVES[id].hint}
-            reason={!job ? 'You need a job first.' : locked ? 'Answer the card in front of you first.' : undefined}
+            reason={!job ? 'You need a job first.' : locked ? 'Answer the card in front of you first.' : careerMoveBlocker(game.sim, id)}
             onClick={() => play(id)}
           />
         ))}

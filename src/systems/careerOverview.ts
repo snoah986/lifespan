@@ -3,6 +3,7 @@
  * four on-the-job power plays. Pure (except for the moves, which change the job and write to the log), so the UI reads
  * the same numbers the tests do.
  */
+import { YEAR, pace, tooSoon } from '../engine/pace';
 import { minimumAge, type AgeRuleId } from '../engine/ageRules';
 import { yearOfDay, yearsBetween } from '../engine/calendar';
 import { log } from '../engine/events';
@@ -151,6 +152,11 @@ export const CAREER_MOVES: Record<CareerMove, { label: string; hint: string }> =
   raise: { label: 'Push for a raise', hint: 'A meeting, a number and your record on the table.' },
 };
 
+/** One move a month, and one pay talk a year (undefined = go ahead). */
+export function careerMoveBlocker(sim: Sim, move: CareerMove): string | undefined {
+  return (move === 'raise' ? tooSoon(sim, 'career_raise', YEAR) : undefined) ?? tooSoon(sim, 'career_move');
+}
+
 /**
  * One on-the-job power play. Changes the job and writes a receipt the Career tab and interviews read.
  * Returns the outcome text for the UI to show at once.
@@ -160,6 +166,10 @@ export function careerPowerMove(sim: Sim, move: CareerMove): string {
   const p = s.player;
   const job = p.job;
   if (!job) return 'There is no job to play politics in.';
+  const soon = careerMoveBlocker(sim, move);
+  if (soon) return soon;
+  pace(sim, 'career_move');
+  if (move === 'raise') pace(sim, 'career_raise', YEAR);
   const career = careerById(job.careerId);
   const role = career ? career.titles[job.level] : 'your job';
   const boss = Object.values(s.npcs).find((n) => n.isBoss && n.deathDay === undefined && n.context === 'work');

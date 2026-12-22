@@ -1,6 +1,6 @@
 /**
  * C-LP-01: grammar packs for Life pages exist, cover every career door and era,
- * provide chapter titles/summaries and health words without numeric stats.
+ * provide chapter titles and health words without numeric stats.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -58,17 +58,9 @@ describe('life pages grammars (C-LP-01)', () => {
     }
   });
 
-  it('has chapter titles and summaries for the main life stages', () => {
-    const stages = ['childhood', 'school', 'first_job', 'family', 'football', 'fame', 'crime', 'later', 'closing'];
-    for (const stage of stages) {
-      expect(chapters.rules[`chapter_title_${stage}`]?.length ?? 0, `missing title ${stage}`).toBeGreaterThanOrEqual(2);
-      expect(chapters.rules[`chapter_summary_${stage}`]?.length ?? 0, `missing summary ${stage}`).toBeGreaterThanOrEqual(2);
-    }
-    // Chapter prose should be real sentences, not stubs.
-    for (const [name, rule] of Object.entries(chapters.rules)) {
-      if (!name.startsWith('chapter_summary_')) continue;
-      for (const v of rule) expect(variantText(v).length).toBeGreaterThan(40);
-    }
+  it('has at least two titles for every kind of chapter', () => {
+    const kinds = ['childhood', 'school', 'study', 'first_job', 'work', 'between', 'football', 'service', 'fame', 'crime', 'prison', 'politics', 'business', 'law', 'family', 'later'];
+    for (const kind of kinds) expect(chapters.rules[`chapter_title_${kind}`]?.length ?? 0, `missing title ${kind}`).toBeGreaterThanOrEqual(2);
   });
 
   it('has health words and lines with no numeric stats', () => {

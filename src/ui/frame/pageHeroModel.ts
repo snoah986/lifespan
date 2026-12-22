@@ -3,6 +3,7 @@
  * things stand, a row of facts in words (the number on hover) and, where people matter, their faces. Pure, so each
  * page's summary is tested headlessly. Only visible facts appear: no hidden traits (AGENTS.md invariant 6).
  */
+import { cityName } from '../../world/countries';
 import { frontPageHeadline } from '../../engine/anchors';
 import { yearOfDay } from '../../engine/calendar';
 import { estateValue } from '../../engine/annals';
@@ -86,7 +87,7 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       return {
         kicker: 'You',
         title: 'How you live',
-        line: `${p.neighbourhood}, ${s.city === 'london' ? 'London' : 'New York'}. ${TENURE[p.assets?.housing.tenure ?? 'renting'] ?? 'Renting'}.`,
+        line: `${p.neighbourhood}, ${cityName(s.city)}. ${TENURE[p.assets?.housing.tenure ?? 'renting'] ?? 'Renting'}.`,
         facts: [word('stress', p.stress, 'Stress'), word('happiness', p.happiness, 'Mood'), money(s, 'In hand', p.money)],
         faces: [],
       };
@@ -242,7 +243,7 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       const bent = s.annals?.at(-1)?.divergences ?? 0;
       return {
         kicker: 'The world',
-        title: `${s.city === 'london' ? 'London' : 'New York'}, ${yearOfDay(s.day)}`,
+        title: `${cityName(s.city)}, ${yearOfDay(s.day)}`,
         line: latest ? `Latest: ${latest.title}.` : 'A quiet year in the papers.',
         facts: [
           { label: 'Year', value: String(yearOfDay(s.day)) },

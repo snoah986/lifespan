@@ -4,6 +4,7 @@
  * forces budget); commanders plan campaigns. Every turn and order resolves through the shared action flow on the
  * `political` stream and writes an Inbox entry when something happens.
  */
+import { pace, tooSoon } from '../engine/pace';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { log } from '../engine/events';
 import { clamp, newId, type Sim } from '../engine/sim';
@@ -269,6 +270,10 @@ const turnHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
   if (campaign.phase === 'peace_talks' || campaign.phase === 'ended') {
     return { ok: false, outcome: 'peace_pending', text: 'The campaign is waiting on peace talks.', tags: ['war', 'waiting'] };
   }
+  // A month of war takes a month, whoever gives the order.
+  const soon = tooSoon(sim, `war:${war.id}`);
+  if (soon) return refuse('too_soon', soon);
+  pace(sim, `war:${war.id}`);
   const country = targetOf(war);
   const f = politicsForces(sim);
   // Politics decides the overall budget; a changed budget feeds directly into this month's supply and odds.
@@ -369,6 +374,7 @@ const turnHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
     log(sim, { kind: 'milestone', title: `Defeat in ${country.name}`, text: inbox.text, significance: 5, eventId: 'war_defeat' });
   } else if (goalMet(campaign) || campaign.enemyStrength <= 35 || war.weariness >= 55) {
     campaign.phase = 'peace_talks';
+    campaign.talksSince = s.day;
     campaign.peaceOffered = true;
     if (!unlawful) {
       outcome = 'peace_talks_open';
@@ -491,12 +497,21 @@ export function peaceDeal(sim: Sim, warId: string, terms: 'ceasefire' | 'status_
   });
 }
 
+/** How long talks run before both sides sign a ceasefire by themselves. */
+const TALKS_DAYS = 120;
+
 /** Monthly campaign tick: every active war resolves one turn through the shared action flow. */
 export function warTick(sim: Sim): void {
   for (const war of sim.state.world?.wars ?? []) {
     if (war.endedDay !== undefined) continue;
     const campaign = ensureWarCampaign(sim, war);
-    if (campaign.phase === 'peace_talks' || campaign.phase === 'ended') continue;
+    if (campaign.phase === 'peace_talks') {
+      // Talks end with or without the player: a few months, then a ceasefire.
+      campaign.talksSince ??= sim.state.day;
+      if (sim.state.day - campaign.talksSince >= TALKS_DAYS) resolveAction(sim, { system: 'war', kind: 'peace_deal', actor: { type: 'system', name: 'the negotiators' }, origin: 'monthly_tick', inputs: { warId: war.id, terms: 'ceasefire' }, stream: 'political', refs: { warIds: [war.id] } });
+      continue;
+    }
+    if (campaign.phase === 'ended') continue;
     resolveAction(sim, {
       system: 'war',
       kind: 'resolve_turn',

@@ -75,6 +75,8 @@ function nextCycle(current: MacroCycle, confidence: number, atWar: boolean, rng:
   if (current === 'wartime') return 'recovery';
   if (current === 'boom' && confidence >= 68 && rng.chance(0.32)) return 'inflation';
   if (current === 'inflation' && confidence < 46 && rng.chance(0.45)) return 'recession';
+  // Prices do not run for ever: rates bite, and it ends softly or in a slump. Two or three years on average (this runs yearly).
+  if (current === 'inflation' && rng.chance(0.4)) return confidence < 62 ? 'recession' : 'recovery';
   if (current === 'recession' && confidence < 26 && rng.chance(0.35)) return 'crash';
   if (current === 'recession' && confidence > 52) return 'recovery';
   if (current === 'crash' && confidence > 34) return 'recovery';

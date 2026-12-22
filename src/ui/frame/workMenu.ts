@@ -11,6 +11,7 @@ import { currentOffice } from '../../paths/politics';
 import { militaryRules } from '../../systems/military';
 import { byRegion } from '../../world/countries';
 import { roomFor, type CommitmentKind } from '../../systems/week';
+import { offeredDoors } from '../../systems/careerDoors';
 import type { PageDef, PageId } from './sections';
 
 /** Where each part of the week is run from. */
@@ -96,7 +97,7 @@ export function workMenu(game: Game, later: readonly string[] = []): WorkMenu {
     if (!pages.some((x) => x.id === id)) pages.push({ id, label: item.label });
   }
   if (careerOpen && age >= 13 && !p.retired) pages.push({ id: 'market', label: 'Job market' });
-  const doors = openDoors(game).filter((d) => !d.noRoom).length;
+  const doors = openDoors(game).filter((d) => !d.noRoom).length + offeredDoors(game.sim).length;
   if (doors > 0) pages.push({ id: 'doors', label: `Doors (${doors})` });
   return { pages, more };
 }

@@ -338,7 +338,16 @@ export function quickJumpItems(tabs: readonly string[], labels: Record<string, s
 export function filterQuickJump(items: readonly QuickJumpItem[], query: string): QuickJumpItem[] {
   const q = query.trim().toLowerCase();
   if (!q) return [...items];
-  return items.filter((i) => `${i.label} ${i.hint} ${i.keywords.join(' ')}`.toLowerCase().includes(q));
+  // The page called that comes first; then pages about it; then the rest of its section.
+  const rank = (i: QuickJumpItem): number => {
+    const label = i.label.toLowerCase();
+    if (label === q || i.tab === q) return 0;
+    if (label.startsWith(q)) return 1;
+    if (label.includes(q)) return 2;
+    if (i.hint.toLowerCase().includes(q)) return 3;
+    return i.keywords.join(' ').includes(q) ? 4 : 9;
+  };
+  return items.map((i, at) => ({ i, at, r: rank(i) })).filter((x) => x.r < 9).sort((a, b) => a.r - b.r || a.at - b.at).map((x) => x.i);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

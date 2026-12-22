@@ -42,6 +42,8 @@ import '../systems/lawBench';
 import '../systems/spy';
 import { tickIncidentInvestigations } from '../systems/investigation';
 import { partnerMonthly } from '../systems/partner';
+import { careerDoorsMonthly } from '../systems/careerDoors';
+import { chaptersMonthly, closeChapters } from './chapters';
 import { familyDebtMonthly } from '../systems/family';
 import { dateAppMonthly } from '../systems/dateApp';
 import { ventureMonthly } from '../systems/venture';
@@ -707,6 +709,8 @@ export class Game {
       partnerMonthly(sim);
       dateAppMonthly(sim);
       familyDebtMonthly(sim);
+      careerDoorsMonthly(sim, monthIndex(from) + m + 1);
+      chaptersMonthly(sim);
       ventureMonthly(sim);
       studioMonthly(sim);
       this.push(...monthlyDepth(sim));
@@ -988,6 +992,7 @@ export class Game {
     p.deathCause = cause;
     sealLegacy(sim);
     recordAnnal(sim, playerAge(sim));
+    closeChapters(sim);
     s.ended = true;
     this.settleEstate();
     transferHeir(sim);

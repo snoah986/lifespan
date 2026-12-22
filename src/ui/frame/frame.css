@@ -410,6 +410,9 @@ button.stat-word:hover:not(:disabled) { background: var(--accent-soft); }
 .takeover-pills .tone-bad dd, .takeover-pills .tone-danger dd { color: var(--bad); }
 .takeover-pills .tone-good dd { color: var(--good); }
 .takeover-pills .tone-warn dd { color: var(--warn); }
+.takeover-pages { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0 0; }
+.takeover-pages button { padding: 0.5rem 1rem; background: none; border: 1px solid var(--accent-line); border-radius: 999px; color: var(--ink-dim); font: inherit; cursor: pointer; }
+.takeover-pages button.on { color: var(--ink); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .takeover-exit { position: relative; z-index: 1; padding: 0.6rem 1.1rem; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--accent-line); color: var(--ink); font: inherit; cursor: pointer; }
 .takeover-body:not(.path-active) .takeover-title { opacity: 0.85; }
 

@@ -56,6 +56,9 @@ export const isAlive = (p: Person): boolean => p.deathDay === undefined;
 export const fullName = (p: Person): string => `${p.firstName} ${p.surname}`;
 export const pronounsFor = (sex: Sex): Pronouns => (sex === 'female' ? 'she' : 'he');
 
+/** "a teacher", "an electrician". */
+export const withArticle = (noun: string): string => `${/^[aeiou]/i.test(noun) && !/^(uni|use|eu)/i.test(noun) ? 'an' : 'a'} ${noun}`;
+
 export function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n));
 }

@@ -168,7 +168,7 @@ export function streetRecord(sim: Sim): StreetRecord | undefined {
 // ---------------------------------------------------------------------------------------------------------------------
 // Outcome tags
 
-const COSTLY = /risk|heat|stress|caught|howler|record|ends/i;
+const COSTLY = /risk|heat|stress|caught|howler|record|\bends\b/i;
 
 /** How a tag reads at a glance: a gain, a cost, or plain information. "+Police heat" is a cost, not a gain. */
 export function tagTone(tag: string): 'good' | 'bad' | 'neutral' {

@@ -146,12 +146,12 @@ BLOCKED(X-FM-01) wait for Claude Code's contracts.
 | ID | Area | Lane | Task | Status | Notes |
 |----|------|------|------|--------|-------|
 | X-LP-01 | Life pages | X | Contracts: door record, chapter record + schemas | DONE | |
-| A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | TODO | |
-| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | TODO | |
-| B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | TODO | |
+| A-LP-01 | Life pages | A | Door engine: notable engine becomes door source (opener NPC, reason, expiry, hidden fit); hand-offs to sport, crime, music | DONE | claude/pensive-ptolemy-tp1kae (careerDoors.ts: a named person puts you up for a job) |
+| A-LP-02 | Life pages | A | Chapters: split life log into chapters with key events; Moving abroad engine (visas, tax, family left behind) | IN PROGRESS | chapters done; moving abroad still to build |
+| B-LP-01 | Life pages | B | Doors list under Work; delete Notable careers grid and its tabs | DONE | claude/pensive-ptolemy-tp1kae (with A-LP-01) |
 | B-LP-02 | Life pages | B | Profile: portrait, attribute words, reputation, people who matter, objectives as wishes, rivals | DONE | feat/b-round2 |
 | B-LP-03 | Life pages | B | Health and mind page: body, mind, vices, addiction, doctors, therapy, fitness — all in words | DONE | feat/b-round2 |
-| B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | TODO | |
+| B-LP-04 | Life pages | B | Life story as chapters; full log behind a link; remove big charts | DONE | claude/pensive-ptolemy-tp1kae (LifeStoryPage) |
 | B-LP-05 | Life pages | B | Lifestyle split: laundering + exile to crime screen, parties to fame, Moving abroad, style and possessions; age-gated | DONE | feat/b-round2 |
 | C-LP-01 | Life pages | C | Grammars: door offers per career and era, chapter titles and summaries, health words | DONE | content/c-round2 |
 

@@ -107,6 +107,10 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   delete next.partner;
   delete next.dateApp;
   delete next.teenLove;
+  // Their own book, and their own offers.
+  delete next.chapters;
+  delete next.doors;
+  delete next.paced;
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.
   delete next.npcs[heirId];
   relabelFamily(next, heirId);

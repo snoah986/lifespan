@@ -3,6 +3,7 @@
  * assets are real NPCs; each mission offers a lawful and an unlawful method; exposure creates an espionage incident
  * through the shared action flow and brings diplomatic fallout (sanctions, tension).
  */
+import { pace } from '../engine/pace';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
@@ -17,7 +18,20 @@ export const SPY_RUN_ACTION = 'run_mission';
 
 export type SpyMethod = 'lawful' | 'unlawful';
 
-const TENSION_TARGETS = ['Soviet Union', 'China', 'Iran', 'North Korea', 'Syria', 'a rival power'];
+/** Places an agency worried about, by the years it worried about them. */
+const TENSION_TARGETS: readonly { name: string; from: number; to: number }[] = [
+  { name: 'Soviet Union', from: 1945, to: 1991 },
+  { name: 'China', from: 1949, to: 2100 },
+  { name: 'North Korea', from: 1950, to: 2100 },
+  { name: 'East Germany', from: 1949, to: 1990 },
+  { name: 'Cuba', from: 1960, to: 1991 },
+  { name: 'Libya', from: 1970, to: 2011 },
+  { name: 'Iran', from: 1979, to: 2100 },
+  { name: 'Iraq', from: 1980, to: 2011 },
+  { name: 'Russia', from: 1992, to: 2100 },
+  { name: 'Syria', from: 2011, to: 2100 },
+];
+const targetsIn = (year: number): string[] => TENSION_TARGETS.filter((t) => year >= t.from && year <= t.to).map((t) => t.name);
 const OPERATION_NAMES = ['Paper Lantern', 'Quiet Harbour', 'Copper Kettle', 'Long Shadow', 'Winter Bird', 'Glass Key', 'Salt Road'];
 
 function spyOf(sim: Sim): SpyState {
@@ -101,7 +115,7 @@ export function spyMissions(sim: Sim): SpyMission[] {
   const historic = historicalMission(year);
   if (historic) add({ ...historic, source: 'history' });
   const tension = s.world?.tension ?? 20;
-  const target = TENSION_TARGETS[rng.int(0, TENSION_TARGETS.length - 1)] ?? 'a rival power';
+  const target = rng.pick(targetsIn(Math.min(2100, Math.max(1945, year))));
   const opName = OPERATION_NAMES[rng.int(0, OPERATION_NAMES.length - 1)] ?? 'Quiet Harbour';
   add({
     title: `Operation ${opName}`,
@@ -155,6 +169,8 @@ const recruitHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
   const s = sim.state;
   const spy = spyOf(sim);
   const role = String(request.inputs.role ?? 'local contact').slice(0, 60) || 'local contact';
+  const soon = pace(sim, 'spy_recruit');
+  if (soon) return refuse('too_soon', soon);
   const npc = createNpc(sim, rng, {
     birthDay: s.day - rng.int(26, 52) * 365,
     context: 'work',
@@ -200,6 +216,8 @@ const runMissionHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
   if (!s.npcs[asset.npcId]) return refuse('missing_npc', 'The asset is no longer on the books.');
   const lawfulOnly = mission.source === 'history' && mission.title.includes('Wartime');
   if (lawfulOnly && method === 'unlawful') return refuse('lawful_only', 'In this wartime setting, headquarters will authorise only a lawful method.');
+  const soon = pace(sim, 'spy_mission');
+  if (soon) return refuse('too_soon', soon);
   const successChance = clamp(0.5 + asset.loyalty / 260 - mission.difficulty * 0.05 + (method === 'unlawful' ? 0.12 : 0), 0.15, 0.92);
   const success = rng.next() < successChance;
   const exposureChance = method === 'unlawful' ? 0.45 : success ? 0.12 : 0.3;
@@ -208,7 +226,7 @@ const runMissionHandler: ActionHandler = (sim, request, rng): ActionOutcome => {
   const exposureGain = method === 'unlawful' ? 25 : 12;
   asset.exposure = clamp(asset.exposure + exposureGain + (success ? 0 : 8), 0, 100);
   asset.loyalty = clamp(asset.loyalty + (success ? 5 : -6), 0, 100);
-  if (asset.exposure >= 75) asset.active = false;
+  if (asset.exposure >= 75 || exposed) asset.active = false;
   const world = (s.world ??= {});
   world.tension = clamp((world.tension ?? 20) + (exposed ? 12 : success ? 3 : 6), 0, 100);
   if (success && !exposed) spy.intel += mission.rewardIntel;

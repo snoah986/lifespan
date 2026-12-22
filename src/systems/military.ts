@@ -3,6 +3,7 @@
  * promotion boards and command. Enlisting, serving an operation, requesting a posting and sitting a board all
  * resolve through the shared action flow and file Inbox entries; boards also run yearly from the monthly tick.
  */
+import { pace, tooSoon } from '../engine/pace';
 import { roomFor } from './week';
 import { registerActionHandler, resolveAction, type ActionHandler } from '../engine/actions';
 import { log } from '../engine/events';
@@ -198,8 +199,11 @@ const operationHandler: ActionHandler = (sim, request): ActionOutcome => {
   if (!service?.active) return refuse('not_serving', 'You are not serving.');
   if (!['training', 'deployment', 'gathering', 'covert'].includes(op)) return refuse('bad_operation', 'No such operation.');
   if (op === 'covert' && service.branch !== 'intel' && service.rank < 3) return refuse('not_authorised', 'Only intelligence or senior command runs covert operations.');
+  const soon = tooSoon(sim, 'service_op');
+  if (soon) return refuse('too_soon', soon);
   const result = runServiceOp(sim, op);
   if (!result.ok) return refuse('operation_refused', result.text);
+  pace(sim, 'service_op');
   service.evaluations = (service.evaluations ?? 0) + 1;
   return {
     ok: true,

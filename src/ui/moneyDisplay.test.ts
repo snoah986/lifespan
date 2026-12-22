@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { GBP, formatMoney, money, zero } from '../engine/money';
-import { LifeArc } from './Analytics';
+import { LegacyRecap } from './Analytics';
 import { LineChart } from './charts';
 
 const content = loadContentDir('content');
@@ -46,9 +46,9 @@ describe('money display (B-PT-02)', () => {
     expect(html).toContain('−£');
   });
 
-  it('shows negative estate in Life story as −£ not £−', () => {
-    const html = renderToStaticMarkup(createElement(LifeArc, { state: brokeState() }));
-    expect(html).toContain('Estate now');
+  it('shows negative estate in the Chronicle as −£ not £−', () => {
+    const html = renderToStaticMarkup(createElement(LegacyRecap, { state: brokeState() }));
+    expect(html).toContain('Left behind');
     expect(html).not.toContain('£−');
     expect(html).toContain('−£');
   });

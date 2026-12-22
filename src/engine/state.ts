@@ -908,6 +908,8 @@ export interface GameState {
   social?: SocialState;
   inventory?: InventoryItem[];
   press?: PressState;
+  /** When something that takes time was last done (engine/pace.ts). */
+  paced?: Record<string, Day>;
   /** Career doors and life-story chapters (contracts/lifePages.ts). */
   doors?: DoorRecord[];
   chapters?: ChapterRecord[];
@@ -1068,6 +1070,8 @@ export interface WarCampaign {
   /** Budget in weeks set by Politics (defence orders / budget). */
   budgetWeeks: number;
   peaceOffered?: boolean;
+  /** When the talks opened. */
+  talksSince?: Day;
   peaceTerms?: string;
   outcome?: WarCampaignOutcome;
 }

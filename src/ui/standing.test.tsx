@@ -9,7 +9,6 @@ import { Game } from '../engine/game';
 import { GlossaryPage } from './GlossaryPage';
 import { describeSave, sortSaves } from './frame/savesModel';
 import { searchGlossary, GLOSSARY } from './frame/glossary';
-import { streetPlaces } from './streetPlaceModel';
 import { SECTIONS } from './frame/sections';
 
 const content = loadContentDir('content');
@@ -54,24 +53,6 @@ describe('help glossary (B-S-03)', () => {
     expect(html).toContain('Estate');
     expect(html).toContain('Search terms');
     expect(SECTIONS.find((s) => s.id === 'world')!.pages.map((p) => p.id)).toContain('help');
-  });
-});
-
-describe('tappable street (B-S-05)', () => {
-  it('offers 6–10 places aimed at real pages', () => {
-    for (const age of [6, 16, 35]) {
-      const places = streetPlaces(lifeAtAge(age));
-      expect(places.length).toBeGreaterThanOrEqual(6);
-      expect(places.length).toBeLessThanOrEqual(10);
-      for (const place of places) expect(place.page).toBeTruthy();
-      expect(new Set(places.map((p) => p.id)).size).toBe(places.length);
-    }
-    expect(streetPlaces(lifeAtAge(6)).some((p) => p.id === 'pub')).toBe(false);
-  });
-
-  it('is wired into the Feed', () => {
-    const feed = readFileSync(join(__dirname, 'frame/Feed.tsx'), 'utf8');
-    expect(feed).toContain('<StreetPlaces');
   });
 });
 

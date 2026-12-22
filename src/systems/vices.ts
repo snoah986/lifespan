@@ -3,6 +3,7 @@
  * charges for it later in addiction, health, failed tests and leaks. Paranoia is computed from the life being lived:
  * police heat, public heat, open cases, overwork and the things already leaked about you.
  */
+import { pace, tooSoon } from '../engine/pace';
 import { ageRuleReason } from '../engine/ageRules';
 import { log } from '../engine/events';
 import { addMoney, clamp, playerAge, type Sim } from '../engine/sim';
@@ -112,9 +113,9 @@ export function useVice(sim: Sim, id: ViceId): string {
 }
 
 const RECOVERY: Record<'rehab' | 'clinic' | 'physio', { label: string; weeks: number; hint: string }> = {
-  rehab: { label: 'Check into rehab', weeks: 6, hint: 'Six weeks off the wheel. The tabs keep running; the habit loses its grip.' },
+  rehab: { label: 'Check into rehab', weeks: 6, hint: 'Six weeks away from everything, in a room with other people who mean it.' },
   clinic: { label: 'Private surgery & stem cells', weeks: 26, hint: 'A surgeon, a private wing and a stem-cell course. You buy back health and a little of your prime.' },
-  physio: { label: 'Private physio', weeks: 3, hint: 'A specialist who works weekends. Injuries mend faster than the NHS queue.' },
+  physio: { label: 'Private physio', weeks: 3, hint: 'A specialist who works weekends. Injuries mend faster than they would in the queue.' },
 };
 
 export function recoveryOptions(): typeof RECOVERY {
@@ -127,6 +128,12 @@ export function seekRecovery(sim: Sim, kind: keyof typeof RECOVERY): string {
   const option = RECOVERY[kind];
   const cost = multiply(awe(sim), option.weeks);
   if (s.player.money.units < cost.units) return `${option.label} costs ${option.weeks} weeks of average pay. You do not have it.`;
+  const worst = [...vice.injuries].sort((a, b) => b.severity - a.severity)[0];
+  if (kind === 'physio' && !worst) return 'Nothing to treat. Save the money.';
+  const wait = kind === 'clinic' ? 180 : kind === 'rehab' ? 90 : 14;
+  const soon = tooSoon(sim, `recovery:${kind}`, wait);
+  if (soon) return soon;
+  pace(sim, `recovery:${kind}`, wait);
   addMoney(sim, neg(cost));
   let text: string;
   if (kind === 'rehab') {
@@ -149,12 +156,10 @@ export function seekRecovery(sim: Sim, kind: keyof typeof RECOVERY): string {
     s.player.flags.push('prime_extended');
     text = 'A private wing, a surgeon who uses your first name, and a stem-cell course nobody will ever read about. You come out younger than you went in.';
   } else {
-    const worst = [...vice.injuries].sort((a, b) => b.severity - a.severity)[0];
-    if (!worst) return 'Nothing to treat. Save the money.';
     vice.injuries = vice.injuries.filter((injury) => injury !== worst);
     s.player.health = clamp(s.player.health + 8, 0, 100);
     s.player.attributes.fitness = clamp(s.player.attributes.fitness + 1, 1, 20);
-    text = `The physio gets you moving again. ${worst.label} is behind you.`;
+    text = `The physio gets you moving again. ${worst!.label} is behind you.`;
   }
   refreshParanoia(sim);
   log(sim, { kind: 'system', title: option.label, text, significance: 2, eventId: `recovery_${kind}` });

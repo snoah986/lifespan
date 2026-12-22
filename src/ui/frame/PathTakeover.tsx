@@ -11,7 +11,7 @@ import { militarySummary } from '../../systems/military';
 import { canPlanWar } from '../../systems/war';
 import { branchWord } from '../militaryModel';
 import { statWord } from './words';
-import type { PageId } from './sections';
+import type { PageDef, PageId } from './sections';
 
 export const TAKEOVER_PAGES = new Set<PageId>(['crime', 'football', 'politics', 'crown', 'law', 'service', 'spy', 'war', 'studio', 'cases']);
 
@@ -94,7 +94,7 @@ export function pathBanner(game: Game, page: PageId): Banner {
   return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };
 }
 
-export function PathTakeover({ game, page, onExit, children }: { game: Game; page: PageId; onExit: () => void; children: ReactNode }) {
+export function PathTakeover({ game, page, onExit, siblings = [], onPage, children }: { game: Game; page: PageId; onExit: () => void; siblings?: readonly PageDef[]; onPage?: (page: PageId) => void; children: ReactNode }) {
   const b = pathBanner(game, page);
   return (
     <div className={`takeover-body path-${page}${b.active ? ' path-active' : ''}`}>
@@ -118,6 +118,15 @@ export function PathTakeover({ game, page, onExit, children }: { game: Game; pag
           Back to the life
         </button>
       </header>
+      {siblings.length > 1 && onPage && (
+        <nav className="takeover-pages" aria-label="More in this section">
+          {siblings.map((p) => (
+            <button key={p.id} data-nav className={p.id === page ? 'on' : ''} aria-current={p.id === page ? 'page' : undefined} onClick={() => onPage(p.id)}>
+              {p.label}
+            </button>
+          ))}
+        </nav>
+      )}
       <div className="takeover-content">{children}</div>
     </div>
   );
