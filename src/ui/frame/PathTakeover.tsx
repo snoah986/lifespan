@@ -46,7 +46,7 @@ export function pathBanner(game: Game, page: PageId): Banner {
     const heat = statWord('heat', s.player.paths.crime.heat, 'Heat');
     return { ...base, line: rankTitle('crime', s.player.paths.crime, s.region), pills: [{ label: 'Police heat', value: heat.word, tone: heat.tone }], active: true };
   }
-  if (page === 'service') return { ...base, ...(servingAs(s) === 'intelligence' ? { kicker: 'A post in government', title: 'The office', line: 'As far as your family knows, it is paperwork.' } : servingAs(s) ? {} : { line: 'A wage, a rank, somewhere to be sent, and people to be sent there with.' }), pills: [], active: Boolean(servingAs(s)) };
+  if (page === 'service') return { ...base, ...(servingAs(s) === 'intelligence' ? { kicker: 'A post in government', title: 'The office', line: 'As far as your family knows, it is paperwork.' } : servingAs(s) ? {} : { line: 'A wage, a rank, somewhere to be sent, and people to be sent there with. Not part of this life yet.' }), pills: [], active: Boolean(servingAs(s)) };
   if (page === 'war') {
     const active = (s.world?.wars ?? []).filter((war) => war.endedDay === undefined).length;
     if (active === 0) return { ...base, line: `${base.line} Not part of this life yet.`, pills: [], active: false };

@@ -1,33 +1,44 @@
 /** Who the forces would take, by country and year, and what each branch calls its ranks. Pure lookups. */
 import { yearOfDay, type Day } from '../engine/calendar';
-import type { Region } from '../world/countries';
+import { byRegion, type Region } from '../world/countries';
 
 export type UniformBranch = 'army' | 'navy' | 'air_force';
 type Track = 'enlisted' | 'officer';
 
 export function branchLabel(branch: UniformBranch, region: Region, day: Day): string {
-  if (branch === 'army') return region === 'us' ? 'US Army' : region === 'de' ? 'Heer (army)' : 'British Army';
-  if (branch === 'navy') return region === 'us' ? 'US Navy' : region === 'de' ? 'Marine (navy)' : 'Royal Navy';
   // The US Air Force became a service of its own in September 1947.
-  if (region === 'us') return yearOfDay(day) < 1948 ? 'Army Air Forces' : 'US Air Force';
-  return region === 'de' ? 'Luftwaffe (air force)' : 'Royal Air Force';
+  const usAir = yearOfDay(day) < 1948 ? 'Army Air Forces' : 'US Air Force';
+  return byRegion(region, {
+    uk: { army: 'British Army', navy: 'Royal Navy', air_force: 'Royal Air Force' },
+    us: { army: 'US Army', navy: 'US Navy', air_force: usAir },
+    de: { army: 'Heer (army)', navy: 'Marine (navy)', air_force: 'Luftwaffe (air force)' },
+  })[branch];
 }
+
+/** Separate women's corps and the first year each no longer applied, in order. */
+const CORPS: Record<Region, Record<UniformBranch, readonly [string, number][]>> = {
+  uk: {
+    army: [['Auxiliary Territorial Service', 1949], ["Women's Royal Army Corps", 1992]],
+    navy: [["Women's Royal Naval Service", 1993]],
+    air_force: [["Women's Auxiliary Air Force", 1949], ["Women's Royal Air Force", 1994]],
+  },
+  us: {
+    army: [["Women's Army Corps", 1978]],
+    navy: [['WAVES', 1973]],
+    air_force: [['Women in the Air Force', 1976]],
+  },
+  de: {
+    army: [['Bundeswehr medical service', 2001]],
+    navy: [['Bundeswehr medical service', 2001]],
+    air_force: [['Bundeswehr medical service', 2001]],
+  },
+};
 
 /** Women served in separate corps, and away from the fighting, until the branches were merged. */
 export function womensCorps(sex: string, region: Region, branch: UniformBranch, day: Day): string | undefined {
   if (sex !== 'female') return undefined;
   const year = yearOfDay(day);
-  if (region === 'uk') {
-    if (branch === 'army') return year < 1949 ? 'Auxiliary Territorial Service' : year < 1992 ? "Women's Royal Army Corps" : undefined;
-    if (branch === 'navy') return year < 1993 ? "Women's Royal Naval Service" : undefined;
-    return year < 1949 ? "Women's Auxiliary Air Force" : year < 1994 ? "Women's Royal Air Force" : undefined;
-  }
-  if (region === 'us') {
-    if (branch === 'army') return year < 1978 ? "Women's Army Corps" : undefined;
-    if (branch === 'navy') return year < 1973 ? 'WAVES' : undefined;
-    return year < 1976 ? 'Women in the Air Force' : undefined;
-  }
-  return year < 2001 ? 'Bundeswehr medical service' : undefined;
+  return byRegion(region, CORPS)[branch].find(([, until]) => year < until)?.[0];
 }
 
 /** Why the forces will not have you because of the year rather than because of you. */
