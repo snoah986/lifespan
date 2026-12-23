@@ -1,4 +1,5 @@
 /** Life at home: the people under the roof and next door, the door frame, jobs that want doing, and the area outside. */
+import { Topics } from '../Topics';
 import { formatDate, yearOfDay } from '../../engine/calendar';
 import type { Game } from '../../engine/game';
 import { ageOf, isAlive } from '../../engine/sim';
@@ -60,6 +61,8 @@ export function HomeLifeTab({ game, say }: { game: Game; say: Say }) {
           {warming && <Deal main label={`House-warming · ${m(warming.cost)}`} why={warming.blocker} detail={`${warming.guests.slice(0, 5).map((g) => g.firstName).join(', ')}${warming.guests.length > 5 ? ` and ${warming.guests.length - 5} more` : ''} would come.`} onClick={() => say(houseWarming(game.sim))} />}
         </section>
       )}
+
+      {!['barracks', 'care', 'cell'].includes(place.status) && <section><Topics game={game} ids={['street']} onChange={() => say({ ok: true, message: '' })} /></section>}
 
       {marks.length > 0 && <DoorFrame marks={marks} />}
 

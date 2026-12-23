@@ -184,7 +184,7 @@ function sitExam(sim: Sim): void {
 const NPC_CASE_WAIT = 120;
 
 /** What came before the courts here this month. People and places are made up; the kinds of trouble are not. */
-const LOCAL_MATTERS: readonly { kind: IncidentKind; severity: number; summary: string; evidence: readonly [string, string]; from?: number }[] = [
+export const LOCAL_MATTERS: readonly { kind: IncidentKind; severity: number; summary: string; evidence: readonly [string, string]; from?: number }[] = [
   { kind: 'theft', severity: 2, summary: 'A lorry-load of cigarettes went missing between the depot and the shop. {name} was driving it.', evidence: ['The depot’s log, with one page in a different hand', 'A lad who says he helped unload it'] },
   { kind: 'theft', severity: 2, summary: 'A till was short every Friday for three months. {name} worked Fridays.', evidence: ['The till rolls, kept in a biscuit tin', 'The owner, who has already decided'] },
   { kind: 'violence', severity: 2, summary: 'A fight outside a pub on a Saturday night. One man broke a wrist, and {name} was still there when the police came.', evidence: ['Two statements that disagree about who started it', 'The hospital’s note on the wrist'] },

@@ -1,4 +1,5 @@
 /** You: who you are, in words; what you would like; who has it in for you; and anything already on its way. */
+import { Topics } from './Topics';
 import type { Game } from '../engine/game';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { reputationTagLabel } from '../engine/lifeEvents';
@@ -7,7 +8,7 @@ import { comingLine, rivalsOf, wishLines } from './frame/profileModel';
 import { StatWordView, YouPanel } from './frame/YouPanel';
 import { youPageAccess } from './lifeGates';
 
-export function ProfilePage({ game }: { game: Game }) {
+export function ProfilePage({ game, onChange }: { game: Game; onChange: () => void }) {
   const p = game.state.player;
   const access = youPageAccess(game.age);
   const rivals = access.showAttributes ? rivalsOf(game.sim) : [];
@@ -45,6 +46,7 @@ export function ProfilePage({ game }: { game: Game }) {
           </div>
         </section>
       )}
+      <Topics game={game} ids={['cult', 'tattoos']} onChange={onChange} />
     </div>
   );
 }

@@ -17,9 +17,11 @@ import { log } from '../engine/events';
 import { clamp, playerAge, type Sim } from '../engine/sim';
 import type { Intensity } from '../minigames/types';
 
+const SIDE_NAME = { stall: 'Market stall', boot: 'Second-hand dealing', minicab: 'Driving a cab', baking: 'Baking', repairs: 'Repairs', garden: 'Gardening', invention: 'The invention' } as const;
+
 export type CommitmentKind =
   | 'school' | 'club' | 'band' | 'team' | 'earning' | 'football' | 'sport' | 'football_post' | 'course'
-  | 'job' | 'military' | 'intelligence' | 'law' | 'founder' | 'studio' | 'politics' | 'fame' | 'crime' | 'royalty' | 'business';
+  | 'job' | 'military' | 'intelligence' | 'law' | 'founder' | 'studio' | 'politics' | 'fame' | 'crime' | 'royalty' | 'business' | 'hustle';
 
 export interface Commitment {
   /** Unique in a week: the kind, or `club:<id>`. */
@@ -32,7 +34,7 @@ export interface Commitment {
 /** Hours a week each new commitment asks for when it starts. */
 export const START_HOURS = {
   club: 2, band: 5, team: 4, earning: 6, football: 6, sport: 8, course: 8,
-  job: 40, military: 50, intelligence: 45, law: 45, founder: 45, studio: 30, politics: 15, fame: 6, crime: 15, royalty: 20, business: 10, football_post: 40,
+  job: 40, military: 50, intelligence: 45, law: 45, founder: 45, studio: 30, politics: 15, fame: 6, crime: 15, royalty: 20, business: 10, football_post: 40, hustle: 8,
 } as const satisfies Record<Exclude<CommitmentKind, 'school'>, number>;
 
 export const JOB_HOURS: Record<Intensity, number> = { minimal: 28, standard: 40, intense: 52 };
@@ -85,6 +87,7 @@ export function commitments(sim: Sim): Commitment[] {
   const post = p.football?.stopped ? p.football.after?.manager : undefined;
   if (post?.contract) add('football_post', post.role === 'manager' ? 'Managing the club' : 'Coaching the under-18s', post.role === 'manager' ? 50 : 40);
 
+  if (s.ordinary?.hustle) add('hustle', SIDE_NAME[s.ordinary.hustle.kind], START_HOURS.hustle);
   const law = Boolean(s.law?.active);
   if (p.job && !(law && p.job.careerId === 'lawyer')) {
     const career = careerById(p.job.careerId);
@@ -174,7 +177,7 @@ export const LEAVE_ACTION: Partial<Record<CommitmentKind, string>> = {
 };
 
 /** Commitments with no way out from here: school runs its course, and the rest are ended where they are run. */
-const FIXED: readonly CommitmentKind[] = ['school', 'team', 'earning', 'royalty', 'business', 'football_post'];
+const FIXED: readonly CommitmentKind[] = ['school', 'team', 'earning', 'royalty', 'business', 'football_post', 'hustle'];
 
 export function canDrop(sim: Sim, c: Commitment): boolean {
   if (FIXED.includes(c.kind)) return false;

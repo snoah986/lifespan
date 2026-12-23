@@ -6,6 +6,7 @@
  * teenagers, a week for adults, a season in old age). Each step runs, in order: death check → birthdays (ageing, NPC
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
+import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
 import { LEAVE_ACTION, canDrop, dropCommitment, setJobIntensity, weekTick, weekView, type Commitment, type WeekView } from '../systems/week';
 import { abandonCampaign, resignOffice } from '../paths/politics';
 import { yearOfDay, ymdFromDay, isoFromDay, dayFromIso, type Day } from './calendar';
@@ -99,7 +100,7 @@ import { withTags } from './choiceTags';
 import { sealLegacy, transferHeir } from '../systems/memoir';
 import { sealAncestorFolder } from '../systems/ancestorFolder';
 import { routineYouthChoice, turningPoint } from './earlyLife';
-import { lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
+import { choiceBlocker, lifeEventCandidates, pendingCallbacks, pickLifeEvent, presentLifeEvent, resolveLifeEventChoice, tickDelayedCallbacks, type DelayedCallbackInstance, type LifeEventDefinition } from './lifeEvents';
 import { cityProfile, countryProfile } from '../world/countries';
 import { MONTH, pace } from './pace';
 
@@ -281,6 +282,22 @@ export class Game {
     if (!card) return;
     if (card.choices.length > 0 && !card.outcome) throw new Error('this card needs a choice');
     this.state.queue.shift();
+    this.recheckCard();
+  }
+
+  /** What the last card cost may have closed a choice on the next one. A card with nothing left to choose is let go. */
+  private recheckCard(): void {
+    for (let card = this.currentCard; card?.lifeEventId && !card.outcome && card.choices.length; card = this.currentCard) {
+      const def = this.lifeEventDefs().find((entry) => entry.id === card!.lifeEventId);
+      if (!def) return;
+      for (const choice of card.choices) {
+        const real = def.choices?.find((entry) => entry.id === choice.id);
+        const why = real && choiceBlocker(this.sim, real);
+        if (why) Object.assign(choice, { disabled: true, hint: why });
+      }
+      if (card.choices.some((choice) => !choice.disabled)) return;
+      this.state.queue.shift();
+    }
   }
 
   /** Answer the current card. Returns the outcome text; the card stays on screen until acknowledged. */
@@ -714,6 +731,7 @@ export class Game {
     let breezed = 0;
     while (steps < MAX_STEPS) {
       this.step();
+      this.recheckCard();
       steps++;
       if (this.state.ended) return { steps, stoppedBy: 'death' };
       if (mode === 'step') return { steps, stoppedBy: this.state.queue.length ? 'card' : 'target' };
@@ -857,6 +875,7 @@ export class Game {
       this.push(...monthlyPower(sim));
       this.push(...publicMonthly(sim));
       this.push(...tickFines(sim));
+      this.push(...ordinaryMonthly(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
       this.lifeEventMonthly(monthIndex(from) + m + 1);
     }
@@ -1193,6 +1212,11 @@ export class Game {
           const move = resolveSportMove(sim, card, choiceId);
           this.push(...move.cards);
           return move.text;
+        }
+        if (card.eventId.startsWith(ORDINARY_CARD)) {
+          const told = resolveOrdinary(sim, card, choiceId);
+          this.push(...(told.cards ?? []));
+          return told.text;
         }
         if (card.eventId.startsWith(FAME_CARD_PREFIX)) return resolveFameCard(sim, card, choiceId);
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);

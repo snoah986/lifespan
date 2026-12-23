@@ -65,7 +65,7 @@ export function HomePage({ game, onChange }: { game: Game; onChange: () => void 
   const lets = s.property?.owned.length ?? 0;
   const tabs: [Tab, string][] = [['home', 'Your home'], ...(adult && !inside ? ([['move', 'Move']] as [Tab, string][]) : []), ...(adult && (!inside || lets) ? ([['lets', lets ? `Homes you let (${lets})` : 'Homes you let']] as [Tab, string][]) : []), ...(inside ? [] : ([['life', 'Life at home']] as [Tab, string][]))];
   const now = tabs.some(([id]) => id === tab) ? tab : 'home';
-  const say: Say = (r) => { setNote(r); onChange(); };
+  const say: Say = (r) => { setNote(r.message ? r : undefined); onChange(); };
   return (
     <div className="home-page">
       <div className="family-subtabs" role="tablist" aria-label="Home">

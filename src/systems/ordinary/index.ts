@@ -1,0 +1,76 @@
+/**
+ * Ordinary life: what can happen to anybody with a job and a front door. Every chapter reads and changes the same
+ * world as the careers do: the courts, the police files, the family, the boss, the bank.
+ */
+import type { Card } from '../../engine/state';
+import type { Sim } from '../../engine/sim';
+import { inPrison } from '../../paths/paths';
+import { adoption } from './adoption';
+import { claims, suits } from './claims';
+import { cult } from './cult';
+import { driving } from './driving';
+import { elders } from './elders';
+import { hustles } from './hustles';
+import { jury } from './jury';
+import { ORDINARY_CARD, ordOf, rngOf, shuffled, type Chapter, type Told, type Topic, type TopicId } from './kit';
+import { look } from './look';
+import { luck } from './luck';
+import { debt, relatives } from './money';
+import { protection } from './protection';
+import { secrets } from './secrets';
+import { street } from './street';
+import { victim } from './victim';
+import { work } from './work';
+
+export { ORDINARY_CARD, type Deed, type Topic, type TopicId } from './kit';
+
+const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, elders, secrets, adoption, street, look, cult];
+const BY_ID = new Map<string, Chapter>(CHAPTERS.map((c) => [c.id, c]));
+/** Something out of nowhere at most this often, so a life is not one thing after another. */
+const BREATHER = 75;
+
+export function ordinaryMonthly(sim: Sim): Card[] {
+  if (sim.state.ended) return [];
+  const o = ordOf(sim);
+  o.months++;
+  const cards: Card[] = [];
+  const locked = inPrison(sim);
+  for (const c of CHAPTERS) {
+    // Debts, parents and courts do not stop for a prison sentence; Thursdays and market stalls do.
+    if (locked && !['claims', 'victim', 'debt', 'cult', 'tattoos'].includes(c.id)) continue;
+    const card = c.month?.(sim);
+    if (card) cards.push(card);
+  }
+  const quiet = o.lastChance === undefined || sim.state.day - o.lastChance >= BREATHER;
+  if (!locked && quiet && !cards.length && !sim.state.queue.some((q) => q.choices.length && !q.outcome)) {
+    for (const c of shuffled(rngOf(sim, 'order'), CHAPTERS.filter((x) => x.chance))) {
+      const card = c.chance!(sim);
+      if (!card) continue;
+      cards.push(card);
+      o.lastChance = sim.state.day;
+      break;
+    }
+  }
+  o.seen = sim.state.day;
+  return cards;
+}
+
+const split = (id: string): [string, string, string] => { const [topic = '', what = '', ...rest] = id.split(':'); return [topic, what, rest.join(':')]; };
+
+/** What a page shows. Only looks. */
+export const topicOf = (sim: Sim, id: TopicId): Topic | undefined => (sim.state.ended ? undefined : BY_ID.get(id)?.topic(sim));
+
+/** Do something listed on a page. Returns what happened. */
+export function doOrdinary(sim: Sim, deedId: string): string {
+  const [topic, what, arg] = split(deedId);
+  const chapter = BY_ID.get(topic);
+  const listed = chapter?.topic(sim)?.deeds.find((d) => d.id === deedId);
+  if (!chapter?.act || !listed) return 'Not now.';
+  if (listed.reason) return listed.reason;
+  return chapter.act(sim, what, arg);
+}
+
+export function resolveOrdinary(sim: Sim, card: Card, choiceId: string): Told {
+  const [topic, what] = split(card.eventId.slice(ORDINARY_CARD.length));
+  return BY_ID.get(topic)?.answer?.(sim, what, choiceId, card) ?? { text: '' };
+}

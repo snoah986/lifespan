@@ -2,6 +2,7 @@
  * The you-panel beside the feed: your face, where and when you are, and how you are, in words first with the exact
  * number on hover (docs/UI_DESIGN.md). Only visible attributes appear (AGENTS.md invariant 6).
  */
+import { looksOf } from '../../systems/ordinary/look';
 import { footballIsMain, footballJob, footballWage } from '../../systems/footballPay';
 import type { Game } from '../../engine/game';
 import type { Person } from '../../engine/state';
@@ -19,8 +20,8 @@ import { useProfiles } from './Profiles';
 import type { StatKey } from './dossier';
 import { youPageAccess } from '../lifeGates';
 
-export function subjectOf(p: Person, day: Day): PortraitSubject {
-  return { id: p.id, firstName: p.firstName, surname: p.surname, sex: p.sex, age: ageOf(p, day), year: yearOfDay(p.deathDay ?? day), familyKey: p.surname, dead: !isAlive(p) };
+export function subjectOf(p: Person, day: Day, looks?: PortraitSubject['looks']): PortraitSubject {
+  return { id: p.id, firstName: p.firstName, surname: p.surname, sex: p.sex, age: ageOf(p, day), year: yearOfDay(p.deathDay ?? day), familyKey: p.surname, dead: !isAlive(p), ...(looks ? { looks } : {}) };
 }
 
 /** A word for a stat, with its number one hover away. */
@@ -76,7 +77,7 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
   return (
     <aside className="you-panel">
       <div className="you-id">
-        <Portrait who={subjectOf(p, s.day)} size={96} onClick={onProfile} ring="var(--sec-you)" />
+        <Portrait who={subjectOf(p, s.day, looksOf(s))} size={96} onClick={onProfile} ring="var(--sec-you)" />
         <div>
           <h2>{fullName(p)}</h2>
           <p className="meta">

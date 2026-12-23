@@ -42,7 +42,7 @@ describe('Profile page (B-LP-02)', () => {
   it('shows portrait, attribute words, reputation and wishes to an adult', () => {
     const game = lifeAtAge(30);
     game.state.player.reputationTags = ['reliable'];
-    const html = renderToStaticMarkup(createElement(ProfilePage, { game }));
+    const html = renderToStaticMarkup(createElement(ProfilePage, { game, onChange: () => {} }));
     expect(html).toContain('What you are made of');
     expect(html).toContain('What people say about you');
     expect(html).toContain('What you want');
@@ -52,7 +52,7 @@ describe('Profile page (B-LP-02)', () => {
   });
 
   it('keeps adult Profile sections away from a child', () => {
-    const html = renderToStaticMarkup(createElement(ProfilePage, { game: lifeAtAge(6) }));
+    const html = renderToStaticMarkup(createElement(ProfilePage, { game: lifeAtAge(6), onChange: () => {} }));
     expect(html).toContain('What you want');
     expect(html).not.toContain('What you are made of');
   });

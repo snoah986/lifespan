@@ -1,0 +1,6 @@
+.topics { display: grid; gap: 16px; }
+.topics:empty { display: none; }
+.topic-line { max-width: 68ch; line-height: 1.5; }
+.topic-people { display: flex; flex-wrap: wrap; gap: 12px 20px; list-style: none; margin: 0 0 8px; padding: 0; }
+.topic-people li { display: flex; align-items: center; gap: 10px; }
+.topics .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; }

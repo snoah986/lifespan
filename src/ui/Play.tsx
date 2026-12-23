@@ -3,6 +3,8 @@
  * hold at the top, and every decision taken full screen over the street. Only VISIBLE attributes are ever shown here
  * (AGENTS.md invariant 6).
  */
+import { looksOf } from '../systems/ordinary/look';
+import { Topics } from './Topics';
 import { NewspaperPage } from './NewspaperPage';
 import { SchoolPanel } from './SchoolPanel';
 import { CareerPage } from './CareerPage';
@@ -396,7 +398,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                   }
                 />
               )}
-              {activePage === 'you' && <ProfilePage game={game} />}
+              {activePage === 'you' && <ProfilePage game={game} onChange={refresh} />}
               {activePage === 'health' && <HealthPage game={game} onChange={refresh} />}
               {activePage === 'custody' && (
                 <PrisonPage game={game} onChange={refresh} onPlay={startPathSession} />
@@ -422,6 +424,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'law' && <LawPage game={game} onChange={refresh} onBridge={startBridge} />}
               {activePage === 'service' && <ServicePage game={game} onChange={refresh} onPlay={startPathSession} />}
               {activePage === 'studio' && <StudioPanel game={game} onChange={refresh} />}
+              {activePage === 'claims' && <Topics game={game} ids={['jury', 'victim', 'protection', 'claims', 'suits']} onChange={refresh} />}
               {activePage === 'cases' && <YourCase game={game} onBridge={startBridge} onAutoBridge={autoBridge} />}
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
               {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
@@ -445,7 +448,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           <div className="rail-head">
             <span className="rail-mark">LIFESPAN</span>
             <button data-nav className="rail-you" onClick={() => changePage('you')}>
-              <Portrait who={subjectOf(s.player, s.day)} size={40} />
+              <Portrait who={subjectOf(s.player, s.day, looksOf(s))} size={40} />
               <span>
                 <strong>{s.player.firstName}</strong>
                 {youPageAccess(game.age).showMoney && (

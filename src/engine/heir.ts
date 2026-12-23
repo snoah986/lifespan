@@ -1,4 +1,5 @@
 import { yearOfDay } from './calendar';
+import { inheritOrdinary } from '../systems/ordinary/heir';
 import { createRngSet } from './rng';
 import { ageOf } from './sim';
 import { add, zero, type Money } from './money';
@@ -117,6 +118,8 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   delete next.doors;
   delete next.paced;
   delete next.uniform;
+  // Their claims, debts and tattoos go with them. What they never told anybody stays in the house, to be found.
+  if (next.ordinary) next.ordinary = inheritOrdinary(state, heirId);
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.
   delete next.npcs[heirId];
   // Their share of the family companies is now the player's own; brothers and sisters keep theirs.

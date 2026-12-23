@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { freshOrdinary } from '../systems/ordinary/types';
 import { loadContentDir } from '../content/loader';
 import { dayFromYmd, ymdFromDay } from './calendar';
 import { createLifeState } from './creation';
@@ -44,6 +45,8 @@ describe('A-PT-02: one age rule per thing', () => {
     const seventeen = life('age-car-17', 17);
     seventeen.state.player.money = multiply(seventeen.sim.economy.averageWeeklyEarnings('UK', seventeen.state.day), 200);
     expect(buyVehicle(seventeen.sim, 'runabout', 'finance')).toMatch(/No car finance until you are 18/i);
+    expect(buyVehicle(seventeen.sim, 'runabout', 'cash')).toMatch(/not passed your driving test/i);
+    seventeen.state.ordinary = { ...freshOrdinary(seventeen.state.day), driving: { lessons: 20, theory: true, fails: 1, passed: seventeen.state.day, points: [] } };
     expect(buyVehicle(seventeen.sim, 'runabout', 'cash')).toMatch(/outright/i);
 
     const american = life('age-car-us', 16, 'US');

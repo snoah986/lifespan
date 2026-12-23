@@ -4,6 +4,7 @@
  * file), what came back, the memories, who they really were, and what was left. The only screen that shows hidden
  * traits.
  */
+import { looksOf } from '../systems/ordinary/look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatDate, yearOfDay } from '../engine/calendar';
@@ -79,7 +80,7 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
       <Universe stage="stars" year={yearOfDay(p.deathDay ?? state.day)} />
       <aside className="chron-index">
         <p className="chron-mark">The Chronicle</p>
-        <Portrait who={subjectOf(p, p.deathDay ?? state.day)} size={88} ring="var(--accent)" />
+        <Portrait who={subjectOf(p, p.deathDay ?? state.day, looksOf(state))} size={88} ring="var(--accent)" />
         <p className="chron-index-name">{c.name}</p>
         <p className="meta">{c.lifespan}</p>
         <nav aria-label="The file">

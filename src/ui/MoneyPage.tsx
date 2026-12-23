@@ -1,4 +1,5 @@
 /** The household's money: what comes in, what goes out, what is left, and the pots and debts behind it. */
+import { Topics } from './Topics';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { add, multiply, sub, type Money } from '../engine/money';
@@ -85,6 +86,7 @@ export function MoneyPage({ game, onChange, onPage }: { game: Game; onChange: ()
           </ul>
         </Group>
       )}
+      <Topics game={game} ids={['debt', 'relatives', 'luck']} onChange={onChange} />
     </div>
   );
 }

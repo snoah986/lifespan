@@ -21,6 +21,8 @@ export interface PortraitInput {
   dead?: boolean;
   /** Optional place, e.g. 'london', 'new_york', 'berlin'. Adds a backdrop silhouette and scarf accent only. */
   city?: string;
+  /** Changes a person made to themselves: tattoos that show, dyed hair, pierced ears. */
+  looks?: { ink?: readonly string[]; dyed?: string; pierced?: boolean };
 }
 
 export function fnv(text: string): number {
@@ -408,7 +410,8 @@ export function portraitSvg(p: PortraitInput): string {
   const era = eraOf(p.year);
   const city = cityCueOf(p.city);
   const look = ERA_LOOK[era];
-  const { skin, hairColour, hair, eyeColour, famWide, famLong, famNose, faceShape, eyeShape, chin, browWeight, freckles } = t;
+  const { skin, hair, eyeColour, famWide, famLong, famNose, faceShape, eyeShape, chin, browWeight, freckles } = t;
+  const hairColour = p.looks?.dyed ?? t.hairColour;
   const skinShadow = shade(skin, 0.18);
   const line = shade(skin, 0.42);
 
@@ -550,6 +553,14 @@ export function portraitSvg(p: PortraitInput): string {
     parts.push(`</g>`);
   }
 
+  // Tattoos that a collar does not hide, and one on the arm that a sleeve nearly does.
+  if (p.looks?.ink?.length && age >= 14) {
+    const ink = mix('#24323d', skin, 0.22);
+    if (p.looks.ink.includes('neck')) parts.push(`<path d="M${f(cx + 1)},${f(neckTop + 7)} q2.4,-3.4 4.6,-0.4 q-2.2,-0.6 -4.6,0.4 M${f(cx + 1.4)},${f(neckTop + 8.2)} q2.2,1.6 4,-0.4 M${f(cx - 5.4)},${f(neckTop + 7)} l1.8,3.4 l1.6,-3.2" fill="none" stroke="${ink}" stroke-width="0.9" stroke-linecap="round"/>`);
+    if (p.looks.ink.includes('face')) parts.push(`<path d="M${f(cx + eyeGap + 1.2)},${f(eyeY + 4)} l0.7,1.5 l1.6,0.2 l-1.2,1.1 l0.3,1.6 l-1.4,-0.8 l-1.4,0.8 l0.3,-1.6 l-1.2,-1.1 l1.6,-0.2 Z" fill="${ink}"/>`);
+  }
+  // Ears pierced by choice.
+  if (p.looks?.pierced) parts.push(`<circle cx="${f(cx - rx + 0.2)}" cy="${f(eyeY + 6)}" r="1.5" fill="none" stroke="#e0c060" stroke-width="0.7"/><circle cx="${f(cx + rx - 0.2)}" cy="${f(eyeY + 6)}" r="1.5" fill="none" stroke="#e0c060" stroke-width="0.7"/>`);
   // Ears pierced: a small stud in some eras and people.
   if (p.sex === 'female' && age >= 13 && (era === 'eighties' || era === 'nineties' || era === 'noughties' || era === 'now') && picker(fnv(`${p.id}:earrings`)).chance(0.7)) {
     const metal = era === 'now' || era === 'noughties' ? '#d8d8d8' : '#e0c060';

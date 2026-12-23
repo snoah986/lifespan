@@ -13,7 +13,7 @@ export type PageId =
   | 'people' | 'family'
   | 'today' | 'clubs' | 'market' | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
-  | 'crime' | 'politics' | 'crown' | 'law' | 'war' | 'cases' | 'football' | 'sport' | 'service' | 'studio'
+  | 'crime' | 'politics' | 'crown' | 'law' | 'war' | 'cases' | 'claims' | 'football' | 'sport' | 'service' | 'studio'
   | 'map' | 'world' | 'settings' | 'later' | 'custody' | 'help';
 
 export interface PageDef {
@@ -37,7 +37,7 @@ export const SECTIONS: readonly SectionDef[] = [
   { id: 'money', label: 'Money & home', glyph: '◈', pages: [{ id: 'desk', label: 'Money' }, { id: 'property', label: 'Home' }, { id: 'business', label: 'Business' }, { id: 'shop', label: 'Shop' }] },
   { id: 'public', label: 'Public life', glyph: '✦', pages: [{ id: 'fame', label: 'Fame' }, { id: 'studio', label: 'Label & studio' }, { id: 'crown', label: 'The Crown' }, { id: 'phone', label: 'Phone' }, { id: 'social', label: 'Social' }] },
   { id: 'crime', label: 'Crime', glyph: '●', pages: [{ id: 'crime', label: 'Underworld' }] },
-  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Your case' }] },
+  { id: 'government', label: 'Government & law', glyph: '⚖', pages: [{ id: 'politics', label: 'Politics' }, { id: 'law', label: 'Law' }, { id: 'cases', label: 'Your case' }, { id: 'claims', label: 'Claims & courts' }] },
   { id: 'world', label: 'Explore', glyph: '◇', pages: [{ id: 'map', label: 'The city' }, { id: 'world', label: 'The world' }, { id: 'settings', label: 'Settings' }, { id: 'help', label: 'Help & glossary' }] },
 ];
 
@@ -97,6 +97,7 @@ export function quietPages(s: GameState): Set<PageId> {
   if (!s.royalty?.active) out.add('crown');
   if (!s.law?.active) out.add('law');
   if (!(s.justiceLedger ?? []).some((c) => (c.status === 'charged' || c.status === 'investigating') && c.perpetratorIds.includes(s.player.id))) out.add('cases');
+  if (ageOf(s.player, s.day) < 16) out.add('claims');
   return out;
 }
 

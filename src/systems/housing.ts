@@ -8,6 +8,7 @@
  * before they act. Arrears lead somewhere: a mortgage three months behind is repossessed, a tenancy eight weeks behind
  * is ended, and both are logged as consequences the player reads.
  */
+import { creditStop } from './ordinary/money';
 import { ymdFromDay, yearOfDay, type Day } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { add, formatMoney, multiply, scale, sub, zero, type Money } from '../engine/money';
@@ -137,6 +138,8 @@ export function purchasePlan(sim: Sim, opts: PlanOptions = {}): HomePlan {
   const reasons: string[] = [];
   if (housing && housing.tenure !== 'renting' && !opts.movingOn) reasons.push('You already own a home. Sell it or remortgage instead.');
   if (boughtThisMonth(sim)) reasons.push(ONE_A_MONTH);
+  const credit = mortgage.units > 0n ? creditStop(sim) : undefined;
+  if (credit) reasons.push(credit);
   if (inArrears(sim)) reasons.push('Arrears block new borrowing until they are cleared.');
   const cash = opts.cash ?? sim.state.player.money;
   const needed = opts.fees ? add(deposit, opts.fees) : deposit;

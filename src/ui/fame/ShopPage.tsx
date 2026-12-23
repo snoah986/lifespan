@@ -1,4 +1,5 @@
 /** The shops round here, this year (content/fame/shops.yaml). Furniture and homes are on the Home page. */
+import { Topics } from '../Topics';
 import { useState } from 'react';
 import type { Game } from '../../engine/game';
 import { isAlive } from '../../engine/sim';
@@ -81,6 +82,7 @@ export function ShopPage({ game, onChange }: { game: Game; onChange: () => void 
           <Note text={sold} />
         </Group>
       )}
+      <Topics game={game} ids={['driving']} onChange={onChange} />
       <Garage game={game} onChange={onChange} />
     </div>
   );

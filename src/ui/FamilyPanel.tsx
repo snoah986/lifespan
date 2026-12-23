@@ -2,6 +2,7 @@
  * Love & family: meeting someone (DatingPage), the partner, hands-on parenting for school-age children, and the will.
  * Tabs appear when they apply to this life.
  */
+import { Topics } from './Topics';
 import { willOpen } from '../engine/earlyLife';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
@@ -16,11 +17,12 @@ import { DatingPage } from './DatingPage';
 import { PartnerPanel } from './PartnerPanel';
 import { Action, Group, Pill, Pills } from './kit';
 
-type FamilyTab = 'dating' | 'partner' | 'children' | 'will';
+type FamilyTab = 'dating' | 'partner' | 'children' | 'kin' | 'will';
 const SUB_TABS: { id: FamilyTab; label: string }[] = [
   { id: 'dating', label: 'Dating' },
   { id: 'partner', label: 'Partner' },
   { id: 'children', label: 'Children' },
+  { id: 'kin', label: 'The family' },
   { id: 'will', label: 'Will & Estate' },
 ];
 
@@ -32,7 +34,7 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
   const age = playerAge(game.sim);
   const partner = partnerOf(game.sim);
   const subTabs = SUB_TABS.filter((entry) =>
-    entry.id === 'will' ? willOpen(game.sim) : entry.id === 'dating' ? age >= 16 && !partner : entry.id === 'partner' ? Boolean(partner) : childrenOf(game.sim).length > 0,
+    entry.id === 'kin' ? age >= 14 : entry.id === 'will' ? willOpen(game.sim) : entry.id === 'dating' ? age >= 16 && !partner : entry.id === 'partner' ? Boolean(partner) : childrenOf(game.sim).length > 0,
   );
   const shown: FamilyTab | undefined = subTabs.some((entry) => entry.id === tab) ? tab : subTabs[0]?.id;
   const money = (value: Parameters<typeof formatMoney>[0]) => formatMoney(value, { date: s.day });
@@ -56,6 +58,7 @@ export function FamilyPanel({ game, onChange }: { game: Game; onChange: () => vo
       {shown === 'dating' && <DatingPage game={game} onChange={onChange} />}
       {shown === 'partner' && <PartnerPanel game={game} onChange={onChange} />}
       {shown === 'children' && <ChildrenPanel game={game} onChange={onChange} />}
+      {shown === 'kin' && <Topics game={game} ids={['parents', 'secrets', 'adoption']} onChange={onChange} />}
       {shown === 'will' && familyDebt(s).units > 0n && (
         <Group title="What the family still owes" meta={money(familyDebt(s))} collapsible open>
           <p className="meta">It came with the name. The creditors take a twentieth of your cash each month until it is gone.</p>

@@ -1,4 +1,5 @@
 /** The job you have: how it is going, the people there, one thing to do about it this month, and every job before it. */
+import { Topics } from './Topics';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { yearOfDay } from '../engine/calendar';
@@ -92,6 +93,8 @@ export function CareerPage({ game, onChange, onPage }: { game: Game; onChange: (
           )}
         </div>
       )}
+
+      <Topics game={game} ids={['work']} onChange={onChange} />
 
       {life.length > 0 && (
         <Group title="Your working life">

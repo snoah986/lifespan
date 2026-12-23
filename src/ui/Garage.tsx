@@ -1,4 +1,5 @@
 /** The car: buy it outright or on finance, or sell the one you have. */
+import { licenceReason } from '../systems/ordinary/driving';
 import { useState } from 'react';
 import type { Game } from '../engine/game';
 import { multiply, sub } from '../engine/money';
@@ -12,6 +13,7 @@ export function Garage({ game, onChange }: { game: Game; onChange: () => void })
   const car = ownedVehicle(game.sim);
   const m = (x: Parameters<typeof cashOf>[1]) => cashOf(game, x);
   if (adultReason(game, 17, 'A car')) return null;
+  const noLicence = licenceReason(game.sim);
   return (
     <Group title="Cars" meta={car ? `${car.label} · ${m(multiply({ currency: car.weeklyPayment.currency, units: car.weeklyPayment.units + car.weeklyUpkeep.units }, 52 / 12))}/mo` : 'No car'} collapsible open={Boolean(car)}>
       <p className="meta">A car is not an investment. Buy it outright and the running costs are yours; finance it and the loan is a weekly line in the household account.</p>
@@ -30,6 +32,7 @@ export function Garage({ game, onChange }: { game: Game; onChange: () => void })
         </>
       ) : (
         <>
+        {noLicence && <p className="meta">{noLicence} You can look.</p>}
         <div className="property-filter" role="group" aria-label="Car listings">
           <button data-nav type="button" aria-pressed={affordableCarsOnly} className={affordableCarsOnly ? 'active' : ''} onClick={() => setAffordableCarsOnly(true)}>Affordable now</button>
           <button data-nav type="button" aria-pressed={!affordableCarsOnly} className={!affordableCarsOnly ? 'active' : ''} onClick={() => setAffordableCarsOnly(false)}>All listings</button>
@@ -50,8 +53,8 @@ export function Garage({ game, onChange }: { game: Game; onChange: () => void })
                   ['Can buy now', cashReady ? 'Yes · cash or finance' : depositReady ? 'Yes · deposit ready' : `No · need ${m(sub(financeQuote.deposit, s.player.money))} more`],
                 ]} />
                 <div className="property-card-actions">
-                  <button data-nav type="button" className="opening-apply" disabled={!cashReady} title={cashReady ? undefined : `Need ${m(sub(cashQuote.price, s.player.money))} more.`} onClick={() => { setGarageNote(buyVehicle(game.sim, kind, 'cash')); onChange(); }}>Buy it</button>
-                  <button data-nav type="button" className="link" disabled={!depositReady} title={depositReady ? undefined : `Need ${m(sub(financeQuote.deposit, s.player.money))} more for the deposit.`} onClick={() => { setGarageNote(buyVehicle(game.sim, kind, 'finance')); onChange(); }}>Finance</button>
+                  <button data-nav type="button" className="opening-apply" disabled={!cashReady || Boolean(noLicence)} title={cashReady ? undefined : `Need ${m(sub(cashQuote.price, s.player.money))} more.`} onClick={() => { setGarageNote(buyVehicle(game.sim, kind, 'cash')); onChange(); }}>Buy it</button>
+                  <button data-nav type="button" className="link" disabled={!depositReady || Boolean(noLicence)} title={depositReady ? undefined : `Need ${m(sub(financeQuote.deposit, s.player.money))} more for the deposit.`} onClick={() => { setGarageNote(buyVehicle(game.sim, kind, 'finance')); onChange(); }}>Finance</button>
                 </div>
                 <details className="sub-details"><summary data-nav>Details</summary><p className="meta">{VEHICLE_KINDS[kind].hint} Finance uses the standard deposit and monthly payment.</p></details>
               </div>

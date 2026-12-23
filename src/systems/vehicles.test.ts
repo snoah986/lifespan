@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { freshOrdinary } from './ordinary/types';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
@@ -13,6 +14,7 @@ function driver(seed: string, weeks = 100) {
   s.player.birthDay = s.day - Math.round(30 * 365.25);
   s.player.education = { ...s.player.education, stage: 'finished', level: 2 };
   s.queue = [];
+  s.ordinary = { ...freshOrdinary(s.day), driving: { lessons: 20, theory: true, fails: 1, passed: s.day, points: [] } };
   s.player.money = multiply(game.sim.economy.averageWeeklyEarnings('UK', s.day), weeks);
   return { game, cash: s.player.money };
 }

@@ -8,6 +8,7 @@
  * and promotions alike: two years for the middle rung, six for the top. A good degree or internships (careerDoor's
  * start level) count as the experience for the middle rung.
  */
+import { lookPenalty } from './ordinary/look';
 import { athleteJobIsFootball, footballBarsJobs } from './footballPay';
 import { roomFor } from './week';
 import { yearOfDay } from '../engine/calendar';
@@ -126,6 +127,8 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     met: !record || recordSpent,
     hard: barred && record && !recordSpent,
   });
+  const seen = lookPenalty(sim, c.id);
+  if (seen >= 0.05) reqs.push({ label: 'Appearance', detail: seen >= 0.3 ? 'They will look at you, and then at the door' : 'They will notice', met: false, hard: false });
   const access = credentialCareerAccess(sim, c.id);
   if (!access.allowed) reqs.push({ label: 'Recognised credentials', detail: access.reason ?? 'Not recognised here', met: false, hard: true });
 
@@ -140,7 +143,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds *= 1 + s.policyModifiers.employmentAccessBp / 10_000;
     const cycle = macroState(s).cycle;
     odds *= cycle === 'crash' ? 0.62 : cycle === 'recession' ? 0.8 : cycle === 'boom' ? 1.12 : cycle === 'wartime' ? 1.06 : 1;
-    odds = clamp(odds, 0.05, 0.92);
+    odds = clamp(odds - seen, 0.05, 0.92);
   }
   const adultPay = weeklySalaryEstimate(sim.content.worldRules, sim.economy, s.country, c.id, tier, yearOfDay(s.day), s.day)
     ?? multiply(sim.economy.averageWeeklyEarnings(s.country, s.day), c.wage[level]);
