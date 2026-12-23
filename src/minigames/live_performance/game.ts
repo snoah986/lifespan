@@ -23,6 +23,7 @@ import {
   triggerFlash,
 } from '../shared/flash';
 import { renderFameRadar, renderSportsPitch } from '../widgets';
+import { drawBust } from '../kit/people';
 import { resolveLiveSkin, type LiveSkin } from './skins';
 import {
   MAX_LIVE_STEP_MS,
@@ -589,11 +590,7 @@ export class LivePerformanceGame implements MinigameHandle {
     ctx.fillRect(stage.x, floorY, stage.w, stage.h - (floorY - stage.y));
     const singerX = stage.x + stage.w * 0.5;
     const singerY = floorY - stage.h * 0.17;
-    ctx.beginPath();
-    ctx.arc(singerX, singerY, Math.max(9, stage.w * 0.032), 0, Math.PI * 2);
-    ctx.fillStyle = p.accentSoft;
-    ctx.fill();
-    ctx.fillRect(singerX - 2, singerY + 8, 4, stage.h * 0.12);
+    drawBust(ctx, { x: singerX, y: singerY, radius: Math.max(12, stage.w * 0.05), lookSeed: 7, year: this.input.year, age: 0.2, expression: 'happy', mouthOpen: 0.55, facing: 1 });
     ctx.beginPath();
     ctx.moveTo(singerX - stage.w * 0.16, floorY + 2);
     ctx.lineTo(singerX, singerY + 8);
@@ -601,8 +598,6 @@ export class LivePerformanceGame implements MinigameHandle {
     ctx.closePath();
     ctx.fillStyle = this.alpha(p.accent, 0.35);
     ctx.fill();
-    ctx.fillStyle = p.accent;
-    ctx.fillRect(singerX + stage.w * 0.035, singerY - 2, 3, stage.h * 0.1);
     this.text(ctx, 'SET LIST 01 — 06', stage.x + 12, stage.y + stage.h - 12, {
       font: `700 ${this.layout.fonts.tiny}px "Courier New", monospace`,
       color: p.dim,
