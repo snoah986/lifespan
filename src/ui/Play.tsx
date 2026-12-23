@@ -363,6 +363,10 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                       <button data-nav className="feed-shift" onClick={startShift}>
                         Take charge <small>a high-stakes shift at work</small>
                       </button>
+                    ) : s.player.job && game.hardShiftReady ? (
+                      <button data-nav className="feed-shift" onClick={() => { if (game.takeHardShift()) refresh(); }}>
+                        Take charge <small>a difficult day at work, and it is yours to handle</small>
+                      </button>
                     ) : undefined
                   }
                 />

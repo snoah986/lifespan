@@ -1,3 +1,6 @@
+import type { GameState } from '../../engine/state';
+import { clubWords } from '../../systems/footballClubs';
+
 /**
  * Event and card titles in sentence case (B-PT-09). Proper nouns, acronyms and exam names keep their capitals;
  * "Something Has Been Brought Home" reads "Something has been brought home".
@@ -37,4 +40,15 @@ export function sentenceCaseTitle(title: string, proper?: ReadonlySet<string>): 
       return part;
     })
     .join('');
+}
+
+/** Names that keep their capitals in this title: clubs, and anyone in the player's life named in full or by first name. */
+export function properWords(state: GameState, title: string): ReadonlySet<string> {
+  const words = new Set(clubWords(state, title));
+  const inTitle = new Set(title.match(/[\p{L}'’-]+/gu) ?? []);
+  for (const p of [state.player, ...Object.values(state.npcs)]) {
+    if (inTitle.has(p.firstName)) words.add(p.firstName);
+    if (title.includes(`${p.firstName} ${p.surname}`)) for (const w of p.surname.split(' ')) words.add(w);
+  }
+  return words;
 }

@@ -1,0 +1,826 @@
+# One of these arrives in the middle of every army tour or spy assignment (src/systems/workStories.ts).
+# Every outcome must set one of shift_went_well / shift_went_ok / shift_went_badly: it decides how prepared you are
+# when the tour or assignment is settled.
+kind: events
+id: mission_stories
+description: A moment in the middle of an army tour or a spy assignment.
+events:
+
+- id: tour_story_night_road
+  category: military
+  title: "A road at night"
+  body: "Third night on the same road. The corporal says there was no oil drum by the culvert yesterday. It is probably an oil drum."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.military.busy
+    op: ==
+    value: deployment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: stop
+    label: "Stop everybody, and go the long way"
+    outcomes:
+    - weight: 2
+      text: "Four extra miles through a ditch, and some choice language behind you. In the morning the engineers send word about the drum. Nobody complains about ditches again."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: stress
+        delta: 4
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You go the long way, get lost, and are found at breakfast by a farmer. It was an oil drum."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: look
+    label: "Watch it through the glasses for an hour"
+    outcomes:
+    - weight: 2
+      text: "It is the longest hour of your life. Near the end of it, a man comes back to check on it. You know where he lives by dawn, and nobody has fired a shot."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You watch a drum for an hour. A dog comes and watches it too. The colonel asks what kept you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: call
+    label: "Report it and wait where you are"
+    outcomes:
+    - text: "You sit in the cold until somebody with the right tools arrives. It is dull, which is the best thing a night can be."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+- id: tour_story_the_boy
+  category: military
+  title: "The boy at the wire"
+  body: "A boy of about nine comes to the wire every day to sell cigarettes and insults. Today he has not brought cigarettes. He says his sister is ill, and it is a long way to a doctor."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.military.busy
+    op: ==
+    value: deployment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: medic
+    label: "Persuade the medic to take a walk"
+    outcomes:
+    - weight: 2
+      text: "It is a fever and a bucket of bad water. The sister is up in four days. For the rest of the tour, the boy tells you which roads not to use."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 8
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "The medic goes. So does the medic's bag, while nobody is looking. The boy does not come back."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+  - id: officer
+    label: "Ask permission, and mean it"
+    outcomes:
+    - weight: 2
+      text: "You ask three times, a rank higher each time. By evening there is an official clinic with a sign, and a queue, and a very proud nine-year-old running it."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.assertiveness
+        op: <=
+        value: 13
+      text: "You are told no, clearly, and in front of him."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: happiness
+        delta: -5
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+  - id: supplies
+    label: "Give him what is in your own kit"
+    outcomes:
+    - text: "Tablets, clean water, a page of drawings to say how. He counts it all and gives you a cigarette, free."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: 2
+
+- id: tour_story_the_letter
+  category: military
+  title: "The letter from home"
+  body: "The man in the next bunk has had a letter, and has read it, and has gone very quiet. In an hour he is due on guard with a loaded rifle."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.military.busy
+    op: ==
+    value: deployment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: talk
+    label: "Sit on the end of the bunk"
+    outcomes:
+    - weight: 2
+      text: "She has married somebody else. He says it to the wall. You talk until the hour is up, and past it, mostly about fishing. He is all right. It takes until Christmas."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "You ask if it is bad news. He says that it is fine, in the voice that people use for that."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: swap
+    label: "Take his guard without explaining"
+    outcomes:
+    - weight: 2
+      text: "Twice round, all night, in the rain. You tell the sergeant that it is a bet. The sergeant, who has been a sergeant for a long time, says nothing."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: stress
+        delta: 3
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.stamina
+        op: <=
+        value: 13
+      text: "You fall asleep standing up. The sergeant does say something."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+      - type: life_stat
+        stat: health
+        delta: -2
+
+  - id: sergeant
+    label: "Tell the sergeant"
+    outcomes:
+    - text: "The sergeant moves the guard list about and gives him potatoes to peel. Thirty pounds of them. It seems to help."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+
+- id: tour_story_the_order
+  category: military
+  title: "An order you do not like"
+  body: "The order is to clear the house on the corner before dark. The map says it is empty. There is washing on the line."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.military.busy
+    op: ==
+    value: deployment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: question
+    label: "Ask for it again, over the radio"
+    outcomes:
+    - weight: 2
+      text: "You read the washing out over the air, item by item, including the small socks. There is a pause. The house on the corner is, it turns out, the wrong corner."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.assertiveness
+        op: <=
+        value: 13
+      text: "You ask. The voice at the other end gives the order again, slowly, with your name in it."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: knock
+    label: "Knock first"
+    outcomes:
+    - weight: 2
+      text: "An old woman opens the door with a ladle. She has been expecting somebody to come and tell her. Everybody is out in ten minutes, and the ladle goes with her."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "Nobody answers. You wait too long, in the open, in the last of the light, and it is only luck that nothing comes of it."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: slowly
+    label: "Do it by the book, and slowly"
+    outcomes:
+    - text: "Shout, wait, shout again, wait. They leave by the back with what they can carry. You fold the washing. You could not say why."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 5
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+- id: tour_story_the_lorry
+  category: military
+  title: "Nothing works"
+  body: "The lorry has died in the middle of nowhere, with the post, the rations and the only working radio in it. Everybody looks at you. You were standing nearest."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.military.busy
+    op: ==
+    value: deployment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: mend
+    label: "Mend it with what you have"
+    outcomes:
+    - weight: 2
+      text: "A bootlace, a tin lid and part of the radio that you did not think it needed. It gets home in second gear. They call you 'Bootlace' until you leave."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "It starts. Then it stops, in a way that sounds much more permanent."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: walk
+    label: "March for help"
+    outcomes:
+    - weight: 2
+      text: "Eleven miles, singing for eight of them. You come back sitting on a tank, and the post is only a day late."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+      - type: life_stat
+        stat: health
+        delta: 1
+    - weight: 1.4
+      when:
+        path: player.attributes.stamina
+        op: <=
+        value: 13
+      text: "At mile seven you meet the relief lorry going the other way. It does not see you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: health
+        delta: -4
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: camp
+    label: "Make tea and wait"
+    outcomes:
+    - text: "They come in the morning. It is remembered as the best night of the whole six months."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: 4
+
+- id: field_story_the_meeting
+  category: military
+  title: "He is nine minutes late"
+  body: "The bench, the newspaper, the hour. He is nine minutes late. The rule is ten. Across the square, a couple have been studying the same menu since you sat down."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.intelligence.busy
+    op: ==
+    value: assignment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: leave
+    label: "Go now, one minute early"
+    outcomes:
+    - weight: 2
+      text: "You fold the paper the wrong way round, which means 'not today'. From the tram you see him turn and walk away, and the couple put down the menu. He is alive because of a minute."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: stress
+        delta: 4
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You go. He was only looking for somewhere to park. It takes three months to find him again."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: menu
+    label: "Go and ask the couple for a light"
+    outcomes:
+    - weight: 2
+      text: "Close to, the man has a wire in his ear and a fresh haircut. You thank him warmly, in the wrong accent, and lead them on a four-hour tour of the museums."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "They are on their honeymoon. They ask you to take their photograph, and then they want one with you in it."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: ten
+    label: "Give it exactly ten"
+    outcomes:
+    - text: "He comes at ten. He is out of breath, and he has it. You walk away in different directions, and neither of you breathes until the corner."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+- id: field_story_old_name
+  category: military
+  title: "Somebody knows you"
+  body: "In the hotel lobby, in a city where you are a dealer in tractor parts, a woman calls you by your real name. You were at school together. She is delighted."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.intelligence.busy
+    op: ==
+    value: assignment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: stranger
+    label: "Be a tractor man, completely"
+    outcomes:
+    - weight: 2
+      text: "You are puzzled, then kind, then dull about gearboxes. She is mortified. At the desk, the man who had lifted his head puts it down again."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: stress
+        delta: 5
+      - type: life_stat
+        stat: happiness
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You hesitate. It is less than a second. It is long enough for her, and for the man at the desk."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 12
+
+  - id: take_arm
+    label: "Take her arm and walk her outside"
+    outcomes:
+    - weight: 2
+      text: "'I will explain, but not here, and you must laugh now.' She laughs. She is wonderful at it. You never do explain, and every year she sends a card with a tractor on it."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "Outside she does not laugh. She wants to know who you are pretending to be, and she has a carrying sort of voice."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: stairs
+    label: "Not hear her, and take the stairs"
+    outcomes:
+    - text: "Six floors, two at a time. You change hotels, and shoes, and spend the evening thinking about her face."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+- id: field_story_the_drawer
+  category: military
+  title: "The wrong drawer"
+  body: "You have six minutes in an office that is not yours. The papers you came for are in the desk. Next to them is something that nobody told you about."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.intelligence.busy
+    op: ==
+    value: assignment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: photograph
+    label: "Take both, and trust your hands"
+    outcomes:
+    - weight: 2
+      text: "Two rolls, forty frames, everything back at the same angle. Home is quiet for a long time, then asks you to say again what was on the second roll."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "Both rolls come out as fog, or possibly a sleeve. You had six minutes and tried to use nine."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: memorise
+    label: "Read the second one and leave it there"
+    outcomes:
+    - weight: 2
+      text: "You carry it out in your head past two locked doors and a very thorough guard. On the plane you write it on a sick bag, and it is perfect."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "You remember it all except the date, and it was the date that mattered."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: the_job
+    label: "Take only what you came for"
+    outcomes:
+    - text: "The job is done and the drawer is closed. You mention the other thing in your report. Somebody underlines it."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+- id: field_story_the_friend
+  category: military
+  title: "You like him"
+  body: "You were told to become his friend, and you did, and now you are. Tonight you are supposed to ask him for the thing. His daughter has made you a drawing."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.intelligence.busy
+    op: ==
+    value: assignment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: honest
+    label: "Tell him what you are"
+    outcomes:
+    - weight: 2
+      text: "He has known since the spring. 'I was waiting to see if you would say.' He gives it to you himself, and it is worth ten of what you were sent for."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "He stands up very slowly and asks you to leave. You take the drawing. You are out of the country by the morning."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+      - type: life_stat
+        stat: happiness
+        delta: -6
+
+  - id: ask
+    label: "Ask, as you were told to"
+    outcomes:
+    - weight: 2
+      text: "Your voice is quite steady. He says yes because you are his friend. It is a complete success, and it is the only one that you never talk about."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: -5
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "He looks at you as if you had come in with somebody else's face on. He says no, kindly. He was a better friend than you were."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: happiness
+        delta: -8
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: report
+    label: "Report that he knows nothing"
+    outcomes:
+    - text: "It is not true. You sign it. He never knows what you did for him, and nor does anyone, which is the trade in a sentence."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: 1
+      - type: life_stat
+        stat: stress
+        delta: 4
+
+- id: field_story_border
+  category: military
+  title: "Purpose of visit"
+  body: "The guard at the border has your passport, which is excellent, and your suitcase, which is mostly excellent. He has gone to fetch someone. There is a train in eleven minutes."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    path: player.paths.intelligence.busy
+    op: ==
+    value: assignment
+  weight: 0.01
+  cooldownYears: 1.4
+  choices:
+
+  - id: bored
+    label: "Be bored"
+    outcomes:
+    - weight: 2
+      text: "You complain about the coffee. You ask if there is a form for the coffee. The someone arrives, sees the sort of person you are, and stamps you through to be rid of you."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You are so bored that it interests him. He sits down. He has all night, and now so have you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 11
+
+  - id: his_book
+    label: "Notice what he is reading"
+    outcomes:
+    - weight: 2
+      text: "It is about fly fishing. So, for nine minutes, are you. He carries your suitcase to the train himself. It is a good deal heavier than it looks, and he is too polite to say so."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "It is about fly fishing. He asks what you use for trout. You do not know what anybody uses for trout."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: next_train
+    label: "Miss the train and be patient"
+    outcomes:
+    - text: "They look at everything twice. The mostly excellent suitcase holds. The next train is at six, and it is the loveliest train you have ever seen."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 7

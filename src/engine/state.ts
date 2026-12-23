@@ -377,6 +377,8 @@ export interface Job {
   /** Session id handed to the UI for a shift the player is playing right now. */
   openSession?: string;
   /** Shifts the player actually played since the last monthly tick (used instead of auto-resolve). */
+  /** When a story shift was last taken (systems/workStories.ts). */
+  lastStoryDay?: Day;
   playedShifts?: { score: number; masteryGain: number; completed: boolean }[];
   /** Standing pay rise won at the job (0.08 = 8% above the grade's rate). */
   raise?: number;

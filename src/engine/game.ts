@@ -17,6 +17,7 @@ import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
 import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
 import { leavingSchoolCheck, onBirthdayEducation, resolveEducationChoice } from '../systems/education';
+import { hardShiftCard, hardShiftReady, settleStory } from '../systems/workStories';
 import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
@@ -287,10 +288,23 @@ export class Game {
     if (!card) throw new Error('no card to answer');
     if (card.outcome) throw new Error('card already answered');
     if (!card.choices.some((c) => c.id === choiceId)) throw new Error(`"${choiceId}" is not a choice on this card`);
-    const text = card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId);
+    const told = card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId);
+    const text = [told, card.source === 'system' ? '' : settleStory(this.sim, card.eventId)].filter(Boolean).join(' ');
     if (card.source !== 'system') habitFromChoice(this.sim, card.eventId, choiceId);
     card.outcome = { choiceId, text };
     return text;
+  }
+
+  /** Is there a difficult day to be had at a job with no minigame of its own? */
+  get hardShiftReady(): boolean {
+    return !this.state.ended && !this.blocked && !inPrison(this.sim) && hardShiftReady(this.sim);
+  }
+
+  /** Take charge at a job with no minigame: raises a story card with real choices. */
+  takeHardShift(): boolean {
+    const card = this.hardShiftReady ? hardShiftCard(this.sim) : undefined;
+    if (card) this.state.queue.unshift(card);
+    return Boolean(card);
   }
 
   /** The minigame archetype for the player's job (the UI checks whether a module exists for it). */

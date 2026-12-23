@@ -7,6 +7,7 @@
  */
 import { womensCorps } from './serviceRules';
 import { roomFor } from '../systems/week';
+import { scheduleMissionStory } from '../systems/workStories';
 import { dayFromIso, ymdFromDay, yearOfDay, yearsBetween, type Day } from '../engine/calendar';
 import { log, systemCard } from '../engine/events';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
@@ -652,6 +653,7 @@ const ACTIONS: ActionDef[] = [
       i.busyUntil = s.day + 91;
       nudge(i, { heat: heatOf(15, perf) });
       i.prepared = perf?.score;
+      scheduleMissionStory(sim, 'intelligence', 91);
       const place = sim.rng.text.pick(s.day < dayFromIso('1991-12-26') ? ['East Berlin', 'Vienna', 'Helsinki', 'Prague', 'a trade delegation in Moscow', 'a hotel in Beirut'] : ['Istanbul', 'Vienna', 'a conference in Geneva', 'Islamabad', 'a port city you are not to name', 'Kyiv']);
       i.theatre = place;
       return [card(sim, 'path_intelligence', 'An assignment', `A new name, a cover job, a flight to ${place}. You are to meet someone, listen, and come home. You are not to be noticed.`)];
@@ -704,6 +706,7 @@ function deploy(sim: Sim, how: string, perf?: PathPerformance): Card {
   m.heat = t.risk === 'war' ? 70 : t.risk === 'insurgency' ? 40 : 10;
   m.theatre = t.name;
   m.prepared = perf?.score;
+  scheduleMissionStory(sim, 'military', 182);
   const tone =
     t.risk === 'war'
       ? 'There is a war on there. Nobody says so in the briefing, which is how you know.'

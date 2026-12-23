@@ -18,8 +18,7 @@ import { PersonLink, useProfiles } from './Profiles';
 import { FeedGlyph, glyphFor, glyphLabel, glyphSection, type GlyphId } from './FeedGlyph';
 import { statWord } from './words';
 import { relationLabel } from './dossier';
-import { clubWords } from '../../systems/footballClubs';
-import { sentenceCaseTitle } from './textCase';
+import { properWords, sentenceCaseTitle } from './textCase';
 
 const FILTERS: { id: 'all' | FeedItem['kind']; label: string }[] = [
   { id: 'all', label: 'Everything' },
@@ -132,7 +131,7 @@ function FeedCard({ game, item, index, expanded, onToggle, onPage }: { game: Gam
               {sinceLabel(item.day, s.day)}
             </span>
           </span>
-          <strong className="feed-item-title">{sentenceCaseTitle(item.title, clubWords(s, item.title))}</strong>
+          <strong className="feed-item-title">{sentenceCaseTitle(item.title, properWords(s, item.title))}</strong>
           <span className="feed-item-text">{parts.setup}</span>
         </button>
         {parts.choice && (

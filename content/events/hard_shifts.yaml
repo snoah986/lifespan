@@ -1,0 +1,3084 @@
+# Hard shifts: what "Take charge" gives a job that has no minigame (src/systems/workStories.ts).
+# Only fired on request: every event needs the hard_shift flag, which the engine raises for that moment alone.
+# Every outcome must set one of shift_went_well / shift_went_ok / shift_went_badly: it becomes the shift's result.
+kind: events
+id: hard_shifts
+description: Difficult days at work for the jobs without a minigame.
+events:
+
+- id: hard_shift_nurse_two_bells
+  category: work
+  title: "Two bells at once"
+  body: "Half past three in the morning and two bells go together. One is a man who rings about his pillow. The other never rings at all."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: nurse
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: quiet_one
+    label: "Go to the one who never rings"
+    outcomes:
+    - weight: 2
+      text: "She has been lying there for an hour deciding whether it was worth bothering anyone. It was. You have the doctor there in four minutes, and the pillow survives."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "She wanted to know the time. Behind you, the pillow man has got out of bed to fix it himself, and found the floor."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: both
+    label: "Sort the pillow in ten seconds and run"
+    outcomes:
+    - weight: 2
+      text: "Pillow, water, a hand on the shoulder, gone. You reach the second bed before she has finished apologising for ringing."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.stamina
+        op: <=
+        value: 13
+      text: "It is never only the pillow. By the time you get away, the night sister is at the second bed, not looking at you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: call_help
+    label: "Wake the junior and split them"
+    outcomes:
+    - text: "You take one each. Nothing goes wrong, which on nights is the whole ambition."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 1
+
+- id: hard_shift_nurse_the_decimal
+  category: work
+  title: "A point in the wrong place"
+  body: "The dose on the chart is ten times what you would expect. The doctor who wrote it is senior, tired, and halfway through his soup."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: nurse
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: interrupt
+    label: "Interrupt the soup"
+    outcomes:
+    - weight: 2
+      text: "He looks at the chart for a long time. 'Thank you,' he says, and does not finish the soup. The next morning he learns your name."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You put it badly, in front of people. He corrects the chart without a word and complains about your tone. The dose was wrong. So, apparently, were you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+  - id: ask_patient
+    label: "Ask the patient what they usually take"
+    outcomes:
+    - weight: 2
+      text: "'The little white one, half of it.' You write that down, ring the doctor with a fact instead of a feeling, and it is changed in a minute."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "The patient says whatever you seem to want to hear. You have lost twenty minutes and have to ring the doctor anyway."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: hold_dose
+    label: "Hold the dose until the morning round"
+    outcomes:
+    - text: "Nobody is harmed. You write 'withheld, queried' and spend the rest of the shift composing your defence, which nobody asks for."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+- id: hard_shift_nurse_visiting_time
+  category: work
+  title: "Family of nine"
+  body: "Two visitors to a bed, says the sign. Nine have come, one with a birthday cake and one already crying. The patient has perhaps a week."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: nurse
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: let_them
+    label: "Draw the curtains and lose count"
+    outcomes:
+    - weight: 2
+      text: "For forty minutes it is somebody's front room. The rest of the ward goes quiet to listen, and then somebody asks if there is any cake going."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "The patient opposite writes a letter of complaint with a clear head and excellent handwriting. You are asked to explain the number nine."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: rota
+    label: "Run it like a bus stop, two at a time"
+    outcomes:
+    - weight: 2
+      text: "You stand at the door for an hour moving people on with one hand on each elbow. Everyone gets their turn. The cake gets its own."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.stamina
+        op: <=
+        value: 13
+      text: "The queue argues about who is closest. An old quarrel about a sideboard is reopened in the corridor."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: the_sign
+    label: "Point at the sign"
+    outcomes:
+    - text: "They go in twos, whispering. It is correct, and it bothers you on the way home."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+- id: hard_shift_nurse_the_new_one
+  category: work
+  title: "In the linen cupboard"
+  body: "{{role.them.firstName}} is in the linen cupboard, not looking for linen. First death. There are eleven patients still to wash."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: nurse
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+
+  - id: sit_down
+    label: "Sit down on the pillowcases"
+    outcomes:
+    - weight: 2
+      text: "You say very little. After five minutes {{role.them.firstName}} says 'Right,' to nobody, and goes back out. Years later that is the bit they will tell people about."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: 14
+      - type: memory
+        role: them
+        interaction: stood_up_for
+        domain: professional
+        valence: 2
+        severity: 5
+      - type: life_stat
+        stat: happiness
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "You say it gets easier. It is the wrong thing, and you both know it, and there is no taking it back in a cupboard."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: relationship
+        role: them
+        delta: -4
+      - type: life_stat
+        stat: stress
+        delta: 4
+
+  - id: take_beds
+    label: "Take their beds as well as yours"
+    outcomes:
+    - weight: 2
+      text: "Eleven patients, all washed by ten. Your back sends a letter of its own. {{role.them.firstName}} finds a cup of tea waiting and understands where it came from."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: 8
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.stamina
+        op: <=
+        value: 13
+      text: "You rush the ninth and forget the tenth, who tells the whole ward. {{role.them.firstName}} feels worse now, which was not the idea."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: fetch_sister
+    label: "Quietly fetch someone kinder"
+    outcomes:
+    - text: "The day sister has done this forty times and does it well. You get on with the washing."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: relationship
+        role: them
+        delta: 2
+
+- id: hard_shift_nurse_bed_nine
+  category: work
+  title: "The man in bed nine"
+  body: "Bed nine calls every nurse 'darling' and has just told the youngest one to smile. The ward has gone the sort of quiet that waits to see what you do."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: nurse
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: cold_courtesy
+    label: "Kill him with correctness"
+    outcomes:
+    - weight: 2
+      text: "'Mister, not darling. Nurse, not darling.' You tuck his sheets in so tightly that he has time to reflect. He says please by Thursday."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "He enjoys it. Now he has a rival, an audience and nothing else to do all day."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: find_out
+    label: "Pull up a chair and find out why"
+    outcomes:
+    - weight: 2
+      text: "His wife ran everything, and she is not visiting because she is not alive. He has been frightened since Monday. The apology to the girl is his own idea."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "You give him sympathy and he takes it as permission."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 4
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+  - id: swap_beds
+    label: "Take bed nine yourself"
+    outcomes:
+    - text: "The young one gets the other end of the ward and you get the remarks. You have heard better."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+- id: hard_shift_nurse_no_beds
+  category: work
+  title: "No beds"
+  body: "A corridor full of trolleys and a telephone telling you that three more are on the way. The ward is full. One man is well enough to go home and has nobody at home."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: nurse
+    - path: player.jobLevel
+      op: '>='
+      value: 1
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: phone_round
+    label: "Find somebody for him"
+    outcomes:
+    - weight: 2
+      text: "Six calls. A neighbour with a spare key and a strong sense of duty. He goes home with soup, and the bed is warm for the next one."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "Six calls and a niece who promises, and does not come. By midnight he is still here and so are the three."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: double_up
+    label: "Turn the day room into a ward"
+    outcomes:
+    - weight: 2
+      text: "You move the wireless, four armchairs and a very old fish. By eight there are three beds under the window. Someone from upstairs comes to disapprove, and counts, and says nothing."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.stamina
+        op: <=
+        value: 13
+      text: "The day room has one socket and no bell. You run between the two rooms all night like a waiter in a farce."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: say_no
+    label: "Say the ward is full, and mean it"
+    outcomes:
+    - text: "It is true. They wait in the corridor under somebody else's name, and you try not to go and look."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 4
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+- id: hard_shift_clerk_the_penny
+  category: work
+  title: "Out by a very small amount"
+  body: "The books do not balance. They are out by almost nothing. Almost nothing, your manager likes to say, is where large things hide."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: office_clerk
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: trace
+    label: "Go back line by line"
+    outcomes:
+    - weight: 2
+      text: "At ten past seven you find it: a seven that has been pretending to be a one since March. Behind it are two more. Nobody claps, but the manager reads your note twice."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+      - type: life_stat
+        stat: stress
+        delta: 1
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "By nine o'clock you have checked everything and introduced a second mistake. The cleaner turns the lights off on you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: from_memory
+    label: "Shut your eyes and think what was odd"
+    outcomes:
+    - weight: 2
+      text: "The invoice on blue paper. It was entered twice, once by you. You put it right in a minute and look, briefly, like a magician."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "You remember an invoice on blue paper very clearly. It was from another year. You have now corrected something that was correct."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: suspense
+    label: "Put it down to sundries"
+    outcomes:
+    - text: "There is a line for this and you use it. The books close. It is a small lie with its own column."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+
+- id: hard_shift_clerk_expenses
+  category: work
+  title: "Lunch for eight"
+  body: "{{role.them.firstName}} has claimed for a lunch for eight. You know there were two of them, because one of the two was seen."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: office_clerk
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+
+  - id: quiet_word
+    label: "Have a quiet word"
+    outcomes:
+    - weight: 2
+      text: "You mention the date, the weather and what they ordered. {{role.them.firstName}} takes the form back and says it must have been a slip of the pen. Six slips."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: -2
+      - type: life_stat
+        stat: happiness
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "You have the wrong Tuesday. {{role.them.firstName}} lets you explain yourself for quite some time before pointing it out."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: relationship
+        role: them
+        delta: -12
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: report
+    label: "Send it upstairs with a note"
+    outcomes:
+    - weight: 2
+      text: "Your note has three facts and no adjectives. It turns out that upstairs has been wanting a reason. You are thanked in a voice that suggests you never speak of it."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: -15
+      - type: memory
+        role: them
+        interaction: reported_them
+        domain: professional
+        valence: -2
+        severity: 5
+      - type: life_stat
+        stat: happiness
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "It comes back down with your name still on the cover. The whole office knows by the time you have hung up your coat."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: relationship
+        role: them
+        delta: -20
+      - type: memory
+        role: them
+        interaction: reported_them
+        domain: professional
+        valence: -3
+        severity: 6
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: stamp_it
+    label: "Stamp it and look out of the window"
+    outcomes:
+    - text: "The stamp makes its usual noise. {{role.them.firstName}} brings you a biscuit in the afternoon, which is somehow worse."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: relationship
+        role: them
+        delta: 8
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+- id: hard_shift_clerk_lost_file
+  category: work
+  title: "The file is not there"
+  body: "The people from head office want one file. It was in the cabinet. In its place is a slip saying who took it, signed with a drawing of a cat."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: office_clerk
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: recreate
+    label: "Rebuild it from the copies"
+    outcomes:
+    - weight: 2
+      text: "Carbons, a diary, two phone calls. By four o'clock there is a file again, and it is better than the first one."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You rebuild a very convincing file. Head office lays it beside the original, which has just turned up, and compares them in silence."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: the_cat
+    label: "Work out who draws cats"
+    outcomes:
+    - weight: 2
+      text: "The birthday card last spring. Second floor, by the radiator. The file is under a plant. You are back before they have finished their coffee."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "You accuse someone who draws dogs."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+  - id: own_up
+    label: "Tell them it is lost"
+    outcomes:
+    - text: "They write that down. It takes one line, and it is less awful than the hour you spent dreading it."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+- id: hard_shift_clerk_new_machine
+  category: work
+  title: "The new system"
+  body: "A machine has arrived which will save the office two days a week. It has been here for three weeks and has so far cost eleven. Everyone has begun to look at you."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: office_clerk
+  weight: 1
+  cooldownYears: 1.4
+  years:
+    from: 1965
+  choices:
+
+  - id: read_manual
+    label: "Take the manual home"
+    outcomes:
+    - weight: 2
+      text: "It was written by somebody who hated people, but page ninety is a revelation. On Monday it works. By Friday they are calling it yours."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You now understand it perfectly and have explained it to the whole office. It has stopped altogether."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: teach_them
+    label: "Find what people are afraid of"
+    outcomes:
+    - weight: 2
+      text: "You remember who learns by watching and who hates being watched. One at a time, over sandwiches, the whole room learns. The machine was never the problem."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "You promise that no one will lose their job over it. You are not in a position to promise that, and two people remember that you did."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: both_ways
+    label: "Run the old way alongside it"
+    outcomes:
+    - text: "Twice the work, no surprises. When the machine loses a day in June, you have it on paper."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 4
+
+- id: hard_shift_clerk_the_redundancy_list
+  category: work
+  title: "A list on the photocopier"
+  body: "Someone has left a sheet face down on the glass. It is headed 'Proposed' and it has nine names on it. One of them has just asked if you want tea."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: office_clerk
+    - path: player.jobLevel
+      op: '>='
+      value: 1
+  weight: 1
+  cooldownYears: 1.4
+  years:
+    from: 1962
+  choices:
+
+  - id: ask_manager
+    label: "Hand it back, and ask about one name"
+    outcomes:
+    - weight: 2
+      text: "You mention, with dates, the three times that person saved the firm's bacon. The next version has eight names. Nobody ever tells you why."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "The manager wants to know how many copies you made. You made none. It does not sound true, even to you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: do_sums
+    label: "Look at the figures behind it"
+    outcomes:
+    - weight: 2
+      text: "The saving is wrong. They have counted one salary twice. You point it out as arithmetic rather than as mercy, and arithmetic wins."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.mathAptitude
+        op: <=
+        value: 13
+      text: "Your figures are right and quite beside the point. You have only shown them where to save a little more."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+  - id: face_down
+    label: "Put it back, face down"
+    outcomes:
+    - text: "You say yes to the tea. You find that you cannot drink it."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: -5
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+- id: hard_shift_clerk_closing_time
+  category: work
+  title: "Four minutes to five"
+  body: "A woman is at the counter with a shoebox of papers and a deadline of today. The shutter is half down. It is, technically, your shutter."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: office_clerk
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: shoebox
+    label: "Put the shutter back up"
+    outcomes:
+    - weight: 2
+      text: "In a shoebox of receipts, three things matter, and you find all three. The form goes in at two minutes past, with a stamp that says five."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You find two of the three things. At twenty to six you both admit it, and the stamp was wasted."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 4
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+  - id: phone_favour
+    label: "Ring a friend at the other end"
+    outcomes:
+    - weight: 2
+      text: "You remember that the woman who opens the post there has a son called Peter and a bad knee. It will be accepted in the morning."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "The friend at the other end retired in the spring. You are speaking to somebody new, who writes down your name."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: tomorrow
+    label: "Tell her how to appeal"
+    outcomes:
+    - text: "You write down exactly what to say and who to say it to. It is not what she came for, and it does help."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: -1
+
+- id: hard_shift_analyst_the_model
+  category: work
+  title: "A cell that should not be there"
+  body: "The big deal rests on your numbers, and one of them is typed in where there should be a sum. It has been like that for a month. The client is in the lift."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: analyst
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: own_it
+    label: "Stop the meeting before it starts"
+    outcomes:
+    - weight: 2
+      text: "'Before we begin, page four is wrong, and here is what it should be.' The client says it is the first honest thing anyone in the building has told them."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You stop the meeting and then cannot find page four. The silence has a shape, and the shape is you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: fix_live
+    label: "Recalculate it in your head"
+    outcomes:
+    - weight: 2
+      text: "Two and a half per cent, near enough, and it still works. You change it in pen on the way in, and nobody ever knows how close that was."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.mathAptitude
+        op: <=
+        value: 13
+      text: "You get to two and a half per cent. It was twenty-five. The client is the one who notices."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 11
+      - type: life_stat
+        stat: happiness
+        delta: -4
+
+  - id: partner
+    label: "Tell your boss in the corridor"
+    outcomes:
+    - text: "Your boss goes a strange colour and says 'We will talk about the weather for ten minutes.' It turns out to be enough."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+- id: hard_shift_analyst_everyone_buying
+  category: work
+  title: "Everybody is buying"
+  body: "The whole desk loves a company that has never made anything. You have read the accounts to the end, including the notes, which nobody does."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: analyst
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: say_sell
+    label: "Write one page that says no"
+    outcomes:
+    - weight: 2
+      text: "You are laughed at for eleven weeks. In the twelfth, they stop. Your page is passed round without comment, which is how the desk apologises."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You are right about everything except when. It doubles first. 'Any more advice?' becomes the thing they say to you at the bar."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+  - id: small_bet
+    label: "Argue for half as much"
+    outcomes:
+    - weight: 2
+      text: "Half as much turns out to be the difference between a bad week and a closed office. No one thanks you for the half, but they do keep you."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.mathAptitude
+        op: <=
+        value: 13
+      text: "Half as much of a disaster is still in your name. The other half blames you for the timing."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: footnote
+    label: "Put your doubts in a footnote"
+    outcomes:
+    - text: "It is on the record in six-point type. You will be able to point to it, and you are not sure how you will feel when you do."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+- id: hard_shift_analyst_four_am
+  category: work
+  title: "Four in the morning"
+  body: "The report is due at seven. It is four, the building is humming, and {{role.them.firstName}} has fallen asleep on the part you need."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: analyst
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+
+  - id: push_on
+    label: "Write their half as well"
+    outcomes:
+    - weight: 2
+      text: "It is finished at ten to seven, and it reads like one person wrote it, because one did. {{role.them.firstName}} wakes up, reads it, and quietly moves your name to the front."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: 10
+      - type: life_stat
+        stat: stress
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You finish. Pages six and nineteen say opposite things, with equal confidence."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+      - type: life_stat
+        stat: health
+        delta: -2
+
+  - id: cut_it
+    label: "Cut it to three pages"
+    outcomes:
+    - weight: 2
+      text: "Forty pages were hiding three. The person it is for reads the whole thing, standing up, and asks who wrote it."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You cut the page they wanted."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: wake_them
+    label: "Wake them up, and make coffee"
+    outcomes:
+    - text: "It is average, on time and by both of you. You watch the sun come up over a great many car parks."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: relationship
+        role: them
+        delta: 3
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+- id: hard_shift_analyst_the_tip
+  category: work
+  title: "Something he should not have said"
+  body: "At a dinner, a man with a good watch tells you something that is not public. He says it as though it were a present."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: analyst
+  weight: 1
+  cooldownYears: 1.4
+  years:
+    from: 1980
+  choices:
+
+  - id: compliance
+    label: "Report it first thing"
+    outcomes:
+    - weight: 2
+      text: "It is a dull form and a duller interview. Six months later the man with the good watch is on the front page and you are not."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 3
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You report it in the wrong words to the wrong person. For three weeks it is not clear which of you is being looked at."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: trace_public
+    label: "See if you could have known it anyway"
+    outcomes:
+    - weight: 2
+      text: "By Sunday you can show it from a planning notice, a ship and a job advert, all of them public. You write that up, with sources, and it is the best thing you do all year."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You cannot. Now you have a folder that shows how hard you tried."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: forget
+    label: "Say you did not hear, and mean it"
+    outcomes:
+    - text: "You trade nothing, tell nobody and leave before the coffee. Knowing it is like having a stone in your shoe for a month."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 4
+
+- id: hard_shift_analyst_the_pension
+  category: work
+  title: "A fund for bus drivers"
+  body: "A small pension fund wants to know if it can afford to be kinder. Your boss wants to know why this is taking so long, given the size of the fee."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: analyst
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: do_properly
+    label: "Do it properly anyway"
+    outcomes:
+    - weight: 2
+      text: "It can. Not by much, but by enough: a little more each week for nine hundred people you will never meet. You keep the thank-you letter in a drawer."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 8
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.mathAptitude
+        op: <=
+        value: 13
+      text: "You do it properly, late, and with one hopeful assumption in it. The boss finds the assumption before the drivers do."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: explain
+    label: "Go and explain it to them in a canteen"
+    outcomes:
+    - weight: 2
+      text: "You use sauce bottles. By the end, a man who left school at fourteen is correcting your interest rate, and he is right."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "You use the word 'actuarial' and the canteen goes back to its lunch."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 4
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+  - id: standard
+    label: "Send the standard answer"
+    outcomes:
+    - text: "It is careful, correct and could have been sent to anybody."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+- id: hard_shift_analyst_the_red_day
+  category: work
+  title: "Everything is red"
+  body: "The market has fallen further since breakfast than it usually does in a year. Every telephone is ringing. The intern is quietly packing a box."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: analyst
+    - path: player.jobLevel
+      op: '>='
+      value: 1
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: do_nothing
+    label: "Tell everyone to sit on their hands"
+    outcomes:
+    - weight: 2
+      text: "You say it eleven times, to eleven important people, in the same flat voice. By Thursday the ones who listened are sending wine."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.stressTolerance
+        op: <=
+        value: 13
+      text: "One of them does not sit on his hands. He says afterwards that you did not sound sure. You were not."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 12
+
+  - id: find_the_one
+    label: "Look for the thing that fell for no reason"
+    outcomes:
+    - weight: 2
+      text: "In a room full of people running, you read. One sound company has been thrown out with the bathwater, and you are holding a bucket."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "It fell for a reason. You find out what the reason was at about half past three."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: phones
+    label: "Just answer the telephones"
+    outcomes:
+    - text: "You say 'I know' to forty people. It is surprisingly close to being the whole job."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+- id: hard_shift_programmer_the_night_run
+  category: work
+  title: "The run that never finished"
+  body: "The overnight run stopped at some point after two. Four thousand people get paid this morning, or do not, depending on you and a stack of printed numbers."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: programmer
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: read_dump
+    label: "Read the numbers"
+    outcomes:
+    - weight: 2
+      text: "One man's surname has an apostrophe in it. That is all. You take it out, wake the machine, and four thousand people never know that you exist."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You find a fault, a real one, and mend it. It is not the one that stopped the run."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: by_hand
+    label: "Restart it from the middle"
+    outcomes:
+    - weight: 2
+      text: "You remember the order the steps go in, all thirty-one of them. At step thirty-one, you sit down on the floor."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: life_stat
+        stat: stress
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "You remember thirty of them. Some people are paid twice, and are in no hurry to mention it."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: last_month
+    label: "Pay everyone last month's amount"
+    outcomes:
+    - text: "It is wrong for almost everybody, by almost nothing. You will be putting it right until Easter, but the rent gets paid."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+- id: hard_shift_programmer_the_demo
+  category: work
+  title: "It worked this morning"
+  body: "The customer is in the room. So is the managing director. On the screen, where your work should be, there is one blinking dot."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: programmer
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: talk
+    label: "Talk while you mend it"
+    outcomes:
+    - weight: 2
+      text: "You explain what they would be seeing, find a missing full stop, and it appears on the word 'now'. They think that was the plan."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You talk. You mend. You discover that you cannot do both, and that people can tell."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: show_the_bug
+    label: "Show them the dot and tell them why"
+    outcomes:
+    - weight: 2
+      text: "You walk them through it as though it were a detective story. The customer, it turns out, has only ever been shown things that worked, and has never believed one of them."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "The managing director listens to the detective story and, at the end of it, asks who did it. Everyone looks at you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+  - id: coffee
+    label: "Suggest an early coffee"
+    outcomes:
+    - text: "Nobody has ever refused. When they come back, there is something on the screen, and most of it is real."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 4
+
+- id: hard_shift_programmer_the_old_code
+  category: work
+  title: "Do not touch this"
+  body: "In the middle of the system is a page written by somebody long gone. The note at the top says 'Do not touch this. I am sorry.' You have to touch it."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: programmer
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: understand
+    label: "Read it until it makes sense"
+    outcomes:
+    - weight: 2
+      text: "On the third day you see it: he was working around a machine that no longer exists. You take out two hundred lines and leave a kinder note."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "On the third day you see it. On the fourth, so does everybody else, because nothing in the building works."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: find_him
+    label: "Find out who he was, and ring him"
+    outcomes:
+    - weight: 2
+      text: "He grows tomatoes now. He remembers every line of it. He is so pleased to be asked that he posts you his notebook."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "He remembers it perfectly, and wrongly. You follow his instructions with great care."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: build_round
+    label: "Build round it and leave it alone"
+    outcomes:
+    - text: "You add your own note under his. 'Still sorry.' It is a tradition now."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+
+- id: hard_shift_programmer_the_number
+  category: work
+  title: "The number you were asked to change"
+  body: "{{role.them.firstName}} would like the report to round up instead of down. It is one character. It would make last year look a good deal better than it was."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: programmer
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+
+  - id: them
+    select: boss
+    createIfMissing: true
+  choices:
+
+  - id: refuse
+    label: "Say no, and show the sums"
+    outcomes:
+    - weight: 2
+      text: "You show what it adds up to over a year. {{role.them.firstName}} looks at the figure, and then at the door, and says it was only a thought."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: -6
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.mathAptitude
+        op: <=
+        value: 13
+      text: "Your sums are fine and your timing is not. There are three people from finance in the room, and now {{role.them.firstName}} has an enemy."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: relationship
+        role: them
+        delta: -18
+      - type: memory
+        role: them
+        interaction: embarrassed_them
+        domain: professional
+        valence: -2
+        severity: 5
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: both_numbers
+    label: "Print both, side by side"
+    outcomes:
+    - weight: 2
+      text: "You make a new column: 'as reported' and 'as it happened'. Nobody can quite say what is wrong with that. It stays in for years."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: relationship
+        role: them
+        delta: -3
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "The second column vanishes before the meeting. So does your invitation to it."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: relationship
+        role: them
+        delta: -8
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: in_writing
+    label: "Ask for it in writing"
+    outcomes:
+    - text: "You are still waiting. The character stays where it is."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: relationship
+        role: them
+        delta: -4
+      - type: life_stat
+        stat: stress
+        delta: 2
+
+- id: hard_shift_programmer_friday
+  category: work
+  title: "Ten to five on a Friday"
+  body: "The change is ready. It is small, it is tested and it is ten to five on a Friday. Everyone who has ever done this job is watching you from the past."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: programmer
+  weight: 1
+  cooldownYears: 1.4
+  years:
+    from: 1975
+  choices:
+
+  - id: ship
+    label: "Send it"
+    outcomes:
+    - weight: 2
+      text: "Nothing happens. It is the most beautiful nothing you have ever seen. You are on the pavement by five past."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "At twenty past five the first telephone rings. You see Saturday from the office window, and then you see Sunday."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 11
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+  - id: one_more
+    label: "Test the thing you were not going to mention"
+    outcomes:
+    - weight: 2
+      text: "There it was. It would have gone off at midnight, all over the country. Nobody will ever know, so you tell your coat."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: life_stat
+        stat: stress
+        delta: 1
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "You test it until eight and break something else. The change goes out on Tuesday with an apology on it."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: monday
+    label: "Leave it until Monday"
+    outcomes:
+    - text: "You go home. On Monday it takes two minutes and goes perfectly, and so would it have on Friday. Probably."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: 2
+
+- id: hard_shift_programmer_the_trainee
+  category: work
+  title: "A trainee and a blank screen"
+  body: "The new trainee has deleted something. By the look on their face, it was everything. They have not told anyone yet. They are telling you with their eyebrows."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: programmer
+    - path: player.jobLevel
+      op: '>='
+      value: 1
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: recover
+    label: "Get it back together, out loud"
+    outcomes:
+    - weight: 2
+      text: "You remember where the old copies live, and make them do the typing. It takes an hour. They will never be careless again, and they will never forget who was sitting next to them."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+    - weight: 1.4
+      when:
+        path: player.attributes.memory
+        op: <=
+        value: 13
+      text: "The old copies are there. They are also empty. You did not know that until now, and neither did anybody else."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: fix_the_door
+    label: "Ask why it let them"
+    outcomes:
+    - weight: 2
+      text: "Nobody should be able to do that with one key. By Friday nobody can. You tell the meeting that it was the system's mistake, and that is the truth."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You make a good point about the system, at length, while the trainee waits to hear if they still have a job."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 4
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+  - id: tell
+    label: "Walk with them to say so"
+    outcomes:
+    - text: "You do not say it for them. You do stand quite close. It goes better than they had expected and about as well as you had."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 2
+
+- id: hard_shift_journalist_second_source
+  category: work
+  title: "One source is a rumour"
+  body: "You have the story. You have it from one man, in one pub, once. The front page is being held until nine, and it is twenty past eight."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: journalist
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: knock
+    label: "Go and knock on the door"
+    outcomes:
+    - weight: 2
+      text: "She opens it in her slippers and says 'I wondered when one of you would come.' You ring it through from her hall with two minutes left."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.networking
+        op: <=
+        value: 13
+      text: "Nobody is in. You ring from the box on the corner with no story, and the front page is a cat."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: papers
+    label: "Find it in the public record"
+    outcomes:
+    - weight: 2
+      text: "Page thirty of something nobody reads. A date, a signature. It says exactly what the man in the pub said, only sober."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You find the document at five to nine. It says the man in the pub had the wrong company."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+  - id: hold
+    label: "Hold it until you are sure"
+    outcomes:
+    - text: "The rival paper runs it on Thursday and has to say sorry on Friday. Yours goes in on Saturday, and stays in."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 2
+
+- id: hard_shift_journalist_doorstep
+  category: work
+  title: "The house with the curtains drawn"
+  body: "The desk wants a photograph of the boy and a few words from the mother. It happened yesterday. You are standing at the gate."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: journalist
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: write_note
+    label: "Put a letter through the door"
+    outcomes:
+    - weight: 2
+      text: "You write four sentences and leave. On Sunday she rings you, and nobody else, because you were the one who went away."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.languageAptitude
+        op: <=
+        value: 13
+      text: "It is a good letter. The paper across the road did not write a letter. They have the photograph."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+  - id: knock_softly
+    label: "Knock, and say his name first"
+    outcomes:
+    - weight: 2
+      text: "She wants to talk about him. Not about it: about him. You write that instead, and the desk grumbles, and prints every word."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 3
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.networking
+        op: <=
+        value: 13
+      text: "Her brother opens the door. He is right about everything he calls you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+      - type: life_stat
+        stat: happiness
+        delta: -4
+
+  - id: drive_off
+    label: "Tell the desk nobody answered"
+    outcomes:
+    - text: "It is not true. The editor knows that it is not true and gives you the flower show. You feel fine about the flower show."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: 1
+
+- id: hard_shift_journalist_the_lunch
+  category: work
+  title: "A very good lunch"
+  body: "A man from a large company buys you a very good lunch, and over the cheese he mentions how much his company spends on advertising in your paper."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: journalist
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: print_it
+    label: "Put the lunch in the story"
+    outcomes:
+    - weight: 2
+      text: "Second paragraph: what was ordered, what was said, who paid. The editor goes pale, laughs, and prints it. You pay for your own lunches after that."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+    - weight: 1.4
+      when:
+        path: player.attributes.languageAptitude
+        op: <=
+        value: 13
+      text: "It is funny and it is true and it costs the paper a page a week. There is a meeting. You are the agenda."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+
+  - id: listen
+    label: "Say nothing, and listen"
+    outcomes:
+    - weight: 2
+      text: "People fill a silence. By the coffee he has told you what he is worried about, which is a far better story than the one you came with."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.networking
+        op: <=
+        value: 13
+      text: "He has done this before. By the coffee it is you who has told him who has been talking."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+  - id: split_bill
+    label: "Pay for half"
+    outcomes:
+    - text: "It is a week's wages for a piece of fish. The story runs as written, on page nine."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 2
+
+- id: hard_shift_journalist_correction
+  category: work
+  title: "You got it wrong"
+  body: "The man in your story on page five is called Alan Marsh. Another Alan Marsh, who has done nothing whatsoever, is at the front desk with his wife."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: journalist
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: go_down
+    label: "Go down and face him"
+    outcomes:
+    - weight: 2
+      text: "You say it straight out: my mistake, my name, tomorrow, same page, same size. He came to shout. He ends up telling you about the drains on his estate, which turn out to be a scandal."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 3
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.networking
+        op: <=
+        value: 13
+      text: "You go down and explain how it happened. He did not come for how it happened."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: write_correction
+    label: "Write the best correction ever printed"
+    outcomes:
+    - weight: 2
+      text: "Sixty words, no excuses, and one line that makes his wife laugh. It is cut out and stuck on fridges. He sends a card."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.languageAptitude
+        op: <=
+        value: 13
+      text: "It is so well written that it repeats the libel."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: legal
+    label: "Send for the lawyer"
+    outcomes:
+    - text: "The lawyer says a great deal and admits nothing. It is settled by post. You never do find out what he looked like when he read it."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 4
+      - type: life_stat
+        stat: happiness
+        delta: -2
+
+- id: hard_shift_journalist_the_envelope
+  category: work
+  title: "No return address"
+  body: "An envelope with no name on it, and forty pages inside it that somebody would very much like back. Somewhere in there is who sent it, if you look. So could anyone else."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: journalist
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: protect
+    label: "Type it all out again and burn the marks"
+    outcomes:
+    - weight: 2
+      text: "The corner of page twelve had a number on it that belonged to one machine in one office. Nobody else ever sees page twelve. The story runs, and nobody loses their job but the right man."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.analytical
+        op: <=
+        value: 13
+      text: "You miss the number on page twelve. They do not. The envelopes stop, and you know what that means."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 12
+      - type: life_stat
+        stat: happiness
+        delta: -6
+
+  - id: verify
+    label: "Check whether it is real"
+    outcomes:
+    - weight: 2
+      text: "You read one line of it down the telephone to someone who should not know it. The breathing changes. That is as good as a stamp."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.networking
+        op: <=
+        value: 13
+      text: "You ask the wrong person whether it is real. By four o'clock there are two men in reception."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 10
+
+  - id: editor
+    label: "Give it to the editor, unread"
+    outcomes:
+    - text: "It is above you now. The story comes out in the spring with three names on it, and yours is the third."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+
+- id: hard_shift_journalist_the_spike
+  category: work
+  title: "Page one, or the spike"
+  body: "You are in the editor's chair tonight. {{role.them.firstName}} has written something true, important and very dull. Next to it lies something about a duck."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: journalist
+    - path: player.jobLevel
+      op: '>='
+      value: 2
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+
+  - id: rewrite
+    label: "Find the person in it"
+    outcomes:
+    - weight: 2
+      text: "The story is on page four of the draft: a woman with two buckets. You move her to the top. {{role.them.firstName}} reads it in the morning and says nothing at all, then shows it to their mother."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: 12
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.languageAptitude
+        op: <=
+        value: 13
+      text: "You put the woman at the top and cut the reason she mattered. {{role.them.firstName}} would like their name taken off."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: relationship
+        role: them
+        delta: -10
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: both
+    label: "Lead on the truth, and put the duck beside it"
+    outcomes:
+    - weight: 2
+      text: "They come for the duck and stay for the drains. The circulation man, who never comes upstairs, comes upstairs."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+      - type: relationship
+        role: them
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.networking
+        op: <=
+        value: 13
+      text: "The duck wins. Four hundred letters, and all of them about the duck."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 3
+      - type: relationship
+        role: them
+        delta: -3
+
+  - id: duck
+    label: "Lead with the duck"
+    outcomes:
+    - text: "It sells very well. It was a good duck."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: relationship
+        role: them
+        delta: -10
+      - type: life_stat
+        stat: happiness
+        delta: -1
+
+- id: hard_shift_coach_the_knee
+  category: work
+  title: "Fit to play"
+  body: "Your best player says the knee is fine. The knee says otherwise. There is a big match on Saturday, and the chairman has already asked twice."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: coach
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: test_it
+    label: "Make them prove it, gently"
+    outcomes:
+    - weight: 2
+      text: "You run beside them, and at the ninth turn you see it: half a flinch. They sit out. In March, when it matters, they are the only one still standing."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.fitness
+        op: <=
+        value: 13
+      text: "They get through the test on pride. On Saturday, after twenty minutes, pride runs out."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 9
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+  - id: talk
+    label: "Ask what they are frightened of"
+    outcomes:
+    - weight: 2
+      text: "There is a younger player in the same position. That is all it was. You say what you should have said in August, and the knee is allowed to hurt."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 5
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "You ask it in front of the younger player."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: bench
+    label: "Name them on the bench"
+    outcomes:
+    - text: "They do not come on. It pleases nobody and hurts nobody."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 2
+
+- id: hard_shift_coach_half_time
+  category: work
+  title: "Three down at half-time"
+  body: "Three down. Eleven people are looking at the floor, and in a moment they will look at you. You have twelve minutes, and it takes three of them to get everybody a drink."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: coach
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: quiet
+    label: "Speak very quietly"
+    outcomes:
+    - weight: 2
+      text: "They have to lean in to hear. You tell them one thing, only one, and it is the right one. It ends three all, and nobody can say afterwards what you said."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 8
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.publicSpeaking
+        op: <=
+        value: 13
+      text: "They cannot hear you. Somebody at the back says 'What?' It finishes five."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: one_player
+    label: "Say nothing to the team, and talk to one"
+    outcomes:
+    - weight: 2
+      text: "You sit down beside the one who made the mistake. When the other ten see that, something in the room lets go. They lose by one, and walk off as though they had won."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "You talk to one. The other ten draw their own conclusions about whose fault it is."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: shape
+    label: "Change two positions"
+    outcomes:
+    - text: "It is tidy, and they stop letting goals in. It ends three nil. 'Second half we drew,' you say, and it is a fact."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 3
+
+- id: hard_shift_coach_the_parent
+  category: work
+  title: "A man at the fence"
+  body: "There is a father at the fence who shouts. This week he has brought a notebook. His son plays worse the louder it gets."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: coach
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: invite
+    label: "Give him a job"
+    outcomes:
+    - weight: 2
+      text: "You ask him to count passes. It turns out that you cannot count and shout. By Christmas he is putting out the cones, and the boy is smiling at his feet."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "He counts the passes. Then he starts to bring you his findings."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 5
+
+  - id: line
+    label: "Draw a line, out loud"
+    outcomes:
+    - weight: 2
+      text: "'In here they have one coach.' The other parents look at their shoes, and one of them nods. He is quiet for the rest of the season."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 4
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.publicSpeaking
+        op: <=
+        value: 13
+      text: "He has been waiting for somebody to say something. There are two people shouting now, and one of them is you."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: move
+    label: "Train on the far pitch"
+    outcomes:
+    - text: "There is no fence there. It is muddier, and you can hear the birds."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+
+- id: hard_shift_coach_the_drop
+  category: work
+  title: "The ones you have to tell"
+  body: "Twenty-six came to training and there are places for twenty. You have a list, and a small room with two chairs in it."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: coach
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: each
+    label: "See each one, and tell them one true thing"
+    outcomes:
+    - weight: 2
+      text: "It takes all afternoon. One of them slams the door. One shakes your hand. One comes back in ten years to thank you, but you do not know that yet."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 2
+      - type: life_stat
+        stat: stress
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "You find one true thing for five of them. The sixth sees you looking for it."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+      - type: life_stat
+        stat: happiness
+        delta: -4
+
+  - id: all_in
+    label: "Tell them how it was decided"
+    outcomes:
+    - weight: 2
+      text: "You stand up and say how you chose, and what you were wrong about when somebody chose you. It is still awful. It is not, at least, a mystery."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 3
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.publicSpeaking
+        op: <=
+        value: 13
+      text: "You explain it very clearly. It sounds like an excuse with a diagram."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+
+  - id: the_board
+    label: "Pin up the list and go home early"
+    outcomes:
+    - text: "That is how they told you. You remember how long you stood in front of it."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: happiness
+        delta: -5
+
+- id: hard_shift_coach_the_wager
+  category: work
+  title: "Six months or one"
+  body: "There is a hard way back from this injury that takes six months, and a quick way that somebody on the board has heard about. The player wants the quick way. So does the board."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: coach
+  weight: 1
+  cooldownYears: 1.4
+  choices:
+
+  - id: six
+    label: "Hold out for six"
+    outcomes:
+    - weight: 2
+      text: "You say it to the board standing up, with the scans in your hand. There is a silence. In the seventh month the player runs the length of the field and does not think about it once."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 6
+      - type: life_stat
+        stat: stress
+        delta: 3
+    - weight: 1.4
+      when:
+        path: player.attributes.publicSpeaking
+        op: <=
+        value: 13
+      text: "You hold out for six. The player goes to someone who says four."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: stress
+        delta: 7
+      - type: life_stat
+        stat: happiness
+        delta: -3
+
+  - id: alongside
+    label: "Do the exercises with them"
+    outcomes:
+    - weight: 2
+      text: "Every morning at seven, both of you, the whole horrible routine. Nobody gives up in front of somebody who is also suffering. It takes five."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: life_stat
+        stat: happiness
+        delta: 7
+      - type: life_stat
+        stat: stress
+        delta: 2
+    - weight: 1.4
+      when:
+        path: player.attributes.fitness
+        op: <=
+        value: 13
+      text: "In the third week, you hurt your back. The player is very kind about it."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: life_stat
+        stat: health
+        delta: -3
+      - type: life_stat
+        stat: stress
+        delta: 4
+
+  - id: second_opinion
+    label: "Get another opinion"
+    outcomes:
+    - text: "The other opinion is six months. It costs a week and an argument, and now it is not only yours."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: life_stat
+        stat: stress
+        delta: 2
+
+- id: hard_shift_coach_old_star
+  category: work
+  title: "The last of the great ones"
+  body: "{{role.them.firstName}} was the best you ever worked with, and is now half a yard slow. Everybody can see it. Nobody has said it. It is your job to say it."
+  stages:
+  - adolescence
+  - adulthood
+  - old_age
+  when:
+    all:
+    - flag: hard_shift
+    - path: player.job
+      op: ==
+      value: coach
+    - path: player.jobLevel
+      op: '>='
+      value: 1
+  weight: 1
+  cooldownYears: 1.4
+  roles:
+
+  - id: them
+    select: colleague
+    createIfMissing: true
+  choices:
+
+  - id: walk
+    label: "Take them for a walk round the ground"
+    outcomes:
+    - weight: 2
+      text: "You are on the third lap before anybody speaks. 'I know,' says {{role.them.firstName}}. 'I was waiting for it to be you.' They finish the season, and finish it well."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: 12
+      - type: memory
+        role: them
+        interaction: told_them_gently
+        domain: professional
+        valence: 2
+        severity: 6
+      - type: life_stat
+        stat: happiness
+        delta: 4
+    - weight: 1.4
+      when:
+        path: player.attributes.empathy
+        op: <=
+        value: 13
+      text: "You get as far as the corner flag. {{role.them.firstName}} thinks you are offering a new contract, and is very happy."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: relationship
+        role: them
+        delta: -6
+      - type: life_stat
+        stat: stress
+        delta: 8
+
+  - id: new_job
+    label: "Offer them half of yours"
+    outcomes:
+    - weight: 2
+      text: "You tell the board that you need an assistant, and tell {{role.them.firstName}} that you need this one. Both of these are true. The young players stand up straighter from the day it starts."
+      effects:
+      - type: set_flag
+        flag: shift_went_well
+      - type: relationship
+        role: them
+        delta: 15
+      - type: life_stat
+        stat: happiness
+        delta: 6
+    - weight: 1.4
+      when:
+        path: player.attributes.publicSpeaking
+        op: <=
+        value: 13
+      text: "The board says that there is no money. {{role.them.firstName}} hears about it from the board."
+      effects:
+      - type: set_flag
+        flag: shift_went_badly
+      - type: relationship
+        role: them
+        delta: -14
+      - type: memory
+        role: them
+        interaction: let_them_down
+        domain: professional
+        valence: -2
+        severity: 5
+      - type: life_stat
+        stat: stress
+        delta: 6
+
+  - id: minutes
+    label: "Just play them a little less"
+    outcomes:
+    - text: "Ten minutes here, twenty there. They do the sums themselves by the spring."
+      effects:
+      - type: set_flag
+        flag: shift_went_ok
+      - type: relationship
+        role: them
+        delta: -4

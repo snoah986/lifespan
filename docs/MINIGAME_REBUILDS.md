@@ -510,8 +510,9 @@ Until then these activities keep today's routes. On merge:
 | Lawyer | The Trial |
 | Fame's big match, pre-season, the athlete job | Match play |
 
-Jobs and activities whose game was cut (clerk, analyst, nurse, programmer, journalist, coach, army patrols and courses,
-spy missions, writing a book) settle on ability for now and get story choices instead.
+Nurses, clerks, analysts, programmers, journalists and coaches get story shifts instead (`content/events/hard_shifts.yaml`),
+and army tours and spy assignments a story part-way through (`mission_stories.yaml`). Army courses and writing a book
+settle on ability.
 
 ## 15. Review
 
