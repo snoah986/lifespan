@@ -1,340 +1,175 @@
 import { describe, expect, it } from 'vitest';
-import { MinigameResultSchema } from '../types';
+import { MinigameResultSchema, gradeForScore } from '../types';
+import { Camera, SoundBoard } from '../kit';
 import {
   ATHLETIC_MATCH_ID,
-  LEAD_IN_MS,
-  MAX_STEP_MS,
-  START_ENERGY,
-  accuracyOf,
-  advanceAthletic,
+  attributeGainsFor,
   buildResult,
-  clamp01,
-  computeScore,
-  createAthleticConfig,
-  createAthleticState,
-  effectiveZoneWidth,
-  incidentsFrom,
-  markerPosition,
-  metricsFrom,
-  performRest,
-  performTry,
-  summarize,
-  timingRate,
-  type AthleticState,
-  type AthleticSummary,
+  chooseScene,
+  computeShellLayout,
+  createSceneContext,
+  helpAlphaAt,
+  insideRect,
+  masteryGainFor,
+  readEvent,
+  readForm,
+  resolveSport,
+  sanitizeIncidents,
+  sanitizeMetrics,
+  targetDurationMs,
 } from './logic';
-import { ATHLETIC_SKINS, resolveAthleticSkin } from './skins';
-import { sampleInput, seeded } from './testFixtures';
+import { resolveAthleticSkin } from './skins';
+import { ALL_LENGTHS, sampleInput, seeded, sportInput } from './testFixtures';
 
-function run(state: AthleticState, ms: number): void {
-  let left = ms;
-  while (left > 0) {
-    const dt = Math.min(MAX_STEP_MS, left);
-    advanceAthletic(state, dt);
-    left -= dt;
-  }
-}
-
-function makeState(input = sampleInput(), seed: number | string = 1) {
+function contextFor(input = sampleInput()) {
   const skin = resolveAthleticSkin(input);
-  return { state: createAthleticState(createAthleticConfig(input), skin), rng: seeded(seed) };
+  const key = chooseScene(input.params.sportId);
+  return { input, skin, key, context: createSceneContext(input, skin, key, new SoundBoard({ headless: true }), new Camera(), seeded(1)) };
 }
 
-/** Put the sweep marker at a chosen 0–1 position on the bar. */
-function aimMarker(state: AthleticState, position: number): void {
-  state.beatElapsedMs = (clamp01(position) / 2) * state.config.sweepMs;
-  if (markerPosition(state) > position + 0.001) state.beatElapsedMs = (1 - clamp01(position) / 2) * state.config.sweepMs;
-}
-
-function playBot(kind: 'good' | 'spam' | 'idle', input = sampleInput(), seed: number | string = 5): number {
-  const { state, rng } = makeState(input, seed);
-  while (!state.finished) {
-    if (state.beatRemainingMs <= 0) {
-      if (kind === 'spam') {
-        performTry(state, rng);
-      } else if (kind === 'good') {
-        if (state.energy < 0.3) {
-          performRest(state, rng);
-        } else {
-          let guard = 0;
-          while (
-            !state.finished &&
-            state.beatRemainingMs <= 0 &&
-            Math.abs(markerPosition(state) - state.zoneCenter) > 0.025 &&
-            guard < 300
-          ) {
-            advanceAthletic(state, 10);
-            guard++;
-          }
-          if (!state.finished && state.beatRemainingMs <= 0) performTry(state, rng);
-        }
-      }
-    }
-    advanceAthletic(state, 10);
-  }
-  return computeScore(summarize(state));
-}
-
-describe('athletic match config', () => {
-  it('scales the event with difficulty', () => {
-    const easy = createAthleticConfig(sampleInput({ difficulty: 0.1 }));
-    const hard = createAthleticConfig(sampleInput({ difficulty: 0.95 }));
-    expect(hard.zoneWidth).toBeLessThan(easy.zoneWidth);
-    expect(hard.sweepMs).toBeLessThan(easy.sweepMs);
-    expect(hard.beatMs).toBeLessThan(easy.beatMs);
-    expect(hard.energyDrain).toBeGreaterThan(easy.energyDrain);
-    expect(hard.restRecovery).toBeLessThan(easy.restRecovery);
-  });
-
-  it('scales with intensity', () => {
-    const minimal = createAthleticConfig(sampleInput({ intensity: 'minimal' }));
-    const standard = createAthleticConfig(sampleInput({ intensity: 'standard' }));
-    const intense = createAthleticConfig(sampleInput({ intensity: 'intense' }));
-    expect(minimal.zoneWidth).toBeGreaterThan(standard.zoneWidth);
-    expect(intense.zoneWidth).toBeLessThan(standard.zoneWidth);
-    expect(minimal.sweepMs).toBeGreaterThan(standard.sweepMs);
-    expect(intense.energyDrain).toBeGreaterThan(standard.energyDrain);
-    expect(minimal.restRecovery).toBeGreaterThan(standard.restRecovery);
-  });
-
-  it('honours session length and clamps it', () => {
-    const short = createAthleticConfig(sampleInput({ targetDurationSec: 30 }));
-    const long = createAthleticConfig(sampleInput({ targetDurationSec: 150 }));
-    expect(short.sessionSeconds).toBe(30);
-    expect(long.sessionSeconds).toBe(150);
-    expect(long.expectedAttempts).toBeGreaterThan(short.expectedAttempts);
-    expect(createAthleticConfig(sampleInput({ targetDurationSec: 5 })).sessionSeconds).toBe(15);
-    expect(createAthleticConfig(sampleInput({ targetDurationSec: 900 })).sessionSeconds).toBe(300);
-  });
-});
-
-describe('athletic match session', () => {
-  it('holds the first effort until the read-in ends', () => {
-    const { state, rng } = makeState();
-    expect(performTry(state, rng).kind).toBe('blocked');
-    expect(performRest(state, rng).kind).toBe('blocked');
-    expect(state.stats.attempts).toBe(0);
-    run(state, LEAD_IN_MS);
-    expect(state.beatRemainingMs).toBe(0);
-    expect(markerPosition(state)).toBe(0);
-  });
-
-  it('sweeps the marker back and forth while ready', () => {
-    const { state } = makeState();
-    run(state, LEAD_IN_MS);
-    expect(markerPosition(state)).toBe(0);
-    run(state, state.config.sweepMs / 4);
-    expect(markerPosition(state)).toBeCloseTo(0.5, 1);
-    run(state, state.config.sweepMs / 4);
-    expect(markerPosition(state)).toBeCloseTo(1, 1);
-    run(state, state.config.sweepMs / 2);
-    expect(markerPosition(state)).toBeCloseTo(0, 1);
-  });
-
-  it('scores a centred effort as a clean hit and spends energy', () => {
-    const { state, rng } = makeState();
-    run(state, LEAD_IN_MS);
-    state.zoneCenter = 0.5;
-    aimMarker(state, 0.5);
-    const energy = state.energy;
-    const outcome = performTry(state, rng);
-    expect(outcome.kind).toBe('hit');
-    expect(outcome.quality).toBeCloseTo(1, 2);
-    expect(state.stats.hits).toBe(1);
-    expect(state.stats.attempts).toBe(1);
-    expect(state.energy).toBeLessThan(energy);
-    expect(state.beatRemainingMs).toBe(state.config.beatMs);
-  });
-
-  it('marks an effort outside the zone as a miss', () => {
-    const { state, rng } = makeState();
-    run(state, LEAD_IN_MS);
-    state.zoneCenter = 0.5;
-    aimMarker(state, 0);
-    const outcome = performTry(state, rng);
-    expect(outcome.kind).toBe('miss');
-    expect(outcome.quality).toBe(0);
-    expect(state.stats.misses).toBe(1);
-    expect(state.energy).toBeLessThan(START_ENERGY);
-  });
-
-  it('blocks the next action until the cooldown ends', () => {
-    const { state, rng } = makeState();
-    run(state, LEAD_IN_MS);
-    state.zoneCenter = 0.5;
-    aimMarker(state, 0.5);
-    performTry(state, rng);
-    expect(performTry(state, rng).kind).toBe('blocked');
-    expect(performRest(state, rng).kind).toBe('blocked');
-    expect(state.stats.attempts).toBe(1);
-    run(state, state.config.beatMs);
-    expect(performRest(state, rng).kind).toBe('rest');
-  });
-
-  it('rest recovers energy and spends one beat without an effort', () => {
-    const { state, rng } = makeState();
-    run(state, LEAD_IN_MS);
-    state.energy = 0.4;
-    const outcome = performRest(state, rng);
-    expect(outcome.kind).toBe('rest');
-    expect(state.energy).toBeGreaterThan(0.4);
-    expect(state.stats.rests).toBe(1);
-    expect(state.stats.attempts).toBe(0);
-    expect(state.beatRemainingMs).toBe(state.config.beatMs);
-  });
-
-  it('narrows the zone as energy falls', () => {
-    const { state } = makeState();
-    state.energy = 1;
-    const full = effectiveZoneWidth(state);
-    state.energy = 0.2;
-    expect(effectiveZoneWidth(state)).toBeLessThan(full);
-  });
-
-  it('a centred effort on an empty tank is weak and counts as exhausted', () => {
-    const { state, rng } = makeState();
-    run(state, LEAD_IN_MS);
-    state.zoneCenter = 0.5;
-    state.energy = 0;
-    aimMarker(state, 0.5);
-    const outcome = performTry(state, rng);
-    expect(outcome.kind).toBe('hit');
-    expect(outcome.exhausted).toBe(true);
-    expect(outcome.quality).toBeCloseTo(0.4, 2);
-    expect(state.stats.exhausted).toBe(1);
-    expect(state.energy).toBe(0);
-  });
-
-  it('ends the session at the session length and refuses more actions', () => {
-    const { state, rng } = makeState(sampleInput({ targetDurationSec: 15 }));
-    run(state, 16000);
-    expect(state.finished).toBe(true);
-    expect(state.elapsedMs).toBe(15000);
-    expect(performTry(state, rng).kind).toBe('idle');
-    expect(performRest(state, rng).kind).toBe('idle');
-  });
-});
-
-describe('scoring', () => {
-  const base = makeState().state;
-  const baseStats = base.stats;
-
-  function summary(overrides: {
-    attempts?: number;
-    hits?: number;
-    misses?: number;
-    qualitySum?: number;
-    exhausted?: number;
-    energyLeft?: number;
-  }): AthleticSummary {
-    const attempts = overrides.attempts ?? overrides.hits ?? 0;
-    const hits = overrides.hits ?? 0;
-    return {
-      stats: {
-        ...baseStats,
-        attempts,
-        hits,
-        misses: overrides.misses ?? Math.max(0, attempts - hits),
-        qualitySum: overrides.qualitySum ?? 0,
-        exhausted: overrides.exhausted ?? 0,
-        bestQuality: 0,
-      },
-      config: base.config,
-      skinId: base.skin.id,
-      elapsedMs: base.config.sessionSeconds * 1000,
-      energyLeft: overrides.energyLeft ?? 0.5,
-    };
-  }
-
-  it('scores doing nothing as zero', () => {
-    expect(computeScore(summary({}))).toBe(0);
-    expect(timingRate(summary({}))).toBe(0);
-    expect(accuracyOf(summary({}))).toBe(0);
-  });
-
-  it('rewards clean timing and punishes misses and exhaustion', () => {
-    const expected = base.config.expectedAttempts;
-    const good = computeScore(summary({ attempts: Math.round(expected * 0.65), hits: Math.round(expected * 0.65), qualitySum: expected * 0.9 }));
-    const messy = computeScore(summary({ attempts: expected, hits: 3, qualitySum: 2, exhausted: 4 }));
-    expect(good).toBeGreaterThan(0.7);
-    expect(good).toBeLessThanOrEqual(1);
-    expect(messy).toBeLessThan(0.35);
-    expect(good).toBeGreaterThan(messy);
-  });
-
-  it('a timed bot beats a spammer and an idle player', () => {
-    const good = playBot('good');
-    const spam = playBot('spam');
-    const idle = playBot('idle');
-    expect(good).toBeGreaterThan(0.65);
-    expect(spam).toBeLessThan(good - 0.3);
-    expect(idle).toBeLessThan(0.05);
-  });
-
-  it('builds a schema-valid result with event-specific gains', () => {
-    const input = sampleInput();
-    const { state, rng } = makeState(input);
-    run(state, LEAD_IN_MS);
-    state.zoneCenter = 0.5;
-    aimMarker(state, 0.5);
-    performTry(state, rng);
-    const result = buildResult(input, summarize(state), state.skin, {
-      autoResolved: false,
-      durationMs: state.elapsedMs,
-    });
-    expect(() => MinigameResultSchema.parse(result)).not.toThrow();
-    expect(result.score).toBeGreaterThan(0);
-    expect(result.grade).toBe(result.grade.toLowerCase());
-    expect(Object.keys(result.attributeGains)).toEqual(['coordination', 'stamina', 'fitness']);
-    expect(result.metrics.attempts).toBe(1);
-    expect(result.metrics.hits).toBe(1);
-    expect(result.metrics.sessionSeconds).toBeGreaterThan(0);
-  });
-
-  it('names the module and reports clean and tired performances', () => {
+describe('match play scene selection', () => {
+  it('picks the scene folder from params.sportId, athletics by default', () => {
     expect(ATHLETIC_MATCH_ID).toBe('athletic_match');
-    const expected = base.config.expectedAttempts;
-    const clean = incidentsFrom(
-      summary({ attempts: Math.round(expected * 0.7), hits: Math.round(expected * 0.7), qualitySum: expected * 0.7 }),
-    );
-    expect(clean).toContain('clean_performance');
-    const record = incidentsFrom(summary({ attempts: expected, hits: expected, qualitySum: expected }));
-    expect(record).toContain('record_pace');
-    const tired = incidentsFrom(summary({ attempts: 10, hits: 0, qualitySum: 0, exhausted: 2, misses: 10 }));
-    expect(tired).toContain('ran_out_of_gas');
-    expect(tired).toContain('off_the_pace');
-    expect(tired).not.toContain('clean_performance');
+    expect(chooseScene(undefined)).toBe('athletics');
+    expect(chooseScene('')).toBe('athletics');
+    expect(chooseScene('athletics')).toBe('athletics');
+    expect(chooseScene('boxing')).toBe('boxing');
+    expect(chooseScene('BOXING')).toBe('boxing');
+    expect(chooseScene('rugby_union')).toBe('team');
+    expect(chooseScene('basketball')).toBe('team');
+    expect(chooseScene('handball')).toBe('team');
+    expect(chooseScene('swimming')).toBe('athletics');
+    expect(chooseScene(42)).toBe('athletics');
   });
 
-  it('reports a live summary and metrics', () => {
-    const { state, rng } = makeState();
-    expect(accuracyOf(summarize(state))).toBe(0);
-    run(state, LEAD_IN_MS);
-    state.zoneCenter = 0.5;
-    aimMarker(state, 0.5);
-    performTry(state, rng);
-    const live = summarize(state);
-    expect(live.energyLeft).toBeLessThan(1);
-    expect(Object.keys(metricsFrom(live)).length).toBeGreaterThan(10);
+  it('resolves the five sports and falls back to athletics', () => {
+    expect(resolveSport('boxing')).toBe('boxing');
+    expect(resolveSport('rugby_union')).toBe('rugby_union');
+    expect(resolveSport('basketball')).toBe('basketball');
+    expect(resolveSport('handball')).toBe('handball');
+    expect(resolveSport('athletics')).toBe('athletics');
+    expect(resolveSport(undefined)).toBe('athletics');
+    expect(resolveSport('nonsense')).toBe('athletics');
+  });
+
+  it('reads event and form with sensible defaults', () => {
+    expect(readEvent({ event: ' 100m ' })).toBe('100m');
+    expect(readEvent({})).toBe('');
+    expect(readEvent(undefined)).toBe('');
+    expect(readEvent({ event: 7 })).toBe('');
+    expect(readForm({ form: 82 })).toBe(82);
+    expect(readForm({})).toBe(50);
+    expect(readForm({ form: 150 })).toBe(100);
+    expect(readForm({ form: -20 })).toBe(0);
+    expect(readForm({ form: 'high' })).toBe(50);
+  });
+
+  it('builds the context from the input and rng', () => {
+    const input = sportInput('boxing', { difficulty: 0.7, targetDurationSec: 60, year: 1968, city: 'new_york', params: { sportId: 'boxing', form: 77 } });
+    const skin = resolveAthleticSkin(input);
+    const rng = seeded(3);
+    const context = createSceneContext(input, skin, 'boxing', new SoundBoard({ headless: true }), new Camera(), rng);
+    expect(context.key).toBe('boxing');
+    expect(context.sportId).toBe('boxing');
+    expect(context.form).toBe(77);
+    expect(context.durationMs).toBe(60000);
+    expect(context.difficulty).toBeCloseTo(0.7, 6);
+    expect(context.year).toBe(1968);
+    expect(context.city).toBe('new_york');
+    expect(context.palette.city).toBe('new_york');
+    expect(context.rng).toBe(rng);
+    expect(context.sound).toBeInstanceOf(SoundBoard);
+    expect(context.camera).toBeInstanceOf(Camera);
+  });
+
+  it('scales session length from targetDurationSec and clamps it', () => {
+    for (const seconds of ALL_LENGTHS) {
+      expect(targetDurationMs(sampleInput({ targetDurationSec: seconds }))).toBe(seconds * 1000);
+    }
+    expect(targetDurationMs(sampleInput({ targetDurationSec: 15 }))).toBe(15000);
+    expect(targetDurationMs(sampleInput({ targetDurationSec: 900 }))).toBe(900000);
+    expect(targetDurationMs(sampleInput({ targetDurationSec: 240 }))).toBe(240000);
+  });
+
+  it('fades the opening prompt between 5.3 s and 6.5 s', () => {
+    expect(helpAlphaAt(0)).toBe(1);
+    expect(helpAlphaAt(3000)).toBe(1);
+    expect(helpAlphaAt(5300)).toBe(1);
+    expect(helpAlphaAt(5900)).toBeCloseTo(0.5, 6);
+    expect(helpAlphaAt(6500)).toBe(0);
+    expect(helpAlphaAt(9000)).toBe(0);
   });
 });
 
-describe('event skins', () => {
-  const skinFor = (id: string, jobId: string, palette = '1960s', year = 1964) =>
-    resolveAthleticSkin(sampleInput({ skin: { id, jobId, label: 'Event', palette }, year }));
-
-  it('routes boxing, field, distance and sprint skins', () => {
-    expect(skinFor('boxing_ring_1960s', 'boxer').id).toBe('boxing');
-    expect(skinFor('field_event_1970s', 'athlete', '1970s', 1974).id).toBe('field');
-    expect(skinFor('distance_race_1980s', 'runner', '1980s', 1984).id).toBe('distance');
-    expect(skinFor('sprint_track_1950s', 'athlete', '1950s', 1954).id).toBe('sprint');
+describe('match play result building', () => {
+  it('builds a schema-valid result whose grade matches its rounded score', () => {
+    const { input, context, skin } = contextFor();
+    const result = buildResult(input, context, { score: 0.7777, metrics: { mark: 10.4, place: 2, junk: Number.NaN }, incidents: ['match_injury', 'bad id!', 'match_injury'] }, { autoResolved: false, durationMs: 75000.4 });
+    expect(() => MinigameResultSchema.parse(result)).not.toThrow();
+    expect(result.score).toBe(0.778);
+    expect(result.grade).toBe(gradeForScore(0.778));
+    expect(result.durationMs).toBe(75000);
+    expect(result.metrics).toEqual({ mark: 10.4, place: 2 });
+    expect(result.incidents).toEqual(['match_injury']);
+    expect(result.attributeGains).toEqual(attributeGainsFor(0.778, skin));
+    expect(Object.keys(result.attributeGains)).toEqual([...skin.attributes]);
+    expect(result.masteryGain).toBe(masteryGainFor(0.778));
   });
 
-  it('falls back to sprint and varies the palette by decade', () => {
-    expect(skinFor('unknown', 'unknown').id).toBe('sprint');
-    const fifties = skinFor('sprint_track_1950s', 'athlete', '1950s', 1954);
-    const eighties = skinFor('sprint_track_1980s', 'athlete', '1980s', 1984);
-    expect(fifties.palette.bg).not.toBe(eighties.palette.bg);
-    expect(Object.keys(ATHLETIC_SKINS).length).toBeGreaterThanOrEqual(4);
+  it('clamps the score and always has at least one metric', () => {
+    const { input, context } = contextFor();
+    const high = buildResult(input, context, { score: 4, metrics: {} }, { autoResolved: false });
+    expect(high.score).toBe(1);
+    expect(high.grade).toBe('excellent');
+    expect(high.metrics.form).toBe(50);
+    const low = buildResult(input, context, { score: -2, metrics: {} }, { autoResolved: true });
+    expect(low.score).toBe(0);
+    expect(low.autoResolved).toBe(true);
+    expect(low.attributeGains).toEqual({});
+    expect(low.durationMs).toBe(0);
+    expect(low.completed).toBe(true);
+  });
+
+  it('sanitises metrics and incidents', () => {
+    expect(sanitizeMetrics({ a: 1, b: Number.POSITIVE_INFINITY, c: Number.NaN, d: 0.5 })).toEqual({ a: 1, d: 0.5 });
+    expect(sanitizeMetrics(undefined)).toEqual({});
+    expect(sanitizeIncidents(['alarm_tripped', 'NOT_OK', 'match_injury', 'match_injury'])).toEqual(['alarm_tripped', 'match_injury']);
+    expect(sanitizeIncidents(undefined)).toEqual([]);
+  });
+
+  it('keeps attribute gains and mastery inside their contract ranges', () => {
+    for (const score of [0, 0.25, 0.5, 0.75, 1]) {
+      const gains = attributeGainsFor(score, resolveAthleticSkin(sampleInput()));
+      for (const value of Object.values(gains)) {
+        expect(value).toBeGreaterThanOrEqual(0);
+        expect(value).toBeLessThanOrEqual(1);
+      }
+      expect(masteryGainFor(score)).toBeGreaterThanOrEqual(0.2);
+      expect(masteryGainFor(score)).toBeLessThanOrEqual(0.6);
+    }
+  });
+});
+
+describe('match play shell layout', () => {
+  const sizes: Array<[number, number]> = [
+    [1280, 720],
+    [1920, 1080],
+    [2560, 1600],
+    [3840, 2160],
+  ];
+  it('keeps overlay cards on screen at 16:9 and 16:10 from 720p to 4K', () => {
+    for (const [w, h] of sizes) {
+      const layout = computeShellLayout(w, h);
+      for (const rect of [layout.full, layout.endCard, layout.pauseCard]) {
+        expect(rect.x, `${w}x${h}`).toBeGreaterThanOrEqual(0);
+        expect(rect.y, `${w}x${h}`).toBeGreaterThanOrEqual(0);
+        expect(rect.x + rect.w, `${w}x${h}`).toBeLessThanOrEqual(w + 1e-6);
+        expect(rect.y + rect.h, `${w}x${h}`).toBeLessThanOrEqual(h + 1e-6);
+        expect(rect.w).toBeGreaterThan(0);
+        expect(rect.h).toBeGreaterThan(0);
+      }
+      expect(layout.ui).toBeGreaterThan(0.3);
+      expect(insideRect(layout.pauseCard, w / 2, h / 2)).toBe(true);
+    }
   });
 });
