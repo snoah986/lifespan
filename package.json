@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "minigames": "node tools/minigame-report.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ui.json",
     "test": "vitest run",
     "test:watch": "vitest",

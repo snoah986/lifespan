@@ -1,8 +1,9 @@
 # Minigame rebuilds: the design book
 
 Owner decision, 23 Dec 2026: every minigame scoring under 6 for fit or fun is either cut or rebuilt. Eleven were cut
-(their folders are gone). Ten are rebuilt from the designs below. Four stay as they are: `swipe_moment`,
-`factory_conveyor`, `placement_puzzle` and `node_logic`.
+(their folders are gone). Later the same day the owner asked for every one to be redone, to one standard:
+`MINIGAME_STANDARD.md`. `swipe_moment`, `factory_conveyor`, `placement_puzzle` and `node_logic`, first kept, are now in
+§13a to §13d. Boxing already meets the standard and stays.
 
 Every idea here is original to LIFESPAN. Do not copy names, characters, art, music or level layouts from another game.
 
@@ -87,6 +88,8 @@ There is no analogue stick: ease movement in code so it still feels smooth.
   British or New York wit, no jokes at the expense of a group.
 
 ### Tests each game needs
+
+`npm run minigames` first (see `MINIGAME_STANDARD.md`); all 13 checks pass before review. Your own tests cover the rest:
 
 Same seed gives the same result; all modes and all six lengths finish; idle and one-button play score under 0.35; a
 simple "sensible human" bot (acts 250–400 ms after each warning, sometimes wrong) scores 0.45–0.9; every result passes
@@ -494,6 +497,70 @@ tolerance slows the last act slightly.
 **Must still report:** metrics `returnPct`, `positionCount`, `fees`, `netWorth`, `controlStake`, `rugPulls`, with the same
 meaning as in the current `logic.ts`. `returnPct` feeds real money: keep it between −50 and +50 and typical play within ±12.
 **Moments to nail:** letting go one second before the cliff; the bell.
+
+---
+
+## 13a. The Chance — swipe moments (`swipe_moment`)
+
+The idea is right and stays: one chance in a live match, drawn with one swipe. What it lacks is life.
+
+**Change:** the keeper shifts and bounces, the wall jumps, the crowd rises, rain falls, the taker breathes. Two seconds of
+this before you may swipe, so you can read which way the keeper leans. Curl is the bend in your swipe; power is its speed.
+**On keys:** hold a direction to aim, hold `confirm` to fill power, let go to strike, tap left or right in flight to bend it.
+**Something pushes back:** the keeper learns. Go the same way three times in a career and he is already moving.
+**Fair:** the lean is always a true tell, but short. Random swipes stay under 0.35.
+**Must still report:** everything in the current `logic.ts`. **Moment to nail:** the half second of silence before the net moves.
+
+## 13b. The Line — factory (`factory_conveyor`)
+
+**Pitch:** you and the person next to you against a belt that does not care.
+
+**Screen:** side view of the line, big enough to see hands. You stand at your station, your neighbour works beside you, the
+foreman walks a gantry above. Goods for the year: biscuit tins, radios, circuit boards.
+**Controls:** left and right move along your stretch; `confirm` does the job on what is in front of you, held for a big one;
+`alt` throws a bad one in the scrap bin behind you; up helps your neighbour. Mouse: click the thing, flick it to the bin.
+**The heart of it:** a rhythm you fall into, then a fault that breaks it. Bad goods look and sound wrong (a rattle, a lean, a
+missing label); no words point them out. Three missed in a row piles up at the end of the belt, and the pile is on screen.
+**Three acts:** learning the beat; the twist (the belt is turned up, your neighbour cuts a hand and you cover both stations, or
+the foreman hides a dud to test you); then the last lorry, with everybody singing and the hooter about to go.
+**Score:** 60% good work, 25% faults caught, 15% never letting it pile up. **Attributes:** coordination widens the beat, stamina
+slows tiredness. **Must still report:** the current metrics and incidents, `machine_jam_injury` only when it happened.
+**Moment to nail:** eight in a row, when the belt, the music and your hands are the same thing.
+**Lab practical skin:** the bench instead of the belt: the same rhythm with flasks, a flame and a partner who drops things.
+
+## 13c. The Load — packing (`placement_puzzle`)
+
+**Pitch:** a van, a pavement, half an hour and somebody else's piano.
+
+**Screen:** side view into the open back of a van, a shop window or a cargo hold, with you carrying the thing. Weight shows: a
+wardrobe bends your knees, a lamp does not.
+**Controls:** walk with left and right, up and down to raise and lower what you hold, `alt` to turn it, `confirm` to put it down or
+pick it up. Mouse: drag, right-click to turn.
+**The heart of it:** things **fall, slide and squash**. Heavy on the bottom, glass on top, and at the end you drive off and watch
+the load go round the first corner. That corner is the score.
+**Three acts:** the easy boxes; the twist (rain, a parking warden, the customer brings out a grandfather clock); then the last awkward
+piece with no room left, and the drive.
+**Score:** 50% arrived whole, 30% all aboard, 20% time. **Attributes:** strength slows the wobble, spatial sense (analytical) shows
+the balance line. **Skins:** a removals van, a shop window (the crowd outside is the test, no drive), typesetting in a tray (letters
+slide if the line is loose), a circuit board, a cargo hold in a swell. **Must still report:** the current metrics.
+**Moment to nail:** the clock leaning, leaning, and stopping.
+
+## 13d. The Dark — electrics (`node_logic`)
+
+**Pitch:** the lights are out, everybody is waiting, and one of these wires is live.
+
+**Screen:** a cutaway of the building seen from the side: a tenement, a theatre, a substation, a server floor. You walk through it with
+a torch. Rooms you fix light up, and the people in them cheer, cook, dance or go back to arguing.
+**Controls:** walk and climb with the four directions, `confirm` to work on a box, `alt` to touch it with the tester first. Mouse:
+click where to go, click the box.
+**The heart of it:** follow the dead stretch back to the break. At each box, wires carry a hum you can hear and a flicker you can see.
+Test, switch off, join, switch on. Skip the test and it may bite: a jump, a bang, three seconds lost, never gore.
+**Something pushes back:** load. Light too much from one line and it glows, then trips, and that floor goes dark again.
+**Three acts:** one floor; the twist (someone plugs in a heater, the stage lights are due up in thirty seconds, the rain gets in); then
+bringing the whole building back before the clock, floor by floor, and the last big switch.
+**Score:** 60% rooms lit at the end, 25% no trips or shocks, 15% time. **Attributes:** analytical shows which way current runs,
+coordination steadies the join. **Must still report:** the current metrics and incidents, injuries only when they happened.
+**Moment to nail:** the whole street coming on at once.
 
 ---
 
