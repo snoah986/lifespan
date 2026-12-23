@@ -25,6 +25,8 @@ import { resolveCourtSkin, type CourtSkin } from './skins';
 import {
   MAX_COURT_STEP_MS,
   availableCourtActions,
+  askMore,
+  advanceWitnessLine,
   buildCourtResult,
   clamp,
   clamp01,
@@ -249,20 +251,28 @@ export class CourtroomTrialGame implements MinigameHandle {
         selectCourtItem(this.state, 1);
         break;
       case 'left':
+        if (this.state.selectedPanel === 'witnesses') advanceWitnessLine(this.state, -1);
+        else selectPanel(this.state, 'witnesses');
+        break;
       case 'right':
-        selectPanel(this.state, this.state.selectedPanel === 'exhibits' ? 'witnesses' : 'exhibits');
+        if (this.state.selectedPanel === 'witnesses') advanceWitnessLine(this.state, 1);
+        else selectPanel(this.state, 'exhibits');
         break;
       case 'tab_prev':
         this.performSpeed();
         break;
       case 'tab_next':
-        this.perform('swing');
         break;
       case 'confirm':
         this.perform(this.state.selectedPanel === 'exhibits' ? 'present' : 'cross');
         break;
       case 'alt':
-        this.perform('object');
+        if (this.state.activeClaim) this.perform('object');
+        else {
+          askMore(this.state);
+          triggerFlash(this.flash, 'neutral');
+          this.flashLife = 1200;
+        }
         break;
       case 'back':
         this.perform('plea');

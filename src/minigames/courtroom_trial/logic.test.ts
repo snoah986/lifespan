@@ -247,10 +247,10 @@ describe('courtroom logic', () => {
     expect(COURTROOM_TRIAL_ID).toBe('courtroom_trial');
   });
 
-  it('offers the swing only while opposing counsel has a live point', () => {
+  it('offers four actions whether or not opposing counsel has a live point', () => {
     const court = state();
-    expect(availableCourtActions(court)).toHaveLength(5);
-    expect(availableCourtActions(court)).toContain('swing');
+    expect(availableCourtActions(court)).toHaveLength(4);
+    expect(availableCourtActions(court)).not.toContain('swing');
     court.activeClaim = null;
     expect(availableCourtActions(court)).toHaveLength(4);
     expect(availableCourtActions(court)).not.toContain('swing');

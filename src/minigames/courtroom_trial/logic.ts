@@ -87,6 +87,12 @@ export interface CourtWitnessState extends CourtWitness {
   credibilityNow: number;
   examined: number;
   broken: boolean;
+  /** Line of testimony currently under examination. */
+  currentLine: number;
+  /** Deterministic testimony lines for this witness. */
+  lines: string[];
+  /** Exhibit id that contradicts each line, or null. */
+  contradictions: (string | null)[];
 }
 
 export interface CourtClaimState {
@@ -181,8 +187,29 @@ export function createCourtConfig(input: MinigameInput): CourtConfig {
   };
 }
 
-function makeWitness(witness: CourtWitness): CourtWitnessState {
-  return { ...witness, pressure: 0, credibilityNow: witness.credibility, examined: 0, broken: false };
+function witnessLines(witness: CourtWitness, exhibits: readonly CourtExhibit[]): { lines: string[]; contradictions: (string | null)[] } {
+  const lines: string[] = [
+    `${witness.name} says they were in the room when the event happened.`,
+    `${witness.name} says the times in the file are accurate.`,
+    `${witness.name} says they never saw the exhibit in question.`,
+    `${witness.name} says nothing in their account has changed.`,
+  ];
+  const contradictions: (string | null)[] = [null, exhibits[0]?.id ?? null, exhibits[1]?.id ?? null, null];
+  return { lines, contradictions };
+}
+
+function makeWitness(witness: CourtWitness, exhibits: readonly CourtExhibit[]): CourtWitnessState {
+  const generated = witnessLines(witness, exhibits);
+  return {
+    ...witness,
+    pressure: 0,
+    credibilityNow: witness.credibility,
+    examined: 0,
+    broken: false,
+    currentLine: 0,
+    lines: generated.lines,
+    contradictions: generated.contradictions,
+  };
 }
 
 export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: RandomStream): CourtState {
@@ -215,7 +242,7 @@ export function createCourtState(input: MinigameInput, skin: CourtSkin, rng: Ran
     },
     caseLabel,
     exhibits: [...skin.exhibits, ...contextExhibits].map((exhibit) => ({ ...exhibit, used: false })),
-    witnesses: skin.witnesses.map(makeWitness),
+    witnesses: skin.witnesses.map((witness) => makeWitness(witness, skin.exhibits)),
     claims: [],
     activeClaim: null,
     jurySway: 50,
@@ -272,6 +299,33 @@ export function currentSelection(state: CourtState): CourtExhibitState | CourtWi
   return state.selectedPanel === 'exhibits' ? selectedExhibit(state) : selectedWitness(state);
 }
 
+export function currentWitnessLine(state: CourtState): string {
+  const witness = selectedWitness(state);
+  return witness.lines[witness.currentLine] ?? '';
+}
+
+export function advanceWitnessLine(state: CourtState, delta: number): void {
+  if (state.finished) return;
+  const witness = selectedWitness(state);
+  witness.currentLine = clamp(witness.currentLine + (delta > 0 ? 1 : -1), 0, Math.max(0, witness.lines.length - 1));
+  state.status = `Witness: ${currentWitnessLine(state)}`;
+  state.lastOutcome = 'neutral';
+}
+
+export function askMore(state: CourtState): CourtActionOutcome {
+  if (state.finished) return reject(state, 'cross', 'The court has risen.');
+  const witness = selectedWitness(state);
+  if (witness.currentLine < witness.lines.length - 1) {
+    witness.currentLine += 1;
+    state.status = `Witness adds: ${currentWitnessLine(state)}`;
+    state.lastOutcome = 'neutral';
+    return { ok: true, action: 'cross', message: state.status };
+  }
+  state.status = 'The witness has nothing further to add.';
+  state.lastOutcome = 'neutral';
+  return { ok: true, action: 'cross', message: state.status };
+}
+
 /** Header tag: the case label plus the witness and clue count behind it. */
 export function courtTagLine(state: CourtState): string {
   return `${state.caseLabel} · WIT ${state.caseFile.witnessIds.length} · CLUE ${state.caseFile.forensicClues.length}`;
@@ -315,7 +369,7 @@ export function objectionSway(band: ObjectionBand): number {
 export function availableCourtActions(state?: CourtState): readonly CourtAction[] {
   // The swing only makes sense while opposing counsel has a live point.
   if (state && state.activeClaim && !state.activeClaim.resolved && !state.finished) {
-    return ['present', 'cross', 'object', 'plea', 'swing'];
+    return ['present', 'cross', 'object', 'plea'];
   }
   return ['present', 'cross', 'object', 'plea'];
 }
@@ -393,10 +447,12 @@ export function presentExhibit(state: CourtState): CourtActionOutcome {
   const tell = witnessTell(witness);
   const synergy = tell.state === 'slipping' ? 4 : tell.state === 'cracked' ? 2 : 0;
   if (tell.state === 'slipping') state.stats.tellPunished += 1;
+  const contradiction = witness.contradictions[witness.currentLine] === exhibit.id;
+  if (contradiction) state.stats.tellPunished += 1;
   // An appeal turns a highly relevant document into a fresh ground for the conviction review.
   const fresh = state.skin.id === 'prison_appeal' && exhibit.relevance >= FRESH_GROUND_RELEVANCE;
   if (fresh) state.stats.freshGrounds += 1;
-  const move = (quality - 0.32) * 18 + synergy + (fresh ? 2 : 0);
+  const move = (quality - 0.32) * 18 + synergy + (fresh ? 2 : 0) + (contradiction ? 7 : 0);
   shiftSway(state, move);
   state.caseFile.evidenceStrength = clamp(state.caseFile.evidenceStrength + quality * 22 + synergy * 2, 0, 100);
   state.status = synergy > 0
