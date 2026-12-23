@@ -109,6 +109,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   delete next.partner;
   delete next.dateApp;
   delete next.sport;
+  delete next.sportMarket;
   delete next.teenLove;
   // Their own book, and their own offers.
   delete next.chapters;

@@ -6,6 +6,7 @@ import { Game } from '../engine/game';
 import { deserialiseState, serialiseState } from '../engine/state';
 import { SportCareerStateSchema } from '../contracts/sport';
 import { sportCareerView, tickSport } from './sportCareer';
+import { resolveSportMove, tickMoves } from './sportMoves';
 
 const content = loadContentDir('content');
 function at(seed: string, age: number, year: number, city: 'london' | 'new_york' | 'berlin' = 'london') {
@@ -41,7 +42,7 @@ describe('shared sports careers', () => {
     for (let month = 1; month <= 12; month++) tickSport(g.sim, monthKey(2004, month));
     expect(boxer.discipline?.kind).toBe('boxing');
     if (boxer.discipline?.kind === 'boxing') expect(boxer.discipline.proBouts).toBe(4);
-    expect(g.sportAction('transfer')).toMatch(/new promoter/i);
+    expect(g.askSportMove()).toMatch(/new promoter/i);
   });
 
   it('keeps rugby union unpaid and amateur until 26 August 1995, then allows a paid contract', () => {
@@ -81,14 +82,17 @@ describe('shared sports careers', () => {
     for (let year = 2018; year <= 2022; year++) for (let month = 1; month <= 12; month++) tickSport(g.sim, monthKey(year, month));
     expect(g.state.sport?.discipline?.kind).toBe('athletics');
     if (g.state.sport?.discipline?.kind === 'athletics') expect(g.state.sport.discipline.personalBests['100m']).toBeGreaterThan(0);
-    expect(g.sportAction('transfer')).toMatch(/no clubs buying/i);
+    expect(g.askSportMove()).toMatch(/no clubs buying/i);
   });
 
   it('runs German handball club moves and preserves records across save/load', () => {
     const g = at('handball-save', 23, 2018, 'berlin');
     expect(g.startSport('handball')).toMatch(/took you on/i);
     strong(g); g.sportAction('trial');
-    expect(g.sportAction('transfer')).toMatch(/moved to/i);
+    // The contract runs out, and another club's offer is taken.
+    g.state.sport!.contract!.untilDay = g.state.day;
+    const offers = tickMoves(g.sim)!;
+    resolveSportMove(g.sim, offers, offers.choices[0]!.id);
     expect(g.state.sport?.discipline).toMatchObject({ kind: 'handball', clubMoves: 1 });
     const view = sportCareerView(g.sim)!;
     expect(Object.keys(view)).not.toContain('potentialHidden');

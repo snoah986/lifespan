@@ -6,13 +6,15 @@ import { dayFromIso, yearOfDay } from '../engine/calendar';
 import { MONTH, YEAR, pace, tooSoon } from '../engine/pace';
 import type { SportCareerState, SportEvent, SportPack } from '../contracts/sport';
 import { roomFor } from './week';
+import { round } from './footballTransfers';
+import { clubEdge, marketView, promoterOf, sackSportAgent } from './sportMoves';
 import { byCountry, currencyOfCountry } from '../world/countries';
 
 export type SportId = 'rugby_union' | 'athletics' | 'boxing' | 'handball' | 'basketball';
-export type SportCareerAction = 'join' | 'train' | 'rest' | 'trial' | 'turn_pro' | 'transfer' | 'free_agency' | 'choose_event' | 'retire' | 'coach' | 'pundit' | 'business' | 'return' | 'manage' | 'tactic_fast' | 'tactic_balanced' | 'tactic_defensive' | 'team_talk' | 'recruit';
+export type SportCareerAction = 'join' | 'train' | 'rest' | 'trial' | 'turn_pro' | 'sack_agent' | 'choose_event' | 'retire' | 'coach' | 'pundit' | 'business' | 'return' | 'manage' | 'tactic_fast' | 'tactic_balanced' | 'tactic_defensive' | 'team_talk' | 'recruit';
 
 const sportNames: Record<SportId, string> = { rugby_union: 'Rugby union', athletics: 'Athletics', boxing: 'Boxing', handball: 'Handball', basketball: 'Basketball' };
-const clubNames: Record<SportId, readonly string[]> = {
+export const clubNames: Record<SportId, readonly string[]> = {
   rugby_union: ['Borough Rovers', 'North Quay RFC', 'Copperfield Athletic', 'Harrow Vale RFC', 'Old Millfordians', 'Severn Park', 'Westmoor RFC', 'Tyneholm Falcons'], athletics: ['East Gate Harriers', 'Mile End Striders', 'River Track Club', 'Northfield Harriers', 'Castle Hill AC'],
   boxing: ['Foundry Boxing Club', 'North Star Gym', 'Riverside Amateur Boxing', 'Dockers Hall ABC', 'St Bride’s Boxing Club'], handball: ['SV Lindenfels', 'TSV Westhafen', 'HC Eichenfeld', 'TV Rosenbach', 'SG Falkenau', 'HSV Niederwald', 'VfL Steinbrück', 'TuS Marienhof'],
   basketball: ['Lakeview Comets', 'Union City Pilots', 'North Shore Owls', 'Prairie Falls Mustangs', 'Harbor Point Mariners', 'Capitol Hill Sentinels', 'Desert Ridge Coyotes', 'Iron Valley Forge'],
@@ -20,8 +22,8 @@ const clubNames: Record<SportId, readonly string[]> = {
 const fictionalPlayers = ['Milo Fenwick', 'Tariq North', 'Nia Bell', 'Jules Mercer', 'Asha Ford', 'Rafi Cole', 'Lena Hart', 'Theo Vance', 'Mina Dale'];
 const validIds = new Set<SportId>(['rugby_union', 'athletics', 'boxing', 'handball', 'basketball']);
 const packFor = (sim: Sim, id: string): SportPack | undefined => sim.content.sports.find((p) => p.sportId === id);
-const rngFor = (sim: Sim, id: string, suffix: string) => createRng(`${sim.state.seed}:sport:${personSeed(sim.state.player)}:${id}:${suffix}`, 'career');
-const pushEvent = (s: SportCareerState, day: number, kind: SportEvent['kind'], text: string, value?: number) => {
+export const rngFor = (sim: Sim, id: string, suffix: string) => createRng(`${sim.state.seed}:sport:${personSeed(sim.state.player)}:${id}:${suffix}`, 'career');
+export const pushEvent = (s: SportCareerState, day: number, kind: SportEvent['kind'], text: string, value?: number) => {
   s.events.push({ id: `${s.sportId}-${day}-${s.events.length}-${kind}`, day, sportId: s.sportId, kind, personId: 'player', ...(s.clubs[0] ? { clubId: s.clubs[0].id } : {}), ...(value === undefined ? {} : { value }), text });
   if (s.events.length > 120) s.events.splice(0, s.events.length - 120);
 };
@@ -32,9 +34,9 @@ const PRO_PAY: Record<SportId, number> = { rugby_union: 1.5, athletics: 0.5, box
 /** Boxing and athletics are won alone: there is no side to manage. */
 const TEAM_SPORTS: ReadonlySet<string> = new Set(['rugby_union', 'handball', 'basketball']);
 const wages = (sim: Sim, times: number): Money => multiply(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), times);
-const averageSkill = (c: SportCareerState): number => Object.values(c.skills).reduce((a, b) => a + b, 0) / Math.max(1, Object.keys(c.skills).length);
+export const averageSkill = (c: SportCareerState): number => Object.values(c.skills).reduce((a, b) => a + b, 0) / Math.max(1, Object.keys(c.skills).length);
 /** A contract's weekly pay follows how good you are when it is signed. */
-const proWage = (sim: Sim, c: SportCareerState): Money => wages(sim, PRO_PAY[c.sportId as SportId] * (0.4 + (averageSkill(c) / 12) ** 2));
+export const proWage = (sim: Sim, c: SportCareerState): Money => wages(sim, PRO_PAY[c.sportId as SportId] * (0.4 + (averageSkill(c) / 12) ** 2));
 
 /** One line for a result: who it was against and how it went. */
 function resultLine(c: SportCareerState, won: boolean, rng: { int(a: number, b: number): number; pick<T>(xs: readonly T[]): T }): string {
@@ -163,7 +165,7 @@ export function sportAction(sim: Sim, action: SportCareerAction, arg?: string): 
     if (progress.stage === 'trial') progress.stage = 'professional';
     const competition = pack.competitions.filter((c) => c.level === 'professional' && c.from <= yearOfDay(sim.state.day) && (c.to === undefined || c.to >= yearOfDay(sim.state.day))).sort((a, b) => a.tier - b.tier)[0];
     if (progress.stage === 'professional') {
-      if (career.sportId !== 'athletics' && career.sportId !== 'boxing') career.contract = { clubId: career.clubs[0]!.id, role: 'first_team', weeklyWage: proWage(sim, career), fromDay: sim.state.day, untilDay: sim.state.day + 365 * 2 };
+      if (career.sportId !== 'athletics' && career.sportId !== 'boxing') career.contract = { clubId: career.clubs[0]!.id, role: 'first_team', weeklyWage: round(sim, proWage(sim, career)), fromDay: sim.state.day, untilDay: sim.state.day + 365 * 2 };
       if (competition) career.clubs[0]!.competitionId = competition.id;
       if (career.discipline?.kind === 'rugby_union') career.discipline.amateur = false;
       if (career.discipline?.kind === 'boxing') { career.discipline.phase = 'professional'; career.discipline.promoterName = 'Marlow & Pike Promotions'; career.discipline.ranking = 100; }
@@ -181,36 +183,7 @@ export function sportAction(sim: Sim, action: SportCareerAction, arg?: string): 
     career.discipline.promoterName = 'Marlow & Pike Promotions'; career.discipline.ranking = 100;
     return 'You turned professional. A promoter can now match you for paid bouts.';
   }
-  if (action === 'transfer') {
-    if (career.sportId === 'athletics') return 'Athletics has no clubs buying you. Choose your training group and enter meets.';
-    if (progress.stage === 'retired') return 'You need to be competing before you can move.';
-    const pacing = pace(sim, `sport_${career.sportId}_move`, YEAR);
-    if (pacing) return pacing;
-    const choices = clubNames[career.sportId as SportId];
-    const current = career.clubs[0]?.name;
-    const next = rngFor(sim, career.sportId, `move:${sim.state.day}`).pick(choices.filter((name) => name !== current));
-    if (!next || !career.clubs[0]) return undefined;
-    career.clubs[0].name = next;
-    career.clubs[0].id = `${career.sportId}_${next.toLowerCase().replace(/[^a-z]+/g, '_')}`;
-    if (career.contract) career.contract.clubId = career.clubs[0].id;
-    if (career.discipline?.kind === 'rugby_union') career.discipline.clubMoves++;
-    if (career.discipline?.kind === 'handball') career.discipline.clubMoves++;
-    if (career.discipline?.kind === 'basketball') career.discipline.trades++;
-    if (career.discipline?.kind === 'boxing') career.discipline.promoterName = career.discipline.promoterName === 'Northstar Ring Promotions' ? 'Marlow & Pike Promotions' : 'Northstar Ring Promotions';
-    pushEvent(career, sim.state.day, career.sportId === 'boxing' ? 'signing' : 'transfer', career.sportId === 'boxing' ? `Signed with ${career.discipline?.kind === 'boxing' ? career.discipline.promoterName : 'a new promoter'}.` : `Moved to ${next}.`);
-    return career.sportId === 'basketball' ? `A new team took you on: ${next}.` : career.sportId === 'boxing' ? 'A new promoter is handling your next bout.' : `You moved to ${next}.`;
-  }
-  if (action === 'free_agency') {
-    if (career.sportId !== 'basketball' || career.discipline?.kind !== 'basketball' || progress.stage !== 'professional') return undefined;
-    const pacing = pace(sim, `sport_${career.sportId}_move`, YEAR);
-    if (pacing) return pacing;
-    career.discipline.freeAgencyMoves++;
-    career.discipline.route = 'professional';
-    const next = rngFor(sim, career.sportId, `move:${sim.state.day}`).pick(clubNames.basketball.filter((name) => name !== career.clubs[0]?.name));
-    career.clubs[0]!.name = next; career.clubs[0]!.id = `basketball_${next.toLowerCase().replace(/[^a-z]+/g, '_')}`;
-    career.contract = { clubId: career.clubs[0]!.id, role: 'first_team', weeklyWage: proWage(sim, career), fromDay: sim.state.day, untilDay: sim.state.day + 365 };
-    return `A new team signed you in free agency: ${next}.`;
-  }
+  if (action === 'sack_agent') return sackSportAgent(sim);
   if (action === 'choose_event') {
     if (career.discipline?.kind !== 'athletics' || !['100m', '800m', 'long_jump', 'shot_put'].includes(arg ?? '')) return undefined;
     career.discipline.events = [arg!];
@@ -227,7 +200,7 @@ export function sportAction(sim: Sim, action: SportCareerAction, arg?: string): 
     const squad = names.map((name, index) => ({ name, index, sort: rng.next() })).sort((a, b) => a.sort - b.sort).slice(0, 6).map(({ name, index }) => ({ id: `${career.sportId}-squad-${index}`, name, age: 18 + (index % 9), role: index % 3 === 0 ? 'starter' : index % 3 === 1 ? 'rotation' : 'prospect', rating: 8 + (index % 7), morale: 60 }));
     progress.stage = 'retired'; progress.retirementReason = 'moved into coaching';
     progress.management = { role: action === 'coach' ? 'coach' : 'manager', clubName: career.clubs[0]?.name ?? clubNames[career.sportId as SportId][0]!, style: 'balanced', boardSupport: 55, fanMood: 55, record: { played: 0, won: 0, lost: 0 }, squad, sackings: 0 };
-    career.afterRoute = 'management'; career.contract = { clubId: career.clubs[0]?.id ?? career.sportId, role: 'manager', weeklyWage: wages(sim, action === 'coach' ? 1.1 : 1.8), fromDay: sim.state.day, untilDay: sim.state.day + 365 * 2 };
+    career.afterRoute = 'management'; career.contract = { clubId: career.clubs[0]?.id ?? career.sportId, role: 'manager', weeklyWage: round(sim, wages(sim, action === 'coach' ? 1.1 : 1.8)), fromDay: sim.state.day, untilDay: sim.state.day + 365 * 2 };
     pushEvent(career, sim.state.day, 'appointed', `Took charge of ${progress.management.clubName}.`);
     return `You are in charge at ${progress.management.clubName}. The board wants results.`;
   }
@@ -298,7 +271,7 @@ export function tickSport(sim: Sim, monthKey: number): string[] {
     for (const player of m.squad) player.morale = clamp(player.morale + (won ? 2 : -3), 0, 100);
     pushEvent(c, sim.state.day, won ? 'win' : 'loss', `${won ? 'Your side won' : 'Your side lost'} under your management at ${m.clubName}.`);
     if (m.boardSupport < 20 && rng.chance(0.25)) { p.management = undefined; c.afterRoute = 'fall_from_grace'; c.contract = undefined; c.isMainCareer = false; pushEvent(c, sim.state.day, 'sacked', `The board sacked you at ${m.clubName}.`); return [`The board let you go after a run of poor results at ${m.clubName}.`]; }
-    if (c.contract && sim.state.day >= c.contract.untilDay) c.contract = { ...c.contract, weeklyWage: wages(sim, 1.3 + m.boardSupport / 100), fromDay: sim.state.day, untilDay: sim.state.day + 365 * 2 };
+    if (c.contract && sim.state.day >= c.contract.untilDay) c.contract = { ...c.contract, weeklyWage: round(sim, wages(sim, 1.3 + m.boardSupport / 100)), fromDay: sim.state.day, untilDay: sim.state.day + 365 * 2 };
     if (c.contract) { addMoney(sim, multiply(c.contract.weeklyWage, 4)); }
     c.isMainCareer = Boolean(c.contract && toMajor(c.contract.weeklyWage, sim.state.day) > toMajor(weeklyWage(sim), sim.state.day));
     return [];
@@ -322,8 +295,7 @@ export function tickSport(sim: Sim, monthKey: number): string[] {
       pushEvent(c, sim.state.day, 'dropped', `${c.clubs[0]?.name ?? 'The club'} let your contract run out.`);
       return ['Your club did not renew. You can keep playing, and try again.'];
     }
-    c.contract = { ...c.contract, weeklyWage: proWage(sim, c), fromDay: sim.state.day, untilDay: sim.state.day + 365 * 2 };
-    pushEvent(c, sim.state.day, 'signing', `Signed a new two-year deal with ${c.clubs[0]?.name ?? 'the club'}.`);
+    // Anyone still wanted has offers to choose from: sportMoves.ts deals the card.
   }
   if (professional && c.contract) earn(multiply(c.contract.weeklyWage, 4));
   else if (professional && c.sportId === 'athletics' && p.form >= 75) earn(wages(sim, PRO_PAY.athletics * 4));
@@ -339,7 +311,7 @@ export function tickSport(sim: Sim, monthKey: number): string[] {
   for (let n = 0; n < eventsInSeason; n++) {
     if (p.injury?.weeksRemaining) break;
     const damagePenalty = c.discipline?.kind === 'boxing' ? c.discipline.cumulativeDamage / 500 : 0;
-    const won = rng.chance(clamp(0.35 + p.form / 250 + averageSkill(c) / 100 - damagePenalty, 0.2, 0.82));
+    const won = rng.chance(clamp(0.35 + p.form / 250 + averageSkill(c) / 100 - damagePenalty + clubEdge(c) + (promoterOf(c)?.win ?? 0), 0.2, 0.82));
     p.season.appearances += 1; if (won) p.season.wins += 1; else p.season.losses += 1;
     p.form = clamp(p.form + (won ? 3 : -2), 0, 100);
     if (c.sportId === 'boxing' && c.discipline?.kind === 'boxing') {
@@ -348,7 +320,7 @@ export function tickSport(sim: Sim, monthKey: number): string[] {
       b.cumulativeDamage = clamp(b.cumulativeDamage + (won ? 1 : 4), 0, 100);
       if (b.phase === 'professional') {
         // Four bouts a year have to feed a boxer; a ranked name draws a bigger gate.
-        earn(wages(sim, (won ? 9 : 4) * (1 + Math.max(0, 60 - (b.ranking ?? 100)) / 12)));
+        earn(wages(sim, (won ? 9 : 4) * (promoterOf(c)?.purse ?? 1) * (1 + Math.max(0, 60 - (b.ranking ?? 100)) / 12)));
         b.ranking = Math.max(1, (b.ranking ?? 100) + (won ? -3 : 2));
         if (b.wins >= 12 && b.ranking <= 20 && b.titles.length === 0) { b.titles.push('Regional title'); pushEvent(c, sim.state.day, 'trophy', 'Won a regional title after a long run of bouts.'); }
       }
@@ -391,5 +363,5 @@ export function sportCareerView(sim: Sim) {
   const mean = averageSkill(c);
   const estimate = clamp(Math.round(mean + rngFor(sim, c.sportId, `estimate:${sim.state.day}`).int(-3, 3)), 1, 20);
   const scoutEstimate = estimate < 8 ? 'A scout would want more time to judge.' : estimate < 12 ? 'A scout sees a possible route, with plenty to prove.' : estimate < 16 ? 'A scout sees a real chance, but could be wrong.' : 'A scout sees top-level promise, but could be wrong.';
-  return { name: pack?.name ?? c.sportId, age, stage: c.career?.stage ?? 'grassroots', form: c.career?.form ?? 0, load: c.career?.trainingLoad ?? 0, injury: c.career?.injury, club: c.clubs[0]?.name ?? 'Local club', competition: competition?.name ?? (stage === 'professional' ? 'Professional circuit' : 'Local circuit'), skills, record: c.career?.season, main: c.isMainCareer, currency: country, events: c.events.slice(-8).reverse(), discipline: c.discipline, afterRoute: c.afterRoute, scoutEstimate, management: c.career?.management, teamSport: TEAM_SPORTS.has(c.sportId), momentWait: tooSoon(sim, `sport_${c.sportId}_moment`, MONTH) };
+  return { name: pack?.name ?? c.sportId, age, stage: c.career?.stage ?? 'grassroots', form: c.career?.form ?? 0, load: c.career?.trainingLoad ?? 0, injury: c.career?.injury, club: c.clubs[0]?.name ?? 'Local club', competition: competition?.name ?? (stage === 'professional' ? 'Professional circuit' : 'Local circuit'), skills, record: c.career?.season, main: c.isMainCareer, currency: country, events: c.events.slice(-8).reverse(), discipline: c.discipline, afterRoute: c.afterRoute, scoutEstimate, management: c.career?.management, market: marketView(sim, c), teamSport: TEAM_SPORTS.has(c.sportId), momentWait: tooSoon(sim, `sport_${c.sportId}_moment`, MONTH) };
 }

@@ -2,6 +2,7 @@
  * The complete, serialisable state of one save. Everything the simulation knows lives here; the UI only reads it
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
+import type { SportMarket } from '../systems/sportMoves';
 import type { FootballAfter, FootballCareer, FootballMoments, FootballWorld, Season } from '../systems/footballTypes';
 import type { DateAppState } from '../systems/dateApp';
 import type { BridgeSpec } from './bridges';
@@ -951,6 +952,8 @@ export interface GameState {
   worldEconomy?: WorldEconomyState;
   /** One Sport engine for every sport (contracts/sport.ts). */
   sport?: SportCareerState;
+  /** Offers, moves and the agent for sports other than football (systems/sportMoves.ts). */
+  sportMarket?: SportMarket;
   /** Areas, turf cells and crews (contracts/crime.ts). */
   crimeWorld?: CrimeWorldState;
   /** The street layer's own records: crew people, places lived, ties and aftermath (world/streetState.ts). */

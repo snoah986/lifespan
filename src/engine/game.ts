@@ -91,6 +91,7 @@ import { tickManager } from '../systems/footballManager';
 import { migrateFootball } from '../systems/footballMigration';
 import { footballPage, footballView, type FootballPageView, type FootballView } from '../systems/footballView';
 import { availableSports, sportAction, sportCareerView, startSport, tickSport, type SportCareerAction, type SportId } from '../systems/sportCareer';
+import { SPORT_MOVE_CARDS, askToMove, resolveSportMove, tickMoves } from '../systems/sportMoves';
 import { publicMonthly } from '../systems/publicMonth';
 import { FAME_CARD_PREFIX, resolveFameCard } from '../systems/pressLayer';
 import { DEPTH_CARDS, birthdayDepth, monthlyDepth, resolveDepthChoice } from './depth';
@@ -402,6 +403,13 @@ export class Game {
   sportAction(action: SportCareerAction, arg?: string): string | undefined {
     if (this.state.ended || this.blocked || inPrison(this.sim)) return undefined;
     return sportAction(this.sim, action, arg);
+  }
+  /** Ask for a move, a trade, a new gym or a new promoter (systems/sportMoves.ts). */
+  askSportMove(): string | undefined {
+    if (this.state.ended || this.blocked || inPrison(this.sim) || !this.state.sport) return undefined;
+    const { text, card } = askToMove(this.sim);
+    if (card) this.push(card);
+    return text;
   }
 
   /** Starts a skippable athletic_match key moment using visible body stats only. */
@@ -827,6 +835,8 @@ export class Game {
       migrateLegacyVentureToBusiness(sim);
       tickBusinesses(sim, monthIndex(from) + m + 1);
       for (const message of tickSport(sim, monthIndex(from) + m + 1)) log(sim, { kind: 'milestone', title: 'Your sport career changed', text: message, significance: 2 });
+      const offer = tickMoves(sim);
+      if (offer) this.push(offer);
       monthlyRipples(sim);
       tickIncidentInvestigations(sim);
       lawMonthly(sim);
@@ -1178,6 +1188,11 @@ export class Game {
         if (football) {
           this.push(...football.cards);
           return football.text;
+        }
+        if (SPORT_MOVE_CARDS.has(card.eventId)) {
+          const move = resolveSportMove(sim, card, choiceId);
+          this.push(...move.cards);
+          return move.text;
         }
         if (card.eventId.startsWith(FAME_CARD_PREFIX)) return resolveFameCard(sim, card, choiceId);
         if (DEPTH_CARDS.has(card.eventId)) return resolveDepthChoice(sim, card, choiceId);

@@ -327,6 +327,10 @@ function transfersView(sim: Sim, f: FootballLife, club: FootballClub | undefined
     { id: 'request_transfer', label: 'Ask to leave', hint: 'In writing. Bids get likelier; the manager gets colder.' },
     { id: 'request_loan', label: 'Ask for a loan', hint: 'Games somewhere smaller until the end of the season.' },
     { id: 'commit', label: 'Say you are staying', hint: 'The manager likes it. The rumours stop for a while.' },
+    { id: 'leak', label: 'Talk to the paper', hint: 'As "a friend of the player". It may start something. It may be traced.' },
+    { id: 'find_club', label: 'Ask your agent to find a club', hint: 'Depends on the agent, and on whether they like you.' },
+    { id: 'strike', label: 'Refuse to train', hint: 'Forces it, more or less. Two weeks’ wages, and nobody saves you a seat.' },
+    { id: 'hire_agent', label: 'Find an agent', hint: 'Somebody to argue about money, for some of the money.' },
     { id: 'sack_agent', label: 'Sack your agent', hint: 'They keep your number. And a grudge.' },
   ];
   return {
@@ -335,8 +339,8 @@ function transfersView(sim: Sim, f: FootballLife, club: FootballClub | undefined
     window: windowOpen(sim) ? 'Clubs can buy now.' : 'The market is closed until the next window.',
     rule,
     ...(agent ? { agent: { name: personName(s.npcs[agent.npcId]) ?? 'Your agent', npcId: agent.npcId, label: AGENTS[agent.kind].label, line: AGENTS[agent.kind].line, cut: `${agent.cutBp / 100}% of your wage` } } : {}),
-    asks: asks.filter((a) => a.id !== 'sack_agent' || agent).map((a) => ({ ...a, blocked: transferBlocked(sim, a.id) })),
-    history: [...me.transfers].reverse().map((t) => ({ ...t, date: String(yearOfDay(t.day)), feeText: t.kind === 'loan' ? 'loan' : t.fee ? formatMoney(t.fee, { date: t.day }) : t.kind === 'youth' ? 'signed' : 'free' })),
+    asks: asks.filter((a) => (a.id === 'sack_agent' || a.id === 'find_club' ? Boolean(agent) : a.id === 'hire_agent' ? !agent && me.fullTime : a.id === 'strike' ? me.stance === 'wants_out' : a.id === 'leak' ? me.fullTime : true)).map((a) => ({ ...a, blocked: transferBlocked(sim, a.id) })),
+    history: [...me.transfers].reverse().map((t) => ({ ...t, date: String(yearOfDay(t.day)), feeText: t.kind === 'loan' ? 'loan' : t.fee ? `${formatMoney(t.fee, { date: t.day })}${t.addOns ? ' and add-ons' : ''}` : t.kind === 'youth' ? 'signed' : 'free' })),
   };
 }
 

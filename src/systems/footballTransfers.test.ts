@@ -68,7 +68,7 @@ describe('football transfers', () => {
       if (!failed) for (let i = 0; i < 6; i++) sportEvent(g.sim, f.me!, 'injury', 'Knee.');
       const money = g.state.player.money.units;
       const seen = through(g, card, { football_bid: 'push', football_terms: 'terms_clause', football_medical: 'declare' });
-      if (seen.at(-1) !== 'football_medical') {
+      if (!seen.includes('football_medical')) {
         expect(f.club).toBe(from); // the clubs could not agree
         continue;
       }
@@ -78,6 +78,7 @@ describe('football transfers', () => {
         continue;
       }
       done++;
+      expect(seen.at(-1)).toBe('football_unveil');
       expect(f).toMatchObject({ club: to.name, clubId: to.id });
       expect(f.me!.contract).toMatchObject({ clubId: to.id });
       expect(f.me!.contract!.releaseClause!.units).toBeGreaterThan(0n);
@@ -141,5 +142,98 @@ describe('football transfers', () => {
     const early = pro('ft-agent-early', 1965);
     expect(ensureAgent(early.g.sim, early.f.me!)).toBeUndefined();
     expect(transferBlocked(early.g.sim, 'sack_agent')).toMatch(/do not have agents yet/);
+  });
+
+  it('a bid can win a better deal at home, or call your bluff', () => {
+    const ends = new Set<string>();
+    for (let n = 0; n < 40 && ends.size < 2; n++) {
+      const b = bid(`ft-deal-${n}`, 2004);
+      if (!b) continue;
+      const { g, f, card } = b;
+      const wage = f.me!.contract!.weeklyWage.units;
+      const from = f.club;
+      const out = resolveTransferChoice(g.sim, card, 'new_deal');
+      expect(f.club).toBe(from);
+      if (out.cards.length) {
+        expect(out.cards[0]!.eventId).toBe('football_terms');
+        ends.add('bluff');
+      } else {
+        expect(f.me!.contract!.weeklyWage.units).toBeGreaterThan(wage);
+        expect(f.me!.story).toBeUndefined();
+        ends.add('deal');
+      }
+    }
+    expect([...ends].sort()).toEqual(['bluff', 'deal']);
+  });
+
+  it('refusing to train needs a transfer request first, costs money and trust, and can be done once a year', () => {
+    const { g, f } = pro('ft-strike', 2004);
+    expect(transferBlocked(g.sim, 'strike')).toMatch(/Ask to leave first/);
+    g.footballAction('request_transfer');
+    const trust = f.trust!;
+    const money = g.state.player.money.units;
+    expect(g.footballAction('strike')).toMatch(/stay in bed/);
+    expect(f.trust!).toBeLessThan(trust);
+    expect(g.state.player.money.units).toBeLessThan(money);
+    expect(transferBlocked(g.sim, 'strike')).toMatch(/this year/);
+  });
+
+  it('agents can be found, asked for a club, and act on their own; leaks start rumours', () => {
+    let rumours = 0;
+    let leaks = 0;
+    const kinds = new Set<string>();
+    for (let n = 0; n < 24; n++) {
+      const { g, f } = pro(`ft-find-${n}`, 2004);
+      expect(g.footballAction('hire_agent')).toMatch(/long lunch/);
+      expect(transferBlocked(g.sim, 'hire_agent')).toMatch(/one already/);
+      if (n % 2) {
+        expect(g.footballAction('leak')).toBeTruthy();
+        if (f.me!.story) leaks++;
+      } else {
+        expect(g.footballAction('find_club')).toBeTruthy();
+        if (f.me!.story) rumours++;
+      }
+      f.me!.story = undefined;
+      for (let i = 0; i < 80; i++) {
+        g.state.day += 14;
+        f.me!.contract!.untilDay = g.state.day + 900;
+        const card = transferTick(g.sim, f, 14);
+        if (card?.eventId === 'football_agent') {
+          kinds.add(f.me!.agent!.kind);
+          expect(resolveTransferChoice(g.sim, card, card.choices[n % 3]!.id).text.length).toBeGreaterThan(10);
+          break;
+        }
+        f.me!.story = undefined;
+      }
+    }
+    expect(rumours).toBeGreaterThan(0);
+    expect(leaks).toBeGreaterThan(0);
+    expect(kinds.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('a scout comes before the bid, and what you do about it counts', () => {
+    const bids = { hide: 0, show: 0, normal: 0 };
+    let scouted = 0;
+    for (const how of ['hide', 'normal', 'show'] as const) for (let n = 0; n < 40; n++) {
+      const { g, f } = pro(`ft-scout-${n}`, 2004);
+      const to = Object.values(g.state.footballWorld!.UK!.clubs).find((c) => c.id !== f.clubId)!;
+      f.me!.story = { stage: 'rumour', toClubId: to.id, loan: false, day: g.state.day, pushing: false };
+      for (let i = 0; i < 24 && f.me!.story; i++) {
+        g.state.day += 14;
+        f.me!.contract!.untilDay = g.state.day + 900;
+        const card = transferTick(g.sim, f, 14);
+        if (card?.eventId === 'football_scouted') {
+          scouted++;
+          resolveTransferChoice(g.sim, card, how);
+        } else if (card?.eventId === 'football_bid') {
+          bids[how]++;
+          expect(f.me!.story!.scoutDay).toBeDefined();
+          break;
+        }
+      }
+    }
+    expect(scouted).toBeGreaterThan(90);
+    expect(bids.normal).toBeGreaterThan(bids.hide);
+    expect(bids.show).toBeGreaterThan(bids.hide);
   });
 });

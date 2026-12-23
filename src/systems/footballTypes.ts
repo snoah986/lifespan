@@ -115,6 +115,12 @@ export interface TransferStory {
   years?: number;
   releaseClause?: Money;
   minutes?: boolean;
+  /** Agreed on top of the fee: paid if the move works out, and the old club's share of the next sale. */
+  addOns?: Money;
+  sellOnBp?: number;
+  /** When their scout came to watch, and how much the player's answer to it moved them (0 is not at all). */
+  scoutDay?: Day;
+  impressed?: number;
 }
 
 /** One line of the player's own transfer history. */
@@ -124,6 +130,9 @@ export interface TransferRecord {
   to: string;
   kind: 'transfer' | 'loan' | 'free' | 'youth';
   fee?: Money;
+  addOns?: Money;
+  /** The selling club's share of whatever the player is sold for next. */
+  sellOnBp?: number;
 }
 
 export interface FootballCareer extends Omit<SportCareerState, 'clubs'> {
@@ -145,6 +154,8 @@ export interface FootballCareer extends Omit<SportCareerState, 'clubs'> {
   /** Said publicly that you want out, or that you are staying. */
   stance?: 'wants_out' | 'wants_loan' | 'staying';
   stanceDay?: Day;
+  /** Refused to train to force a move. */
+  struckDay?: Day;
   lastMoveDay?: Day;
   lastInterviewDay?: Day;
   managerNpcId?: string;
