@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live Performance — preview</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0811; }
+      body { display: flex; flex-direction: column; font: 12px/1.4 "Helvetica Neue", Arial, sans-serif; color: #eef2f4; }
+      #toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 8px 14px; background: #1a1324; border-bottom: 2px solid #050308; }
+      #toolbar strong { font: 700 13px/1 "Arial Black", Impact, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+      #toolbar label { display: flex; align-items: center; gap: 6px; color: #b8a6cc; }
+      select, button, input[type="range"] { font: inherit; color: #eef2f4; background: #241a32; border: 1px solid #453257; border-radius: 6px; padding: 4px 6px; }
+      button { cursor: pointer; }
+      button:hover { border-color: #e05fa8; }
+      #readout { margin-left: auto; display: flex; gap: 16px; align-items: center; color: #b8a6cc; }
+      #live { color: #e05fa8; font-family: "Courier New", monospace; font-weight: 700; }
+      #result { font-family: "Courier New", monospace; }
+      #host { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+      #host canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="toolbar">
+      <strong>Live Performance</strong>
+      <label>Room
+        <select id="skin">
+          <option value="concert_tour_1980s">Concert tour</option>
+          <option value="film_shoot_1960s">Film set</option>
+          <option value="championship_final_1980s">Championship match</option>
+          <option value="talk_show_2000s">Live broadcast</option>
+          <option value="election_debate_2010s">Election debate</option>
+        </select>
+      </label>
+      <label>Intensity
+        <select id="intensity">
+          <option value="minimal">Minimal</option>
+          <option value="standard" selected>Standard</option>
+          <option value="intense">Intense</option>
+        </select>
+      </label>
+      <label>Difficulty
+        <input id="difficulty" type="range" min="0" max="100" value="50" />
+      </label>
+      <button id="restart" type="button">New show</button>
+      <div id="readout">
+        <span>show <span id="live">0%</span></span>
+        <span id="result">idle</span>
+      </div>
+    </div>
+    <div id="host"></div>
+    <script type="module" src="./preview.ts"></script>
+  </body>
+</html>
