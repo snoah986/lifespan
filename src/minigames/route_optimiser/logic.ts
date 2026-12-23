@@ -29,6 +29,7 @@ function round3(value: number): number {
 }
 
 export const ROUTE_OPTIMISER_ID = 'route_optimiser' as const;
+export type RouteMode = 'bus' | 'delivery' | 'getaway' | 'quiet';
 export const MAX_STEP_MS = 100;
 /** Delivered work dominates; the tank, the clock and a tidy route fill in the rest. */
 export const ROUTE_WEIGHTS = { deliveries: 0.6, fuel: 0.2, time: 0.1, efficiency: 0.1 } as const;
@@ -43,6 +44,7 @@ export const ROUTE_PACING: Readonly<
 
 export interface RouteConfig {
   readonly difficulty: number;
+  readonly mode: RouteMode;
   readonly intensity: Intensity;
   readonly sessionSeconds: number;
   readonly cols: number;
@@ -88,6 +90,8 @@ export interface RouteJob {
 }
 
 export interface RouteStats {
+  crashes: number;
+  nearMisses: number;
   blockedAttempts: number;
   oneWayAttempts: number;
   uTurnsPrevented: number;
@@ -99,6 +103,7 @@ export type ShiftReason = 'delivered' | 'time' | 'fuel' | 'ended';
 
 export interface RouteState {
   readonly config: RouteConfig;
+  readonly mode: RouteMode;
   readonly skin: RouteSkin;
   readonly graph: RouteGraph;
   readonly jobs: RouteJob[];
@@ -134,11 +139,21 @@ export interface RouteTick {
   reason: ShiftReason | null;
 }
 
+export function resolveRouteMode(input: MinigameInput): RouteMode {
+  const key = `${input.params?.pathAction ?? ''} ${input.params?.mode ?? ''} ${input.params?.sportId ?? ''} ${input.skin.id} ${input.skin.jobId}`.toLowerCase();
+  if (/getaway|smuggl|heist|crime|gang|robbery|escape|wheelman|supply/.test(key)) {
+    return /smuggl|supply|quiet/.test(key) ? 'quiet' : 'getaway';
+  }
+  if (/school|sports?_day|varsity|coach|athlete|team_bus|bus/.test(key)) return 'bus';
+  return 'delivery';
+}
+
 /* ------------------------------------------------------------------ config */
 
 export function createRouteConfig(input: MinigameInput): RouteConfig {
   const difficulty = clamp01(Number.isFinite(input.difficulty) ? input.difficulty : 0.5);
   const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
+  const mode = resolveRouteMode(input);
   const pacing = ROUTE_PACING[intensity];
   const target = Number.isFinite(input.targetDurationSec) ? input.targetDurationSec : 75;
   const sessionSeconds = Math.round(clamp(target, 15, 300));
@@ -155,6 +170,7 @@ export function createRouteConfig(input: MinigameInput): RouteConfig {
 
   return {
     difficulty,
+    mode,
     intensity,
     sessionSeconds,
     cols,
@@ -376,6 +392,7 @@ export function expectedRouteLength(graph: RouteGraph, depot: number, jobs: read
 
 export function createRouteState(input: MinigameInput, skin: RouteSkin, rng: RandomStream): RouteState {
   const config = createRouteConfig(input);
+  const mode = config.mode;
   const graph = buildGraph(config, rng);
   const jobs = generateJobs(graph, config, skin, rng);
   const expected = expectedRouteLength(graph, 0, jobs);
@@ -383,6 +400,7 @@ export function createRouteState(input: MinigameInput, skin: RouteSkin, rng: Ran
 
   return {
     config,
+    mode,
     skin,
     graph,
     jobs,
@@ -396,6 +414,8 @@ export function createRouteState(input: MinigameInput, skin: RouteSkin, rng: Ran
     elapsedMs: 0,
     moves: 0,
     stats: {
+      crashes: 0,
+      nearMisses: 0,
       blockedAttempts: 0,
       oneWayAttempts: 0,
       uTurnsPrevented: 0,
@@ -558,9 +578,26 @@ export function routeScore(state: RouteState): number {
   const delivery = totalWeight === 0 ? 1 : deliveredWeight / totalWeight;
   const fuelLeft = state.fuelStart === 0 ? 0 : clamp01(state.fuel / state.fuelStart);
   const timeLeft = clamp01(1 - state.elapsedMs / (state.config.sessionSeconds * 1000));
-  const efficiency = state.moves === 0 ? 0 : clamp01(state.expectedMoves / state.moves);
-  const bonus = ROUTE_WEIGHTS.fuel * fuelLeft + ROUTE_WEIGHTS.time * timeLeft + ROUTE_WEIGHTS.efficiency * efficiency;
-  return clamp01(ROUTE_WEIGHTS.deliveries * delivery + delivery * bonus);
+  const attempts = state.stats.blockedAttempts + state.stats.oneWayAttempts + state.stats.uTurnsPrevented;
+  const allDelivered = delivery >= 0.999;
+  const comfort = clamp01(1 - (attempts + state.stats.trafficMoves * 0.35) / Math.max(1, state.jobs.length * 2));
+  const escaped = allDelivered ? 1 : 0;
+  const nearMiss = clamp01((state.stats.nearMisses + attempts) / Math.max(1, state.jobs.length * 2));
+  const unnoticed = state.stats.crashes > 0 ? 0 : state.stats.blockedAttempts > 2 || state.stats.oneWayAttempts > 2 ? 0.4 : 1;
+  switch (state.mode) {
+    case 'bus':
+      return clamp01(delivery * (0.65 + 0.35 * comfort));
+    case 'getaway':
+      return clamp01(0.6 * escaped + 0.25 * nearMiss + 0.15 * fuelLeft);
+    case 'quiet':
+      return clamp01(0.5 * delivery + 0.5 * (delivery > 0 ? unnoticed : 0));
+    case 'delivery':
+    default: {
+      const efficiency = state.moves === 0 ? 0 : clamp01(state.expectedMoves / state.moves);
+      const bonus = ROUTE_WEIGHTS.fuel * fuelLeft + ROUTE_WEIGHTS.time * timeLeft + ROUTE_WEIGHTS.efficiency * efficiency;
+      return clamp01(ROUTE_WEIGHTS.deliveries * delivery + delivery * bonus);
+    }
+  }
 }
 
 export interface RouteSummary {
@@ -582,6 +619,10 @@ export function summarizeRoute(state: RouteState): RouteSummary {
   if (state.reason === 'fuel') incidents.push('ran_out_of_fuel');
   if (allDelivered && attempts === 0 && state.stats.trafficMoves === 0) incidents.push('clean_run');
   if (state.stats.trafficMoves >= 3) incidents.push('traffic_jam');
+  if (state.mode === 'quiet' || state.mode === 'getaway') {
+    if (state.stats.blockedAttempts > 2 || state.stats.oneWayAttempts > 2 || state.stats.crashes > 0) incidents.push('spotted_by_patrol');
+  }
+  if (state.stats.crashes > 0) incidents.push('crash_injury');
   if (urgent.length > 0 && urgentDelivered === urgent.length && allDelivered) incidents.push('priority_cleared');
 
   return {
@@ -596,6 +637,8 @@ export function summarizeRoute(state: RouteState): RouteSummary {
       fuelStart: state.fuelStart,
       fuelLeft: state.fuel,
       fuelUsed: state.fuelStart - state.fuel,
+      crashes: state.stats.crashes,
+      nearMisses: state.stats.nearMisses,
       blockedAttempts: state.stats.blockedAttempts,
       oneWayAttempts: state.stats.oneWayAttempts,
       uTurnsPrevented: state.stats.uTurnsPrevented,

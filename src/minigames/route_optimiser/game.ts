@@ -566,24 +566,29 @@ export class RouteOptimiserGame implements MinigameHandle {
     const here = points[this.state.current]!;
     const there = this.state.previous !== null ? points[this.state.previous]! : null;
     const angle = there ? Math.atan2(here.y - there.y, here.x - there.x) : -Math.PI / 2;
-    const size = this.layout.radius * 1.15;
+    const L = this.layout.radius * 1.55;
+    const W = this.layout.radius * 0.95;
 
     ctx.save();
     ctx.translate(here.x, here.y);
     ctx.rotate(angle);
-    ctx.shadowColor = 'rgba(0,0,0,0.5)';
-    ctx.shadowBlur = 8;
-    ctx.fillStyle = p.text;
-    ctx.beginPath();
-    ctx.moveTo(size, 0);
-    ctx.lineTo(-size * 0.8, size * 0.8);
-    ctx.lineTo(-size * 0.45, 0);
-    ctx.lineTo(-size * 0.8, -size * 0.8);
-    ctx.closePath();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = p.accent;
+    this.roundRect(ctx, -L * 0.55, -W * 0.5, L * 1.1, W, Math.max(2, W * 0.28));
     ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = p.accentSoft;
+    this.roundRect(ctx, L * 0.05, -W * 0.34, L * 0.38, W * 0.68, Math.max(1, W * 0.18));
+    ctx.fill();
+    ctx.fillStyle = p.ink;
+    for (const side of [-1, 1]) {
+      ctx.fillRect(-L * 0.32, side * (W * 0.5 - W * 0.16), L * 0.18, W * 0.16);
+      ctx.fillRect(L * 0.18, side * (W * 0.5 - W * 0.16), L * 0.18, W * 0.16);
+    }
     ctx.strokeStyle = p.ink;
     ctx.lineWidth = 1.5;
-    ctx.stroke();
+    ctx.strokeRect(-L * 0.55, -W * 0.5, L * 1.1, W);
     ctx.restore();
   }
 
