@@ -1,6 +1,7 @@
 /**
  * Event engine: eligibility, NPC role casting, card creation, choice resolution and effects.
  */
+import { followUps } from '../content/followUps';
 import { applyStat } from './domainHooks';
 import { createRngSet } from './rng';
 import { addMonths, addYears, dayFromIso, isoFromDay, ymdFromDay, yearOfDay, yearsBetween, type Day } from './calendar';
@@ -301,10 +302,14 @@ function nowOrNever(e: EventDef): number {
   return span === undefined || span > 1 ? 1 : 12;
 }
 
-/** Pick and cast one eligible content event (excluding karma/nemesis, owned by the reappearance engine, and daily, owned by the pulse). */
+/**
+ * Pick and cast one eligible content event (excluding karma/nemesis, owned by the reappearance engine, and daily, owned by
+ * the pulse). The second half of a story never comes up by itself: it waits for the choice that sets it going.
+ */
 export function pickContentEvent(sim: Sim): { ev: EventDef; roles: Record<string, string> } | undefined {
+  const second = followUps(sim.content);
   const pool = [...sim.content.events.values()].filter(
-    (ev) => ev.category !== 'karma' && ev.category !== 'nemesis' && ev.category !== 'daily' && isPickable(sim, ev),
+    (ev) => !second.has(ev.id) && ev.category !== 'karma' && ev.category !== 'nemesis' && ev.category !== 'daily' && isPickable(sim, ev),
   );
   for (let attempt = 0; attempt < 4 && pool.length > 0; attempt++) {
     const ev = sim.rng.events.weighted(pool.map((e) => ({ item: e, weight: e.weight * anchorWeightBoost(sim.state, e.when) * nowOrNever(e) })));
