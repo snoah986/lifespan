@@ -13,7 +13,7 @@ describe('rail sections', () => {
     const ids = SECTIONS.flatMap((s) => s.pages.map((p) => p.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(sectionOf('desk')).toBe('money');
-    expect(sectionOf('inbox')).toBe('feed');
+    expect(sectionOf('feed')).toBe('feed');
     expect(sectionOf('crime')).toBe('crime');
     expect(sectionOf('law')).toBe('government');
     expect(sectionOf('later')).toBe('you');
@@ -33,7 +33,7 @@ describe('rail sections', () => {
   it('narrows to custody in prison', () => {
     const game = Game.start(createLifeState('rail-prison', { year: 2026 }, content), content);
     const pages = visiblePages(game.state, { later: [], imprisoned: true });
-    expect([...pages].sort()).toEqual(['custody', 'desk', 'feed', 'inbox', 'log', 'people', 'property', 'settings']);
+    expect([...pages].sort()).toEqual(['custody', 'desk', 'feed', 'log', 'people', 'property', 'settings']);
   });
 });
 
@@ -53,7 +53,7 @@ describe('feed', () => {
     expect(items.length).toBeGreaterThan(0);
     for (let i = 1; i < items.length; i++) expect(items[i - 1]!.day).toBeGreaterThanOrEqual(items[i]!.day);
     const letter = items.find((i) => i.id === 'post-test-letter');
-    expect(letter).toMatchObject({ kind: 'letter', unread: true, page: 'inbox', section: 'feed' });
+    expect(letter).toMatchObject({ kind: 'letter', unread: true, page: 'desk', section: 'feed' });
   });
 
   it('says how long ago in plain words', () => {

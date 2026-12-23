@@ -238,8 +238,6 @@ export function waitingOn(game: Game): Waiting[] {
   if (uni && (uni.open || uni.offers.length)) out.push({ id: 'uni', urgency: 'high', pillar: 'School', text: uni.used === 0 ? `${uni.scheme}: choose up to ${uni.max} courses` : `${uni.used} application${uni.used > 1 ? 's' : ''} sent · ${uni.offers.length} offer${uni.offers.length === 1 ? '' : 's'}`, tab: 'school' });
   const school = p.schooling && p.education.stage !== 'finished' ? game.schoolActions().filter((a) => a.available).length : 0;
   if (school) out.push({ id: 'school', urgency: 'medium', pillar: 'School', text: `${school} thing${school > 1 ? 's' : ''} to do this term`, tab: 'school' });
-  const unread = s.inbox.filter((i) => !i.read).length;
-  if (unread) out.push({ id: 'desk', urgency: 'low', pillar: 'Desk', text: `${unread > 99 ? '99+' : unread} unread letter${unread > 1 ? 's' : ''}`, tab: 'desk' });
   const order = { high: 0, medium: 1, low: 2 } as const;
   return out.sort((a, b) => order[a.urgency] - order[b.urgency]);
 }

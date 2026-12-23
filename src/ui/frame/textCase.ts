@@ -42,6 +42,11 @@ export function sentenceCaseTitle(title: string, proper?: ReadonlySet<string>): 
     .join('');
 }
 
+/** Words the story itself capitalises mid-sentence: names, wherever they come from. */
+export function namesIn(text: string): string[] {
+  return [...text.matchAll(/(?<=[\p{Ll},;] )\p{Lu}[\p{Ll}’'-]+/gu)].map((m) => m[0].replace(/[’']s$/, ''));
+}
+
 /** Names that keep their capitals in this title: clubs, and anyone in the player's life named in full or by first name. */
 export function properWords(state: GameState, title: string): ReadonlySet<string> {
   const words = new Set(clubWords(state, title));

@@ -164,8 +164,6 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
     }
     case 'desk':
       return { kicker: 'Money & home', title: 'Money', line: p.money.units < 0n ? 'You are overdrawn.' : 'What comes in, what goes out, and what you have put by.', facts: [money(s, 'In hand', p.money), money(s, 'Worth, all told', estateValue(s))], faces: [] };
-    case 'inbox':
-      return { kicker: 'Feed', title: 'Inbox', line: 'The post, and what came of the things you did.', facts: [], faces: [] };
     case 'property': {
       const h = p.assets?.housing;
       const owned = s.property?.owned?.length ?? 0;

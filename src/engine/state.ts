@@ -1078,6 +1078,8 @@ export interface GameState {
   queue: Card[];
   log: LogEntry[];
   inbox: Correspondence[];
+  /** Moments kept by the player from the feed, by feed id (ui/frame/feedModel.ts), in the order they were kept. */
+  kept?: string[];
   /** Weekly costs (money units) when the household account last wrote. */
   billTold?: string;
   rng: Record<RngStreamName, RngState>;

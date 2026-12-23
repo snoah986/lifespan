@@ -9,7 +9,7 @@ import type { GameState } from '../../engine/state';
 export type SectionId = 'feed' | 'you' | 'people' | 'work' | 'money' | 'public' | 'crime' | 'government' | 'world';
 
 export type PageId =
-  | 'feed' | 'inbox' | 'you' | 'log' | 'health'
+  | 'feed' | 'you' | 'log' | 'health'
   | 'people' | 'family'
   | 'today' | 'clubs' | 'market' | 'career' | 'school' | 'fame' | 'phone' | 'social'
   | 'desk' | 'property' | 'business' | 'shop'
@@ -30,7 +30,7 @@ export interface SectionDef {
 }
 
 export const SECTIONS: readonly SectionDef[] = [
-  { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'This month' }, { id: 'inbox', label: 'Inbox' }] },
+  { id: 'feed', label: 'Feed', glyph: '◉', pages: [{ id: 'feed', label: 'Your life' }] },
   { id: 'you', label: 'You', glyph: '◐', pages: [{ id: 'you', label: 'Profile' }, { id: 'log', label: 'Life story' }, { id: 'health', label: 'Health and mind' }] },
   { id: 'people', label: 'People', glyph: '❦', pages: [{ id: 'people', label: 'Your circle' }, { id: 'family', label: 'Love & family' }] },
   { id: 'work', label: 'Work & school', glyph: '▤', pages: [{ id: 'today', label: 'Today' }, { id: 'school', label: 'School' }, { id: 'clubs', label: 'Clubs' }, { id: 'football', label: 'Football' }, { id: 'sport', label: 'Sport' }, { id: 'career', label: 'Career' }, { id: 'service', label: 'Service & intelligence' }, { id: 'market', label: 'Job market' }] },
@@ -62,7 +62,7 @@ export interface Visibility {
  * "Later in life"; prison narrows everything to custody, people, the story and the post.
  */
 export function visiblePages(s: GameState, v: Visibility): Set<PageId> {
-  if (v.imprisoned) return new Set<PageId>(['feed', 'inbox', 'custody', 'people', 'log', 'desk', 'property', 'settings']);
+  if (v.imprisoned) return new Set<PageId>(['feed', 'custody', 'people', 'log', 'desk', 'property', 'settings']);
   const out = new Set<PageId>();
   const adult = ageOf(s.player, s.day) >= 18;
   const gated: Partial<Record<PageId, boolean>> = {

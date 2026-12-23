@@ -1,9 +1,8 @@
 /**
- * Inbox model: what is waiting for an answer, and every action result (state.actions.inbox) and letter (state.inbox)
- * newest first. Pure: no React, no game writes.
+ * What is waiting for an answer, wherever in the life it is kept, and links to what an action touched. Pure: no React,
+ * no game writes.
  */
-import type { ActionRefs, ActionSystem, InboxEntry, InboxTone } from '../contracts/actions';
-import type { Day } from '../engine/calendar';
+import type { ActionRefs } from '../contracts/actions';
 import type { Sim } from '../engine/sim';
 import type { GameState } from '../engine/state';
 import { offeredDoors } from '../systems/careerDoors';
@@ -18,63 +17,6 @@ export interface InboxLink {
   label: string;
   /** Where the link opens (people open their profile drawer instead). */
   page?: PageId;
-}
-
-export interface InboxItem {
-  /** Stable list key, prefixed so action and letter ids can never collide. */
-  key: string;
-  id: string;
-  source: 'action' | 'letter';
-  day: Day;
-  title: string;
-  text: string;
-  /** Filter group the item belongs to: an action system, or 'letters'. */
-  group: 'letters' | ActionSystem;
-  /** Plain label above the title ("Politics", "Law", "Letter", "Bill"). */
-  label: string;
-  tone: InboxTone | 'neutral';
-  importance: number;
-  /** Importance in words, never a bare number ("Important", "Life-changing"). */
-  importanceWord: string;
-  read: boolean;
-  sender?: string;
-  /** The regular household account, folded into one line. */
-  bill?: boolean;
-  links: InboxLink[];
-}
-
-export const SYSTEM_LABELS: Record<ActionSystem, string> = {
-  life: 'Life',
-  law: 'Law',
-  military: 'Military',
-  spy: 'Spy',
-  war: 'War',
-  politics: 'Politics',
-  business: 'Business',
-  crime: 'Crime',
-  sport: 'Sport',
-  fame: 'Fame',
-};
-
-const LETTER_LABELS: Record<string, string> = {
-  letter: 'Letter',
-  bill: 'Bill',
-  job_notice: 'Job notice',
-  email: 'Email',
-};
-
-const LETTER_IMPORTANCE: Record<string, number> = { bill: 3, job_notice: 3, letter: 2, email: 2 };
-
-const IMPORTANCE_WORDS: Record<number, string> = {
-  1: 'Minor',
-  2: 'Everyday',
-  3: 'Worth knowing',
-  4: 'Important',
-  5: 'Life-changing',
-};
-
-export function importanceWord(importance: number): string {
-  return IMPORTANCE_WORDS[Math.max(1, Math.min(5, Math.round(importance)))] ?? 'Everyday';
 }
 
 const PLACE_LABELS: Record<string, string> = {
@@ -103,7 +45,7 @@ function courtPage(state: GameState, people: readonly string[]): { page?: 'cases
   return state.law?.active ? { page: 'law' } : {};
 }
 
-function refLinks(state: GameState, refs: ActionRefs): InboxLink[] {
+export function refLinks(state: GameState, refs: ActionRefs): InboxLink[] {
   const out: InboxLink[] = [];
   const seen = new Set<string>();
   const add = (link: InboxLink) => {
@@ -142,54 +84,6 @@ function refLinks(state: GameState, refs: ActionRefs): InboxLink[] {
   return out;
 }
 
-function fromAction(state: GameState, entry: InboxEntry): InboxItem {
-  return {
-    key: `action:${entry.id}`,
-    id: entry.id,
-    source: 'action',
-    day: entry.day,
-    title: entry.title,
-    text: entry.text,
-    group: entry.system,
-    label: SYSTEM_LABELS[entry.system] ?? entry.system,
-    tone: entry.tone,
-    importance: entry.importance,
-    importanceWord: importanceWord(entry.importance),
-    read: entry.read,
-    links: refLinks(state, entry.refs),
-  };
-}
-
-function fromLetter(state: GameState, item: GameState['inbox'][number]): InboxItem {
-  const importance = LETTER_IMPORTANCE[item.kind] ?? 2;
-  return {
-    key: `letter:${item.id}`,
-    id: item.id,
-    source: 'letter',
-    day: item.day,
-    title: item.subject,
-    text: item.body,
-    group: 'letters',
-    label: LETTER_LABELS[item.kind] ?? item.kind.replace(/_/g, ' '),
-    tone: 'neutral',
-    importance,
-    importanceWord: importanceWord(importance),
-    read: item.read,
-    sender: item.sender,
-    ...(/^Household account/.test(item.sender) ? { bill: true } : {}),
-    links: [],
-  };
-}
-
-/** Every action result and letter in one list, newest first. */
-export function buildInbox(state: GameState): InboxItem[] {
-  const actions = (state.actions?.inbox ?? []).map((entry) => fromAction(state, entry));
-  const letters = (state.inbox ?? []).map((item) => fromLetter(state, item));
-  return [...actions, ...letters].sort(newestFirst);
-}
-
-const newestFirst = (a: InboxItem, b: InboxItem) => b.day - a.day || b.importance - a.importance || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
-
 export interface Waiting {
   id: string;
   text: string;
@@ -215,7 +109,7 @@ export function needsAnswer(sim: Sim): Waiting[] {
   return out;
 }
 
-/** The one number on the menu: what is waiting, plus what is unread. Household bills do not count. */
-export function inboxCount(sim: Sim): number {
-  return needsAnswer(sim).filter((w) => w.page !== 'feed').length + buildInbox(sim.state).filter((i) => !i.read && !i.bill).length;
+/** The one number on the menu: what is waiting, plus post you have not seen. Household bills do not count. */
+export function feedCount(sim: Sim): number {
+  return needsAnswer(sim).filter((w) => w.page !== 'feed').length + sim.state.inbox.filter((i) => !i.read && !/^Household account/.test(i.sender)).length;
 }

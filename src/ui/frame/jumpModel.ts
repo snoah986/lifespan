@@ -3,7 +3,7 @@ import { SECTIONS, sectionOf, type PageId } from './sections';
 
 /** Other words people use for a page. */
 const ALSO: Partial<Record<PageId, string>> = {
-  feed: 'news today month home', inbox: 'letters post email bills mail', you: 'me stats character', log: 'diary history chapters past', health: 'doctor illness therapy drinking mind',
+  feed: 'inbox news today month home letters post email bills mail past events', you: 'me stats character', log: 'diary history chapters past', health: 'doctor illness therapy drinking mind',
   people: 'friends family contacts enemies', family: 'partner husband wife children dating marriage love', today: 'week time hours', school: 'exams university teacher', clubs: 'music drama sport',
   football: 'match club training team', career: 'job boss work raise', service: 'army navy soldier spy', market: 'jobs vacancies apply', desk: 'savings pension debt wage bank', property: 'house flat rent mortgage furniture move letting',
   business: 'company shares invest', shop: 'buy phone clothes car present', fame: 'press interviews public', studio: 'record film music artists', crown: 'king queen royal throne', phone: 'calls messages', social: 'posts followers verified',

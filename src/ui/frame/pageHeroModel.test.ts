@@ -7,7 +7,7 @@ import { pageHero } from './pageHeroModel';
 import type { PageId } from './sections';
 
 const content = loadContentDir('content');
-const PAGES: PageId[] = ['log', 'people', 'family', 'career', 'school', 'fame', 'inbox', 'desk', 'property', 'business'];
+const PAGES: PageId[] = ['log', 'people', 'family', 'career', 'school', 'fame', 'desk', 'property', 'business'];
 
 function lived(months: number): Game {
   const game = Game.start(createLifeState('page-heroes', { year: 1990 }, content), content);

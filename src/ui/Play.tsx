@@ -16,7 +16,7 @@ import { FamilyPanel } from './FamilyPanel';
 import { ProfilePage } from './ProfilePage';
 import { GlossaryPage } from './GlossaryPage';
 import { HealthPage } from './HealthPage';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { VISIBLE_ATTRIBUTE_IDS, attributeLabel } from '../engine/attributes';
 import { formatDate, yearOfDay } from '../engine/calendar';
 import { lifeEventTitle } from '../engine/lifeEvents';
@@ -32,8 +32,10 @@ import { MinigameHost } from './MinigameHost';
 import { advanceSummary } from './frame/advanceNote';
 import { MinigameErrorBoundary } from './MinigameErrorBoundary';
 import { MoneyPage } from './MoneyPage';
-import { inboxCount } from './inboxModel';
-import { InboxPanel } from './InboxPanel';
+import { feedCount, needsAnswer } from './inboxModel';
+import { buildFeed } from './frame/feedModel';
+import { newNotices, type Notice } from './frame/noticeModel';
+import { Notices } from './frame/Notices';
 import { PathSummary } from './PathsPanel';
 import { UpdatesPanel } from './UpdatesPanel';
 import { inPrison } from '../paths/paths';
@@ -143,6 +145,26 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   };
   const card = game.currentCard;
   useEffect(() => { if (card?.id) playSfx('card'); }, [card?.id]);
+
+  // Pop-ups: what has arrived since last time, held back while a card is being answered (frame/noticeModel.ts).
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [feedFocus, setFeedFocus] = useState<{ id: string }>();
+  const seen = useRef<Set<string>>(undefined);
+  const shownCards = useRef(new Set<string>());
+  if (card) shownCards.current.add(card.eventId);
+  useEffect(() => {
+    const first = !seen.current;
+    const known = (seen.current ??= new Set<string>());
+    const arrived = newNotices(buildFeed(s, first ? Infinity : 60), needsAnswer(game.sim), known, shownCards.current);
+    if (!first && arrived.length) setNotices((old) => [...old, ...arrived].slice(-12));
+  }, [game, s, s.day, s.log.length, s.inbox.length, card?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dismissNotices = (ids: readonly string[]) => setNotices((old) => old.filter((n) => !ids.includes(n.id)));
+  const followNotice = (n: Notice) => {
+    dismissNotices([n.id]);
+    if (n.page) return changePage(n.page);
+    changePage('feed');
+    setFeedFocus({ id: n.id });
+  };
   useJumpHotkey(() => setJumpOpen(true), !jumpOpen);
   // A card is dated with the calendar it is read on, which only ever moves forward: a card queued earlier (a played
   // session's follow-up, a trial after an arrest) never pulls the date shown back behind the clock's.
@@ -345,7 +367,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
   }
 
   const badges: Partial<Record<PageId, number>> = {
-    inbox: inboxCount(game.sim),
+    feed: feedCount(game.sim),
     today: game.week().over ? 1 : 0,
     cases: (s.justiceLedger ?? []).filter((c) => c.status === 'charged').length,
   };
@@ -357,6 +379,9 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
                 <Feed
                   game={game}
                   onPage={changePage}
+                  onChange={refresh}
+                  pages={pages}
+                  focus={feedFocus}
                   note={note}
                   extra={
                     shiftModule && s.player.job ? (
@@ -401,7 +426,6 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
               {activePage === 'school' && <SchoolPanel game={game} onChange={refresh} />}
               {activePage === 'world' && <NewspaperPage key={yearOfDay(game.state.day)} game={game} />}
               {activePage === 'map' && <MapMode game={game} onChange={refresh} onPage={changePage} />}
-              {activePage === 'inbox' && <InboxPanel game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'desk' && <MoneyPage game={game} onChange={refresh} onPage={changePage} />}
               {activePage === 'settings' && <Settings game={game} onChange={refresh} onQuit={onQuit} />}
               {activePage === 'help' && <GlossaryPage />}
@@ -482,6 +506,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           </div>
         )}
       </div>
+      {!card && !drawerOpen && <Notices items={notices} onGo={followNotice} onDismiss={dismissNotices} onAll={() => { setNotices([]); changePage('feed'); }} />}
       {card && (
         <Decision
           game={game}

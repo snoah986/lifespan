@@ -3469,17 +3469,6 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 }
 
 /* Inbox (B-WS-01): action results and letters in one place. */
-.inbox-list { display: grid; gap: 0.15rem; }
-.inbox-item { border-left: 0.2rem solid transparent; padding-left: 0.6rem; }
-.inbox-item.unread { border-left-color: var(--accent); }
-.inbox-item.tone-good.unread { border-left-color: var(--good, #57c785); }
-.inbox-item.tone-bad.unread { border-left-color: var(--bad, #e06c6c); }
-.inbox-item.tone-warning.unread { border-left-color: var(--warn, #e0b34c); }
-.inbox-item h3 { margin: 0.25rem 0; }
-.inbox-links { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0; }
-.inbox-link { padding: 0.22rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-raised); color: var(--ink-dim); font-size: 0.82rem; cursor: pointer; }
-.inbox-link:hover, .inbox-link:focus-visible { border-color: var(--accent); color: var(--ink); }
-.inbox-more { margin-top: 0.5rem; }
 
 /* Military (B-WS-03): service record, postings, operations, the ladder and command. */
 .mil-screen .acts { display: grid; gap: 0.4rem; }
@@ -3530,10 +3519,3 @@ kbd { color: inherit; font: inherit; font-size: .67rem; opacity: .72; }
 .street-people li { display: grid; grid-template-columns: minmax(8rem, 1.1fr) minmax(0, 1.4fr) minmax(0, 1.1fr); gap: 0.6rem; align-items: baseline; }
 .street-people .meta { margin: 0; }
 @media (max-width: 1100px) { .street-columns { grid-template-columns: minmax(0, 1fr); } }
-.inbox { display: grid; gap: 1.25rem; }
-.inbox-answers { list-style: none; margin: 0; padding: 0; }
-.inbox-answers li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--line); }
-.inbox-answers li:first-child { border-top: 0; }
-.inbox-answers p { margin: 0; }
-.inbox-bills { padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
-.inbox-bills summary { cursor: pointer; }
