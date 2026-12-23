@@ -22,6 +22,7 @@ import {
   tickFlash,
   triggerFlash,
 } from '../shared/flash';
+import { drawBust } from '../kit/people';
 import { resolveInterrogationSkin, stanceLabel, type InterrogationSkin, type InterrogationStance } from './skins';
 import {
   CONSISTENCY_DANGER,
@@ -454,8 +455,11 @@ export class InterrogationVettingGame implements MinigameHandle {
 
     ctx.fillStyle = p.table;
     ctx.fillRect(room.x + room.w * 0.12, tableY, room.w * 0.76, room.h * 0.06);
-    this.drawPerson(ctx, room.x + room.w * 0.26, tableY - room.h * 0.02, false);
-    this.drawPerson(ctx, room.x + room.w * 0.74, tableY - room.h * 0.02, true);
+    const bustR = Math.max(18, Math.min(room.w * 0.09, room.h * 0.15));
+    const subjectLook = { tone: 'porcelain', skin: '#e8c19b', skinShade: '#c99d77', hairStyle: 'short' as const, hairColor: '#2b1c12', eyeColor: '#3a2a1a', build: 0.45, height: 1, age: 0.25, outfit: 'suit' as const, top: this.skin.palette.panel, bottom: '#2f3440', shoes: '#1d1a16', accent: this.skin.palette.accent, facialHair: false, glasses: false };
+    const interviewerLook = { tone: 'olive', skin: '#d4a373', skinShade: '#b28254', hairStyle: 'bun' as const, hairColor: '#17120f', eyeColor: '#2a2016', build: 0.5, height: 1.05, age: 0.45, outfit: 'suit' as const, top: this.skin.palette.wallLight, bottom: '#2f3440', shoes: '#1d1a16', accent: this.skin.palette.accent, facialHair: false, glasses: true };
+    drawBust(ctx, { x: room.x + room.w * 0.26, y: tableY - room.h * 0.02, radius: bustR, look: subjectLook, expression: subjectTell(this.state).tone === 'sweating' ? 'afraid' : subjectTell(this.state).tone === 'guarded' ? 'stern' : 'neutral', sweat: subjectTell(this.state).tone === 'sweating' ? 0.7 : 0.15, mouthOpen: this.state.activePrompt ? 0.15 : 0.05, facing: 1 });
+    drawBust(ctx, { x: room.x + room.w * 0.74, y: tableY - room.h * 0.02, radius: bustR, look: interviewerLook, expression: this.state.suspicion > 65 ? 'stern' : 'neutral', mouthOpen: this.state.activePrompt ? 0.35 : 0.05, facing: -1, lookAt: { x: -0.2, y: 0 } });
     this.drawRecorder(ctx, room.x + room.w * 0.49, tableY - 4);
 
     const cardX = room.x + 12;
