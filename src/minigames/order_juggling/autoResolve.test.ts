@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AUTO_RESOLVE_SCORE_CAP, MinigameResultSchema } from '../types';
-import { autoResolve, simulateShift } from './autoResolve';
-import { expectedTaskCount, createOrderConfig } from './logic';
+import { autoResolve } from './autoResolve';
+import { createRushConfig, expectedTaskCount } from './logic';
 import { sampleInput, seeded } from './testFixtures';
 
 describe('order juggling auto-resolve', () => {
@@ -19,16 +19,14 @@ describe('order juggling auto-resolve', () => {
   it('tells the same story in metrics as in score', () => {
     const input = sampleInput({ difficulty: 0.55, attributes: { charisma: 16, memory: 15, coordination: 14 } });
     const result = autoResolve(input, seeded(3));
-    const config = createOrderConfig(input);
+    const config = createRushConfig(input);
     const expected = expectedTaskCount(config);
 
-    expect(result.metrics.ordersServed).toBeGreaterThan(0);
-    expect(result.metrics.ordersServed).toBeLessThanOrEqual(expected);
-    expect((result.metrics.ordersLost ?? 0) + (result.metrics.ordersServed ?? 0)).toBeLessThanOrEqual(expected);
-    expect(result.metrics.patienceLeft).toBeGreaterThan(0);
-    expect(result.metrics.patienceLeft).toBeLessThanOrEqual(1);
-    expect(result.metrics.stepsPerOrder).toBe(config.stepsPerTask);
-    expect(result.metrics.maxActive).toBe(config.maxActive);
+    expect(result.metrics.served).toBeGreaterThan(0);
+    expect(result.metrics.served).toBeLessThanOrEqual(expected);
+    expect((result.metrics.lost ?? 0) + (result.metrics.served ?? 0)).toBeLessThanOrEqual(expected);
+    expect(result.metrics.bestStreak).toBeGreaterThanOrEqual(0);
+    expect(result.metrics.spawned).toBe(expected);
     expect(result.attributeGains).toEqual({});
   });
 
@@ -37,8 +35,8 @@ describe('order juggling auto-resolve', () => {
     const average = (overrides: Parameters<typeof sampleInput>[0]) =>
       seeds.reduce((total, seed) => total + autoResolve(sampleInput(overrides), seeded(seed)).score, 0) / seeds.length;
 
-    const strong = average({ attributes: { charisma: 19, memory: 19, coordination: 19 } });
-    const weak = average({ attributes: { charisma: 3, memory: 3, coordination: 3 } });
+    const strong = average({ attributes: { charisma: 19, memory: 19, coordination: 19, stamina: 19 } });
+    const weak = average({ attributes: { charisma: 3, memory: 3, coordination: 3, stamina: 3 } });
     expect(strong).toBeGreaterThan(weak);
 
     const gentle = average({ difficulty: 0.1 });
@@ -46,7 +44,7 @@ describe('order juggling auto-resolve', () => {
     expect(gentle).toBeGreaterThan(brutal);
   });
 
-  it('simulates a shift for every job skin', () => {
+  it('resolves every job skin', () => {
     const ward = sampleInput({
       skin: { id: 'hospital_ward_1960s', jobId: 'nurse', label: 'Staff nurse', palette: '1960s' },
       attributes: { empathy: 17, stressTolerance: 16, stamina: 12 },
@@ -56,7 +54,6 @@ describe('order juggling auto-resolve', () => {
       const result = autoResolve(input, seeded('skin'));
       expect(result.score).toBeGreaterThan(0);
       expect(() => MinigameResultSchema.parse(result)).not.toThrow();
-      expect(simulateShift(0.8, input).stats.served).toBeGreaterThan(0);
     }
   });
 });

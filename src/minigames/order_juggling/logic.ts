@@ -1,9 +1,5 @@
 /**
- * Order Juggling — pure queue-and-timer simulation.
- *
- * Orders arrive with patience bars, need a sequence of station steps, and each station locks for a
- * cooldown after use. Nothing here touches the DOM or a clock: the host feeds `advanceOrder` with
- * real frame times and normalised actions, and the seeded rng only decides what arrives next.
+ * Order Juggling — the running floor.
  */
 import type { RandomStream } from '../../engine/rng';
 import {
@@ -32,427 +28,593 @@ function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
+export const RUSH_STEP_MS = 1000 / 120;
 export const ORDER_JUGGLING_ID = 'order_juggling';
 
-/** Orders start arriving after a short read-in. */
-export const SPAWN_LEAD_IN_MS = 1200;
-/** Largest frame step accepted from the host (survives tab stalls). */
-export const MAX_STEP_MS = 100;
-/** Patience cost of pressing the wrong station. */
-export const WRONG_STATION_PENALTY_MS = 1500;
-/** Patience cost of trying a station that is still cooling down. */
-export const BLOCKED_STATION_PENALTY_MS = 800;
-
-/** How each intensity changes the room. Pay/mastery scaling stays in the contract. */
-export const JUGGLE_PACING: Readonly<
-  Record<Intensity, { arrivalMultiplier: number; patienceMultiplier: number; slotBonus: number; cooldownMultiplier: number }>
-> = {
+export const JUGGLE_PACING = {
   minimal: { arrivalMultiplier: 1.25, patienceMultiplier: 1.2, slotBonus: -1, cooldownMultiplier: 1.1 },
   standard: { arrivalMultiplier: 1, patienceMultiplier: 1, slotBonus: 0, cooldownMultiplier: 1 },
   intense: { arrivalMultiplier: 0.82, patienceMultiplier: 0.85, slotBonus: 1, cooldownMultiplier: 0.85 },
-};
+} as const;
 
-export interface OrderConfig {
+export interface RushConfig {
   readonly difficulty: number;
   readonly intensity: Intensity;
   readonly sessionSeconds: number;
-  /** Average time between arrivals. */
-  readonly arrivalIntervalMs: number;
-  /** Base patience at arrival. */
+  readonly spawnIntervalMs: number;
   readonly patienceMs: number;
-  /** Orders that can wait at once before arrivals are turned away. */
   readonly maxActive: number;
-  /** Steps each order needs, 2–4. */
-  readonly stepsPerTask: number;
-  /** How long a station locks after one step. */
-  readonly cooldownMs: number;
+  readonly orderSteps: number;
+  readonly stationCooldownMs: number;
+  readonly baseSpeed: number;
+  readonly dashCooldownMs: number;
 }
 
-export interface OrderStep {
-  readonly station: number;
-  readonly label: string;
-}
-
-export interface OrderTask {
+export interface HandItem {
   readonly id: number;
-  readonly title: string;
-  readonly steps: readonly OrderStep[];
-  stepIndex: number;
+  readonly customerId: number;
+  step: number;
+  readonly total: number;
+  ready: boolean;
+}
+
+export interface Customer {
+  readonly id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  targetX: number;
+  targetY: number;
+  state: 'entering' | 'waiting' | 'leaving';
   patienceMs: number;
   readonly maxPatienceMs: number;
-  readonly arrivedMs: number;
+  readonly steps: readonly number[];
+  arrivedMs: number;
+  regular: boolean;
+  slot: number;
 }
 
-export interface OrderStats {
+export interface Station {
+  readonly id: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+  cooldownMs: number;
+}
+
+export interface Player {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: number;
+  phase: number;
+  moveX: number;
+  moveY: number;
+  dashMs: number;
+  dashCooldownMs: number;
+  interactCooldownMs: number;
+  hands: HandItem[];
+  targetQueue: { x: number; y: number }[];
+}
+
+export interface RushStats {
   spawned: number;
   served: number;
   lost: number;
-  skipped: number;
   walkedOut: number;
   stepsCompleted: number;
   wrongStation: number;
   stationBlocked: number;
-  /** Sum of patience left (0–1) over served orders. */
   patienceSum: number;
-}
-
-export interface OrderState {
-  readonly config: OrderConfig;
-  readonly skin: OrderSkin;
-  elapsedMs: number;
-  tasks: OrderTask[];
-  /** Remaining cooldown per station, ms. */
-  readonly stations: number[];
-  nextSpawnMs: number;
-  nextTaskId: number;
-  selectedTaskId: number | null;
-  selectedStation: number;
-  streak: number;
   bestStreak: number;
-  stats: OrderStats;
-  lastMessage: string | null;
+  currentStreak: number;
+}
+
+export interface RushState {
+  readonly config: RushConfig;
+  readonly skin: OrderSkin;
+  readonly width: number;
+  readonly height: number;
+  elapsedMs: number;
+  player: Player;
+  customers: Customer[];
+  stations: Station[];
+  nextCustomerId: number;
+  nextItemId: number;
+  nextSpawnMs: number;
+  message: string | null;
+  messageMs: number;
+  shakeMs: number;
+  stats: RushStats;
   finished: boolean;
+  twistFired: boolean;
+  crushFired: boolean;
+  act: 1 | 2 | 3;
 }
 
-export interface OrderTick {
-  spawned: number;
-  lost: number;
-  skipped: number;
-  finished: boolean;
-}
-
-export type ExecuteKind = 'step' | 'served' | 'wrong' | 'blocked' | 'idle';
-
-export interface ExecuteOutcome {
-  readonly kind: ExecuteKind;
-  readonly taskId: number | null;
-  readonly station: number;
-  readonly label: string | null;
-  readonly patienceRatio: number;
-}
-
-export interface OrderSummary {
-  readonly stats: OrderStats;
-  readonly config: OrderConfig;
+export interface RushSummary {
+  readonly stats: RushStats;
+  readonly config: RushConfig;
   readonly skinId: OrderSkin['id'];
-  readonly bestStreak: number;
+  readonly mood: number;
   readonly elapsedMs: number;
 }
 
-/* ------------------------------------------------------------------ setup */
-
-export function createOrderConfig(input: MinigameInput): OrderConfig {
+export function createRushConfig(input: MinigameInput): RushConfig {
   const difficulty = clamp01(Number.isFinite(input.difficulty) ? input.difficulty : 0.5);
-  const intensity: Intensity = INTENSITIES.includes(input.intensity) ? input.intensity : 'standard';
+  const intensity: Intensity = INTENSITIES.includes(input.intensity as Intensity)
+    ? (input.intensity as Intensity)
+    : 'standard';
   const pacing = JUGGLE_PACING[intensity];
   const target = Number.isFinite(input.targetDurationSec) ? input.targetDurationSec : 75;
   const sessionSeconds = Math.round(clamp(target, 15, 300));
 
-  const arrivalIntervalMs = Math.max(
-    1800,
-    Math.round((lerp(9500, 4200, difficulty) * pacing.arrivalMultiplier) / 50) * 50,
-  );
-  const patienceMs = Math.max(6000, Math.round((lerp(28000, 15000, difficulty) * pacing.patienceMultiplier) / 500) * 500);
-  const maxActive = Math.round(clamp(2 + 2 * difficulty + pacing.slotBonus, 1, 5));
-  const stepsPerTask = 2 + (difficulty >= 0.4 ? 1 : 0) + (difficulty >= 0.75 ? 1 : 0);
-  const cooldownMs = Math.max(900, Math.round((lerp(3600, 2000, difficulty) * pacing.cooldownMultiplier) / 100) * 100);
-
-  return { difficulty, intensity, sessionSeconds, arrivalIntervalMs, patienceMs, maxActive, stepsPerTask, cooldownMs };
-}
-
-export function expectedTaskCount(config: OrderConfig): number {
-  const usable = config.sessionSeconds * 1000 - SPAWN_LEAD_IN_MS;
-  return Math.max(1, Math.floor(usable / config.arrivalIntervalMs));
-}
-
-export function createOrderState(config: OrderConfig, skin: OrderSkin): OrderState {
   return {
-    config,
-    skin,
-    elapsedMs: 0,
-    tasks: [],
-    stations: [0, 0, 0],
-    nextSpawnMs: SPAWN_LEAD_IN_MS,
-    nextTaskId: 1,
-    selectedTaskId: null,
-    selectedStation: 0,
-    streak: 0,
-    bestStreak: 0,
-    stats: {
-      spawned: 0,
-      served: 0,
-      lost: 0,
-      skipped: 0,
-      walkedOut: 0,
-      stepsCompleted: 0,
-      wrongStation: 0,
-      stationBlocked: 0,
-      patienceSum: 0,
-    },
-    lastMessage: null,
-    finished: false,
+    difficulty,
+    intensity,
+    sessionSeconds,
+    spawnIntervalMs: Math.max(900, Math.round((lerp(4200, 1900, difficulty) * pacing.arrivalMultiplier) / 50) * 50),
+    patienceMs: Math.max(5000, Math.round((lerp(17000, 9000, difficulty) * pacing.patienceMultiplier) / 500) * 500),
+    maxActive: Math.round(clamp(2 + 2 * difficulty + pacing.slotBonus, 1, 6)),
+    orderSteps: 2 + (difficulty >= 0.4 ? 1 : 0) + (difficulty >= 0.75 ? 1 : 0),
+    stationCooldownMs: Math.max(700, Math.round((lerp(2600, 1300, difficulty) * pacing.cooldownMultiplier) / 100) * 100),
+    baseSpeed: lerp(150, 235, (input.attributes?.stamina ?? 10) / 20),
+    dashCooldownMs: Math.max(650, Math.round(1350 - (input.attributes?.coordination ?? 10) * 28)),
   };
 }
 
-/* ------------------------------------------------------------------ orders */
+export function expectedTaskCount(config: RushConfig): number {
+  const usable = config.sessionSeconds * 1000 - 1200;
+  return Math.max(1, Math.floor(usable / config.spawnIntervalMs));
+}
 
-/** A sequence of steps that never asks for the same station twice in a row. */
-function rollSteps(skin: OrderSkin, count: number, rng: RandomStream): OrderStep[] {
-  const steps: OrderStep[] = [];
+function rollSteps(skin: OrderSkin, count: number, rng: RandomStream): number[] {
+  const steps: number[] = [];
   let previous = -1;
   for (let i = 0; i < count; i++) {
     let station = rng.int(0, 2);
     if (station === previous) station = (station + rng.int(1, 2)) % 3;
     previous = station;
-    const labels = skin.stepLabels[station]!;
-    steps.push({ station, label: labels[rng.int(0, labels.length - 1)]! });
+    steps.push(station);
   }
   return steps;
 }
 
-function spawnTask(state: OrderState, rng: RandomStream): void {
-  const steps = rollSteps(state.skin, state.config.stepsPerTask, rng);
-  const maxPatienceMs = Math.round(state.config.patienceMs * (0.9 + rng.next() * 0.2));
-  const task: OrderTask = {
-    id: state.nextTaskId++,
-    title: state.skin.taskNames[rng.int(0, state.skin.taskNames.length - 1)]!,
-    steps,
-    stepIndex: 0,
-    patienceMs: maxPatienceMs,
-    maxPatienceMs,
-    arrivedMs: state.elapsedMs,
+export function createRushState(config: RushConfig, skin: OrderSkin, width: number, height: number): RushState {
+  const w = Math.max(360, Number.isFinite(width) ? width : 1280);
+  const h = Math.max(260, Number.isFinite(height) ? height : 720);
+  const stationY = h * 0.76;
+  const stations: Station[] = [];
+  for (let i = 0; i < 3; i++) {
+    stations.push({
+      id: i,
+      x: w * (0.2 + i * 0.3),
+      y: stationY,
+      w: Math.max(90, w * 0.16),
+      h: Math.max(58, h * 0.12),
+      label: skin.stationLabels[i] ?? `Station ${i + 1}`,
+      cooldownMs: 0,
+    });
+  }
+
+  return {
+    config,
+    skin,
+    width: w,
+    height: h,
+    elapsedMs: 0,
+    player: {
+      x: w * 0.5,
+      y: h * 0.86,
+      vx: 0,
+      vy: 0,
+      facing: -Math.PI / 2,
+      phase: 0,
+      moveX: 0,
+      moveY: 0,
+      dashMs: 0,
+      dashCooldownMs: 0,
+      interactCooldownMs: 0,
+      hands: [],
+      targetQueue: [],
+    },
+    customers: [],
+    stations,
+    nextCustomerId: 1,
+    nextItemId: 1,
+    nextSpawnMs: 1200,
+    message: 'Take the first order and keep the room moving.',
+    messageMs: 2600,
+    shakeMs: 0,
+    stats: {
+      spawned: 0,
+      served: 0,
+      lost: 0,
+      walkedOut: 0,
+      stepsCompleted: 0,
+      wrongStation: 0,
+      stationBlocked: 0,
+      patienceSum: 0,
+      bestStreak: 0,
+      currentStreak: 0,
+    },
+    finished: false,
+    twistFired: false,
+    crushFired: false,
+    act: 1,
   };
-  state.tasks.push(task);
+}
+
+function distance(ax: number, ay: number, bx: number, by: number): number {
+  return Math.hypot(ax - bx, ay - by);
+}
+
+function currentSpawnInterval(state: RushState): number {
+  let interval = state.config.spawnIntervalMs;
+  if (state.act >= 2) interval *= 0.86;
+  if (state.crushFired) interval *= 0.58;
+  return Math.max(650, interval);
+}
+
+function spawnCustomer(state: RushState, rng: RandomStream): void {
+  if (state.customers.length >= state.config.maxActive) return;
+  const steps = rollSteps(state.skin, state.config.orderSteps, rng);
+  const patience = Math.round(state.config.patienceMs * (0.88 + rng.next() * 0.24));
+  const slot = state.stats.spawned % 5;
+  state.customers.push({
+    id: state.nextCustomerId++,
+    x: state.width * 0.5,
+    y: -34,
+    vx: 0,
+    vy: 0,
+    targetX: state.width * (0.18 + slot * 0.16),
+    targetY: state.height * 0.34,
+    state: 'entering',
+    patienceMs: patience,
+    maxPatienceMs: patience,
+    steps,
+    arrivedMs: state.elapsedMs,
+    regular: rng.next() < 0.22,
+    slot,
+  });
   state.stats.spawned += 1;
-  if (state.selectedTaskId === null) state.selectedTaskId = task.id;
 }
 
-export function selectedTask(state: OrderState): OrderTask | null {
-  return state.tasks.find((task) => task.id === state.selectedTaskId) ?? null;
-}
+function updateCustomers(state: RushState, dt: number): void {
+  const speed = 78 + state.act * 8;
+  const leavingSpeed = 118;
+  const survivors: Customer[] = [];
 
-export function nextStep(task: OrderTask): OrderStep | null {
-  return task.steps[task.stepIndex] ?? null;
-}
-
-function selectFallback(state: OrderState): void {
-  if (state.selectedTaskId === null || !state.tasks.some((task) => task.id === state.selectedTaskId)) {
-    state.selectedTaskId = state.tasks[0]?.id ?? null;
-  }
-}
-
-/* ----------------------------------------------------------------- advance */
-
-/**
- * Advance the room by one host frame. Patience only drains for orders already on the board;
- * arrivals are skipped (not lost) when the board is full, so a fast player is never punished by a
- * queue of ghosts.
- */
-export function advanceOrder(state: OrderState, dtMs: number, rng: RandomStream): OrderTick {
-  const tick: OrderTick = { spawned: 0, lost: 0, skipped: 0, finished: state.finished };
-  if (state.finished || !Number.isFinite(dtMs) || dtMs <= 0) return tick;
-
-  const sessionMs = state.config.sessionSeconds * 1000;
-  const remaining = sessionMs - state.elapsedMs;
-  if (remaining <= 0) return tick;
-
-  const step = Math.min(dtMs, MAX_STEP_MS, remaining);
-  state.elapsedMs += step;
-
-  for (let i = 0; i < state.stations.length; i++) {
-    state.stations[i] = Math.max(0, (state.stations[i] ?? 0) - step);
-  }
-
-  const survivors: OrderTask[] = [];
-  for (const task of state.tasks) {
-    task.patienceMs -= step;
-    if (task.patienceMs <= 0) {
-      state.stats.lost += 1;
-      tick.lost += 1;
-      state.streak = 0;
-      state.lastMessage = `${task.title} gave up`;
+  for (const customer of state.customers) {
+    if (customer.state === 'entering') {
+      const dx = customer.targetX - customer.x;
+      const dy = customer.targetY - customer.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 6) {
+        customer.x = customer.targetX;
+        customer.y = customer.targetY;
+        customer.state = 'waiting';
+      } else {
+        customer.x += (dx / d) * speed * (dt / 1000);
+        customer.y += (dy / d) * speed * (dt / 1000);
+      }
+    } else if (customer.state === 'waiting') {
+      customer.patienceMs -= dt;
+      if (customer.patienceMs <= 0) {
+        customer.state = 'leaving';
+        customer.targetX = state.width * 0.5;
+        customer.targetY = -40;
+        state.stats.lost += 1;
+        state.stats.currentStreak = 0;
+        state.message = customer.regular ? 'A regular gave up and left.' : 'Someone gave up and left.';
+        state.messageMs = 1500;
+        state.shakeMs = Math.max(state.shakeMs, 180);
+      }
+    } else {
+      const dx = customer.targetX - customer.x;
+      const dy = customer.targetY - customer.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 8) continue;
+      customer.x += (dx / Math.max(1, d)) * leavingSpeed * (dt / 1000);
+      customer.y += (dy / Math.max(1, d)) * leavingSpeed * (dt / 1000);
+      survivors.push(customer);
       continue;
     }
-    survivors.push(task);
+    survivors.push(customer);
   }
-  state.tasks = survivors;
-  selectFallback(state);
-
-  while (state.nextSpawnMs <= state.elapsedMs) {
-    if (state.tasks.length < state.config.maxActive) {
-      spawnTask(state, rng);
-      tick.spawned += 1;
-    } else {
-      state.stats.skipped += 1;
-      tick.skipped += 1;
-    }
-    state.nextSpawnMs += state.config.arrivalIntervalMs;
-  }
-
-  if (state.elapsedMs >= sessionMs) {
-    state.finished = true;
-    tick.finished = true;
-  }
-  return tick;
+  state.customers = survivors;
 }
 
-/* ----------------------------------------------------------------- actions */
+function updatePlayer(state: RushState, dt: number): void {
+  const player = state.player;
+  let dx = player.moveX;
+  let dy = player.moveY;
 
-export function cycleTask(state: OrderState, delta: 1 | -1): void {
-  if (state.tasks.length === 0) {
-    state.selectedTaskId = null;
+  if (player.targetQueue.length > 0 && dx === 0 && dy === 0) {
+    const target = player.targetQueue[0]!;
+    const vx = target.x - player.x;
+    const vy = target.y - player.y;
+    const d = Math.hypot(vx, vy);
+    if (d < 10) player.targetQueue.shift();
+    else {
+      dx = vx / d;
+      dy = vy / d;
+    }
+  }
+
+  const d = Math.hypot(dx, dy);
+  if (d > 1) {
+    dx /= d;
+    dy /= d;
+  }
+
+  const speed = (player.dashMs > 0 ? state.config.baseSpeed * 1.85 : state.config.baseSpeed) * (dt / 1000);
+  player.x = clamp(player.x + dx * speed, 28, state.width - 28);
+  player.y = clamp(player.y + dy * speed, 40, state.height - 28);
+  if (d > 0.05) {
+    player.facing = Math.atan2(dy, dx);
+    player.phase = (player.phase + dt / 180) % 1;
+  } else {
+    player.phase = 0;
+  }
+  player.dashMs = Math.max(0, player.dashMs - dt);
+  player.dashCooldownMs = Math.max(0, player.dashCooldownMs - dt);
+  player.interactCooldownMs = Math.max(0, player.interactCooldownMs - dt);
+}
+
+function updateStations(state: RushState, dt: number): void {
+  for (const station of state.stations) {
+    station.cooldownMs = Math.max(0, station.cooldownMs - dt);
+  }
+}
+
+function updateAct(state: RushState, rng: RandomStream): void {
+  const progress = state.config.sessionSeconds > 0 ? state.elapsedMs / (state.config.sessionSeconds * 1000) : 0;
+  state.act = progress < 0.34 ? 1 : progress < 0.68 ? 2 : 3;
+
+  if (state.act >= 2 && !state.twistFired) {
+    state.twistFired = true;
+    state.message = 'The twist hits: everybody wants something at once.';
+    state.messageMs = 2200;
+    state.shakeMs = Math.max(state.shakeMs, 260);
+    for (let i = 0; i < 2; i++) spawnCustomer(state, rng);
+  }
+
+  if (progress >= 0.8 && !state.crushFired) {
+    state.crushFired = true;
+    state.message = 'The crush: the door stays open and the music doubles.';
+    state.messageMs = 2400;
+    state.shakeMs = Math.max(state.shakeMs, 320);
+  }
+}
+
+function stepRush(state: RushState, dt: number, rng: RandomStream): void {
+  if (state.finished) return;
+  state.elapsedMs = Math.min(state.config.sessionSeconds * 1000, state.elapsedMs + dt);
+  state.messageMs = Math.max(0, state.messageMs - dt);
+  state.shakeMs = Math.max(0, state.shakeMs - dt);
+  updateAct(state, rng);
+
+  if (state.nextSpawnMs <= state.elapsedMs) {
+    spawnCustomer(state, rng);
+    state.nextSpawnMs += currentSpawnInterval(state);
+  }
+
+  updateCustomers(state, dt);
+  updatePlayer(state, dt);
+  updateStations(state, dt);
+
+  if (state.elapsedMs >= state.config.sessionSeconds * 1000) {
+    state.finished = true;
+    state.message = 'Shift over. Count the room.';
+    state.messageMs = 3000;
+  }
+}
+
+export function advanceRush(state: RushState, dtMs: number, rng: RandomStream): void {
+  if (state.finished || !Number.isFinite(dtMs) || dtMs <= 0) return;
+  const sessionMs = state.config.sessionSeconds * 1000;
+  const remaining = sessionMs - state.elapsedMs;
+  if (remaining <= 0) return;
+  const requested = Math.min(dtMs, remaining);
+  let left = requested;
+  while (left > 0) {
+    const step = Math.min(RUSH_STEP_MS, left);
+    stepRush(state, step, rng);
+    left -= step;
+    if (state.finished) break;
+  }
+}
+
+export function queueMove(state: RushState, x: number, y: number): void {
+  if (state.player.targetQueue.length >= 3) state.player.targetQueue.shift();
+  state.player.targetQueue.push({ x: clamp(x, 0, state.width), y: clamp(y, 0, state.height) });
+  state.player.moveX = 0;
+  state.player.moveY = 0;
+}
+
+export function setMove(state: RushState, x: number, y: number): void {
+  state.player.moveX = clamp(x, -1, 1);
+  state.player.moveY = clamp(y, -1, 1);
+  if (x !== 0 || y !== 0) state.player.targetQueue = [];
+}
+
+export function dash(state: RushState): void {
+  const player = state.player;
+  if (player.dashCooldownMs > 0) return;
+  player.dashMs = 250;
+  player.dashCooldownMs = state.config.dashCooldownMs;
+  state.shakeMs = Math.max(state.shakeMs, 90);
+}
+
+export function dropHand(state: RushState): void {
+  if (state.player.hands.length === 0) return;
+  state.player.hands.pop();
+  state.message = 'Dropped. Pick it up again if you still need it.';
+  state.messageMs = 1200;
+}
+
+export function tryInteract(state: RushState): void {
+  const player = state.player;
+  if (player.interactCooldownMs > 0) return;
+  player.interactCooldownMs = 180;
+
+  let nearestCustomer: Customer | null = null;
+  let nearestCustomerDistance = 76;
+  for (const customer of state.customers) {
+    if (customer.state !== 'waiting') continue;
+    const d = distance(player.x, player.y, customer.x, customer.y);
+    if (d < nearestCustomerDistance) {
+      nearestCustomerDistance = d;
+      nearestCustomer = customer;
+    }
+  }
+
+  if (nearestCustomer) {
+    const readyIndex = player.hands.findIndex((hand) => hand.customerId === nearestCustomer!.id && hand.ready);
+    if (readyIndex >= 0) {
+      player.hands.splice(readyIndex, 1);
+      state.stats.served += 1;
+      state.stats.currentStreak += 1;
+      state.stats.bestStreak = Math.max(state.stats.bestStreak, state.stats.currentStreak);
+      state.stats.patienceSum += nearestCustomer.patienceMs / nearestCustomer.maxPatienceMs;
+      const idx = state.customers.indexOf(nearestCustomer);
+      if (idx >= 0) {
+        state.customers[idx]!.state = 'leaving';
+        state.customers[idx]!.targetX = state.width * 0.5;
+        state.customers[idx]!.targetY = -40;
+      }
+      state.message = nearestCustomer.regular ? 'Regular served. They will forgive one bad shift.' : 'Served. Keep the streak alive.';
+      state.messageMs = 1300;
+      return;
+    }
+
+    if (player.hands.length >= 2) {
+      state.message = 'Both hands full. Deliver or drop first.';
+      state.messageMs = 1200;
+      return;
+    }
+
+    player.hands.push({
+      id: state.nextItemId++,
+      customerId: nearestCustomer.id,
+      step: 0,
+      total: nearestCustomer.steps.length,
+      ready: false,
+    });
+    state.message = nearestCustomer.regular ? 'Picked up a regular’s order.' : 'Picked up an order.';
+    state.messageMs = 1100;
     return;
   }
-  const ids = state.tasks.map((task) => task.id);
-  const current = state.selectedTaskId === null ? -1 : ids.indexOf(state.selectedTaskId);
-  const next = current < 0 ? 0 : (current + delta + ids.length) % ids.length;
-  state.selectedTaskId = ids[next] ?? ids[0] ?? null;
-}
 
-export function cycleStation(state: OrderState, delta: 1 | -1): void {
-  state.selectedStation = (state.selectedStation + delta + 3) % 3;
-}
-
-/**
- * Work the next step of the selected order at the selected station.
- * Wrong station or a station still on cooldown costs patience; a completed order frees the slot.
- */
-export function executeSelected(state: OrderState): ExecuteOutcome {
-  const task = selectedTask(state);
-  if (state.finished || !task) {
-    return { kind: 'idle', taskId: null, station: state.selectedStation, label: null, patienceRatio: 0 };
-  }
-  const step = nextStep(task);
-  if (!step) return { kind: 'idle', taskId: task.id, station: state.selectedStation, label: null, patienceRatio: 0 };
-
-  const patienceRatio = clamp01(task.patienceMs / task.maxPatienceMs);
-
-  if ((state.stations[state.selectedStation] ?? 0) > 0) {
-    state.stats.stationBlocked += 1;
-    task.patienceMs = Math.max(1, task.patienceMs - BLOCKED_STATION_PENALTY_MS);
-    state.streak = 0;
-    state.lastMessage = `${state.skin.stationLabels[state.selectedStation]} is still busy`;
-    return { kind: 'blocked', taskId: task.id, station: state.selectedStation, label: step.label, patienceRatio };
+  let nearestStation: Station | null = null;
+  let nearestStationDistance = 86;
+  for (const station of state.stations) {
+    const d = distance(player.x, player.y, station.x + station.w / 2, station.y + station.h / 2);
+    if (d < nearestStationDistance) {
+      nearestStationDistance = d;
+      nearestStation = station;
+    }
   }
 
-  if (state.selectedStation !== step.station) {
-    state.stats.wrongStation += 1;
-    task.patienceMs = Math.max(1, task.patienceMs - WRONG_STATION_PENALTY_MS);
-    state.streak = 0;
-    state.lastMessage = `Wrong station — ${step.label} belongs at ${state.skin.stationLabels[step.station]}`;
-    return { kind: 'wrong', taskId: task.id, station: state.selectedStation, label: step.label, patienceRatio };
+  if (nearestStation) {
+    const handIndex = player.hands.findIndex((hand) => !hand.ready && hand.step === nearestStation!.id);
+    if (handIndex >= 0) {
+      if (nearestStation.cooldownMs > 0) {
+        state.stats.stationBlocked += 1;
+        state.message = `${nearestStation.label} is still running.`;
+        state.messageMs = 1100;
+        return;
+      }
+      const hand = player.hands[handIndex]!;
+      hand.step += 1;
+      state.stats.stepsCompleted += 1;
+      nearestStation.cooldownMs = state.config.stationCooldownMs;
+      if (hand.step >= hand.total) {
+        hand.ready = true;
+        state.message = 'Order ready. Take it back to the customer.';
+      } else {
+        state.message = `${nearestStation.label} done. Next station.`;
+      }
+      state.messageMs = 1200;
+      return;
+    }
+
+    const carrying = player.hands.find((hand) => !hand.ready);
+    if (carrying) {
+      const customer = state.customers.find((entry) => entry.id === carrying.customerId);
+      if (customer) customer.patienceMs = Math.max(0, customer.patienceMs - 1500);
+      state.stats.wrongStation += 1;
+      state.message = `Wrong station. ${nearestStation.label} is not next.`;
+      state.messageMs = 1300;
+      state.shakeMs = Math.max(state.shakeMs, 150);
+      return;
+    }
+
+    state.message = `Nothing to process at ${nearestStation.label}.`;
+    state.messageMs = 1000;
+    return;
   }
 
-  state.stations[step.station] = state.config.cooldownMs;
-  task.stepIndex += 1;
-  state.stats.stepsCompleted += 1;
-  state.streak += 1;
-  state.bestStreak = Math.max(state.bestStreak, state.streak);
-
-  if (task.stepIndex >= task.steps.length) {
-    state.stats.served += 1;
-    state.stats.patienceSum += patienceRatio;
-    state.tasks = state.tasks.filter((candidate) => candidate !== task);
-    state.selectedTaskId = null;
-    selectFallback(state);
-    state.lastMessage = `${task.title} done (${Math.round(patienceRatio * 100)}% patience left)`;
-    return { kind: 'served', taskId: task.id, station: step.station, label: step.label, patienceRatio };
-  }
-
-  state.lastMessage = step.label;
-  return { kind: 'step', taskId: task.id, station: step.station, label: step.label, patienceRatio };
+  state.message = 'Move closer to a customer or station.';
+  state.messageMs = 900;
 }
 
-/** Comp an order and send it away: no lost customer, but no credit either. */
-export function walkOutSelected(state: OrderState): boolean {
-  const task = selectedTask(state);
-  if (!task || state.finished) return false;
-  state.tasks = state.tasks.filter((candidate) => candidate !== task);
-  state.stats.walkedOut += 1;
-  state.streak = 0;
-  state.selectedTaskId = null;
-  selectFallback(state);
-  state.lastMessage = `${task.title} sent away`;
-  return true;
-}
-
-/* ----------------------------------------------------------------- scoring */
-
-export function summarize(state: OrderState): OrderSummary {
+export function rushSummary(state: RushState): RushSummary {
+  const served = state.stats.served;
+  const mood = served > 0 ? clamp01(state.stats.patienceSum / served) : 0;
   return {
     stats: state.stats,
     config: state.config,
     skinId: state.skin.id,
-    bestStreak: state.bestStreak,
-    elapsedMs: Math.min(state.elapsedMs, state.config.sessionSeconds * 1000),
+    mood,
+    elapsedMs: state.elapsedMs,
   };
 }
 
-/**
- * Serving orders well matters most, then picking the right station, then how much patience was left.
- * A long unbroken run is worth a little extra; walking orders out never scores.
- */
-export function computeScore(summary: OrderSummary): number {
-  const { stats, config } = summary;
-  const expected = expectedTaskCount(config);
-  const servedRate = clamp01(stats.served / expected);
-  const accuracy = clamp01(
-    stats.stepsCompleted / Math.max(1, stats.stepsCompleted + stats.wrongStation + stats.stationBlocked),
-  );
-  const timeliness = stats.served > 0 ? clamp01(stats.patienceSum / stats.served) : 0;
-  const streak = clamp01(summary.bestStreak / Math.max(1, expected * config.stepsPerTask * 0.6));
-  return clamp01(0.5 * servedRate + 0.28 * accuracy + 0.14 * timeliness + 0.08 * streak);
+export function computeScore(summary: RushSummary): number {
+  const expected = expectedTaskCount(summary.config);
+  const servedRate = clamp01(summary.stats.served / Math.max(1, expected));
+  const streakNorm = clamp01(summary.stats.bestStreak / Math.max(1, expected * summary.config.orderSteps * 0.6));
+  return clamp01(0.6 * servedRate + 0.25 * summary.mood + 0.15 * streakNorm);
 }
 
 export function masteryGainFor(score: number): number {
   return Math.round(clamp(0.2 + 0.5 * clamp01(score), 0.2, 0.6) * 1000) / 1000;
 }
 
-export function metricsFrom(summary: OrderSummary): Record<string, number> {
-  const { stats, config } = summary;
+export function metricsFrom(summary: RushSummary): Record<string, number> {
   return {
-    ordersSpawned: stats.spawned,
-    ordersServed: stats.served,
-    ordersLost: stats.lost,
-    ordersSkipped: stats.skipped,
-    ordersWalkedOut: stats.walkedOut,
-    stepsCompleted: stats.stepsCompleted,
-    wrongStation: stats.wrongStation,
-    stationBlocked: stats.stationBlocked,
-    patienceLeft: round3(stats.served > 0 ? stats.patienceSum / stats.served : 0),
-    streakMax: summary.bestStreak,
-    expectedOrders: expectedTaskCount(config),
-    maxActive: config.maxActive,
-    stepsPerOrder: config.stepsPerTask,
-    accuracy: round3(stats.stepsCompleted / Math.max(1, stats.stepsCompleted + stats.wrongStation + stats.stationBlocked)),
+    served: summary.stats.served,
+    lost: summary.stats.lost,
+    bestStreak: summary.stats.bestStreak,
+    spawned: summary.stats.spawned,
+    stepsCompleted: summary.stats.stepsCompleted,
+    wrongStation: summary.stats.wrongStation,
+    stationBlocked: summary.stats.stationBlocked,
+    mood: round3(summary.mood),
     sessionSeconds: round3(summary.elapsedMs / 1000),
+    expectedOrders: expectedTaskCount(summary.config),
   };
 }
 
-/** The three visible attributes this skin's shift exercises, scaled by performance. */
-export function attributeGainsFor(score: number, skin: OrderSkin): MinigameResult['attributeGains'] {
-  const s = clamp01(score);
-  const gains: Record<string, number> = {};
-  skin.attributes.forEach((id, index) => {
-    gains[id] = round3(0.2 - index * 0.05 + 0.3 * s);
-  });
-  return gains as MinigameResult['attributeGains'];
-}
-
-export function incidentsFrom(summary: OrderSummary): string[] {
-  const { stats } = summary;
+export function incidentsFrom(summary: RushSummary): string[] {
   const incidents: string[] = [];
-  if (stats.lost >= 3) incidents.push('orders_walked_out');
-  if (stats.lost === 0 && stats.wrongStation + stats.stationBlocked === 0 && stats.served >= 3) {
+  if (summary.stats.lost >= 3) incidents.push('orders_walked_out');
+  if (summary.stats.lost === 0 && summary.stats.served >= 3 && summary.stats.wrongStation + summary.stats.stationBlocked === 0) {
     incidents.push('clean_service');
   }
-  if (stats.served >= 8) incidents.push('ran_off_their_feet');
+  if (summary.stats.served >= 8) incidents.push('ran_off_their_feet');
   return incidents;
 }
 
 export function buildResult(
   input: MinigameInput,
-  summary: OrderSummary,
+  summary: RushSummary,
   skin: OrderSkin,
   options: { autoResolved: boolean; completed?: boolean; durationMs?: number; score?: number },
 ): MinigameResult {
@@ -471,4 +633,13 @@ export function buildResult(
     metrics: metricsFrom(summary),
     incidents: incidentsFrom(summary),
   });
+}
+
+export function attributeGainsFor(score: number, skin: OrderSkin): MinigameResult['attributeGains'] {
+  const s = clamp01(score);
+  const gains: Record<string, number> = {};
+  skin.attributes.forEach((id, index) => {
+    gains[id] = round3(0.2 - index * 0.05 + 0.3 * s);
+  });
+  return gains as MinigameResult['attributeGains'];
 }

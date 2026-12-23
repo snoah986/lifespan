@@ -40,12 +40,18 @@ const JOB_FOR_SKIN: Record<string, string> = {
   shop_counter_1970s: 'shop_assistant',
   cafe_kitchen_1950s: 'waitress',
   hospital_ward_1960s: 'nurse',
+  exam_revision_1950s: 'student',
+  sports_day_1960s: 'sports_coach',
+  world_tour_1980s: 'tour_manager',
 };
 
 const LABEL_FOR_SKIN: Record<string, string> = {
   shop_counter_1970s: 'Shop assistant',
   cafe_kitchen_1950s: 'Counter hand',
   hospital_ward_1960s: 'Staff nurse',
+  exam_revision_1950s: 'Student revising',
+  sports_day_1960s: 'PE coach',
+  world_tour_1980s: 'Tour manager',
 };
 
 const TARGET_SECONDS: Record<Intensity, number> = { minimal: 30, standard: 75, intense: 150 };

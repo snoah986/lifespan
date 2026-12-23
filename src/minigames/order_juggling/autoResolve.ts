@@ -1,9 +1,3 @@
-/**
- * Order Juggling — stat-based auto-resolve.
- *
- * The simulated shift uses the same scoring function as live play and the contract's hard cap, so a
- * character's stats produce a plausible, replayable set of numbers without the host mounting a game.
- */
 import type { RandomStream } from '../../engine/rng';
 import {
   AUTO_RESOLVE_SCORE_CAP,
@@ -13,62 +7,57 @@ import {
   type MinigameResult,
 } from '../types';
 import {
-  clamp,
-  clamp01,
+  buildResult,
   computeScore,
-  createOrderConfig,
+  createRushConfig,
   expectedTaskCount,
   masteryGainFor,
   metricsFrom,
-  type OrderStats,
-  type OrderSummary,
+  type RushSummary,
+  type RushStats,
 } from './logic';
 import { resolveOrderSkin } from './skins';
 
-function round(value: number): number {
-  return Math.round(value);
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
 }
 
-/** Turn an ability (0–1) into a shift that tells the same story as its score. */
-export function simulateShift(ability: number, input: MinigameInput): OrderSummary {
-  const skin = resolveOrderSkin(input);
-  const config = createOrderConfig(input);
-  const expected = expectedTaskCount(config);
-  const skill = clamp01(ability);
-
-  const served = Math.min(expected, round(expected * clamp01(0.4 + 0.72 * skill)));
-  const steps = served * config.stepsPerTask;
-  const wrongStation = round(steps * (1 - skill) * 0.22);
-  const stationBlocked = round(steps * (1 - skill) * 0.12);
-  const remaining = Math.max(0, expected - served);
-  const lost = Math.min(remaining, round(remaining * clamp(0.55 + 0.35 * (1 - skill), 0, 1)));
-  const skipped = Math.max(0, remaining - lost);
-
-  const stats: OrderStats = {
-    spawned: expected,
-    served,
-    lost,
-    skipped,
-    walkedOut: 0,
-    stepsCompleted: steps,
-    wrongStation,
-    stationBlocked,
-    patienceSum: served * clamp01(0.4 + 0.5 * skill),
-  };
-
-  return {
-    stats,
-    config,
-    skinId: skin.id,
-    bestStreak: round(steps * (0.35 + 0.4 * skill)),
-    elapsedMs: config.sessionSeconds * 1000,
-  };
+function clamp01(value: number): number {
+  return clamp(value, 0, 1);
 }
 
 export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameResult {
   const skin = resolveOrderSkin(input);
   const ability = autoResolveScore(input, skin.attributes, rng);
-  const summary = simulateShift(ability, input);
+  const config = createRushConfig(input);
+  const expected = expectedTaskCount(config);
+  const skill = clamp01(ability);
+  const served = Math.min(expected, Math.round(expected * clamp01(0.42 + 0.7 * skill)));
+  const lost = Math.min(Math.max(0, expected - served), Math.round((expected - served) * clamp(0.45 + 0.4 * (1 - skill), 0, 1)));
+  const steps = served * config.orderSteps;
+  const wrongStation = Math.round(steps * (1 - skill) * 0.18);
+  const stationBlocked = Math.round(steps * (1 - skill) * 0.1);
+  const patienceSum = served * clamp01(0.42 + 0.5 * skill);
+  const bestStreak = Math.round(steps * (0.32 + 0.38 * skill));
+  const stats: RushStats = {
+    spawned: expected,
+    served,
+    lost,
+    walkedOut: 0,
+    stepsCompleted: steps,
+    wrongStation,
+    stationBlocked,
+    patienceSum,
+    bestStreak,
+    currentStreak: 0,
+  };
+  const summary: RushSummary = {
+    stats,
+    config,
+    skinId: skin.id,
+    mood: served > 0 ? patienceSum / served : 0,
+    elapsedMs: config.sessionSeconds * 1000,
+  };
   const score = Math.min(AUTO_RESOLVE_SCORE_CAP, computeScore(summary));
   return capAutoResolve(input, score, {
     metrics: metricsFrom(summary),
