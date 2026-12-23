@@ -17,7 +17,7 @@ import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
 import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
 import { leavingSchoolCheck, onBirthdayEducation, resolveEducationChoice } from '../systems/education';
-import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, shiftGame, startJob, type MinigameRunner } from '../systems/career';
+import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
 import { careerById } from '../data/careers';
 import { createRng, type RandomStream } from './rng';
 import { tickFinance, weeklyCosts } from '../systems/finance';
@@ -297,7 +297,7 @@ export class Game {
   get shiftArchetype(): MinigameInput['archetype'] | undefined {
     const job = this.state.player.job;
     const career = job && careerById(job.careerId);
-    return career && shiftGame(this.sim, career);
+    return career?.archetype;
   }
 
   /**
@@ -402,7 +402,7 @@ export class Game {
       skin: { id: `sport_${career.sportId}_${Math.floor(yearOfDay(this.state.day) / 10) * 10}s`, jobId: career.sportId, label: `${career.sportId.replace(/_/g, ' ')} key moment`, palette: `${Math.floor(yearOfDay(this.state.day) / 10) * 10}s` },
       intensity: 'standard', difficulty: Math.max(0.12, Math.min(0.85, 0.55 - (career.career.form - 50) / 150)), year: yearOfDay(this.state.day), city: this.state.city,
       attributes: { fitness: this.state.player.attributes.fitness, coordination: this.state.player.attributes.coordination, stamina: this.state.player.attributes.stamina },
-      targetDurationSec: 45, params: { sportId: career.sportId, form: career.career.form },
+      targetDurationSec: 45, params: { sportId: career.sportId, form: career.career.form, stage: career.career.stage, ...(career.discipline?.kind === 'athletics' ? { event: career.discipline.events[0] } : {}) },
     });
     return { input, rng: createRng(`${this.state.seed}:${sessionId}`, 'minigame') };
   }

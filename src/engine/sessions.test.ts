@@ -111,12 +111,12 @@ describe('session bridge: playing a path action', () => {
 
   it('reports injuries and reacts to them', () => {
     const game = adult('injury');
-    game.takePathAction('military_enlist');
+    game.takePathAction('crime_join');
     game.state.queue = [];
     game.state.day += 30;
-    const begun = game.beginPathSession('military_course', 'conveyor_rhythm')!;
+    const begun = game.beginPathSession('crime_job', 'heist_ops')!;
     const health = game.state.player.health;
-    game.recordPathSession(played(begun.input, 0.5, { incidents: ['machine_jam_injury'] }));
+    game.recordPathSession(played(begun.input, 0.5, { incidents: ['escape_injury'] }));
     expect(game.state.player.health).toBeLessThan(health);
     expect(game.state.queue.some((c) => c.eventId === 'path_incident')).toBe(true);
   });
@@ -145,11 +145,8 @@ describe('session bridge: auto-resolve', () => {
   });
 });
 
-describe('session bridge: crisis control', () => {
-  it('is offered first for high-stakes actions, and exposure adds heat', () => {
-    for (const id of ['fame_comeback', 'military_deploy', 'intel_assignment']) expect(PATH_SESSIONS[id]!.archetypes[0]).toBe('crisis_control');
-    // The operation itself is a heist board now; crisis control remains its fallback.
-    expect(PATH_SESSIONS.crime_operation!.archetypes.slice(0, 2)).toEqual(['heist_ops', 'crisis_control']);
+describe('session bridge: what goes wrong', () => {
+  it('turns exposure into heat', () => {
     const game = adult('crisis');
     game.takePathAction('crime_join');
     const path = game.state.player.paths.crime;
@@ -157,7 +154,7 @@ describe('session bridge: crisis control', () => {
     path.heat = 10;
     game.state.queue = [];
     game.state.day += 30;
-    const begun = game.beginPathSession('crime_operation', 'crisis_control')!;
+    const begun = game.beginPathSession('crime_operation', 'heist_ops')!;
     expect(begun.input.skin.jobId).toBe('path_crime');
     const before = path.heat;
     game.recordPathSession(played(begun.input, 0.9, { incidents: ['breach'] }));
@@ -166,7 +163,7 @@ describe('session bridge: crisis control', () => {
     Object.assign(clean.state.player.paths.crime, { rank: 2, heat: 10 });
     clean.state.queue = [];
     clean.state.day += 30;
-    const b2 = clean.beginPathSession('crime_operation', 'crisis_control')!;
+    const b2 = clean.beginPathSession('crime_operation', 'heist_ops')!;
     clean.recordPathSession(played(b2.input, 0.9));
     expect(game.state.player.paths.crime.heat - before).toBeGreaterThan(clean.state.player.paths.crime.heat - before);
   });
@@ -182,10 +179,7 @@ describe('path routing: underworld and music', () => {
     expect(PATH_SESSIONS.crime_op_burglary!.skin).toMatch(/syndicate_heist/);
     expect(PATH_SESSIONS.crime_op_fence!.skin).toMatch(/turf_launder/);
     for (const id of ['fame_single', 'fame_album', 'fame_gig']) {
-      // Gigs open in the Live Arena; the stage is the fallback for every music session.
-      const playable = PATH_SESSIONS[id]!.archetypes.filter((a) => a !== 'music_composition' && a !== 'live_arena');
-      expect(playable[0]).toBe('live_performance');
+      expect(PATH_SESSIONS[id]!.archetypes[0]).toBe('live_performance');
     }
-    expect(PATH_SESSIONS.fame_gig!.archetypes[0]).toBe('live_arena');
   });
 });

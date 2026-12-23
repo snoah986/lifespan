@@ -116,7 +116,8 @@ describe('annals', () => {
 
 describe('themed military sessions', () => {
   it('prefer games that skin as an ops room or a security interview', () => {
-    expect(PATH_SESSIONS.military_course!.archetypes.indexOf('crisis_control')).toBeLessThan(PATH_SESSIONS.military_course!.archetypes.indexOf('conveyor_rhythm'));
+    // Drill and patrols have no game of their own: they settle on ability rather than borrow a factory line.
+    expect(PATH_SESSIONS.military_course).toBeUndefined();
     expect(PATH_SESSIONS.military_commission!.skin).toMatch(/military.*security/);
     expect(PATH_SESSIONS.intel_apply!.archetypes[0]).toBe('interrogation_vetting');
   });

@@ -49,7 +49,7 @@ describe('deep fame: lanes', () => {
     expect(ids(g)).toEqual(expect.arrayContaining(['fame_single', 'fame_album']));
     expect(view(g, 'fame_album')!.available).toBe(false);
     expect(ids(g)).not.toContain('fame_book');
-    for (const id of ['fame_single', 'fame_album', 'fame_domestic_tour', 'fame_world_tour', 'fame_audition', 'fame_film', 'fame_big_match', 'fame_upload', 'fame_book', 'fame_present', 'fame_charity', 'fame_comeback']) expect(PATH_SESSIONS[id], id).toBeDefined();
+    for (const id of ['fame_single', 'fame_album', 'fame_domestic_tour', 'fame_world_tour', 'fame_audition', 'fame_film', 'fame_big_match', 'fame_upload', 'fame_present', 'fame_charity', 'fame_comeback']) expect(PATH_SESSIONS[id], id).toBeDefined();
     expect(Object.keys(LANES)).toHaveLength(5);
   });
 });

@@ -17,9 +17,8 @@ export interface CareerDef {
   years?: { from?: number; to?: number };
   /** Weekly wage as a multiple of average weekly earnings, per level. */
   wage: readonly [number, number, number];
+  /** The game a shift is played with. An id with no folder in src/minigames means the job has none and settles on ability. */
   archetype: MinigameArchetype;
-  /** The game outside the UK, where the first one is written round British practice. */
-  archetypeAbroad?: MinigameArchetype;
   /** Visible attributes that drive performance (and are passed to the minigame). */
   attributes: readonly VisibleAttributeId[];
   /** Default minigame skin id for the era (Freebuff/content provide the visuals). */
@@ -107,8 +106,7 @@ export const CAREERS: readonly CareerDef[] = [
     minAge: 21,
     qualification: 3,
     wage: [1.1, 1.9, 3.2],
-    archetype: 'legal_argument',
-    archetypeAbroad: 'negotiation',
+    archetype: 'negotiation',
     attributes: ['languageAptitude', 'assertiveness', 'publicSpeaking'],
     skin: 'law_chambers',
     advert: 'Training contract with a City firm. Law graduates only.',
@@ -194,7 +192,7 @@ export const CAREERS: readonly CareerDef[] = [
     minAge: 16,
     qualification: 0,
     wage: [0.6, 2.0, 6.0],
-    archetype: 'training_circuit',
+    archetype: 'athletic_match',
     attributes: ['fitness', 'coordination', 'stamina'],
     skin: 'training_ground',
     advert: 'Trial offer: athletics, cricket, boxing, whatever you are best at. Scouts have been watching.',
@@ -218,7 +216,7 @@ export const CAREERS: readonly CareerDef[] = [
     minAge: 16,
     qualification: 0,
     wage: [0.6, 1.1, 1.5],
-    archetype: 'precision_timing',
+    archetype: 'node_logic',
     attributes: ['coordination', 'analytical', 'stamina'],
     skin: 'electrical_trade',
     advert: 'Apprentice electrician. Day release to college; tools provided.',
