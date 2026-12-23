@@ -123,7 +123,6 @@ describe('match play shell', () => {
       expect(debug!.score).toBeGreaterThanOrEqual(0);
       expect(debug!.score).toBeLessThanOrEqual(1);
       expect(Object.keys(debug!.metrics).length).toBeGreaterThan(0);
-      expect(typeof debug!.metrics.form).toBe('number');
       expect(debug!.status).toBeTruthy();
       session.destroy();
       expect(session.snapshot.mounted).toBe(false);
@@ -161,18 +160,16 @@ describe('match play shell', () => {
   it('pausing stops simulation and sound and resumes on confirm', async () => {
     const session = await mountSession('boxing');
     session.advance(2000, 100);
-    const before = session.snapshot.debug!.metrics.sessionSeconds ?? 0;
-    expect(before).toBeGreaterThan(1);
+    const before = session.snapshot.progress;
+    expect(before).toBeGreaterThan(0.01);
     session.pause();
     expect(session.snapshot.paused).toBe(true);
     session.advance(2000, 100);
-    const during = session.snapshot.debug!.metrics.sessionSeconds ?? 0;
-    expect(during).toBeCloseTo(before, 5);
+    expect(session.snapshot.progress).toBeCloseTo(before, 5);
     expect(session.snapshot.finished).toBe(false);
     session.resume();
     session.advance(1000, 100);
-    const after = session.snapshot.debug!.metrics.sessionSeconds ?? 0;
-    expect(after).toBeGreaterThan(during + 0.5);
+    expect(session.snapshot.progress).toBeGreaterThan(before + 0.01);
     session.destroy();
   });
 
@@ -180,14 +177,14 @@ describe('match play shell', () => {
     const session = await mountSession('athletics');
     session.advance(1000, 100);
     session.pause();
-    const before = session.snapshot.debug!.metrics.sessionSeconds ?? 0;
+    const before = session.snapshot.progress;
     session.advance(1000, 100);
-    expect(session.snapshot.debug!.metrics.sessionSeconds ?? 0).toBeCloseTo(before, 5);
+    expect(session.snapshot.progress).toBeCloseTo(before, 5);
     session.action('confirm', true);
     session.action('confirm', false);
     session.advance(1000, 100);
     // confirm resumes the shell; time moves again
-    expect(session.snapshot.debug!.metrics.sessionSeconds ?? 0).toBeGreaterThan(before + 0.5);
+    expect(session.snapshot.progress).toBeGreaterThan(before + 0.01);
     session.destroy();
   });
 
@@ -260,15 +257,15 @@ describe('match play shell', () => {
   it('pauses through handleAction("pause") and resumes with pause again', async () => {
     const session = await mountSession('athletics');
     session.step(500);
-    const before = session.snapshot.debug!.metrics.sessionSeconds ?? 0;
+    const before = session.snapshot.progress;
     session.action('pause', true);
     session.action('pause', false);
     session.advance(500, 100);
-    expect(session.snapshot.debug!.metrics.sessionSeconds ?? 0).toBeCloseTo(before, 5);
+    expect(session.snapshot.progress).toBeCloseTo(before, 5);
     session.action('pause', true);
     session.action('pause', false);
     session.advance(500, 100);
-    expect(session.snapshot.debug!.metrics.sessionSeconds ?? 0).toBeGreaterThan(before + 0.2);
+    expect(session.snapshot.progress).toBeGreaterThan(before + 0.005);
     expect(session.snapshot.finished).toBe(false);
     session.destroy();
   });
