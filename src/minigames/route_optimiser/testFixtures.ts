@@ -26,3 +26,12 @@ export function sampleInput(overrides: Partial<MinigameInput> = {}): MinigameInp
   });
   return { ...base, ...overrides };
 }
+
+/** One skin id for each of the nine jobs, as the careers data and the paths would send it. */
+export const JOBS: Readonly<Record<string, Partial<MinigameInput>>> = Object.fromEntries((
+  [
+    ['bus', 'london_bus_1950s', 'bus_driver', 1955, 'london'], ['taxi', 'taxi_rank_1950s', 'taxi_driver', 1955, 'new_york'], ['courier', 'courier_run_1950s', 'courier', 1985, 'london'],
+    ['emergency', 'ambulance_control_1950s', 'paramedic', 1965, 'london'], ['freight', 'freight_yard_1950s', 'lorry_driver', 1955, 'berlin'], ['school_sports', 'school_sports_day_1960s', 'sports_coach', 1965, 'london'],
+    ['getaway', 'getaway_run_1970s', 'getaway_driver', 1975, 'london'], ['smuggling', 'smuggling_run_1980s', 'smuggler', 1985, 'london'], ['tour', 'tour_run_2000s', 'musician', 2005, 'new_york'],
+  ] as const
+).map(([skin, id, jobId, year, city]) => [skin, { skin: { id, jobId, label: skin, palette: '1950s' }, year, city, mastery: 6 }]));
