@@ -63,9 +63,11 @@ const TELLING: readonly Ill[] = PATTERN.filter((c) => c !== 'pressure');
 function adding(sim: Sim, k: KinState): string[] {
   const out: string[] = [];
   const written = (k.own.history ?? 0) >= heard(sim, k);
+  // An opened envelope has already said more than one relative can.
+  const said = new Set<Ill>(([['hd', ['huntington']], ['brca', ['breast', 'ovary']], ['lynch', ['bowel']]] as [Test, Ill[]][]).flatMap(([test, ills]) => (k.own.tests[test]?.answer === undefined ? [] : ills)));
   for (const c of TELLING) {
     const rows = withIll(sim, k, c).filter((r) => r.side || r.steps === 1);
-    if (!rows.length || out.length >= 2) continue;
+    if (!rows.length || out.length >= 2 || (rows.length === 1 && said.has(c))) continue;
     const word = cap(ILL_WORD(c, sim));
     if (c === 'huntington') out.push(`${word} is handed on from a parent, or it is not. Nobody can tell by looking, and nobody should try.`);
     else if (c === 'cystic') out.push(`${word} comes from two people who never knew they carried it.`);
@@ -80,7 +82,7 @@ const answered = (sim: Sim, k: KinState): string[] => (Object.entries(k.own.test
   if (x.answer === undefined) return [x.came !== undefined ? `There is an envelope in the drawer. It is the answer about ${TESTS[t].name}, and it is not open.` : `You are waiting for the answer about ${TESTS[t].name}.`];
   if (t === 'cf') return [x.answer ? 'You carry one copy of the cystic fibrosis gene. It does nothing to you.' : 'You do not carry cystic fibrosis.'];
   if (!x.answer) return [`The test for ${TESTS[t].name} said no.`];
-  return [t === 'hd' ? 'The test for Huntington’s said yes. It did not say when.' : `The test said yes: you carry one of ${TESTS[t].name}. It is not the same as having it.${k.own.surgery !== undefined && t === 'brca' ? ' You have had the operation.' : ' They see you every year.'}`];
+  return [t === 'hd' ? 'The test for Huntington’s said yes. It did not say when.' : `The test said yes: you carry one of ${TESTS[t].name}. ${knownIlls(sim.state, k, sim.state.player.id).some((c) => (t === 'brca' ? c === 'breast' || c === 'ovary' : c === 'bowel')) ? 'It explains some things.' : 'It is not the same as having it.'}${k.own.surgery !== undefined && t === 'brca' ? ' You have had the operation.' : ' They see you every year.'}`];
 });
 
 function rowsOf(sim: Sim, k: KinState): NonNullable<import('./kit').Topic['rows']> {

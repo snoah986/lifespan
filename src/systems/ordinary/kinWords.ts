@@ -25,7 +25,9 @@ export function deathSaid(s: GameState, k: KinState, id: string): string {
 const CANCER: readonly Ill[] = ['breast', 'ovary', 'bowel'];
 export function illLine(s: GameState, k: KinState, id: string, only?: readonly Ill[]): string {
   const rec = k.people[id];
-  return (only ?? knownIlls(s, k, id)).filter((c) => rec?.ill[c]).map((c) => (c === 'cystic' ? `${upper(illWord(s, c))}, from birth.` : `${upper(illWord(s, c))}, ${CANCER.includes(c) ? 'in' : 'since'} ${yearOfDay(rec!.ill[c]!.since)}.`)).join(' ');
+  const end = personOf(s, k, id)?.deathDay;
+  const died = end === undefined ? undefined : yearOfDay(end);
+  return (only ?? knownIlls(s, k, id)).filter((c) => rec?.ill[c]).map((c) => (c === 'cystic' ? `${upper(illWord(s, c))}, from birth.` : `${upper(illWord(s, c))}, ${CANCER.includes(c) || died === yearOfDay(rec!.ill[c]!.since) ? 'in' : 'since'} ${yearOfDay(rec!.ill[c]!.since)}.`)).join(' ');
 }
 /** One relative, in a line. */
 export function kinLine(s: GameState, k: KinState, id: string): string {
