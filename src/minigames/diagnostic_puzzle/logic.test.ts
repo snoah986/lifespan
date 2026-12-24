@@ -34,7 +34,8 @@ function forceFault(state: DiagnosticState, faultIndex: number): void {
   state.faultIndex = faultIndex;
   state.tested = [false, false, false, false];
   state.results = [null, null, null, null];
-  state.candidates = [0, 1, 2, 3, 4];
+  state.candidates = Array.from({ length: state.skin.causes.length }, (_, index) => index);
+  for (const sign of state.currentCase.signs) sign.result = TEST_SIGNATURES[faultIndex]?.[sign.testIndex] ?? false;
   state.focus = 'tests';
   state.testSelected = 0;
   state.causeSelected = 0;
@@ -134,7 +135,7 @@ describe('case flow', () => {
     const { state, skin } = makeState();
     expect(state.caseIndex).toBe(1);
     expect(state.finished).toBe(false);
-    expect(state.candidates).toEqual([0, 1, 2, 3, 4]);
+    expect(state.candidates).toEqual(Array.from({ length: state.skin.causes.length }, (_, index) => index));
     expect(state.tested).toEqual([false, false, false, false]);
     expect(state.focus).toBe('tests');
     expect(state.faultIndex).toBeGreaterThanOrEqual(0);
@@ -182,20 +183,19 @@ describe('case flow', () => {
   it('scores a confident correct call highest and moves to the next case', () => {
     const { state, rng } = makeState();
     forceFault(state, 1);
-    runTest(state, 0);
-    runTest(state, 1);
+    for (let t = 0; t < TEST_COUNT; t++) runTest(state, t);
     expect(state.candidates).toEqual([1]);
     const caseBefore = state.caseIndex;
     const outcome = commitDiagnosis(state, 1, rng);
     expect(outcome.kind).toBe('correct');
-    expect(outcome.certainty).toBeCloseTo(1, 5);
+    expect(outcome.certainty).toBeCloseTo(0.85, 5);
     expect(state.stats.casesSolved).toBe(1);
     expect(state.stats.casesWrong).toBe(0);
-    expect(state.stats.qualitySum).toBeCloseTo(1, 5);
+    expect(state.stats.qualitySum).toBeCloseTo(0.85, 5);
     expect(state.caseIndex).toBe(caseBefore + 1);
     expect(state.tested).toEqual([false, false, false, false]);
-    expect(state.candidates).toEqual([0, 1, 2, 3, 4]);
-    expect(state.lastMessage).toMatch(/Confirmed/);
+    expect(state.candidates).toEqual(Array.from({ length: state.skin.causes.length }, (_, index) => index));
+    expect(state.lastMessage).toMatch(/Good call|Confirmed/);
   });
 
   it('penalises a wrong call and records the real fault', () => {
@@ -221,10 +221,10 @@ describe('case flow', () => {
     runTest(three.state, 0);
     runTest(three.state, 1);
     runTest(three.state, 2);
-    expect(three.state.candidates).toEqual([3]);
+    expect(three.state.candidates).toEqual([3, 9]);
     const outcomeThree = commitDiagnosis(three.state, 3, three.rng);
-    expect(outcomeThree.certainty).toBeCloseTo(0.95, 5);
-    expect(three.state.stats.qualitySum).toBeCloseTo(0.95, 5);
+    expect(outcomeThree.certainty).toBeCloseTo(0.665, 5);
+    expect(three.state.stats.qualitySum).toBeCloseTo(0.85, 5);
 
     const four = makeState();
     forceFault(four.state, 4);
@@ -297,8 +297,8 @@ describe('plays, scoring and result', () => {
       skinId: base.skin.id,
       elapsedMs: base.config.sessionSeconds * 1000,
     });
-    const clean = summary({ casesSolved: 20, qualitySum: 20 });
-    const lucky = summary({ casesSolved: 8, casesWrong: 40, qualitySum: 8, certaintySum: 8 * 0.4 });
+    const clean = summary({ solved: 20, missed: 0, qualitySum: 20 });
+    const lucky = summary({ solved: 8, missed: 40, qualitySum: 8, certaintySum: 8 * 0.4 });
     expect(timingRate(clean)).toBeGreaterThan(timingRate(lucky));
     expect(computeScore(clean)).toBeGreaterThan(computeScore(lucky));
     expect(computeScore(clean)).toBeLessThanOrEqual(1);

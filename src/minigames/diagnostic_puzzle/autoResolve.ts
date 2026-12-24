@@ -47,6 +47,10 @@ export function simulateShift(ability: number, input: MinigameInput): Diagnostic
     testsRun,
     qualitySum,
     certaintySum,
+    handsOn: solved * 2,
+    bedside: closed * carePerCase,
+    solved,
+    missed: wrong,
   };
 
   return {
