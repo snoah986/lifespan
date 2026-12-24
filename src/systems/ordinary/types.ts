@@ -77,7 +77,7 @@ export interface Loan { npcId: string; amount: Money; left: Money; since: Day; c
 export interface SharkDebt { npcId: string; owed: Money; missed: number; since: Day }
 export interface Bankruptcy { day: Day; until: Day; /** Lenders stop asking about it. */ clear: Day }
 
-export type SecretKind = 'half_sibling' | 'not_your_father' | 'prison' | 'bigamy' | 'new_name' | 'adopted' | 'cult' | 'bankrupt' | 'faked_claim';
+export type SecretKind = 'half_sibling' | 'not_your_father' | 'prison' | 'bigamy' | 'new_name' | 'adopted' | 'cult' | 'bankrupt' | 'faked_claim' | 'illness';
 export interface FamilySecret {
   id: string;
   kind: SecretKind;
@@ -93,6 +93,11 @@ export interface FamilySecret {
   /** Yours: something the next generation may find. */
   mine?: boolean;
   told?: boolean;
+  /** An illness nobody named: whose it was, which (npc/heredity.ts), and both in the family's words. */
+  aboutId?: string;
+  cond?: string;
+  who?: string;
+  what?: string;
 }
 
 export type CarePlan = 'none' | 'visits' | 'sibling' | 'moved_in' | 'carer' | 'home';

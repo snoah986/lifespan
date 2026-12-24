@@ -22,9 +22,11 @@ export interface Topic {
   meta?: string;
   lines: string[];
   people?: string[];
+  /** One line each: who somebody is, their page if they have one, and what is known. */
+  rows?: { id?: string; who: string; name: string; text: string }[];
   deeds: Deed[];
 }
-export type TopicId = 'claims' | 'suits' | 'victim' | 'jury' | 'work' | 'hustle' | 'luck' | 'street' | 'relatives' | 'debt' | 'secrets' | 'parents' | 'driving' | 'adoption' | 'tattoos' | 'cult' | 'protection' | 'talk';
+export type TopicId = 'claims' | 'suits' | 'victim' | 'jury' | 'work' | 'hustle' | 'luck' | 'street' | 'relatives' | 'debt' | 'secrets' | 'parents' | 'driving' | 'adoption' | 'tattoos' | 'cult' | 'protection' | 'talk' | 'kin';
 
 export interface Told { text: string; cards?: Card[] }
 /** One matter of ordinary life. Deeds and cards are named `<topic>:<what>`. */

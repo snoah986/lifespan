@@ -11,6 +11,7 @@ import { addMoney, birthDayForAge, clamp, createNpc, fullName, isAlive, playerAg
 import type { CareState, Npc, TalkTopic } from '../engine/state';
 import { pace, tooSoon } from '../engine/pace';
 import { byCountry, byRegion } from '../world/countries';
+import { kinView, settleKin, type Ill } from '../npc/heredity';
 import { habitsOf, viceState } from './vices';
 
 const awe = (sim: Sim): Money => sim.economy.convert(sim.economy.averageWeeklyEarnings(sim.state.country, sim.state.day), sim.state.player.money.currency, sim.state.day);
@@ -21,7 +22,7 @@ const year = (sim: Sim) => yearOfDay(sim.state.day);
 // Who pays
 
 /** What the player pays here: nothing, a share, or all of it. */
-function share(sim: Sim): number {
+export function share(sim: Sim): number {
   const y = year(sim);
   return byCountry(sim.state.country, {
     UK: y >= 1949 ? 0 : 1,
@@ -72,7 +73,9 @@ export function bookBlocker(sim: Sim): string | undefined {
   const c = sim.state.care;
   if (c?.appointment !== undefined) return 'You already have an appointment.';
   if (c?.found && c.found.booked === undefined) return 'Decide about what the doctor found first.';
-  if (sim.state.player.money.units < visitCost(sim).units) return 'You cannot pay for it.';
+  // What is free is free to somebody in debt.
+  const fee = visitCost(sim).units;
+  if (fee > 0n && sim.state.player.money.units < fee) return 'You cannot pay for it.';
   return tooSoon(sim, 'doctor', 28);
 }
 
@@ -95,23 +98,46 @@ export interface Ailment {
   name: (y: number) => string;
   /** The doctor's own words. */
   says: string;
-  is: (x: { age: number; health: number; stress: number; happiness: number; year: number; drink: number }) => boolean;
-  how: 'tablets' | 'operation' | 'talk' | 'stop';
+  is: (x: { age: number; health: number; stress: number; happiness: number; year: number; drink: number; ill: ReadonlySet<Ill> }) => boolean;
+  /** The inherited illness this is, when it is one (npc/heredity.ts). */
+  ill?: Ill;
+  how: 'tablets' | 'operation' | 'talk' | 'stop' | 'none';
   treatment: (y: number) => string;
   /** Health the cure gives back. */
   gain: number;
 }
 
 const AILMENTS: readonly Ailment[] = [
-  { id: 'heart', name: () => 'Your heart', says: 'That is not indigestion. I would like someone to look at it soon.', is: (x) => x.age >= 50 && x.health < 45, how: 'operation', treatment: (y) => (y < 1970 ? 'Six weeks in bed on a ward, and no stairs after it.' : y < 1985 ? 'A bypass. They open the chest.' : 'A small tube up through the wrist or the leg.'), gain: 16 },
+  { id: 'heart', ill: 'heart', name: () => 'Your heart', says: 'That is not indigestion. I would like someone to look at it soon.', is: (x) => x.ill.has('heart') || (x.age >= 50 && x.health < 45), how: 'operation', treatment: (y) => (y < 1970 ? 'Six weeks in bed on a ward, and no stairs after it.' : y < 1985 ? 'A bypass. They open the chest.' : 'A small tube up through the wrist or the leg.'), gain: 16 },
+  { id: 'breast', ill: 'breast', name: () => 'A lump', says: 'I would like somebody to look at that this week. I am not going to guess.', is: (x) => x.ill.has('breast'), how: 'operation', treatment: (y) => (y < 1978 ? 'They take the breast, and more than the breast.' : y < 1995 ? 'They take the lump out, and then there are weeks of radiotherapy.' : 'The lump, then radiotherapy, then a tablet every day for years.'), gain: 8 },
+  { id: 'ovary', ill: 'ovary', name: () => 'Something on the ovary', says: 'You have been told it was your age, I expect. I do not think it is your age.', is: (x) => x.ill.has('ovary'), how: 'operation', treatment: (y) => (y < 1978 ? 'They take out what they can see.' : 'They take out what they can see, and then there are the drips.'), gain: 6 },
+  { id: 'bowel', ill: 'bowel', name: () => 'Something in the bowel', says: 'I would rather ask an embarrassing question than miss something. So I am going to ask you four.', is: (x) => x.ill.has('bowel'), how: 'operation', treatment: () => 'They take a piece out, and join up the rest.', gain: 8 },
+  { id: 'huntington', ill: 'huntington', name: () => 'Huntington’s', says: 'I have known one family with this before. I am not going to pretend to you.', is: (x) => x.ill.has('huntington'), how: 'none', treatment: () => 'There is no cure. There are people who know how to help with the rest of it.', gain: 0 },
+  { id: 'dementia', ill: 'dementia', name: () => 'Your memory', says: 'I am going to give you an address to remember. Then we will talk about something else.', is: (x) => x.ill.has('dementia'), how: 'none', treatment: (y) => (y < 1998 ? 'There is nothing to take for it. There is a good deal to arrange.' : 'There is a tablet that slows it, for some people, for a while.'), gain: 0 },
+  { id: 'diabetes', ill: 'diabetes', name: () => 'Diabetes', says: 'You have had three glasses of water since you sat down.', is: (x) => x.ill.has('diabetes'), how: 'tablets', treatment: (y) => (y < 1957 ? 'You weigh your bread, and there is a needle if it comes to that.' : 'Tablets, no puddings, and somebody to look at your feet.'), gain: 6 },
+  { id: 'glaucoma', ill: 'glaucoma', name: () => 'Glaucoma', says: 'You have been turning your head to look at me. The edges are going.', is: (x) => x.ill.has('glaucoma'), how: 'tablets', treatment: () => 'Drops, every night, for good. They keep what is left.', gain: 4 },
   { id: 'liver', name: () => 'Your liver', says: 'How much do you drink? Now double it, because everybody halves it. It has to stop.', is: (x) => x.drink >= 45, how: 'stop', treatment: () => 'There is no tablet for this. It mends if you stop.', gain: 0 },
   { id: 'ulcer', name: () => 'A stomach ulcer', says: 'You have been living on nerves and coffee.', is: (x) => x.stress >= 65 && x.age >= 25 && x.year < 1995, how: 'tablets', treatment: (y) => (y < 1977 ? 'Milk, white fish and three weeks off.' : 'Tablets, morning and night.'), gain: 8 },
   { id: 'joint', name: () => 'A worn hip', says: 'It is worn out. That is what they do.', is: (x) => x.age >= 64 && x.health < 65 && x.year >= 1965, how: 'operation', treatment: () => 'A new one. You will be on sticks for six weeks.', gain: 10 },
-  { id: 'pressure', name: () => 'High blood pressure', says: 'It is too high, and you would never have known.', is: (x) => x.age >= 40 && (x.health < 65 || x.stress >= 60), how: 'tablets', treatment: (y) => (y < 1958 ? 'No salt, no arguments and early nights.' : 'One tablet a day, for good.'), gain: 8 },
-  { id: 'nerves', name: (y) => (y < 1970 ? 'Nerves' : 'Depression'), says: 'How long have you felt like this? You should have come before.', is: (x) => x.happiness < 32 || x.stress >= 72, how: 'talk', treatment: () => 'Someone to talk to, every week.', gain: 0 },
+  { id: 'pressure', ill: 'pressure', name: () => 'High blood pressure', says: 'It is too high, and you would never have known.', is: (x) => x.ill.has('pressure') || (x.age >= 40 && (x.health < 65 || x.stress >= 60)), how: 'tablets', treatment: (y) => (y < 1958 ? 'No salt, no arguments and early nights.' : 'One tablet a day, for good.'), gain: 8 },
+  { id: 'nerves', ill: 'depression', name: (y) => (y < 1970 ? 'Nerves' : 'Depression'), says: 'How long have you felt like this? You should have come before.', is: (x) => x.ill.has('depression') || x.happiness < 32 || x.stress >= 72, how: 'talk', treatment: () => 'Someone to talk to, every week.', gain: 0 },
   { id: 'chest', name: () => 'A chest infection', says: 'You have been walking about with that for a month, I expect.', is: (x) => x.health < 60, how: 'tablets', treatment: () => 'Antibiotics. Finish the bottle.', gain: 9 },
 ];
 export const ailmentById = (id: string): Ailment | undefined => AILMENTS.find((a) => a.id === id);
+
+export const ailmentFor = (c: Ill): Ailment | undefined => AILMENTS.find((a) => a.ill === c);
+/** The doctor, a letter or a scan has put a name to something: it is on the page until something is decided. */
+export function findAilment(sim: Sim, id: string): void {
+  const s = sim.state;
+  care(sim).found = { id, day: s.day };
+  const c = ailmentById(id)?.ill;
+  const il = c && settleKin(sim).people[s.player.id]?.ill[c];
+  if (il) il.known ??= s.day;
+}
+function treated(sim: Sim, a: Ailment): void {
+  const il = a.ill && sim.state.kin?.people[sim.state.player.id]?.ill[a.ill];
+  if (il && a.how !== 'none') { il.known ??= sim.state.day; il.treated = sim.state.day; }
+}
 
 /** How long a thing stays mended before it can come back. */
 const clearDays = (a: Ailment): number => (a.how === 'operation' ? 12 : 3) * 365;
@@ -119,8 +145,11 @@ const clearDays = (a: Ailment): number => (a.how === 'operation' ? 12 : 3) * 365
 function examine(sim: Sim): Ailment | undefined {
   const s = sim.state;
   const p = s.player;
-  const x = { age: playerAge(sim), health: p.health, stress: p.stress, happiness: p.happiness, year: year(sim), drink: viceState(sim).habits?.drink?.level ?? 0 };
-  return AILMENTS.find((a) => a.is(x) && s.day - (care(sim).past[a.id] ?? -1e6) > clearDays(a));
+  const own = kinView(s).people[p.id]?.ill ?? {};
+  const ill = new Set((Object.keys(own) as Ill[]).filter((c) => own[c]!.treated === undefined && !(own[c]!.known !== undefined && ailmentFor(c)?.how === 'none')));
+  const x = { ill, age: playerAge(sim), health: p.health, stress: p.stress, happiness: p.happiness, year: year(sim), drink: viceState(sim).habits?.drink?.level ?? 0 };
+  // What is really there comes before what anybody of that age might have.
+  return AILMENTS.find((a) => a.ill && ill.has(a.ill) && s.day - (care(sim).past[a.id] ?? -1e6) > 180) ?? AILMENTS.find((a) => a.is(x) && s.day - (care(sim).past[a.id] ?? -1e6) > clearDays(a));
 }
 
 const listDays = (sim: Sim): number => {
@@ -143,12 +172,13 @@ export function treatmentOffers(sim: Sim): TreatmentOffer[] {
   const found = sim.state.care?.found;
   const a = found && ailmentById(found.id);
   if (!a || found.booked !== undefined) return [];
-  const short = (cost: Money) => (sim.state.player.money.units < cost.units ? 'You cannot pay for it.' : undefined);
+  const short = (cost: Money) => (cost.units > 0n && sim.state.player.money.units < cost.units ? 'You cannot pay for it.' : undefined);
   const cost = multiply(awe(sim), (a.how === 'operation' ? OPERATION_WEEKS : TABLET_WEEKS) * share(sim));
   const nothing = zero(cost.currency);
   const months = Math.round(listDays(sim) / 30);
   const out: TreatmentOffer[] = [];
-  if (a.how === 'talk') out.push({ id: 'list', label: 'Ask to be referred', hint: 'Somebody to talk to, at no charge.', cost: nothing });
+  if (a.how === 'none') out.push({ id: 'list', label: 'Ask what can be done', hint: a.treatment(year(sim)), cost: nothing });
+  else if (a.how === 'talk') out.push({ id: 'list', label: 'Ask to be referred', hint: 'Somebody to talk to, at no charge.', cost: nothing });
   else if (a.how === 'stop') out.push({ id: 'list', label: 'Promise to stop', hint: 'You will have to mean it.', cost: nothing });
   else if (a.how === 'tablets') out.push({ id: 'list', label: 'Do as you are told', hint: a.treatment(year(sim)), cost, reason: short(cost) });
   else {
@@ -182,6 +212,8 @@ export function takeOffer(sim: Sim, id: TreatmentOffer['id']): string {
   }
   c.past[a.id] = s.day;
   c.found = undefined;
+  treated(sim, a);
+  if (a.how === 'none') return 'You ask. It takes the doctor a long time to answer, and all of it is about help, and none of it is about stopping it.';
   if (a.how === 'talk') {
     c.referred = true;
     return 'The doctor writes a letter while you watch. Your name is down.';
@@ -304,7 +336,7 @@ export function careTick(sim: Sim): void {
     c.appointment = undefined;
     const doctor = register(sim);
     const a = examine(sim);
-    if (a) c.found = { id: a.id, day: seen };
+    if (a) { findAilment(sim, a.id); c.found = { id: a.id, day: seen }; }
     else if (s.player.happiness < 90) s.player.happiness = clamp(s.player.happiness + 2, 0, 100);
     log(sim, { kind: 'event', title: a ? a.name(year(sim)) : 'Nothing wrong with you', text: a ? `Dr ${doctor.surname}: “${a.says}”` : `Dr ${doctor.surname} listens to your chest, looks at the clock and tells you to go home.`, significance: a ? 3 : 1, npcIds: [doctor.id], eventId: 'doctor_visit' });
   }
@@ -316,6 +348,7 @@ export function careTick(sim: Sim): void {
     if (a) {
       s.player.health = clamp(s.player.health + a.gain, 0, 100);
       c.awayUntil = s.day + 42;
+      treated(sim, a);
       log(sim, { kind: 'milestone', title: 'In hospital', text: `${a.treatment(year(sim))} It went as it should. You are home, and not to lift anything until the stitches say so.`, significance: 3, eventId: `operation_${a.id}` });
     }
   }

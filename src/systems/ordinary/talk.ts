@@ -2,6 +2,8 @@
  * What people are saying: about you, and about each other. The talk itself travels in npc/gossip.ts; this is where it
  * starts, what it does when it arrives, and what can be done about it. The page shows only what you have been told.
  */
+import { ILL_WORD, learnFromTalk } from './kinWords';
+import { unsaidIll, unsaidOwn } from '../../npc/heredity';
 import { yearsBetween } from '../../engine/calendar';
 import { MONTH, pace, tooSoon } from '../../engine/pace';
 import { ageOf, clamp, fullName, isAlive, newId, personSeed, playerAge, type Sim } from '../../engine/sim';
@@ -105,6 +107,8 @@ function notice(sim: Sim): void {
   if (o.shark && o.shark.missed > 0) about('debts', `shark:${o.shark.since}`, ['street', 'work', 'friends']);
   if (o.windfall !== undefined) about('money', `windfall:${o.windfall}`, ['family', 'work', 'street']);
   if (o.cult && !o.cult.left && s.day - o.cult.since > 120) about('cult', `cult:${o.cult.since}`, ['family', 'friends', 'work']);
+  const quiet = unsaidOwn(s);
+  if (quiet) about('ill', `ill:you:${quiet}`, ['home', 'family', 'work']);
   const lost = lastOf(o.claims, (c) => c.kind === 'sacking');
   if (lost) about('sacked', `sacked:${lost.id}`, ['street', 'friends', 'family']);
   // The old ones know what the family does not say, and one of them is getting careless.
@@ -141,7 +145,8 @@ function othersTalk(sim: Sim): void {
   }
   const record = (s.justiceLedger ?? []).some((c) => c.perpetratorIds.includes(about.id) && ['convicted', 'paroled'].includes(c.status));
   if (record && !g.seeded.includes(`record:${about.id}`)) return start('police', true, `record:${about.id}`);
-  if (about.health < 40 && a >= 30) return start('ill', true, `ill:${about.id}:${Math.floor(s.day / 1000)}`);
+  // Somebody ill in the family who has not said so is the likeliest story of all, and it is true.
+  if (a >= 30 && (about.health < 40 || unsaidIll(s, about.id))) return start('ill', true, `ill:${about.id}:${Math.floor(s.day / 1000)}`);
   const single = all.filter((n) => n.id !== about.id && !n.relation && !about.relation && n.sex !== about.sex && n.bond !== 'spouse' && n.bond !== 'partner' && ageOf(n, s.day) >= 21 && a >= 21 && Math.abs(ageOf(n, s.day) - a) <= 18);
   const kinds: StoryKind[] = ['debts', 'sacked', 'money', ...(a >= 20 ? ['drink' as const] : []), ...(about.isBoss || about.context === 'work' ? ['theft' as const] : []), ...(single.length ? ['affair' as const, 'affair' as const] : [])];
   const kind = rng.pick(kinds);
@@ -258,7 +263,7 @@ function unsaid(sim: Sim): { key: string; label: string; make: (first: string) =
   const key = affair ? `affair:${affair.npcId}:${affair.since}` : '';
   return [
     ...(affair && !g.seeded.includes(key) ? [{ key: 'affair', label: `${npc(sim, affair.npcId)?.firstName ?? 'the other one'}`, make: (first: string) => startStory(sim, { kind: 'affair', aboutId: YOU, otherId: affair.npcId, truth: true, first: [YOU], key }) && passTo(sim, gossipOf(sim).stories.at(-1)!, first) }] : []),
-    ...o.secrets.filter((x) => x.mine && !x.told && !g.seeded.includes(`mine:${x.id}`)).map((x) => ({ key: x.id, label: { adopted: 'the adoption', cult: 'the people in matching clothes', bankrupt: 'the bankruptcy', faked_claim: 'your bad back', new_name: 'your old name' }[x.kind as string] ?? 'the past', make: (first: string) => startStory(sim, { kind: 'yours', aboutId: YOU, truth: true, first: [YOU], secretId: x.id, key: `mine:${x.id}` }) && passTo(sim, gossipOf(sim).stories.at(-1)!, first) })),
+    ...o.secrets.filter((x) => x.mine && !x.told && !g.seeded.includes(`mine:${x.id}`)).map((x) => ({ key: x.id, label: { adopted: 'the adoption', cult: 'the people in matching clothes', bankrupt: 'the bankruptcy', faked_claim: 'your bad back', new_name: 'your old name', illness: 'the letter from the clinic' }[x.kind as string] ?? 'the past', make: (first: string) => startStory(sim, { kind: 'yours', aboutId: YOU, truth: true, first: [YOU], secretId: x.id, key: `mine:${x.id}` }) && passTo(sim, gossipOf(sim).stories.at(-1)!, first) })),
   ];
 }
 function passTo(sim: Sim, st: Story, id: string): Story {
@@ -453,6 +458,8 @@ export const talk: Chapter = {
       if (!about) return '';
       if (!rng.chance(clamp(0.6 + knack(sim, 'analytical') * 0.25, 0.2, 0.95))) return `You keep half an eye on ${about.firstName} for a fortnight, and learn that ${he(about)} hums.`;
       st.checked = true;
+      const ill = st.truth && st.kind === 'ill' ? learnFromTalk(sim, about.id) : undefined;
+      if (ill) return `It is true, and it has a name, and the name is ${ILL_WORD(ill, sim)}. ${about.firstName} has not told anybody. Now ${he(about)} has not told you.`;
       return st.truth ? `It is true. You wish, slightly, that you had not looked. ${about.firstName} does not know you know.` : `There is nothing in it. Somebody saw ${about.firstName} once, from a bus, and did the rest themselves.`;
     }
     if (what === 'pass') {

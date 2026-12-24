@@ -108,6 +108,7 @@ export function createPerson(sim: Pick<Sim, 'state'>, rng: RandomStream, opts: N
     health: rollStat(rng, 85, 10, 40, 100),
     happiness: rollStat(rng, 60, 15, 10, 100),
     stress: rollStat(rng, 25, 10, 0, 100),
+    ...(opts.parents?.length ? { parentIds: opts.parents.map((p) => p.id) } : {}),
   };
 }
 

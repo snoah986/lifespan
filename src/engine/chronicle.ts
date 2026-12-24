@@ -4,6 +4,7 @@
  *
  * This is the ONLY place hidden traits are revealed (AGENTS.md invariant 6).
  */
+import { carriedInWords } from '../npc/heredity';
 import { fameRecord } from '../systems/fameLegacy';
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
 import { formatDate, yearOfDay } from './calendar';
@@ -157,6 +158,8 @@ export function buildChronicle(state: GameState): Chronicle {
   ];
 
   const fameLegacy = fameRecord(state);
+  // What no page would say while they were alive.
+  const blood = p.deathDay !== undefined ? carriedInWords(state) : [];
   const sections: ChronicleSection[] = [
     { heading: 'Early life', paragraphs: early },
     { heading: 'Education', paragraphs: education },
@@ -165,6 +168,7 @@ export function buildChronicle(state: GameState): Chronicle {
     { heading: 'Lived through', paragraphs: history.length ? history : ['Nothing that made the papers.'] },
     ...(divergence.length ? [{ heading: 'How history diverged', paragraphs: divergence }] : []),
     { heading: 'Documentary: a life in the record', paragraphs: documentary.length ? documentary : ['The record is a quiet one: no court lists, no uniform, no headlines.'] },
+    ...(blood.length ? [{ heading: 'In the blood', paragraphs: blood }] : []),
     ...(fameLegacy.length ? [{ heading: 'In the public eye', paragraphs: fameLegacy }] : []),
     { heading: 'Estate record', paragraphs: [
       p.will ? `A will was signed in ${yearOfDay(p.will.signedDay)} for ${p.will.beneficiaries.length} named beneficiary${p.will.beneficiaries.length === 1 ? '' : 'ies'}.` : 'No signed will was found in the surviving papers.',

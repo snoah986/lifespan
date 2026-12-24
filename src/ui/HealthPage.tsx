@@ -11,6 +11,7 @@ import { PersonLink } from './frame/Profiles';
 import { subjectOf } from './frame/YouPanel';
 import { fitnessWord, healthWord, moodWord, paranoiaLine, stressWord } from './frame/healthWords';
 import { Action, Group } from './kit';
+import { Topics } from './Topics';
 import { youPageAccess } from './lifeGates';
 import './health.css';
 
@@ -97,6 +98,8 @@ export function HealthPage({ game, onChange }: { game: Game; onChange: () => voi
           </Group>
         </div>
       )}
+
+      <Topics game={game} ids={['kin']} onChange={onChange} />
 
       {habits.length > 0 && (
         <Group title="Habits">

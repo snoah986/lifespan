@@ -3,6 +3,7 @@
  * (via view helpers) and calls Game methods. Money is bigint, so saves use the replacer/reviver below.
  */
 import type { OrdinaryState } from '../systems/ordinary/types';
+import type { KinState } from '../npc/heredity';
 import type { SportMarket } from '../systems/sportMoves';
 import type { FootballAfter, FootballCareer, FootballMoments, FootballWorld, Season } from '../systems/footballTypes';
 import type { DateAppState } from '../systems/dateApp';
@@ -50,6 +51,8 @@ export interface Person {
   health: number; // 0–100
   happiness: number; // 0–100
   stress: number; // 0–100
+  /** The people they were born to, where the game made them so. Older saves have none, and npc/heredity.ts works it out. */
+  parentIds?: string[];
 }
 
 export type Bond = 'family' | 'friend' | 'partner' | 'spouse' | 'ex_partner' | 'acquaintance';
@@ -958,6 +961,8 @@ export interface GameState {
   /** Areas, turf cells and crews (contracts/crime.ts). */
   /** Claims, jury service, side jobs, debts, family trouble and the rest of an ordinary life (systems/ordinary). */
   ordinary?: OrdinaryState;
+  /** What the family hands down, who has had it, and what this life knows of it (npc/heredity.ts). */
+  kin?: KinState;
   crimeWorld?: CrimeWorldState;
   /** The street layer's own records: crew people, places lived, ties and aftermath (world/streetState.ts). */
   streets?: StreetState;

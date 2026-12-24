@@ -34,6 +34,16 @@ export function TopicList({ game, topics, onChange }: { game: Game; topics: read
                 ))}
               </ul>
             )}
+            {t.rows && t.rows.length > 0 && (
+              <dl className="topic-rows">
+                {t.rows.map((r) => (
+                  <div key={`${r.who}:${r.id ?? r.name}`}>
+                    <dt>{r.who}{r.name && <span className="meta">{r.id && s.npcs[r.id] ? <PersonLink id={r.id}>{r.name}</PersonLink> : r.name}</span>}</dt>
+                    <dd>{r.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             {t.lines.map((line) => <p key={line} className="topic-line">{line}</p>)}
             {said?.at === (t.key ?? t.id) && <p className="result-note" role="status">{said.text}</p>}
             {deeds.length > 0 && (

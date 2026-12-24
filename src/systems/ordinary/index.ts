@@ -3,6 +3,7 @@
  * world as the careers do: the courts, the police files, the family, the boss, the bank.
  */
 import type { Card } from '../../engine/state';
+import type { Money } from '../../engine/money';
 import type { Sim } from '../../engine/sim';
 import { inPrison } from '../../paths/paths';
 import { adoption } from './adoption';
@@ -14,6 +15,7 @@ import { hustles } from './hustles';
 import { jury } from './jury';
 import { ORDINARY_CARD, ordOf, rngOf, shuffled, type Chapter, type Told, type Topic, type TopicId } from './kit';
 import { look } from './look';
+import { kin } from './kin';
 import { luck } from './luck';
 import { debt, relatives } from './money';
 import { protection } from './protection';
@@ -21,18 +23,32 @@ import { secrets } from './secrets';
 import { talk } from './talk';
 import { street } from './street';
 import { victim } from './victim';
+import type { OrdinaryState } from './types';
 import { work } from './work';
 
 export { ORDINARY_CARD, type Deed, type Topic, type TopicId } from './kit';
 
-const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, elders, secrets, adoption, street, look, cult, talk];
+const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, kin, elders, secrets, adoption, street, look, cult, talk];
 const BY_ID = new Map<string, Chapter>(CHAPTERS.map((c) => [c.id, c]));
 /** Something out of nowhere at most this often, so a life is not one thing after another. */
 const BREATHER = 75;
 
+/** Debts, takings and bonds are in the money of the country you live in, and go with you when you leave it. */
+function changeMoney(sim: Sim, o: OrdinaryState): void {
+  const cur = sim.state.player.money.currency;
+  const at = (m: Money): Money => (m.currency === cur ? m : sim.economy.convert(m, cur, sim.state.day));
+  if (o.hustle) { o.hustle.earned = at(o.hustle.earned); o.hustle.hidden = at(o.hustle.hidden); }
+  for (const l of o.lent) { l.amount = at(l.amount); l.left = at(l.left); }
+  for (const c of o.crimes) c.loss = at(c.loss);
+  if (o.shark) o.shark.owed = at(o.shark.owed);
+  if (o.cult) o.cult.given = at(o.cult.given);
+  if (o.bonds) o.bonds = at(o.bonds);
+}
+
 export function ordinaryMonthly(sim: Sim): Card[] {
   if (sim.state.ended) return [];
   const o = ordOf(sim);
+  changeMoney(sim, o);
   o.months++;
   const cards: Card[] = [];
   const locked = inPrison(sim);

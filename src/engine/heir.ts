@@ -1,5 +1,6 @@
 import { yearOfDay } from './calendar';
 import { inheritOrdinary } from '../systems/ordinary/heir';
+import { inheritKin } from '../npc/heredity';
 import { createRngSet } from './rng';
 import { ageOf } from './sim';
 import { add, zero, type Money } from './money';
@@ -90,6 +91,7 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
     health: child.health,
     happiness: child.happiness,
     stress: child.stress,
+    ...(child.parentIds ? { parentIds: child.parentIds } : {}),
     socialClass: state.player.socialClass,
     neighbourhood: state.player.neighbourhood,
     money,
@@ -120,6 +122,8 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   delete next.uniform;
   // Their claims, debts and tattoos go with them. What they never told anybody stays in the house, to be found.
   if (next.ordinary) next.ordinary = inheritOrdinary(state, heirId);
+  // The genes they were born with, and what was said about them at home.
+  next.kin = inheritKin(state, heirId);
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.
   delete next.npcs[heirId];
   // Their share of the family companies is now the player's own; brothers and sisters keep theirs.

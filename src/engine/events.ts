@@ -769,6 +769,7 @@ export function applyEffects(sim: Sim, effects: readonly Effect[], roles: Record
           npc.bond = 'family';
           npc.context = 'family';
           npc.birthDay = s.day;
+          npc.parentIds = [s.player.id, ...Object.values(s.npcs).filter((n) => (n.bond === 'spouse' || n.bond === 'partner') && isAlive(n) && n.id !== npc.id && n.sex !== s.player.sex).slice(0, 1).map((n) => n.id)];
           npc.surname = npc.surname || s.player.surname;
           if (!s.legacy.some((member) => member.id === npc.id)) s.legacy.push({ id: npc.id, name: fullName(npc), relation: 'child', generation: playerGeneration(s) + 1, birthDay: npc.birthDay, parentId: s.player.id });
           ensureWill(sim, 'childbirth');

@@ -5,10 +5,11 @@
 import { YEAR, pace, tooSoon } from '../../engine/pace';
 import { ageOf, createNpc, fullName, isAlive, newId, playerAge, type Sim } from '../../engine/sim';
 import { adult, bond, charge, deal, family, feel, he, his, knack, note, ordOf, ordView, person, pick, price, rngOf, short, yearNow, yearly, type Chapter, type Deed } from './kit';
+import { learn, settleKin, tellFamily, type Ill } from '../../npc/heredity';
 import type { FamilySecret, SecretKind } from './types';
 
 export const MINE: Partial<Record<SecretKind, string>> = {
-  new_name: 'You were once somebody else.', adopted: 'One of your children is adopted, and has not been told.', cult: 'You gave some years to people in matching clothes.', bankrupt: 'You were bankrupt.', faked_claim: 'The bad back was not a bad back.',
+  new_name: 'You were once somebody else.', adopted: 'One of your children is adopted, and has not been told.', cult: 'You gave some years to people in matching clothes.', bankrupt: 'You were bankrupt.', faked_claim: 'The bad back was not a bad back.', illness: 'You know what a letter from the clinic said, and have not told the children.',
 };
 const CLUES: Partial<Record<SecretKind, readonly string[]>> = {
   half_sibling: ['a photograph of a baby nobody can name, with a date that does not fit', 'a postal order counterfoil, the same small amount, every month for sixteen years', 'a birthday card, never sent, to “my other one”'],
@@ -19,6 +20,7 @@ const CLUES: Partial<Record<SecretKind, readonly string[]>> = {
   adopted: ['a court paper with a birth date and a different surname', 'a tiny knitted hat in tissue, with a hospital label', 'an aunt who says “when we got you”, and turns red'],
   cult: ['a white robe in a dry-cleaning bag', 'a song everybody of that age pretends not to know', 'a photograph of forty people smiling in exactly the same way'],
   bankrupt: ['a court letter folded very small', 'a list of furniture with prices beside it', 'a man in a shop who looks at your surname for too long'],
+  illness: ['a doctor’s letter, folded inside a hymn book', 'a photograph of a large house with a lawn, which was always called “the country”', 'a death certificate that does not agree with the story'],
   faked_claim: ['a neck brace, hardly worn', 'a photograph of your parent carrying a wardrobe', 'a cheque stub from an insurance company'],
 };
 const TRUTH: Record<SecretKind, (s: FamilySecret) => string> = {
@@ -30,6 +32,7 @@ const TRUTH: Record<SecretKind, (s: FamilySecret) => string> = {
   adopted: () => 'You were adopted. There is a paper, and a date, and somebody else’s surname.',
   cult: (s) => `${s.holder} spent years with some people who believed a great deal. There is a song, and ${s.holder} still knows all of it.`,
   bankrupt: (s) => `${s.holder} went bankrupt in ${s.year}. The good furniture was bought back, one chair at a time, by an uncle.`,
+  illness: (s) => (s.who ? `${s.who.replace(/^./, (c) => c.toUpperCase())}${s.who.includes(',') ? ',' : ''} did not have “a long illness”. It was ${s.what}. It was decided, in ${s.year}, that nobody would be told, and it was decided kindly.` : `${s.holder} had a letter from a clinic, and it said ${s.what}. It was opened in ${s.year}, and folded up again, and put where you would find it one day.`),
   faked_claim: (s) => `The money that started everything came from an accident in ${s.year} that did not happen.`,
 };
 const known = (sim: Sim) => ordView(sim.state).secrets.filter((s) => !s.mine && s.known);
@@ -46,6 +49,7 @@ export function clue(sim: Sim, s: FamilySecret): string {
 function reveal(sim: Sim, s: FamilySecret): string {
   s.known = true;
   s.clues = 3;
+  if (s.aboutId && s.cond) { const k = settleKin(sim); learn(k, s.aboutId, s.cond as Ill); learn(k, s.aboutId, k.people[s.aboutId]?.tested ? 'gene' : 'story'); }
   const rng = rngOf(sim, `reveal:${s.id}`);
   const day = sim.state.day;
   if (s.kind === 'half_sibling' && !s.otherId) {
@@ -134,6 +138,7 @@ export const secrets: Chapter = {
       if (!x) return '';
       x.told = true;
       for (const k of family(sim, 'child')) bond(sim, k.id, { liking: rng.chance(0.75) ? 10 : -12 });
+      if (x.kind === 'illness') tellFamily(sim, 'child');
       if (x.kind === 'adopted') for (const a of o.adopted) a.told = true;
       feel(sim, { stress: -10, happiness: 4 });
       return 'You tell them at the kitchen table. There is a silence, and then more questions than you had prepared for, and then somebody makes toast.';

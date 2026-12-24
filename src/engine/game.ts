@@ -16,7 +16,8 @@ import { deserialiseState, playerGeneration, serialiseState, type Card, type Gam
 import type { Intensity, MinigameInput } from '../minigames/types';
 import type { LoadedContent } from '../content/loader';
 import { tryReappearance } from '../npc/reappearance';
-import { ageHealth, pickCause, stepMortality, tickNpcsYearly } from '../systems/health';
+import { ageHealth, annualMortality, tickNpcsYearly, withinStep } from '../systems/health';
+import { fateOf, kinYear } from '../npc/heredity';
 import { leavingSchoolCheck, onBirthdayEducation, resolveEducationChoice } from '../systems/education';
 import { hardShiftCard, hardShiftReady, settleStory } from '../systems/workStories';
 import { abandonShift, beginShift, canLookForWork, cancelShift, jobSearchCard, monthlyWork, recordShift, retire, retirementAge, startJob, type MinigameRunner } from '../systems/career';
@@ -820,8 +821,9 @@ export class Game {
 
     // 1. Death
     const year = yearOfDay(to);
-    if (sim.rng.health.chance(stepMortality(p, year, ageBefore, stepDays)) || s.streets?.fatal) {
-      this.die(s.streets?.fatal ?? pickCause(sim.rng.health, ageBefore, year));
+    const fate = fateOf(sim, p.id, annualMortality(p, year, ageBefore), ageBefore, year);
+    if (sim.rng.health.chance(withinStep(fate.q, stepDays)) || s.streets?.fatal) {
+      this.die(s.streets?.fatal ?? sim.rng.health.weighted(fate.causes));
       return;
     }
 
@@ -952,7 +954,9 @@ export class Game {
     const neighbourhoodStress = Math.round(neighbourhoodProfile(s.city, p.neighbourhood, yearOfDay(s.day), s.activeLaws, cityEconomyOf(sim), areaNow(sim, p.neighbourhood)).crimeExposureBp / 1700);
     if (unrestStress + neighbourhoodStress !== 0) p.stress = clamp(p.stress + unrestStress + neighbourhoodStress, 0, 100);
 
-    for (const id of tickNpcsYearly(sim)) {
+    const died = tickNpcsYearly(sim);
+    kinYear(sim, p, age);
+    for (const id of died) {
       const npc = s.npcs[id]!;
       if ((npc.relation && BEREAVEMENT_RELATIONS.has(npc.relation)) || npc.bond === 'spouse' || npc.bond === 'partner') {
         this.push(this.bereavement(npc));
