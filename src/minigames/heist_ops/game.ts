@@ -7,6 +7,7 @@ import type {
   MinigameSessionCallbacks,
 } from '../types';
 import { resolveHeistSkin, type HeistSkin } from './skins';
+import { splitHudColumns } from '../shared/hud';
 import {
   MAX_HEIST_STEP_MS,
   buildHeistResult,
@@ -36,9 +37,7 @@ function clamp(value: number, min: number, max: number): number {
 interface Rect { x: number; y: number; w: number; h: number; }
 
 export function heistHeaderColumns(width: number) {
-  const rightInset = 138;
-  const compact = width < 760;
-  return { compact, rightInset, leftLimit: width - rightInset - 20, rightLimit: rightInset };
+  return splitHudColumns(width);
 }
 
 export interface HeistLayout {

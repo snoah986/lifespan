@@ -482,3 +482,10 @@ export function heistSightlines(state: HeistState): { nodeId: string; range: num
     spread: guard.coneHalf,
   }));
 }
+
+
+/** Header tag: case, witness and clue counts behind the job. */
+export function heistTagLine(state: HeistState): string {
+  const base = `${state.context.caseId} · WIT ${state.context.witnessIds.length} · CLUE ${state.context.forensicClues.length}`;
+  return state.skin.id === 'detective_case' ? `${base} · ${state.context.suspectId}` : base;
+}
