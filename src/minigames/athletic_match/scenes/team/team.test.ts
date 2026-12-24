@@ -12,7 +12,7 @@ import { makeFakeCtx } from '../../../kit/testCtx';
 import { buildResult, chooseScene, createSceneContext, helpAlphaAt, targetDurationMs } from '../../logic';
 import { resolveAthleticSkin } from '../../skins';
 import { sampleInput, seeded } from '../../testFixtures';
-import { computeStandinLayout } from './standin';
+import { computeStandinLayout } from './team';
 import sceneModule from './index';
 
 const SPORT_ID = 'rugby_union' as const;
@@ -103,7 +103,7 @@ describe('stand-in scene — bots', () => {
     expect({ ...a.result, sessionId: 'x' }).toEqual({ ...b.result, sessionId: 'x' });
     expect(a.raw).toEqual(b.raw);
     const c = runStandin({ bot: 'sensible', botSeed: 'other', sessionId: 'det-c' });
-    expect(c.raw.metrics.hits).not.toBe(a.raw.metrics.hits);
+    expect(c.raw.metrics.scored).not.toBe(a.raw.metrics.scored);
   });
 });
 
@@ -153,7 +153,7 @@ describe('stand-in scene — layout and drawing', () => {
       const l = computeStandinLayout(w, h);
       const inside = (x: number, y: number): boolean => x >= 0 && x <= w && y >= 0 && y <= h;
       expect(inside(l.player.x, l.player.y)).toBe(true);
-      expect(inside(l.rival.x, l.rival.y)).toBe(true);
+      expect(inside(l.defender.x, l.defender.y)).toBe(true);
       expect(l.zoneBar.x).toBeGreaterThanOrEqual(0);
       expect(l.zoneBar.x + l.zoneBar.w).toBeLessThanOrEqual(w + 1e-6);
       expect(l.zoneBar.y).toBeGreaterThanOrEqual(0);
