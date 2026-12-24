@@ -1,157 +1,27 @@
 /**
- * Preview host for Route Optimiser.
- *
- * Like the game's own MinigameHost, this file translates keyboard and pointer events into the
- * contract's normalised actions; the module never listens to input devices itself.
- *
- * Run with:  npx vite src/minigames/route_optimiser
+ * Preview of The Run, in real time: `npx vite src/minigames/route_optimiser`, then for example
+ * `/preview.html?skin=getaway_run_1970s&job=getaway_driver&year=1975&city=london&seconds=75`.
+ * Add `&auto=1` to watch a careful driver, or `&still=1` to move time by hand with `drive.advance(ms)`.
  */
-import { createRng } from '../../engine/rng';
-import {
-  MinigameInputSchema,
-  type Intensity,
-  type MinigameAction,
-  type MinigameHandle,
-  type MinigameInput,
-} from '../types';
+import { HarnessSession } from '../harness/session';
+import { createBot, type BotObservation } from '../kit';
+import { MinigameInputSchema, type MinigameAction } from '../types';
 import routeOptimiser from './index';
 
-const host = document.querySelector<HTMLDivElement>('#host');
-const skinSelect = document.querySelector<HTMLSelectElement>('#skin');
-const intensitySelect = document.querySelector<HTMLSelectElement>('#intensity');
-const difficultyInput = document.querySelector<HTMLInputElement>('#difficulty');
-const restartButton = document.querySelector<HTMLButtonElement>('#restart');
-const resultLine = document.querySelector<HTMLSpanElement>('#result');
-const liveScore = document.querySelector<HTMLSpanElement>('#live');
-if (!host || !skinSelect || !intensitySelect || !difficultyInput || !restartButton || !resultLine || !liveScore) {
-  throw new Error('Route Optimiser preview: markup is missing');
-}
-
-const hostElement = host;
-const skinElement = skinSelect;
-const intensityElement = intensitySelect;
-const difficultyElement = difficultyInput;
-const restartElement = restartButton;
-const resultElement = resultLine;
-const liveElement = liveScore;
-let handle: MinigameHandle | null = null;
-
-const JOB_FOR_SKIN: Record<string, string> = {
-  taxi_rank_1950s: 'taxi_driver',
-  courier_run_1950s: 'courier',
-  ambulance_control_1950s: 'paramedic',
-  freight_yard_1950s: 'lorry_driver',
-};
-
-const LABEL_FOR_SKIN: Record<string, string> = {
-  taxi_rank_1950s: 'Cab driver',
-  courier_run_1950s: 'Courier',
-  ambulance_control_1950s: 'Paramedic',
-  freight_yard_1950s: 'Lorry driver',
-};
-
-const TARGET_SECONDS: Record<Intensity, number> = { minimal: 30, standard: 75, intense: 150 };
-
-function buildInput(): MinigameInput {
-  const skinId = skinElement.value;
-  const intensity = intensityElement.value as Intensity;
-  const decade = /(19|20)[0-9]{2}/.exec(skinId)?.[0] ?? '1950';
-  const palette = `${decade}s`;
-  return MinigameInputSchema.parse({
-    sessionId: `preview-${Date.now()}`,
-    archetype: 'route_optimiser',
-    skin: {
-      id: skinId,
-      jobId: JOB_FOR_SKIN[skinId] ?? 'taxi_driver',
-      label: LABEL_FOR_SKIN[skinId] ?? 'Driver',
-      palette,
-    },
-    intensity,
-    difficulty: Number(difficultyElement.value) / 100,
-    year: Number(decade),
-    city: 'london',
-    attributes: {
-      coordination: 14,
-      stressTolerance: 13,
-      memory: 13,
-      charisma: 13,
-      analytical: 13,
-    },
-    mastery: 4,
-    targetDurationSec: TARGET_SECONDS[intensity],
-    params: {},
-  });
-}
-
-function start(): void {
-  handle?.destroy();
-  hostElement.replaceChildren();
-  resultElement.textContent = 'driving';
-  liveElement.textContent = '0%';
-  const input = buildInput();
-  handle = routeOptimiser.mount(hostElement, input, {
-    rng: createRng(`preview-${input.sessionId}`, 'minigame'),
-    onFinish: (result) => {
-      resultElement.textContent = `${result.score.toFixed(2)} · ${result.grade} · ${result.metrics.delivered ?? 0}/${result.metrics.jobs ?? 0} jobs · fuel ${result.metrics.fuelLeft ?? 0}`;
-    },
-    onAbandon: () => {
-      resultElement.textContent = 'left the cab';
-    },
-    onProgress: (p) => {
-      liveElement.textContent = `${Math.round(p * 100)}%`;
-    },
-  });
-  handle.resize(hostElement.clientWidth, hostElement.clientHeight);
-}
-
-const KEYS: Record<string, MinigameAction> = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  w: 'up',
-  s: 'down',
-  a: 'left',
-  d: 'right',
-  Enter: 'confirm',
-  ' ': 'confirm',
-  Escape: 'back',
-  p: 'pause',
-};
-
-window.addEventListener('keydown', (event) => {
-  if (event.key === 'Tab') {
-    event.preventDefault();
-    if (!event.repeat) handle?.handleAction('tab_next', true);
-    return;
-  }
-  const action = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
-  if (!action) return;
-  event.preventDefault();
-  if (!event.repeat) handle?.handleAction(action, true);
+const q = new URLSearchParams(location.search); const get = (k: string, d: string): string => q.get(k) ?? d;
+const year = Number(get('year', '1955'));
+const input = MinigameInputSchema.parse({
+  sessionId: get('id', 'preview'), archetype: 'route_optimiser', skin: { id: get('skin', 'taxi_rank_1950s'), jobId: get('job', 'taxi_driver'), label: 'Preview', palette: `${Math.floor(year / 10) * 10}s` },
+  intensity: 'standard', difficulty: Number(get('difficulty', '0.5')), year, city: get('city', 'london'), attributes: { coordination: 12, stressTolerance: 12 }, mastery: 6, targetDurationSec: Number(get('seconds', '75')), params: {},
 });
-window.addEventListener('keyup', (event) => {
-  if (event.key === 'Tab') {
-    event.preventDefault();
-    handle?.handleAction('tab_next', false);
-    return;
-  }
-  const action = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
-  if (!action) return;
-  event.preventDefault();
-  handle?.handleAction(action, false);
-});
+const host = document.querySelector<HTMLDivElement>('#host')!;
+const session = new HarnessSession(() => routeOptimiser, input, { seed: get('seed', 'a') });
+await session.mount(host);
+const bot = q.has('auto') || q.has('still') ? createBot('sensible', { seed: get('seed', 'a') }) : null;
+const step = (): void => { if (session.finished) return; if (bot) for (const m of bot.poll(session.clock.nowMs, (session.snapshot.debug ?? undefined) as BotObservation | undefined)) session.action(m.action, m.pressed); session.step(1000 / 60); };
+Object.assign(window, { drive: { session, advance: (ms: number) => { for (let t = 0; t < ms; t += 1000 / 60) step(); return session.clock.nowMs; } } });
 
-const pointer = (kind: 'move' | 'down' | 'up') => (event: PointerEvent) => {
-  const rect = hostElement.getBoundingClientRect();
-  handle?.handlePointer({ x: event.clientX - rect.left, y: event.clientY - rect.top, kind });
-};
-hostElement.addEventListener('pointermove', pointer('move'));
-hostElement.addEventListener('pointerdown', pointer('down'));
-hostElement.addEventListener('pointerup', pointer('up'));
-
-new ResizeObserver(() => handle?.resize(hostElement.clientWidth, hostElement.clientHeight)).observe(hostElement);
-restartElement.addEventListener('click', start);
-skinElement.addEventListener('change', start);
-intensityElement.addEventListener('change', start);
-start();
+const KEYS: Record<string, MinigameAction> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', Enter: 'confirm', Space: 'confirm', Escape: 'back', KeyX: 'alt', ShiftLeft: 'alt', KeyP: 'pause' };
+for (const kind of ['keydown', 'keyup'] as const) addEventListener(kind, (e) => { const a = KEYS[e.code]; if (a && !e.repeat) { e.preventDefault(); session.action(a, kind === 'keydown'); } });
+for (const [name, kind] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up']] as const) host.addEventListener(name, (e) => session.pointer(e.offsetX, e.offsetY, kind));
+if (!q.has('still')) { let last = performance.now(); const loop = (now: number): void => { for (let t = Math.min(100, now - last); t >= 1000 / 60 - 1; t -= 1000 / 60) { step(); last = now; } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
