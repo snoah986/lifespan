@@ -79,6 +79,7 @@ export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameRe
       contradictions: caught + (score < 0.3 ? 1 : 0),
       timedOut: Math.round((1 - score) * 2),
       cleared: exposed ? 0 : 1,
+      reputationDelta: 0,
       sessionSeconds,
     },
     incidents: [...incidents],

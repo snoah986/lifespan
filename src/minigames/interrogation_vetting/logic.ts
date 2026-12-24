@@ -1,10 +1,9 @@
 /**
- * Interrogation & Vetting — pure seeded pressure simulation.
+ * Interrogation & Vetting — a conversation game.
  *
- * Every question can be answered five ways. Consistency, stress and suspicion move immediately;
- * hard proof makes a bluff very likely to be caught, and a traded favour leaves a quid-pro-quo
- * trail. World context seeds the case id, witnesses, clues, clause list and the starting heat.
- * No DOM is touched here.
+ * The player chooses what to say, then holds the breath line steady while saying it. The
+ * interviewer has a tell: a glance at the folder means the proof is real, a tap means it is
+ * not. Acts move from pleasantries to the folder and finally to the question at the door.
  */
 import type { RandomStream } from '../../engine/rng';
 import {
@@ -17,88 +16,69 @@ import {
   type MinigameResult,
 } from '../types';
 import { humanizeId, readWorldContext, type WorldContext } from '../shared/worldContext';
-import {
-  awardStreak,
-  breakStreak,
-  createRiskTrack,
-  decayMomentum,
-  resolveGamble,
-  riskIncidents,
-  riskMetrics,
-  type RiskTrack,
-} from '../shared/risk';
-import {
-  resolveInterrogationSkin,
-  stanceLabel,
-  type InterrogationPrompt,
-  type InterrogationSkin,
-  type InterrogationStance,
-} from './skins';
+import { resolveInterrogationSkin, type InterrogationSkin } from './skins';
 
 export const INTERROGATION_VETTING_ID = 'interrogation_vetting';
 export const MAX_INTERROGATION_STEP_MS = 120;
+export const MIN_INTERROGATION_SECONDS = 30;
+export const MAX_INTERROGATION_SECONDS = 150;
+export const INTERROGATION_ASSIST_SECONDS = 60;
 
 export function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
+  return Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
 }
-
 export function clamp01(value: number): number {
   return clamp(Number.isFinite(value) ? value : 0, 0, 1);
 }
-
 function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function round3(value: number): number {
-  return Math.round(value * 1000) / 1000;
+export type InterrogationEnding = 'cleared' | 'exposed' | 'collapse';
+export type ReplyId = 'truth' | 'deflect' | 'bluff' | 'trade' | 'silence';
+export type InterviewerTell = 'glance' | 'tap';
+
+export interface ReplyOption {
+  readonly id: ReplyId;
+  readonly key: 'up' | 'right' | 'down' | 'left' | 'back';
+  readonly text: string;
 }
 
-export type InterrogationEnding = 'cleared' | 'exposed' | 'collapse';
-
-export const MIN_INTERROGATION_SECONDS = 30;
-export const MAX_INTERROGATION_SECONDS = 150;
-/** Speed and pause controls are only offered once a session is long enough to need them. */
-export const INTERROGATION_ASSIST_SECONDS = 60;
+export interface QuestionState {
+  readonly instanceId: number;
+  readonly act: 1 | 2 | 3;
+  readonly text: string;
+  readonly replies: readonly ReplyOption[];
+  readonly hasProof: boolean;
+  readonly proofHint: string;
+  readonly pressure: number;
+  readonly tell: InterviewerTell;
+  readonly startedAtMs: number;
+  patienceMs: number;
+  readonly patienceTotalMs: number;
+}
 
 export interface InterrogationConfig {
   readonly difficulty: number;
   readonly intensity: Intensity;
   readonly sessionSeconds: number;
-  readonly promptIntervalMs: number;
+  readonly questionIntervalMs: number;
   readonly patienceMs: number;
   readonly mastery: number;
   readonly speedEnabled: boolean;
 }
 
-export interface PromptState extends InterrogationPrompt {
-  readonly instanceId: number;
-  patienceTotalMs: number;
-  patienceMs: number;
-}
-
-export interface AnswerRecord {
-  readonly promptId: number;
-  readonly stance: InterrogationStance;
-  readonly consistency: number;
-  readonly stress: number;
-  readonly suspicion: number;
-  readonly contradiction: boolean;
-}
-
 export interface InterrogationStats {
-  noComment: number;
-  measuredTruth: number;
-  deflections: number;
+  truth: number;
+  deflects: number;
   bluffs: number;
   bluffsLanded: number;
   bluffsCaught: number;
-  /** Bold bluffs: the streak-scaled gamble stance, tracked apart from the calculated one. */
-  boldBluffs: number;
-  boldLanded: number;
-  favorsTraded: number;
-  contradictions: number;
-  timedOut: number;
+  trades: number;
+  silences: number;
+  missed: number;
+  calledBluffs: number;
+  calledBluffsRight: number;
 }
 
 export interface InterrogationState {
@@ -107,35 +87,43 @@ export interface InterrogationState {
   readonly context: WorldContext;
   readonly caseRef: string;
   readonly sceneLabel: string;
-  readonly prompts: readonly InterrogationPrompt[];
-  activePrompt: PromptState | null;
+  readonly questions: readonly string[];
+  activeQuestion: QuestionState | null;
+  selectedReply: ReplyId | null;
+  speaking: boolean;
+  speakUntilMs: number;
+  pulse: number;
+  pulseTarget: number;
+  pulseVelocity: number;
+  pulseError: number;
+  pulseSamples: number;
+  heldConfirm: boolean;
+  bluffCalled: boolean;
+  facts: string[];
   consistency: number;
   stress: number;
   suspicion: number;
-  /** Public standing carried into a press room; answers can repair or spend it. */
   reputation: number;
-  /** Attention already on the story; a bad answer feeds it. */
   pressHeat: number;
-  /** 0–100 trail left by traded favours; a full ledger exposes the room. */
   quidProQuo: number;
   speed: 1 | 2;
-  promptTimerMs: number;
+  questionTimerMs: number;
   elapsedMs: number;
-  nextPromptId: number;
+  nextQuestionId: number;
+  questionIndex: number;
   stats: InterrogationStats;
-  /** Streak, momentum and bold-bluff ledger for the shared risk loop. */
-  risk: RiskTrack;
-  history: AnswerRecord[];
   status: string;
   lastOutcome: 'neutral' | 'good' | 'bad';
   finished: boolean;
   reason: InterrogationEnding | null;
+  caughtInLie: boolean;
+  initialReputation: number;
 }
 
-const PACING: Readonly<Record<Intensity, { prompt: number; patience: number }>> = {
-  minimal: { prompt: 1.15, patience: 1.2 },
-  standard: { prompt: 1, patience: 1 },
-  intense: { prompt: 0.78, patience: 0.8 },
+const PACING: Readonly<Record<Intensity, { question: number; patience: number }>> = {
+  minimal: { question: 1.15, patience: 1.2 },
+  standard: { question: 1, patience: 1 },
+  intense: { question: 0.78, patience: 0.8 },
 };
 
 export function createInterrogationConfig(input: MinigameInput): InterrogationConfig {
@@ -147,97 +135,153 @@ export function createInterrogationConfig(input: MinigameInput): InterrogationCo
     difficulty,
     intensity,
     sessionSeconds,
-    promptIntervalMs: Math.round(clamp((6000 - difficulty * 1600) * pacing.prompt, 2200, 10000)),
-    patienceMs: Math.round(clamp((11000 - difficulty * 3000) * pacing.patience, 4200, 18000)),
+    questionIntervalMs: Math.round(clamp((5200 - difficulty * 1500) * pacing.question, 2400, 9000)),
+    patienceMs: Math.round(clamp((9000 - difficulty * 2200) * pacing.patience, 4200, 15000)),
     mastery: clamp(input.mastery, 0, 20),
     speedEnabled: sessionSeconds >= INTERROGATION_ASSIST_SECONDS,
   };
 }
 
-/** World context pushes the opening heat: known face and good name cool the room, press heat warms it. */
 export function initialSuspicion(context: WorldContext): number {
   const bias = (context.pressHeat - 50) * 0.2 - (context.clout - 50) * 0.08 - (context.reputation - 50) * 0.08;
   return Math.round(clamp(30 + bias, 10, 60));
 }
 
-/** Build the question pool: the room's own questions plus case-file and bill-clause material. */
-export function buildPrompts(skin: InterrogationSkin, context: WorldContext): InterrogationPrompt[] {
-  const pressureBias = (context.pressHeat - 50) / 400;
-  const prompts: InterrogationPrompt[] = skin.prompts.map((prompt) => ({
-    ...prompt,
-    pressure: clamp01(prompt.pressure + pressureBias),
-  }));
-
-  if (skin.id === 'backroom_lobby') {
-    context.billClauses.slice(0, 3).forEach((clause, index) => {
-      prompts.push({
-        id: `clause_${index}`,
-        text: `Clause ${index + 3}: “${clause}”. Who asked for it?`,
-        kind: 'clause',
-        hasProof: index === 0,
-        pressure: clamp01(0.6 + index * 0.08 + pressureBias),
-        proofHint: `draft bill ${context.caseId}`,
-      });
-    });
+function questionStems(skin: InterrogationSkin): readonly string[] {
+  const contextStems: Record<string, readonly string[]> = {
+    police_interview: [
+      'Where were you between the times in question',
+      'Your phone places you near the scene',
+      'Why did you call your brother at that hour',
+      'A witness says you ran from the yard',
+      'The custody record does not match your account',
+      'You say you were alone, yet two coffees were bought',
+      'The time clock at the print works says otherwise',
+      'You changed your story after seeing the file',
+      'The second statement differs from the first',
+      'You had access to the yard that night',
+      'The car was seen leaving your street',
+      'Your alibi depends on one colleague',
+      'The CCTV timestamp has been altered',
+      'You knew the security code',
+      'The door was opened from inside',
+    ],
+    security_vetting: [
+      'Your travel record has a gap in 1973',
+      'A contact in your file is undeclared',
+      'The overseas trip was not on your form',
+      'Your referees do not agree on dates',
+      'The bank transfer has no stated source',
+      'You met the foreign national twice',
+      'The clearance form is signed but undated',
+      'Your family connection is undisclosed',
+      'The reference letter is copied',
+      'You accessed the file after hours',
+      'The donation came through a shell company',
+      'Your explanation changed between interviews',
+      'The associate is on a watch list',
+      'The flat was paid for in cash',
+      'The travel booking was made in another name',
+    ],
+    press_sting: [
+      'The headline writes itself unless you answer',
+      'You said off the record, then repeated it',
+      'The donor was in the room before the vote',
+      'The expenses claim does not match the receipt',
+      'A source says you approved the story',
+      'The quotation is attributed to you',
+      'The photograph was taken at your flat',
+      'The email was sent from your account',
+      'The payment passed through your company',
+      'You denied meeting them, then met them again',
+      'The press office changed the line twice',
+      'The quote is accurate, you say',
+      'The donation arrived the day after the vote',
+      'The interview was arranged by your aide',
+      'The statement contradicts the recording',
+    ],
+    backroom_lobby: [
+      'Clause four was rewritten overnight',
+      'The whipping list does not match the division record',
+      'The donor was in the room before the vote',
+      'The union block arrived after your promise',
+      'A colleague says there was a trade',
+      'The lobby correspondent has the ledger',
+      'The amendment was not in the draft',
+      'The vote count changed after the meeting',
+      'The constituency mail does not support your line',
+      'The committee minutes are missing a page',
+      'The donor funded the local party too',
+      'The promise was made in a private room',
+      'The bill was tabled without notice',
+      'The vote was whipped after the deal',
+      'The ledger shows a second payment',
+    ],
+    parole_board: [
+      'The victim asked for no contact',
+      'You have no approved address on release',
+      'Two missed drug tests in six months',
+      'Your co-defendant has been writing to you',
+      'The garage offer is still unconfirmed',
+      'The risk assessment is not favourable',
+      'You breached the curfew last month',
+      'The hostel place is not secured',
+      'The employment reference is out of date',
+      'You failed to report on time',
+      'The exclusion zone was entered',
+      'The licence conditions were not met',
+      'The support worker has withdrawn',
+      'The previous release failed',
+      'The board needs a credible plan',
+    ],
+  };
+  const base = (contextStems[skin.id] ?? contextStems.police_interview) as readonly string[];
+  const contexts = [
+    `${humanizeId(skin.id)} ${skin.role}`,
+    humanizeId(skin.id.replace(/_/g, ' ')),
+    `case ${Math.abs(hashText(skin.id)) % 900 + 100}`,
+    `session ${Math.abs(hashText(skin.id + skin.role)) % 90 + 10}`,
+  ];
+  const out: string[] = [];
+  for (let i = 0; i < base.length; i++) {
+    for (let j = 0; j < contexts.length; j++) {
+      out.push(`${base[i]} � ${contexts[j]}.`);
+    }
   }
-
-  const clueProofs = context.forensicClues.slice(0, skin.id === 'backroom_lobby' ? 1 : 2);
-  clueProofs.forEach((clue, index) => {
-    prompts.push({
-      id: `case_clue_${index}`,
-      text: `The file holds ${clue}. Explain that.`,
-      kind: 'evidence',
-      hasProof: true,
-      pressure: clamp01(0.84 + pressureBias),
-      proofHint: clue,
-    });
-  });
-
-  if (skin.id === 'police_interview') {
-    prompts.push({
-      id: 'alibi_check',
-      text: `You say ${context.alibi}. The file already agrees. Walk me through it.`,
-      kind: 'alibi',
-      hasProof: false,
-      pressure: clamp01(0.38 + pressureBias),
-      proofHint: 'corroborated alibi',
-    });
-  }
-
-  if (skin.id === 'security_vetting') {
-    prompts.push({
-      id: 'counterpart_check',
-      text: `${context.counterpart} wants to know who introduced you to your closest contact.`,
-      kind: 'association',
-      hasProof: false,
-      pressure: clamp01(0.52 + pressureBias),
-      proofHint: 'associations register',
-    });
-  }
-
-  return prompts;
+  return out.slice(0, 72);
 }
 
-export function createInterrogationState(
-  input: MinigameInput,
-  skin: InterrogationSkin,
-  rng: RandomStream,
-): InterrogationState {
+function hashText(value: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+export function createInterrogationState(input: MinigameInput, skin: InterrogationSkin, rng: RandomStream): InterrogationState {
   const config = createInterrogationConfig(input);
   const context = readWorldContext(input);
-  const caseRef = `${context.caseId} · ${context.suspectId}`;
-  const sceneLabel =
-    skin.id === 'backroom_lobby'
-      ? `${context.constituency.toUpperCase()} · ${context.constituencyVotes >= 1000 ? `${(context.constituencyVotes / 1000).toFixed(1)}k` : context.constituencyVotes} V. · ${context.billClauses.length} CLAUSES`
-      : `${humanizeId(context.city).toUpperCase()} ${context.year} · ${context.witnessIds.length} WITNESSES · ${context.forensicClues.length} CLUES`;
   const state: InterrogationState = {
     skin,
     config,
     context,
-    caseRef,
-    sceneLabel,
-    prompts: buildPrompts(skin, context),
-    activePrompt: null,
+    caseRef: `${context.caseId} � ${context.suspectId}`,
+    sceneLabel: `${humanizeId(context.city).toUpperCase()} ${context.year} � ${context.witnessIds.length} WITNESSES � ${context.forensicClues.length} CLUES`,
+    questions: questionStems(skin),
+    activeQuestion: null,
+    selectedReply: null,
+    speaking: false,
+    speakUntilMs: 0,
+    pulse: 0.5,
+    pulseTarget: 0.5,
+    pulseVelocity: 0,
+    pulseError: 0,
+    pulseSamples: 0,
+    heldConfirm: false,
+    bluffCalled: false,
+    facts: [],
     consistency: 68,
     stress: 38,
     suspicion: initialSuspicion(context),
@@ -245,578 +289,400 @@ export function createInterrogationState(
     pressHeat: context.pressHeat,
     quidProQuo: 0,
     speed: 1,
-    promptTimerMs: config.promptIntervalMs * 0.3,
+    questionTimerMs: 1200,
     elapsedMs: 0,
-    nextPromptId: 1,
-    stats: {
-      noComment: 0,
-      measuredTruth: 0,
-      deflections: 0,
-      bluffs: 0,
-      bluffsLanded: 0,
-      bluffsCaught: 0,
-      boldBluffs: 0,
-      boldLanded: 0,
-      favorsTraded: 0,
-      contradictions: 0,
-      timedOut: 0,
-    },
-    risk: createRiskTrack(),
-    history: [],
-    status: `${skin.role} takes the seat opposite ${skin.subjectLabel}. ${context.counterpart}. ${caseRef}. The recorder is running.`,
+    nextQuestionId: 1,
+    questionIndex: 0,
+    stats: { truth: 0, deflects: 0, bluffs: 0, bluffsLanded: 0, bluffsCaught: 0, trades: 0, silences: 0, missed: 0, calledBluffs: 0, calledBluffsRight: 0 },
+    status: `${skin.role} takes the seat opposite ${skin.subjectLabel}. ${context.counterpart}. The recorder is running.`,
     lastOutcome: 'neutral',
     finished: false,
     reason: null,
+    caughtInLie: false,
+    initialReputation: context.reputation,
   };
-  spawnPrompt(state, rng);
+  spawnQuestion(state, 0);
   return state;
 }
 
-export function spawnPrompt(state: InterrogationState, rng: RandomStream): PromptState {
-  const prompt = rng.pick(state.prompts);
-  const active: PromptState = {
-    ...prompt,
-    instanceId: state.nextPromptId++,
-    patienceTotalMs: state.config.patienceMs,
-    patienceMs: state.config.patienceMs,
-  };
-  state.activePrompt = active;
-  state.status = `“${active.text}”`;
-  state.lastOutcome = 'neutral';
-  decayMomentum(state.risk, 0.01);
-  return active;
+function actFor(state: InterrogationState): 1 | 2 | 3 {
+  const t = state.elapsedMs / Math.max(1, state.config.sessionSeconds * 1000);
+  return t < 1 / 3 ? 1 : t < 2 / 3 ? 2 : 3;
 }
 
-/** Side-panel tag: case, suspect, city/year and the witness and clue counts behind the room. */
+function hasProofFor(state: InterrogationState, index: number, act: 1 | 2 | 3): boolean {
+  if (act === 1) return index % 5 === 0 && index > 0;
+  if (act === 2) return index % 2 === 0;
+  return index % 3 !== 2;
+}
+
+function pressureFor(act: 1 | 2 | 3, index: number): number {
+  return clamp01(0.32 + act * 0.16 + (index % 7) * 0.035);
+}
+
+export function spawnQuestion(state: InterrogationState, elapsedMs: number): QuestionState {
+  const act = actFor(state);
+  const index = state.questionIndex++;
+  const proof = hasProofFor(state, index, act);
+  const replies: ReplyOption[] = [
+    { id: 'truth', key: 'up', text: 'I was where I said I was.' },
+    { id: 'deflect', key: 'right', text: 'That is not what the record shows.' },
+    { id: 'bluff', key: 'down', text: 'You have nothing on me.' },
+    { id: 'trade', key: 'left', text: 'I can make this easier for both of us.' },
+  ];
+  if (act !== 1) replies.push({ id: 'silence', key: 'back', text: '...' });
+  const question: QuestionState = {
+    instanceId: state.nextQuestionId++,
+    act,
+    text: state.questions[index % state.questions.length]!,
+    replies: replies.slice(0, act === 1 ? 3 : 5),
+    hasProof: proof,
+    proofHint: proof ? `file ${index + 1}` : 'no proof',
+    pressure: pressureFor(act, index),
+    tell: proof ? 'glance' : 'tap',
+    startedAtMs: elapsedMs,
+    patienceMs: state.config.patienceMs,
+    patienceTotalMs: state.config.patienceMs,
+  };
+  state.activeQuestion = question;
+  state.selectedReply = null;
+  state.speaking = false;
+  state.speakUntilMs = 0;
+  state.pulseError = 0;
+  state.pulseSamples = 0;
+  state.bluffCalled = false;
+  state.status = `�${question.text}�`;
+  state.lastOutcome = 'neutral';
+  return question;
+}
+function shift(state: InterrogationState, key: 'consistency' | 'stress' | 'suspicion', amount: number): void {
+  state[key] = clamp(state[key] + amount, 0, 100);
+}
+
+export function callBluff(state: InterrogationState): { ok: boolean; right: boolean } {
+  if (!state.activeQuestion || state.speaking || state.finished) return { ok: false, right: false };
+  const right = !state.activeQuestion.hasProof;
+  state.bluffCalled = true;
+  state.stats.calledBluffs++;
+  if (right) {
+    state.stats.calledBluffsRight++;
+    shift(state, 'suspicion', -7);
+    shift(state, 'consistency', 4);
+    state.status = 'The bluff is called. The folder stays closed.';
+  } else {
+    shift(state, 'suspicion', 9);
+    shift(state, 'consistency', -5);
+    state.status = 'You called it wrong. The proof is real.';
+  }
+  return { ok: true, right };
+}
+
+export function startReply(state: InterrogationState, reply: ReplyId): { ok: boolean } {
+  if (!state.activeQuestion || state.speaking || state.finished) return { ok: false };
+  if (!state.activeQuestion.replies.some((item) => item.id === reply)) return { ok: false };
+  state.selectedReply = reply;
+  state.speaking = true;
+  state.speakUntilMs = state.elapsedMs + 1200;
+  state.pulseError = 0;
+  state.pulseSamples = 0;
+  state.pulse = 0.5;
+  state.pulseVelocity = 0;
+  state.status = reply === 'silence' ? 'You say nothing. The recorder turns.' : 'You speak. Hold the breath line.';
+  return { ok: true };
+}
+
+function resolveAnswer(state: InterrogationState, rng: RandomStream): void {
+  const question = state.activeQuestion;
+  const reply = state.selectedReply;
+  if (!question || !reply) return;
+  const nerve = state.pulseSamples > 0 ? clamp01(1 - state.pulseError / (state.pulseSamples * 0.5)) : 0.5;
+  if (reply === 'truth') {
+    state.stats.truth++;
+    const nerve = state.pulseSamples > 0 ? clamp01(1 - state.pulseError / (state.pulseSamples * 0.5)) : 0.5;
+    if (nerve < 0.30) {
+      shift(state, 'consistency', -8 * (1 - nerve));
+      shift(state, 'suspicion', 10 * (1 - nerve));
+      shift(state, 'stress', 10 * (1 - nerve));
+      state.status = 'The answer slips. The breath is wrong.';
+    } else {
+      shift(state, 'consistency', 1 + state.config.mastery * 0.05 + 7 * nerve * nerve);
+      shift(state, 'suspicion', -(1 + 5 * nerve * nerve));
+      shift(state, 'stress', 0);
+    }
+    if (state.skin.id === 'press_sting') state.reputation = clamp(state.reputation + 3, 0, 100);
+    state.pressHeat = clamp(state.pressHeat - 3, 0, 100);
+    if (state.facts.length < 8) state.facts.push(question.proofHint);
+    state.lastOutcome = 'good';
+    state.status = 'The answer holds. Nothing new is given away.';
+  } else if (reply === 'deflect') {
+    state.stats.deflects++;
+    if (question.hasProof) {
+      shift(state, 'consistency', -6);
+      shift(state, 'suspicion', 8);
+      shift(state, 'stress', 4);
+      state.lastOutcome = 'bad';
+      state.status = 'The file breaks the deflection.';
+    } else {
+      shift(state, 'consistency', -4);
+      shift(state, 'suspicion', 5);
+      shift(state, 'stress', 4);
+      state.lastOutcome = 'neutral';
+      state.status = 'The deflection buys time.';
+    }
+  } else if (reply === 'bluff') {
+    state.stats.bluffs++;
+    const chance = calculatedBluffChance(state, question);
+    if (rng.next() < chance) {
+      state.stats.bluffsLanded++;
+      shift(state, 'suspicion', -11);
+      shift(state, 'consistency', 4);
+      shift(state, 'stress', 5);
+      state.lastOutcome = 'good';
+      state.status = 'The bluff lands. The room leans back.';
+    } else {
+      state.stats.bluffsCaught++;
+      shift(state, 'consistency', -6);
+      shift(state, 'suspicion', 8);
+      shift(state, 'stress', 4);
+      state.caughtInLie = true;
+      state.lastOutcome = 'bad';
+      state.status = 'The bluff is caught.';
+    }
+  } else if (reply === 'trade') {
+    state.stats.trades++;
+    shift(state, 'suspicion', -8);
+    state.quidProQuo = clamp(state.quidProQuo + 12, 0, 100);
+    shift(state, 'stress', -2);
+    if (state.skin.id === 'press_sting') state.reputation = clamp(state.reputation - 2, 0, 100);
+    state.lastOutcome = 'neutral';
+    state.status = 'A favour is traded. The trail lengthens.';
+  } else {
+    state.stats.silences++;
+    shift(state, 'consistency', 2);
+    shift(state, 'suspicion', 4);
+    shift(state, 'stress', 2);
+    state.lastOutcome = 'neutral';
+    state.status = 'Silence is an answer too.';
+  }
+  if (state.bluffCalled) {
+    if (!question.hasProof) {
+      shift(state, 'suspicion', -4);
+      shift(state, 'consistency', 2);
+    } else {
+      shift(state, 'suspicion', 5);
+      shift(state, 'consistency', -3);
+    }
+  }
+  if (nerve < 0.45) {
+    shift(state, 'stress', 8 * (1 - nerve));
+    shift(state, 'consistency', -4 * (1 - nerve));
+    state.status = `${state.status} The breath slipped.`;
+  } else if (nerve > 0.75) {
+    shift(state, 'stress', -2);
+  }
+  state.activeQuestion = null;
+  state.selectedReply = null;
+  state.speaking = false;
+  state.speakUntilMs = 0;
+  state.bluffCalled = false;
+  state.questionTimerMs = state.config.questionIntervalMs;
+}
+export function tickInterrogation(state: InterrogationState, dt: number, rng: RandomStream): { finished: boolean } {
+  if (state.finished) return { finished: true };
+  const speed = state.speed;
+  const step = dt * speed;
+  state.elapsedMs = Math.min(state.config.sessionSeconds * 1000, state.elapsedMs + step);
+
+  if (state.speaking && state.activeQuestion) {
+    const target = 0.5 + 0.34 * Math.sin(state.elapsedMs / 850);
+    const held = state.heldConfirm;
+    state.pulseVelocity += (held ? 0.0000026 : -0.0000013) * step;
+    state.pulseVelocity *= Math.pow(0.985, step / 16);
+    state.pulse = clamp(state.pulse + state.pulseVelocity * step, 0, 1);
+    state.pulseTarget = target;
+    state.pulseError += Math.abs(state.pulse - target) * step;
+    state.pulseSamples += step;
+    if (state.elapsedMs >= state.speakUntilMs) {
+      resolveAnswer(state, rng);
+    }
+  } else if (state.activeQuestion) {
+    state.activeQuestion.patienceMs = Math.max(0, state.activeQuestion.patienceMs - step);
+    if (state.activeQuestion.patienceMs <= 0) {
+      state.stats.missed++;
+      shift(state, 'suspicion', 4);
+      shift(state, 'stress', 2);
+      state.activeQuestion = null;
+      state.questionTimerMs = state.config.questionIntervalMs * 0.6;
+      state.status = 'The window closes. The investigator writes.';
+      state.lastOutcome = 'bad';
+    }
+  } else {
+    state.questionTimerMs = Math.max(0, state.questionTimerMs - step);
+    if (state.questionTimerMs <= 0) spawnQuestion(state, state.elapsedMs);
+  }
+
+  if (state.suspicion >= 100 || state.consistency <= 0) {
+    state.finished = true;
+    state.reason = state.suspicion >= 100 ? 'exposed' : 'collapse';
+    state.status = state.reason === 'exposed' ? 'You are exposed.' : 'The account collapses.';
+  } else if (state.elapsedMs >= state.config.sessionSeconds * 1000) {
+    state.finished = true;
+    state.reason = state.suspicion < 70 && state.consistency > 30 ? 'cleared' : 'exposed';
+    state.status = state.reason === 'cleared' ? 'The interview ends. You are cleared.' : 'The interview ends. You are exposed.';
+  }
+  return { finished: state.finished };
+}
+
+export function toggleInterrogationSpeed(state: InterrogationState): { ok: boolean } {
+  if (!state.config.speedEnabled) return { ok: false };
+  state.speed = state.speed === 1 ? 2 : 1;
+  return { ok: true };
+}
+
+export function interrogationScore(state: InterrogationState): number {
+  const story = state.consistency / 100;
+  const giveaway = 1 - state.suspicion / 100;
+  const nerve = (100 - state.stress) / 100 * clamp01(1 - (state.pulseSamples > 0 ? state.pulseError / (state.pulseSamples * 0.5) : 0.25));
+  const missedPenalty = Math.min(0.35, state.stats.missed * 0.1);
+  return clamp01(0.5 * story + 0.3 * giveaway + 0.2 * nerve - missedPenalty);
+}
+
+export function summarizeInterrogation(state: InterrogationState) {
+  const score = interrogationScore(state);
+  const cleared = state.suspicion < 70 && state.consistency > 30 && !state.caughtInLie ? 1 : 0;
+  const metrics = {
+    consistency: Math.round(state.consistency),
+    stress: Math.round(state.stress),
+    suspicion: Math.round(state.suspicion),
+    reputationNow: Math.round(state.reputation),
+    pressHeatNow: Math.round(state.pressHeat),
+    quidProQuo: Math.round(state.quidProQuo),
+    truth: state.stats.truth,
+    deflects: state.stats.deflects,
+    bluffs: state.stats.bluffs,
+    bluffsLanded: state.stats.bluffsLanded,
+    bluffsCaught: state.stats.bluffsCaught,
+    trades: state.stats.trades,
+    silences: state.stats.silences,
+    missed: state.stats.missed,
+    calledBluffs: state.stats.calledBluffs,
+    calledBluffsRight: state.stats.calledBluffsRight,
+    facts: state.facts.length,
+    pulseError: Math.round((state.pulseSamples > 0 ? state.pulseError / state.pulseSamples : 0) * 1000) / 1000,
+    cleared,
+    sessionSeconds: state.config.sessionSeconds,
+    speed: state.speed,
+  };
+  const incidents = new Set<string>();
+  if (state.caughtInLie) incidents.add('exposed');
+  if (cleared) incidents.add('cleared');
+  if (state.stats.trades > 0) incidents.add('favor_traded');
+  if (state.stats.bluffsLanded > 0) incidents.add('bluff_landed');
+  if (state.stats.bluffsCaught > 0) incidents.add('bluff_missed');
+  return { score, metrics, incidents: [...incidents] };
+}
+
+export function buildInterrogationResult(state: InterrogationState, input: MinigameInput, durationMs: number, autoResolved: boolean) {
+  const summary = summarizeInterrogation(state);
+  const reputationDelta = state.skin.id === 'press_sting' ? state.reputation - state.initialReputation : 0;
+  return {
+    sessionId: input.sessionId,
+    archetype: input.archetype,
+    score: summary.score,
+    grade: gradeForScore(summary.score),
+    completed: true,
+    autoResolved,
+    durationMs: Math.round(durationMs),
+    attributeGains: autoResolved ? {} : Object.fromEntries(state.skin.attributes.map((attr) => [attr, Math.round((0.05 + summary.score * 0.12) * 1000) / 1000])),
+    masteryGain: autoResolved ? 0 : Math.round((0.08 + 0.18 * summary.score) * 1000) / 1000,
+    metrics: { ...summary.metrics, reputationDelta },
+    incidents: summary.incidents,
+    verdict: (summary.metrics.cleared ? 'acquitted' : 'convicted') as 'acquitted' | 'convicted',
+  };
+}
+
+export function answerReply(state: InterrogationState, reply: ReplyId, rng: RandomStream): { ok: boolean } {
+  const ok = startReply(state, reply).ok;
+  if (!ok) return { ok: false };
+  while (state.speaking && state.elapsedMs < state.speakUntilMs) tickInterrogation(state, 16, rng);
+  if (state.speaking) tickInterrogation(state, 16, rng);
+  return { ok: true };
+}
+export const noComment = (state: InterrogationState, rng: RandomStream = { next: () => 0.5 } as RandomStream) => answerReply(state, 'silence', rng);
+export const measuredTruth = (state: InterrogationState, rng: RandomStream = { next: () => 0.5 } as RandomStream) => answerReply(state, 'truth', rng);
+export const deflect = (state: InterrogationState, rng: RandomStream = { next: () => 0.5 } as RandomStream) => answerReply(state, 'deflect', rng);
+export const calculatedBluff = (state: InterrogationState, rng: RandomStream = { next: () => 0.5 } as RandomStream) => answerReply(state, 'bluff', rng);
+export const tradeFavor = (state: InterrogationState, rng: RandomStream = { next: () => 0.5 } as RandomStream) => answerReply(state, 'trade', rng);
+export const bluff = calculatedBluff;
+export function boldBluff(state: InterrogationState, rng: RandomStream): { ok: boolean; contradiction: boolean } {
+  if (!state.activeQuestion || state.speaking || state.finished) return { ok: false, contradiction: false };
+  state.stats.bluffs++;
+  const chance = calculatedBluffChance(state, state.activeQuestion) + 0.12;
+  const landed = rng.next() < chance;
+  if (landed) {
+    state.stats.bluffsLanded++;
+    shift(state, 'suspicion', -14);
+    shift(state, 'consistency', 5);
+    state.lastOutcome = 'good';
+  } else {
+    state.stats.bluffsCaught++;
+    shift(state, 'consistency', -16);
+    shift(state, 'suspicion', 22);
+    state.caughtInLie = true;
+    state.lastOutcome = 'bad';
+  }
+  state.activeQuestion = null;
+  state.selectedReply = null;
+  state.speaking = false;
+  state.questionTimerMs = state.config.questionIntervalMs;
+  state.status = landed ? 'Bold bluff lands.' : 'Bold bluff is caught.';
+  return { ok: true, contradiction: !landed };
+}
+export function executeStance(state: InterrogationState, stance: string, rng: RandomStream): { ok: boolean } {
+  const map: Record<string, ReplyId> = { no_comment: 'silence', measured_truth: 'truth', deflect: 'deflect', calculated_bluff: 'bluff', bluff: 'bluff', trade_favor: 'trade' };
+  const reply = map[stance];
+  if (!reply) return { ok: false };
+  return answerReply(state, reply, rng);
+}
+export function buildPrompts(skin: InterrogationSkin, context: WorldContext): string[] {
+  return [...questionStems(skin)];
+}
 export function interrogationTagLine(state: InterrogationState): string {
   return `${state.caseRef} · ${state.context.counterpart} · ${state.sceneLabel}`;
 }
-
-/** Suspicion at or above this is close to enough; the HUD marks it. */
-export const SUSPICION_DANGER = 70;
-/** Consistency at or below this is close to collapse; the HUD marks it. */
-export const CONSISTENCY_DANGER = 30;
-/** At this trail length the ledger itself exposes the room. */
-export const LEDGER_DANGER = 60;
-
-export type SubjectTone = 'steady' | 'guarded' | 'sweating';
-
-export interface SubjectTell {
-  readonly tone: SubjectTone;
-  readonly label: string;
-  /** Composure, 0–100: the inverse of stress. */
-  readonly composure: number;
-}
-
-/** Composure is how much of the story the subject can still hold together under pressure. */
-export function subjectComposure(state: InterrogationState): number {
-  return Math.round(clamp(100 - state.stress, 0, 100));
-}
-
-/** The subject's tell: the read that decides whether a bluff is worth playing. */
-export function subjectTell(state: InterrogationState): SubjectTell {
+export function subjectComposure(state: InterrogationState): number { return Math.round(clamp(100 - state.stress, 0, 100)); }
+export function subjectTell(state: InterrogationState): { tone: 'steady' | 'guarded' | 'sweating'; label: string; composure: number } {
   const composure = subjectComposure(state);
-  if (state.stress >= 66 || state.suspicion >= 66) {
-    return { tone: 'sweating', label: 'SWEATING', composure };
-  }
-  if (state.stress >= 42 || state.suspicion >= 45) {
-    return { tone: 'guarded', label: 'GUARDED', composure };
-  }
+  if (state.stress >= 66 || state.suspicion >= 66) return { tone: 'sweating', label: 'SWEATING', composure };
+  if (state.stress >= 42 || state.suspicion >= 45) return { tone: 'guarded', label: 'GUARDED', composure };
   return { tone: 'steady', label: 'STEADY', composure };
 }
-
-export type BoardLeanLabel = 'LEANING RELEASE' | 'UNDECIDED' | 'LEANING DENY';
-
-export interface BoardLean {
-  /** 0–100: how much the board is inclined to deny. */
-  readonly deny: number;
-  readonly label: BoardLeanLabel;
-}
-
-/**
- * A parole board reads the same three dials differently: a consistent, calm account is the release
- * plan, while suspicion and stress read as risk. The HUD shows this instead of a generic stress bar.
- */
-export function boardLean(state: InterrogationState): BoardLean {
-  const deny = Math.round(
-    clamp(
-      52 +
-        (state.suspicion - 45) * 0.7 +
-        (state.stress - 40) * 0.35 -
-        (state.consistency - 60) * 0.5 +
-        (state.quidProQuo >= LEDGER_DANGER ? 10 : 0),
-      0,
-      100,
-    ),
-  );
+export const SUSPICION_DANGER = 70;
+export const CONSISTENCY_DANGER = 30;
+export const LEDGER_DANGER = 60;
+export function boardLean(state: InterrogationState): { deny: number; label: 'LEANING RELEASE' | 'UNDECIDED' | 'LEANING DENY' } {
+  const deny = Math.round(clamp(52 + (state.suspicion - 45) * 0.7 + (state.stress - 40) * 0.35 - (state.consistency - 60) * 0.5 + (state.quidProQuo >= LEDGER_DANGER ? 10 : 0), 0, 100));
   return { deny, label: deny >= 66 ? 'LEANING DENY' : deny >= 38 ? 'UNDECIDED' : 'LEANING RELEASE' };
 }
-
-/** Chance a calculated bluff lands. The canvas shows this exact number, so the HUD cannot lie. */
-export function calculatedBluffChance(state: InterrogationState, prompt: PromptState): number {
-  const timing = clamp01(prompt.patienceMs / Math.max(1, prompt.patienceTotalMs));
-  const base =
-    0.12 +
-    ((100 - state.stress) / 100) * 0.32 +
-    (state.consistency / 100) * 0.2 +
-    (state.config.mastery / 20) * 0.1 +
-    (1 - state.config.difficulty) * 0.08 +
-    timing * 0.05 -
-    prompt.pressure * 0.18;
-  return clamp01(prompt.hasProof ? base * 0.12 : base);
-}
-
-/** Chance the bold bluff lands, before the streak lift is applied. */
-export function boldBluffChance(state: InterrogationState, prompt: PromptState): number {
-  const leverage = state.context.clout / 100;
-  const base =
-    0.3 +
-    leverage * 0.12 +
-    (state.stress / 100) * 0.08 -
-    prompt.pressure * 0.26 -
-    (prompt.hasProof ? 0.26 : 0) -
-    state.config.difficulty * 0.08;
-  return clamp01(base);
-}
-
-export type BluffRead = 'strong' | 'even' | 'thin' | 'suicidal';
-
-/** Plain read of a bluff chance, and whether hard proof turns it into a trap. */
-export function bluffRead(chance: number, hasProof = false): BluffRead {
-  if (hasProof) return 'suicidal';
-  if (chance >= 0.55) return 'strong';
-  if (chance >= 0.32) return 'even';
-  return 'thin';
-}
-
-/** Leverage line: the proof, clauses and ledger the room can actually see. */
-export function leverageTag(state: InterrogationState, prompt: PromptState | null): string {
-  const parts: string[] = [];
-  if (prompt?.hasProof) parts.push(`PROOF ${prompt.proofHint.toUpperCase()}`);
-  else parts.push('NO PROOF');
+export function leverageTag(state: InterrogationState, _question: QuestionState | null): string {
+  const parts = [state.activeQuestion?.hasProof ? `PROOF ${state.activeQuestion.proofHint.toUpperCase()}` : 'NO PROOF'];
   if (state.skin.id === 'backroom_lobby') parts.push(`${state.context.billClauses.length} CLAUSES`);
   if (state.skin.id === 'parole_board') parts.push(`BOARD ${boardLean(state).deny}%`);
   parts.push(state.quidProQuo >= LEDGER_DANGER ? 'LEDGER HOT' : 'LEDGER CLEAN');
   return parts.join(' · ');
 }
-
-export function availableStances(): readonly InterrogationStance[] {
-  return ['no_comment', 'measured_truth', 'deflect', 'calculated_bluff', 'bluff', 'trade_favor'];
+export function calculatedBluffChance(state: InterrogationState, question: QuestionState): number {
+  const base = 0.18 + ((100 - state.stress) / 100) * 0.3 + (state.consistency / 100) * 0.18 + (state.config.mastery / 20) * 0.1 + (1 - state.config.difficulty) * 0.08 - question.pressure * 0.2;
+  return clamp01(question.hasProof ? base * 0.1 : base);
 }
-
-export { stanceLabel };
-
-function shift(state: InterrogationState, key: 'consistency' | 'stress' | 'suspicion', amount: number): void {
-  state[key] = clamp(state[key] + amount, 0, 100);
+export function bluffRead(chance: number, hasProof = false): 'strong' | 'even' | 'thin' | 'suicidal' {
+  if (hasProof) return 'suicidal';
+  if (chance >= 0.55) return 'strong';
+  if (chance >= 0.32) return 'even';
+  return 'thin';
 }
+export type { InterrogationStance } from './skins';
 
-/** Press rooms carry two more dials: the public name and the heat already on the story. */
-function shiftMedia(state: InterrogationState, reputation: number, pressHeat: number): void {
-  state.reputation = clamp(state.reputation + reputation, 0, 100);
-  state.pressHeat = clamp(state.pressHeat + pressHeat, 0, 100);
-}
-
-function finish(state: InterrogationState, reason: InterrogationEnding): void {
-  state.finished = true;
-  state.reason = reason;
-  state.status =
-    reason === 'exposed'
-      ? 'The investigator has enough. You are exposed.'
-      : reason === 'collapse'
-        ? 'Your account has fallen apart.'
-        : 'The interview ends. The record is what it is.';
-  state.lastOutcome = reason === 'cleared' ? 'neutral' : 'bad';
-}
-
-export interface StanceOutcome {
-  readonly ok: boolean;
-  readonly stance: InterrogationStance;
-  readonly message: string;
-  readonly contradiction: boolean;
-}
-
-function reject(state: InterrogationState, stance: InterrogationStance, message: string): StanceOutcome {
-  state.status = message;
-  state.lastOutcome = 'bad';
-  return { ok: false, stance, message, contradiction: false };
-}
-
-function recordAnswer(
-  state: InterrogationState,
-  stance: InterrogationStance,
-  prompt: PromptState,
-  contradiction: boolean,
-): void {
-  state.activePrompt = null;
-  state.promptTimerMs = state.config.promptIntervalMs;
-  state.history.push({
-    promptId: prompt.instanceId,
-    stance,
-    consistency: round2(state.consistency),
-    stress: round2(state.stress),
-    suspicion: round2(state.suspicion),
-    contradiction,
-  });
-  if (state.history.length > 30) state.history.shift();
-  if (state.suspicion >= 100) finish(state, 'exposed');
-  else if (state.consistency <= 0) finish(state, 'collapse');
-}
-
-/** Say nothing. Safe on the record, but the investigator reads evasion. */
-export function noComment(state: InterrogationState): StanceOutcome {
-  if (state.finished) return reject(state, 'no_comment', 'The interview is over.');
-  const prompt = state.activePrompt;
-  if (!prompt) return reject(state, 'no_comment', 'No question is live.');
-  shift(state, 'consistency', 1);
-  shift(state, 'stress', -5);
-  shift(state, 'suspicion', 3 + (prompt.hasProof ? 2 : 0));
-  shiftMedia(state, 0, 1);
-  state.stats.noComment += 1;
-  decayMomentum(state.risk, 0.03);
-  state.status = 'No comment. The solicitor’s note is clean; the silence is not.';
-  state.lastOutcome = 'neutral';
-  recordAnswer(state, 'no_comment', prompt, false);
-  return { ok: true, stance: 'no_comment', message: state.status, contradiction: false };
-}
-
-/** Answer carefully. The strongest stance when you can keep the account straight. */
-export function measuredTruth(state: InterrogationState): StanceOutcome {
-  if (state.finished) return reject(state, 'measured_truth', 'The interview is over.');
-  const prompt = state.activePrompt;
-  if (!prompt) return reject(state, 'measured_truth', 'No question is live.');
-  shift(state, 'consistency', 7 + (prompt.hasProof ? 3 : 0));
-  shift(state, 'suspicion', -5);
-  shift(state, 'stress', 6);
-  shiftMedia(state, 1, -3);
-  state.stats.measuredTruth += 1;
-  awardStreak(state.risk, 0.9);
-  state.status = prompt.hasProof
-    ? 'You meet the document head-on. The account holds.'
-    : 'You give a measured answer. The investigator writes it down.';
-  state.lastOutcome = 'good';
-  recordAnswer(state, 'measured_truth', prompt, false);
-  return { ok: true, stance: 'measured_truth', message: state.status, contradiction: false };
-}
-
-/** Turn the question aside. Low stress, but proof turns a deflection into a contradiction. */
-export function deflect(state: InterrogationState): StanceOutcome {
-  if (state.finished) return reject(state, 'deflect', 'The interview is over.');
-  const prompt = state.activePrompt;
-  if (!prompt) return reject(state, 'deflect', 'No question is live.');
-  const contradiction = prompt.hasProof;
-  shift(state, 'stress', -7);
-  shift(state, 'consistency', contradiction ? -9 : -3);
-  shift(state, 'suspicion', contradiction ? 9 : 4);
-  shiftMedia(state, -1, contradiction ? 5 : 3);
-  state.stats.deflections += 1;
-  if (contradiction) {
-    state.stats.contradictions += 1;
-    breakStreak(state.risk, 1);
-  } else {
-    decayMomentum(state.risk, 0.03);
-  }
-  state.status = contradiction
-    ? 'You dodge the document. The investigator sets it down and marks the contradiction.'
-    : 'You turn the question aside; the room lets it go for now.';
-  state.lastOutcome = contradiction ? 'bad' : 'neutral';
-  recordAnswer(state, 'deflect', prompt, contradiction);
-  return { ok: true, stance: 'deflect', message: state.status, contradiction };
-}
-
-/** The calculated bluff: big relief if it lands, a disaster if the investigator has proof. */
-export function calculatedBluff(state: InterrogationState, rng: RandomStream): StanceOutcome {
-  if (state.finished) return reject(state, 'calculated_bluff', 'The interview is over.');
-  const prompt = state.activePrompt;
-  if (!prompt) return reject(state, 'calculated_bluff', 'No question is live.');
-  const chance = calculatedBluffChance(state, prompt);
-  state.stats.bluffs += 1;
-  if (rng.next() < chance) {
-    shift(state, 'suspicion', -9);
-    shift(state, 'consistency', 3);
-    shift(state, 'stress', 9);
-    shiftMedia(state, 1, -2);
-    state.stats.bluffsLanded += 1;
-    awardStreak(state.risk, 1.2);
-    state.status = 'The bluff lands. The investigator changes tack.';
-    state.lastOutcome = 'good';
-    recordAnswer(state, 'calculated_bluff', prompt, false);
-    return { ok: true, stance: 'calculated_bluff', message: state.status, contradiction: false };
-  }
-  shift(state, 'suspicion', 15);
-  shift(state, 'consistency', -11);
-  shift(state, 'stress', 12);
-  shiftMedia(state, -3, 7);
-  state.stats.bluffsCaught += 1;
-  state.stats.contradictions += 1;
-  breakStreak(state.risk, 1.3);
-  state.status = prompt.hasProof
-    ? 'The investigator produces the proof. Your bluff is caught cold.'
-    : 'The bluff does not hold. The investigator circles back.';
-  state.lastOutcome = 'bad';
-  recordAnswer(state, 'calculated_bluff', prompt, true);
-  return { ok: true, stance: 'calculated_bluff', message: state.status, contradiction: true };
-}
-
-/**
- * Call in a favour and trade a vote. Cheap on the record, expensive in the ledger: every trade
- * adds a quid-pro-quo trail, and a room holding hard proof doubles it. At 100 the trail exposes you.
- */
-export function tradeFavor(state: InterrogationState): StanceOutcome {
-  if (state.finished) return reject(state, 'trade_favor', 'The interview is over.');
-  const prompt = state.activePrompt;
-  if (!prompt) return reject(state, 'trade_favor', 'No question is live.');
-  const backroom = state.skin.id === 'backroom_lobby';
-  const leverage = state.context.clout / 100;
-  const risk = (prompt.hasProof ? 14 : 7) * (backroom ? 1.35 : 1) * (1.2 - leverage * 0.4);
-  state.quidProQuo = clamp(state.quidProQuo + risk, 0, 100);
-  shift(state, 'consistency', backroom ? 3 : 1);
-  shift(state, 'stress', -4);
-  shift(state, 'suspicion', -(6 + leverage * 4));
-  shiftMedia(state, -2, backroom ? 4 : 2);
-  state.stats.favorsTraded += 1;
-  if (state.quidProQuo >= 60) breakStreak(state.risk, 0.8);
-  else decayMomentum(state.risk, 0.02);
-  state.status = backroom
-    ? 'A vote for a vote. The ledger in the room is thicker than the one on the table.'
-    : 'You call in an old favour. Somebody will remember the price.';
-  state.lastOutcome = state.quidProQuo > 55 ? 'bad' : 'neutral';
-  recordAnswer(state, 'trade_favor', prompt, prompt.hasProof);
-  if (state.quidProQuo >= 100 && !state.finished) {
-    finish(state, 'exposed');
-    state.status = 'The favour ledger surfaces. The room was never off the record.';
-  }
-  return { ok: true, stance: 'trade_favor', message: state.status, contradiction: prompt.hasProof };
-}
-
-/**
- * The bold bluff: the streak-scaled gamble. It reads as confidence, costs the ledger a little and
- * swings suspicion hard either way. Hard proof in the room and a thin account (consistency < 18)
- * shut it down, so it is never a free roll.
- */
-export function boldBluff(state: InterrogationState, rng: RandomStream): StanceOutcome {
-  if (state.finished) return reject(state, 'bluff', 'The interview is over.');
-  const prompt = state.activePrompt;
-  if (!prompt) return reject(state, 'bluff', 'No question is live.');
-  if (state.consistency < 18) return reject(state, 'bluff', 'The account is too thin to bluff.');
-
-  const roll = resolveGamble(state.risk, rng, boldBluffChance(state, prompt), { floor: 0.18, ceiling: 0.7 });
-  state.stats.boldBluffs += 1;
-
-  if (roll.win) {
-    state.stats.boldLanded += 1;
-    shift(state, 'suspicion', -(12 + 6 * roll.multiplier));
-    shift(state, 'consistency', 4);
-    shift(state, 'stress', 10);
-    shiftMedia(state, 1, -1);
-    state.quidProQuo = clamp(state.quidProQuo + 4, 0, 100);
-    state.status = `You bluff the room and it holds. The investigator changes tack (${Math.round(roll.chance * 100)}% play).`;
-    state.lastOutcome = 'good';
-    recordAnswer(state, 'bluff', prompt, false);
-    return { ok: true, stance: 'bluff', message: state.status, contradiction: false };
-  }
-
-  shift(state, 'suspicion', 18);
-  shift(state, 'consistency', -14);
-  shift(state, 'stress', 14);
-  shiftMedia(state, -3, 8);
-  state.quidProQuo = clamp(state.quidProQuo + 9, 0, 100);
-  if (prompt.hasProof) state.stats.contradictions += 1;
-  state.status = prompt.hasProof
-    ? 'You swing. The proof is already on the table and the room closes around it.'
-    : 'The bold answer does not survive the follow-up. The investigator circles back.';
-  state.lastOutcome = 'bad';
-  recordAnswer(state, 'bluff', prompt, prompt.hasProof);
-  return { ok: true, stance: 'bluff', message: state.status, contradiction: prompt.hasProof };
-}
-
-export function executeStance(
-  state: InterrogationState,
-  stance: InterrogationStance,
-  rng: RandomStream,
-): StanceOutcome {
-  switch (stance) {
-    case 'no_comment':
-      return noComment(state);
-    case 'measured_truth':
-      return measuredTruth(state);
-    case 'deflect':
-      return deflect(state);
-    case 'calculated_bluff':
-      return calculatedBluff(state, rng);
-    case 'bluff':
-      return boldBluff(state, rng);
-    case 'trade_favor':
-      return tradeFavor(state);
-  }
-}
-
-/** Speed and pause are host controls; this is the deterministic 1×/2× toggle for long sessions. */
-export function toggleInterrogationSpeed(state: InterrogationState): StanceOutcome {
-  if (!state.config.speedEnabled) return reject(state, 'measured_truth', 'Short interview: speed control locked.');
-  state.speed = state.speed === 1 ? 2 : 1;
-  state.status = `Interview speed ${state.speed}×.`;
-  return { ok: true, stance: 'measured_truth', message: state.status, contradiction: false };
-}
-
-function timeoutPrompt(state: InterrogationState): void {
-  const prompt = state.activePrompt;
-  if (!prompt) return;
-  state.activePrompt = null;
-  state.promptTimerMs = state.config.promptIntervalMs;
-  shift(state, 'suspicion', 5);
-  shift(state, 'stress', 6);
-  shift(state, 'consistency', -3);
-  shiftMedia(state, -1, 2);
-  state.stats.timedOut += 1;
-  breakStreak(state.risk, 0.8);
-  state.status = 'You hesitate too long. The investigator fills the silence.';
-  state.lastOutcome = 'bad';
-}
-
-export function tickInterrogation(
-  state: InterrogationState,
-  deltaMs: number,
-  rng: RandomStream,
-): { finished: boolean; reason: InterrogationEnding | null } {
-  if (state.finished) return { finished: true, reason: state.reason };
-  const step = clamp(Number.isFinite(deltaMs) ? deltaMs : 0, 0, MAX_INTERROGATION_STEP_MS) * state.speed;
-  if (step <= 0) return { finished: false, reason: null };
-  state.elapsedMs += step;
-
-  if (state.activePrompt) {
-    state.activePrompt.patienceMs = Math.max(0, state.activePrompt.patienceMs - step);
-    if (state.activePrompt.patienceMs <= 0) timeoutPrompt(state);
-  } else {
-    state.promptTimerMs -= step;
-    if (state.promptTimerMs <= 0) {
-      spawnPrompt(state, rng);
-      state.promptTimerMs = state.config.promptIntervalMs * (0.82 + rng.next() * 0.4);
-    }
-  }
-
-  if (state.suspicion >= 100) {
-    finish(state, 'exposed');
-    return { finished: true, reason: 'exposed' };
-  }
-  if (state.consistency <= 0) {
-    finish(state, 'collapse');
-    return { finished: true, reason: 'collapse' };
-  }
-  if (state.elapsedMs >= state.config.sessionSeconds * 1000) {
-    finish(state, 'cleared');
-    return { finished: true, reason: 'cleared' };
-  }
-  return { finished: false, reason: null };
-}
-
-export function interrogationScore(state: InterrogationState): number {
-  const suspicion = 1 - clamp01(state.suspicion / 100);
-  const consistency = clamp01(state.consistency / 100);
-  const composure = 1 - clamp01(state.stress / 100);
-  const answered =
-    state.stats.noComment +
-    state.stats.measuredTruth +
-    state.stats.deflections +
-    state.stats.bluffs;
-  const responseRate = clamp01(answered / Math.max(1, answered + state.stats.timedOut));
-  const cleanLedger = 1 - clamp01(state.quidProQuo / 100);
-  const base = 0.45 * suspicion + 0.22 * consistency + 0.13 * composure + 0.1 * responseRate + 0.1 * cleanLedger;
-  if (state.skin.id !== 'press_sting') return clamp01(base);
-  // A press sting is not only a clean record: the name and the story's heat are part of the result.
-  return clamp01(base * 0.85 + 0.08 * (state.reputation / 100) + 0.07 * (1 - state.pressHeat / 100));
-}
-
-export interface InterrogationSummary {
-  score: number;
-  metrics: Record<string, number>;
-  incidents: string[];
-  masteryGain: number;
-}
-
-export function summarizeInterrogation(state: InterrogationState): InterrogationSummary {
-  const score = round3(interrogationScore(state));
-  const incidents: string[] = [];
-  if (state.reason === 'cleared') incidents.push('cleared');
-  if (state.reason === 'exposed') incidents.push('exposed');
-  if (state.reason === 'collapse') incidents.push('account_collapsed');
-  if (state.stats.bluffsLanded > 0) incidents.push('bluff_landed');
-  if (state.stats.bluffsCaught > 0) incidents.push('bluff_caught');
-  if (state.stats.favorsTraded > 0) incidents.push('favor_traded');
-  if (state.quidProQuo >= 60) incidents.push('quid_pro_quo_risk');
-  if (state.stats.contradictions > 0) incidents.push('contradiction');
-  if (state.stats.timedOut > 0) incidents.push('hesitated');
-  if (state.stats.measuredTruth >= 3) incidents.push('steady_account');
-  for (const extra of riskIncidents(state.risk)) {
-    if (!incidents.includes(extra)) incidents.push(extra);
-  }
-  return {
-    score,
-    metrics: {
-      ...riskMetrics(state.risk),
-      boldBluffs: state.stats.boldBluffs,
-      boldLanded: state.stats.boldLanded,
-      boldCaught: state.stats.boldBluffs - state.stats.boldLanded,
-      consistency: round2(state.consistency),
-      stress: round2(state.stress),
-      suspicion: round2(state.suspicion),
-      noComment: state.stats.noComment,
-      measuredTruth: state.stats.measuredTruth,
-      deflections: state.stats.deflections,
-      bluffs: state.stats.bluffs,
-      bluffsLanded: state.stats.bluffsLanded,
-      bluffsCaught: state.stats.bluffsCaught,
-      favorsTraded: state.stats.favorsTraded,
-      quidProQuo: round2(state.quidProQuo),
-      clout: state.context.clout,
-      reputation: state.context.reputation,
-      pressHeat: state.context.pressHeat,
-      reputationNow: round2(state.reputation),
-      pressHeatNow: round2(state.pressHeat),
-      witnesses: state.context.witnessIds.length,
-      clauses: state.context.billClauses.length,
-      contradictions: state.stats.contradictions,
-      timedOut: state.stats.timedOut,
-      elapsedSeconds: Math.round(state.elapsedMs / 1000),
-      sessionSeconds: state.config.sessionSeconds,
-      speed: state.speed,
-      cleared: state.reason === 'cleared' ? 1 : 0,
-    },
-    incidents,
-    masteryGain: round3(clamp01(0.1 + 0.25 * score)),
-  };
-}
-
-export function buildInterrogationResult(
-  state: InterrogationState,
-  input: MinigameInput,
-  durationMs: number,
-  autoResolved: boolean,
-): MinigameResult {
-  const summary = summarizeInterrogation(state);
-  const score = autoResolved ? Math.min(AUTO_RESOLVE_SCORE_CAP, summary.score) : summary.score;
-  const gains: Partial<Record<string, number>> = {};
-  if (!autoResolved) {
-    for (const attribute of state.skin.attributes) gains[attribute] = round3(0.05 + 0.3 * score);
-  }
-  return MinigameResultSchema.parse({
-    sessionId: input.sessionId,
-    archetype: input.archetype,
-    score,
-    grade: gradeForScore(score),
-    completed: true,
-    autoResolved,
-    durationMs: Math.max(0, Math.round(durationMs)),
-    attributeGains: gains as MinigameResult['attributeGains'],
-    masteryGain: autoResolved ? Math.min(summary.masteryGain, round3(0.1 + 0.25 * score)) : summary.masteryGain,
-    metrics: summary.metrics,
-    incidents: summary.incidents,
-  });
-}
-
-export function createSessionState(
-  input: MinigameInput,
-  rng: RandomStream,
-): { skin: InterrogationSkin; state: InterrogationState } {
-  const skin = resolveInterrogationSkin(input);
-  return { skin, state: createInterrogationState(input, skin, rng) };
+export function spawnPrompt(state: InterrogationState, elapsedMs = state.elapsedMs): QuestionState {
+  return spawnQuestion(state, elapsedMs);
 }
