@@ -1,4 +1,5 @@
 /** The Run — the last picture: where it all ended up, and what they thought of you. Drawn from the side, on a 1280 by 720 stage. */
+import { byCity } from '../../world/countries';
 import { drawPerson, drawSpeechBubble, mixColor, type LookOptions, type PoseName } from '../kit';
 import { hash01 } from './city';
 import { drawSide } from './drawVehicles';
@@ -17,7 +18,7 @@ export function drawEnding(ctx: Ctx, s: RunState, L: Look, w: number, h: number)
   if (L.night) { for (let i = 0; i < 40; i++) dot(ctx, x0 + hash01(i) * wide, y0 + hash01(i + 90) * 300, 1.4 + hash01(i + 9) * 1.4, 'rgba(255,250,220,0.8)'); ctx.fillStyle = '#f6efcf'; ctx.beginPath(); ctx.arc(1080, 96, 38, 0.35, 4.36); ctx.quadraticCurveTo(1050, 108, 1115.7, 109); ctx.fill(); }
   else if (won) { ctx.save(); ctx.translate(1050, 130); ctx.fillStyle = 'rgba(255,240,180,0.5)'; for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillRect(60, -5 + Math.sin(T * 3 + i) * 2, 34, 9); } dot(ctx, 0, 0, 48, '#ffe28a'); ctx.restore(); }
   // Rooftops behind.
-  for (let i = 0; i < Math.ceil(wide / 92) + 1; i++) { const a = x0 + i * 92; const bh = 120 + hash01(i * 7 + 3) * (L.city === 'new_york' ? 240 : 90); const c = mixColor(pick(L.bricks, i), dark ? '#4a5266' : '#c3d2d6', 0.5); ctx.fillStyle = c; ctx.fillRect(a, FLOOR - bh, 94, bh); ctx.fillStyle = shade(c, -0.12); if (L.city === 'new_york') ctx.fillRect(a, FLOOR - bh, 94, 7); else { ctx.beginPath(); ctx.moveTo(a - 4, FLOOR - bh); ctx.lineTo(a + 47, FLOOR - bh - 34); ctx.lineTo(a + 98, FLOOR - bh); ctx.fill(); } ctx.fillStyle = L.night ? '#ffd98a' : 'rgba(255,255,255,0.4)'; for (let q = 0; q < 6; q++) if (!L.night || hash01(i * 11 + q) < 0.4) ctx.fillRect(a + 14 + (q % 2) * 42, FLOOR - bh + 18 + Math.floor(q / 2) * 34, 20, 18); }
+  for (let i = 0; i < Math.ceil(wide / 92) + 1; i++) { const a = x0 + i * 92; const bh = 120 + hash01(i * 7 + 3) * (byCity(L.city, { london: 90, new_york: 240, berlin: 90 })); const c = mixColor(pick(L.bricks, i), dark ? '#4a5266' : '#c3d2d6', 0.5); ctx.fillStyle = c; ctx.fillRect(a, FLOOR - bh, 94, bh); ctx.fillStyle = shade(c, -0.12); if (byCity(L.city, { london: false, new_york: true, berlin: false })) ctx.fillRect(a, FLOOR - bh, 94, 7); else { ctx.beginPath(); ctx.moveTo(a - 4, FLOOR - bh); ctx.lineTo(a + 47, FLOOR - bh - 34); ctx.lineTo(a + 98, FLOOR - bh); ctx.fill(); } ctx.fillStyle = L.night ? '#ffd98a' : 'rgba(255,255,255,0.4)'; for (let q = 0; q < 6; q++) if (!L.night || hash01(i * 11 + q) < 0.4) ctx.fillRect(a + 14 + (q % 2) * 42, FLOOR - bh + 18 + Math.floor(q / 2) * 34, 20, 18); }
   if (id !== 'school_sports') { ctx.fillStyle = L.pave; ctx.fillRect(x0, FLOOR - 26, wide, 40); ctx.fillStyle = L.kerb; ctx.fillRect(x0, FLOOR + 10, wide, 6); }
   ctx.fillStyle = L.road; ctx.fillRect(x0, FLOOR + 16, wide, tall); ctx.fillStyle = L.line; for (let i = 0; i < wide / 120 + 1; i++) ctx.fillRect(x0 + i * 120, FLOOR + 84, 62, 7);
 

@@ -1,4 +1,5 @@
 /** The Run — colours of a city in a year, and the camera that looks down on it. Pure functions. */
+import { byCity } from '../../world/countries';
 import { hudColorsFrom, mixColor, pickPalette, shadeColor, type HudColors, type KitPalette } from '../kit';
 import { type City, hash01 } from './city';
 import { CAR_AT, type RunState } from './state';
@@ -29,7 +30,7 @@ export function lookOf(city: City['key'], year: number, night: boolean): Look {
   const soot = d === 0 ? 0.24 : d === 1 ? 0.12 : 0; const clean = d >= 5 ? 0.14 : 0;
   const age = (c: string): string => { const a = clean ? mixColor(c, '#efe9dc', clean) : mixColor(c, '#3f3a36', soot); const b = d === 2 ? mixColor(a, '#c07a35', 0.12) : d === 3 ? mixColor(a, '#6a5a86', 0.1) : a; return night ? mixColor(b, '#0c1230', 0.62) : b; };
   const flat = (c: string): string => (d === 2 ? mixColor(c, '#b98a4a', 0.1) : c);
-  const ny = city === 'new_york'; const berlin = city === 'berlin';
+  const ny = byCity(city, { london: false, new_york: true, berlin: false }); const berlin = byCity(city, { london: false, new_york: false, berlin: true });
   return {
     year, city, night, kit, hud: hudColorsFrom(kit),
     road: ROADS[d]!, patch: shadeColor(ROADS[d]!, 0.94), line: ny && d >= 2 ? '#e2c552' : '#e9e4d2',

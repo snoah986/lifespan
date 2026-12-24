@@ -56,8 +56,8 @@ export function buildCity(key: City['key'], year: number, rng: () => number): Ci
   for (let i = 0; i < LINES; i++) {
     xs.push(x); ys.push(y);
     // New York's blocks are long and regular; London's are whatever the last six centuries left.
-    x += key === 'new_york' ? 860 : 660 + Math.floor(rng() * 6) * 44;
-    y += key === 'new_york' ? 640 : 640 + Math.floor(rng() * 6) * 40;
+    x += byCity(key, { london: false, new_york: true, berlin: false }) ? 860 : 660 + Math.floor(rng() * 6) * 44;
+    y += byCity(key, { london: false, new_york: true, berlin: false }) ? 640 : 640 + Math.floor(rng() * 6) * 40;
     vHalf.push(i % 3 === vAvenue ? AVENUE_HALF : STREET_HALF);
     hHalf.push(i % 3 === hAvenue ? AVENUE_HALF : STREET_HALF);
   }
@@ -77,7 +77,7 @@ export function buildCity(key: City['key'], year: number, rng: () => number): Ci
   for (let j = 0; j < LINES; j++) for (let i = 0; i < LINES; i++) {
     const wide = (vHalf[i]! > STREET_HALF ? 1 : 0) + (hHalf[j]! > STREET_HALF ? 1 : 0);
     const inner = i > 0 && j > 0 && i < LINES - 1 && j < LINES - 1;
-    addNode(xs[i]!, ys[j]!, false, inner && wide > 0, key === 'london' && inner && wide === 0 && rng() < 0.45);
+    addNode(xs[i]!, ys[j]!, false, inner && wide > 0, byCity(key, { london: true, new_york: false, berlin: false }) && inner && wide === 0 && rng() < 0.45);
   }
   const at = (i: number, j: number): number => j * LINES + i;
 
@@ -85,9 +85,11 @@ export function buildCity(key: City['key'], year: number, rng: () => number): Ci
   const blocks: Block[] = []; const blockAt = new Map<number, Block>();
   const cuts = new Map<string, number>();
   const parkI = 1 + Math.floor(rng() * (LINES - 3)); const parkJ = 1 + Math.floor(rng() * (LINES - 3));
-  const themes: readonly Theme[] = key === 'new_york'
-    ? ['shops', 'flats', 'flats', 'shops', 'works', year >= 1958 ? 'towers' : 'flats', 'market']
-    : ['terrace', 'terrace', 'shops', 'shops', 'works', 'market', year >= 1958 ? 'towers' : 'terrace', 'square', key === 'berlin' ? 'flats' : 'terrace'];
+  const themes: readonly Theme[] = byCity(key, {
+    london: ['terrace', 'terrace', 'shops', 'shops', 'works', 'market', year >= 1958 ? 'towers' : 'terrace', 'square', 'terrace'],
+    new_york: ['shops', 'flats', 'flats', 'shops', 'works', year >= 1958 ? 'towers' : 'flats', 'market'],
+    berlin: ['terrace', 'terrace', 'shops', 'shops', 'works', 'market', year >= 1958 ? 'towers' : 'terrace', 'square', 'flats'],
+  });
   for (let j = -1; j < LINES; j++) for (let i = -1; i < LINES; i++) {
     const x0 = i < 0 ? xs[0]! - vHalf[0]! - 620 : xs[i]! + vHalf[i]!;
     const x1 = i >= LINES - 1 ? xs[LINES - 1]! + vHalf[LINES - 1]! + 620 : xs[i + 1]! - vHalf[i + 1]!;
@@ -138,10 +140,10 @@ export function buildCity(key: City['key'], year: number, rng: () => number): Ci
       const px = e.horizontal ? Math.min(a.x, b.x) + d : a.x + s * (e.half - 10);
       const py = e.horizontal ? a.y + s * (e.half - 10) : Math.min(a.y, b.y) + d;
       const block = blockNear(blocks, px, py);
-      block?.props.push({ kind: 'parked', x: px, y: py, r: 15, a: (e.horizontal ? 0 : Math.PI / 2) + (s * (key === 'london' ? 1 : -1) * (e.horizontal ? 1 : -1) > 0 ? Math.PI : 0), tint: Math.floor(rng() * 1000), hitMs: -1, vx: 0, vy: 0, gone: false });
+      block?.props.push({ kind: 'parked', x: px, y: py, r: 15, a: (e.horizontal ? 0 : Math.PI / 2) + (s * (byCity(key, { london: 1, new_york: -1, berlin: -1 })) * (e.horizontal ? 1 : -1) > 0 ? Math.PI : 0), tint: Math.floor(rng() * 1000), hitMs: -1, vx: 0, vy: 0, gone: false });
     }
   }
-  return { key, year, xs, ys, vHalf, hHalf, nodes, edges, blocks, blockAt, railX, railCol, side: key === 'london' ? -1 : 1 };
+  return { key, year, xs, ys, vHalf, hHalf, nodes, edges, blocks, blockAt, railX, railCol, side: byCity(key, { london: -1, new_york: 1, berlin: 1 }) };
 }
 
 function blockNear(blocks: Block[], x: number, y: number): Block | null {
@@ -177,7 +179,7 @@ function fillBlock(b: Rect, theme: Theme, alley: Block['alley'], rail: number | 
     solids.push({ x: Math.round(c.x), y: Math.round(c.y), w: Math.round(c.w), h: Math.round(c.h), z, kind, face, tint: Math.floor(rng() * 1000) });
   };
   let garden: Rect | null = null;
-  const ny = key === 'new_york'; const berlin = key === 'berlin';
+  const ny = byCity(key, { london: false, new_york: true, berlin: false }); const berlin = byCity(key, { london: false, new_york: false, berlin: true });
   if (theme === 'park' || theme === 'square') {
     garden = r;
     const n = theme === 'park' ? 16 : 9;
@@ -426,4 +428,5 @@ export function project(line: PathLine, x: number, y: number, from = 0): { s: nu
     if (d < bd - 0.01) { bd = d; bs = line.at[k]! + t * Math.sqrt(l2); }
   }
   return { s: bs, d: bd };
-}
+}import { byCity } from '../../world/countries';
+

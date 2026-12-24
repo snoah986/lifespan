@@ -1,4 +1,5 @@
 /** The Run — streets, buildings and street furniture, seen from above. Reads the city; never changes it. */
+import { byCity } from '../../world/countries';
 import { ALLEY_HALF, type Block, type Building, hash01, PAVEMENT, type Prop, RAIL_HALF } from './city';
 import { drawRide } from './drawVehicles';
 import { type Ctx, dot, type Eye, inView, lift, type Look, pick, round, shade, up } from './look';
@@ -21,13 +22,13 @@ export function drawGround(ctx: Ctx, s: RunState, e: Eye, L: Look, blocks: reado
     const lay = (p: number, o: number, l: number, w: number): void => { if (h) ctx.fillRect(x0 + p, a.y + o, l, w); else ctx.fillRect(a.x + o, y0 + p, w, l); };
     ctx.fillStyle = L.patch;
     for (let i = 0; i < 5; i++) { const q = hash01(g.id * 13 + i); lay(g.len * (0.08 + q * 0.84), (hash01(g.id * 7 + i) - 0.5) * g.half * 1.3, 34 + q * 60, 22 + q * 26); }
-    if (L.year < 1962 && L.city !== 'new_york' && g.id % 3 === 0) { ctx.fillStyle = 'rgba(30,28,26,0.16)'; for (let p = 30; p < g.len; p += 18) lay(p, -g.half, 2, g.half * 2); }
+    if (L.year < 1962 && byCity(L.city, { london: true, new_york: false, berlin: true }) && g.id % 3 === 0) { ctx.fillStyle = 'rgba(30,28,26,0.16)'; for (let p = 30; p < g.len; p += 18) lay(p, -g.half, 2, g.half * 2); }
     const m0 = crossHalf(c, a, h); const m1 = crossHalf(c, b, h); const from = (a.mouth ? 0 : m0) + 18; const to = g.len - (b.mouth ? 0 : m1) - 18;
     ctx.fillStyle = L.line;
     if (g.kind === 'avenue') { for (let p = from; p < to; p += 1e9) { lay(p, -4.5, to - p, 2.4); lay(p, 2.4, to - p, 2.4); } }
     else for (let p = from + 12; p < to - 20; p += 58) lay(p, -1.8, 30, 3.6);
-    if (L.city === 'berlin' && g.kind === 'avenue') { ctx.fillStyle = '#8f8c86'; for (const o of [-28, -14, 14, 28]) lay(0, o, g.len, 2); }
-    if (L.city !== 'new_york' && L.year >= 1960) { ctx.fillStyle = L.city === 'london' ? '#d6b13c' : L.line; lay(from, -g.half + 5, to - from, 1.8); lay(from, g.half - 7, to - from, 1.8); }
+    if (byCity(L.city, { london: false, new_york: false, berlin: true }) && g.kind === 'avenue') { ctx.fillStyle = '#8f8c86'; for (const o of [-28, -14, 14, 28]) lay(0, o, g.len, 2); }
+    if (byCity(L.city, { london: true, new_york: false, berlin: true }) && L.year >= 1960) { ctx.fillStyle = byCity(L.city, { london: '#d6b13c', new_york: L.line, berlin: L.line }); lay(from, -g.half + 5, to - from, 1.8); lay(from, g.half - 7, to - from, 1.8); }
     dot(ctx, h ? x0 + g.len * 0.43 : a.x + 20, h ? a.y + 20 : y0 + g.len * 0.43, 7, shade(L.road, -0.18));
     // Crossings where there are lights.
     for (const [node, at, dir] of [[a, m0, 1], [b, g.len - m1, -1]] as const) {
@@ -94,7 +95,7 @@ function drawProp(ctx: Ctx, s: RunState, e: Eye, L: Look, p: Prop): void {
     case 'hydrant': pillar(9, 5, '#a8321f', '#e0523a'); return;
     case 'column': pillar(34, 9, '#c9a66a', '#5a7a5c'); for (let i = 0; i < 3; i++) { const q = up(e, p.x, p.y, 18); dot(ctx, q.x + Math.cos(i * 2.1 + p.a) * 6.6, q.y + Math.sin(i * 2.1 + p.a) * 6.6, 2.6, pick(['#d84f3f', '#e8c84c', '#3f7f9a'], i + p.tint)); } return;
     case 'phonebox': {
-      const c = L.city === 'berlin' ? '#e0bd2e' : L.city === 'new_york' ? '#5f7f94' : '#c22a25';
+      const c = byCity(L.city, { london: '#c22a25', new_york: '#5f7f94', berlin: '#e0bd2e' });
       if (hit) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = shade(c, -0.3); round(ctx, 0, -9, 30, 18, 2); ctx.fill(); ctx.fillStyle = '#c8dde0'; for (let i = 0; i < 3; i++) ctx.fillRect(4 + i * 8, -6, 6, 12); ctx.restore(); ctx.strokeStyle = '#26262a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(p.x + 14, p.y + 20 + Math.sin(s.ms / 160) * 4, p.x + 26, p.y + 16); ctx.stroke(); return; }
       for (const [z, k] of [[0, shade(c, -0.4)], [7, shade(c, -0.2)], [14, '#c8dde0'], [21, shade(c, -0.1)], [27, c]] as const) { const q = up(e, p.x, p.y, z); const r = 9 * lift(z); ctx.fillStyle = k; ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2); } return;
     }
@@ -139,7 +140,7 @@ function building(ctx: Ctx, s: RunState, e: Eye, L: Look, b: Building, id: numbe
     const quad = (t0: number, t1: number, z0: number, z1: number): void => { const p = at(t0, z0); const q = at(t1, z0); const r = at(t1, z1); const o = at(t0, z1); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.lineTo(r.x, r.y); ctx.lineTo(o.x, o.y); };
     if (b.kind === 'arch') { ctx.fillStyle = shade(wall, -0.45); ctx.beginPath(); quad(0.16, 0.84, 0, 34); ctx.fill(); continue; }
     const front = side === b.face;
-    const base = b.kind === 'shop' || b.kind === 'flats' && L.city !== 'london' ? 20 : 4;
+    const base = b.kind === 'shop' || b.kind === 'flats' && byCity(L.city, { london: false, new_york: true, berlin: true }) ? 20 : 4;
     const floor = b.kind === 'shed' ? 30 : b.kind === 'tower' ? 17 : 17; const floors = Math.min(b.kind === 'tower' ? 8 : 5, Math.max(1, Math.floor((b.z - base - 3) / floor)));
     const bay = b.kind === 'shed' ? 58 : b.kind === 'tower' ? 60 : 30; const cols = Math.max(1, Math.min(7, Math.round(long / bay)));
     // Dark windows in one go, the lit ones after.
@@ -167,7 +168,7 @@ function building(ctx: Ctx, s: RunState, e: Eye, L: Look, b: Building, id: numbe
   ctx.fillStyle = roof; ctx.fillRect(rx, ry, rw + 0.6, rh + 0.6);
   if (b.kind === 'wall') return;
   if (b.kind === 'arch') { rails(ctx, rx, ry, rw, rh, f); return; }
-  const ridge = b.kind === 'terrace' || (b.kind === 'flats' && L.city === 'berlin');
+  const ridge = b.kind === 'terrace' || (b.kind === 'flats' && byCity(L.city, { london: false, new_york: false, berlin: true }));
   if (ridge) {
     const across = b.face === 'n' || b.face === 's';
     ctx.fillStyle = shade(roof, -0.16); if (across) ctx.fillRect(rx, ry + rh / 2, rw + 0.6, rh / 2 + 0.6); else ctx.fillRect(rx + rw / 2, ry, rw / 2 + 0.6, rh + 0.6);
@@ -179,7 +180,7 @@ function building(ctx: Ctx, s: RunState, e: Eye, L: Look, b: Building, id: numbe
     ctx.strokeStyle = shade(roof, 0.2); ctx.lineWidth = 3.4; ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
     ctx.fillStyle = shade(roof, -0.14); ctx.fillRect(rx + rw * 0.18, ry + rh * 0.6, rw * 0.26, rh * 0.18);
     if (b.kind === 'shed') { for (let i = 1; i < 6; i++) { ctx.fillStyle = i % 2 ? shade(roof, 0.14) : shade(roof, -0.12); ctx.fillRect(rx + (rw * i) / 6, ry + 5, rw / 9, rh - 10); } if (id % 2) { stack(ctx, e, b.x + b.w * 0.8, b.y + b.h * 0.25, b.z, b.z + 60, 13, '#8f5a48', '#4a3a36'); const p = up(e, b.x + b.w * 0.8, b.y + b.h * 0.25, b.z + 62); for (let i = 0; i < 4; i++) { const t = (s.ms / 3400 + i / 4) % 1; ctx.globalAlpha = 0.3 * (1 - t); dot(ctx, p.x + t * 74, p.y - t * 34, 10 + t * 26, L.night ? '#7d86a6' : '#e6e2da'); } ctx.globalAlpha = 1; } }
-    else if (L.city === 'new_york' && b.kind === 'flats' && id % 3 === 0) { const x = b.x + b.w * 0.6; const y = b.y + b.h * 0.42; stack(ctx, e, x, y, b.z + 6, b.z + 26, 26, '#7a5636', '#6b4a2e', true); const p = up(e, x, y, b.z + 33); dot(ctx, p.x, p.y, 4, '#3a3230'); }
+    else if (byCity(L.city, { london: false, new_york: true, berlin: false }) && b.kind === 'flats' && id % 3 === 0) { const x = b.x + b.w * 0.6; const y = b.y + b.h * 0.42; stack(ctx, e, x, y, b.z + 6, b.z + 26, 26, '#7a5636', '#6b4a2e', true); const p = up(e, x, y, b.z + 33); dot(ctx, p.x, p.y, 4, '#3a3230'); }
     else stack(ctx, e, b.x + b.w * 0.66, b.y + b.h * 0.34, b.z, b.z + 8, 18, shade(roof, -0.2), shade(roof, 0.1));
   }
 }
@@ -206,7 +207,7 @@ export function drawRailway(ctx: Ctx, s: RunState, e: Eye, L: Look): void {
   for (let i = 0; i < 5; i++) {
     const y = y0 + t * (span + 700) - i * 122; if (!inView(e, x, y, 120)) continue;
     ctx.globalAlpha = under ? 0.55 : 1;
-    const loco = i === 0; const c = L.city === 'berlin' ? '#b8443a' : L.city === 'new_york' ? '#7d8a92' : L.year < 1968 ? '#6e2a30' : '#3c5a86';
+    const loco = i === 0; const c = byCity(L.city, { london: L.year < 1968 ? '#6e2a30' : '#3c5a86', new_york: '#7d8a92', berlin: '#b8443a' });
     for (const [q, col] of [[56, shade(c, -0.4)], [68, loco && steam ? '#22262a' : '#cfdde0'], [76, shade(c, -0.15)], [82, loco && steam ? '#2c3134' : shade(c, 0.05)]] as const) { const p = up(e, x - 9, y, q); const g = lift(q); ctx.fillStyle = col; round(ctx, p.x - 14 * g, p.y - 56 * g, 28 * g, 112 * g, 5); ctx.fill(); }
     if (loco && steam) for (let k = 0; k < 6; k++) { const u = ((s.ms / 900 + k / 6) % 1); const p = up(e, x - 9 + u * 20, y + 34 - u * 170, 92 + u * 40); ctx.globalAlpha = 0.5 * (1 - u); dot(ctx, p.x, p.y, 10 + u * 26, '#f2efe8'); }
     ctx.globalAlpha = 1;

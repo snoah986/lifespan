@@ -1,4 +1,5 @@
 /** The Run — everyone else: cars that obey the lights, people on the pavements who do not intend to be hit. */
+import { byCity } from '../../world/countries';
 import { ALLEY_HALF, type City, type CityEdge, type CityNode, edgeDir, hash01, kerbSide, laneOff, pointOn, type Pt, wrap } from './city';
 import { cue, type CarLook, onScreen, type Ped, relative, type RunState, type TrafficCar } from './state';
 
@@ -31,11 +32,11 @@ export function makeCar(s: RunState, look: CarLook, edge: number, dir: 1 | -1, a
 }
 function pickLook(s: RunState): CarLook {
   const r = s.rng(); const y = s.input.year; const k = s.city.key;
-  if (k === 'berlin' && r > 0.94) return 'tram';
-  if (r < (k === 'new_york' ? 0.34 : 0.14)) return 'cab';
+  if (byCity(k, { london: false, new_york: false, berlin: true }) && r > 0.94) return 'tram';
+  if (r < (byCity(k, { london: 0.14, new_york: 0.34, berlin: 0.14 }))) return 'cab';
   if (r < 0.3) return 'van';
   if (r < 0.4) return 'lorry';
-  if (r < 0.47 && k === 'london') return y < 1985 && !s.skin.night ? 'milk' : 'bus';
+  if (r < 0.47 && byCity(k, { london: true, new_york: false, berlin: false })) return y < 1985 && !s.skin.night ? 'milk' : 'bus';
   if (r < 0.52) return 'bus';
   return 'car';
 }

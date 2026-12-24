@@ -60,19 +60,19 @@ the best part · a mistake makes you laugh or wince, not shrug.
 
 Fit and fun are each the average of their five. **Under 7 on either goes back with notes**, even with 13 checks out of 13.
 
-## 4. Where they stand (23 December 2026)
+## 4. Where they stand (24 December 2026)
 
 | Game | Checks | What is wrong | Rebuild from |
 |---|---|---|---|
 | Boxing | **13 of 13** | Nothing. Keep it | – |
+| Driving | **13 of 13** | Rebuilt: you steer through a living city | – |
+| Serving | **13 of 13** | Rebuilt: you walk the room with two hands full | – |
 | Swipe moment | 11 | The picture is still until you swipe; no warnings for the test players | §13a |
 | Track and field | 10 | Nothing moves; being quicker scores worse | §8b |
 | Team play | 10 | The same stand-in as track and field | §8c |
 | Factory line | 10 | Presses barely show; too many words | §13b |
 | Fuse board | 10 | A still diagram with 76 words | §13d |
-| Serving | 9 | Tickets and timers, not a counter | §5 |
 | Packing | 8 | Mashing scores 0.40; 105 words | §13c |
-| Driving | 8 | You do not drive; one button ends the shift at once | §4 |
 | Performance | 8 | Holding left scores 0.87 | §7 |
 | Diagnosis | 8 | 164 words: it is a form | §12 |
 | Negotiation | 7 | Enter closes the deal in about a second for 0.61 | §11 |
@@ -83,6 +83,6 @@ Fit and fun are each the average of their five. **Under 7 on either goes back wi
 
 ## 5. Order to rebuild in
 
-Most played and most broken first: Driving, Serving, Interview room, Trial, Break-in, Negotiation, Performance, Trading,
+Most played and most broken first (Driving and Serving are done): Interview room, Trial, Break-in, Negotiation, Performance, Trading,
 Diagnosis, Track and field, Team play, Factory line, Packing, Fuse board, Swipe moment. One game to a branch, `feat/redo-<game>`, each from
 the latest `main`.

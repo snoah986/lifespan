@@ -29,20 +29,19 @@ class RecordingCanvas {
   private readonly context: CanvasRenderingContext2D;
   constructor(private readonly page: RecordingPage) {
     const gradient = { addColorStop: (_: number, c: string) => { page.picture.colours.add(c); } };
-    const methods = new Map<string, unknown>();
     const store: Record<string, unknown> = { font: '16px sans-serif' };
-    this.context = new Proxy(store, {
-      get: (target, prop) => {
+    // Only the first use of a name goes through the proxy; after that it is an ordinary property, which is far quicker.
+    const settle = (on: unknown, prop: string, value: unknown): unknown => { Object.defineProperty(on, prop, { value, writable: true, configurable: true, enumerable: true }); return value; };
+    const context = Object.create(new Proxy(store, {
+      get: (target, prop, ctx: { font?: unknown }) => {
         if (typeof prop !== 'string') return undefined;
         if (prop === 'canvas') return this;
         if (prop in target) return target[prop];
         if (prop.startsWith('create')) return () => gradient;
-        if (prop === 'measureText') return (t: string) => ({ width: String(t).length * Number(/(\d+(?:\.\d+)?)px/.exec(String(target.font))?.[1] ?? 12) * 0.55 });
+        if (prop === 'measureText') return (t: string) => ({ width: String(t).length * Number(/(\d+(?:\.\d+)?)px/.exec(String(ctx.font))?.[1] ?? 12) * 0.55 });
         if (prop === 'getImageData') return () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 });
         if (prop === 'getTransform') return () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
         if (prop === 'getLineDash') return () => [];
-        const known = methods.get(prop);
-        if (known) return known;
         const kind = prop === 'fillText' ? 1 : SHAPES.has(prop) ? 2 : 0;
         const spin = prop === 'rotate' ? 50 : 1;
         const method = kind === 0 ? NOTHING : (...args: unknown[]) => {
@@ -51,15 +50,15 @@ class RecordingCanvas {
           else page.picture.shapes.push(`${prop} ${args.map((x) => (typeof x === 'number' ? Math.round(x * spin) : '')).join(' ')}`);
           return undefined;
         };
-        methods.set(prop, method);
-        return method;
+        return settle(ctx, prop, method);
       },
-      set: (target, prop, value) => {
-        target[prop as string] = value;
-        if (page.recording && (prop === 'fillStyle' || prop === 'strokeStyle') && typeof value === 'string') page.picture.colours.add(value);
-        return true;
-      },
-    }) as unknown as CanvasRenderingContext2D;
+      set: (_target, prop, value, ctx) => { settle(ctx, prop as string, value); return true; },
+    })) as Record<string, unknown>;
+    for (const prop of ['fillStyle', 'strokeStyle']) {
+      let now: unknown = '#000000';
+      Object.defineProperty(context, prop, { get: () => now, set: (value: unknown) => { now = value; if (page.recording && typeof value === 'string') page.picture.colours.add(value); } });
+    }
+    this.context = context as unknown as CanvasRenderingContext2D;
   }
   getContext(kind: string): CanvasRenderingContext2D | null { return kind === '2d' ? this.context : null; }
   setAttribute(): void {}

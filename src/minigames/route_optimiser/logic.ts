@@ -4,6 +4,7 @@
  * You drive. The way is drawn on the road; the clock, the traffic and somebody with a reason to be awkward do the rest.
  * Act one is clear streets, act two shuts one of them, and act three is the last stop with everything at once.
  */
+import { byCity } from '../../world/countries';
 import type { RandomStream } from '../../engine/rng';
 import { MinigameResultSchema, gradeForScore, type MinigameInput, type MinigameResult } from '../types';
 import {
@@ -338,7 +339,7 @@ function collideWorld(s: RunState, c: RunState['me'], dt: number, mine: boolean)
       if (!mine || cl.lift > 0.75 || Math.abs(c.x - cl.x) > 90 || Math.abs(c.y - cl.y) > 130) continue;
       const slow = Math.abs(c.v) < 90;
       if (slow) { rect(bar.rect, 0); continue; }
-      if (rectTouch(bar.rect)) { bar.broken = true; cl.passed = true; s.notice += 0.62; s.condition = Math.max(0, s.condition - 0.1); s.tally.knocked++; c.vx *= 0.8; c.vy *= 0.8; cue(s, 'pole', cl.x, cl.y, 1, c.h); say(s, `That was ${s.input.city === 'london' ? (s.input.year < 1952 || s.input.year > 2022 ? 'the King’s' : 'the Queen’s') : 'the city’s'} pole!`, { x: cl.x, y: cl.y }, 1900); }
+      if (rectTouch(bar.rect)) { bar.broken = true; cl.passed = true; s.notice += 0.62; s.condition = Math.max(0, s.condition - 0.1); s.tally.knocked++; c.vx *= 0.8; c.vy *= 0.8; cue(s, 'pole', cl.x, cl.y, 1, c.h); say(s, `That was ${byCity(s.input.city, { london: s.input.year < 1952 || s.input.year > 2022 ? 'the King’s' : 'the Queen’s', new_york: 'the city’s', berlin: 'the city’s' })} pole!`, { x: cl.x, y: cl.y }, 1900); }
     } else rect(bar.rect, 0.15);
   }
   if (hardest <= 34 || !mine) return;

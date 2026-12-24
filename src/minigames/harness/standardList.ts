@@ -31,7 +31,7 @@ export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Packing': ['alive', 'answers', 'not_mashing', 'skill', 'few_words'],
   'Fuse board': ['alive', 'skill', 'few_words'],
   'Driving': [],
-  'Serving': ['alive', 'answers', 'skill', 'few_words'],
+  'Serving': [],
   'Negotiation': ['alive', 'answers', 'not_one_button', 'skill', 'length', 'few_words'],
   'Trading': ['alive', 'not_waiting', 'not_one_button', 'not_mashing', 'skill', 'length', 'few_words'],
   'Break-in': ['opens', 'alive', 'answers', 'not_one_button', 'not_mashing', 'skill', 'length', 'few_words'],
