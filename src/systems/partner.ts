@@ -398,22 +398,30 @@ export function endAffair(sim: Sim): Answer {
 
 const inPublicEye = (sim: Sim): boolean => sim.state.player.paths.fame.active || Boolean(sim.state.politics?.office) || Boolean(sim.state.royalty?.active);
 
-function affairTick(sim: Sim, partner: Npc, p: PartnerState, rng: RandomStream): void {
+/** They find out: from somebody who had heard (npc/gossip.ts), from you, or from a receipt. Saying it yourself costs less. */
+export function affairOut(sim: Sim, tellerId?: string, confessed = false): void {
   const s = sim.state;
-  if (!p.affair || !rng.chance(0.07)) return;
+  const partner = partnerOf(sim);
+  const p = partnerState(sim);
+  if (!partner || !p?.affair) return;
   const other = s.npcs[p.affair.npcId];
-  const tellers = Object.values(s.npcs).filter((n) => isAlive(n) && n.id !== partner.id && n.id !== other?.id && ageOf(n, s.day) >= 16 && (n.bond === 'friend' || n.relation === 'sibling' || n.context === 'work'));
-  const teller = tellers.length ? rng.pick(tellers) : undefined;
+  const teller = tellerId ? s.npcs[tellerId] : undefined;
   delete p.affair;
-  partner.relationship = clamp(partner.relationship - 35, -100, 100);
-  partner.grudge = clamp(partner.grudge + 8, 0, 20);
-  p.strain = clamp(p.strain + 40, 0, 100);
+  partner.relationship = clamp(partner.relationship - (confessed ? 24 : 35), -100, 100);
+  partner.grudge = clamp(partner.grudge + (confessed ? 4 : 8), 0, 20);
+  p.strain = clamp(p.strain + (confessed ? 30 : 40), 0, 100);
   if (!s.player.flags.includes('partner_scandal')) s.player.flags.push('partner_scandal');
-  log(sim, { kind: 'milestone', title: `${partner.firstName} knows`, text: `${teller ? `${teller.firstName} ${teller.surname} told them` : 'They found a receipt'}. ${partner.firstName} says ${other ? `${other.firstName}’s name` : 'the name'} once, to see what your face does.`, significance: 5, npcIds: [partner.id, ...(other ? [other.id] : []), ...(teller ? [teller.id] : [])], eventId: 'affair_found_out' });
+  const how = confessed ? 'You told them yourself' : teller ? `${teller.firstName} ${teller.surname} told them` : 'They found a receipt';
+  log(sim, { kind: 'milestone', title: `${partner.firstName} knows`, text: `${how}. ${partner.firstName} says ${other ? `${other.firstName}’s name` : 'the name'} once, to see what your face does.`, significance: 5, npcIds: [partner.id, ...(other ? [other.id] : []), ...(teller ? [teller.id] : [])], eventId: 'affair_found_out' });
   if (inPublicEye(sim)) {
     s.player.paths.fame.heat = clamp(s.player.paths.fame.heat + 15, 0, 100);
     (s.headlines ??= []).push({ day: s.day, kind: 'divergence', title: 'A story about the marriage', text: `${s.player.firstName} ${s.player.surname} is photographed somewhere they should not have been.` });
   }
+}
+
+/** Mostly it is people who tell; now and then it is a receipt. */
+function affairTick(sim: Sim, p: PartnerState, rng: RandomStream): void {
+  if (p.affair && rng.chance(0.03)) affairOut(sim);
 }
 
 /** What you keep of the money when a shared home is divided. */
@@ -485,7 +493,7 @@ export function partnerMonthly(sim: Sim): void {
     log(sim, { kind: 'system', title: `${partner.firstName} has stopped asking`, text: `${wishText(sim, partner, w)} The date they had in mind has gone by.`, significance: 3, npcIds: [partner.id], eventId: 'partner_wish_lapsed' });
   }
   newWish(sim, partner, p, rng);
-  affairTick(sim, partner, p, rng);
+  affairTick(sim, p, rng);
 
   // Strain moves a little each month towards what the life around it deserves.
   const pull = 15 + pressures(sim, partner, p).reduce((sum, x) => sum + x.weight, 0) - (s.day - (p.lastTripDay ?? -999) < 180 ? 10 : 0) - (s.day - (p.lastCounselDay ?? -999) < 365 ? 8 : 0);

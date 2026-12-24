@@ -11,6 +11,7 @@ import { ageOf, clamp, isAlive, playerAge, personSeed, type Sim } from '../engin
 import { inPrison, paths } from '../paths/paths';
 import { commitments, weekHours } from './week';
 import type { Npc } from '../engine/state';
+import { overheard } from './ordinary/talk';
 import { syncContacts } from './contacts';
 
 export function loyaltyOf(npc: Npc): number {
@@ -106,7 +107,8 @@ export function spendTime(sim: Sim, npcId: string): string {
   npc.lastMemoryDay = sim.state.day;
   sim.state.player.stress = clamp(sim.state.player.stress - 2, 0, 100);
   const kind = before < 0 ? 'cold' : playerAge(sim) < 13 ? 'young' : npc.relation ? 'family' : 'friend';
-  return createRng(`${sim.state.seed}:visit:${personSeed(npc)}:${sim.state.day}`, 'text').pick([...TOGETHER[kind]]);
+  const said = overheard(sim, npcId);
+  return `${createRng(`${sim.state.seed}:visit:${personSeed(npc)}:${sim.state.day}`, 'text').pick([...TOGETHER[kind]])}${said ? ` ${said}` : ''}`;
 }
 
 /** Save migration: older saves stored snitch risk that only ever climbed. Reset each stored value to today's base. */

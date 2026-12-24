@@ -16,13 +16,15 @@ export const ORDINARY_CARD = 'ord_';
 export interface Deed { id: string; label: string; hint?: string; reason?: string; primary?: boolean }
 export interface Topic {
   id: TopicId;
+  /** Tells apart several matters of one kind on the same page. */
+  key?: string;
   title: string;
   meta?: string;
   lines: string[];
   people?: string[];
   deeds: Deed[];
 }
-export type TopicId = 'claims' | 'suits' | 'victim' | 'jury' | 'work' | 'hustle' | 'luck' | 'street' | 'relatives' | 'debt' | 'secrets' | 'parents' | 'driving' | 'adoption' | 'tattoos' | 'cult' | 'protection';
+export type TopicId = 'claims' | 'suits' | 'victim' | 'jury' | 'work' | 'hustle' | 'luck' | 'street' | 'relatives' | 'debt' | 'secrets' | 'parents' | 'driving' | 'adoption' | 'tattoos' | 'cult' | 'protection' | 'talk';
 
 export interface Told { text: string; cards?: Card[] }
 /** One matter of ordinary life. Deeds and cards are named `<topic>:<what>`. */

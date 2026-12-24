@@ -1,4 +1,5 @@
 /** Everything an ordinary life can hold that is not a career: claims, jury service, side jobs, debts, family trouble. */
+import type { GossipState } from '../../npc/gossip';
 import type { Day } from '../../engine/calendar';
 import type { Money } from '../../engine/money';
 import type { Sex } from '../../engine/state';
@@ -155,6 +156,7 @@ export interface OrdinaryState {
   /** When a large sum last arrived, so the family can hear about it. */
   windfall?: Day;
   lastChance?: Day;
+  gossip?: GossipState;
   look?: { hair?: string; piercing?: boolean };
   /** Months lived, so two months inside one step never share a roll. */
   months: number;

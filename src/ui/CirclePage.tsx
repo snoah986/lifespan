@@ -6,6 +6,8 @@ import { ageOf, fullName, isAlive } from '../engine/sim';
 import type { Npc } from '../engine/state';
 import { peopleAtWork } from '../systems/career';
 import { knowsYourCrimes, lastSeen, livesWithYou, snitchRiskOf, spendTime, visitBlocker, visitsLeft } from '../systems/npcMemory';
+import { talkTopics } from '../systems/ordinary/talk';
+import { TopicList } from './Topics';
 import { Portrait } from './frame/Portrait';
 import { PersonLink, useProfiles } from './frame/Profiles';
 import { relationLabel } from './frame/dossier';
@@ -26,6 +28,7 @@ export function CirclePage({ game, onChange }: { game: Game; onChange: () => voi
   const s = game.state;
   const [note, setNote] = useState<{ id: string; text: string }>();
   const [all, setAll] = useState<string>();
+  const [tab, setTab] = useState<'people' | 'talk'>('people');
   const { openPerson } = useProfiles();
   const locked = game.blocked || s.ended ? 'Answer the card first.' : undefined;
 
@@ -64,8 +67,16 @@ export function CirclePage({ game, onChange }: { game: Game; onChange: () => voi
     return risk >= 65 ? ' If the police asked, they would talk.' : risk >= 40 ? ' If the police asked, they might talk.' : ' They would tell the police nothing.';
   };
   const left = visitsLeft(sim);
+  const said = talkTopics(sim);
   return (
     <div className="circle-page">
+      {said.length > 0 && (
+        <div className="family-subtabs" role="tablist" aria-label="People">
+          <button data-nav type="button" role="tab" aria-selected={tab === 'people'} className={`seg${tab === 'people' ? ' active' : ''}`} onClick={() => setTab('people')}>Everybody</button>
+          <button data-nav type="button" role="tab" aria-selected={tab === 'talk'} className={`seg${tab === 'talk' ? ' active' : ''}`} onClick={() => setTab('talk')}>What people are saying{said.length > 1 ? ` (${said.length - 1})` : ''}</button>
+        </div>
+      )}
+      {tab === 'talk' && said.length > 0 ? <TopicList game={game} topics={said} onChange={onChange} /> : <>
       <p className="meta">{left === 0 ? 'You have no more afternoons to give this month.' : `You have time to see ${left === 1 ? 'one person' : `${['', 'one', 'two', 'three', 'four'][left]} people`} this month.`}</p>
       {groups.map((g) => (
         <Group key={g.title} title={g.title}>
@@ -89,6 +100,7 @@ export function CirclePage({ game, onChange }: { game: Game; onChange: () => voi
           {g.people.length > SHOWN && <button data-nav type="button" className="link" onClick={() => setAll(all === g.title ? undefined : g.title)}>{all === g.title ? 'Show fewer' : `Show all ${g.people.length}`}</button>}
         </Group>
       ))}
+      </>}
     </div>
   );
 }

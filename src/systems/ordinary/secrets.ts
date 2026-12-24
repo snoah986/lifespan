@@ -7,7 +7,7 @@ import { ageOf, createNpc, fullName, isAlive, newId, playerAge, type Sim } from 
 import { adult, bond, charge, deal, family, feel, he, his, knack, note, ordOf, ordView, person, pick, price, rngOf, short, yearNow, yearly, type Chapter, type Deed } from './kit';
 import type { FamilySecret, SecretKind } from './types';
 
-const MINE: Partial<Record<SecretKind, string>> = {
+export const MINE: Partial<Record<SecretKind, string>> = {
   new_name: 'You were once somebody else.', adopted: 'One of your children is adopted, and has not been told.', cult: 'You gave some years to people in matching clothes.', bankrupt: 'You were bankrupt.', faked_claim: 'The bad back was not a bad back.',
 };
 const CLUES: Partial<Record<SecretKind, readonly string[]>> = {
@@ -36,7 +36,7 @@ const known = (sim: Sim) => ordView(sim.state).secrets.filter((s) => !s.mine && 
 const hidden = (sim: Sim) => ordView(sim.state).secrets.filter((s) => !s.mine && !s.known && s.clues < 3);
 
 /** Another clue. The third one tells you. */
-function clue(sim: Sim, s: FamilySecret): string {
+export function clue(sim: Sim, s: FamilySecret): string {
   const list = CLUES[s.kind] ?? [];
   const at = Math.min(s.clues, list.length - 1);
   s.clues++;

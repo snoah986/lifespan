@@ -18,13 +18,14 @@ import { luck } from './luck';
 import { debt, relatives } from './money';
 import { protection } from './protection';
 import { secrets } from './secrets';
+import { talk } from './talk';
 import { street } from './street';
 import { victim } from './victim';
 import { work } from './work';
 
 export { ORDINARY_CARD, type Deed, type Topic, type TopicId } from './kit';
 
-const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, elders, secrets, adoption, street, look, cult];
+const CHAPTERS: readonly Chapter[] = [claims, suits, victim, jury, protection, work, hustles, driving, debt, luck, relatives, elders, secrets, adoption, street, look, cult, talk];
 const BY_ID = new Map<string, Chapter>(CHAPTERS.map((c) => [c.id, c]));
 /** Something out of nowhere at most this often, so a life is not one thing after another. */
 const BREATHER = 75;

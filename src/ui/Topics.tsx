@@ -10,11 +10,14 @@ import { Action, Group } from './kit';
 import './topics.css';
 
 export function Topics({ game, ids, onChange }: { game: Game; ids: readonly TopicId[]; onChange: () => void }) {
-  const [said, setSaid] = useState<{ at: TopicId; text: string }>();
+  return <TopicList game={game} topics={ids.map((id) => topicOf(game.sim, id)).filter((t): t is Topic => Boolean(t))} onChange={onChange} />;
+}
+
+export function TopicList({ game, topics, onChange }: { game: Game; topics: readonly Topic[]; onChange: () => void }) {
+  const [said, setSaid] = useState<{ at: string; text: string }>();
   const s = game.state;
   const locked = game.blocked || s.ended ? 'Answer the card in front of you first.' : undefined;
-  const topics = ids.map((id) => topicOf(game.sim, id)).filter((t): t is Topic => Boolean(t));
-  const gone = said && !topics.some((t) => t.id === said.at);
+  const gone = said && !topics.some((t) => (t.key ?? t.id) === said.at);
   return (
     <div className="topics">
       {gone && <p className="result-note" role="status">{said.text}</p>}
@@ -23,7 +26,7 @@ export function Topics({ game, ids, onChange }: { game: Game; ids: readonly Topi
         const deeds: Deed[] = [...t.deeds.filter((d) => !d.reason), ...t.deeds.filter((d) => d.reason)];
         const people = [...new Set(t.people ?? [])].filter((id) => s.npcs[id]);
         return (
-          <Group key={t.id} title={t.title} meta={t.meta}>
+          <Group key={t.key ?? t.id} title={t.title} meta={t.meta}>
             {people.length > 0 && (
               <ul className="topic-people">
                 {people.map((id) => (
@@ -32,11 +35,11 @@ export function Topics({ game, ids, onChange }: { game: Game; ids: readonly Topi
               </ul>
             )}
             {t.lines.map((line) => <p key={line} className="topic-line">{line}</p>)}
-            {said?.at === t.id && <p className="result-note" role="status">{said.text}</p>}
+            {said?.at === (t.key ?? t.id) && <p className="result-note" role="status">{said.text}</p>}
             {deeds.length > 0 && (
               <div className="acts">
                 {deeds.map((d) => (
-                  <Action key={d.id} label={d.label} hint={d.hint} primary={d.primary} reason={d.reason ?? locked} onClick={() => { setSaid({ at: t.id, text: doOrdinary(game.sim, d.id) }); onChange(); }} />
+                  <Action key={d.id} label={d.label} hint={d.hint} primary={d.primary} reason={d.reason ?? locked} onClick={() => { setSaid({ at: t.key ?? t.id, text: doOrdinary(game.sim, d.id) }); onChange(); }} />
                 ))}
               </div>
             )}

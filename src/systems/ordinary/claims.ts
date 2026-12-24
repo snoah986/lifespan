@@ -143,7 +143,7 @@ function hide(sim: Sim): void {
   if (!o.secrets.some((x) => x.kind === 'faked_claim')) o.secrets.push({ id: newId(sim, 'secret'), kind: 'faked_claim', holderId: sim.state.player.id, holder: sim.state.player.firstName, year: yearNow(sim), clues: 0, mine: true });
 }
 
-function caught(sim: Sim, c: Claim): string {
+export function fraudCaught(sim: Sim, c: Claim): string {
   const s = sim.state;
   recordCrimeCase(sim, { crimeType: 'insurance_fraud', perpetratorIds: [s.player.id], forensicClues: ['insurer_photographs'] });
   fileIncident(sim, { kind: 'fraud', place: { where: s.city, neighbourhood: s.player.neighbourhood, country: s.country }, offenderIds: [s.player.id], severity: 2, summary: 'A claim for a ruined back, and eleven photographs of the claimant carrying a wardrobe.', evidence: [{ kind: 'recording', strength: 70, heldBy: 'the insurer', note: 'Photographs, dated, with the wardrobe.' }] });
@@ -230,7 +230,7 @@ export const claims: Chapter = {
       if ((c.stage !== 'letter' && c.stage !== 'court') || s.day < (c.nextDay ?? 0)) continue;
       const rng = rngOf(sim, `turn:${c.id}`);
       const who = c.npcId && s.npcs[c.npcId] ? { them: c.npcId } : undefined;
-      if (c.kind === 'faked' && rng.chance(0.3)) { caught(sim, c); continue; }
+      if (c.kind === 'faked' && rng.chance(0.3)) { fraudCaught(sim, c); continue; }
       if (c.stage === 'letter') {
         const strong = c.proof * 0.6 + c.merit * 0.4;
         c.stage = 'offer';
@@ -360,7 +360,7 @@ function heard(sim: Sim, c: Claim, manner: string): string {
   const jury = juriesSetDamages(sim) && c.kind !== 'will';
   const hole = manner === 'strong' && rng.chance((100 - c.merit) / 160);
   const edge = hole ? -0.3 : manner === 'strong' ? (jury ? 0.12 : 0.02) + knack(sim, 'charisma') * 0.05 : manner === 'plain' ? 0.04 + knack(sim, 'resilience') * 0.03 : 0;
-  if (hole && c.kind === 'faked') return caught(sim, c);
+  if (hole && c.kind === 'faked') return fraudCaught(sim, c);
   if (rng.chance(chanceToWin(sim, c, edge))) {
     let sum = c.worth * scale(sim, c) * (0.65 + rng.next() * 0.8);
     let extra = '';
@@ -394,6 +394,18 @@ function sacked(sim: Sim, served: number, bossId: string | undefined, careerId: 
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Being sued, and the insurance against it
+
+/** The stiff envelope, for whatever `suit` has just been set to. */
+export function suedCard(sim: Sim, body: string): Card {
+  const o = ordOf(sim);
+  const suit = o.suit!;
+  return deal(sim, 'suits:sued', 'You are being sued', body, [
+    ...(o.insured ? [pick('insurer', 'Send it to the insurance', 'This is what the raincoat was for.')] : []),
+    pick('settle', `Settle for ${price(sim, suit.worth * 0.45)}`, 'It goes away.'),
+    pick('fight', 'Fight it', 'You may owe nothing. You may owe all of it.'),
+    pick('visit', 'Go and see them', 'Without the lawyers.'),
+  ], suit.npcId ? { them: suit.npcId } : {});
+}
 
 export const suits: Chapter = {
   id: 'suits',
@@ -432,12 +444,7 @@ export const suits: Chapter = {
     const r = rng.pick(open);
     const by = person(sim, rng, { from: 24, to: 68 });
     o.suit = { by: `${by.firstName} ${by.surname}`, npcId: by.id, about: r[1], worth: r[3] * (bigDamages(sim) ? 2.5 : 1), merit: rng.int(20, 85) };
-    return deal(sim, 'suits:sued', 'You are being sued', `${r[2]} ${by.firstName} ${by.surname} would like ${price(sim, o.suit.worth)}, and has found a lawyer who would like it too.`, [
-      ...(o.insured ? [pick('insurer', 'Send it to the insurance', 'This is what the raincoat was for.')] : []),
-      pick('settle', `Settle for ${price(sim, o.suit.worth * 0.45)}`, 'It goes away.'),
-      pick('fight', 'Fight it', 'You may owe nothing. You may owe all of it.'),
-      pick('visit', 'Go and see them', 'Without the lawyers.'),
-    ], { them: by.id });
+    return suedCard(sim, `${r[2]} ${by.firstName} ${by.surname} would like ${price(sim, o.suit.worth)}, and has found a lawyer who would like it too.`);
   },
   answer(sim, _what, choice) {
     const o = ordOf(sim);
