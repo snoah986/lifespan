@@ -41,7 +41,7 @@ export function gather(r: RandomStream, o: Rows): Fan[] {
 
 export function stepCrowd(fans: readonly Fan[], s: Show, ms: number): void {
   for (const f of fans) {
-    const want = clamp01(s.mood[f.block]! + f.nerve * 0.3 + s.jolt[f.block]! * 0.28); f.warm += (want - f.warm) * Math.min(1, ms / (260 + f.phase * 500));
+    const want = clamp01(s.mood[f.block]! + f.nerve * 0.34 + s.jolt[f.block]! * 0.16); f.warm += (want - f.warm) * Math.min(1, ms / (260 + f.phase * 500));
     const leaving = s.full[f.block]! < f.quit * 0.97; f.out = clamp01(f.out + (leaving ? ms / 2600 : -ms / 1900));
   }
 }
