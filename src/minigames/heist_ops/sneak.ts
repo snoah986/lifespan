@@ -2,6 +2,7 @@
  * The Break-In, played out: you, the people who live or work there, the doors, the dark and the things worth having.
  * Pure and stepped at 1/120 s; the same seed and the same presses always give the same night.
  */
+import type { SayId } from './lines';
 import type { RandomStream } from '../../engine/rng';
 import { lifted, newLock, setPin, stepLock, type Lock } from './lock';
 import { blocksView, hides, mid, solid, within, type Box, type Cast, type Door, type GoodKind, type Loot, type Plan, type Pt } from './plan';
@@ -19,7 +20,7 @@ export interface SneakSetup {
 }
 export type SneakEvent = { readonly type:
   | 'step' | 'creak' | 'take' | 'bank' | 'huh' | 'sure' | 'lost' | 'grabbed' | 'wake' | 'pin' | 'rattle' | 'open' | 'whistle' | 'door' | 'hide' | 'unhide' | 'twist' | 'awake' | 'bark' | 'treat' | 'scream' | 'bell' | 'cut' | 'favour'
-  | 'swap' | 'lever' | 'away' | 'last' | 'say' | 'tooheavy' | 'santa'; readonly x: number; readonly y: number; readonly who?: number; readonly n?: number; readonly text?: 'who' | 'oi' | 'nothing' | 'santa' | 'favour' | 'help' | 'thief' };
+  | 'swap' | 'lever' | 'away' | 'last' | 'say' | 'tooheavy' | 'santa'; readonly x: number; readonly y: number; readonly who?: number; readonly n?: number; readonly text?: SayId };
 
 export interface Carried { readonly kind: GoodKind; readonly value: number; readonly weight: number; readonly trophy?: string }
 export interface Thief {

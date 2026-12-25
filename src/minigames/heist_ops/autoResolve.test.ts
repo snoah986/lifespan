@@ -5,7 +5,7 @@ import { VENUE_IDS, occasion, seeded } from './testFixtures';
 
 describe('the job done off screen', () => {
   it.each(VENUE_IDS.map((v) => [v] as const))('%s', (v) => {
-    const r = autoResolve(occasion(v), seeded(v)); expect(MinigameResultSchema.safeParse(r).success).toBe(true); expect(r.autoResolved).toBe(true); expect(r.score).toBeLessThanOrEqual(AUTO_RESOLVE_SCORE_CAP);
+    const r = autoResolve(occasion(v), seeded(v)); expect(MinigameResultSchema.safeParse(r).success).toBe(true); expect(r.autoResolved).toBe(true); expect(r.attributeGains).toEqual({}); expect(r.score).toBeLessThanOrEqual(AUTO_RESOLVE_SCORE_CAP);
     expect(autoResolve(occasion(v), seeded(v))).toEqual(r); expect(r.metrics).toHaveProperty('loot'); expect(r.metrics).toHaveProperty('noise');
   });
   it('rewards ability', () => {

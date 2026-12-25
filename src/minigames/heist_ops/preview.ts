@@ -5,14 +5,14 @@
  */
 import { HarnessSession } from '../harness/session';
 import type { BotObservation } from '../kit';
-import type { MinigameAction } from '../types';
+import type { MinigameAction, MinigameInput } from '../types';
 import heistOps from './index';
 import type { VenueId } from './skins';
 import { occasion, player } from './testFixtures';
 
 const q = new URLSearchParams(location.search); const get = (k: string, d: string): string => q.get(k) ?? d;
 const venue = get('venue', 'house') as VenueId; const usual = occasion(venue, { year: Number(get('year', '1964')) });
-const input = { ...usual, sessionId: get('id', 'preview'), city: get('city', 'london'), difficulty: Number(get('difficulty', '0.5')), targetDurationSec: Number(get('seconds', String(usual.targetDurationSec))) };
+const input = { ...usual, sessionId: get('id', 'preview'), city: get('city', 'london') as MinigameInput['city'], difficulty: Number(get('difficulty', '0.5')), targetDurationSec: Number(get('seconds', String(usual.targetDurationSec))) };
 const host = document.querySelector<HTMLDivElement>('#host')!;
 // The session stops the browser's clock when it mounts, so keep hold of the real one.
 const realNow = performance.now.bind(performance); const realFrame = window.requestAnimationFrame.bind(window);
