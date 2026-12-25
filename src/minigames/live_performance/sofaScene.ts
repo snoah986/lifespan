@@ -31,7 +31,7 @@ export class SofaScene implements Scene {
     const ym: FaceMood = this.oops > 0 ? 'wince' : done ? (finaleLanded(s) ? 'beaming' : 'sorry') : hush ? (s.joined ? 'rapt' : 'shocked') : l ? 'warm' : loaded ? 'worried' : cold ? 'worried' : 'warm'; this.yf.set(ym, { turn: this.lookMs > 0 || youTalk || s.joined ? 0.75 : -0.6, gx: 0.2 }, youTalk && !l); this.yf.step(ms); this.mf.set(s.joined ? 'laughing' : hush ? 'beaming' : 'cheeky', { turn: 0.4 }); this.mf.step(ms);
   }
   on(e: ShowEvent): void { if (e.type === 'good') { if (e.kind === 'heckle' || e.kind === 'eye') { this.look = e.slot; this.lookMs = 900; } this.said = e.kind === 'heckle' ? 500 : 620; } if ((e.type === 'bad' && e.grade !== 'miss') || e.type === 'stray' || e.type === 'gasp') this.oops = 700; }
-  hit(x: number, y: number): MinigameAction { const s = this.s.show; const h = s.live('heckle') ?? s.live('eye'); if (h && x > 880 && y < 700) return BLOCKS[x < 1130 ? 0 : x < 1375 ? 1 : 2]!; if (s.live('loaded')) return 'alt'; return x > 880 && y < 700 && !s.live('gap') && !s.live('top') && !s.live('line') && !s.live('punch') ? BLOCKS[x < 1130 ? 0 : x < 1375 ? 1 : 2]! : 'confirm'; }
+  hit(x: number, y: number): MinigameAction { const s = this.s.show; const h = s.wants('heckle') || s.wants('eye'); if (h && x > 880 && y < 700) return BLOCKS[x < 1130 ? 0 : x < 1375 ? 1 : 2]!; if (s.wants('loaded')) return 'alt'; return x > 880 && y < 700 && !s.wants('gap') && !s.wants('top') && !s.wants('line') && !s.wants('punch') ? BLOCKS[x < 1130 ? 0 : x < 1375 ? 1 : 2]! : 'confirm'; }
   spot(e: ShowEvent): readonly [number, number] { return e.kind === 'heckle' || e.kind === 'eye' ? [BANK[e.slot] ?? 1255, 300] : e.type === 'good' ? [YX, 360] : [YX - 20, 440]; }
 
   draw(c: Ctx, v: View): void {

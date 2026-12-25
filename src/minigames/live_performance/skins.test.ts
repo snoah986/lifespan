@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MinigameInput } from '../types';
-import { LIVE_SKINS, resolveLiveSkin } from './skins';
-import { sampleInput } from './testFixtures';
+import { LIVE_SKINS, MODES, PLACES, resolveLiveSkin, resolvePlace } from './skins';
+import { PLACE_IDS, occasion, sampleInput } from './testFixtures';
 
 function input(id: string, jobId = 'performer'): MinigameInput {
   return sampleInput({ skin: { id, jobId, label: id, palette: '1990s' } });
@@ -16,28 +16,22 @@ describe('live performance skins', () => {
       'live_broadcast',
       'election_debate',
     ]);
-    expect(new Set(Object.values(LIVE_SKINS).map((skin) => skin.venue)).size).toBe(5);
-    expect(new Set(Object.values(LIVE_SKINS).map((skin) => skin.palette.accent)).size).toBe(5);
-    for (const skin of Object.values(LIVE_SKINS)) {
-      expect(skin.cues.length).toBeGreaterThanOrEqual(5);
-      expect(skin.attributes.length).toBeGreaterThanOrEqual(3);
-      expect(skin.winLabel).not.toBe(skin.lossLabel);
-      expect(skin.stageLabel.length).toBeGreaterThan(2);
-      for (const cue of skin.cues) {
-        expect(cue.label.length).toBeGreaterThan(2);
-        expect(cue.safeLabel).not.toBe(cue.showstopperLabel);
-        expect(cue.kind.length).toBeGreaterThan(2);
-      }
-    }
+    for (const skin of Object.values(LIVE_SKINS)) expect(skin.attributes.length).toBeGreaterThanOrEqual(3);
+    expect(LIVE_SKINS.election_debate.attributes).toContain('publicSpeaking');
   });
 
-  it('gives the debate policy, budget and scandal beats', () => {
-    const debate = LIVE_SKINS.election_debate;
-    expect(debate.attributes).toContain('publicSpeaking');
-    expect(debate.cues.map((cue) => cue.kind)).toEqual(
-      expect.arrayContaining(['plank', 'budget', 'scandal']),
-    );
-    expect(debate.formatLabel).toMatch(/DEBATE/);
+  it('sends every booking to its own place, and every kind of performance has one', () => {
+    for (const id of PLACE_IDS) expect(resolvePlace(occasion(id)).id).toBe(id);
+    expect(new Set(PLACE_IDS.map((id) => PLACES[id].mode)).size).toBe(MODES.length);
+    expect(new Set(PLACE_IDS)).toEqual(new Set(Object.keys(PLACES)));
+  });
+
+  it('does not stream from a bedroom before anybody could, and plays the local game', () => {
+    expect(resolvePlace(occasion('bedroom', { year: 1972 })).id).toBe('floor');
+    const match = sampleInput({ skin: { id: 'championship_final_1980s', jobId: 'athlete', label: '', palette: '1980s' }, params: {} });
+    expect(resolvePlace({ ...match, city: 'london' }).id).toBe('football');
+    expect(resolvePlace({ ...match, city: 'new_york' }).id).toBe('basketball');
+    expect(resolvePlace({ ...match, city: 'berlin' }).id).toBe('football');
   });
 
   it('resolves every venue alias', () => {

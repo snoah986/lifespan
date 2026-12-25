@@ -81,6 +81,8 @@ export class Show {
   /** Cues worth drawing: in sight, or answered moments ago. */
   near(after = 500): Cue[] { return this.score.cues.filter((c) => c.state !== 'skipped' && this.ms >= c.show && this.ms <= Math.max(c.to, c.done) + after); }
   live(kind?: string): Cue | undefined { return this.score.cues.find((c) => c.state === 'wait' && (!kind || c.kind === kind) && this.ms >= c.show && this.ms <= c.to); }
+  /** Whether this is what a click would be answering: the thing being asked for now, or failing that the thing in sight. */
+  wants(kind: string): boolean { const now = this.score.cues.find((c) => c.state === 'wait' && this.ms >= c.tell && this.ms <= c.to); return now ? now.kind === kind : this.live(kind) !== undefined; }
   get lively(): number { return clamp01(mean3(this.mood)); }
   get fullness(): number { return clamp01(mean3(this.full)); }
 

@@ -41,7 +41,7 @@ export interface Place {
 }
 const GIG_KEYS = [['Arrows', 'strings'], ['Enter', 'chord, clap']] as const;
 const gig = (id: PlaceId, bpm: number, dark: boolean, hint: string): Place => ({ id, mode: 'gig', bpm, dark, hint, keys: GIG_KEYS });
-const match = (id: PlaceId, hint: string): Place => ({ id, mode: 'match', bpm: 108, dark: false, hint, keys: [['← ↑ →', 'pass'], ['X', 'ride the tackle'], ['Enter', 'clap']] });
+const match = (id: PlaceId, hint: string, dodge: string): Place => ({ id, mode: 'match', bpm: 108, dark: false, hint, keys: [['← ↑ →', 'pass'], ['X', dodge], ['Enter', 'clap']] });
 export const PLACES: Readonly<Record<PlaceId, Place>> = {
   club: gig('club', 124, false, 'Play the note as it reaches you.'),
   studio: gig('studio', 108, false, 'Red light’s on. Play it as it reaches you.'),
@@ -54,8 +54,8 @@ export const PLACES: Readonly<Record<PlaceId, Place>> = {
   bedroom: { id: 'bedroom', mode: 'stream', bpm: 116, dark: false, hint: 'Look at whoever waves. Flick away the trolls.', keys: [['Arrows', 'look, dance'], ['Enter', 'catch'], ['X', 'flick']] },
   filmset: { id: 'filmset', mode: 'film', bpm: 94, dark: false, hint: 'Feel what the scene hands you. Hit the tape.', keys: [['Arrows', 'feeling'], ['Enter', 'mark'], ['X', 'cover']] },
   hustings: { id: 'hustings', mode: 'debate', bpm: 96, dark: false, hint: 'Defend the promise they attack. Ignore the bait.', keys: [['← ↑ →', 'promise'], ['Enter', 'answer'], ['X', 'let me finish']] },
-  football: match('football', 'One touch, to whoever’s free.'),
-  basketball: match('basketball', 'Quick hands, to whoever’s open.'),
+  football: match('football', 'One touch, to whoever’s free.', 'ride the tackle'),
+  basketball: match('basketball', 'Quick hands, to whoever’s open.', 'spin away'),
 };
 
 const BOOKED: Readonly<Record<string, PlaceId>> = { fame_single: 'studio', fame_album: 'church', fame_domestic_tour: 'ballroom', fame_world_tour: 'stadium', fame_gig: 'club', fame_comeback: 'theatre', fame_film: 'filmset', fame_livestream: 'bedroom', fame_tv_appearance: 'sofa', fame_present: 'floor' };

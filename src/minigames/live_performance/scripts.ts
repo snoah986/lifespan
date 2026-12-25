@@ -105,7 +105,7 @@ function sofa(w: Writer): Score {
   const heckle = (): void => { seat = w.other(3, seat); w.chance('heckle', t + 720, BLOCKS[seat]!, { slot: seat, block: seat, alts: BLOCKS, lead: 700 }); t += 1650; };
   while (t < A3 - 1500) {
     if (!twist && t > turn - 1600) { twist = t + 200; w.spell('entrance', t, w.end); w.spell('hold', t + 200, t + 2000, 1, 'hush'); w.chance('gap', t + 2350, 'confirm', { slot: 9, lead: 900, weight: 1.4 }); t += 3500; continue; }
-    const r = n++ % 4; ask(r === 1 || (r === 3 && w.rng.next() < 0.6) ? 'loaded' : 'gap'); if (r !== 1 && t < A3 - 2300) laugh(); if (r !== 0 && t < A3 - 2300) heckle();
+    const r = n++ % 4; const due = (): boolean => !twist && t > turn - 1600; ask(r === 1 || (r === 3 && w.rng.next() < 0.6) ? 'loaded' : 'gap'); if (r !== 1 && t < A3 - 2300 && !due()) laugh(); if (r !== 0 && t < A3 - 2300 && !due()) heckle();
   }
   // The anecdote: two steps up, a breath, and off the edge.
   const punch = w.end - 1500; const hold = Math.min(2300, w.end * 0.075 + 200); t = Math.max(t, A3); w.spell('story', t, w.end); const steps = Math.max(3, Math.min(7, Math.floor((punch - hold - 500 - t) / 1050))); const gap = (punch - hold - 500 - t) / steps;

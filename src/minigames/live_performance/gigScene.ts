@@ -3,6 +3,7 @@
  * strings out of the crowd and lands at your feet; gold bars across all four are for the whole band, or the whole room.
  */
 import type { RandomStream } from '../../engine/rng';
+import { shadeColor as shadeOf } from '../kit/palette';
 import type { MinigameAction } from '../types';
 import { mate, you } from './cast';
 import { BLOCKS, LANES, type Cue, type ShowEvent } from './core';
@@ -27,7 +28,7 @@ export class GigScene implements Scene {
   get beat(): number { return this.s.show.ms / this.s.show.score.beatMs; }
   step(ms: number): void {
     const s = this.s.show; stepCrowd(this.fans, s, ms); this.face.set('beaming', { turn: 0 }); this.face.step(ms); for (let i = 0; i < 4; i++) { this.ring[i]! *= Math.exp(-ms / 150); this.sour[i]! *= Math.exp(-ms / 240); }
-    const out = this.s.config.place.dark && s.twisted && !s.joined ? 1 : 0; this.dark = ease(this.dark, out, ms, out ? 60 : 260); const hush = s.rule === 'hush'; this.spot2 = ease(this.spot2, hush ? 1 : 0, ms, 130); this.up = ease(this.up, hush || s.over ? 1 : 0, ms, 170); this.strum *= Math.exp(-ms / 110); this.pointing = Math.max(0, this.pointing - ms); this.wince *= Math.exp(-ms / 260); this.hot *= Math.exp(-ms / 500); this.strumY = Math.sin(this.beat * Math.PI * 2) * 0.12; if (s.twisted) this.curl = Math.min(1, this.curl + ms / 420);
+    const out = this.s.config.place.dark && s.twisted && !s.joined ? 1 : 0; this.dark = ease(this.dark, out, ms, out ? 60 : 260); const hush = s.rule === 'hush'; this.spot2 = ease(this.spot2, hush ? 1 : 0, ms, 130); this.up = ease(this.up, hush || (s.over && finaleLanded(s)) ? 1 : 0, ms, 170); this.strum *= Math.exp(-ms / 110); this.pointing = Math.max(0, this.pointing - ms); this.wince *= Math.exp(-ms / 260); this.hot *= Math.exp(-ms / 500); this.strumY = Math.sin(this.beat * Math.PI * 2) * 0.12; if (s.twisted) this.curl = Math.min(1, this.curl + ms / 420);
   }
   on(e: ShowEvent): void {
     if (e.type === 'good') { this.strum = 1; if (e.slot < 4 && (e.kind === 'note' || e.kind === 'solo')) this.ring[e.slot] = 1; else if (e.kind !== 'point') this.ring.fill(1); if (e.kind === 'chord') this.hot = 1; if (e.kind === 'point') { this.pointing = 900; this.pointAt = e.slot; } }
@@ -47,7 +48,7 @@ export class GigScene implements Scene {
     // The floor they stand on, then them, back to front.
     rect(c, fade(c, 0, 300, 0, this.room.edge, 'rgba(12,8,18,0)', 'rgba(12,8,18,0.72)'), v.x0, 300, v.x1 - v.x0, this.room.edge - 300);
     if (this.room.seated) this.pews(c); drawCrowd(c, this.fans, mood);
-    this.lampsOver(c, v, k); if (this.dark > 0.02) { c.fillStyle = `rgba(6,7,20,${0.72 * this.dark})`; c.fillRect(v.x0, v.y0, v.x1 - v.x0, this.room.edge - v.y0); this.flames(c, v); }
+    this.lampsOver(c, v, k); if (this.dark > 0.02) { c.fillStyle = `rgba(6,7,20,${0.6 * this.dark})`; c.fillRect(v.x0, v.y0, v.x1 - v.x0, this.room.edge - v.y0); this.flames(c, v); }
     if (call) this.callOut(c, call, v);
     this.room.over?.(c, v, k); this.stage(c, v); this.strings(c, v, beat); this.company(c, v, beat, won, gone);
     if (this.spot2 > 0.02) { c.fillStyle = `rgba(8,5,14,${0.42 * this.spot2})`; c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); glow(c, 340, 640, 330, '#fff0c4', 0.4 * this.spot2); }
@@ -60,7 +61,7 @@ export class GigScene implements Scene {
     if (this.s.config.place.id === 'studio' || this.s.config.place.id === 'church') return; const s = this.s.show; const on = (1 - this.dark) * (1 - this.spot2) * (0.12 + 0.34 * s.lively) + this.hot * 0.2; c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const x = 110 + i * 230; const swing = Math.sin(v.t * (v.calm ? 0.2 : 0.7) + i * 1.3) * 220 * (0.35 + s.lively); beam(c, x, v.y0 + 8, x + swing, 560, 96, k.lamps[i % k.lamps.length]!, on * (Math.floor(k.beat) % 2 === i % 2 ? 1 : 0.62)); } c.restore();
     for (let i = 0; i < 7; i++) { const x = 110 + i * 230; c.fillStyle = '#15121a'; c.fillRect(x - 17, v.y0, 34, 22); c.fillStyle = this.dark > 0.5 ? '#2a2630' : k.lamps[i % k.lamps.length]!; c.beginPath(); c.arc(x, v.y0 + 24, 11, 0, 7); c.fill(); }
   }
-  private flames(c: Ctx, v: View): void { const s = this.s.show; const cold = this.s.config.year >= 2006; for (const f of this.fans) { if (f.out > 0.05 || f.item > 0.2 + s.lively * 0.7) continue; const x = f.x + Math.sin(this.beat * Math.PI * 0.5 + f.phase) * f.u * 0.8 + f.u; const y = f.y - f.u * 2.6; glow(c, x, y, f.u * 3.2, cold ? '#cfe6ff' : '#ffb54a', 0.75 * this.dark); c.fillStyle = cold ? '#f4faff' : '#fff0b0'; c.beginPath(); c.ellipse(x, y, f.u * 0.24, f.u * (cold ? 0.3 : 0.46 + 0.1 * Math.sin(v.t * 15 + f.phase * 30)), 0, 0, 7); c.fill(); } }
+  private flames(c: Ctx, v: View): void { const s = this.s.show; const cold = this.s.config.year >= 2006; for (const f of this.fans) { if (f.out > 0.05 || f.item > 0.2 + s.lively * 0.7) continue; const x = f.x + Math.sin(this.beat * Math.PI * 0.5 + f.phase) * f.u * 0.8 + f.u; const y = f.y - f.u * 2.6; glow(c, x, y, f.u * 2.5, cold ? '#cfe6ff' : '#ffb54a', 0.42 * this.dark); c.fillStyle = cold ? '#f4faff' : '#fff0b0'; c.beginPath(); c.ellipse(x, y, f.u * 0.24, f.u * (cold ? 0.3 : 0.46 + 0.1 * Math.sin(v.t * 15 + f.phase * 30)), 0, 0, 7); c.fill(); } }
   /** The block you are being asked to wake: they are in the dark with their arms folded, and there is a light on them. */
   private callOut(c: Ctx, cue: Cue, v: View): void {
     const s = this.s.show; const x = BLOCK_X[cue.block] ?? 800; const live = cue.state === 'wait'; c.save(); c.globalCompositeOperation = 'lighter'; beam(c, x, v.y0, x, 600, 230, '#fff0c0', live ? 0.62 : 0.34); c.restore();
@@ -118,4 +119,3 @@ export class GigScene implements Scene {
   }
   private broom(c: Ctx, v: View): void { const x = 1040 - (v.ending / 1500) * 90; const y = 520; const w = Math.sin(v.ending / 130) * 12; drawPerson(c, this.bass, this.face.f, { x, y, s: 20, dir: -1, lean: 0.12, legs: 'walk', stride: v.ending / 900, near: { x: x - 34 + w, y: y - 24, hold: 'grip' }, far: { x: x - 26 + w, y: y - 48, hold: 'grip' } }); c.strokeStyle = '#c9a05a'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - 22 + w, y - 74); c.lineTo(x - 48 + w * 1.6, y + 58); c.stroke(); c.fillStyle = '#d9b46a'; c.fillRect(x - 70 + w * 1.6, y + 54, 44, 16); }
 }
-import { shadeColor as shadeOf } from '../kit/palette';
