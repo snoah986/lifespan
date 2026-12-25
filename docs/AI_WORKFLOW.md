@@ -15,6 +15,21 @@ Three assistants, one set of rules (`AGENTS.md`). Each has its own job and its o
 3. **Freebuff** builds assigned modules against the interfaces.
 4. **Claude** reviews Freebuff/Gemini branches on request and wires modules into the game; the owner merges.
 
+## Writing a prompt for Freebuff (owner's rule, 25 December 2026)
+
+Freebuff does what it is told and does not fill gaps well. **Every Freebuff prompt must be strong:** nothing left to
+judgement. Each one needs:
+
+1. Three jobs at most, one at a time, in order, each finished before the next.
+2. The exact files to open and the exact files it may change. Everything else is forbidden.
+3. Numbered steps with the real function names, checked in the code before the prompt is sent.
+4. What right looks like, and the likely wrong answer, spelled out.
+5. The exact commands to run and what they must print.
+6. When to stop and ask instead of guessing.
+7. A fill-in report, with "not done" as an acceptable answer.
+
+Design, anything needing taste, and anything touching several systems goes to Claude or Codex instead.
+
 ## Contract files (what each assistant reads)
 
 | For | Read |
