@@ -1,260 +1,77 @@
 /**
- * Live Performance — venue books.
- *
- * The crowd is the same in every room: hype, composure, stamina and a timing window. The skins
- * change what the cue is called, who is watching and what a showstopper looks like — a concert,
- * a film set, a final, a live broadcast or a televised election debate.
+ * The Show — where you are performing. Seven kinds of performance over a dozen rooms: which one is chosen by the booking
+ * (`params.pathAction`), then by the words in the skin and the job.
  */
 import type { VisibleAttributeId } from '../../engine/attributes';
+import { byCity } from '../../world/countries';
 import type { MinigameInput } from '../types';
 
+/** The five books the rest of the game knows about. */
 export type LiveSkinId = 'concert_tour' | 'film_set' | 'championship_match' | 'live_broadcast' | 'election_debate';
+export type ModeId = 'gig' | 'sofa' | 'floor' | 'stream' | 'film' | 'debate' | 'match';
+export type PlaceId = 'club' | 'studio' | 'church' | 'ballroom' | 'theatre' | 'stadium' | 'sofa' | 'floor' | 'bedroom' | 'filmset' | 'hustings' | 'football' | 'basketball';
 
-export interface PerformanceCue {
-  readonly id: string;
-  readonly label: string;
-  /** The reliable, lower-variance version of the moment. */
-  readonly safeLabel: string;
-  /** The high-variance version: more hype, more composure and stamina at risk. */
-  readonly showstopperLabel: string;
-  readonly kind: string;
-}
-
-export interface LivePalette {
-  readonly bg: string;
-  readonly bgDeep: string;
-  readonly panel: string;
-  readonly panelAlt: string;
-  readonly stage: string;
-  readonly stageLight: string;
-  readonly text: string;
-  readonly dim: string;
-  readonly accent: string;
-  readonly accentSoft: string;
-  readonly good: string;
-  readonly bad: string;
-  readonly warn: string;
-  readonly line: string;
-  readonly grid: string;
-}
-
-export interface LiveSkin {
-  readonly id: LiveSkinId;
-  readonly venue: string;
-  readonly role: string;
-  readonly formatLabel: string;
-  readonly stageLabel: string;
-  readonly winLabel: string;
-  readonly lossLabel: string;
-  readonly attributes: readonly VisibleAttributeId[];
-  readonly cues: readonly PerformanceCue[];
-  readonly palette: LivePalette;
-}
-
-const CONCERT_PALETTE: LivePalette = {
-  bg: '#140f1d',
-  bgDeep: '#0b0811',
-  panel: '#241a32',
-  panelAlt: '#332344',
-  stage: '#2b1838',
-  stageLight: '#8d4fd1',
-  text: '#f4e9ff',
-  dim: '#b8a6cc',
-  accent: '#e05fa8',
-  accentSoft: '#f59ccb',
-  good: '#75c69a',
-  bad: '#d45a5a',
-  warn: '#e0b354',
-  line: '#453257',
-  grid: '#2d213b',
-};
-
-const FILM_PALETTE: LivePalette = {
-  bg: '#17130e',
-  bgDeep: '#0d0a07',
-  panel: '#292219',
-  panelAlt: '#392f22',
-  stage: '#33271a',
-  stageLight: '#b9843f',
-  text: '#f4eddf',
-  dim: '#b6a58d',
-  accent: '#d9a14a',
-  accentSoft: '#f0cb88',
-  good: '#84b483',
-  bad: '#cc6153',
-  warn: '#d3ad54',
-  line: '#4a3a28',
-  grid: '#322a1e',
-};
-
-const SPORT_PALETTE: LivePalette = {
-  bg: '#101812',
-  bgDeep: '#08100a',
-  panel: '#1b2a20',
-  panelAlt: '#26392d',
-  stage: '#193723',
-  stageLight: '#5cae72',
-  text: '#eaf4e8',
-  dim: '#9db6a0',
-  accent: '#d8b84a',
-  accentSoft: '#f0dc8c',
-  good: '#6ccb8a',
-  bad: '#d45c54',
-  warn: '#d9ae4d',
-  line: '#344c3a',
-  grid: '#263b2c',
-};
-
-const BROADCAST_PALETTE: LivePalette = {
-  bg: '#0e1319',
-  bgDeep: '#080b0f',
-  panel: '#1a242e',
-  panelAlt: '#263340',
-  stage: '#142936',
-  stageLight: '#3b8ab0',
-  text: '#eaf3f7',
-  dim: '#94aab8',
-  accent: '#4eb4d0',
-  accentSoft: '#9adceb',
-  good: '#71bd91',
-  bad: '#d45f5a',
-  warn: '#d7b050',
-  line: '#344754',
-  grid: '#22313c',
-};
-
-const HUSTINGS_PALETTE: LivePalette = {
-  bg: '#0f1420',
-  bgDeep: '#080c14',
-  panel: '#1a2333',
-  panelAlt: '#25324a',
-  stage: '#1c2740',
-  stageLight: '#5b7fc4',
-  text: '#eef2fa',
-  dim: '#98a6bd',
-  accent: '#6f9ad6',
-  accentSoft: '#b6cfef',
-  good: '#72bd93',
-  bad: '#cf5b53',
-  warn: '#d9b657',
-  line: '#33435c',
-  grid: '#212c3f',
-};
-
-const CONCERT: LiveSkin = {
-  id: 'concert_tour',
-  venue: 'WEMBLEY ARENA · WORLD TOUR',
-  role: 'headliner',
-  formatLabel: 'LIVE SET',
-  stageLabel: 'THE STAGE',
-  winLabel: 'STANDING OVATION',
-  lossLabel: 'BOOED OFF',
-  attributes: ['charisma', 'coordination', 'stamina', 'stressTolerance'],
-  cues: [
-    { id: 'verse', label: 'Verse two', safeLabel: 'Hold the groove', showstopperLabel: 'Go for the high note', kind: 'vocal' },
-    { id: 'chorus', label: 'Chorus lift', safeLabel: 'Let the crowd carry it', showstopperLabel: 'Take it up an octave', kind: 'vocal' },
-    { id: 'break', label: 'Guitar break', safeLabel: 'Play the written solo', showstopperLabel: 'Improvise into the crowd', kind: 'instrument' },
-    { id: 'singalong', label: 'Crowd singalong', safeLabel: 'Point the mic outward', showstopperLabel: 'Stage-dive the front row', kind: 'crowd' },
-    { id: 'ballad', label: 'Ballad', safeLabel: 'Sit with the silence', showstopperLabel: 'Belt the final line', kind: 'vocal' },
-    { id: 'encore', label: 'Encore', safeLabel: 'One more, clean', showstopperLabel: 'Bring the whole crew out', kind: 'finale' },
-  ],
-  palette: CONCERT_PALETTE,
-};
-
-const FILM: LiveSkin = {
-  id: 'film_set',
-  venue: 'PINE WOOD STUDIOS · SET 4',
-  role: 'lead actor',
-  formatLabel: 'TAKE 14',
-  stageLabel: 'THE SET',
-  winLabel: 'PRINT IT',
-  lossLabel: 'CUT',
-  attributes: ['charisma', 'empathy', 'memory', 'stressTolerance'],
-  cues: [
-    { id: 'closeup', label: 'Close-up', safeLabel: 'Play it still', showstopperLabel: 'Let the tears come', kind: 'emotion' },
-    { id: 'longtake', label: 'Long take', safeLabel: 'Hit the marks', showstopperLabel: 'Improvise the whole walk', kind: 'blocking' },
-    { id: 'monologue', label: 'Emotional monologue', safeLabel: 'Keep it controlled', showstopperLabel: 'Take the big swing', kind: 'dialogue' },
-    { id: 'stunt', label: 'Stunt beat', safeLabel: 'Use the double', showstopperLabel: 'Do the fall yourself', kind: 'stunt' },
-    { id: 'pickup', label: 'Pickup line', safeLabel: 'Match the previous take', showstopperLabel: 'Change the line', kind: 'dialogue' },
-    { id: 'wrap', label: 'Final take', safeLabel: 'Land the scene', showstopperLabel: 'Give them the reel', kind: 'finale' },
-  ],
-  palette: FILM_PALETTE,
-};
-
-const MATCH: LiveSkin = {
-  id: 'championship_match',
-  venue: 'NORTHGATE STADIUM · FINAL',
-  role: 'playmaker',
-  formatLabel: 'SECOND HALF',
-  stageLabel: 'THE PITCH',
-  winLabel: 'CHAMPIONS',
-  lossLabel: 'RUNNERS-UP',
-  attributes: ['coordination', 'stamina', 'resilience', 'stressTolerance'],
-  cues: [
-    { id: 'setpiece', label: 'Set piece', safeLabel: 'Take the percentage', showstopperLabel: 'Go for the top corner', kind: 'shot' },
-    { id: 'breakaway', label: 'Breakaway', safeLabel: 'Hold possession', showstopperLabel: 'Take them on alone', kind: 'run' },
-    { id: 'penalty', label: 'Penalty', safeLabel: 'Place it low', showstopperLabel: 'Panenka', kind: 'shot' },
-    { id: 'rally', label: 'Final rally', safeLabel: 'Keep the ball alive', showstopperLabel: 'Go for the winner', kind: 'rally' },
-    { id: 'lastshot', label: 'Last-minute shot', safeLabel: 'Work the angle', showstopperLabel: 'Shoot from range', kind: 'shot' },
-    { id: 'whistle', label: 'Final whistle', safeLabel: 'See it out', showstopperLabel: 'One last surge', kind: 'finale' },
-  ],
-  palette: SPORT_PALETTE,
-};
-
-const BROADCAST: LiveSkin = {
-  id: 'live_broadcast',
-  venue: 'CHANNEL 7 · LIVE',
-  role: 'host',
-  formatLabel: 'ON AIR',
-  stageLabel: 'THE DESK',
-  winLabel: 'MUST-WATCH',
-  lossLabel: 'DEAD AIR',
-  attributes: ['publicSpeaking', 'charisma', 'memory', 'stressTolerance'],
-  cues: [
-    { id: 'monologue', label: 'Opening monologue', safeLabel: 'Read the room', showstopperLabel: 'Riff and go viral', kind: 'talk' },
-    { id: 'guest', label: 'Guest question', safeLabel: 'Stay on the card', showstopperLabel: 'Push the follow-up', kind: 'interview' },
-    { id: 'breaking', label: 'Breaking news', safeLabel: 'Read the script', showstopperLabel: 'Ad-lib the analysis', kind: 'news' },
-    { id: 'audience', label: 'Audience Q&A', safeLabel: 'Take the safe question', showstopperLabel: 'Take the hostile one', kind: 'crowd' },
-    { id: 'debate', label: 'Panel debate', safeLabel: 'Keep the peace', showstopperLabel: 'Call out the panel', kind: 'debate' },
-    { id: 'signoff', label: 'Sign-off', safeLabel: 'Close clean', showstopperLabel: 'Leave them wanting more', kind: 'finale' },
-  ],
-  palette: BROADCAST_PALETTE,
-};
-
-const DEBATE: LiveSkin = {
-  id: 'election_debate',
-  venue: 'TOWN HALL · TELEVISED HUSTINGS',
-  role: 'candidate',
-  formatLabel: 'LIVE DEBATE',
-  stageLabel: 'THE PODIUM',
-  winLabel: 'CARRIED THE ROOM',
-  lossLabel: 'BOOED OFF THE STAGE',
-  attributes: ['publicSpeaking', 'charisma', 'analytical', 'stressTolerance'],
-  cues: [
-    { id: 'opening', label: 'Opening statement', safeLabel: 'Stay on the card', showstopperLabel: 'Open on the scandal', kind: 'opening' },
-    { id: 'plank', label: 'Policy plank', safeLabel: 'Defend the costing', showstopperLabel: 'Promise the full spend', kind: 'plank' },
-    { id: 'budget', label: 'Budget trade-off', safeLabel: 'Name the trade-off', showstopperLabel: 'Promise no cuts at all', kind: 'budget' },
-    { id: 'scandal', label: 'Opponent scandal', safeLabel: 'Let the moderator press', showstopperLabel: 'Name the donor on air', kind: 'scandal' },
-    { id: 'hostile', label: 'Hostile question', safeLabel: 'Answer the question asked', showstopperLabel: 'Turn it back on them', kind: 'question' },
-    { id: 'closing', label: 'Closing statement', safeLabel: 'Close on the plan', showstopperLabel: 'Go for the slogan', kind: 'finale' },
-  ],
-  palette: HUSTINGS_PALETTE,
-};
-
+export interface LiveSkin { readonly id: LiveSkinId; readonly attributes: readonly VisibleAttributeId[] }
 export const LIVE_SKINS: Readonly<Record<LiveSkinId, LiveSkin>> = {
-  concert_tour: CONCERT,
-  film_set: FILM,
-  championship_match: MATCH,
-  live_broadcast: BROADCAST,
-  election_debate: DEBATE,
+  concert_tour: { id: 'concert_tour', attributes: ['charisma', 'coordination', 'stamina', 'stressTolerance'] },
+  film_set: { id: 'film_set', attributes: ['charisma', 'empathy', 'memory', 'stressTolerance'] },
+  championship_match: { id: 'championship_match', attributes: ['coordination', 'stamina', 'resilience', 'stressTolerance'] },
+  live_broadcast: { id: 'live_broadcast', attributes: ['publicSpeaking', 'charisma', 'memory', 'stressTolerance'] },
+  election_debate: { id: 'election_debate', attributes: ['publicSpeaking', 'charisma', 'analytical', 'stressTolerance'] },
 };
+
+const words = (input: MinigameInput): string => `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
 
 export function resolveLiveSkin(input: MinigameInput): LiveSkin {
-  const key = `${input.skin.id} ${input.skin.jobId}`.toLowerCase();
-  if (/election|debate|hustings|town_hall|candidate|mayor|councillor|mp_|politic|constituency/.test(key)) return DEBATE;
-  if (/film|studio|actor|actress|shoot|cinema|director/.test(key)) return FILM;
-  if (/broadcast|talk_show|livestream|host|anchor|channel|radio/.test(key)) return BROADCAST;
-  if (/championship|match|sport|athlet|final|varsity|league|cup|striker/.test(key)) return MATCH;
-  if (/concert|tour|music|band|gig|singer|rapper|album|stage/.test(key)) return CONCERT;
-  return CONCERT;
+  const key = words(input);
+  if (/election|debate|hustings|town_hall|candidate|mayor|councillor|mp_|politic|constituency/.test(key)) return LIVE_SKINS.election_debate;
+  if (/film|studio|actor|actress|shoot|cinema|director/.test(key)) return LIVE_SKINS.film_set;
+  if (/broadcast|talk_show|livestream|host|anchor|channel|radio/.test(key)) return LIVE_SKINS.live_broadcast;
+  if (/championship|match|sport|athlet|final|varsity|league|cup|striker/.test(key)) return LIVE_SKINS.championship_match;
+  return LIVE_SKINS.concert_tour;
 }
+
+export interface Place {
+  readonly id: PlaceId; readonly mode: ModeId;
+  /** Beats a minute, and whether the lights go in the middle rather than a string. */
+  readonly bpm: number; readonly dark: boolean;
+  /** The one line you are given at the start. */
+  readonly hint: string;
+  readonly keys: readonly (readonly [string, string])[];
+}
+const GIG_KEYS = [['Arrows', 'strings'], ['Enter', 'chord, clap']] as const;
+const gig = (id: PlaceId, bpm: number, dark: boolean, hint: string): Place => ({ id, mode: 'gig', bpm, dark, hint, keys: GIG_KEYS });
+const match = (id: PlaceId, hint: string): Place => ({ id, mode: 'match', bpm: 108, dark: false, hint, keys: [['← ↑ →', 'pass'], ['X', 'ride the tackle'], ['Enter', 'clap']] });
+export const PLACES: Readonly<Record<PlaceId, Place>> = {
+  club: gig('club', 124, false, 'Play the note as it reaches you.'),
+  studio: gig('studio', 108, false, 'Red light’s on. Play it as it reaches you.'),
+  church: gig('church', 100, false, 'One long take. Play it as it reaches you.'),
+  ballroom: gig('ballroom', 122, true, 'Play the note as it reaches you.'),
+  theatre: gig('theatre', 104, false, 'They remember you. Remind them why.'),
+  stadium: gig('stadium', 126, true, 'Play the note as it reaches you.'),
+  sofa: { id: 'sofa', mode: 'sofa', bpm: 100, dark: false, hint: 'Speak in the gap. Let them finish laughing.', keys: [['Enter', 'speak'], ['X', 'laugh it off'], ['← ↑ →', 'eye a heckler']] },
+  floor: { id: 'floor', mode: 'floor', bpm: 120, dark: false, hint: 'Find the red light. Read as the line arrives.', keys: [['← ↑ →', 'camera'], ['Enter', 'read'], ['X', 'laugh it off']] },
+  bedroom: { id: 'bedroom', mode: 'stream', bpm: 116, dark: false, hint: 'Look at whoever waves. Flick away the trolls.', keys: [['Arrows', 'look, dance'], ['Enter', 'catch'], ['X', 'flick']] },
+  filmset: { id: 'filmset', mode: 'film', bpm: 94, dark: false, hint: 'Feel what the scene hands you. Hit the tape.', keys: [['Arrows', 'feeling'], ['Enter', 'mark'], ['X', 'cover']] },
+  hustings: { id: 'hustings', mode: 'debate', bpm: 96, dark: false, hint: 'Defend the promise they attack. Ignore the bait.', keys: [['← ↑ →', 'promise'], ['Enter', 'answer'], ['X', 'let me finish']] },
+  football: match('football', 'One touch, to whoever’s free.'),
+  basketball: match('basketball', 'Quick hands, to whoever’s open.'),
+};
+
+const BOOKED: Readonly<Record<string, PlaceId>> = { fame_single: 'studio', fame_album: 'church', fame_domestic_tour: 'ballroom', fame_world_tour: 'stadium', fame_gig: 'club', fame_comeback: 'theatre', fame_film: 'filmset', fame_livestream: 'bedroom', fame_tv_appearance: 'sofa', fame_present: 'floor' };
+
+export function resolvePlace(input: MinigameInput): Place {
+  const booked = BOOKED[String(input.params.pathAction ?? '')]; const key = words(input);
+  // Nobody could broadcast from a bedroom before this; the same booking is an ordinary programme.
+  const home = input.year >= 2005 ? 'bedroom' : 'floor';
+  if (booked) return PLACES[booked === 'bedroom' ? home : booked];
+  switch (resolveLiveSkin(input).id) {
+    case 'election_debate': return PLACES.hustings;
+    case 'film_set': return PLACES.filmset;
+    case 'live_broadcast': return PLACES[/stream/.test(key) ? home : /talk|sofa|chat|guest/.test(key) ? 'sofa' : 'floor'];
+    case 'championship_match': { const sport = String(input.params.sportId ?? ''); return PLACES[/basket/.test(`${sport} ${key}`) ? 'basketball' : /foot|soccer|rugby/.test(`${sport} ${key}`) ? 'football' : byCity(input.city, { london: 'football', new_york: 'basketball', berlin: 'football' } as const)]; }
+    default: return PLACES[/band_session|single|record/.test(key) ? 'studio' : /album/.test(key) ? 'church' : /comeback|theatre/.test(key) ? 'theatre' : /club|pub|concert_stage|gig/.test(key) ? 'club' : /ballroom|domestic/.test(key) ? 'ballroom' : 'stadium'];
+  }
+}
+/** The booking may name a match without naming the sport. */
+export const MODES: readonly ModeId[] = ['gig', 'sofa', 'floor', 'stream', 'film', 'debate', 'match'];
