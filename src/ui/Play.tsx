@@ -339,6 +339,8 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
     !shift && !moment && !drawerOpen,
   );
 
+  const resultSound = (score: number) => playSfx(score >= 0.5 ? 'win' : 'lose');
+
   if (moment) {
     const { input, rng } = moment.session;
     return (
@@ -351,7 +353,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
             const before = snapshotFor(game);
             const { more } = game.recordMoment(result);
             if (more) nextMoment(moment.module);
-            else { setSnapshot(before); endMoment(true); }
+            else { setSnapshot(before); resultSound(result.score); endMoment(true); }
           }}
           onAbandon={() => endMoment()}
         />
@@ -370,6 +372,7 @@ export function Play({ game, onDeath, onQuit }: { game: Game; onDeath: () => voi
           let note: string;
           try {
             note = shift.kind === 'bridge' ? game.recordBridgeSession(result) : shift.kind === 'path' ? game.recordPathSession(result) : shift.kind === 'sport' ? game.resolveSportMatch(result) : game.recordShift(result);
+            resultSound(result.score);
           } catch (e) {
             console.error('invalid minigame result', e);
             if (shift.kind === 'bridge') game.cancelBridgeSession();
