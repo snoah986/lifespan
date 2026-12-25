@@ -182,6 +182,7 @@ describe('negotiation endings', () => {
     const { state, input } = setup();
     state.leverage = 100;
     state.trust = 100;
+    state.line = 0.3;
     expect(packageQuality(state)).toBeLessThanOrEqual(acceptableQuality(state));
 
     expect(closeDeal(state)).toBe('closed');

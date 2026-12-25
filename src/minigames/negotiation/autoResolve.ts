@@ -16,8 +16,9 @@ import {
 import {
   clamp,
   clamp01,
-  closeDeal,
   createNegotiationState,
+  makeOffer,
+  playCard,
   packageQuality,
   summarizeNegotiation,
   tickNegotiation,
@@ -41,36 +42,32 @@ export function simulateNegotiation(
   const skin = resolveNegotiationSkin(input);
   const state = createNegotiationState(input, skin, rng);
   const skill = clamp01(ability);
-  const jitter = () => (rng.next() - 0.5) * 0.12;
+  const jitter = () => (rng.next() - 0.5) * 0.08;
 
-  state.leverage = Math.round(clamp(14 + 72 * skill - 18 * state.config.difficulty + jitter() * 40, 5, 100));
-  state.trust = Math.round(clamp(48 + 28 * skill - 18 * state.config.difficulty + jitter() * 40, 10, 95));
-  state.patience = Math.round(clamp(state.patienceMax * (0.3 + 0.5 * skill + jitter()), 8, state.patienceMax));
-  state.round = clamp(Math.round(state.config.rounds * (0.45 + 0.45 * skill)), 2, state.config.rounds);
+  state.opponentWalkaway = clamp(0.48 + 0.22 * skill + jitter(), 0.38, 0.82);
+  state.line = clamp(state.opponentWalkaway + 0.12 + jitter(), 0.45, 0.92);
+  state.trust = Math.round(clamp(35 + 45 * skill + jitter() * 40, 15, 90));
+  state.nerve = Math.round(clamp(30 + 50 * skill + jitter() * 40, 15, 90));
+  state.patience = Math.round(clamp(state.patienceMax * (0.35 + 0.5 * skill), 10, state.patienceMax));
+  state.elapsedMs = Math.round(input.targetDurationSec * 1000 * clamp(0.45 + 0.35 * skill, 0.2, 0.95));
 
-  const target = clamp01(0.36 + 0.42 * skill - 0.16 * state.config.difficulty + jitter() * 0.3);
-  const revealed = clamp(Math.round(1 + 3 * skill + jitter() * 2), 1, state.issues.length);
-  state.issues.forEach((issue, index) => {
-    issue.revealed = index < revealed;
-    issue.share = clamp01(target + (index === 0 ? 0.02 : index === 1 ? 0 : index === 2 ? -0.03 : -0.05));
-  });
+  if (skill > 0.35 && state.cards.length > 0 && !state.cards[0]!.used) {
+    state.selectedCard = 0;
+    playCard(state, rng);
+  }
+  if (skill > 0.65 && state.cards.length > 1 && !state.cards[1]!.used) {
+    state.selectedCard = 1;
+    playCard(state, rng);
+  }
 
-  state.stats.probes = revealed;
-  state.stats.anchors = Math.round(state.config.rounds * (0.2 + 0.25 * skill));
-  state.stats.pressures = Math.round((1 - skill) * 2 + state.config.difficulty);
-  state.stats.bluffs = skill > 0.6 ? 1 : 0;
-  state.stats.bluffsCalled = state.stats.bluffs > 0 && state.resolve < 0.45 ? 1 : 0;
-  state.stats.counterpartBluffs = Math.round(state.config.bluffFrequency * state.round);
-  state.elapsedMs = Math.round(
-    state.config.sessionSeconds * 1000 * clamp01(0.45 + 0.4 * skill + jitter()),
-  );
-
-  closeDeal(state);
+  state.line = clamp(state.opponentWalkaway - 0.02, 0.1, 0.95);
+  makeOffer(state);
   if (!state.finished) {
-    // The rounds ran out without agreement: force the timeout ending.
-    tickNegotiation(state, state.config.sessionSeconds * 1000);
-  } else if (state.accepted) {
-    state.status = `${state.counterpartName} signs at ${Math.round(packageQuality(state) * 100)}%.`;
+    state.elapsedMs = state.config.sessionSeconds * 1000;
+    state.finished = true;
+    state.reason = 'timeout';
+    state.status = `Time is up and the ${state.skin.packageNoun} is not agreed.`;
+    state.lastOutcome = 'bad';
   }
 
   const summary = summarizeNegotiation(state);
