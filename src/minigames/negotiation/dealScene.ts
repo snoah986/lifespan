@@ -5,7 +5,7 @@ import { character, extra, you } from './cast';
 import type { Cue } from './core';
 import { Living, drawArms, drawPerson, type Person } from './folk';
 import { INK, Pen, clamp01, ease, glow, lerp, type Ctx } from './pen';
-import { card, chair, cup, good, noteColours, pile, shine, telephone, type Good } from './props';
+import { card, chair, cup, good, noteColours, shine, stake, telephone, type Good, type Stake } from './props';
 import { dealRoom, door } from './rooms';
 import type { DealSim } from './sims';
 import type { PlaceId } from './skins';
@@ -14,6 +14,7 @@ import { linesFor, type Lines } from './words';
 import { shadeColor } from '../kit/palette';
 
 const GOODS: Partial<Record<PlaceId, Good>> = { transfer: 'boots', brand: 'can', label: 'guitar', settlement: 'model', union: 'packets', embassy: 'map', study: 'ball', campus: 'megaphone', startup: 'robot', appeal: 'file', feud: 'trophy', office: 'deed' };
+const STAKES: Partial<Record<PlaceId, Stake>> = { embassy: 'flags', study: 'biscuits', campus: 'badges', appeal: 'months' };
 const WARD: Partial<Record<PlaceId, Partial<Person>>> = { transfer: { hat: 'trilby', dress: 'coat', cloth: '#a8855a' }, union: { dress: 'waistcoat' }, study: { dress: 'robe', cloth: '#26262e' }, campus: { dress: 'robe', cloth: '#5a2430' }, startup: { dress: 'polo', cloth: '#2b2d33' }, appeal: { dress: 'brass', cloth: '#2f3a4a' }, embassy: { dress: 'suit' } };
 const RIVAL: Partial<Record<PlaceId, Partial<Person>>> = { union: { hat: 'cap', dress: 'jacket' }, embassy: { dress: 'brass' }, appeal: { dress: 'brass' }, brand: { age: 0.1, style: 'quiff' }, label: { dress: 'leather' }, campus: { dress: 'brass', cloth: '#26324a' }, study: { woman: true, dress: 'pinafore', style: 'bun', age: 0.7 }, transfer: { hat: 'homburg', dress: 'fur' } };
 
@@ -58,7 +59,7 @@ export class DealScene implements Scene {
     this.table(c, D.top, D.wood, TY);
     // What it is all about, and how it is being shared.
     glow(c, 800, TY - 40, 190, '#fff0c0', 0.22); good(c, this.goods, 800, TY + 6, this.goods === 'guitar' ? 100 : this.goods === 'map' ? 128 : 92, cfg.year, t); if (cfg.skin.id === 'appeal') good(c, 'keys', 1060, TY + 32, 62, cfg.year);
-    pile(c, 566, TY + 66, this.rule * 1.5, colours, 66); pile(c, 1040, TY + 66, (1 - this.rule) * 1.5, colours, 66);
+    stake(c, STAKES[cfg.skin.id] ?? 'notes', 566, TY + 66, this.rule * 1.5, colours, true); stake(c, STAKES[cfg.skin.id] ?? 'notes', 1040, TY + 66, (1 - this.rule) * 1.5, colours, false);
     if (cfg.skin.id === 'office' || cfg.skin.id === 'settlement' || cfg.skin.id === 'transfer') telephone(c, 1136, TY + 30, 46, cfg.year, k === 'twist' ? clamp01(1 - s.into / 900) * t : 0); else cup(c, 1130, TY + 30, 46, t); cup(c, 482, TY + 40, 46, t + 1);
     // The line.
     const p = new Pen(c, rx + quake, TY, 1); p.poly([[30, -34], [48, -34], [-2, 92], [-26, 92]], 'rgba(40,20,10,0.28)'); p.poly([[20, -40], [38, -40], [-8, 84], [-32, 84]], '#d9b04a', INK, 4).line([26, -34], [[-22, 78]], '#fff0b8', 3); for (let i = 0; i < 7; i++) p.line([32 - i * 6, -26 + i * 16], [[22 - i * 6, -26 + i * 16]], '#7a5a1e', 2.5);
@@ -80,7 +81,7 @@ export class DealScene implements Scene {
     if (id) return { near: [1330, 560, 'grip'], far: [1250, 480, 'grip'] };
     if (out > 0.02) return { far: [lerp(1100, meet[0] + 34, out), lerp(600, meet[1], out), s.tally.deal ? 'grip' : 'open'], near: [1120, 640, 'flat'] };
     if (k === 'shove') return { far: [rx + 26, 612, 'flat'], near: [rx + 20, 655, 'flat'] }; if (k === 'edge') return { near: [1330, 540, 'grip'], far: [1130, 610, 'fist'] }; if (k === 'hush') return { far: [1104, 612 - Math.max(0, Math.sin(t * 7)) * 8, 'flat'], near: [1140, 640, 'flat'] };
-    if (a?.action === 'confirm') return { far: [1070, 590 + Math.sin(t * 9) * 3, 'open'], near: [1130, 640, 'flat'] }; if (a?.action === 'alt') return { near: [1080, 500, 'open'], far: [1110, 560, 'open'] }; if (a?.action === 'back') return { near: [1340, 400, 'fist'], far: [1010, 470, 'point'] };
+    if (a?.action === 'confirm') return { far: [1070, 590 + Math.sin(t * 9) * 3, 'open'], near: [1130, 640, 'flat'] }; if (a?.action === 'alt') return { near: [1080, 500, 'open'], far: [1110, 560, 'open'] }; if (a?.action === 'back') return { near: [1336, 630, 'fist'], far: [1010, 470, 'point'] };
     return { far: [1096, 606, 'flat'], near: [1130, 642, 'flat'] };
   }
   private person(c: Ctx, p: Person, l: Living, o: { x: number; y: number; dir: 1 | -1; lean: number; up: number }, h: ReturnType<DealScene['theirHands']> | null): void {

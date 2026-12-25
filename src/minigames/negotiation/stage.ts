@@ -43,9 +43,9 @@ export function reading(sim: Bargain, live: Living, lines: Lines, toYou: -1 | 1,
   void lines; live.set(mood, extra, talking);
 }
 
-export function drawHint(c: Ctx, v: View, ms: number, title: string, keys: readonly (readonly [string, string])[]): void {
-  const a = clamp01(Math.min(ms / 250, (6400 - ms) / 500)); if (a <= 0) return; c.save(); c.globalAlpha = a; const w = keys.reduce((n, [k, d]) => n + k.length * 11 + d.length * 12 + 96, 40); const x = 800 - w / 2; const y = v.y1 - 112;
-  c.beginPath(); c.roundRect(x, y, w, 92, 18); c.fillStyle = 'rgba(30,21,16,0.88)'; c.fill(); c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'italic 600 25px Georgia, "Times New Roman", serif'; c.fillText(title, 800, y + 25);
+export function drawHint(c: Ctx, v: View, ms: number, title: string, keys: readonly (readonly [string, string])[], where: readonly [number, 'top' | 'foot'] = [800, 'foot']): void {
+  const a = clamp01(Math.min(ms / 250, (6400 - ms) / 500)); if (a <= 0) return; c.save(); c.globalAlpha = a; const w = keys.reduce((n, [k, d]) => n + k.length * 11 + d.length * 12 + 96, 40); const x = where[0] - w / 2; const y = where[1] === 'top' ? v.y0 + 24 : v.y1 - 112;
+  c.beginPath(); c.roundRect(x, y, w, 92, 18); c.fillStyle = 'rgba(30,21,16,0.88)'; c.fill(); c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'italic 600 25px Georgia, "Times New Roman", serif'; c.fillText(title, where[0], y + 25);
   let at = x + 34; for (const [k, d] of keys) { at += drawKeyCap(c, k, at, y + 45, 32) + 10; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#fff3d6'; c.font = '600 21px Arial, sans-serif'; c.fillText(d, at, y + 62); at += d.length * 12 + 32; }
   c.restore();
 }

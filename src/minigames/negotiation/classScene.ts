@@ -1,6 +1,5 @@
 /** The classroom: fifteen faces, one football, and a look that has to be in five places at once. */
 import type { RandomStream } from '../../engine/rng';
-import { shadeColor } from '../kit/palette';
 import { pupil, you } from './cast';
 import type { Cue } from './core';
 import { Living, drawPerson, type Hold, type Mood, type Person } from './folk';
@@ -12,7 +11,7 @@ import type { ClassSim } from './sims';
 import { Talk, prompt, type Scene, type View } from './stage';
 import { CLASS } from './words';
 
-const ROWS = [{ y: 452, s: 33, gap: 200, x: 580 }, { y: 612, s: 41, gap: 220, x: 540 }, { y: 806, s: 50, gap: 240, x: 500 }] as const;
+const ROWS = [{ y: 452, s: 33, gap: 200, x: 580 }, { y: 612, s: 41, gap: 220, x: 560 }, { y: 806, s: 50, gap: 232, x: 556 }] as const;
 type Twist = 'snow' | 'van' | 'wasp';
 export class ClassScene implements Scene {
   private readonly me: Person; private readonly mine = new Living(3); private readonly kids: readonly (readonly Person[])[]; private readonly live: readonly (readonly Living[])[]; private readonly talk = new Talk(); private readonly twist: Twist; private t = 0; private ball = 0; private speaker: -1 | number = -1; private laugh = 0; private dart = -1; private dartFrom: readonly [number, number] = [0, 0]; private give = 0; private pick = 0;
@@ -57,7 +56,7 @@ export class ClassScene implements Scene {
   }
   private child(c: Ctx, r: number, i: number, last: boolean): void {
     const s = this.sim; const R = ROWS[r]!; const [x, y] = this.seat(r, i); const S = R.s; const l = this.live[r]![i]!; const kid = this.kids[r]![i]!; const f = s.fidget[i]!; const n = r * 5 + i; const t = this.t; const [rr, ri] = this.rogue; const asked = s.spell.kind === 'ask' ? s.spell.ask! : null; const rogue = asked?.action === 'confirm' && r === rr && i === ri; const p = new Pen(c, x, y, S);
-    const wild = f > 0.6 && asked === null; const bob = wild ? Math.abs(Math.sin(t * 7 + n)) * 0.22 : 0; const top = y - 0.1 * S; const slump = asked?.action === 'alt'; const arms = asked?.action === 'back'; let near: { x: number; y: number; hold: Hold } = { x: x - 0.7 * S, y: top, hold: 'flat' }; let far: typeof near = { x: x + 0.75 * S, y: top, hold: 'flat' };
+    const wild = f > 0.6 && asked === null; const bob = wild ? Math.abs(Math.sin(t * 7 + n)) * 0.22 : 0; const top = y - 0.1 * S; const slump = asked?.action === 'alt'; const arms = asked?.action === 'back'; let near: { x: number; y: number; hold: Hold } = n % 3 === 0 ? { x: x + 0.2 * S, y: top, hold: 'flat' } : n % 3 === 1 ? { x: x - 0.7 * S, y: top, hold: 'flat' } : { x: x - 0.5 * S, y: y - 1.5 * S, hold: 'fist' }; let far: typeof near = { x: x + (n % 3 === 0 ? 0.35 : 0.8) * S, y: top, hold: 'flat' };
     if (rogue && asked!.verdict === 'open') { far = { x: x + 1.5 * S, y: y - 4.6 * S + Math.sin(t * 11) * 4, hold: 'pinch' }; } else if (rogue && s.since.good < 900) far = { x: x + 0.3 * S, y: top + 4, hold: 'fist' };
     else if (wild) { if (n % 4 === 0) far = { x: x + 1.7 * S, y: y - 3.6 * S - Math.sin(t * 9 + n) * 10, hold: 'open' }; else if (n % 4 === 1) near = { x: x - 1.6 * S, y: y - 3.1 * S + Math.sin(t * 8 + n) * 8, hold: 'point' }; else if (n % 4 === 2) { near = { x: x - 1.5 * S, y: y - 4.2 * S, hold: 'open' }; far = { x: x + 1.5 * S, y: y - 4.2 * S + Math.sin(t * 10) * 8, hold: 'open' }; } }
     else if (slump) near = { x: x - 0.35 * S, y: y - 1.7 * S, hold: 'fist' }; else if (arms) { near = { x: x + 0.7 * S, y: y - 1.5 * S, hold: 'fist' }; far = { x: x - 0.7 * S, y: y - 1.3 * S, hold: 'fist' }; } else if (last && n === 10 && s.tally.deal !== true) near = { x: x - 1.7 * S, y: y - 2.2 * S, hold: 'open' }; else if (s.tally.deal === true) far = { x: x + 1.1 * S, y: y - 4.7 * S, hold: 'open' };
@@ -70,13 +69,13 @@ export class ClassScene implements Scene {
   }
   private teacher(c: Ctx, v: View): void {
     const s = this.sim; const t = this.t; const a = s.ask; const l = this.mine; const quiet = s.hush && s.doing > 0.5; const S = 70; const hip = 690; const p = new Pen(c); const poke = s.since.press < 200 ? 10 : 0; const caught = s.since.good < 800 && s.lastAsk?.action === 'confirm'; const b = Math.max(this.ball, this.give); const g = this.give;
-    const near: { x: number; y: number; hold: Hold } = b > 0.3 ? { x: 262 + g * 70, y: 560, hold: 'open' } : quiet ? { x: 262, y: 520, hold: 'flat' } : { x: 268 + poke, y: 662, hold: 'flat' }; const far: { x: number; y: number; hold: Hold } = b > 0.3 ? { x: 310 + g * 70, y: 540, hold: 'open' } : caught || s.since.eager < 500 ? { x: 350, y: 380, hold: 'point' } : quiet ? { x: 150, y: 540, hold: 'flat' } : s.spell.way ? { x: 300 + poke, y: 640 - poke, hold: 'flat' } : { x: 320, y: 655 - poke, hold: 'flat' };
+    const near: { x: number; y: number; hold: Hold } = b > 0.3 ? { x: 262 + g * 70, y: 560, hold: 'open' } : quiet ? { x: 232, y: 540, hold: 'fist' } : { x: 268 + poke, y: 662, hold: 'flat' }; const far: { x: number; y: number; hold: Hold } = b > 0.3 ? { x: 310 + g * 70, y: 540, hold: 'open' } : caught || s.since.eager < 500 ? { x: 350, y: 380, hold: 'point' } : quiet ? { x: 96, y: 520, hold: 'fist' } : s.spell.way ? { x: 300 + poke, y: 640 - poke, hold: 'flat' } : { x: 320, y: 655 - poke, hold: 'flat' };
     drawPerson(c, this.me, l.f, { x: 156, y: hip, s: S, dir: 1, lean: s.hush ? 0 : 0.05 + s.doing * 0.05, breath: l.breath, legs: 'stand', near, far, crossed: quiet });
     p.poly([[196, 672], [430, 672], [462, 716], [178, 716]], '#a8713f', INK, 5).box(178, 716, 284, 230, 0, '#7a4e2c', INK, 5).box(200, 744, 106, 60, 2, '#8f5f38', INK, 3).oval(253, 774, 7, 7, '#d9b356', INK, 2).box(200, 816, 106, 80, 2, '#8f5f38', INK, 3).oval(253, 856, 7, 7, '#d9b356', INK, 2);
     // The bargain itself, sitting there where they can all see it.
-    const bx = lerp(372, 290 + g * 110, b); const by = lerp(702, 580, b) - g * 30; glow(c, bx, by - 34, 110, '#fff0b8', 0.35); good(c, 'ball', bx, by, 92, v.year); new Pen(c, 232, 704, 1).poly([[-24, 0], [24, 0], [18, -12], [-18, -12]], '#6b4226', INK, 3).shape([-18, -12], [[-18, -40, 0, -40], [18, -40, 18, -12]], '#e0bc55', INK, 3).oval(0, -44, 5, 5, '#e0bc55', INK, 2);
-    // Ten minutes of quiet, one apple at a time.
-    for (let i = 0; i < Math.round(s.tally.line * 6); i++) new Pen(c, 214 + i * 36, 742 - 4, 1).oval(0, 0, 0.1, 0.1, INK);
-    if (a?.action === 'alt') { shine(c, 214, 300, 34, 1); prompt(c, s, 300, 250); } if (a?.action === 'back') { shine(c, 372, 600, 40 + Math.sin(t * 12) * 9, 1); prompt(c, s, 372, 500); } void shadeColor;
+    const bx = lerp(396, 290 + g * 96, b); const by = lerp(702, 566, b); glow(c, bx, by - 34, 110, '#fff0b8', 0.35); good(c, 'ball', bx, by, 92, v.year); new Pen(c, 226, 704, 1).poly([[-24, 0], [24, 0], [18, -12], [-18, -12]], '#6b4226', INK, 3).shape([-18, -12], [[-18, -40, 0, -40], [18, -40, 18, -12]], '#e0bc55', INK, 3).oval(0, -44, 5, 5, '#e0bc55', INK, 2);
+    // The class's half of it: a marble in the jar for every bit of quiet. When it is full, they have earned the field.
+    const jx = 296; const jy = 706; const m = Math.round(s.tally.line * 24); const q = new Pen(c, jx, jy, 1); q.shape([-28, 0], [[-33, -70], [33, -70], [28, 0], [0, 7, -28, 0]], 'rgba(214,234,238,0.55)', INK, 4); for (let i = 0; i < m; i++) { const r = Math.floor(i / 4); const drop = i === m - 1 && s.since.good < 300 ? (1 - s.since.good / 300) * 90 : 0; q.oval(-20 + (i % 4) * 12.5 + (r % 2) * 3, -7 - r * 10.5 - drop, 6.4, 6.4, ['#c2503f', '#3f7a9a', '#e2a03f', '#5a8a55', '#8a5a9a'][(i * 3) % 5]!, INK, 1.8); } q.box(-34, -78, 68, 10, 3, '#c9cdc4', INK, 3).line([-21, -58], [[-18, -14]], 'rgba(255,255,255,0.8)', 4);
+    if (a?.action === 'alt') { shine(c, 214, 300, 34, 1); prompt(c, s, 300, 250); } if (a?.action === 'back') { shine(c, 396, 600, 40 + Math.sin(t * 12) * 9, 1); prompt(c, s, 372, 500); }
   }
 }

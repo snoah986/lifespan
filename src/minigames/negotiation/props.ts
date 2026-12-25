@@ -22,6 +22,16 @@ export function pile(c: Ctx, x: number, y: number, amount: number, colours: read
   for (let k = 2; k >= 0; k--) for (let i = 0; i < cols[k]!; i++) { const px = x + (k - 1) * wide * 0.9 + ((i * 37) % 5) - 2; const py = y - i * 15 - (k === 1 ? -9 : 0); const q = new Pen(c, px, py, wide); const col = (i + k) % 4 === 3 ? colours[1] : colours[0]; q.poly([[-0.46, -0.05], [-0.36, -0.2], [0.44, -0.2], [0.42, -0.05]], mixColor(col, '#ffffff', 0.25), INK, 0.022).box(-0.46, -0.05, 0.88, 0.15, 0.01, col, INK, 0.022); for (const l of [0, 0.045]) q.line([-0.44, l], [[0.4, l]], shadeColor(col, 0.75), 0.012); q.poly([[-0.09, 0.1], [-0.09, -0.05], [-0.02, -0.2], [0.07, -0.2], [0.02, -0.05], [0.02, 0.1]], '#f6ecd2', INK, 0.014); }
   if (n === 0) for (let i = 0; i < 3; i++) new Pen(c, x - 30 + i * 28, y + (i % 2) * 8, 1).oval(0, 0, 13, 5, '#c9a14a', INK, 1.6);
 }
+/** What is being shared where money would be out of place: islands, biscuits, badges, months of somebody's life. */
+export type Stake = 'notes' | 'flags' | 'biscuits' | 'badges' | 'months';
+export function stake(c: Ctx, kind: Stake, x: number, y: number, amount: number, colours: readonly [string, string], mine: boolean): void {
+  if (kind === 'notes') { pile(c, x, y, amount, colours, 66); return; } const n = Math.round(amount * 14); const p = new Pen(c, x, y, 1);
+  if (kind === 'months') { const cols = [0, 1, 2].map((k) => Math.floor((n + 2 - k) / 3)); for (const k of [2, 1, 0]) for (let i = 0; i < cols[k]!; i++) { const q = p.at((k - 1) * 62 + ((i * 3) % 5) - 2, -i * 9 + (k === 1 ? 7 : 0)); q.poly([[-25, 12], [-19, -24], [25, -24], [23, 12]], '#fbf6e6', INK, 2.5).poly([[-20, -16], [-19, -24], [25, -24], [24.6, -16]], '#c2452f', INK, 1.8); if (i === cols[k]! - 1) for (let d = 0; d < 8; d++) q.box(-14 + (d % 4) * 9, -10 + Math.floor(d / 4) * 9, 5, 4, 0, d < 5 ? '#8a8478' : '#c9c2b0'); } return; }
+  for (let i = 0; i < n; i++) { const row = Math.floor(i / 6); const q = p.at(-68 + (i % 6) * 27 + (row % 2) * 9, 10 - row * 19);
+    if (kind === 'flags') q.oval(0, 4, 8, 3.5, '#6b4226', INK, 1.8).line([0, 3], [[0, -30]], INK, 2.6).poly([[0, -30], [19, -25], [0, -17]], mine ? '#b5342a' : '#2f5a8a', INK, 2);
+    else if (kind === 'biscuits') q.oval(0, 0, 14, 8, '#d9a55c', INK, 2.5).oval(0, -3, 14, 8, '#e6b86e', INK, 2.5).oval(0, -3, 5, 3, '#b5342a', INK, 1.6);
+    else q.oval(0, 0, 12, 11, ['#c2452f', '#f4d35e', '#fbf6e6', '#2f7a72'][i % 4]!, INK, 2.5).line([-5, 5], [[5, -5]], INK, 2).line([-5, -5], [[5, 5]], INK, 2); }
+}
 const TIN = '#c6cbd0';
 export function good(c: Ctx, kind: Good, x: number, y: number, s: number, year: number, t = 0): void {
   const q = new Pen(c, x, y, s);

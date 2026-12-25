@@ -199,9 +199,11 @@ export function drawHand(c: Ctx, x: number, y: number, angle: number, s: number,
 }
 
 export interface Reach { readonly x: number; readonly y: number; readonly hold?: Hold; /** Angle of the hand on the page; left out, it follows the forearm. */ readonly angle?: number; readonly thumbUp?: boolean }
-function arm(c: Ctx, from: readonly [number, number], to: Reach, s: number, p: Person, bend: 1 | -1, back: boolean): void {
+function arm(c: Ctx, from: readonly [number, number], to: Reach, s: number, p: Person, way: 1 | -1 | undefined, back: boolean): void {
   const cloth = back ? shadeColor(sleeve(p), 0.82) : sleeve(p); const U = 1.62 * s; const L = 1.5 * s; let dx = to.x - from[0]; let dy = to.y - from[1]; let d = Math.hypot(dx, dy) || 1; const max = (U + L) * 0.985;
-  if (d > max) { dx *= max / d; dy *= max / d; d = max; } const a = Math.acos(clamp((U * U + d * d - L * L) / (2 * U * d), -1, 1)); const th = Math.atan2(dy, dx) + a * bend;
+  if (d > max) { dx *= max / d; dy *= max / d; d = max; } const a = Math.acos(clamp((U * U + d * d - L * L) / (2 * U * d), -1, 1)); const to0 = Math.atan2(dy, dx);
+  // Left to itself, an elbow hangs.
+  const bend = way ?? (Math.sin(to0 + a) >= Math.sin(to0 - a) ? 1 : -1); const th = to0 + a * bend;
   const ex = from[0] + Math.cos(th) * U; const ey = from[1] + Math.sin(th) * U; const wx = from[0] + dx; const wy = from[1] + dy; const w = s * (0.62 + (p.build - 1) * 0.35) * (p.woman ? 0.86 : 1); const fa = Math.atan2(wy - ey, wx - ex);
   c.lineCap = 'round'; c.lineJoin = 'round'; const bare = p.dress === 'gown' || p.dress === 'pinafore';
   const path = (): void => { c.beginPath(); c.moveTo(from[0], from[1]); c.quadraticCurveTo(ex + (from[0] - ex) * 0.12, ey + (from[1] - ey) * 0.12, ex, ey); c.lineTo(wx - Math.cos(fa) * s * 0.12, wy - Math.sin(fa) * s * 0.12); };
@@ -228,7 +230,7 @@ export interface Placed { readonly head: readonly [number, number]; readonly che
 export function drawPerson(c: Ctx, p: Person, f: Face, o: Stance): Placed {
   const s = o.s; const lean = (o.lean ?? 0) * o.dir; const tall = o.tall ?? 1; const q = new Pen(c, o.x, o.y + (o.breath ?? 0) * s * 0.02, s, lean, o.dir); const S = 1.3 * p.build * (p.woman ? 0.88 : 1) * (p.child ? 0.8 : 1); const H = 3.15 * tall * (p.child ? 0.82 : 1);
   if (o.legs && o.legs !== 'none') legs(c, p, o);
-  const sh = (k: number): [number, number] => q.pt(k * S * 0.86, -H + 0.68); const farK = 1; const nearK = -1; const bf = (o.bendFar ?? (o.dir as 1 | -1)); const bn = (o.bendNear ?? (o.dir as 1 | -1));
+  const sh = (k: number): [number, number] => q.pt(k * S * 0.86, -H + 0.68); const farK = 1; const nearK = -1; const bf = o.bendFar; const bn = o.bendNear;
   if (o.far && !o.crossed) arm(c, sh(farK), o.far, s, p, bf, true);
   const hp = q.at(0.12 + (o.lean ?? 0) * 0.5, -H - 1.08, 1, -(o.lean ?? 0) * 0.75); drawFall(hp, p, f);
   torso(q, p, S, H, o.away ?? false);
@@ -298,5 +300,5 @@ export const faceTurn = (f: Face): number => clamp01(Math.abs(f.turn));
 
 /** Just the arms of somebody facing right, for when the table comes between them and their hands. */
 export function drawArms(c: Ctx, p: Person, o: { x: number; y: number; lean: number; breath: number; s?: number; dir?: 1 | -1 }, near: Reach, far: Reach): void {
-  const s = o.s ?? 78; const dir = o.dir ?? 1; const q = new Pen(c, o.x, o.y + o.breath * s * 0.02, s, o.lean * dir, dir); const S = 1.3 * p.build * (p.woman ? 0.88 : 1); const H = 3.15; arm(c, q.pt(S * 0.8, -H + 0.68), far, s, p, dir, true); arm(c, q.pt(-S * 0.86, -H + 0.68), near, s, p, dir, false);
+  const s = o.s ?? 78; const dir = o.dir ?? 1; const q = new Pen(c, o.x, o.y + o.breath * s * 0.02, s, o.lean * dir, dir); const S = 1.3 * p.build * (p.woman ? 0.88 : 1); const H = 3.15; arm(c, q.pt(S * 0.8, -H + 0.68), far, s, p, undefined, true); arm(c, q.pt(-S * 0.86, -H + 0.68), near, s, p, undefined, false);
 }

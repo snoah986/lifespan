@@ -94,7 +94,7 @@ export class NegotiationGame implements MinigameHandle {
   private draw(): void {
     const ctx = this.ctx; if (!ctx || this.destroyed) return; resetContext(ctx, this.canvasSize, true); const z = this.camera.zoom; const hw = this.size.width / 2 / z + 14; const hh = this.size.height / 2 / z + 14;
     const v: View = { t: this.clock, year: this.config.year, city: this.config.city, x0: 800 - hw, x1: 800 + hw, y0: 450 - hh, y1: 450 + hh, ending: this.endingMs, poke: this.pokeMs / 160 };
-    ctx.save(); this.camera.applyTransform(ctx); this.scene.draw(ctx, v); this.fx.draw(ctx); if (v.ending < 0) { const [title, keys] = HINTS[this.sim.id]; drawHint(ctx, v, this.sim.ms, title, keys); }
+    ctx.save(); this.camera.applyTransform(ctx); this.scene.draw(ctx, v); this.fx.draw(ctx); if (v.ending < 0) { const [title, keys] = HINTS[this.sim.id]; drawHint(ctx, v, this.sim.ms, title, keys, this.sim.id === 'back_room' ? [345, 'top'] : this.sim.id === 'house' || this.sim.id === 'audition' ? [800, 'top'] : undefined); }
     if (this.paused) { ctx.fillStyle = 'rgba(12,9,7,0.62)'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); ctx.fillStyle = '#fff3d6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 84px Georgia, "Times New Roman", serif'; ctx.fillText('A breath of air', 800, 420); ctx.font = '600 30px Arial, sans-serif'; ctx.fillText('Paused', 800, 496); }
     ctx.restore();
   }

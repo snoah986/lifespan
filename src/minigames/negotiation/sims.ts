@@ -45,7 +45,7 @@ export class ClassSim extends Bargain {
   }
   protected override holding(): boolean { return Math.abs(this.gaze - this.spot) < 0.55; }
   override desired(): Partial<Record<MinigameAction, boolean>> { const s = this.spell; if (s.kind !== 'push' && s.kind !== 'shove') return {}; const d = this.spot - this.gaze; return Math.abs(d) < 0.12 ? {} : { [d < 0 ? 'left' : 'right']: true }; }
-  hit(x: number, y: number): MinigameAction | null { if (inBox(x, y, 0, 640, 200, 900)) return 'back'; if (inBox(x, y, 200, 640, 440, 900)) return 'alt'; if (x < 440) return 'confirm'; const d = (x - 520) / 236 - this.gaze; if (y > 780) return 'confirm'; return d < -0.3 ? 'left' : d > 0.3 ? 'right' : 'confirm'; }
+  hit(x: number, y: number): MinigameAction | null { if (inBox(x, y, 330, 600, 470, 900)) return 'back'; if (inBox(x, y, 0, 440, 330, 900)) return 'alt'; if (x < 440) return 'confirm'; const d = (x - 560) / 226 - this.gaze; if (y > 780) return 'confirm'; return d < -0.3 ? 'left' : d > 0.3 ? 'right' : 'confirm'; }
 }
 
 /** You are the thing on the table. Play to whoever is drifting, and stop dead when all three stop writing. */

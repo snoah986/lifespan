@@ -145,7 +145,7 @@ export abstract class Bargain implements Mode {
     }
     t.asks++;
     if (ok) { t.good++; t.rounds++; t.warmth = clamp01(t.warmth + 0.05); this.since.good = 0; this.shift((a.action === 'confirm' ? 0.105 : 0.14) * k); if (a.action === 'alt') { t.cards++; this.since.card = 0; this.cue('card'); } if (a.action === 'back') { t.bluffed = true; this.since.bluff = 0; this.cue('bluff'); } }
-    else { this.since.bad = 0; t.warmth = clamp01(t.warmth - (v === 'missed' ? 0.04 : 0.07)); this.shift(-(v === 'missed' ? 0.055 : 0.07) * k); }
+    else { this.since.bad = 0; t.warmth = clamp01(t.warmth - (v === 'missed' ? 0.04 : 0.07)); this.shift(-(v === 'missed' ? 0.055 : 0.07) * k * (1.9 - 27 / this.c.seconds)); }
     this.cue(v === 'open' ? 'missed' : v, a.action === 'confirm' ? 0 : a.action === 'alt' ? 1 : 2);
   }
 

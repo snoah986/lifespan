@@ -48,8 +48,8 @@ export class Pen {
 
 export function rect(c: Ctx, color: string | CanvasGradient, x: number, y: number, w: number, h: number): void { c.fillStyle = color; c.fillRect(x, y, w, h); }
 export function fade(c: Ctx, x: number, y: number, x2: number, y2: number, ...stops: string[]): CanvasGradient { const g = c.createLinearGradient(x, y, x2, y2); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }
-export function glow(c: Ctx, x: number, y: number, r: number, rgb: string, a: number): void {
-  if (a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a.toFixed(3)})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+export function glow(c: Ctx, x: number, y: number, r: number, hex: string, a: number): void {
+  if (a <= 0) return; const n = parseInt(hex.slice(1), 16); const rgb = `${n >> 16},${(n >> 8) & 255},${n & 255}`; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a.toFixed(3)})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
 }
 export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 export const clamp01 = (v: number): number => clamp(Number.isFinite(v) ? v : 0, 0, 1);
