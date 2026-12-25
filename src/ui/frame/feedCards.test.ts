@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../../content/loader';
 import { createLifeState } from '../../engine/creation';
-import { dayFromIso } from '../../engine/calendar';
+import { dayFromIso, yearOfDay } from '../../engine/calendar';
 import { Game } from '../../engine/game';
 import { deserialiseState, serialiseState } from '../../engine/state';
 import { toggleKept } from '../../engine/desk';
-import { buildFeed, feedChain, foldRepeats, groupFeed, splitDecision, type FeedItem } from './feedModel';
+import { buildFeed, feedChain, feedYear, foldRepeats, groupFeed, splitDecision, type FeedItem } from './feedModel';
 import { newNotices } from './noticeModel';
 import { shiftChips } from './Feed';
 
@@ -24,6 +24,29 @@ describe('feed cards', () => {
     const groups = groupFeed([at('2019-08-10', 'a'), at('2019-06-01', 'b'), at('2019-05-03', 'c'), at('2015-02-01', 'd')], today);
     expect(groups.map((g) => g.label)).toEqual(['May to August 2019', '2015']);
     expect(groups.flatMap((g) => g.items).length).toBe(4);
+  });
+
+  it('counts the year and its stretches from the same list it shows', () => {
+    const game = Game.start(createLifeState('feed-year', { year: 1975 }, content), content);
+    for (let i = 0; i < 12 * 12; i++) {
+      while (game.currentCard) {
+        const c = game.currentCard;
+        if (c.choices.length && !c.outcome) game.choose(c.choices.find((x) => !x.disabled)!.id);
+        game.acknowledge();
+      }
+      game.advance('month');
+    }
+    const all = buildFeed(game.state, Infinity);
+    const year = yearOfDay(game.state.day) - 1;
+    const sum = feedYear(all, year);
+    const listed = all.filter((i) => yearOfDay(i.day) === year);
+    expect(sum.things).toBe(listed.length);
+    expect(sum.turning).toBe(listed.filter((i) => i.kind === 'turning').length);
+    expect(sum.things).toBeGreaterThan(3);
+    // Every stretch's count is what is in it, folded repeats included.
+    const groups = groupFeed(all, game.state.day);
+    expect(groups.reduce((n, g) => n + g.items.length, 0)).toBe(all.length);
+    for (const g of groups) expect(foldRepeats(g.items, () => false).reduce((n, i) => n + 1 + (i.repeats?.length ?? 0), 0)).toBe(g.items.length);
   });
 
   it('records what each choice changed, and the feed words it', () => {

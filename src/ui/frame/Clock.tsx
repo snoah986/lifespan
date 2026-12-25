@@ -121,6 +121,7 @@ export function Clock({
           </button>
           <button data-nav role="menuitem" onClick={() => { setMenu(false); onYear(); }}>
             A year on
+            <small>Stops early at a decision</small>
           </button>
         </div>
       )}
