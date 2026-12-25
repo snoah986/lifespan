@@ -15,7 +15,7 @@ export interface Walker2 { x: number; y: number; vx: number; pace: number; dir: 
 export interface Bins extends Pt { readonly i: number }
 export interface TailSim {
   readonly job: JobConfig; readonly rng: RandomStream; ms: number; readonly durationMs: number; act: 1 | 2 | 3; over: boolean;
-  readonly width: number; readonly from: number; readonly door: number;
+  readonly width: number; /** The middle of the picture. */ cam: number; readonly alleys: readonly number[]; readonly from: number; readonly door: number;
   readonly dark: readonly (readonly [number, number])[]; readonly nooks: readonly number[]; readonly litter: readonly (Pt & { r: number; kind: 'bin' | 'crate' | 'pram' })[];
   you: { x: number; y: number; vx: number; vy: number; dir: number; stride: number; creep: boolean; hide: number; paperMs: number; downMs: number; graceMs: number; trip: number };
   mark: { x: number; y: number; dir: number; stride: number; mood: MarkMood; t: number; next: number; fear: number; seed: number };
@@ -28,10 +28,11 @@ export interface TailSim {
 }
 export function createTail(job: JobConfig, rng: RandomStream): TailSim {
   const from = 640; const run = Math.max(1300, job.seconds * 0.64 * 80); const width = from + run + 1300; const at = (f: number): number => from + run * f;
-  const nooks: number[] = []; for (let x = 330; x < width - 200; x += 310) nooks.push(x + Math.round(rng.next() * 60));
-  const litter = Array.from({ length: Math.floor(width / 330) }, (_, i) => ({ x: 480 + i * 330 + rng.next() * 140, y: 486 + rng.next() * 130, r: 17, kind: (['bin', 'crate', 'pram'] as const)[i % 3]! }));
+  const alleys: number[] = []; for (let x = 480; x < width - 300; x += 1240) alleys.push(x);
+  const nooks: number[] = []; for (let x = 155; x < width - 60; x += 310) if (alleys.every((a) => Math.abs(a - x) > 280)) nooks.push(x);
+  const litter = Array.from({ length: Math.floor(width / 330) }, (_, i) => ({ x: 480 + i * 330 + rng.next() * 140, y: 492 + rng.next() * 130, r: 17, kind: (['bin', 'crate', 'pram'] as const)[i % 3]! }));
   return {
-    job, rng, ms: 0, durationMs: job.seconds * 1000, act: 1, over: false, width, from, door: from + run, dark: [[at(0.56), at(0.72)], [at(0.8), at(0.95)]], nooks, litter,
+    job, rng, ms: 0, durationMs: job.seconds * 1000, act: 1, over: false, width, cam: 800, alleys, from, door: from + run, dark: [[at(0.56), at(0.72)], [at(0.8), at(0.95)]], nooks, litter,
     you: { x: from - 330, y: 560, vx: 0, vy: 0, dir: 0, stride: 0, creep: false, hide: -1, paperMs: 0, downMs: 0, graceMs: 0, trip: 0 },
     mark: { x: from, y: 560, dir: 0, stride: 0, mood: 'walk', t: 0, next: 2600 + rng.next() * 1500, fear: 0, seed: 7 + Math.floor(rng.next() * 90) },
     law: { x: from - 1000, y: 520, dir: 0, stride: 0, on: false, meter: 0, mode: 'stroll', t: 0, spot: 0, lost: 0 },
@@ -42,16 +43,19 @@ export function createTail(job: JobConfig, rng: RandomStream): TailSim {
 const emit = (s: TailSim, type: SneakEvent['type'], p: Pt, extra: Partial<SneakEvent> = {}): void => { s.events.push({ type, x: p.x, y: p.y, ...extra }); };
 export const inDark = (s: TailSim, x: number): boolean => s.dark.some(([a, b]) => x > a && x < b);
 export const inAlley = (s: TailSim, p: Pt): boolean => s.alley > 0 && Math.abs(p.x - s.alley) < 235 && p.y < FRONT + 6;
-const nookNear = (s: TailSim): number => s.nooks.findIndex((x) => Math.abs(x - s.you.x) < 46 && s.you.y < 520 && (s.alley < 0 || Math.abs(x - s.alley) > 260));
+const nookNear = (s: TailSim): number => s.nooks.findIndex((x) => Math.abs(x - s.you.x) < 46 && s.you.y < 520 );
 const binNear = (s: TailSim): number => s.bins.findIndex((b) => Math.hypot(b.x - s.you.x, b.y - s.you.y) < 58);
 export const reachMark = (s: TailSim): boolean => s.mark.mood !== 'robbed' && s.mark.mood !== 'home' && Math.hypot(s.mark.x - s.you.x, s.mark.y - s.you.y) < 50;
 
+export const binsIn = (alley: number): Bins[] => [-150, 10, 160].map((d, i) => ({ x: alley + d, y: 330 - (i % 2) * 70, i }));
+/** The nearest court to run into; behind you rather than past the person you robbed. */
+function pickAlley(s: TailSim): void { const far = (a: number): number => Math.abs(a - s.you.x) + (a > s.you.x ? 260 : 0); const best = s.alleys.reduce((a, b) => (far(b) < far(a) ? b : a)); if (s.alley < 0 || Math.abs(best - s.you.x) + 200 < Math.abs(s.alley - s.you.x)) { s.alley = best; s.bins = binsIn(best); } }
 /** The moment itself. It is over in a second, and it is not a small thing to the person it happens to. */
 function snatch(s: TailSim): void {
   const m = s.mark; const near = s.law.on && Math.abs(s.law.x - s.you.x) < 430; const quiet = inDark(s, m.x) && !near && m.fear < 0.6 && m.mood !== 'look';
   s.got = quiet ? 1 : 0.55; m.mood = 'robbed'; m.t = 0; m.dir = Math.PI; s.robbedAt = s.ms; if (!quiet) { s.tally.sure++; emit(s, 'sure', m, { who: 0 }); }
   emit(s, 'take', m, { n: 4 }); emit(s, 'say', m, { who: 0, text: 'purse' }); s.tally.noise += 30;
-  const run = Math.max(420, Math.min(s.you.x - 420, (s.durationMs - s.ms) * 0.045)); s.alley = Math.max(380, s.you.x - run); s.bins = [-150, 10, 160].map((d, i) => ({ x: s.alley + d, y: 330 - (i % 2) * 70, i }));
+  pickAlley(s);
   s.law.on = true; if (Math.abs(s.law.x - s.you.x) < 500 || s.law.x > s.you.x) s.law.x = s.you.x + 520; s.law.mode = 'chase'; s.law.t = 0; s.law.lost = 0;
   let hero = s.walkers[0]!; for (const w of s.walkers) if (Math.abs(w.x - s.you.x - 260) < Math.abs(hero.x - s.you.x - 260)) hero = w; hero.hero = true; hero.x = Math.max(hero.x, s.you.x + 230); s.crowdHot = 6500;
 }
@@ -60,11 +64,11 @@ function nab(s: TailSim, by: Pt): void { const y = s.you; s.tally.grabs++; s.tal
 export function stepTail(s: TailSim, b: Buttons, ms: number): void {
   if (s.over) return; s.ms += ms; const dt = ms / 1000; const y = s.you; const m = s.mark; const l = s.law;
   y.downMs = Math.max(0, y.downMs - ms); y.graceMs = Math.max(0, y.graceMs - ms); y.paperMs = Math.max(0, y.paperMs - ms); y.trip = Math.max(0, y.trip - ms);
-  if (s.act === 1 && s.ms > s.durationMs * 0.36) { s.act = 2; emit(s, 'twist', y); if (!l.on) { l.on = true; l.x = y.x - 620; l.y = 520; } }
+  if (s.act === 1 && s.ms > s.durationMs * 0.36) { s.act = 2; emit(s, 'twist', y); if (!l.on) { l.on = true; l.x = y.x - Math.max(620, 620 + (60 - s.job.seconds) * 20); l.y = 520; } }
   if (s.act === 2 && s.ms > s.durationMs * 0.72) { s.act = 3; emit(s, 'awake', y); }
   // You.
   const push = Math.hypot(b.mx, b.my) > 0.1;
-  if (b.alt && y.downMs <= 0) { if (s.robbedAt < 0) { y.paperMs = 1900; y.vx = 0; y.vy = 0; emit(s, 'hide', y); } else y.creep = !y.creep; }
+  if (b.alt && y.downMs <= 0) { if (s.robbedAt < 0) { y.paperMs = 2100; y.vx = 0; y.vy = 0; emit(s, 'hide', y); } else y.creep = !y.creep; }
   if (b.whistle) { s.tally.noise += 8; emit(s, 'whistle', y); if (s.robbedAt < 0) { m.fear = Math.min(1, m.fear + 0.3); m.next = Math.min(m.next, 100); } }
   if (b.use && y.downMs <= 0) {
     if (y.hide >= 0) { y.hide = -1; emit(s, 'unhide', y); } else if (reachMark(s)) snatch(s);
@@ -72,12 +76,13 @@ export function stepTail(s: TailSim, b: Buttons, ms: number): void {
   }
   if (y.hide >= 0 && push && !b.use) y.hide = -1;
   if (y.hide >= 0 || y.downMs > 0 || y.paperMs > 0) { y.vx = 0; y.vy = 0; } else {
-    const hot = s.robbedAt >= 0; const top = (y.creep ? CREEP : hot ? WALK * 1.16 : WALK * 0.86) * (y.trip > 0 ? 0.45 : 1) * (s.tally.hurt ? 0.8 : 1); y.vx += (b.mx * top - y.vx) * Math.min(1, dt * 9); y.vy += (b.my * top - y.vy) * Math.min(1, dt * 9); let nx = y.x + y.vx * dt; let ny = y.y + y.vy * dt;
+    const hot = s.robbedAt >= 0; const top = (y.creep ? CREEP : hot ? WALK * 1.16 : WALK) * (y.trip > 0 ? 0.45 : 1) * (s.tally.hurt ? 0.8 : 1); y.vx += (b.mx * top - y.vx) * Math.min(1, dt * 9); y.vy += (b.my * top - y.vy) * Math.min(1, dt * 9); let nx = y.x + y.vx * dt; let ny = y.y + y.vy * dt;
     for (const o of [...s.litter, ...s.bins.map((q) => ({ ...q, r: 20 }))]) { const dx = nx - o.x; const dy = ny - o.y; const d = Math.hypot(dx, dy); if (d < o.r + 11 && d > 0) { nx = o.x + (dx / d) * (o.r + 11); ny = o.y + (dy / d) * (o.r + 11); if (hot && Math.hypot(y.vx, y.vy) > 120 && y.trip <= 0) { y.trip = 380; s.tally.noise += 3; emit(s, 'creak', o); } } }
-    const alley = s.alley > 0 && Math.abs(nx - s.alley) < 230; if (ny < FRONT + 14 && !alley) ny = FRONT + 14; if (y.y < FRONT + 6 && s.alley > 0) nx = Math.max(s.alley - 222, Math.min(s.alley + 222, nx)); y.x = Math.max(60, Math.min(s.width - 60, nx)); y.y = Math.max(230, Math.min(800, ny));
+    const court = s.alleys.find((a) => Math.abs(y.x - a) < 230) ?? -999; if (ny < FRONT + 14 && Math.abs(nx - court) >= 230) ny = FRONT + 14; if (y.y < FRONT + 6 && court > 0) nx = Math.max(court - 222, Math.min(court + 222, nx)); if (hot && y.y > FRONT + 6 && s.law.mode === 'chase') pickAlley(s); y.x = Math.max(60, Math.min(s.width - 60, nx)); y.y = Math.max(230, Math.min(800, ny));
     const sp = Math.hypot(y.vx, y.vy); if (sp > 5) y.dir = Math.atan2(y.vy, y.vx); const was = Math.floor(y.stride / Math.PI); y.stride += sp * dt * 0.066; if (Math.floor(y.stride / Math.PI) !== was) { emit(s, 'step', y, { n: y.creep ? 0 : 1 }); if (s.robbedAt < 0 && Math.abs(m.x - y.x) < 175 && !y.creep) m.fear = Math.min(1, m.fear + (inDark(s, m.x) ? 0.035 : 0.075)); }
   }
   stepMark(s, ms); stepLaw(s, ms); stepStreet(s, ms);
+  const want = s.robbedAt >= 0 ? y.x + (y.vx < -60 ? -160 : 0) : y.x + Math.min(330, Math.max(0, (m.x - y.x) * 0.6)); s.cam += (Math.max(800, Math.min(s.width - 800, want)) - s.cam) * Math.min(1, dt * 2.6);
   if (s.ms >= s.durationMs) { s.over = true; const near = (l.on && l.mode === 'chase' && Math.hypot(l.x - y.x, l.y - y.y) < 170 && y.hide < 0); if (near) s.tally.caught = true; s.tally.safe = !s.tally.caught && (s.robbedAt < 0 || y.hide >= 0 || inAlley(s, y)); emit(s, 'away', y); }
 }
 function stepMark(s: TailSim, ms: number): void {
@@ -90,15 +95,15 @@ function stepMark(s: TailSim, ms: number): void {
   } else if (m.mood === 'tell') { if (m.t > 760) { m.mood = 'look'; m.t = 0; m.dir = Math.PI; } } else {
     const d = Math.abs(m.x - y.x); const sees = y.hide < 0 && d < 470 && y.x < m.x + 40;
     if (sees) { const rate = (y.paperMs > 0 ? 0.05 : Math.hypot(y.vx, y.vy) > 30 ? 0.95 : 0.5) * (1.25 - d / 470) * (0.8 + 0.5 * s.job.difficulty); const was = m.fear; m.fear = Math.min(1, m.fear + rate * dt); if (was < 0.45 && m.fear >= 0.45) { s.tally.huh++; emit(s, 'huh', m, { who: 0 }); emit(s, 'say', m, { who: 0, text: 'back' }); } }
-    if (m.t > 1150) { m.mood = 'walk'; m.t = 0; m.next = 3000 + s.rng.next() * 3200; }
+    if (m.t > 1150) { y.paperMs = Math.min(y.paperMs, 120); m.mood = 'walk'; m.t = 0; m.next = 3000 + s.rng.next() * 3200; }
   }
-  if (m.fear >= 1) { s.tally.sure++; emit(s, 'sure', m, { who: 0 }); emit(s, 'say', m, { who: 0, text: 'help' }); emit(s, 'scream', m); m.mood = 'home'; m.x = s.door; s.law.on = true; s.law.mode = 'chase'; s.law.t = 0; s.law.lost = 0; if (Math.abs(s.law.x - y.x) < 420) s.law.x = y.x + 520; if (s.alley < 0) { s.alley = Math.max(380, y.x - 560); s.bins = [-150, 10, 160].map((d, i) => ({ x: s.alley + d, y: 330 - (i % 2) * 70, i })); s.robbedAt = s.ms; } }
+  if (m.fear >= 1) { s.tally.sure++; emit(s, 'sure', m, { who: 0 }); emit(s, 'say', m, { who: 0, text: 'help' }); emit(s, 'scream', m); m.mood = 'home'; m.x = s.door; s.law.on = true; s.law.mode = 'chase'; s.law.t = 0; s.law.lost = 0; if (Math.abs(s.law.x - y.x) < 420) s.law.x = y.x + 520; if (s.alley < 0) { pickAlley(s); s.robbedAt = s.ms; } }
 }
 function stepLaw(s: TailSim, ms: number): void {
   const l = s.law; const y = s.you; if (!l.on) return; const dt = ms / 1000; l.t += ms;
   const to = (tx: number, ty: number, v: number): number => { const dx = tx - l.x; const dy = ty - l.y; const d = Math.hypot(dx, dy); if (d > 2) { l.dir = Math.atan2(dy, dx); l.x += (dx / d) * Math.min(d, v * dt); l.y += (dy / d) * Math.min(d, v * dt); l.stride += v * dt * 0.066; } return d; };
   if (l.mode === 'stroll') {
-    l.dir = 0; l.x += 116 * dt; l.stride += 116 * dt * 0.066; const d = Math.abs(l.x - y.x); const close = Math.abs(s.mark.x - y.x) < 170 && s.mark.mood !== 'home';
+    l.dir = 0; l.x += 150 * dt; l.stride += 150 * dt * 0.066; const d = Math.abs(l.x - y.x); const close = Math.abs(s.mark.x - y.x) < 170 && s.mark.mood !== 'home';
     if (y.hide < 0 && l.x < y.x + 60 && d < 260) { const was = l.meter; l.meter = Math.min(1, l.meter + dt * (close ? 0.5 : y.paperMs > 0 ? 0.1 : 0.2)); if (was < 0.45 && l.meter >= 0.45) { s.tally.huh++; emit(s, 'huh', l, { who: 1 }); emit(s, 'say', l, { who: 1, text: 'who' }); } if (l.meter >= 1) { l.meter = 0.4; s.tally.sure++; emit(s, 'sure', l, { who: 1 }); } } else l.meter = Math.max(0, l.meter - dt * 0.15);
     if (l.x > s.width - 80 || l.x > y.x + 1300) { l.on = l.x < s.width - 80 && l.x < y.x + 1300; } return;
   }
@@ -146,7 +151,7 @@ export class TailPlay implements Playing {
       if (y.hide >= 0) { n.raise(now, 'out', 'confirm', 900); return out(); } if (y.paperMs > 0) return out();
       const clear = !l.on || Math.abs(l.x - y.x) > 440; const [, end] = s.dark.find(([a, b]) => m.x > a - 60 && m.x < b - 60) ?? [0, 0]; const now_ = end > 0 && clear && m.mood === 'walk';
       if (now_ && reachMark(s)) { n.raise(now, 'purse', 'confirm', 700); return out(steer(y, m, 24)); }
-      const want = now_ ? m.x - 20 : m.x - 270; const o = s.litter.find((q) => q.x - y.x > -6 && q.x - y.x < 80 && Math.abs(q.y - y.y) < 32); return out(steer(y, { x: want, y: o ? (o.y > 545 ? o.y - 50 : o.y + 50) : now_ ? m.y : 560 }, now_ ? 8 : 26));
+      const want = now_ ? m.x - 20 : m.x - 215; const o = s.litter.find((q) => q.x - y.x > -6 && q.x - y.x < 80 && Math.abs(q.y - y.y) < 32); return out(steer(y, { x: want, y: o ? (o.y > 545 ? o.y - 50 : o.y + 50) : now_ ? m.y : 560 }, now_ ? 8 : 26));
     }
     if (s.alley < 0) return out(steer(y, { x: 200, y: 560 }, 20));
     const danger = l.on && l.mode === 'search' ? l.spot % 3 : -1;

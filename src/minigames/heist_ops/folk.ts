@@ -18,7 +18,7 @@ export interface Dress {
 export interface Stance {
   readonly dir: number; readonly stride?: number; readonly moving?: number; readonly creep?: boolean; readonly t: number;
   readonly arms?: 'swing' | 'reach' | 'up' | 'torch' | 'wave' | 'hips' | 'hold' | 'shush' | 'hands_up';
-  readonly mood?: 'calm' | 'curious' | 'angry' | 'scared' | 'smug' | 'asleep'; readonly bag?: number; readonly bagKind?: 'sack' | 'shopping' | 'bundle'; readonly sit?: boolean; readonly limp?: boolean; readonly mouth?: number; readonly mask?: boolean;
+  readonly mood?: 'calm' | 'curious' | 'angry' | 'scared' | 'smug' | 'asleep'; readonly bag?: number; readonly bagKind?: 'sack' | 'shopping' | 'bundle'; readonly sit?: boolean; /** Down on the floor. */ readonly kneel?: boolean; readonly limp?: boolean; readonly mouth?: number; readonly mask?: boolean;
 }
 
 export function drawFolk(ctx: Ctx, x: number, y: number, d: Dress, s: Stance, scale = 1): void {
@@ -28,7 +28,7 @@ export function drawFolk(ctx: Ctx, x: number, y: number, d: Dress, s: Stance, sc
   const lean = (s.creep ? 5 : move > 0.7 ? 3 : 0) * cos; const hip = -25 + low * 0.7; const sho = -48 + low - bob * 0.6; const head = -60 + low * 1.15 - bob;
   g.ell(2, 0, 15, 5.5, 'rgba(0,0,0,0.33)');
   // Legs.
-  if (!s.sit) for (const i of [1, -1]) {
+  if (!s.sit && !s.kneel) for (const i of [1, -1]) {
     const f = swing * i; const fx = i * 4.4 * (1 - side * 0.45) + f * 9 * cos; const lift = Math.max(0, f) * 4 * move; const fy = f * 4 * sin - lift * (0.4 + side * 0.6);
     g.line([[i * 3.6 * (1 - side * 0.3) + lean * 0.2, hip - 2], [fx + (s.creep ? face * 3 : 0), (hip + fy) / 2 + 1], [fx, -4 + fy]], d.long ? sh(d.trousers, 0.9) : d.trousers, d.bare ? 5 : 6.6).ell(fx + face * side * 2.6, -2 + fy, 5, 3.2, d.bare ? d.skin : d.shoes);
   }
@@ -41,6 +41,7 @@ export function drawFolk(ctx: Ctx, x: number, y: number, d: Dress, s: Stance, sc
   };
   if (front) sack();
   armOf(back ? 1 : -face);
+  if (s.kneel) for (const i of [-1, 1]) g.ell(i * 7, hip + 11, 8, 6, sh(d.long ? d.coat : d.trousers, 0.9)).ell(i * 13, hip + 15, 4, 2.6, d.shoes);
   // Body.
   const w = 11.5 - side * 2; const c = d.coat;
   if (d.long) g.poly([[lean - w, sho + 1], [lean + w, sho + 1], [w + 2.5 + swing * 1.5, s.sit ? -14 : -9], [-w - 2.5 + swing * 1.5, s.sit ? -14 : -9]], c).poly([[lean + w * 0.35, sho + 1], [lean + w, sho + 1], [w + 2.5 + swing * 1.5, s.sit ? -14 : -9], [w * 0.5 + swing, s.sit ? -14 : -9]], sh(c, 0.84));
@@ -149,9 +150,12 @@ export function dressThief(mode: 'night' | 'day' | 'inside', who: number, lost: 
   if (lost === 2) return { ...full, coat: '#f4f2ea', long: false, stripes: undefined as never, hat: 'none', trousers: full.trousers, belt: '#8a3a34' };
   return { ...full, coat: '#f4f2ea', long: false, stripes: undefined as never, hat: 'none', trousers: '#f0a8b4', spots: '#d9483a', bare: true, belt: '#d9483a' };
 }
+const covered = (d: Dress): boolean => d.hat !== 'none' && d.hat !== 'curlers' && d.hat !== 'scarf';
+/** The hat, on a face drawn close to: the middle of the head, and how big it is. */
+export function hatOn(ctx: Ctx, d: Dress, x: number, y: number, r: number): void { if (d.hat !== 'none') hairAndHat(new Pen(ctx, x, y, r / 10), { ...d, hairStyle: 'bald' }, 0, 0, true, 0, 1); }
 /** The same person, close to, for the portrait and the last picture. */
 export function bustFor(kind: WatcherKind | 'extra', seed: number, year: number, city: string): PersonLook {
   const d = dressFor(kind, seed, year, city); const outfit: OutfitName = kind === 'police' || kind === 'guard' || kind === 'screw' || kind === 'doorman' ? 'uniform' : kind === 'clerk' || kind === 'boss' ? 'suit' : kind === 'plain' ? 'coat' : kind === 'docker' ? 'overalls' : kind === 'cleaner' || kind === 'assistant' ? 'apron' : 'casual';
-  const look = lookFor(year, seed, { outfit, age: kind === 'granny' ? 0.95 : kind === 'child' ? 0 : 0.5, hairStyle: d.hat === 'peaked' || d.hat === 'helmet' || d.hat === 'flat' ? 'cap' : d.hat === 'trilby' ? 'hat' : d.hairStyle === 'bald' ? 'bald' : d.hairStyle });
-  return { ...look, skin: d.skin, skinShade: sh(d.skin, 0.8), hairColor: d.hat === 'peaked' || d.hat === 'helmet' || d.hat === 'flat' || d.hat === 'trilby' ? d.hatColor : d.hair, top: d.coat, facialHair: d.beard === true, glasses: d.glasses === true };
+  const look = lookFor(year, seed, { outfit, age: kind === 'granny' ? 0.95 : kind === 'child' ? 0 : 0.5, hairStyle: covered(d) ? 'short' : d.hairStyle });
+  return { ...look, skin: d.skin, skinShade: sh(d.skin, 0.8), hairColor: covered(d) ? d.hatColor : d.hair, top: d.coat, facialHair: d.beard === true, glasses: d.glasses === true };
 }

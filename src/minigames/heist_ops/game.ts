@@ -129,7 +129,8 @@ export class HeistGame implements MinigameHandle {
     const a = Math.min(1, this.play.ms / 250, (HINT_MS - this.play.ms) / 500); if (a <= 0) return;
     const caps = this.show.caps; const mid = (v.x0 + v.x1) / 2; const w = 800; const x = mid - w / 2; const y = v.y1 - 118;
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(14,14,26,0.9)'; ctx.fillRect(x, y, w, 88); ctx.fillStyle = '#ffd45e'; ctx.fillRect(x, y, w, 5); ctx.fillStyle = '#fff3d6'; ctx.font = '700 27px Georgia, "Times New Roman", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(this.job.venue.hint, mid, y + 28, w - 30);
-    let cx = mid - 372; for (const [key, what] of caps) { const kw = drawKeyCap(ctx, key, cx, y + 49, 29); ctx.font = '600 21px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e8d9b8'; ctx.fillText(what, cx + kw + 9, y + 65); cx += kw + ctx.measureText(what).width + 34; } ctx.restore();
+    ctx.font = '600 21px Arial, sans-serif'; let cx = mid + 17; for (const [key, what] of caps) cx -= (ctx.measureText(what).width + 43 + Math.max(29, key.length * 13 + 14)) / 2;
+    for (const [key, what] of caps) { const kw = drawKeyCap(ctx, key, cx, y + 49, 29); ctx.font = '600 21px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#e8d9b8'; ctx.fillText(what, cx + kw + 9, y + 65); cx += kw + ctx.measureText(what).width + 34; } ctx.restore();
   }
   private tipCard(ctx: CanvasRenderingContext2D, v: View): void {
     if (!this.tip) return; const t = this.tip.t; const drop = Math.min(1, t / 160) * Math.min(1, (TIP_MS - t) / 200); const mid = (v.x0 + v.x1) / 2;
