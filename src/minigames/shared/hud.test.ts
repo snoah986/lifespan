@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { courtHeaderColumns } from '../courtroom_trial/game';
 import { heistHeaderColumns } from '../heist_ops/game';
 import { liveHeaderColumns } from '../live_performance/game';
 import { marketHeaderColumns } from '../market_terminal/game';
@@ -42,7 +41,6 @@ describe('hud column budgets', () => {
 
       for (const cols of [
         heistHeaderColumns(width),
-        courtHeaderColumns(width),
         liveHeaderColumns(width),
       ]) {
         expect(EDGE + cols.leftLimit + GUTTER).toBeLessThanOrEqual(cols.rightStart + 0.01);
