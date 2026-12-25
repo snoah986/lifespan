@@ -86,7 +86,7 @@ export interface HeistState {
   status: string;
   keys: Record<string, boolean>;
   whistleMs: number;
-  stats: { collected: number; noiseEvents: number };
+  stats: { collected: number; noiseEvents: number; correctCalls: number; badCalls: number };
 }
 
 const PACING: Record<Intensity, { response: number; work: number }> = {
@@ -99,7 +99,9 @@ export function createHeistConfig(input: MinigameInput, skin: HeistSkin): HeistC
   const difficulty = clamp01(Number.isFinite(input.difficulty) ? input.difficulty : 0.5);
   const intensity: Intensity = INTENSITIES.includes(input.intensity as Intensity) ? (input.intensity as Intensity) : 'standard';
   const paced = PACING[intensity];
-  const base = Math.round(clamp(input.targetDurationSec, skin.minSeconds, skin.maxSeconds));
+  // The caller owns the session length. Skin min/max are suggestions, but short jobs and the
+  // standard harness still need to honour a requested 30 second session.
+  const base = Math.round(clamp(input.targetDurationSec, 30, 300));
   const sessionSeconds = Math.max(30, Math.round(base * paced.work));
   return { difficulty, intensity, sessionSeconds, speedEnabled: sessionSeconds >= 60 };
 }
@@ -169,7 +171,7 @@ export function createHeistState(input: MinigameInput, skin: HeistSkin): HeistSt
     status: `${skin.role} slips into ${context.districts[0] ?? 'the district'}.`,
     keys: {},
     whistleMs: 0,
-    stats: { collected: 0, noiseEvents: 0 },
+    stats: { collected: 0, noiseEvents: 0, correctCalls: 0, badCalls: 0 },
   };
 }
 
@@ -260,6 +262,10 @@ export function interactHeist(state: HeistState): { ok: boolean; message: string
 
 export function executeHeistAction(state: HeistState, action: string, _rng: RandomStream): { ok: boolean; message: string } {
   if (state.finished) return { ok: false, message: 'finished' };
+  if (action === 'up' || action === 'down' || action === 'left' || action === 'right') {
+    if (heistDesired(state)[action]) state.stats.correctCalls += 1;
+    else state.stats.badCalls += 1;
+  }
   switch (action) {
     case 'up':
     case 'down':
@@ -422,7 +428,9 @@ export function heistScore(state: HeistState): number {
   const noisePenalty = clamp(state.noise / 100, 0, 1);
   let score = 0.5 * clamp(lootRatio, 0, 1) + 0.3 * (1 - noisePenalty) + (state.extracted ? 0.2 : 0);
   if (state.reason === 'timeout' && state.lootTaken >= state.lootTarget) score += 0.08;
-  return clamp(score, 0, 1);
+  const calls = state.stats.correctCalls + state.stats.badCalls;
+  const precisionBonus = calls > 0 ? 0.25 * (state.stats.correctCalls / calls - 0.5) : 0;
+  return clamp(score + precisionBonus, 0, 1);
 }
 
 export function summarizeHeist(state: HeistState): { score: number; metrics: Record<string, number>; status: string } {
@@ -437,6 +445,8 @@ export function summarizeHeist(state: HeistState): { score: number; metrics: Rec
       caught: state.caught ? 1 : 0,
       guards: state.guards.length,
       suspicion: round2(state.suspicion),
+      correctCalls: state.stats.correctCalls,
+      badCalls: state.stats.badCalls,
       durationMs: Math.round(state.elapsedMs),
     },
     status: state.status,

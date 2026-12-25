@@ -21,6 +21,7 @@ import {
   standUp,
   summarizeNegotiation,
   tickNegotiation,
+  negotiationWarnings,
   type NegotiationState,
 } from './logic';
 
@@ -84,6 +85,8 @@ export class NegotiationGame implements MinigameHandle {
   private destroyed = false;
   private size = { width: 0, height: 0 };
   private flashLife = 2600;
+  private actionPulse = 0;
+  private pulseLife = 0;
   private leftHeld = false;
   private rightHeld = false;
 
@@ -129,9 +132,9 @@ export class NegotiationGame implements MinigameHandle {
     this.applyCanvasSize();
   }
 
-  debugSnapshot(): { score: number; metrics: Record<string, number> } {
+  debugSnapshot(): { score: number; metrics: Record<string, number>; warnings: ReturnType<typeof negotiationWarnings>; desired: { left: boolean } } {
     const summary = summarizeNegotiation(this.state);
-    return { score: summary.score, metrics: summary.metrics };
+    return { score: summary.score, metrics: summary.metrics, warnings: negotiationWarnings(this.state), desired: { left: this.state.line > this.state.opponentWalkaway + 0.015 } };
   }
 
   destroy(): void {
@@ -158,6 +161,14 @@ export class NegotiationGame implements MinigameHandle {
       return;
     }
     if (this.state.finished) return;
+    const needsPush = this.state.line > this.state.opponentWalkaway + 0.015;
+    const cardAvailable = this.state.cards.some((card) => !card.used);
+    const useful = (action === 'left' && needsPush) || (action === 'confirm' && !needsPush) || (action === 'alt' && cardAvailable);
+    if (['left', 'right', 'confirm', 'alt'].includes(action)) {
+      if (!useful) this.state.stats.badActions += 1;
+    }
+    this.actionPulse += 1;
+    this.pulseLife = 550;
 
     switch (action) {
       case 'left':
@@ -178,6 +189,10 @@ export class NegotiationGame implements MinigameHandle {
         this.play(makeOffer(this.state));
         break;
       case 'alt':
+        if (this.state.cards[this.state.selectedCard]?.used) {
+          const next = this.state.cards.findIndex((card) => !card.used);
+          if (next >= 0) this.state.selectedCard = next;
+        }
         this.play(playCard(this.state, this.callbacks.rng));
         break;
       case 'back':
@@ -233,11 +248,13 @@ export class NegotiationGame implements MinigameHandle {
     if (this.destroyed) return;
     const dt = clamp(now - this.lastFrame, 0, MAX_STEP_MS);
     this.lastFrame = now;
-    if (!this.paused && !this.state.finished) {
-      tickNegotiation(this.state, dt);
+    if (!this.paused) {
+      if (!this.state.finished) tickNegotiation(this.state, dt);
+      else this.state.elapsedMs = Math.min(this.state.config.sessionSeconds * 1000, this.state.elapsedMs + dt);
       this.flashLife = Math.max(0, this.flashLife - dt);
+      this.pulseLife = Math.max(0, this.pulseLife - dt);
       this.callbacks.onProgress?.(clamp(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000), 0, 1));
-      if (this.state.finished) this.finish();
+      if (this.state.finished && this.state.elapsedMs >= this.state.config.sessionSeconds * 1000) this.finish();
     }
     this.draw();
     this.raf = requestAnimationFrame(this.tick);
@@ -245,7 +262,9 @@ export class NegotiationGame implements MinigameHandle {
 
   private play(outcome: ReturnType<typeof makeOffer>): void {
     this.flashLife = 2600;
-    if (outcome === 'closed' || outcome === 'walkout' || outcome === 'finished') this.finish();
+    if (outcome === 'closed' || outcome === 'walkout' || outcome === 'finished') {
+      this.state.elapsedMs = Math.min(this.state.elapsedMs, this.state.config.sessionSeconds * 1000);
+    }
   }
 
   private finish(): void {
@@ -295,10 +314,10 @@ export class NegotiationGame implements MinigameHandle {
     ctx.fill();
     const remaining = Math.max(0, (state.config.sessionSeconds * 1000 - state.elapsedMs) / 1000);
     const clockColor = remaining < 8 ? p.bad : remaining < 18 ? p.warn : p.text;
-    this.text(ctx, `${this.skin.venue}`, header.x + 14, header.y + fonts.small + 8, { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.accentSoft, maxWidth: header.w * 0.5 });
+    this.text(ctx, `${this.skin.venue.split(/\s+/).slice(0, 2).join(' ')}`, header.x + 14, header.y + fonts.small + 8, { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.accentSoft, maxWidth: header.w * 0.5 });
     this.text(ctx, `${remaining.toFixed(0)}s`, header.x + header.w - 14, header.y + fonts.heading, { font: `800 ${fonts.heading}px Arial, sans-serif`, color: clockColor, align: 'right' });
-    this.text(ctx, `${state.counterpartName} · ${this.skin.counterpartRole}`, header.x + 14, header.y + fonts.small + fonts.heading + 10, { font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`, color: p.text, maxWidth: header.w * 0.72 });
-    this.text(ctx, `ACT ${state.act + 1}/3`, header.x + header.w - 14, header.y + fonts.small + fonts.heading + 10, { font: `800 ${fonts.small}px Arial, sans-serif`, color: p.warn, align: 'right' });
+    this.text(ctx, state.counterpartName, header.x + 14, header.y + fonts.small + fonts.heading + 10, { font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`, color: p.text, maxWidth: header.w * 0.72 });
+    this.text(ctx, `${state.act + 1}/3`, header.x + header.w - 14, header.y + fonts.small + fonts.heading + 10, { font: `800 ${fonts.small}px Arial, sans-serif`, color: p.warn, align: 'right' });
     const barY = header.y + fonts.small + fonts.heading * 2 + 16;
     const barW = clamp((header.w - 60) / 3, 90, 260);
     const metric = (label: string, fraction: number, color: string, x: number) => {
@@ -310,9 +329,9 @@ export class NegotiationGame implements MinigameHandle {
       this.roundRect(ctx, x, barY, barW * clamp01(fraction), 7, 3);
       ctx.fill();
     };
-    metric(`PATIENCE ${Math.round(state.patience)}/${state.patienceMax}`, state.patience / Math.max(1, state.patienceMax), state.patience / Math.max(1, state.patienceMax) < 0.25 ? p.bad : p.good, header.x + 14);
-    metric(`TRUST ${Math.round(state.trust)}`, state.trust / 100, p.accent, header.x + 14 + barW + 18);
-    metric(`NERVE ${Math.round(state.nerve)}`, state.nerve / 100, p.accentSoft, header.x + 14 + (barW + 18) * 2);
+    metric(`P ${Math.round(state.patience)}`, state.patience / Math.max(1, state.patienceMax), state.patience / Math.max(1, state.patienceMax) < 0.25 ? p.bad : p.good, header.x + 14);
+    metric(`T ${Math.round(state.trust)}`, state.trust / 100, p.accent, header.x + 14 + barW + 18);
+    metric(`N ${Math.round(state.nerve)}`, state.nerve / 100, p.accentSoft, header.x + 14 + (barW + 18) * 2);
     const remainingSeconds = Math.max(0, (state.config.sessionSeconds * 1000 - state.elapsedMs) / 1000);
     const timeProgress = clamp(1 - remainingSeconds / state.config.sessionSeconds, 0, 1);
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -330,6 +349,15 @@ export class NegotiationGame implements MinigameHandle {
     ctx.fillStyle = p.panel;
     this.roundRect(ctx, table.x, table.y, table.w, table.h, 12);
     ctx.fill();
+    // A slow, low-key ticker keeps the room visibly alive without making the line move by itself.
+    const drift = (state.elapsedMs / 1000) % 1;
+    ctx.fillStyle = p.dim;
+    for (let i = 0; i < 14; i++) {
+      const x = table.x + 26 + ((i * 29 + drift * 35) % Math.max(40, table.w - 52));
+      ctx.beginPath();
+      ctx.arc(x, table.y + table.h * 0.88, 1.5 + (i % 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
     const midY = line.y + line.h / 2;
     ctx.strokeStyle = p.line;
     ctx.lineWidth = 2;
@@ -348,10 +376,20 @@ export class NegotiationGame implements MinigameHandle {
       ctx.stroke();
       this.text(ctx, label, x, line.y - 12, { font: `700 ${fonts.tiny}px Arial, sans-serif`, color, align: 'center' });
     };
-    mark(state.playerWalkaway, p.dim, 'you walk');
-    mark(state.opponentWalkaway, p.warn, 'they walk');
+    mark(state.playerWalkaway, p.dim, '');
+    mark(state.opponentWalkaway, p.warn, '');
 
     const x = line.x + line.w * clamp01(state.line);
+    if (this.pulseLife > 0) {
+      ctx.strokeStyle = p.accentSoft;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const radius = line.h * (0.55 + i * 0.07) + (this.actionPulse % 5);
+        ctx.beginPath();
+        ctx.arc(x, midY, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
     ctx.fillStyle = state.line <= state.opponentWalkaway ? p.good : p.bad;
     ctx.beginPath();
     ctx.arc(x, midY, line.h * 0.42, 0, Math.PI * 2);
@@ -359,10 +397,10 @@ export class NegotiationGame implements MinigameHandle {
     this.text(ctx, `${Math.round(state.line * 100)}%`, x, midY + fonts.small * 0.35, { font: `800 ${fonts.small}px Arial, sans-serif`, color: p.ink, align: 'center' });
 
     this.text(ctx, 'YOU', table.x + 18, table.y + fonts.heading + 8, { font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`, color: p.text });
-    this.text(ctx, state.counterpartName.toUpperCase(), table.x + table.w - 18, table.y + fonts.heading + 8, { font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`, color: p.accentSoft, align: 'right' });
+    this.text(ctx, 'THEM', table.x + table.w - 18, table.y + fonts.heading + 8, { font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`, color: p.accentSoft, align: 'right' });
     const tell = state.line >= state.opponentWalkaway - 0.06 ? 'They are near their limit.' : state.silenceMs > 1200 ? 'Silence is working.' : '';
     if (tell) this.text(ctx, tell, table.x + 18, table.y + table.h * 0.72, { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.warn, maxWidth: table.w * 0.45 });
-    this.text(ctx, state.status, table.x + 18, table.y + table.h - 16, { font: `600 ${fonts.small}px Arial, sans-serif`, color: state.lastOutcome === 'good' ? p.good : state.lastOutcome === 'bad' ? p.bad : p.accentSoft, maxWidth: table.w - 36 });
+    this.text(ctx, state.status.split(/\s+/).slice(0, 4).join(' '), table.x + 18, table.y + table.h - 16, { font: `600 ${fonts.small}px Arial, sans-serif`, color: state.lastOutcome === 'good' ? p.good : state.lastOutcome === 'bad' ? p.bad : p.accentSoft, maxWidth: table.w - 36 });
   }
 
   private drawCards(ctx: CanvasRenderingContext2D): void {
@@ -395,8 +433,7 @@ export class NegotiationGame implements MinigameHandle {
     const p = this.skin.palette;
     const { hint, fonts } = this.layout;
     const state = this.state;
-    const showStatus = this.flashLife > 0 || state.lastOutcome === 'bad';
-    const text = showStatus ? state.status : `←→ push · ↑↓ card · Enter offer · X card · Esc stand up · drag line`;
+    const text = `←→ move · Enter offer · X card`;
     this.text(ctx, text, hint.x, hint.y + fonts.body, { font: `600 ${fonts.small}px Arial, sans-serif`, color: state.lastOutcome === 'good' ? p.good : state.lastOutcome === 'bad' ? p.bad : p.accentSoft, maxWidth: hint.w });
   }
 

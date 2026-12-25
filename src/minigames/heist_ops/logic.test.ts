@@ -22,6 +22,10 @@ describe('heist ops logic', () => {
     expect(state.guards.length).toBeGreaterThan(1);
     expect(state.lootTarget).toBeGreaterThan(0);
   });
+  it('uses the requested session length even when the mission normally runs longer', () => {
+    const state = createHeistState(sampleInput({ targetDurationSec: 30 }), HEIST_SKINS.syndicate_heist);
+    expect(state.config.sessionSeconds).toBe(30);
+  });
   it('moves and ticks without finishing immediately', () => {
     const state = createHeistState(sampleInput({ targetDurationSec: 60 }), HEIST_SKINS.syndicate_heist);
     setHeistKey(state, 'right', true);
@@ -36,6 +40,14 @@ describe('heist ops logic', () => {
     const result = executeHeistAction(state, 'confirm', { next: () => 0.5 } as any);
     expect(result.ok).toBe(true);
     expect(state.lootTaken).toBe(1);
+  });
+  it('tracks good and bad directional calls for the result score', () => {
+    const state = createHeistState(sampleInput({ targetDurationSec: 60 }), HEIST_SKINS.syndicate_heist);
+    const wanted = Object.entries(heistDesired(state)).find(([, on]) => on)?.[0] ?? 'right';
+    executeHeistAction(state, wanted, { next: () => 0.5 } as any);
+    expect(state.stats.correctCalls).toBe(1);
+    executeHeistAction(state, wanted === 'right' ? 'left' : 'right', { next: () => 0.5 } as any);
+    expect(state.stats.badCalls).toBe(1);
   });
   it('reports a valid result', () => {
     const state = createHeistState(sampleInput({ targetDurationSec: 60 }), HEIST_SKINS.syndicate_heist);

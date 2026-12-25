@@ -203,10 +203,13 @@ describe('negotiation endings', () => {
   it('refuses a greedy package and costs patience', () => {
     const { state } = setup();
     const patience = state.patience;
+    const rejected = state.stats.rejectedOffers;
     expect(closeDeal(state)).toBe('rejected');
     expect(state.finished).toBe(false);
     expect(state.patience).toBeLessThan(patience);
     expect(state.lastOutcome).toBe('bad');
+    expect(state.stats.rejectedOffers).toBe(rejected + 1);
+    expect(state.line).toBeGreaterThan(state.opponentWalkaway);
     expect(dealScore(state)).toBeLessThan(0.1);
   });
 

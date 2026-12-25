@@ -103,6 +103,8 @@ export interface NegotiationCard {
 export interface NegotiationStats {
   cardsPlayed?: number;
   offers?: number;
+  rejectedOffers: number;
+  badActions: number;
   anchors: number;
   concessions: number;
   probes: number;
@@ -188,7 +190,7 @@ export function createNegotiationConfig(input: MinigameInput): NegotiationConfig
     targetQuality: clamp(0.52 + difficulty * 0.2 + pacing.target, 0.5, 0.85),
     bluffFrequency: clamp(0.15 + difficulty * 0.3 + pacing.bluff, 0.08, 0.75),
     year: input.year,
-    pushSpeed: clamp(0.00022 + difficulty * 0.00008, 0.00018, 0.00034),
+    pushSpeed: clamp(0.00058 + difficulty * 0.00008, 0.0005, 0.0007),
     opponentPush: clamp(0.00018 + difficulty * 0.00012, 0.00014, 0.00032),
     silenceGain: clamp(0.000035 + (1 - difficulty) * 0.00002, 0.00002, 0.00007),
     twistAtMs: Math.round(sessionSeconds * 1000 * 0.38),
@@ -267,6 +269,8 @@ export function createNegotiationState(
       bluffsCalled: 0,
       counterpartBluffs: 0,
       concessionsMade: 0,
+      rejectedOffers: 0,
+      badActions: 0,
     },
     status: `${counterpartName} sits down. Probe an issue to learn what they really care about, then close.`,
     lastOutcome: 'neutral',
@@ -522,6 +526,10 @@ export function makeOffer(state: NegotiationState): PlayResult {
     state.lastOutcome = 'good';
     return 'closed';
   }
+  // A rejected offer resets the line above their limit. Players have to move it back with intent;
+  // tapping Confirm over and over cannot ride the counterpart's pushback into an easy deal.
+  state.line = clamp(Math.max(state.line, state.opponentWalkaway + 0.08), 0.08, 0.95);
+  state.stats.rejectedOffers += 1;
   state.patience = clamp(state.patience - 10, 0, state.patienceMax);
   state.trust = clamp(state.trust - 4, 0, 100);
   state.nerve = clamp(state.nerve - 3, 0, 100);
@@ -602,14 +610,13 @@ export function tickNegotiation(state: NegotiationState, deltaMs: number): Negot
     state.patience = clamp(state.patience - 0.0025 * step, 0, state.patienceMax);
   } else {
     state.silenceMs += step;
-    if (state.silenceMs >= 900) state.line = clamp(state.line + state.config.silenceGain * step, 0.08, state.opponentWalkaway - 0.015);
   }
-  const resistance = state.line > state.opponentWalkaway
+  const resistance = state.push < 0 && state.line > state.opponentWalkaway
     ? state.config.opponentPush * (1 + (state.line - state.opponentWalkaway) * 4)
-    : state.line > state.opponentWalkaway - 0.08
+    : state.push < 0 && state.line > state.opponentWalkaway - 0.08
       ? state.config.opponentPush * 0.35
       : 0;
-  state.line = clamp(state.line - resistance * step, 0.08, 0.95);
+  state.line = clamp(state.line + resistance * step, 0.08, 0.95);
   if (state.push === 0 && state.silenceMs > 1200) state.trust = clamp(state.trust + 0.002 * step, 0, 100);
 
   if (state.finalTriggered && state.elapsedMs >= state.config.finalAtMs + state.config.finalWindowMs && !state.accepted) {
@@ -639,11 +646,12 @@ export function dealScore(state: NegotiationState): number {
   const margin = state.config.targetQuality === 0 ? 0 : clamp01(quality / state.config.targetQuality);
   const trust = state.trust / 100;
   const patience = state.patienceMax === 0 ? 0 : state.patience / state.patienceMax;
-  return clamp01(
+  const cleanPlay = clamp(1 - state.stats.badActions * 0.16 - state.stats.rejectedOffers * 0.08, 0.35, 1);
+  return clamp01(cleanPlay * (
     NEGOTIATION_WEIGHTS.margin * margin +
       NEGOTIATION_WEIGHTS.trust * trust +
-      NEGOTIATION_WEIGHTS.patience * patience,
-  );
+      NEGOTIATION_WEIGHTS.patience * patience
+  ));
 }
 
 export interface NegotiationSummary {
@@ -686,6 +694,8 @@ export function summarizeNegotiation(state: NegotiationState): NegotiationSummar
       bluffs: state.stats.bluffs,
       bluffsCalled: state.stats.bluffsCalled,
       counterpartBluffs: state.stats.counterpartBluffs,
+      rejectedOffers: state.stats.rejectedOffers,
+      badActions: state.stats.badActions,
       resistance: round3(state.config.resistance),
       elapsedSeconds: Math.round(state.elapsedMs / 1000),
     },
@@ -725,9 +735,10 @@ export function buildNegotiationResult(
 export function negotiationWarnings(state: NegotiationState): Array<{ id: string | number; atMs: number; action?: any; holdMs?: number; alternatives?: any[]; desired?: any }> {
   const warnings: any[] = [];
   if (state.finished) return warnings;
-  warnings.push({ id: 'push-left', atMs: 0, action: 'left', holdMs: 100000, alternatives: ['right', 'confirm'], desired: { left: true } });
-  if (state.cards.some((card) => !card.used)) warnings.push({ id: 'play-card', atMs: state.elapsedMs, action: 'alt', holdMs: 80, alternatives: ['confirm'] });
-  if (state.line >= state.opponentWalkaway - 0.06) warnings.push({ id: 'make-offer', atMs: state.elapsedMs, action: 'confirm', holdMs: 80, alternatives: ['alt'] });
+  const needsPush = state.line > state.opponentWalkaway + 0.015;
+  warnings.push({ id: 'push-line', atMs: state.elapsedMs, action: 'left', holdMs: 100000, alternatives: ['right', 'confirm'], desired: { left: needsPush } });
+  if (state.cards.some((card) => !card.used)) warnings.push({ id: `play-card-${state.cards.findIndex((card) => !card.used)}`, atMs: state.elapsedMs, action: 'alt', holdMs: 80, alternatives: ['confirm'] });
+  if (!needsPush) warnings.push({ id: `make-offer-${Math.floor(state.elapsedMs / 250)}`, atMs: state.elapsedMs, action: 'confirm', holdMs: 80, alternatives: ['alt'] });
   if (state.act === 2) warnings.push({ id: 'final-offer', atMs: state.elapsedMs, action: 'confirm', holdMs: 80 });
   return warnings;
 }

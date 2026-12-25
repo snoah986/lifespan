@@ -116,6 +116,8 @@ export class HeistOpsGame implements MinigameHandle {
   private paused = false;
   private reported = false;
   private destroyed = false;
+  private actionPulse = 0;
+  private pulseLife = 0;
   private size = { width: 0, height: 0 };
   private readonly topPalette = topdownPalette(pickPalette(1960, 'london'));
 
@@ -159,9 +161,9 @@ export class HeistOpsGame implements MinigameHandle {
     this.layout = computeHeistLayout(measured.width, measured.height);
     this.applyCanvasSize();
   }
-  debugSnapshot(): { score: number; metrics: Record<string, number>; status: string } {
+  debugSnapshot(): { score: number; metrics: Record<string, number>; status: string; warnings: ReturnType<typeof heistWarnings>; desired: ReturnType<typeof heistDesired> } {
     const summary = summarizeHeist(this.state);
-    return { score: summary.score, metrics: summary.metrics, status: this.state.status };
+    return { score: summary.score, metrics: summary.metrics, status: this.state.status, warnings: heistWarnings(this.state), desired: heistDesired(this.state) };
   }
   destroy(): void {
     if (this.destroyed) return;
@@ -177,6 +179,8 @@ export class HeistOpsGame implements MinigameHandle {
     }
     if (this.paused || this.state.finished) return;
     if (pressed) {
+      this.actionPulse += 1;
+      this.pulseLife = 550;
       if (action === 'up' || action === 'down' || action === 'left' || action === 'right' || action === 'alt' || action === 'back') {
         setHeistKey(this.state, action, true);
       }
@@ -217,15 +221,20 @@ export class HeistOpsGame implements MinigameHandle {
   private readonly tick = (now: number): void => {
     const dt = Math.min(250, Math.max(0, now - this.lastFrame));
     this.lastFrame = now;
-    if (!this.paused && !this.state.finished) {
-      let remaining = dt;
-      while (remaining > 0 && !this.state.finished) {
-        const step = Math.min(MAX_HEIST_STEP_MS, remaining);
-        tickHeist(this.state, step);
-        remaining -= step;
+    if (!this.paused) {
+      if (!this.state.finished) {
+        let remaining = dt;
+        while (remaining > 0 && !this.state.finished) {
+          const step = Math.min(MAX_HEIST_STEP_MS, remaining);
+          tickHeist(this.state, step);
+          remaining -= step;
+        }
+      } else {
+        this.state.elapsedMs = Math.min(this.state.config.sessionSeconds * 1000, this.state.elapsedMs + dt);
       }
+      this.pulseLife = Math.max(0, this.pulseLife - dt);
       this.callbacks.onProgress?.(Math.min(1, this.state.elapsedMs / (this.state.config.sessionSeconds * 1000)));
-      if (this.state.finished) this.finish();
+      if (this.state.finished && this.state.elapsedMs >= this.state.config.sessionSeconds * 1000) this.finish();
     }
     this.draw();
     if (!this.destroyed) this.raf = requestAnimationFrame(this.tick);
@@ -293,6 +302,23 @@ export class HeistOpsGame implements MinigameHandle {
     }
     const pp = this.normToScreen(this.state.player.x, this.state.player.y);
     drawTopdownPerson(ctx, { x: pp.x, y: pp.y, facing: this.state.player.facing, radius: 11, lookSeed: 7, year: this.input.year });
+    if (this.pulseLife > 0) {
+      ctx.strokeStyle = p.accent;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.arc(pp.x, pp.y, 13 + i * 4 + (this.actionPulse % 5), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = p.accent;
+    const drift = (this.state.elapsedMs / 1000) % 1;
+    for (let i = 0; i < 14; i++) {
+      const x = this.layout.map.x + 12 + ((i * 31 + drift * 38) % Math.max(40, this.layout.map.w - 24));
+      ctx.beginPath();
+      ctx.arc(x, this.layout.map.y + 10 + (i % 3) * 5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = p.panel;
     ctx.fillRect(this.layout.side.x, this.layout.side.y, this.layout.side.w, this.layout.side.h);
     ctx.fillStyle = p.text;
