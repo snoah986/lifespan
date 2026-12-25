@@ -157,8 +157,8 @@ function why(sim: Sim, c: ColdCase, x: Incident): string {
     case 'confession':
       if (!from) return 'Somebody who was there has been to the police.';
       if (did && c.who === 'done_to_you') return old ? `${fullName(from)} is ${ageOf(from, sim.state.day)} and ill, and asked for a detective before ${he(from)} asked for a priest.` : `${fullName(from)} walked into a police station on a Sunday and said ${he(from)} had done it. Nobody had been looking.`;
-      return `${fullName(from)} has been to the police. ${old ? `${cap(he(from))} is ill, and says ${he(from)} would like to go tidily.` : `${cap(he(from))} was there. ${cap(he(from))} says ${he(from)} is tired of being the only one who remembers.`}`;
-    case 'witness': return from ? `${fullName(from)} saw it, and said nothing for ${yearOfDay(sim.state.day) - yearOfDay(x.day)} years. Now ${he(from)} has said it, slowly, to a detective who takes it down by hand.` : 'A witness has spoken at last.';
+      return `${fullName(from)} has been to the ${c.late ? 'papers' : 'police'}. ${old ? `${cap(he(from))} is ill, and says ${he(from)} would like to go tidily.` : `${cap(he(from))} was there. ${cap(he(from))} says ${he(from)} is tired of being the only one who remembers.`}`;
+    case 'witness': return from ? `${fullName(from)} saw it, and said nothing for ${yearOfDay(sim.state.day) - yearOfDay(x.day)} years. Now ${he(from)} has said it, slowly, to a ${c.late ? 'reporter' : 'detective'} who takes it down by hand.` : 'A witness has spoken at last.';
     case 'memoir': return 'It was in your book. A detective bought it in paperback, and turned down the corner of one page.';
     case 'object':
       if (c.who === 'done_to_you') return rng.pick(['A shed was cleared after a funeral. Something of yours was in it, with your name still inside.', 'A dealer looked twice at something in a box of odds and ends, and rang the number on the back. It was yours.', 'They searched a flat about something else, and found a drawer of other people’s things. One of them is yours.']);
@@ -179,7 +179,7 @@ function openCard(sim: Sim, c: ColdCase, x: Incident): Card {
   const what = deed(x);
   const from = c.sourceId ? sim.state.npcs[c.sourceId] : undefined;
   const id = `${ECHO_CARD}${c.who}:${c.id}`;
-  const roles: Record<string, string> = from ? { source: from.id } : {};
+  const roles: Record<string, string> = from ? { [x.offenderIds.includes(from.id) ? 'accomplice' : 'witness']: from.id } : {};
   const make = (title: string, body: string, choices: CardChoice[], more: Record<string, string> = {}): Card =>
     systemCard(sim, id, { title, body, choices, category: 'justice', interrupt: 'danger', significance: 5, roles: { ...roles, ...more } });
   if (c.late && c.who === 'you') return make(`Somebody is asking about ${year}`, `It is a reporter, not a detective. “${what}.” ${c.spark === 'memoir' ? 'It was in your book.' : why(sim, c, x)} The law gave up on it years ago, and says so. The reporter has not, and would like to know if you want to say anything before Sunday.`, [
@@ -195,8 +195,8 @@ function openCard(sim: Sim, c: ColdCase, x: Incident): Card {
       paid(sim, 'lawyer', 'Say nothing, and hire somebody good', 18, 'Better odds if it comes to a trial.'),
       pick('silent', 'Say nothing', 'They have what they have.'),
       ...(from ? [pick('lean', `Go and see ${from.firstName}`, `${cap(he(from))} might think again. If ${he(from)} tells them you came, it is worse.`)] : []),
-      ...(others[0] ? [pick('blame', `Say it was ${others[0].firstName}`, `${fullName(others[0])} was there too. ${cap(he(others[0]))} is alive to hear about it.`)] : []),
-    ], others[0] ? { other: others[0].id } : {});
+      ...(others[0] && !from ? [pick('blame', `Say it was ${others[0].firstName}`, `${fullName(others[0])} was there too. ${cap(he(others[0]))} is alive to hear about it.`)] : []),
+    ], others[0] && !from ? { accomplice: others[0].id } : {});
   }
   if (c.who === 'elder') {
     const who = elderName(sim, c);
@@ -205,14 +205,14 @@ function openCard(sim: Sim, c: ColdCase, x: Incident): Card {
       pick('truth', 'Tell them what you know', 'The name will be in the papers. Somebody will be able to stop wondering.'),
       pick('protect', 'Say you know nothing', 'It keeps the name clean, unless it comes out anyway.'),
       paid(sim, 'pay', hurt ? `Find ${hurt.firstName}, and pay what can be paid` : 'Give to the people who look after the ones it was done to', 30, 'It mends nothing. It is something.'),
-    ], hurt ? { hurt: hurt.id } : {});
+    ], hurt ? { victim: hurt.id } : {});
   }
   const them = alive(sim, x.offenderIds)[0]!;
   return make('They have a name for you', `A letter, then a call, about ${year}. “${what}.” ${why(sim, c, x)} ${c.spark === 'confession' ? '' : `It was ${fullName(them)}. `}${cap(he(them))} is ${ageOf(them, sim.state.day)} now. ${c.late ? 'It is too late for a court. They thought you should have the name.' : 'They want to know whether you would still stand up and say so.'}`, [
     c.late ? pick('tell', 'Tell people who it was', `${them.firstName} has neighbours too.`) : pick('court', 'Yes', `It goes to court. ${them.firstName} will know who said it.`),
     pick('meet', `Ask to meet ${him(them)} first`, 'There are things you would like to hear in a voice.'),
     pick('leave', 'Leave it where it is', 'You have built a good deal on top of it.'),
-  ], { them: them.id });
+  ], { accused: them.id });
 }
 
 const ageAt = (sim: Sim, x: Incident): number => Math.floor((x.day - sim.state.player.birthDay) / 365.25);
@@ -405,7 +405,7 @@ function answerDone(sim: Sim, c: ColdCase, x: Incident, choice: string): { text:
     remember(sim, them.id, 'You sat across a table and asked them why.', sorry ? 2 : -3, 7);
     const text = sorry ? `A room with a box of tissues in it. ${them.firstName} has written something down, and does not read it. ${cap(he(them))} says ${he(them)} was ${ageOf(them, x.day)}, which is not an excuse, and does not offer it as one.` : `A room with a box of tissues in it. ${them.firstName} says ${he(them)} does not remember you. You watch ${him(them)} remember you.`;
     log(sim, { kind: 'milestone', title: `Across a table from ${fullName(them)}`, text, significance: 4, eventId: `${ECHO_CARD}met`, threads: threads(c), npcIds: [them.id] });
-    return { text, cards: [systemCard(sim, `${ECHO_CARD}after:${c.id}`, { title: 'And now?', body: 'The detective is waiting in the corridor, looking at a poster about fire doors.', category: 'justice', interrupt: 'people', significance: 4, roles: { them: them.id }, choices: [c.late ? pick('tell', 'Tell people who it was') : pick('court', 'Go ahead with it'), pick('leave', 'That was enough')] })] };
+    return { text, cards: [systemCard(sim, `${ECHO_CARD}after:${c.id}`, { title: 'And now?', body: 'The detective is waiting in the corridor, looking at a poster about fire doors.', category: 'justice', interrupt: 'people', significance: 4, roles: { accused: them.id }, choices: [c.late ? pick('tell', 'Tell people who it was') : pick('court', 'Go ahead with it'), pick('leave', 'That was enough')] })] };
   }
   x.evidence.push({ id: newId(sim, 'ev'), kind: 'witness', strength: 45, heldBy: 'police', note: 'The person it was done to, who stood up and said so.' });
   if (!x.witnessIds.includes(sim.state.player.id)) x.witnessIds.push(sim.state.player.id);

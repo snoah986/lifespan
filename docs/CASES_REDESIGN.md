@@ -1,6 +1,8 @@
 # Nothing stays buried: the plan for seven features
 
-Status: **step one is built** (25 December 2026, owner: "Yeah"). Steps two to five are not started.
+Status: **steps one and two are built** (25 December 2026, owner: "Yeah", "do next tasks"). Steps three to five are not started.
+Step two: `src/systems/echoes/coldCases.ts` (what can come back, the three versions, the too-late version) and `coldLaw.ts`
+(time limits and DNA dates by country, with sources). Charges are now heard on their day (`hearingDay` in `localJustice.ts`).
 Step one: `src/systems/echoes/thread.ts` (each big moment keeps the ids of its incidents and case files), verdicts now
 written into the life story, "How did this happen?" in Life story, and full chains under "What came back" in the
 Chronicle. Older saves show chains only for what happens from now on.
