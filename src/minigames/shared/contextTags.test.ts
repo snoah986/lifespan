@@ -5,9 +5,6 @@ import { sampleInput as heistInput } from '../heist_ops/testFixtures';
 import { COURT_SKINS } from '../courtroom_trial/skins';
 import { createCourtState, courtTagLine } from '../courtroom_trial/logic';
 import { sampleInput as courtInput, seeded as courtSeeded } from '../courtroom_trial/testFixtures';
-import { INTERROGATION_SKINS } from '../interrogation_vetting/skins';
-import { createInterrogationState, interrogationTagLine } from '../interrogation_vetting/logic';
-import { sampleInput as interrogationInput, seeded as interrogationSeeded } from '../interrogation_vetting/testFixtures';
 import { LIVE_SKINS } from '../live_performance/skins';
 import { createLiveState, liveTagLine } from '../live_performance/logic';
 import { sampleInput as liveInput, seeded as liveSeeded } from '../live_performance/testFixtures';
@@ -49,16 +46,6 @@ describe('context tags on every skin', () => {
       createCourtState(courtInput({ context: CONTEXT }), skin, courtSeeded(`tag-${skin.id}`)),
     ),
   }));
-  const interrogationTags = Object.values(INTERROGATION_SKINS).map((skin) => ({
-    skin: skin.id,
-    tag: interrogationTagLine(
-      createInterrogationState(
-        interrogationInput({ context: CONTEXT }),
-        skin,
-        interrogationSeeded(`tag-${skin.id}`),
-      ),
-    ),
-  }));
   const liveTags = Object.values(LIVE_SKINS).map((skin) => ({
     skin: skin.id,
     tag: liveTagLine(
@@ -70,10 +57,9 @@ describe('context tags on every skin', () => {
     const ids = [
       ...heistTags.map((entry) => entry.skin),
       ...courtTags.map((entry) => entry.skin),
-      ...interrogationTags.map((entry) => entry.skin),
       ...liveTags.map((entry) => entry.skin),
     ];
-    expect(new Set(ids).size).toBe(21);
+    expect(new Set(ids).size).toBe(16);
     expect(ids).toEqual(
       expect.arrayContaining([
         'street_hustle',
@@ -84,10 +70,6 @@ describe('context tags on every skin', () => {
         'prosecution_brief',
         'civil_regulatory',
         'prison_parole',
-        'police_interview',
-        'security_vetting',
-        'press_sting',
-        'backroom_lobby',
         'concert_tour',
         'film_set',
         'championship_match',
@@ -96,7 +78,6 @@ describe('context tags on every skin', () => {
         'prison_break',
         'yard_contraband',
         'prison_appeal',
-        'parole_board',
       ]),
     );
   });
@@ -116,19 +97,7 @@ describe('context tags on every skin', () => {
     }
   });
 
-  it('puts seat, planks, rivals and crew in the interrogation and live tags', () => {
-    for (const entry of interrogationTags) {
-      expect(entry.tag).toContain(CONTEXT.caseId);
-      expect(entry.tag).toContain('suspect_kestrel');
-      if (entry.skin === 'backroom_lobby') {
-        expect(entry.tag).toContain('BERMONDSEY AND OLD SOUTHWARK');
-        expect(entry.tag).toContain('3 CLAUSES');
-      } else {
-        expect(entry.tag).toContain('NEW YORK');
-        expect(entry.tag).toContain('4 WITNESSES');
-        expect(entry.tag).toContain('5 CLUES');
-      }
-    }
+  it('puts seat, planks, rivals and crew in the live tags', () => {
     for (const entry of liveTags) {
       if (entry.skin === 'election_debate') {
         expect(entry.tag).toContain('BERMONDSEY AND OLD SOUTHWARK');
@@ -145,7 +114,6 @@ describe('context tags on every skin', () => {
     const rows: ReadonlyArray<{ tag: string; rightInset: number }> = [
       ...heistTags.map((entry) => ({ tag: entry.tag, rightInset: 138 })),
       ...courtTags.map((entry) => ({ tag: entry.tag, rightInset: 11 })),
-      ...interrogationTags.map((entry) => ({ tag: entry.tag, rightInset: 11 })),
       ...liveTags.map((entry) => ({ tag: entry.tag, rightInset: 11 })),
     ];
     for (const row of rows) {

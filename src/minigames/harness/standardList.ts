@@ -37,6 +37,6 @@ export const STILL_FAILING: Readonly<Record<string, readonly Rule[]>> = {
   'Break-in': ['opens', 'alive', 'answers', 'not_one_button', 'not_mashing', 'skill', 'length', 'few_words'],
   'Trial': ['alive', 'answers', 'not_waiting', 'not_one_button', 'not_mashing', 'skill', 'few_words'],
   'Performance': ['not_waiting', 'not_one_button', 'not_mashing', 'skill', 'few_words'],
-  'Interview room': ['alive', 'answers', 'not_waiting', 'not_one_button', 'not_mashing', 'skill', 'few_words'],
+  'Interview room': [],
   'Diagnosis': ['alive', 'answers', 'skill', 'length', 'few_words'],
 };
