@@ -9,7 +9,7 @@ import type { Person } from '../../engine/state';
 import type { Day } from '../../engine/calendar';
 import { yearOfDay } from '../../engine/calendar';
 import { add, formatMoney, wholeMajor, type Money } from '../../engine/money';
-import { estateValue } from '../../engine/annals';
+import { estateValue } from '../../engine/worth';
 import { ageOf, fullName, isAlive, weeklyWage } from '../../engine/sim';
 import { careerById } from '../../data/careers';
 import { stageWord } from '../kit';
@@ -71,6 +71,7 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
   const p = s.player;
   const job = p.job;
   const career = job && careerById(job.careerId);
+  const worth = estateValue(game.sim);
   const week = add(weeklyWage(game.sim), footballWage(s));
   const milestone = nextMilestone(game);
   const access = youPageAccess(game.age);
@@ -89,7 +90,7 @@ export function YouPanel({ game, onProfile }: { game: Game; onProfile: () => voi
       {access.showMoney && (
         <dl className="you-money">
           <MoneyDrill label="In hand" text={formatMoney(p.money, { date: s.day })} drill="money" value={whole(p.money)} negative={p.money.units < 0n} />
-          <MoneyDrill label="Worth" text={formatMoney(estateValue(s), { date: s.day })} drill="estate" value={whole(estateValue(s))} negative={estateValue(s).units < 0n} />
+          <MoneyDrill label="Worth" text={formatMoney(worth, { date: s.day })} drill="estate" value={whole(worth)} negative={worth.units < 0n} />
           {week.units !== 0n && <MoneyDrill label="A week" text={formatMoney(week, { date: s.day })} value={0} negative={week.units < 0n} />}
         </dl>
       )}

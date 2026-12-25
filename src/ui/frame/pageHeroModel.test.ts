@@ -4,6 +4,8 @@ import { createLifeState } from '../../engine/creation';
 import { Game } from '../../engine/game';
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from '../../engine/attributes';
 import { pageHero } from './pageHeroModel';
+import { worthOf } from '../../engine/worth';
+import { formatMoney } from '../../engine/money';
 import type { PageId } from './sections';
 
 const content = loadContentDir('content');
@@ -28,7 +30,7 @@ describe('page headers', () => {
       const game = lived(months);
       const hidden = HIDDEN_ATTRIBUTE_IDS.map((a) => attributeLabel(a).toLowerCase());
       for (const page of PAGES) {
-        const h = pageHero(game.state, page)!;
+        const h = pageHero(game.sim, page)!;
         expect(h, page).toBeDefined();
         expect(h.title.length).toBeGreaterThan(0);
         expect(h.line).not.toMatch(/undefined|NaN/);
@@ -41,8 +43,15 @@ describe('page headers', () => {
     });
   }
 
+  it('gives the Money page the same worth as every other page (playtest bug 7)', () => {
+    const game = lived(12 * 30);
+    const figure = formatMoney(worthOf(game.sim).total, { date: game.state.day });
+    const hero = pageHero(game.sim, 'desk')!;
+    expect([hero.title, hero.line, ...hero.facts.map((f) => f.value)].join(' | ')).toContain(figure);
+  });
+
   it('leaves the feed, the map and the paths to their own headers', () => {
     const game = lived(1);
-    for (const page of ['feed', 'you', 'map', 'crime', 'politics'] as PageId[]) expect(pageHero(game.state, page)).toBeUndefined();
+    for (const page of ['feed', 'you', 'map', 'crime', 'politics'] as PageId[]) expect(pageHero(game.sim, page)).toBeUndefined();
   });
 });

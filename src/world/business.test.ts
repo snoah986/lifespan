@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { loadContentDir } from '../content/loader';
 import { createLifeState } from '../engine/creation';
 import { Game } from '../engine/game';
-import { money } from '../engine/money';
+import { money, multiply } from '../engine/money';
+import { estateValue, worthOf } from '../engine/worth';
+import { borrowingRoom, companyWorth, isOwnCompany } from './companyWorth';
+import { ordOf } from '../systems/ordinary/kit';
 import { actionFlow, actionInbox } from '../engine/actions';
 import { addMonths } from '../engine/calendar';
 import { currentMonthForEconomy } from './cityEconomy';
-import { advanceBusinessScale, assignBusinessManager, appointExecutive, businessLocationOptions, businessMonthlyProjection, businessScaleReadiness, businessStoryChoice, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, inheritBusinessOwnership, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, openOption, publicAssets, quarterlyAction, repayDebt, scaleBusiness, scaleBusinessToFranchise, sellBusinessOwnership, sellPosition, sweepDividend, tickBusinesses, VENTURE_BOARD } from './business';
+import { advanceBusinessScale, assignBusinessManager, appointExecutive, businessLocationOptions, businessMonthlyProjection, businessScaleReadiness, businessStoryChoice, borrowingBlocker, buyMarketAsset, buyPosition, businessExit, buyoutListing, closeOption, foundBusiness, growthPlan, inheritBusinessOwnership, ipo, investPrivateVenture, issueDebt, linkCrimeFront, marketPortfolioResult, marketResult, maxProfitPlan, openOption, projectedProfit, publicAssets, pushMaxProfit, quarterlyAction, repayDebt, scaleBusiness, scaleBusinessToFranchise, sellBusinessOwnership, sellPosition, sweepDividend, tickBusinesses, tuneOperations, VENTURE_BOARD } from './business';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { draftBill, startCampaign, whipBill } from '../paths/politics';
 import { imprison } from '../paths/paths';
@@ -284,6 +287,114 @@ describe('business, campaigns, and justice ledger', () => {
     expect(c.debt.units).toBe(0n);
     expect(c.treasury.units).toBeLessThan(treasuryBefore);
     expect(g.state.player.stress).toBeLessThan(stressBefore);
+  });
+
+  describe('money the bank lends (playtest bugs 1-3 and 9)', () => {
+    const firm = (seed: string, staff = 0) => {
+      const g = fresh(seed);
+      const c = foundBusiness(g.sim, 'Honest Books', 'retail', money('GBP', 48_000_000n));
+      if (staff) tuneOperations(g.sim, c.id, { staff });
+      return { g, c };
+    };
+
+    it('lends up to half of what the firm is worth, and borrowing makes nobody richer', () => {
+      const { g, c } = firm('borrow-limit');
+      const value = c.valuation.units;
+      const worth = estateValue(g.sim).units;
+      const room = borrowingRoom(c);
+      expect(room.units).toBe(value / 2n);
+      expect(() => issueDebt(g.sim, c.id, money('GBP', room.units + 1n))).toThrow(/bank will lend/);
+      expect(() => issueDebt(g.sim, c.id, money('GBP', 0n))).toThrow(/how much/);
+      issueDebt(g.sim, c.id, room);
+      expect(c.valuation.units).toBe(value);
+      expect(estateValue(g.sim).units).toBe(worth);
+      expect(borrowingBlocker(g.sim, c)).toMatch(/half of what/);
+      repayDebt(g.sim, c.id, room);
+      expect(c.valuation.units).toBe(value);
+      expect(estateValue(g.sim).units).toBe(worth);
+    });
+
+    it('never pays borrowed money out to the owner, by payout or by sale', () => {
+      const { g, c } = firm('borrow-cash-out');
+      c.treasury = money('GBP', 0n);
+      const clean = companyWorth(c).units;
+      issueDebt(g.sim, c.id, borrowingRoom(c));
+      const cash = g.state.player.money.units;
+      expect(() => sweepDividend(g.sim, c.id, money('GBP', c.treasury.units / 10n))).toThrow(/bank/);
+      expect(g.state.player.money.units).toBe(cash);
+      c.treasury = money('GBP', 0n); // spent on something that came to nothing
+      expect(businessExit(g.sim, c.id).units).toBe(clean - c.debt.units);
+    });
+
+    it('lends nothing to an owner who is bankrupt', () => {
+      const { g, c } = firm('borrow-bankrupt');
+      ordOf(g.sim).bankruptcy = { day: g.state.day, until: g.state.day + 365, clear: g.state.day + 6 * 365 };
+      expect(borrowingBlocker(g.sim, c)).toMatch(/bankruptcy/);
+      expect(() => issueDebt(g.sim, c.id, money('GBP', 4_800n))).toThrow(/bankruptcy/);
+    });
+
+    it('takes a loss from company cash, then from the bank, and marks the firm down', () => {
+      const { g, c } = firm('loss-lands', 12);
+      const total = () => c.treasury.units - c.debt.units;
+      const before = total();
+      const value = c.valuation.units;
+      const expected = businessMonthlyProjection(g.sim, c.id).profit.units;
+      expect(expected).toBeLessThan(0n);
+      for (let i = 0; i < 4; i++) { g.state.day += 30; tickBusinesses(g.sim); }
+      expect(total()).toBeLessThan(before + expected * 2n);
+      expect(c.valuation.units).toBeLessThan(value);
+    });
+
+    it('lets the price of a firm sink to what its profit supports', () => {
+      const { g, c } = firm('value-follows-profit');
+      c.valuation = multiply(c.valuation, 20);
+      for (let i = 0; i < 90; i++) { g.state.day += 30; c.monthsUnder = undefined; tickBusinesses(g.sim); }
+      const profit = businessMonthlyProjection(g.sim, c.id).profit.units;
+      expect(c.valuation.units).toBeLessThan(profit * 75n);
+    });
+
+    it('has a max profit plan that ends in profit, by the sums the accounts use', () => {
+      const { g, c } = firm('max-profit', 12);
+      expect(projectedProfit(g.sim, c).units).toBeLessThan(0n);
+      const plan = maxProfitPlan(g.sim, c.id);
+      expect(plan.profit.units).toBeGreaterThan(0n);
+      expect(plan.staffCut).toBeGreaterThan(0);
+      pushMaxProfit(g.sim, c.id);
+      expect(projectedProfit(g.sim, c).units).toBe(plan.profit.units);
+      expect(businessMonthlyProjection(g.sim, c.id).profit.units).toBe(plan.profit.units);
+      expect(maxProfitPlan(g.sim, c.id).blocker).toMatch(/three months/);
+      expect(() => pushMaxProfit(g.sim, c.id)).toThrow(/three months/);
+    });
+
+    it('hires for growth only when the takings carry the wages', () => {
+      const { g, c } = firm('growth');
+      const plan = growthPlan(g.sim, c.id);
+      expect(plan.profit.units).toBeGreaterThan(0n);
+      tuneOperations(g.sim, c.id, { marketingBp: plan.changes.marketingBp, ...(plan.staffAdded ? { staff: plan.staffAdded } : {}) });
+      expect(projectedProfit(g.sim, c).units).toBe(plan.profit.units);
+    });
+
+    it('treats a stake in somebody else’s venture as a holding, not a company to sell or draw on', () => {
+      const g = fresh('backed-not-owned');
+      const stake = investPrivateVenture(g.sim, VENTURE_BOARD[0].id, 5);
+      const venture = g.state.business!.companies.find((x) => x.id === stake.companyId)!;
+      expect(isOwnCompany(venture)).toBe(false);
+      expect(() => businessExit(g.sim, venture.id)).toThrow(/not yours/);
+      const cash = g.state.player.money.units;
+      for (let i = 0; i < 4; i++) { g.state.day += 30; tickBusinesses(g.sim); }
+      expect(g.state.player.money.units).toBe(cash);
+      expect(worthOf(g.sim).companies.units).toBe(0n);
+    });
+
+    it('reports a finished bet in a sentence', () => {
+      const g = fresh('bet-sentence');
+      const option = openOption(g.sim, 'uk_broad_market', 'call', 1, 1, 1);
+      g.state.day = option.expiryDay;
+      tickBusinesses(g.sim);
+      const said = actionInbox(g.sim).map((x) => x.text).join(' ');
+      expect(said).toMatch(/Your bet on LONX ran out/);
+      expect(said).not.toMatch(/expiry:/);
+    });
   });
 
   it('links eligible cash businesses into crime fronts with audit exposure', () => {

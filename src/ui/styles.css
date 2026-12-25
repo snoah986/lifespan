@@ -1335,7 +1335,7 @@ details.group:not([open]) > summary {
 .plan-slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
 .plan-preview { display: grid; gap: 0.15rem; padding: 0.55rem; border-left: 2px solid var(--accent); background: var(--bg-elev); font-size: 0.76rem; }
 .plan-preview small { color: var(--ink-dim); }
-.business-feedback { border-left: 3px solid var(--good); padding: 0.5rem 0.7rem; background: var(--good-soft); }
+.business-feedback { position: sticky; top: 0; z-index: 5; border-left: 3px solid var(--good); padding: 0.5rem 0.7rem; background: linear-gradient(var(--good-soft), var(--good-soft)), var(--bg-elev); }
 
 @media (max-width: 1000px) {
   .play-wide-business { display: flex; flex-direction: column; }

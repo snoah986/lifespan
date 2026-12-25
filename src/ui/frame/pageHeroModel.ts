@@ -7,9 +7,9 @@ import { placeOf } from '../../systems/homeState';
 import { cityName } from '../../world/countries';
 import { frontPageHeadline } from '../../engine/anchors';
 import { yearOfDay } from '../../engine/calendar';
-import { estateValue } from '../../engine/annals';
+import { estateValue } from '../../engine/worth';
 import { formatMoney } from '../../engine/money';
-import { ageOf, fullName, isAlive } from '../../engine/sim';
+import { ageOf, fullName, isAlive, type Sim } from '../../engine/sim';
 import type { GameState, Npc } from '../../engine/state';
 import { isKnown } from '../../systems/fameLayer';
 import { careerById } from '../../data/careers';
@@ -57,7 +57,8 @@ const TENURE: Record<string, string> = { renting: 'Renting', mortgaged: 'Buying,
 const STAGE: Record<string, string> = { none: 'Not yet at school', primary: 'Primary school', secondary: 'Secondary school', sixth_form: 'Sixth form', university: 'University', finished: 'Finished with school' };
 
 /** The header for a page, or undefined for pages that have their own (the feed, the map, the paths). */
-export function pageHero(s: GameState, page: PageId): PageHero | undefined {
+export function pageHero(sim: Sim, page: PageId): PageHero | undefined {
+  const s = sim.state;
   const p = s.player;
   const age = ageOf(p, s.day);
   const job = p.job;
@@ -163,7 +164,7 @@ export function pageHero(s: GameState, page: PageId): PageHero | undefined {
       };
     }
     case 'desk':
-      return { kicker: 'Money & home', title: 'Money', line: p.money.units < 0n ? 'You are overdrawn.' : 'What comes in, what goes out, and what you have put by.', facts: [money(s, 'In hand', p.money), money(s, 'Worth, all told', estateValue(s))], faces: [] };
+      return { kicker: 'Money & home', title: 'Money', line: p.money.units < 0n ? 'You are overdrawn.' : 'What comes in, what goes out, and what you have put by.', facts: [money(s, 'In hand', p.money), money(s, 'Worth, all told', estateValue(sim))], faces: [] };
     case 'property': {
       const h = p.assets?.housing;
       const owned = s.property?.owned?.length ?? 0;

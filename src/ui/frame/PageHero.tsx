@@ -11,7 +11,7 @@ import type { PageId } from './sections';
 
 export function PageHero({ game, page }: { game: Game; page: PageId }) {
   const s = game.state;
-  const hero = pageHero(s, page);
+  const hero = pageHero(game.sim, page);
   const { openPerson } = useProfiles();
   if (!hero) return null;
   return (
