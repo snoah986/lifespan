@@ -845,6 +845,7 @@
             "type": "string",
             "enum": [
               "violence",
+              "robbery",
               "theft",
               "fraud",
               "corruption",

@@ -14,6 +14,8 @@ import { z } from 'zod';
 
 export const INCIDENT_KINDS = [
   'violence',
+  /** Taking from a person by force or fear: muggings and armed robbery. */
+  'robbery',
   'theft',
   'fraud',
   'corruption',

@@ -21,6 +21,7 @@ type EvidenceDraft = { kind: Evidence['kind']; strength: number; heldBy: string;
 
 const CHARGE_BY_INCIDENT: Record<IncidentKind, string> = {
   violence: 'assault',
+  robbery: 'robbery',
   theft: 'theft',
   fraud: 'fraud',
   corruption: 'corruption',
@@ -51,15 +52,15 @@ export function incidentKindForCrime(crimeType: string): IncidentKind {
   if (/business_misconduct|antitrust|environmental liability|misconduct/.test(type)) return 'business_misconduct';
   if (/negligence/.test(type)) return 'negligence';
   if (/assault|violence|violent|murder|protection|blackmail|gang_conflict/.test(type)) return 'violence';
-  // Taking something from a person by force or fear is robbery, a crime of violence, not a theft.
-  if (/mugg|robbery/.test(type)) return 'violence';
+  // Taking something from a person by force or fear is robbery, not a theft.
+  if (/mugg|robbery/.test(type)) return 'robbery';
   if (/shoplift|fence|burglary|car_theft|theft|heist|joint_enterprise/.test(type)) return 'theft';
   return 'other';
 }
 
-/** What prosecutors call it: robbery by its own name (the incident contract files it under violence), the rest by kind. */
+/** What prosecutors call it. Saves from before robbery had its own kind filed it under violence. */
 export function chargeFor(incident: Pick<Incident, 'kind' | 'actionId' | 'summary'>, crimeType?: string): string {
-  if (incident.kind === 'violence' && (incident.actionId === ROBBERY_ACTION || /mugg|robbery/.test(crimeType ?? ''))) return crimeType === 'armed_robbery' ? 'armed robbery' : 'robbery';
+  if (incident.kind === 'robbery' || (incident.kind === 'violence' && (incident.actionId === ROBBERY_ACTION || /mugg|robbery/.test(crimeType ?? '')))) return crimeType === 'armed_robbery' ? 'armed robbery' : 'robbery';
   return CHARGE_BY_INCIDENT[incident.kind];
 }
 const ROBBERY_ACTION = 'modelled_mugging';
@@ -132,7 +133,7 @@ export function modelMugging(sim: Sim, opts: { offenderIds?: string[]; witnessId
   return fileIncident(
     sim,
     {
-      kind: 'violence',
+      kind: 'robbery',
       place: { where: s.city, neighbourhood: p.neighbourhood, country: s.country },
       offenderIds: opts.offenderIds ?? [p.id],
       victimIds: [],
