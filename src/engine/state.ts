@@ -142,6 +142,8 @@ export interface PhoneState {
   boughtDay: Day;
   condition: number;
   notifications: string[];
+  /** The plain phone every adult has by now, paid for out of ordinary living costs and quietly replaced. */
+  everyday?: true;
 }
 export interface ShopState { owned: string[]; }
 
