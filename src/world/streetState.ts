@@ -86,6 +86,32 @@ export interface MusicExitState {
   outDay?: Day;
 }
 
+/** A local dispute that can outlast school and grow into a crew rivalry. */
+export interface PostcodeFeud {
+  id: string;
+  startedDay: Day;
+  lastIncidentDay?: Day;
+  homeArea: string;
+  rivalArea: string;
+  peerIds: string[];
+  status: 'tension' | 'feud' | 'cooling' | 'ended';
+  intensity: number;
+  playerStance: 'none' | 'staying_out' | 'mediating' | 'involved';
+  rideoutCount: number;
+  incidentIds: string[];
+}
+
+/** A joined group outing. This records the result and any evidence even on a save before a court case is filed. */
+export interface RideoutRecord {
+  id: string;
+  feudId: string;
+  day: Day;
+  joined: boolean;
+  sloppy: boolean;
+  incidentId?: string;
+  outcome: 'stood_back' | 'cooled_down' | 'no_incident' | 'incident_reported';
+}
+
 export interface StreetState {
   city: City;
   /** Calendar year the areas and crews were last brought up to. */
@@ -133,6 +159,9 @@ export interface StreetState {
   last: Record<string, Day>;
   /** 0–100: how careful the player has learned to be about where they walk. Shown in words only. */
   wary: number;
+  /** Optional for saves made before postcode feuds were modelled. */
+  postcodeFeuds?: PostcodeFeud[];
+  rideouts?: RideoutRecord[];
 }
 
 export const districtKey = (city: City, district: string): string => `${city}:${district}`;
