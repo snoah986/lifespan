@@ -1,67 +1,22 @@
-/** Courtroom Trial — stat-based auto-resolve. */
+/** A hearing from stats alone: marked by the same rules as a played one and capped by the contract. */
 import type { RandomStream } from '../../engine/rng';
-import {
-  AUTO_RESOLVE_SCORE_CAP,
-  autoResolveScore,
-  capAutoResolve,
-  type MinigameInput,
-  type MinigameResult,
-} from '../types';
-import { resolveCourtSkin } from './skins';
+import { AUTO_RESOLVE_SCORE_CAP, autoResolveScore, capAutoResolve, type MinigameInput, type MinigameResult } from '../types';
+import { WIN_AT, clamp01, computeScore, createConfig, emptyTally, incidentsFrom, masteryGainFor, metricsFrom, outcomeOf, type CourtTally } from './logic';
 
-function clamp01(value: number): number {
-  return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+/** Turn an ability (0 to 1) into a hearing that tells the same story as its score. */
+export function simulateHearing(ability: number, difficulty: number): CourtTally {
+  const k = clamp01(ability * 1.05 + 0.12 - difficulty * 0.22); const t = emptyTally();
+  t.challenges = 5; t.hits = Math.round(5 * k); t.landed = t.hits * 0.85; t.flops = Math.round((1 - k) * 3);
+  t.objections = 4; t.sustained = Math.round(4 * k); t.overruled = Math.round((1 - k) * 2); t.letGo = t.objections - t.sustained;
+  t.closingRounds = 3; t.closing = 3 * k * 0.8; t.favour = clamp01(0.14 + 0.72 * k); t.patience = clamp01(0.35 + 0.6 * k); t.bestStreak = Math.round(k * 5);
+  return t;
 }
 
 export function autoResolve(input: MinigameInput, rng: RandomStream): MinigameResult {
-  const skin = resolveCourtSkin(input);
-  const ability = autoResolveScore(input, skin.attributes, rng);
-  const jitter = (rng.next() - 0.5) * 0.08;
-  const score = Math.min(
-    AUTO_RESOLVE_SCORE_CAP,
-    clamp01(0.42 + ability * 0.42 - input.difficulty * 0.12 + jitter),
-  );
-  const sway = Math.round(35 + score * 55);
-  const won = sway >= 55;
-  const claims = Math.max(3, Math.round(input.targetDurationSec / 12));
-  const verdict = won ? skin.verdictWin : skin.verdictLoss;
-  const sentenceMultiplier =
-    verdict === 'convicted' ? 1.2 : verdict === 'denied' ? 1.1 : verdict === 'settled' ? 0.55 : verdict === 'paroled' ? 0.25 : 0;
-  const payoutMultiplier = won ? Math.min(1.2, 0.85 + score * 0.25) : 0.2 + score * 0.2;
+  const config = createConfig(input); const tally = simulateHearing(autoResolveScore(input, config.skin.attributes, rng), input.difficulty);
+  const score = Math.min(AUTO_RESOLVE_SCORE_CAP, computeScore(tally)); const o = outcomeOf(tally, config, score);
   return capAutoResolve(input, score, {
-    masteryGain: Math.round((0.08 + 0.18 * score) * 1000) / 1000,
-    metrics: {
-      jurySway: sway,
-      composure: Math.round(55 + score * 40),
-      presented: Math.round(2 + score * 3),
-      crossExams: Math.round(1 + score * 3),
-      objections: claims,
-      sustained: Math.round(claims * (0.25 + score * 0.6)),
-      pleas: Math.round(score * 2),
-      claimsLanded: claims - Math.round(claims * (0.25 + score * 0.6)),
-      won: won ? 1 : 0,
-      verdictCode: won ? 1 : 2,
-      sentenceMultiplier,
-      payoutMultiplier,
-      reputationDelta: won ? score * 0.5 : -score * 0.5,
-      swings: Math.round(score * 2),
-      swingsLanded: Math.round(score * 2 * (0.3 + score * 0.5)),
-      streak: Math.round(score * 5),
-      bestStreak: Math.round(score * 6),
-      momentum: Math.round(clamp01(score - 0.15) * 100) / 100,
-      tier: score > 0.85 ? 3 : score > 0.7 ? 2 : score > 0.5 ? 1 : 0,
-      gambles: Math.round(score * 2),
-      gambleWins: Math.round(score * 2 * (0.3 + score * 0.5)),
-      gambleLosses: Math.round(score * 2 * (0.7 - score * 0.5)),
-      gambleRate: score > 0.5 ? Math.round((0.3 + score * 0.5) * 100) / 100 : 0,
-      sessionSeconds: Math.min(150, Math.max(30, Math.round(input.targetDurationSec))),
-    },
-    verdict,
-    sentenceMultiplier,
-    payoutMultiplier,
-    reputationDelta: won ? score * 0.5 : -score * 0.5,
-    incidents: won
-      ? ['verdict_won', ...(score > 0.8 ? ['blazing_streak', 'gamble_landed'] : score > 0.6 ? ['hot_streak'] : [])]
-      : ['verdict_lost', 'gamble_missed'],
+    metrics: metricsFrom(tally, config, score), masteryGain: masteryGainFor(score), incidents: incidentsFrom(tally, tally.favour >= WIN_AT),
+    verdict: o.verdict, sentenceMultiplier: o.sentenceMultiplier, payoutMultiplier: o.payoutMultiplier, reputationDelta: o.reputationDelta,
   });
 }
