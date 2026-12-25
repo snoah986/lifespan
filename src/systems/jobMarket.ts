@@ -22,7 +22,7 @@ import { CAREERS, careerById, type CareerDef } from '../data/careers';
 import { pathOccupied } from '../paths/paths';
 import { credentialCareerAccess } from '../world/migration';
 import { macroState } from '../world/cycles';
-import { assessJobOffer, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
+import { recordBarrierBp, jobMarketAt, weeklySalaryEstimate, type JobTier } from '../world/employment';
 import { LEVEL_EXPERIENCE_YEARS, retirementAge, startJob } from './career';
 import { byRegion, justiceJurisdictionOf, type Region } from '../world/countries';
 import { recordSpentNow } from './youthJustice';
@@ -119,7 +119,7 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
   const convictions = (s.justiceLedger ?? []).filter((item) => item.perpetratorIds.includes(p.id) && ['convicted', 'paroled'].includes(item.status));
   const recordSpent = record && convictions.length > 0 && convictions.every((item) => recordSpentNow(sim, item));
   const recordStatus = record ? (recordSpent ? 'spent' : 'unspent') : 'none';
-  const hiringOutcome = assessJobOffer(sim.content.worldRules, s.country, c.id, tier, yearOfDay(s.day), years, p.education.level, recordStatus);
+  const barrier = recordBarrierBp(sim.content.worldRules, s.country, c.id, yearOfDay(s.day), recordStatus);
   const barred = RECORD_BARRED.has(c.id);
   reqs.push({
     label: barred ? `Enhanced ${recordCheckName(sim)}` : recordCheckName(sim),
@@ -138,8 +138,8 @@ export function assessVacancy(sim: Sim, c: CareerDef, level: 0 | 1 | 2): Vacancy
     odds = 0.55 + 0.05 * (skill - bar) - 0.08 * level + 0.03 * Math.min(4, Math.max(0, years - needYears));
     if (c.opens && door.open) odds += 0.1;
     if (p.job?.careerId === c.id) odds += 0.08; // known to the trade
-    if (record) odds -= (10_000 - hiringOutcome.hiringChanceBp) / 10_000;
-    if (hiringOutcome.reviewRequired && record && !recordSpent) odds -= 0.05;
+    odds -= barrier.barrierBp / 10_000;
+    if (barrier.reviewRequired && record && !recordSpent) odds -= 0.05;
     odds *= 1 + s.policyModifiers.employmentAccessBp / 10_000;
     const cycle = macroState(s).cycle;
     odds *= cycle === 'crash' ? 0.62 : cycle === 'recession' ? 0.8 : cycle === 'boom' ? 1.12 : cycle === 'wartime' ? 1.06 : 1;

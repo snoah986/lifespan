@@ -113,7 +113,7 @@ function RoomView({ box, paper, on, onPick, view, month, tired, damp, winterLigh
       {damp && !wet && !bare && <g opacity={0.5}><ellipse cx={w * 0.94} cy={ROOM_H * 0.2} rx={24} ry={30} fill="#5b5a3c" opacity={0.55} /><ellipse cx={w * 0.9} cy={ROOM_H * 0.34} rx={13} ry={19} fill="#4a4a33" opacity={0.6} /></g>}
       {tired && <path d={`M${w * 0.08} 0l6 16l-5 12l9 14M${w * 0.86} 0l-5 20l7 10`} stroke="#3a2c22" strokeWidth={1.3} fill="none" opacity={0.75} />}
       <Fixtures box={box} year={paper.year} />
-      {marks.length > 0 && <g transform={`translate(${w * 0.985} ${ROOM_H - 20})`}><rect x={-7} y={-112} width={9} height={112} fill="#eee6d5" />{marks.map((cm) => <path key={cm} d={`M-6 ${-cm * 0.6}h6`} stroke="#4b4640" strokeWidth={1.2} />)}</g>}
+      {marks.length > 0 && <g transform={`translate(${w * 0.985} ${ROOM_H - 20})`}><rect x={-7} y={-112} width={9} height={112} fill="#eee6d5" />{marks.map((cm, i) => <path key={i} d={`M-6 ${-cm * 0.6}h6`} stroke="#4b4640" strokeWidth={1.2} />)}</g>}
       {pieces.map((p) => <g key={p.key} transform={`translate(${p.x} ${p.y})`} className={p.condition < 35 ? 'worn' : ''}>{drawArt(p.model.art, paper.cloth)}</g>)}
       {!lit && !bare && <g><path d={`M${w * 0.5} 0V13`} stroke="#2b241f" strokeWidth={1.4} /><circle cx={w * 0.5} cy={16} r={3.2} fill="#ffe7ae" /><circle cx={w * 0.5} cy={16} r={26} fill="url(#home-glow)" /></g>}
       <rect width={w} height={ROOM_H} fill="url(#hp-shade)" opacity={lit ? 0.75 : winterLight ? 1.15 : 1} />

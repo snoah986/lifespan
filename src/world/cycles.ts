@@ -62,6 +62,9 @@ export function policyRateBp(sim: Sim): number {
 /** Rising prices and lost jobs wear people down; nobody stays cheerful through them. */
 const CYCLE_DRAG: Partial<Record<MacroCycle, number>> = { inflation: 9, recession: 2 };
 
+/** The most cheerful the public gets in a bad year, however calm the streets are (playtest bug 39). */
+const CONFIDENCE_CEILING: Partial<Record<MacroCycle, number>> = { inflation: 64, recession: 60, crash: 40 };
+
 /** Confidence, from unrest, a war and the mood of the street. */
 function confidenceNow(sim: Sim): number {
   const s = sim.state;
@@ -134,7 +137,7 @@ export function tickMacro(sim: Sim): string[] {
   const changed = cycle !== before.cycle;
   world.economy = {
     ...fresh(cycle, changed ? s.day : before.sinceDay),
-    confidence,
+    confidence: Math.min(confidence, CONFIDENCE_CEILING[cycle] ?? 100),
     ...EFFECTS[cycle],
     ...(recorded ? { wageBp: 0, propertyBp: 0 } : {}),
   };

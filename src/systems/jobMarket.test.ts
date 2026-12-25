@@ -6,6 +6,7 @@ import { emptySchooling } from '../engine/schooling';
 import type { SchoolLife } from '../engine/state';
 import { careerById } from '../data/careers';
 import { LEVEL_EXPERIENCE_YEARS, assessVacancy, jobMarket } from './jobMarket';
+import { applyPathEffect } from '../paths/effects';
 import { monthlyWork, routineShiftScore, startJob } from './career';
 import { jobMarketAt, weeklySalaryEstimate } from '../world/employment';
 
@@ -66,6 +67,28 @@ describe('job market', () => {
     const modern = worker('jm-dbs', 22, 3, {}, 2000);
     modern.state.day += 15 * 365; // 2015
     expect(vacancy(modern, 'teacher', 0).requirements.some((r) => r.label === 'Enhanced DBS check')).toBe(true);
+  });
+
+  it('a record is a hurdle, not a wall, after the recorded years, in every country (playtest bug 18)', () => {
+    for (const [city, year] of [['london', 2028], ['new_york', 2028], ['berlin', 1995], ['berlin', 2030]] as const) {
+      const game = worker(`jm-future-${city}-${year}`, 25, 1, {}, 1990);
+      const s = game.state;
+      s.city = city;
+      s.country = city === 'london' ? 'UK' : city === 'new_york' ? 'US' : 'DE';
+      s.day += Math.round((year - 1990) * 365.25);
+      s.player.birthDay = s.day - 25 * 366;
+      for (const a of ['coordination', 'stamina', 'stressTolerance'] as const) s.player.attributes[a] = 12;
+      const clean = vacancy(game, 'factory_worker', 0).odds;
+      applyPathEffect(game.sim, { path: 'crime', conviction: true });
+      const fresh = vacancy(game, 'factory_worker', 0).odds;
+      expect(fresh, `${city} ${year}`).toBeGreaterThan(0.15);
+      expect(fresh).toBeLessThan(clean);
+      // A conviction handed down by a card is dated like any other, so it is spent in the end.
+      expect(vacancy(game, 'doctor', 0).odds).toBe(0);
+      s.day += 15 * 365;
+      expect(vacancy(game, 'factory_worker', 0).requirements.find((r) => /check/i.test(r.label))!.detail).toMatch(/^Spent/);
+      expect(vacancy(game, 'factory_worker', 0).odds).toBeGreaterThan(fresh);
+    }
   });
 
   it('applying is once a month and lands the job on success', () => {

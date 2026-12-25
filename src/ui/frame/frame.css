@@ -185,6 +185,7 @@ button.portrait { cursor: pointer; }
 .clock-more { padding: 0 0.8rem; background: var(--bg-elev); border: 1px solid var(--line-strong); color: var(--ink-dim); font-size: 1.2rem; cursor: pointer; }
 .clock-menu { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 20; display: grid; min-width: 11rem; padding: 0.3rem; background: var(--bg-elev); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); animation: rise-in var(--t-fast) var(--ease) both; }
 .clock-menu button { padding: 0.55rem 0.8rem; background: none; border: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.clock-menu small { display: block; margin-top: 0.15rem; color: var(--ink-dim); font-size: 0.78rem; }
 
 .action-toast { position: absolute; z-index: 5; left: 50%; bottom: 1.4rem; transform: translateX(-50%); display: flex; gap: 1rem; align-items: center; max-width: min(48rem, 90%); padding: 0.8rem 1rem 0.8rem 1.2rem; background: var(--bg-elev); border: 1px solid var(--accent-line); border-radius: var(--radius); box-shadow: var(--shadow); animation: rise-in var(--t-med) var(--ease) both; }
 .action-toast button { background: none; border: none; color: var(--ink-dim); font-size: 1.2rem; cursor: pointer; }

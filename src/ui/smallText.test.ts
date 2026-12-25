@@ -20,6 +20,7 @@ describe('small text and status lines (B-PT-09)', () => {
   it('shows event titles in sentence case and keeps proper nouns and acronyms', () => {
     expect(sentenceCaseTitle('Something Has Been Brought Home')).toBe('Something has been brought home');
     expect(sentenceCaseTitle('A Christmas GCSE Results Day')).toBe('A Christmas GCSE results day');
+    expect(sentenceCaseTitle('Another Phone: Pear')).toBe('Another phone: Pear');
     expect(sentenceCaseTitle('Moving To London')).toBe('Moving to London');
     expect(sentenceCaseTitle('An A-levels Surprise')).toBe('An A-levels surprise');
   });

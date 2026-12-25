@@ -17,8 +17,8 @@ import { buyToLet, buyToLive, letQuote, liveQuote, moveIntoOwned, rentListing, s
 import { movePlayerHome } from './homeRelocate';
 import { comfortOf, household, placeOf, roomsOf, settleHome } from './homeState';
 import { ONE_A_MONTH, purchasePlan, rentHome, takeMortgage, tickHousing } from './housing';
-import { applicantsFor, chooseTenant, giveNotice, raiseRent, repairNow } from './lettings';
 import { ordOf } from './ordinary/kit';
+import { applicantsFor, chooseTenant, giveNotice, raiseRent, repairNow } from './lettings';
 
 const content = loadContentDir('content');
 
@@ -246,6 +246,27 @@ describe('homes you let', () => {
     // The rent covers the interest one and a quarter times.
     expect(Number(l.rentWeekly.units) * 52).toBeGreaterThanOrEqual(Number(q.monthly.units) * 12 * 1.24);
     expect(letQuote(life('btl-de', 1985, { city: 'berlin', weeks: 4000 }).sim, find(life('btl-de', 1985, { city: 'berlin', weeks: 4000 }), 'sale'), 'btl').blockers).toEqual([]);
+  });
+
+  it('lends a bankrupt nothing to buy a home to let, in any country, until the file is clear', () => {
+    for (const [city, year] of [['london', 2005], ['new_york', 2005], ['berlin', 1995]] as const) {
+      const g = life(`btl-bankrupt-${city}`, year, { city, weeks: 4000 });
+      const l = find(g, 'sale', 'one_bed');
+      const clear = g.state.day + 6 * 365;
+      ordOf(g.sim).bankruptcy = { day: g.state.day, until: g.state.day + 365, clear };
+      for (const how of ['btl', 'mortgage'] as const) {
+        expect(letQuote(g.sim, l, how).blockers.join(' ')).toMatch(/bankruptcy/);
+        expect(buyToLet(g.sim, l.id, how)).toMatchObject({ ok: false, message: expect.stringMatching(/bankruptcy/) });
+        // Past the bankruptcy itself, but still on file.
+        g.state.ordinary!.bankruptcy!.until = g.state.day - 1;
+        expect(letQuote(g.sim, l, how).blockers.join(' ')).toMatch(/bankruptcy/);
+        g.state.ordinary!.bankruptcy!.until = g.state.day + 365;
+      }
+      expect(letQuote(g.sim, l, 'cash').blockers).toEqual([]);
+      g.state.ordinary!.bankruptcy!.clear = g.state.day - 1;
+      expect(letQuote(g.sim, l, 'btl').blockers).toEqual([]);
+      expect(g.state.property?.owned ?? []).toHaveLength(0);
+    }
   });
 
   it('lets to a named person who pays by the month, and keeps the record', () => {

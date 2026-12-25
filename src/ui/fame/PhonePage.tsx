@@ -34,7 +34,7 @@ export function PhonePage({ game, onChange, onPage = () => {} }: { game: Game; o
         <div className="fl-block">
           <Note text={note} />
           <ul className="fl-list">
-            <li><b>Bought</b> {formatDate(phone.boughtDay, s.region)}</li>
+            {phone.everyday ? <li><b>Yours</b> since {formatDate(phone.boughtDay, s.region)}, out of the ordinary cost of living</li> : <li><b>Bought</b> {formatDate(phone.boughtDay, s.region)}</li>}
             <li><b>Condition</b> {phoneWord(phone.condition)}</li>
             {bill && bill.deviceId === phone.deviceId && <li><b>Bill</b> {cash(bill.monthly)} a month{bill.until > s.day ? `, until ${yearOfDay(bill.until)}` : ''}{bill.missed ? `. ${count(bill.missed, 'month')} behind; at three they cut you off` : ''}</li>}
           </ul>

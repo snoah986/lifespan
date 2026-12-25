@@ -1,461 +1,101 @@
 /**
- * Negotiation — canvas presentation.
+ * The Table — the shell: canvas, clock, buttons, pointer, sound and the last picture. Each of the five games is a
+ * bargain (sims.ts) and a scene of its own. The host sends every key, stick and click; there are no listeners here.
  */
-import type {
-  MinigameAction,
-  MinigameHandle,
-  MinigameInput,
-  MinigamePointer,
-  MinigameSessionCallbacks,
-} from '../types';
-import { resolveNegotiationSkin, type NegotiationSkin } from './skins';
-import {
-  MAX_STEP_MS,
-  buildNegotiationResult,
-  clamp01,
-  createNegotiationState,
-  makeOffer,
-  playCard,
-  selectCard,
-  setPush,
-  standUp,
-  summarizeNegotiation,
-  tickNegotiation,
-  negotiationWarnings,
-  type NegotiationState,
-} from './logic';
+import { createRng, type RandomStream } from '../../engine/rng';
+import { Camera, FixedLoop, Fx, InputState, SoundBoard, clamp01, fitCanvas, measureHost, prefersReducedMotion, resetContext, type BotObservation, type CanvasSize, type KitSound } from '../kit';
+import type { MinigameAction, MinigameDebugSnapshot, MinigameHandle, MinigameInput, MinigamePointer, MinigameSessionCallbacks } from '../types';
+import { AuditionScene } from './auditionScene';
+import { BackRoomScene } from './backRoomScene';
+import { ClassScene } from './classScene';
+import { CHARACTERS, CHARACTER_IDS, type Bargain, type Cue } from './core';
+import { DealScene } from './dealScene';
+import { HouseScene } from './houseScene';
+import { buildResult, createConfig, metricsOf, scoreOf, type NegotiationConfig } from './logic';
+import { AuditionSim, BackRoomSim, ClassSim, DealSim, HouseSim, simFor } from './sims';
+import type { ModeId } from './skins';
+import { drawHint, type Scene, type View } from './stage';
 
-interface Rect { x: number; y: number; w: number; h: number; }
-
-export interface NegotiationLayout {
-  width: number; height: number; margin: number;
-  header: Rect; timerBar: Rect; table: Rect; line: Rect; cards: Rect[]; offer: Rect; hint: Rect;
-  fonts: { tiny: number; small: number; body: number; heading: number; title: number };
-}
-
-function clamp(value: number, min: number, max: number): number { return Math.min(max, Math.max(min, value)); }
-function inside(rect: Rect, x: number, y: number): boolean {
-  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
-}
-
-export function computeNegotiationLayout(width: number, height: number): NegotiationLayout {
-  const w = Math.max(360, Number.isFinite(width) ? width : 1280);
-  const h = Math.max(260, Number.isFinite(height) ? height : 720);
-  const margin = clamp(w * 0.025, 12, 32);
-  const heading = clamp(h * 0.034, 16, 26);
-  const title = clamp(h * 0.026, 12, 18);
-  const body = clamp(h * 0.021, 11, 16);
-  const small = clamp(h * 0.018, 9, 13);
-  const tiny = clamp(h * 0.015, 8, 11);
-
-  const headerH = clamp(h * 0.2, 90, 150);
-  const hintH = clamp(h * 0.08, 38, 68);
-  const header: Rect = { x: margin, y: margin * 0.7, w: w - margin * 2, h: headerH };
-  const timerBar: Rect = { x: header.x, y: header.y + header.h - 7, w: header.w, h: 7 };
-  const top = header.y + header.h + margin * 0.6;
-  const bottom = h - hintH - margin * 0.4;
-  const contentW = w - margin * 2;
-  const table: Rect = { x: margin, y: top, w: contentW, h: bottom - top };
-  const lineH = clamp(table.h * 0.16, 34, 72);
-  const line: Rect = { x: table.x + table.w * 0.08, y: table.y + table.h * 0.42, w: table.w * 0.84, h: lineH };
-  const cardW = clamp(table.w * 0.16, 90, 180);
-  const cardH = clamp(table.h * 0.12, 44, 76);
-  const cardGap = clamp(table.w * 0.02, 8, 20);
-  const cards: Rect[] = [];
-  for (let i = 0; i < 2; i++) cards.push({ x: table.x + margin + i * (cardW + cardGap), y: table.y + table.h * 0.08, w: cardW, h: cardH });
-  const offer: Rect = { x: table.x + table.w - cardW - margin, y: table.y + table.h * 0.08, w: cardW, h: cardH };
-
-  return { width: w, height: h, margin, header, timerBar, table, line, cards, offer, hint: { x: margin, y: h - hintH - margin * 0.2, w: contentW, h: hintH }, fonts: { tiny, small, body, heading, title } };
-}
+export const ENDING_HOLD_MS = 1500;
+const HINTS: Readonly<Record<ModeId, readonly [string, readonly (readonly [string, string])[]]>> = {
+  deal: ['Push the line. When they go quiet, so do you.', [['Right', 'push'], ['Enter', 'they’re tempted'], ['X', 'they doubt you']]],
+  house: ['Run to whoever is losing heart.', [['Left', 'seller'], ['Right', 'buyer'], ['Enter', 'answer'], ['X', 'hide it']]],
+  classroom: ['Look at trouble. If they all start, wait.', [['Left / Right', 'look'], ['Enter', 'catch it'], ['X', 'joke']]],
+  audition: ['Play to whoever drifts. Stop when pens stop.', [['Left / Up / Right', 'play to'], ['Enter', 'big finish'], ['X', 'trick']]],
+  back_room: ['Watch the notes. When it goes quiet, don’t move.', [['Down', 'hold on'], ['Enter', 'bad note'], ['X', 'show']]],
+};
+const NOISE: Partial<Record<Cue['type'], readonly [KitSound, number, number]>> = {
+  good: ['coin', 0.8, 1], missed: ['thud', 0.5, 0.7], wrong: ['boo', 0.35, 1.2], early: ['click', 0.8, 0.6], twist: ['bell', 0.9, 1.3], act: ['strings', 0.3, 0.8], eager: ['boo', 0.25, 1.5], fuss: ['click', 0.6, 0.7], offended: ['sting', 0.8, 0.7], press: ['click', 0.18, 1.4], card: ['swish', 0.9, 1.1], bluff: ['step', 1, 0.7], shake: ['pop', 0.9, 0.7], gone: ['thud', 1, 0.5], step: ['step', 0.35, 1], note: ['tick', 0.3, 1.5],
+};
 
 export class NegotiationGame implements MinigameHandle {
-  private readonly host: HTMLElement;
-  private readonly input: MinigameInput;
-  private readonly callbacks: MinigameSessionCallbacks;
-  private readonly skin: NegotiationSkin;
-  private readonly state: NegotiationState;
-  private readonly canvas: HTMLCanvasElement;
-  private readonly ctx: CanvasRenderingContext2D | null;
-  private layout: NegotiationLayout;
+  readonly sim: Bargain; private readonly config: NegotiationConfig; private readonly scene: Scene; private readonly canvas: HTMLCanvasElement; private readonly ctx: CanvasRenderingContext2D | null;
+  private readonly keys = new InputState(); private readonly camera: Camera; private readonly sound = new SoundBoard(); private readonly fx: Fx; private readonly loop: FixedLoop;
+  private size: { width: number; height: number }; private canvasSize: CanvasSize;
+  /** Seconds of play, the last picture included; stands still when paused. */
+  private clock = 0; private endingMs = -1; private borrowed = 0; private tickIn = 0; private pokeMs = 0; private mouse: MinigameAction | null = null; private paused = false; private reported = false; private destroyed = false;
 
-  private raf = 0;
-  private lastFrame = 0;
-  private paused = false;
-  private reported = false;
-  private destroyed = false;
-  private size = { width: 0, height: 0 };
-  private flashLife = 2600;
-  private actionPulse = 0;
-  private pulseLife = 0;
-  private leftHeld = false;
-  private rightHeld = false;
-
-  constructor(host: HTMLElement, input: MinigameInput, callbacks: MinigameSessionCallbacks) {
-    this.host = host;
-    this.input = input;
-    this.callbacks = callbacks;
-    this.skin = resolveNegotiationSkin(input);
-    this.state = createNegotiationState(input, this.skin, callbacks.rng);
-    this.canvas = document.createElement('canvas');
-    this.canvas.dataset.minigame = 'negotiation';
-    this.canvas.style.display = 'block';
-    this.canvas.style.width = '100%';
-    this.canvas.style.height = '100%';
-    this.canvas.style.touchAction = 'none';
-    this.canvas.setAttribute('aria-label', `${this.skin.venue}: negotiate with ${this.skin.counterpartRole}`);
-    host.appendChild(this.canvas);
-    this.ctx = this.canvas.getContext('2d');
-
-    const measured = this.measure();
-    this.size = measured;
-    this.layout = computeNegotiationLayout(measured.width, measured.height);
-    this.applyCanvasSize();
-    if (!this.ctx) this.showFailure();
+  constructor(private readonly host: HTMLElement, private readonly input: MinigameInput, private readonly callbacks: MinigameSessionCallbacks) {
+    this.config = createConfig(input); const rng = callbacks.rng; const seed = rng.int(0, 99_999); const cast = createRng(`table-cast-${seed}`, 'minigame'); const them = CHARACTERS[CHARACTER_IDS[rng.int(0, CHARACTER_IDS.length - 1)]!];
+    this.sim = simFor({ config: this.config, rng, them }); this.scene = this.sceneFor(this.sim, cast); const calm = prefersReducedMotion();
+    this.camera = new Camera({ width: 1280, height: 720, reducedMotion: calm }); this.fx = new Fx({ seed, max: 240, reducedMotion: calm, bounds: { x: -200, y: -100, w: 2000, h: 1100 } });
+    this.canvas = document.createElement('canvas'); this.canvas.dataset.minigame = 'negotiation'; this.canvas.setAttribute('aria-label', 'A bargain across a table'); host.appendChild(this.canvas); this.ctx = this.canvas.getContext('2d');
+    this.size = measureHost(host); this.canvasSize = fitCanvas(this.canvas, this.size.width, this.size.height); this.frameUp();
+    this.loop = new FixedLoop({ maxFrameSec: 0.1, time: this.pacedCamera(), onStep: this.onStep, onDraw: () => this.draw(), onPauseChange: (on) => { this.paused = on; if (on) this.sound.pause(); else this.sound.resume(); } });
   }
-
-  start(): void {
-    if (this.destroyed) return;
-    this.lastFrame = performance.now();
-    this.raf = requestAnimationFrame(this.tick);
+  private sceneFor(sim: Bargain, cast: RandomStream): Scene {
+    const c = this.config; if (sim instanceof HouseSim) return new HouseScene(sim, c, cast); if (sim instanceof ClassSim) return new ClassScene(sim, c, cast); if (sim instanceof AuditionSim) return new AuditionScene(sim, c, cast); if (sim instanceof BackRoomSim) return new BackRoomScene(sim, c, cast); return new DealScene(sim as DealSim, c, cast);
   }
-  pause(): void { this.paused = true; }
-  resume(): void { this.paused = false; this.lastFrame = performance.now(); }
-
+  start(): void { if (!this.destroyed) { this.sound.setCrowd(this.sim.id === 'classroom' ? 0.14 : 0.02); this.loop.start(); } }
+  pause(): void { this.loop.setPaused(true); }
+  resume(): void { this.loop.setPaused(false); }
   resize(width?: number, height?: number): void {
-    if (this.destroyed) return;
-    const measured = width !== undefined && height !== undefined && width > 0 && height > 0
-      ? { width: Math.round(width), height: Math.round(height) }
-      : this.measure();
-    if (measured.width === this.size.width && measured.height === this.size.height) return;
-    this.size = measured;
-    this.layout = computeNegotiationLayout(measured.width, measured.height);
-    this.applyCanvasSize();
+    if (this.destroyed) return; const next = width && height && width > 0 && height > 0 ? { width: Math.max(320, Math.round(width)), height: Math.max(240, Math.round(height)) } : measureHost(this.host);
+    if (next.width === this.size.width && next.height === this.size.height) return; this.size = next; this.canvasSize = fitCanvas(this.canvas, next.width, next.height); this.frameUp(); this.draw();
   }
-
-  debugSnapshot(): { score: number; metrics: Record<string, number>; warnings: ReturnType<typeof negotiationWarnings>; desired: { left: boolean } } {
-    const summary = summarizeNegotiation(this.state);
-    return { score: summary.score, metrics: summary.metrics, warnings: negotiationWarnings(this.state), desired: { left: this.state.line > this.state.opponentWalkaway + 0.015 } };
+  destroy(): void { if (this.destroyed) return; this.destroyed = true; this.loop.destroy(); this.sound.dispose(); this.canvas.remove?.(); }
+  /** The whole 1600 by 900 stage always fits; another shape of screen just sees more of the room. */
+  private frameUp(): void { this.camera.resize(this.size.width, this.size.height); this.camera.snap(800, 450, Math.min(this.size.width / 1600, this.size.height / 900)); }
+  /** Freezes may borrow a twentieth of the session and no more. */
+  private pacedCamera(): { readonly timeScale: number; consumeFreeze(realMs: number): number } {
+    const camera = this.camera; const budget = this.config.seconds * 45; const over = (): boolean => this.borrowed >= budget; const borrow = (ms: number): void => { this.borrowed += ms; };
+    return { get timeScale() { return over() ? 1 : camera.timeScale; }, consumeFreeze(realMs) { if (over()) return realMs; const left = camera.consumeFreeze(realMs); borrow(realMs - left * camera.timeScale); return left; } };
   }
-
-  destroy(): void {
-    if (this.destroyed) return;
-    this.destroyed = true;
-    cancelAnimationFrame(this.raf);
-    if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
-  }
-
   handleAction(action: MinigameAction, pressed = true): void {
-    if (this.destroyed) return;
-    if (!pressed) {
-      if (action === 'left') { this.leftHeld = false; this.updatePush(); }
-      if (action === 'right') { this.rightHeld = false; this.updatePush(); }
-      return;
-    }
-    if (action === 'pause') {
-      this.paused = !this.paused;
-      this.lastFrame = performance.now();
-      return;
-    }
-    if (this.paused) {
-      if (action === 'confirm' || action === 'back') this.paused = false;
-      return;
-    }
-    if (this.state.finished) return;
-    const needsPush = this.state.line > this.state.opponentWalkaway + 0.015;
-    const cardAvailable = this.state.cards.some((card) => !card.used);
-    const useful = (action === 'left' && needsPush) || (action === 'confirm' && !needsPush) || (action === 'alt' && cardAvailable);
-    if (['left', 'right', 'confirm', 'alt'].includes(action)) {
-      if (!useful) this.state.stats.badActions += 1;
-    }
-    this.actionPulse += 1;
-    this.pulseLife = 550;
-
-    switch (action) {
-      case 'left':
-        this.leftHeld = true;
-        this.updatePush();
-        break;
-      case 'right':
-        this.rightHeld = true;
-        this.updatePush();
-        break;
-      case 'up':
-        selectCard(this.state, -1);
-        break;
-      case 'down':
-        selectCard(this.state, 1);
-        break;
-      case 'confirm':
-        this.play(makeOffer(this.state));
-        break;
-      case 'alt':
-        if (this.state.cards[this.state.selectedCard]?.used) {
-          const next = this.state.cards.findIndex((card) => !card.used);
-          if (next >= 0) this.state.selectedCard = next;
-        }
-        this.play(playCard(this.state, this.callbacks.rng));
-        break;
-      case 'back':
-        this.play(standUp(this.state, this.callbacks.rng));
-        break;
-      default:
-        break;
-    }
+    if (this.destroyed) return; if (action === 'pause') { if (pressed) this.loop.togglePaused(); return; }
+    if (this.paused) { if (pressed && (action === 'confirm' || action === 'back')) this.loop.setPaused(false); return; }
+    if (this.sim.over) return; if (pressed) { this.keys.press(action); this.pokeMs = 160; } else this.keys.release(action);
   }
-
-  handlePointer(pointer: MinigamePointer): void {
-    if (this.destroyed || this.paused || this.state.finished) return;
-    const { x, y } = pointer;
-    if (pointer.kind === 'down' || pointer.kind === 'move') {
-      const fraction = clamp((x - this.layout.line.x) / this.layout.line.w, 0, 1);
-      this.state.line = clamp(fraction, 0.08, 0.95);
-      setPush(this.state, 0);
-      this.leftHeld = false;
-      this.rightHeld = false;
-    }
-    if (pointer.kind !== 'down') return;
-    const cardIndex = this.layout.cards.findIndex((rect) => inside(rect, x, y));
-    if (cardIndex >= 0) {
-      this.state.selectedCard = cardIndex;
-      this.play(playCard(this.state, this.callbacks.rng));
-      return;
-    }
-    if (inside(this.layout.offer, x, y)) this.play(makeOffer(this.state));
+  handlePointer(pointer: MinigamePointer): void { if (!this.destroyed && !this.paused && !this.sim.over) this.keys.setPointer(pointer, this.camera); }
+  debugSnapshot(): MinigameDebugSnapshot & Pick<BotObservation, 'warnings' | 'desired'> {
+    const s = this.sim; return { score: scoreOf(s.tally), metrics: metricsOf(s.tally, this.config), status: `${this.config.skin.id}: ${s.them.id}, act ${s.act}, ${s.spell.kind}`, warnings: s.over ? [] : s.warnings().map((w) => ({ ...w, atMs: w.atMs + this.borrowed })), desired: s.over ? {} : s.desired() };
   }
-
-  private updatePush(): void {
-    if (this.leftHeld && this.rightHeld) setPush(this.state, 0);
-    else if (this.rightHeld) setPush(this.state, 1);
-    else if (this.leftHeld) setPush(this.state, -1);
-    else setPush(this.state, 0);
-  }
-
-  private measure(): { width: number; height: number } {
-    const rect = this.host.getBoundingClientRect();
-    const width = Math.round(rect.width) || this.host.clientWidth || 1280;
-    const height = Math.round(rect.height) || this.host.clientHeight || 720;
-    return { width: Math.max(360, width), height: Math.max(260, height) };
-  }
-
-  private applyCanvasSize(): void {
-    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
-    this.canvas.width = Math.max(1, Math.round(this.size.width * dpr));
-    this.canvas.height = Math.max(1, Math.round(this.size.height * dpr));
-    this.ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  private readonly tick = (now: number): void => {
-    if (this.destroyed) return;
-    const dt = clamp(now - this.lastFrame, 0, MAX_STEP_MS);
-    this.lastFrame = now;
-    if (!this.paused) {
-      if (!this.state.finished) tickNegotiation(this.state, dt);
-      else this.state.elapsedMs = Math.min(this.state.config.sessionSeconds * 1000, this.state.elapsedMs + dt);
-      this.flashLife = Math.max(0, this.flashLife - dt);
-      this.pulseLife = Math.max(0, this.pulseLife - dt);
-      this.callbacks.onProgress?.(clamp(this.state.elapsedMs / (this.state.config.sessionSeconds * 1000), 0, 1));
-      if (this.state.finished && this.state.elapsedMs >= this.state.config.sessionSeconds * 1000) this.finish();
-    }
-    this.draw();
-    this.raf = requestAnimationFrame(this.tick);
+  private readonly onStep = (dt: number): void => {
+    const ms = dt * 1000; if (this.reported) return; this.clock += dt; this.camera.update(dt); this.fx.update(dt); this.pokeMs = Math.max(0, this.pokeMs - ms); this.scene.step(ms);
+    if (this.endingMs >= 0) { this.endingMs += ms; if (this.endingMs >= ENDING_HOLD_MS) this.finish(); return; }
+    const k = this.keys; k.update(ms); const at = k.pointer; let clicked: MinigameAction | null = null; if (at.justDown) { clicked = this.mouse = this.sim.hit(at.x, at.y); this.pokeMs = 160; } else if (!at.down) this.mouse = null;
+    // Dragging a look or a line follows the hand.
+    else if (at.moved && this.mouse && this.mouse !== 'confirm' && this.mouse !== 'alt' && this.mouse !== 'back') this.mouse = ((h) => (h === 'left' || h === 'right' || h === 'up' || h === 'down' ? h : this.mouse))(this.sim.hit(at.x, at.y));
+    this.sim.step({ pressed: (a) => k.wasPressed(a) || clicked === a, held: (a) => k.held(a) || this.mouse === a }, ms);
+    for (const c of this.sim.cues.splice(0)) this.react(c); this.tick(ms); this.callbacks.onProgress?.(clamp01((this.sim.ms / this.sim.end) * 0.96));
+    if (this.sim.over) { this.endingMs = 0; const t = this.sim.tally; this.sound.play(t.deal ? 'bell' : 'thud', { volume: 0.8, pitch: t.deal ? 1.2 : 0.5 }); if (t.deal && t.line > 0.6) this.sound.play('strings', { volume: 0.4 }); }
   };
-
-  private play(outcome: ReturnType<typeof makeOffer>): void {
-    this.flashLife = 2600;
-    if (outcome === 'closed' || outcome === 'walkout' || outcome === 'finished') {
-      this.state.elapsedMs = Math.min(this.state.elapsedMs, this.state.config.sessionSeconds * 1000);
+  /** The clock in the room. In a silence it is the loudest thing there. */
+  private tick(ms: number): void { this.tickIn -= ms; if (this.tickIn > 0) return; const s = this.sim; this.tickIn = s.act === 3 ? 620 : 1000; this.sound.play('tick', { volume: s.hush ? 0.7 : 0.14, pitch: s.hush ? 0.8 : 1.1 }); if (s.hush) this.sound.play('thud', { volume: 0.22, pitch: 0.45 }); }
+  private react(c: Cue): void {
+    this.scene.cue(c); const n = NOISE[c.type]; if (n) this.sound.play(n[0], { volume: n[1], pitch: n[2] }); const [x, y] = this.scene.spot; const fx = this.fx;
+    switch (c.type) {
+      case 'good': fx.sparks(x, y, { count: 11, color: '#ffe07a' }); this.camera.freeze(60); break; case 'missed': this.camera.shake(5, 150); break; case 'wrong': case 'early': this.camera.shake(7, 180); this.camera.freeze(60); fx.dust(x, y, { count: 6 }); break;
+      case 'offended': this.camera.shake(12, 300); this.camera.freeze(80); break; case 'eager': this.camera.shake(3, 100); break; case 'twist': this.camera.shake(8, 260); break; case 'card': fx.dust(x, y, { count: 6 }); break; case 'bluff': this.camera.shake(6, 180); break;
+      case 'shake': fx.confetti(x, y - 60, { count: 14 }); this.camera.freeze(80); break; case 'gone': this.camera.shake(6, 260); break; default: break;
     }
   }
-
-  private finish(): void {
-    if (this.reported) return;
-    this.reported = true;
-    this.paused = true;
-    this.callbacks.onFinish(buildNegotiationResult(this.state, this.input, this.state.elapsedMs, false));
-  }
-
-  private showFailure(): void {
-    const message = document.createElement('div');
-    message.textContent = 'Negotiation: this display could not give the canvas a 2D context.';
-    message.style.color = this.skin.palette.text;
-    message.style.background = this.skin.palette.panel;
-    message.style.padding = '24px';
-    message.style.fontFamily = 'Arial, sans-serif';
-    this.host.appendChild(message);
-  }
-
+  private finish(): void { if (this.reported) return; this.reported = true; this.sound.setCrowd(0); this.callbacks.onProgress?.(1); this.callbacks.onFinish(buildResult(this.input, this.config, this.sim.tally, this.config.seconds * 1000 + ENDING_HOLD_MS)); }
   private draw(): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const { width: w, height: h } = this.layout;
-    const p = this.skin.palette;
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, p.bg);
-    bg.addColorStop(1, p.bgDeep);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-    this.drawHeader(ctx);
-    this.drawTable(ctx);
-    this.drawCards(ctx);
-    this.drawHint(ctx);
-    if (this.paused && !this.state.finished) {
-      ctx.fillStyle = 'rgba(8,10,9,0.6)';
-      ctx.fillRect(0, 0, w, h);
-      this.text(ctx, 'PAUSED', w / 2, h / 2, { font: `800 ${this.layout.fonts.heading}px Arial, sans-serif`, color: p.text, align: 'center' });
-    }
-  }
-
-  private drawHeader(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const { header, timerBar, fonts } = this.layout;
-    const state = this.state;
-    ctx.fillStyle = p.panel;
-    this.roundRect(ctx, header.x, header.y, header.w, header.h, 10);
-    ctx.fill();
-    const remaining = Math.max(0, (state.config.sessionSeconds * 1000 - state.elapsedMs) / 1000);
-    const clockColor = remaining < 8 ? p.bad : remaining < 18 ? p.warn : p.text;
-    this.text(ctx, `${this.skin.venue.split(/\s+/).slice(0, 2).join(' ')}`, header.x + 14, header.y + fonts.small + 8, { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.accentSoft, maxWidth: header.w * 0.5 });
-    this.text(ctx, `${remaining.toFixed(0)}s`, header.x + header.w - 14, header.y + fonts.heading, { font: `800 ${fonts.heading}px Arial, sans-serif`, color: clockColor, align: 'right' });
-    this.text(ctx, state.counterpartName, header.x + 14, header.y + fonts.small + fonts.heading + 10, { font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`, color: p.text, maxWidth: header.w * 0.72 });
-    this.text(ctx, `${state.act + 1}/3`, header.x + header.w - 14, header.y + fonts.small + fonts.heading + 10, { font: `800 ${fonts.small}px Arial, sans-serif`, color: p.warn, align: 'right' });
-    const barY = header.y + fonts.small + fonts.heading * 2 + 16;
-    const barW = clamp((header.w - 60) / 3, 90, 260);
-    const metric = (label: string, fraction: number, color: string, x: number) => {
-      this.text(ctx, label, x, barY - 4, { font: `700 ${fonts.tiny}px Arial, sans-serif`, color: p.dim });
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      this.roundRect(ctx, x, barY, barW, 7, 3);
-      ctx.fill();
-      ctx.fillStyle = color;
-      this.roundRect(ctx, x, barY, barW * clamp01(fraction), 7, 3);
-      ctx.fill();
-    };
-    metric(`P ${Math.round(state.patience)}`, state.patience / Math.max(1, state.patienceMax), state.patience / Math.max(1, state.patienceMax) < 0.25 ? p.bad : p.good, header.x + 14);
-    metric(`T ${Math.round(state.trust)}`, state.trust / 100, p.accent, header.x + 14 + barW + 18);
-    metric(`N ${Math.round(state.nerve)}`, state.nerve / 100, p.accentSoft, header.x + 14 + (barW + 18) * 2);
-    const remainingSeconds = Math.max(0, (state.config.sessionSeconds * 1000 - state.elapsedMs) / 1000);
-    const timeProgress = clamp(1 - remainingSeconds / state.config.sessionSeconds, 0, 1);
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    this.roundRect(ctx, timerBar.x, timerBar.y, timerBar.w, timerBar.h, 3);
-    ctx.fill();
-    ctx.fillStyle = clockColor;
-    this.roundRect(ctx, timerBar.x, timerBar.y, timerBar.w * timeProgress, timerBar.h, 3);
-    ctx.fill();
-  }
-
-  private drawTable(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const { table, line, fonts } = this.layout;
-    const state = this.state;
-    ctx.fillStyle = p.panel;
-    this.roundRect(ctx, table.x, table.y, table.w, table.h, 12);
-    ctx.fill();
-    // A slow, low-key ticker keeps the room visibly alive without making the line move by itself.
-    const drift = (state.elapsedMs / 1000) % 1;
-    ctx.fillStyle = p.dim;
-    for (let i = 0; i < 14; i++) {
-      const x = table.x + 26 + ((i * 29 + drift * 35) % Math.max(40, table.w - 52));
-      ctx.beginPath();
-      ctx.arc(x, table.y + table.h * 0.88, 1.5 + (i % 2), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const midY = line.y + line.h / 2;
-    ctx.strokeStyle = p.line;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(table.x + 20, midY);
-    ctx.lineTo(table.x + table.w - 20, midY);
-    ctx.stroke();
-
-    const mark = (fraction: number, color: string, label: string) => {
-      const x = line.x + line.w * clamp01(fraction);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, line.y - 8);
-      ctx.lineTo(x, line.y + line.h + 8);
-      ctx.stroke();
-      this.text(ctx, label, x, line.y - 12, { font: `700 ${fonts.tiny}px Arial, sans-serif`, color, align: 'center' });
-    };
-    mark(state.playerWalkaway, p.dim, '');
-    mark(state.opponentWalkaway, p.warn, '');
-
-    const x = line.x + line.w * clamp01(state.line);
-    if (this.pulseLife > 0) {
-      ctx.strokeStyle = p.accentSoft;
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 8; i++) {
-        const radius = line.h * (0.55 + i * 0.07) + (this.actionPulse % 5);
-        ctx.beginPath();
-        ctx.arc(x, midY, radius, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-    ctx.fillStyle = state.line <= state.opponentWalkaway ? p.good : p.bad;
-    ctx.beginPath();
-    ctx.arc(x, midY, line.h * 0.42, 0, Math.PI * 2);
-    ctx.fill();
-    this.text(ctx, `${Math.round(state.line * 100)}%`, x, midY + fonts.small * 0.35, { font: `800 ${fonts.small}px Arial, sans-serif`, color: p.ink, align: 'center' });
-
-    this.text(ctx, 'YOU', table.x + 18, table.y + fonts.heading + 8, { font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`, color: p.text });
-    this.text(ctx, 'THEM', table.x + table.w - 18, table.y + fonts.heading + 8, { font: `800 ${fonts.heading}px "Arial Black", Arial, sans-serif`, color: p.accentSoft, align: 'right' });
-    const tell = state.line >= state.opponentWalkaway - 0.06 ? 'They are near their limit.' : state.silenceMs > 1200 ? 'Silence is working.' : '';
-    if (tell) this.text(ctx, tell, table.x + 18, table.y + table.h * 0.72, { font: `700 ${fonts.small}px Arial, sans-serif`, color: p.warn, maxWidth: table.w * 0.45 });
-    this.text(ctx, state.status.split(/\s+/).slice(0, 4).join(' '), table.x + 18, table.y + table.h - 16, { font: `600 ${fonts.small}px Arial, sans-serif`, color: state.lastOutcome === 'good' ? p.good : state.lastOutcome === 'bad' ? p.bad : p.accentSoft, maxWidth: table.w - 36 });
-  }
-
-  private drawCards(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const { cards, offer, fonts } = this.layout;
-    const state = this.state;
-    state.cards.forEach((card, index) => {
-      const rect = cards[index];
-      if (!rect) return;
-      const selected = index === state.selectedCard;
-      ctx.fillStyle = card.used ? p.panelAlt : selected ? p.accent : p.panel;
-      this.roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 8);
-      ctx.fill();
-      ctx.strokeStyle = selected ? p.accentSoft : p.line;
-      ctx.lineWidth = selected ? 2.5 : 1;
-      this.roundRect(ctx, rect.x + 1, rect.y + 1, rect.w - 2, rect.h - 2, 7);
-      ctx.stroke();
-      this.text(ctx, card.label, rect.x + 8, rect.y + rect.h / 2 + fonts.small * 0.35, { font: `700 ${fonts.small}px Arial, sans-serif`, color: card.used ? p.dim : selected ? p.ink : p.text, maxWidth: rect.w - 16 });
-      if (card.used) this.text(ctx, 'USED', rect.x + rect.w - 8, rect.y + 14, { font: `700 ${fonts.tiny}px Arial, sans-serif`, color: p.dim, align: 'right' });
-    });
-    const quality = clamp01(state.line);
-    const willSign = quality <= state.opponentWalkaway + 0.005;
-    ctx.fillStyle = willSign ? p.good : p.panelAlt;
-    this.roundRect(ctx, offer.x, offer.y, offer.w, offer.h, 8);
-    ctx.fill();
-    this.text(ctx, `${this.skin.closeLabel} · ${Math.round(quality * 100)}%`, offer.x + offer.w / 2, offer.y + offer.h / 2 + fonts.small * 0.35, { font: `800 ${fonts.small}px Arial, sans-serif`, color: willSign ? p.ink : p.text, align: 'center', maxWidth: offer.w - 16 });
-  }
-
-  private drawHint(ctx: CanvasRenderingContext2D): void {
-    const p = this.skin.palette;
-    const { hint, fonts } = this.layout;
-    const state = this.state;
-    const text = `←→ move · Enter offer · X card`;
-    this.text(ctx, text, hint.x, hint.y + fonts.body, { font: `600 ${fonts.small}px Arial, sans-serif`, color: state.lastOutcome === 'good' ? p.good : state.lastOutcome === 'bad' ? p.bad : p.accentSoft, maxWidth: hint.w });
-  }
-
-  private text(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, options: { font: string; color: string; align?: CanvasTextAlign; maxWidth?: number }): void {
-    ctx.save();
-    ctx.font = options.font;
-    ctx.fillStyle = options.color;
-    ctx.textAlign = options.align ?? 'left';
-    ctx.textBaseline = 'alphabetic';
-    if (options.maxWidth !== undefined) ctx.fillText(value, x, y, options.maxWidth);
-    else ctx.fillText(value, x, y);
+    const ctx = this.ctx; if (!ctx || this.destroyed) return; resetContext(ctx, this.canvasSize, true); const z = this.camera.zoom; const hw = this.size.width / 2 / z + 14; const hh = this.size.height / 2 / z + 14;
+    const v: View = { t: this.clock, year: this.config.year, city: this.config.city, x0: 800 - hw, x1: 800 + hw, y0: 450 - hh, y1: 450 + hh, ending: this.endingMs, poke: this.pokeMs / 160 };
+    ctx.save(); this.camera.applyTransform(ctx); this.scene.draw(ctx, v); this.fx.draw(ctx); if (v.ending < 0) { const [title, keys] = HINTS[this.sim.id]; drawHint(ctx, v, this.sim.ms, title, keys, this.sim.id === 'back_room' ? [345, 'top'] : this.sim.id === 'house' || this.sim.id === 'audition' ? [800, 'top'] : undefined); }
+    if (this.paused) { ctx.fillStyle = 'rgba(12,9,7,0.62)'; ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); ctx.fillStyle = '#fff3d6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 84px Georgia, "Times New Roman", serif'; ctx.fillText('A breath of air', 800, 420); ctx.font = '600 30px Arial, sans-serif'; ctx.fillText('Paused', 800, 496); }
     ctx.restore();
-  }
-
-  private roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number): void {
-    const r = Math.min(radius, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
   }
 }

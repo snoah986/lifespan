@@ -216,7 +216,18 @@ export function domainField(s: GameState, domain: string, field: string | undefi
         case 'tenure': return h?.tenure ?? 'renting';
         case 'mortgaged': return h?.tenure === 'mortgaged';
         case 'owned': return h?.tenure === 'owned';
+        // Rents from a landlord: not the family home, not a council place.
+        case 'privateTenant': return h?.tenure === 'renting' && h.tenancy?.kind === 'private';
         case 'variableRate': return h?.tenure === 'mortgaged' && h.rateType === 'variable';
+        default: return undefined;
+      }
+    }
+    case 'social': {
+      // Being on an app at all: a post, a reply or a pile-on needs an account to happen to.
+      const on = (s.social?.accounts ?? []).filter((a) => a.status === 'active');
+      switch (field) {
+        case 'active': return on.length > 0;
+        case 'followers': return on.reduce((n, a) => n + a.followers, 0);
         default: return undefined;
       }
     }
@@ -226,7 +237,7 @@ export function domainField(s: GameState, domain: string, field: string | undefi
 }
 
 /** The roots `domainField` answers (player.<root>.*). */
-export const DOMAIN_ROOTS = ['syndicate', 'fraud', 'politics', 'forces', 'football', 'royalty', 'business', 'bribed', 'lifestyle', 'home'] as const;
+export const DOMAIN_ROOTS = ['syndicate', 'fraud', 'politics', 'forces', 'football', 'royalty', 'business', 'bribed', 'lifestyle', 'home', 'social'] as const;
 
 /** Apply a `stat` effect. Returns false (and changes nothing) when the player has no such domain. */
 export function applyStat(s: GameState, target: StatTarget, delta: number): boolean {

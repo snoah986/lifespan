@@ -24,7 +24,7 @@ import type {
   RegimeState,
   WarRecord,
 } from '../engine/state';
-import { estateValue } from '../engine/annals';
+import { estateValue } from '../engine/worth';
 import { multiply, money } from '../engine/money';
 import { addCorrespondence, correspondenceKind } from '../engine/desk';
 import { recordCrimeCase } from '../engine/justiceLedger';
@@ -117,7 +117,7 @@ export function politicsContext(sim: Sim): PoliticsContext {
   const s = sim.state;
   const p = politicsState(s);
   const awe = sim.economy.averageWeeklyEarnings(s.country, s.day);
-  const estate = sim.economy.convert(estateValue(s), awe.currency, s.day);
+  const estate = sim.economy.convert(estateValue(sim), awe.currency, s.day);
   const weeks = Number(estate.units) / Math.max(1, Number(awe.units));
   const crime = s.player.paths.crime;
   return {
@@ -682,7 +682,7 @@ function whipBillNow(sim: Sim, id: string, mode: WhipMode = 'whip', causedBy?: s
     log(sim, {
       kind: 'milestone',
       title: `Bill passed: ${bill.title}`,
-      text: `The coalition holds. ${effect.winners} gain; ${effect.losers} have already started complaining.`,
+      text: `The coalition holds. ${effect.winners[0]!.toUpperCase()}${effect.winners.slice(1)} gain; ${effect.losers} have already started complaining.`,
       significance: 4,
       eventId: 'politics_bill',
     });

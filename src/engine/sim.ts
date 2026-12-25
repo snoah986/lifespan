@@ -273,6 +273,14 @@ function playerField(sim: Sim, parts: string[]): unknown {
       if (!o) return undefined;
       return sub === 'office' ? o.office : sub === 'party' ? o.party : sub === 'from' ? o.from : undefined;
     }
+    case 'phone': {
+      // The phone in the player's pocket: none, one that calls, or one with a touchscreen and apps.
+      const own = sim.state.phone;
+      const device = own && own.condition > 0 ? sim.content.devices.flatMap((d) => d.devices).find((d) => d.id === own.deviceId) : undefined;
+      if (sub === 'owned') return device !== undefined && device.kind !== 'landline';
+      if (sub === 'smart') return device?.capabilities.includes('apps') ?? false;
+      return undefined;
+    }
     case 'paths':
       return pathField(p.paths, sub, parts[2]);
     default:

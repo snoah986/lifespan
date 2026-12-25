@@ -10,6 +10,7 @@ import { Portrait } from './frame/Portrait';
 import { PersonLink } from './frame/Profiles';
 import { subjectOf } from './frame/YouPanel';
 import { fitnessWord, healthWord, moodWord, paranoiaLine, stressWord } from './frame/healthWords';
+import { feltMood } from '../engine/stateWords';
 import { Action, Group } from './kit';
 import { Topics } from './Topics';
 import { youPageAccess } from './lifeGates';
@@ -39,7 +40,7 @@ export function HealthPage({ game, onChange }: { game: Game; onChange: () => voi
     <div className="health-page">
       <section className="health-now">
         <p className="health-line">You are {healthWord(p.health)}, and {fitnessWord(p.attributes.fitness)}.</p>
-        <p>In yourself you are {moodWord(p.happiness)}, and underneath it {stressWord(p.stress)}.{worry ? ` ${worry}` : ''}</p>
+        <p>In yourself you are {moodWord(feltMood(p))}, and underneath it {stressWord(p.stress)}.{worry ? ` ${worry}` : ''}</p>
         {offSick(sim) && <p className="meta">Off work until {on(care!.awayUntil!)}.</p>}
         {injuries.map((i) => (
           <div key={i.id} className="health-injury">

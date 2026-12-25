@@ -192,6 +192,25 @@ export function repairPhone(sim: Sim): ActionOutcome {
   return { ok: true, outcome: 'mended', text: `${cash(sim, cost)}, and it comes back in a paper bag, working.` };
 }
 
+/** From the year a cheap phone with apps is on sale, a grown-up has one, the way they have a kettle. */
+export function everydayPhone(sim: Sim): Device | undefined {
+  if (playerAge(sim) < 18 || sim.state.player.paths.crime.busy === 'prison') return undefined;
+  return devicesNow(sim).find((d) => d.id === 'budget_smartphone');
+}
+
+const REPLACE_AFTER = 60;
+function carryEverydayPhone(sim: Sim): void {
+  const s = sim.state;
+  const now = deviceById(sim, s.phone?.deviceId);
+  if (now && now.kind !== 'landline' && now.kind !== 'pager') return;
+  const d = everydayPhone(sim);
+  if (!d || (s.publicLife?.phoneGone !== undefined && s.day - s.publicLife.phoneGone < REPLACE_AFTER)) return;
+  const first = !s.phone && s.publicLife?.phoneGone === undefined;
+  s.phone = { deviceId: d.id, boughtDay: s.day, condition: 100, notifications: [], everyday: true };
+  if (s.publicLife) delete s.publicLife.phoneGone;
+  if (first) log(sim, { kind: 'system', title: 'A phone, like everybody else', text: `${d.name}: nothing special, and it does everything. You had meant to hold out longer.`, significance: 1, eventId: 'phone_everyday' });
+}
+
 /** Monthly: bills, wear, and the small chance that somebody walks off with it. */
 export function goodsMonthly(sim: Sim): void {
   const s = sim.state;
@@ -214,16 +233,19 @@ export function goodsMonthly(sim: Sim): void {
     else if (s.player.money.units >= bill.units) { addMoney(sim, neg(bill)); c.missed = 0; }
     else if (++c.missed >= 3) {
       delete life.contract;
-      if (s.phone?.deviceId === c.deviceId) delete s.phone;
+      if (s.phone?.deviceId === c.deviceId) { delete s.phone; life.phoneGone = s.day; }
       log(sim, { kind: 'event', title: 'Cut off', text: 'Three bills unpaid. The line goes to a recorded voice, and the voice is very polite about it.', significance: 2, eventId: 'phone_cut_off' });
     }
   }
+  carryEverydayPhone(sim);
   const phone = s.phone;
   const d = deviceById(sim, phone?.deviceId);
   if (!phone || !d) return;
   phone.condition = Math.max(0, phone.condition - 100 / (d.ageingYears * 14));
   if (phone.condition <= 0) {
+    if (phone.everyday && everydayPhone(sim)) { phone.condition = 100; phone.boughtDay = s.day; return; }
     delete s.phone;
+    publicLife(sim).phoneGone = s.day;
     log(sim, { kind: 'event', title: 'The phone dies', text: `${d.name} will not turn on, whatever you hold down.`, significance: 1, eventId: 'phone_dead' });
     return;
   }
@@ -231,6 +253,7 @@ export function goodsMonthly(sim: Sim): void {
   const exposure = neighbourhoodProfile(s.city, s.player.neighbourhood, yearOfDay(s.day), s.activeLaws, undefined, areaNow(sim, s.player.neighbourhood)).crimeExposureBp;
   if (sideRng(sim, `theft:${s.day}`).chance(clamp(0.0025 + exposure / 500_000, 0.001, 0.01))) {
     delete s.phone;
+    publicLife(sim).phoneGone = s.day;
     s.player.stress = clamp(s.player.stress + 3, 0, 100);
     log(sim, { kind: 'event', title: 'Phone stolen', text: `${d.name}, out of your hand, on the way home through ${s.player.neighbourhood}.${life?.contract && life.contract.until > s.day ? ' The contract, it turns out, was not stolen.' : ''}`, significance: 2, eventId: 'phone_stolen' });
   }

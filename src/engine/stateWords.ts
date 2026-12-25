@@ -19,6 +19,11 @@ export function moodWord(player: Pick<Player, 'happiness' | 'stress'>): MoodWord
   return { word: 'miserable', tone: 'bad' };
 }
 
+/** Mood as it is said on screen: real strain takes the shine off, so nobody reads as elated and in crisis at once. */
+export function feltMood(player: Pick<Player, 'happiness' | 'stress'>): number {
+  return player.stress < 70 ? player.happiness : Math.min(player.happiness, Math.round(84 - (player.stress - 70) * 1.8));
+}
+
 /** Age word for labels: a 4-year-old is a child, not an infant; first steps belong to age 0-1. */
 export function ageWord(age: number): string {
   if (age <= 1) return 'Baby';

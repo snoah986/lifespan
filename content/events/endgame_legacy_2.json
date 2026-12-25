@@ -7,7 +7,7 @@
       "id": "el_netflix_three_part_doc",
       "stage": "senior_legacy",
       "category": "endgame_legacy",
-      "triggers": {
+      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2013}],
         "minAge": 65,
         "minFame": 35,
         "cityHub": "ANY"
@@ -82,7 +82,7 @@
       "stage": "senior_legacy",
       "category": "endgame_legacy",
       "isWildcardShock": true,
-      "triggers": {
+      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2012}],
         "minAge": 65,
         "minFame": 30,
         "cityHub": "LONDON"
@@ -601,7 +601,7 @@
       "id": "el_podcast_final_confession",
       "stage": "senior_legacy",
       "category": "endgame_legacy",
-      "triggers": {
+      "triggers": { "all": [{"path": "year", "op": ">=", "value": 2012}],
         "minAge": 68,
         "minFame": 30,
         "cityHub": "ANY"

@@ -8,7 +8,7 @@ import { carriedInWords } from '../npc/heredity';
 import { fameRecord } from '../systems/fameLegacy';
 import { HIDDEN_ATTRIBUTE_IDS, attributeLabel } from './attributes';
 import { formatDate, yearOfDay } from './calendar';
-import { formatMoney } from './money';
+import { formatMoney, type Money } from './money';
 import { schoolLevelName } from '../systems/jobMarket';
 import { ageOf, fullName, isAlive, netWorth, withArticle } from './sim';
 import { describeSchooling } from './schooling';
@@ -86,6 +86,12 @@ function byKind(log: LogEntry[], kinds: LogEntry['kind'][], min = 1): LogEntry[]
   return log.filter((l) => kinds.includes(l.kind) && l.significance >= min);
 }
 
+/** The record made on the day, before the estate was shared out; older saves only have the household figure. */
+export function worthAtDeath(state: GameState): Money {
+  const last = state.annals?.at(-1);
+  return last && last.day === state.player.deathDay ? last.estate : netWorth(state.player);
+}
+
 export function buildChronicle(state: GameState): Chronicle {
   const p = state.player;
   const end = p.deathDay ?? state.day;
@@ -113,7 +119,7 @@ export function buildChronicle(state: GameState): Chronicle {
     ...(lastJobTitle ? [{ label: 'Occupation', value: lastJobTitle }] : []),
     ...(spouses.length ? [{ label: 'Spouse', value: spouses.map(fullName).join(', ') }] : []),
     { label: 'Children', value: String(children.length) },
-    { label: 'Net worth at death', value: formatMoney(netWorth(p), { date: end }) },
+    { label: 'Net worth at death', value: formatMoney(worthAtDeath(state), { date: end }) },
   ];
 
   const parents = npcs.filter((n) => n.relation === 'mother' || n.relation === 'father');

@@ -7,6 +7,7 @@ import { add, formatMoney, type Money } from '../engine/money';
 import { addCorrespondence } from '../engine/desk';
 import { isAlive, netWorth, playerAge, type Sim } from '../engine/sim';
 import { portfolioNetWorth } from '../world/property';
+import { isOwnCompany } from '../world/companyWorth';
 import { keptEquity, recordFamilyDebt } from './family';
 import { passHeirlooms, playerHeirlooms } from './heirlooms';
 import { inheritBusinessOwnership } from '../world/business';
@@ -244,7 +245,7 @@ export function settleEstate(sim: Sim): void {
   const companyHeirs = heirEntries.filter((entry) => entry.id !== CHARITY_ID);
   const companyWeight = companyHeirs.reduce((sum, entry) => sum + Math.max(1, entry.weight), 0);
   for (const company of companyHeirs.length ? s.business?.companies ?? [] : []) {
-    if (company.status === 'exited' || company.equityPct <= 0) continue;
+    if (!isOwnCompany(company)) continue;
     let left = company.equityPct;
     const shares = companyHeirs.map((entry, index) => {
       const pct = index === companyHeirs.length - 1 ? left : Math.min(left, Math.floor((company.equityPct * Math.max(1, entry.weight)) / companyWeight));

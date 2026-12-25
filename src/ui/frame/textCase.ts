@@ -22,14 +22,20 @@ export function sentenceCaseTitle(title: string, proper?: ReadonlySet<string>): 
   const trimmed = title.trim();
   if (!trimmed) return title;
   let first = true;
+  let colon = false;
   return trimmed
     .split(/(\s+)/)
     .map((part) => {
       if (/^\s+$/.test(part) || part.length === 0) return part;
       if (first) {
         first = false;
+        colon = part.endsWith(':');
         return part;
       }
+      // What follows a colon is a name as often as not ("A new phone: Pear Max"): leave it as it was written.
+      const named = colon;
+      colon = part.endsWith(':');
+      if (named) return part;
       const core = part.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
       if (!core || KEEP.has(core) || proper?.has(core)) return part;
       if (core.length > 1 && core === core.toUpperCase()) return part;

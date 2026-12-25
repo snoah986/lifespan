@@ -10,6 +10,7 @@ import { formatMoney, type Money } from '../../engine/money';
 import { categoryLabel } from '../../engine/lifeEvents';
 import { turningPoint } from '../../engine/earlyLife';
 import { fullName } from '../../engine/sim';
+import { feltMood } from '../../engine/stateWords';
 import { OutcomeTags } from '../kit';
 import { StreetBackdrop } from './StreetBackdrop';
 import { Portrait } from './Portrait';
@@ -59,7 +60,7 @@ function deltasSince(game: Game, snap: Snapshot): Delta[] {
     out.push({ key, label, text: was === now ? `${d > 0 ? '+' : ''}${d}` : `${was} → ${now}`, tone: better ? 'good' : 'bad' });
   };
   stat('health', 'Health', snap.health, p.health, 'health');
-  stat('happiness', 'Mood', snap.happiness, p.happiness, 'happiness');
+  stat('happiness', 'Mood', feltMood(snap), feltMood(p), 'happiness');
   stat('stress', 'Stress', snap.stress, p.stress, 'stress', true);
   if (p.money.currency === snap.money.currency && p.money.units !== snap.money.units) {
     const diff = { ...p.money, units: p.money.units - snap.money.units };

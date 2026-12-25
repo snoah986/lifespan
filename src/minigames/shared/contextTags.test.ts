@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { HEIST_SKINS } from '../heist_ops/skins';
 import { createHeistState, heistTagLine } from '../heist_ops/logic';
 import { sampleInput as heistInput } from '../heist_ops/testFixtures';
-import { LIVE_SKINS } from '../live_performance/skins';
-import { createLiveState, liveTagLine } from '../live_performance/logic';
-import { sampleInput as liveInput, seeded as liveSeeded } from '../live_performance/testFixtures';
 import { fitChars, splitHudColumns } from './hud';
 
 const CONTEXT = {
@@ -37,30 +34,18 @@ describe('context tags on every skin', () => {
     skin: skin.id,
     tag: heistTagLine(createHeistState(heistInput({ context: CONTEXT }), skin)),
   }));
-  const liveTags = Object.values(LIVE_SKINS).map((skin) => ({
-    skin: skin.id,
-    tag: liveTagLine(
-      createLiveState(liveInput({ context: CONTEXT }), skin, liveSeeded(`tag-${skin.id}`)),
-    ),
-  }));
 
   it('covers every requested skin exactly once', () => {
     const ids = [
       ...heistTags.map((entry) => entry.skin),
-      ...liveTags.map((entry) => entry.skin),
     ];
-    expect(new Set(ids).size).toBe(11);
+    expect(new Set(ids).size).toBe(6);
     expect(ids).toEqual(
       expect.arrayContaining([
         'street_hustle',
         'syndicate_heist',
         'turf_launder',
         'detective_case',
-        'concert_tour',
-        'film_set',
-        'championship_match',
-        'live_broadcast',
-        'election_debate',
         'prison_break',
         'yard_contraband',
       ]),
@@ -76,23 +61,9 @@ describe('context tags on every skin', () => {
     }
   });
 
-  it('puts seat, planks, rivals and crew in the live tags', () => {
-    for (const entry of liveTags) {
-      if (entry.skin === 'election_debate') {
-        expect(entry.tag).toContain('BERMONDSEY AND OLD SOUTHWARK');
-        expect(entry.tag).toContain('3 RIVALS');
-        expect(entry.tag).toContain('3 PLANKS');
-      } else {
-        expect(entry.tag).toContain('NEW YORK 1987');
-        expect(entry.tag).toContain('3 CREW');
-      }
-    }
-  });
-
   it('keeps every tag on one line inside its header budget at compact and standard sizes', () => {
     const rows: ReadonlyArray<{ tag: string; rightInset: number }> = [
       ...heistTags.map((entry) => ({ tag: entry.tag, rightInset: 138 })),
-      ...liveTags.map((entry) => ({ tag: entry.tag, rightInset: 11 })),
     ];
     for (const row of rows) {
       expect(row.tag).not.toContain('\n');

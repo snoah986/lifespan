@@ -98,6 +98,8 @@ export interface PublicLifeState {
   };
   /** First day more than one neighbourhood knew the name. */
   knownDay?: Day;
+  /** When the last phone was stolen, cut off or died: nobody replaces one the same afternoon. */
+  phoneGone?: Day;
   applications: VerificationApplication[];
   deals: PublicDeal[];
   dms: Record<string, DmThread>;

@@ -42,7 +42,7 @@ events:
       - id: legal_letter
         label: "Send a legal letter"
         outcomes:
-          - text: "The paper prints a correction on page nine. The photograph stays online forever."
+          - text: "The paper prints a correction on page nine. Nobody kept page nine."
             effects:
               - {type: money, direction: out, amount: {weeksOfIncome: 0.3}}
               - {type: path, path: fame, heat: 6}

@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { formatDate, seasonOf, yearOfDay } from '../engine/calendar';
 import type { Game } from '../engine/game';
-import { estateValue } from '../engine/annals';
+import { estateValue } from '../engine/worth';
 import { formatMoney, fromMajor, toMajor } from '../engine/money';
 import { isAlive } from '../engine/sim';
 import { createRng } from '../engine/rng';
@@ -105,7 +105,7 @@ export function PulseStrip({ game }: { game: Game }) {
   const s = game.state;
   const p = s.player;
   const annals = s.annals ?? [];
-  const estate = toMajor(estateValue(s), s.day);
+  const estate = toMajor(estateValue(game.sim), s.day);
   const prior = annals.length ? toMajor(annals.at(-1)!.estate, s.day) : undefined;
   const wealthDelta = prior === undefined ? 0 : Math.sign(Math.round(estate - prior));
   const fame = p.paths.fame;
@@ -296,7 +296,7 @@ function objectives(game: Game): Objective[] {
   const camp = s.politics?.campaign;
   if (camp) out.push({ id: 'seat', label: `Win ${camp.district}`, detail: `${camp.office} · a majority needs 50%`, progress: Math.min(100, camp.support * 2) });
   if (p.schooling && p.education.stage !== 'finished' && p.education.stage !== 'none') out.push({ id: 'grades', label: 'Top of the class', detail: 'Grades this year', progress: p.schooling.grades });
-  const estate = toMajor(estateValue(s), s.day);
+  const estate = toMajor(estateValue(game.sim), s.day);
   if (game.age >= 16) {
     const mark = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8].find((m) => estate < m);
     if (mark) out.push({ id: 'wealth', label: `Worth ${money(game, mark)}`, detail: `Estate ${money(game, estate)}`, progress: Math.max(0, (estate / mark) * 100) });

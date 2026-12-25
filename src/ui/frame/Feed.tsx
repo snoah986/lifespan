@@ -14,7 +14,7 @@ import { markInboxRead, toggleKept } from '../../engine/desk';
 import { spendTime, visitBlocker } from '../../systems/npcMemory';
 import { needsAnswer } from '../inboxModel';
 import { waitingOn } from '../Stage';
-import { buildFeed, feedChain, foldRepeats, groupFeed, sinceLabel, splitDecision, type FeedItem } from './feedModel';
+import { buildFeed, feedChain, feedYear, foldRepeats, groupFeed, sinceLabel, splitDecision, type FeedItem } from './feedModel';
 import { SECTIONS, type PageId } from './sections';
 import { YouPanel, subjectOf } from './YouPanel';
 import { Portrait } from './Portrait';
@@ -184,7 +184,7 @@ export function Feed({ game, onPage, onChange, pages, focus, note, extra }: { ga
         <YouPanel game={game} onProfile={() => onPage('you')} />
         <KeptMoments items={kept.flatMap((id) => byId.get(id) ?? [])} onGoTo={goTo} state={s} />
         <YourPeople state={s} onPage={onPage} />
-        <YearSoFar state={s} />
+        <YearSoFar state={s} items={all} />
       </div>
     </div>
   );
@@ -404,12 +404,11 @@ function YourPeople({ state: s, onPage }: { state: GameState; onPage: (p: PageId
 }
 
 /** The year so far, in a few lines: how much happened and which way it went. */
-function YearSoFar({ state: s }: { state: GameState }) {
+function YearSoFar({ state: s, items }: { state: GameState; items: readonly FeedItem[] }) {
   const year = yearOfDay(s.day);
-  const thisYear = s.log.filter((l) => yearOfDay(l.day) === year && l.kind !== 'history' && l.kind !== 'system');
-  if (!thisYear.length) return null;
-  const turning = thisYear.filter((l) => l.significance >= 4).length;
-  const met = new Set(thisYear.flatMap((l) => l.npcIds ?? [])).size;
+  const { things, turning, people } = feedYear(items, year);
+  if (!things) return null;
+  const thisYear = s.log.filter((l) => yearOfDay(l.day) === year);
   let mood = 0;
   let stress = 0;
   let warmer = 0;
@@ -420,9 +419,9 @@ function YearSoFar({ state: s }: { state: GameState }) {
     for (const b of l.shift?.bonds ?? []) b.delta > 0 ? warmer++ : cooler++;
   }
   const lines: { label: string; value: string; tone?: string }[] = [
-    { label: 'Things that happened', value: String(thisYear.length) },
+    { label: 'Things that happened', value: String(things) },
     { label: 'Turning points', value: turning ? String(turning) : 'none yet' },
-    { label: 'People involved', value: String(met) },
+    { label: 'People involved', value: String(people) },
   ];
   if (mood) lines.push({ label: 'Your choices, on your mood', value: mood > 0 ? 'lifting it' : 'wearing it down', tone: mood > 0 ? 'good' : 'bad' });
   if (stress) lines.push({ label: 'On your stress', value: stress > 0 ? 'adding to it' : 'easing it', tone: stress > 0 ? 'bad' : 'good' });
