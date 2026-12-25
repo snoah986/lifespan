@@ -18,6 +18,7 @@ import { log } from '../engine/events';
 import { add, multiply, money, sub, zero } from '../engine/money';
 import { birthDayForAge, clamp, createNpc, playerAge, write, type Sim } from '../engine/sim';
 import { openCases, recordCrimeCase } from '../engine/justiceLedger';
+import { lastConviction } from '../systems/echoes/thread';
 import { evidenceFromClues, fileIncident, incidentKindForCrime, modelMugging } from '../systems/investigation';
 import { applyCrimeShock, type CrimeShockKind } from '../systems/economy';
 import type { AttributeId } from '../engine/attributes';
@@ -1256,7 +1257,7 @@ export function crimeDeepActions(): ActionDef[] {
         if (roll(sim, 0.18 + skill(sim, ['intelligence', 'publicSpeaking']) * 0.15, perf)) {
           c.busyUntil = s.day;
           c.convictions = Math.max(0, (c.convictions ?? 1) - 1);
-          log(sim, { kind: 'milestone', title: 'Conviction quashed', text: 'The Court of Appeal found the conviction unsafe.', significance: 4, eventId: 'crime_appeal' });
+          log(sim, { kind: 'milestone', title: 'Conviction quashed', text: 'The Court of Appeal found the conviction unsafe.', significance: 4, eventId: 'crime_appeal', threads: lastConviction(sim) });
           return [card(sim, 'path_prison', 'Unsafe', `Three judges, two hours, and the word “unsafe”. The conviction is quashed. ${cash(sim, cost)} well spent.`, { significance: 4 })];
         }
         return [card(sim, 'path_prison', 'Appeal dismissed', `The appeal is dismissed in a paragraph. ${cash(sim, cost)} gone, and the same ceiling to look at.`, { significance: 2 })];
@@ -1454,10 +1455,10 @@ export function releaseOnLicence(sim: Sim, paroleApproved: boolean): void {
   if (stash.units > 0n && sim.rng.events.chance(clamp(0.18 + leftover * 0.1 + c.heat / 400, 0.1, 0.8))) {
     const seized = multiply(stash, 0.35);
     c.stash = sub(stash, seized);
-    letter(sim, byRegion(s.region, { uk: 'Police financial investigation', us: 'District attorney', de: 'Staatsanwaltschaft Berlin' }), 'Proceeds of crime', `A restraint order covers part of the money waiting for you: ${seized.units} in the smallest unit is seized pending explanation. The rest stays where it is, for now.`);
-    log(sim, { kind: 'system', title: 'Stash restrained', text: `The release check seizes ${seized.units} in the smallest unit from the stash.`, significance: 3, eventId: 'release_stash_seized' });
+    letter(sim, byRegion(s.region, { uk: 'Police financial investigation', us: 'District attorney', de: 'Staatsanwaltschaft Berlin' }), 'Proceeds of crime', `A restraint order covers part of the money waiting for you: ${cash(sim, seized)} is seized pending explanation. The rest stays where it is, for now.`);
+    log(sim, { kind: 'system', title: 'Stash restrained', text: `The release check seizes ${cash(sim, seized)} from the stash.`, significance: 3, eventId: 'release_stash_seized' });
   }
-  log(sim, { kind: 'milestone', title: 'Released on licence', text: `Custody ended after ${c.prison?.monthsServed ?? 0} months. ${months} months of supervision remain.`, significance: 4, eventId: 'prison_release' });
+  log(sim, { kind: 'milestone', title: 'Released on licence', text: `Custody ended after ${c.prison?.monthsServed ?? 0} months. ${months} months of supervision remain.`, significance: 4, eventId: 'prison_release', threads: lastConviction(sim) });
 }
 
 /** A parole hearing played as a courtroom_trial (prison_parole) session: the board's decision comes from the module. */

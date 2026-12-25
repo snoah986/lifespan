@@ -725,6 +725,7 @@ export interface AncestorEvent {
   eventId?: string;
   npcIds?: string[];
   causes?: AncestorMemoryCause[];
+  threads?: string[];
 }
 /** A dead ancestor's record, carried into the next generation's save. */
 export interface AncestorRecord {
@@ -860,6 +861,8 @@ export interface LogEntry {
   significance: number;
   npcIds?: string[];
   causes?: string[];
+  /** Incidents and case files this belongs to (systems/echoes/thread.ts). */
+  threads?: string[];
   /** The choice taken, when the entry records a decision (older saves lack it; `text` always carries the whole). */
   choice?: string;
   /** What came of the choice, on its own. */

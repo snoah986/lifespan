@@ -86,6 +86,7 @@ function resolveNow(sim: Sim, request: QueuedRequest): ActionResolution {
   if (!handler) throw new Error(`No action handler registered for ${request.system}.${request.kind}`);
   const s = sim.state;
   const flow = actionFlow(sim);
+  const written = s.log.length;
   const outcome = ActionOutcomeSchema.parse(handler(sim, request, sim.rng[request.stream]));
 
   if (outcome.effects.length) applyEffects(sim, outcome.effects, {}, undefined);
@@ -98,7 +99,11 @@ function resolveNow(sim: Sim, request: QueuedRequest): ActionResolution {
     status: draft.evidence.length ? 'reported' : 'unreported',
     evidence: draft.evidence.map((e) => ({ ...e, id: newId(sim, 'ev') })),
   }));
-  if (incidents.length) (s.incidents ??= []).push(...incidents);
+  if (incidents.length) {
+    (s.incidents ??= []).push(...incidents);
+    // What the handler wrote in the life story is about what it put on file.
+    for (const entry of s.log.slice(written)) entry.threads = [...new Set([...(entry.threads ?? []), ...incidents.map((i) => i.id)])];
+  }
 
   for (const follow of outcome.followUps) {
     queue(sim, { ...follow.request, id: newId(sim, 'act'), day: request.day + follow.afterDays, causedBy: request.id, origin: 'follow_up' });

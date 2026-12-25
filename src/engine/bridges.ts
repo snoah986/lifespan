@@ -19,6 +19,7 @@
  *
  * Pure: no DOM, React or PixiJS; modules are never imported — only the contract in src/minigames/types.ts.
  */
+import { offenceWords } from '../systems/youthJustice';
 import { caseOdds, hearing, hearingBlocker } from '../systems/law';
 import { yearOfDay } from './calendar';
 import { log } from './events';
@@ -304,7 +305,7 @@ export function bridgeSessionInput(sim: Sim, spec: BridgeSpec, sessionId: string
       const crime = s.player.paths.crime;
       const context = {
         caseId: c.caseId,
-        caseLabel: `${c.crimeType.replace(/_/g, ' ')}, ${cityName(c.city)} ${c.year}`,
+        caseLabel: `${offenceWords(c.crimeType)}, ${cityName(c.city)} ${c.year}`,
         crimeType: c.crimeType,
         suspectId: c.perpetratorIds[0] ?? 'unknown',
         suspectName: personName(sim, c.perpetratorIds[0] ?? ''),

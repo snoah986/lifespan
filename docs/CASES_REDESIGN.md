@@ -1,6 +1,9 @@
 # Nothing stays buried: the plan for seven features
 
-Status: **plan only, waiting for the owner's approval.** Asked for on 25 December 2026 ("Plan all seven").
+Status: **step one is built** (25 December 2026, owner: "Yeah"). Steps two to five are not started.
+Step one: `src/systems/echoes/thread.ts` (each big moment keeps the ids of its incidents and case files), verdicts now
+written into the life story, "How did this happen?" in Life story, and full chains under "What came back" in the
+Chronicle. Older saves show chains only for what happens from now on.
 
 ## The idea
 One thing really happened. The game knows who did it, who saw it and what proves it, and it does not forget. All seven

@@ -1,4 +1,5 @@
 /** The case against you: what you are charged with, what they have, and how to answer it. Only shown while there is one. */
+import { offenceWords } from '../systems/youthJustice';
 import type { Game } from '../engine/game';
 import type { BridgeSpec, CaseMode } from '../engine/bridges';
 import { formatMoney } from '../engine/money';
@@ -24,7 +25,7 @@ export function YourCase({ game, onBridge, onAutoBridge }: { game: Game; onBridg
         const others = c.perpetratorIds.filter((id) => id !== s.player.id && s.npcs[id]);
         const clues = c.forensicClues.filter((x) => !x.endsWith('_scene'));
         return (
-          <Group key={c.caseId} title={c.crimeType.replace(/_/g, ' ').replace(/^./, (x) => x.toUpperCase())} meta={c.status === 'charged' ? 'You are charged' : 'The police are looking at it'} tone={c.status === 'charged' ? 'active' : undefined}>
+          <Group key={c.caseId} title={offenceWords(c.crimeType).replace(/^./, (x) => x.toUpperCase())} meta={c.status === 'charged' ? 'You are charged' : 'The police are looking at it'} tone={c.status === 'charged' ? 'active' : undefined}>
             <p>{cityName(c.city)}, {c.year}.{c.stolenAmount.units > 0n ? ` ${formatMoney(c.stolenAmount, { date: s.day })} is missing.` : ''} {c.witnessIds.length ? `${c.witnessIds.length === 1 ? 'Somebody' : `${c.witnessIds.length} people`} saw it.` : 'Nobody has come forward as a witness.'}</p>
             {c.status === 'charged' && clues.length > 0 && <p>They have: {clues.map((x) => x.replace(/_/g, ' ')).join(', ')}.</p>}
             {others.length > 0 && <p className="meta">Named with you: {others.map((id, i) => <span key={id}>{i ? ', ' : ''}<PersonLink id={id}>{fullName(s.npcs[id]!)}</PersonLink></span>)}</p>}

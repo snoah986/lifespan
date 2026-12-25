@@ -6,6 +6,7 @@
  * teenagers, a week for adults, a season in old age). Each step runs, in order: death check → birthdays (ageing, NPC
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
+import { threaded } from '../systems/echoes/thread';
 import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
 import { LEAVE_ACTION, canDrop, dropCommitment, setJobIntensity, weekTick, weekView, type Commitment, type WeekView } from '../systems/week';
 import { abandonCampaign, resignOffice } from '../paths/politics';
@@ -307,7 +308,7 @@ export class Game {
     if (!card) throw new Error('no card to answer');
     if (card.outcome) throw new Error('card already answered');
     if (!card.choices.some((c) => c.id === choiceId)) throw new Error(`"${choiceId}" is not a choice on this card`);
-    const told = card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId);
+    const told = threaded(this.sim, () => (card.source === 'system' ? this.resolveSystemChoice(card, choiceId) : resolveContentChoice(this.sim, card, choiceId)));
     const text = [told, card.source === 'system' ? '' : settleStory(this.sim, card.eventId)].filter(Boolean).join(' ');
     if (card.source !== 'system') habitFromChoice(this.sim, card.eventId, choiceId);
     card.outcome = { choiceId, text };
@@ -580,7 +581,7 @@ export class Game {
   }
 
   private finishPathAction(id: string, perf: PathPerformance | undefined, archetype: string | undefined): boolean {
-    const cards = runPathAction(this.sim, id, perf);
+    const cards = threaded(this.sim, () => runPathAction(this.sim, id, perf));
     if (cards.length === 0) return false;
     if (perf && archetype) {
       const score = clamp(perf.score, 0, 1);

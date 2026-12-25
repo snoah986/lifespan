@@ -2,6 +2,7 @@
 import type { Game } from '../engine/game';
 import { yearOfDay } from '../engine/calendar';
 import { chapterViews, type ChapterView } from '../engine/chapters';
+import { HowItHappened } from './HowItHappened';
 import { PersonLink } from './frame/Profiles';
 import { Group } from './kit';
 import './lifeStory.css';
@@ -27,6 +28,7 @@ function Chapter({ game, chapter }: { game: Game; chapter: ChapterView }) {
                   <strong>{m.title}</strong>
                   <p>{m.outcome ?? m.text}</p>
                   {who.length > 0 && <p className="meta">{who.map((id, k) => <span key={id}>{k > 0 && ', '}<PersonLink id={id}>{s.npcs[id]!.firstName} {s.npcs[id]!.surname}</PersonLink></span>)}</p>}
+                  <HowItHappened state={s} entry={m} />
                 </div>
               </li>
             );
@@ -52,6 +54,7 @@ export function LifeStoryPage({ game }: { game: Game }) {
               <span className="meta">{yearOfDay(l.day)} · age {l.age}</span>
               <strong>{l.title}</strong>
               <p>{l.text}</p>
+              {l.kind !== 'history' && l.significance < 3 && <HowItHappened state={s} entry={l} />}
             </li>
           ))}
         </ol>
