@@ -1,3 +1,4 @@
+import { inheritEchoes } from '../systems/echoes/coldCases';
 import { yearOfDay } from './calendar';
 import { inheritOrdinary } from '../systems/ordinary/heir';
 import { inheritKin } from '../npc/heredity';
@@ -122,6 +123,8 @@ export function continueAsHeir(state: GameState, heirId: string): GameState {
   delete next.uniform;
   // Their claims, debts and tattoos go with them. What they never told anybody stays in the house, to be found.
   if (next.ordinary) next.ordinary = inheritOrdinary(state, heirId);
+  // Old cases: what was open closed with them. What was never found out can still be asked about.
+  next.echoes = inheritEchoes(state);
   // The genes they were born with, and what was said about them at home.
   next.kin = inheritKin(state, heirId);
   // The child is now the player. Other living and dead people remain in the world and memory ledgers.

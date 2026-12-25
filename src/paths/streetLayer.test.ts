@@ -348,7 +348,8 @@ describe('the street layer as a whole', () => {
       return g.save();
     };
     expect(run(false)).toBe(run(false));
-    expect(run(true)).toBe(run(false));
+    // Every value the same; the order fields are written in may change across a load.
+    expect(JSON.parse(run(true))).toEqual(JSON.parse(run(false)));
   });
 
   it('says nothing about crime to a life that has none', () => {

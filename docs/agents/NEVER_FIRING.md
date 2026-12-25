@@ -281,7 +281,6 @@ The automated players rarely reach high office, professional football, royalty, 
 - `cm_ds_miller_promoted_wants_more`
 - `cm_tariq_snaps_on_stand`
 - `el_buried_garden_tin_confession`
-- `el_reopened_cold_case_dna`
 - `el_sell_empire_buy_vineyard`
 - `el_street_heir_runs_into_trap`
 - `lx_dubai_crypto_influencer_rug`

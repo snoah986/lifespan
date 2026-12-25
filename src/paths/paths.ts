@@ -30,7 +30,7 @@ import { byRegion, cityName, type Region } from '../world/countries';
 import { registerActionHandler, resolveAction } from '../engine/actions';
 import { logVerdict, threadsOf, tie } from '../systems/echoes/thread';
 import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../systems/investigation';
-import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
+import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, hearingDay, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
 import { climbBlocker, firstJobHint, firstJobLabel, firstJobScene } from './street';
 import { resolveStreetCard, streetLifeActions, tickStreetLife } from './streetLife';
 import { resolvePostcodeFeudChoice, tickPostcodeFeuds } from './postcodeFeuds';
@@ -934,6 +934,7 @@ function tickCrime(sim: Sim): Card | undefined {
   }
   const licenceCard = tickLicence(sim);
   if (licenceCard) return licenceCard;
+  if (hearingDay(sim)) return arrest(sim);
   if (c.heat <= 0 && !c.active) return undefined;
   // A crackdown in this city (a new underworld power: anchors.ts) keeps the police interested for longer.
   const cooling = (crackdownActive(s) ? 0.5 : 1) * (arrestShield(sim) < 1 ? 1.5 : 1);
@@ -1417,7 +1418,7 @@ function resolveTrial(sim: Sim, choiceId: string): string {
  * A trial played as a courtroom_trial session (engine/bridges.ts): the module's verdict and sentence multiplier
  * replace the plea roll. Same sentencing rules as the card: lawyer, record and rank still shape the base term.
  */
-export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }, evidenceAvailable = true): string {
+export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 'convicted' | 'settled'; sentenceMultiplier: number }, evidenceAvailable = true, caseId?: string): string {
   const c = paths(sim).crime;
   const severity = c.charge ?? c.heat;
   c.charge = undefined;
@@ -1429,41 +1430,41 @@ export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 
     const note = evidence
       ? 'You hold the room. The prosecution case comes apart one exhibit at a time, and the jury is out for less than an hour.'
       : 'The charge has no evidence or witness behind it. The judge throws the case out.';
-    return concludeTrial(sim, months, true, note);
+    return concludeTrial(sim, months, true, note, caseId);
   }
   const mult = clamp(outcome.sentenceMultiplier, 0.25, 2.5);
   if (outcome.verdict === 'settled') {
     months *= 0.66 * Math.min(1, mult + 0.2);
-    return concludeTrial(sim, months, false, 'Halfway through, counsel come back from the corridor with an offer. You take the plea, and the judge takes it into account.');
+    return concludeTrial(sim, months, false, 'Halfway through, counsel come back from the corridor with an offer. You take the plea, and the judge takes it into account.', caseId);
   }
   months *= Math.max(1, mult);
-  return concludeTrial(sim, months, false, 'You do what you can from the dock. The jury is out for a day and a half, and comes back with the word you were dreading.');
+  return concludeTrial(sim, months, false, 'You do what you can from the dock. The jury is out for a day and a half, and comes back with the word you were dreading.', caseId);
 }
 
-function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string): string {
+function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string, caseId?: string): string {
   // Read before the verdict closes the file.
-  const threads = threadsOf({ item: facingCase(sim), incidents: evidenceAgainst(sim).incidents });
-  const offence = offenceName(sim);
-  const text = passSentence(sim, baseMonths, acquitted, baseNote);
+  const threads = threadsOf({ item: facingCase(sim, caseId), incidents: evidenceAgainst(sim).incidents });
+  const offence = offenceName(sim, caseId);
+  const text = passSentence(sim, baseMonths, acquitted, baseNote, caseId);
   logVerdict(sim, { offence, guilty: !acquitted, text, threads });
   return text;
 }
 
-function passSentence(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string): string {
+function passSentence(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string, caseId?: string): string {
   const s = sim.state;
   const p = s.player;
   const c = p.paths.crime;
   const youth = triedAsYouth(sim);
-  const offence = offenceName(sim);
+  const offence = offenceName(sim, caseId);
   const basis = evidenceAgainst(sim);
   const law = lawfulSentence(sim, baseMonths, basis.item?.crimeType ?? '', youth);
   const months = law.months;
   const note = acquitted ? baseNote : [baseNote, ...law.notes].join(' ');
   if (!acquitted && basis.item?.crimeType === 'knife_possession') (sim.state.streets!.knife ??= { carrying: false, convictions: [], victims: [] }).convictions.push(s.day);
   // The file they were tried on is the one that closes, not simply the oldest with their name on it.
-  const linkedCase = facingCase(sim);
+  const linkedCase = facingCase(sim, caseId);
   if (acquitted) {
-    closeIncidents(sim, basis);
+    closeIncidents(sim, basis, linkedCase);
     if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'acquitted');
     nudge(c, { heat: -10 });
     p.stress = clamp(p.stress - 10, 0, 100);
@@ -1472,7 +1473,7 @@ function passSentence(sim: Sim, baseMonths: number, acquitted: boolean, baseNote
   const convictedCase = linkedCase ? setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] }) : undefined;
   if (convictedCase) convictedCase.youth = youth;
   else c.convictions = (c.convictions ?? 0) + 1;
-  closeIncidents(sim, basis);
+  closeIncidents(sim, basis, linkedCase);
   if (!p.flags.includes('criminal_record')) p.flags.push('criminal_record');
   const seized = c.stash && c.stash.units > 0n ? c.stash : undefined;
   c.stash = money(p.money.currency, 0n);

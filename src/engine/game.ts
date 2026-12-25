@@ -6,6 +6,7 @@
  * teenagers, a week for adults, a season in old age). Each step runs, in order: death check → birthdays (ageing, NPC
  * yearly tick, school, retirement) → history → follow-ups → work + money → random content events → karma → job search.
  */
+import { ECHO_CARD, echoesMonthly, resolveEcho } from '../systems/echoes/coldCases';
 import { threaded } from '../systems/echoes/thread';
 import { ORDINARY_CARD, ordinaryMonthly, resolveOrdinary } from '../systems/ordinary';
 import { LEAVE_ACTION, canDrop, dropCommitment, setJobIntensity, weekTick, weekView, type Commitment, type WeekView } from '../systems/week';
@@ -879,6 +880,7 @@ export class Game {
       this.push(...publicMonthly(sim));
       this.push(...tickFines(sim));
       this.push(...ordinaryMonthly(sim));
+      this.push(...echoesMonthly(sim));
       if (!inPrison(sim)) this.push(...tickDailyPulse(sim, monthIndex(from) + m + 1));
       this.lifeEventMonthly(monthIndex(from) + m + 1);
     }
@@ -1220,6 +1222,11 @@ export class Game {
         }
         if (card.eventId.startsWith(ORDINARY_CARD)) {
           const told = resolveOrdinary(sim, card, choiceId);
+          this.push(...(told.cards ?? []));
+          return told.text;
+        }
+        if (card.eventId.startsWith(ECHO_CARD)) {
+          const told = resolveEcho(sim, card, choiceId);
           this.push(...(told.cards ?? []));
           return told.text;
         }

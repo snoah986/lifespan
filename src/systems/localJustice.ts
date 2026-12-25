@@ -9,14 +9,14 @@
  */
 import { yearOfDay } from '../engine/calendar';
 import { log } from '../engine/events';
-import { openCases } from '../engine/justiceLedger';
+import { openCases, setCaseStatus } from '../engine/justiceLedger';
 import { clamp, playerAge, type Sim } from '../engine/sim';
 import type { JusticeCase } from '../engine/state';
-import type { Incident } from '../contracts/incidents';
+import type { CourtCase, Incident } from '../contracts/incidents';
 import type { JusticeExtensionsPack } from '../contracts/crime';
 import { byCountry, byRegion } from '../world/countries';
 import { areaNow } from '../world/areas';
-import { evidenceFromClues, evidenceStrength, MIN_EVIDENCE_STRENGTH } from './investigation';
+import { evidenceFromClues, evidenceStrength, incidentKindForCrime, MIN_EVIDENCE_STRENGTH } from './investigation';
 
 export type JusticeRule = JusticeExtensionsPack['rules'][number];
 
@@ -93,9 +93,48 @@ export function acquittalOdds(sim: Sim, basis: CaseBasis, lawyer: number, manner
   return clamp(odds, 0.03, 0.9);
 }
 
-/** Case closed: what was used does not come back as a second charge. */
-export function closeIncidents(sim: Sim, basis: CaseBasis): void {
-  for (const x of basis.incidents) x.status = 'closed';
+/** Case closed: what was used does not come back as a second charge, on this file or on the paper that went with it. */
+export function closeIncidents(sim: Sim, basis: CaseBasis, tried?: JusticeCase): void {
+  const spare = openCases(sim).filter((c) => c !== tried && c.perpetratorIds.includes(sim.state.player.id));
+  for (const x of basis.incidents) {
+    // Something the police had not put to you is off their desk, not forgiven: it can come back years later (echoes/coldCases.ts).
+    const heard = x.status === 'charged' || (tried !== undefined && tried.year === yearOfDay(x.day) && incidentKindForCrime(tried.crimeType) === x.kind);
+    if (!heard) (sim.state.echoes ??= { cold: [], returns: 0 }).loose = [...(sim.state.echoes.loose ?? []), x.id].slice(-40);
+    x.status = 'closed';
+    const at = spare.findIndex((c) => c.year === yearOfDay(x.day) && incidentKindForCrime(c.crimeType) === x.kind);
+    if (at >= 0) setCaseStatus(sim, spare.splice(at, 1)[0]!.caseId, 'settled');
+  }
+  // Everything else already charged is heard with it, except what is too grave to be anybody's afterthought.
+  for (const c of spare) if (c.status === 'charged' && (!HEARD_ALONE.has(c.crimeType) || c.crimeType === tried?.crimeType)) setCaseStatus(sim, c.caseId, 'settled');
+  for (const k of chargesWaiting(sim)) {
+    const c = (sim.state.justiceLedger ?? []).find((y) => y.caseId === k.justiceCaseId);
+    const x = sim.state.incidents?.find((y) => y.id === k.incidentId);
+    if (c && c !== tried && c.status === 'charged') continue;
+    k.status = 'closed';
+    if (x) x.status = 'closed';
+  }
+}
+
+const HEARD_ALONE = new Set(['armed_robbery', 'heist', 'knife_attack', 'murder', 'manslaughter', 'conspiracy_to_supply', 'trafficking', 'organised_criminal_enterprise']);
+
+/** Court files with the player's name on that nobody has heard yet. */
+export const chargesWaiting = (sim: Sim): CourtCase[] =>
+  (sim.state.courtCases ?? []).filter((k) => (k.status === 'filed' || k.status === 'pre_trial') && k.defendantIds.some((id) => id === 'player' || id === sim.state.player.id));
+
+/** A charge does not wait for ever: on its day it is heard, or it is dropped. True when they should come for you now. */
+export function hearingDay(sim: Sim): boolean {
+  const due = chargesWaiting(sim).filter((k) => (k.hearingDay ?? k.filedDay + 60) <= sim.state.day);
+  if (!due.length) return false;
+  if (canCharge(evidenceAgainst(sim))) return true;
+  for (const k of due) {
+    k.status = 'closed';
+    k.ruling = 'Discontinued: not enough evidence.';
+    const c = openCases(sim).find((y) => y.caseId === k.justiceCaseId);
+    if (c) setCaseStatus(sim, c.caseId, 'unsolved');
+    const x = sim.state.incidents?.find((y) => y.id === k.incidentId);
+    if (x) x.status = 'investigating';
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
