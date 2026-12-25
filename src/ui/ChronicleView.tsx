@@ -8,6 +8,8 @@ import { looksOf } from '../systems/ordinary/look';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Game } from '../engine/game';
 import { formatDate, yearOfDay } from '../engine/calendar';
+import { longestThreads } from '../systems/echoes/thread';
+import { Trail } from './HowItHappened';
 import { buildChronicle } from '../engine/chronicle';
 import { ageOf } from '../engine/sim';
 import { focusFirst, useNav } from './nav';
@@ -42,6 +44,7 @@ export function ChronicleView({ game, onDone, onContinueAsHeir }: { game: Game; 
 function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: Game; navEnabled: boolean; onDone: () => void; onContinueAsHeir?: (id: string) => void }) {
   const state = game.state;
   const c = useMemo(() => buildChronicle(state), [state]);
+  const chains = useMemo(() => longestThreads(state), [state]);
   const faces = useMemo(() => facesThroughLife(state), [state]);
   const cast = useMemo(() => chronicleCast(state), [state]);
   const lines = useMemo(() => lifeLines(lifeSeries(state)), [state]);
@@ -227,7 +230,17 @@ function ChronicleFile({ game, navEnabled, onDone, onContinueAsHeir }: { game: G
 
         <section id="part-came-back" className="chron-part">
           <h2>What came back</h2>
-          {c.causality.length === 0 ? (
+          {chains.length > 0 && (
+            <div className="chron-chains">
+              {chains.map(({ moment, thread }) => (
+                <article key={`${moment.day}-${moment.title}`}>
+                  <h3>{moment.title}, {yearOfDay(moment.day)}</h3>
+                  <Trail state={state} moment={moment} thread={thread} />
+                </article>
+              ))}
+            </div>
+          )}
+          {c.causality.length === 0 ? (chains.length > 0 ? null :
             <p className="meta">Nothing they did found its way back to them. Lucky, or careful.</p>
           ) : (
             <ul className="chron-causes">

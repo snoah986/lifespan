@@ -32,6 +32,15 @@ export const OFFENCE_NAMES: Record<string, string> = {
   joint_enterprise: 'joint enterprise',
 };
 
+/** Any recorded crime type in words fit to print. */
+export const offenceWords = (type: string): string => OFFENCE_NAMES[type] ?? type.replace(/_/g, ' ');
+
+/** The open file the player is charged on, else the oldest with their name on it. */
+export function facingCase(sim: Sim): JusticeCase | undefined {
+  const mine = openCases(sim).filter((item) => item.perpetratorIds.includes(sim.state.player.id));
+  return mine.find((item) => item.status === 'charged') ?? mine[0];
+}
+
 export function isYouth(sim: Sim): boolean {
   return playerAge(sim) < 18;
 }
@@ -39,11 +48,11 @@ export function isYouth(sim: Sim): boolean {
 /** The offence the player is facing, named from the open case (or the last recorded case). */
 export function offenceName(sim: Sim): string {
   const s = sim.state;
-  const open = openCases(sim).find((item) => item.perpetratorIds.includes(s.player.id));
+  const open = facingCase(sim);
   const any = open ?? [...(s.justiceLedger ?? [])].reverse().find((item) => item.perpetratorIds.includes(s.player.id));
   const type = any?.crimeType;
   if (!type) return 'the offence';
-  return OFFENCE_NAMES[type] ?? type.replace(/_/g, ' ');
+  return offenceWords(type);
 }
 
 export function youthCourtName(sim: Sim): string {

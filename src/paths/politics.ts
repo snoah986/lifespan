@@ -298,7 +298,7 @@ function bribeOfficialNow(sim: Sim, target: 'official' | 'judge' = 'official', w
   }
   const record = recordCrimeCase(sim, { crimeType: `political bribe to ${target}`, perpetratorIds: [s.player.id], stolenAmount: cost.units, forensicClues: ['donor transfer', 'meeting record'], witnessIds: [] });
   record.status = 'investigating';
-  fileIncident(
+  const incident = fileIncident(
     sim,
     {
       kind: 'corruption',
@@ -317,7 +317,7 @@ function bribeOfficialNow(sim: Sim, target: 'official' | 'judge' = 'official', w
   p.standing.scandal = clamp(p.standing.scandal + 15, 0, 100);
   s.player.paths.crime.heat = clamp(s.player.paths.crime.heat + 12, 0, 100);
   addCorrespondence(sim, { kind: correspondenceKind(sim), sender: 'Case desk', subject: 'A political payment is under review', body: 'A case file now tracks the payment and the people involved. The money is gone; the questions are not.' });
-  log(sim, { kind: 'milestone', title: 'The offer is exposed', text: 'The official refuses. Investigators open a case around the payment.', significance: 5, eventId: 'politics_bribe_exposed' });
+  log(sim, { kind: 'milestone', title: 'The offer is exposed', text: 'The official refuses. Investigators open a case around the payment.', significance: 5, eventId: 'politics_bribe_exposed', threads: [record.caseId, incident.id] });
   return { ok: false, text: 'The offer is exposed. A case is open, and your standing takes a hit.' };
 }
 

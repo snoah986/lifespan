@@ -11,6 +11,7 @@
  *
  * Pure: rolls use the `events` stream.
  */
+import { offenceWords } from './youthJustice';
 import { log, systemCard } from '../engine/events';
 import { formatMoney, multiply, neg } from '../engine/money';
 import { addMoney, clamp, netWorth, playerAge, type Sim } from '../engine/sim';
@@ -50,7 +51,7 @@ export function caseFileCard(sim: Sim): Card | undefined {
   if (charged) choices.push({ id: 'flip', label: 'Turn informer', hint: 'Give them bigger names for a lighter charge.', tags: ['Lighter charge', 'Crew turns on you', 'Informer'] });
   choices.push({ id: 'say_nothing', label: 'Say nothing', hint: 'Let it run. It might stall.', tags: ['Free', 'Case runs on'] });
   const card = systemCard(sim, 'case_file', {
-    title: `Case file: ${c.crimeType.replace(/_/g, ' ')}`,
+    title: `Case file: ${offenceWords(c.crimeType)}`,
     body: charged ? `You are charged. ${c.witnessIds.length} witness${c.witnessIds.length === 1 ? '' : 'es'}, ${c.forensicClues.length} piece${c.forensicClues.length === 1 ? '' : 's'} of evidence.` : `Detectives are asking about you. ${c.witnessIds.length} witness${c.witnessIds.length === 1 ? '' : 'es'} so far.`,
     category: 'crime',
     interrupt: 'danger',

@@ -93,7 +93,7 @@ export const victim: Chapter = {
         const guilty = c.verdict === 'guilty';
         if (guilty) bond(sim, who.id, { grudge: 25, liking: -20 });
         feel(sim, guilty ? { happiness: 4, stress: -6 } : { stress: 6, happiness: -4 });
-        note(sim, guilty ? 'They were convicted' : 'They walked free', guilty ? `${fullName(who)} was found guilty over ${WHAT[x.what]}. ${cap(he(who))} looked at you once, from the dock.` : `${fullName(who)} was acquitted over ${WHAT[x.what]}, and held the door for you on the way out.`, { people: [who.id] });
+        note(sim, guilty ? 'They were convicted' : 'They walked free', guilty ? `${fullName(who)} was found guilty over ${WHAT[x.what]}. ${cap(he(who))} looked at you once, from the dock.` : `${fullName(who)} was acquitted over ${WHAT[x.what]}, and held the door for you on the way out.`, { people: [who.id], threads: [x.incidentId] });
         continue;
       }
       if (!x.settled && c && !c.verdict && !x.asked && who) {
@@ -130,6 +130,7 @@ export const victim: Chapter = {
     o.crimes = [...o.crimes.slice(-7), { incidentId: inc.id, offenderId: by.id, what, loss, day: s.day }];
     feel(sim, { stress: 12, happiness: -8, ...(what === 'mugging' ? { health: -3 } : {}) });
     if (what === 'car' && s.player.assets?.vehicle && !o.insured) s.player.assets.vehicle.value = { ...s.player.assets.vehicle.value, units: s.player.assets.vehicle.value.units / 2n };
+    note(sim, tale.t, tale.b, { threads: [inc.id] });
     return deal(sim, `victim:${what}`, tale.t, `${tale.b}${loss.units > 0n ? ` You are down ${show(sim, loss)}.` : ''}`, [
       pick('police', 'Call the police', 'They will come, and write things down.'),
       ...(o.insured && what !== 'mugging' ? [pick('insurance', 'Claim on the insurance', 'And tell the police, because they will ask.')] : []),

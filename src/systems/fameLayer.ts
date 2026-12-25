@@ -12,6 +12,7 @@
  *
  * Pure. All rolls come from streams derived from the seed, so fame can never shift a gameplay roll.
  */
+import { offenceWords } from './youthJustice';
 import { byRegion } from '../world/countries';
 import { currentOffice } from '../paths/politics';
 import { createRng, type RandomStream } from '../engine/rng';
@@ -398,7 +399,7 @@ function readCourts(sim: Sim, life: PublicLifeState): void {
     if (before === c.status || !c.perpetratorIds.includes(s.player.id)) continue;
     life.seen.cases[c.caseId] = c.status;
     if (c.youth) continue;
-    const crime = c.crimeType.replace(/_/g, ' ');
+    const crime = offenceWords(c.crimeType);
     // How heavy it was decides how far it travels.
     const weight = Math.min(2.2, 0.6 + (c.sentenceYears ?? 0) / 6);
     const caps = { city: Math.min(70, 10 + (c.sentenceYears ?? 0) * 4), national: Math.min(55, (c.sentenceYears ?? 0) * 3), international: 5 };

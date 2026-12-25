@@ -1,0 +1,14 @@
+.how { margin-top: 0.4rem; }
+.how-open { font-size: 0.9rem; padding: 0.35rem 0.8rem; }
+.trail { list-style: none; margin: 0.75rem 0 0.5rem; padding: 0; max-width: 46rem; }
+.trail.trail > li { position: relative; display: grid; grid-template-columns: 3.5rem 1fr; gap: 1.9rem; padding: 0 0 1.1rem; }
+.trail.trail > li::before { content: ''; position: absolute; left: 4.35rem; top: 0.45rem; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--ink-dim, #999); }
+.trail.trail > li:not(:last-child)::after { content: ''; position: absolute; left: 4.6rem; top: 1.2rem; bottom: -0.25rem; width: 1px; background: var(--line, #8886); }
+.trail.trail > .trail-here::before { left: 4.2rem; top: 0.35rem; width: 0.85rem; height: 0.85rem; background: var(--accent); }
+.trail.trail > .trail-hidden::before { background: transparent; border: 1px solid var(--ink-dim, #999); }
+.trail-when { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.trail-when small { display: block; font-weight: 400; font-size: 0.8rem; opacity: 0.75; white-space: nowrap; }
+.trail.trail p { margin: 0.15rem 0 0; line-height: 1.5; }
+.trail.trail .trail-news p { font-style: italic; }
+.chron-chains { display: grid; gap: 1.75rem; margin-bottom: 1.5rem; }
+.chron-chains h3 { margin: 0 0 0.5rem; }

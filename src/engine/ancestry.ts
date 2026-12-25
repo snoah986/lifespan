@@ -42,6 +42,7 @@ export function snapshotAncestor(state: GameState): AncestorRecord {
       ...(entry.eventId ? { eventId: entry.eventId } : {}),
       ...(entry.npcIds?.length ? { npcIds: [...new Set(entry.npcIds)] } : {}),
       ...(causes.length ? { causes } : {}),
+      ...(entry.threads?.length ? { threads: [...entry.threads] } : {}),
     };
   });
   const deathDay = p.deathDay;

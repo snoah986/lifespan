@@ -20,7 +20,7 @@ import { breakAnchor as breakWorldAnchor } from '../engine/anchors';
 import { anchorDomain, crackdownActive } from '../engine/worldView';
 import { openCases, recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { addFine } from '../systems/fines';
-import { offenceName } from '../systems/youthJustice';
+import { facingCase, offenceName } from '../systems/youthJustice';
 import { pathEducationBoost } from '../engine/pipelines';
 import { fameDeepActions, payFameIncome, resolveFameChoice, scandalShield, tickFameDepth } from './fame';
 import { launderingRate } from './crimeScale';
@@ -28,6 +28,7 @@ import { arrestCard, arrestShield, crimeDeepActions, informOn, releaseOnLicence,
 import { CLEARANCE_LABELS, MAX_RANK, PATH_LABELS, rankTitle, type PathId, type PathState } from './types';
 import { byRegion, cityName, type Region } from '../world/countries';
 import { registerActionHandler, resolveAction } from '../engine/actions';
+import { logVerdict, threadsOf, tie } from '../systems/echoes/thread';
 import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../systems/investigation';
 import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
 import { climbBlocker, firstJobHint, firstJobLabel, firstJobScene } from './street';
@@ -1008,7 +1009,10 @@ export function arrest(sim: Sim): Card {
   const beside = besideYou(sim);
   letter(sim, byRegion(s.region, { uk: yearOfDay(s.day) < 1986 ? 'Metropolitan Police solicitors' : 'Crown Prosecution Service', us: 'Office of the District Attorney', de: 'Staatsanwaltschaft Berlin' }), 'Notice of charge', `You have been charged with ${offence} and will appear before the ${court}.${beside ? ` There will be ${beside} with you.` : ' You are entitled to legal representation.'}`);
   // Two steps (crime.ts): choose a lawyer, then how to plead.
-  return arrestCard(sim);
+  const charge = arrestCard(sim);
+  const now = evidenceAgainst(sim);
+  tie(sim, charge.title, threadsOf({ item: facingCase(sim), incidents: now.incidents }));
+  return charge;
 }
 
 function tickFame(sim: Sim): Card | undefined {
@@ -1437,6 +1441,15 @@ export function resolveTrialSession(sim: Sim, outcome: { verdict: 'acquitted' | 
 }
 
 function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string): string {
+  // Read before the verdict closes the file.
+  const threads = threadsOf({ item: facingCase(sim), incidents: evidenceAgainst(sim).incidents });
+  const offence = offenceName(sim);
+  const text = passSentence(sim, baseMonths, acquitted, baseNote);
+  logVerdict(sim, { offence, guilty: !acquitted, text, threads });
+  return text;
+}
+
+function passSentence(sim: Sim, baseMonths: number, acquitted: boolean, baseNote: string): string {
   const s = sim.state;
   const p = s.player;
   const c = p.paths.crime;
@@ -1447,15 +1460,15 @@ function concludeTrial(sim: Sim, baseMonths: number, acquitted: boolean, baseNot
   const months = law.months;
   const note = acquitted ? baseNote : [baseNote, ...law.notes].join(' ');
   if (!acquitted && basis.item?.crimeType === 'knife_possession') (sim.state.streets!.knife ??= { carrying: false, convictions: [], victims: [] }).convictions.push(s.day);
+  // The file they were tried on is the one that closes, not simply the oldest with their name on it.
+  const linkedCase = facingCase(sim);
   if (acquitted) {
     closeIncidents(sim, basis);
-    const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
     if (linkedCase) setCaseStatus(sim, linkedCase.caseId, 'acquitted');
     nudge(c, { heat: -10 });
     p.stress = clamp(p.stress - 10, 0, 100);
     return `${note} You walk out of court a free ${p.sex === 'female' ? 'woman' : 'man'}, with the distinct impression that the detectives will be back.`;
   }
-  const linkedCase = openCases(sim).find((item) => item.perpetratorIds.includes(p.id));
   const convictedCase = linkedCase ? setCaseStatus(sim, linkedCase.caseId, 'convicted', { sentenceYears: Math.max(0, Math.ceil(months / 12)), recordIds: [`record_${linkedCase.caseId}`] }) : undefined;
   if (convictedCase) convictedCase.youth = youth;
   else c.convictions = (c.convictions ?? 0) + 1;
