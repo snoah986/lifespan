@@ -116,6 +116,7 @@ export function ServicePage({ game, onChange, onPlay }: { game: Game; onChange: 
   const path = s.player.paths[as];
   const pay = serviceWage(game.sim);
   const away = path.busy === 'deployment' || path.busy === 'assignment';
+  const training = path.busy === 'training';
   const back = path.busyUntil !== undefined ? formatDate(path.busyUntil, s.region) : '';
   const spy = as === 'intelligence';
   const alive = (id: string) => Boolean(s.npcs[id] && isAlive(s.npcs[id]!));
@@ -131,7 +132,7 @@ export function ServicePage({ game, onChange, onPlay }: { game: Game; onChange: 
         <p className="service-where">
           {away
             ? `${spy ? 'Under another name in' : 'On a tour in'} ${path.theatre ?? 'a place you are not to name'}. Home on ${back}.`
-            : `${spy ? `On ${u.unit}` : u.unit}, at ${u.base}${u.near ? ', close enough to go home' : ''}.`}
+            : training ? `At officer school until ${back}. No tours and no courses before then.` : `${spy ? `On ${u.unit}` : u.unit}, at ${u.base}${u.near ? ', close enough to go home' : ''}.`}
         </p>
         <p className="meta">
           {pay ? `${formatMoney(pay, { date: s.day })} a week` : ''}

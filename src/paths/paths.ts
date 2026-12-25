@@ -682,17 +682,25 @@ const ACTIONS: ActionDef[] = [
   },
 ];
 
+/** Officer school, from the first parade to the last: forty-four weeks. */
+const OFFICER_SCHOOL_DAYS = 44 * 7;
+
 function enlist(sim: Sim, track: 'enlisted' | 'officer'): Card[] {
   const s = sim.state;
   joinPath(sim, 'military', track);
   const m = paths(sim).military;
   const title = rankTitle('military', m, s.region);
-  letter(sim, byRegion(s.region, { uk: m.branch === 'navy' ? 'Royal Navy Careers Office' : m.branch === 'air_force' ? 'RAF Careers Office' : 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. You will join as ${title}. Bring this letter, and very little else.`);
+  const school = byRegion(s.region, { uk: m.branch === 'navy' ? 'Dartmouth' : m.branch === 'air_force' ? 'Cranwell' : 'Sandhurst', us: 'officer candidate school', de: m.branch === 'navy' ? 'the Naval School at Mürwik' : m.branch === 'air_force' ? 'the Air Force Officer School' : 'the Army Officer School' });
+  if (track === 'officer') {
+    m.busy = 'training';
+    m.busyUntil = s.day + OFFICER_SCHOOL_DAYS;
+  }
+  letter(sim, byRegion(s.region, { uk: m.branch === 'navy' ? 'Royal Navy Careers Office' : m.branch === 'air_force' ? 'RAF Careers Office' : 'Army Careers Office', us: 'Recruiting Station', de: yearOfDay(s.day) < 2013 ? 'Kreiswehrersatzamt' : 'Bundeswehr careers centre (Karrierecenter)' }), track === 'officer' ? 'Officer training' : 'Joining instructions', `Report for basic training on the date shown. ${track === 'officer' ? `On passing the course you will be commissioned as ${title}` : `You will join as ${title}`}. Bring this letter, and very little else.`);
   const body =
     track === 'officer'
-      ? `You pass selection and go to ${byRegion(s.region, { uk: m.branch === 'navy' ? 'Dartmouth' : m.branch === 'air_force' ? 'Cranwell' : 'Sandhurst', us: 'officer candidate school', de: m.branch === 'navy' ? 'the Naval School at Mürwik' : m.branch === 'air_force' ? 'the Air Force Officer School' : 'the Army Officer School' })}: forty-four weeks of drill, map-reading and being shouted at in a better accent. You come out as ${title}.`
+      ? `You pass selection and go to ${school}: forty-four weeks of drill, map-reading and being shouted at in a better accent. At the end of it, if they keep you, you will be ${title}.`
       : `A haircut, a uniform that fits nowhere, and a corporal who learns your name for all the wrong reasons. Basic training is miserable and then, unexpectedly, it isn't. You are ${title} now.`;
-  return [card(sim, 'path_military', track === 'officer' ? 'Commissioned' : 'Joined up', body, { significance: 4 })];
+  return [card(sim, 'path_military', track === 'officer' ? 'Selected for a commission' : 'Joined up', body, { significance: 4 })];
 }
 
 function deploy(sim: Sim, how: string, perf?: PathPerformance): Card {
@@ -790,6 +798,7 @@ const BUSY_TEXT: Record<NonNullable<PathState['busy']>, string> = {
   deployment: 'Away on deployment.',
   assignment: 'Away on assignment.',
   tour: 'On tour.',
+  training: 'At officer school until the course is done.',
 };
 
 /** The path an action belongs to (undefined for an unknown id). */
@@ -1062,6 +1071,14 @@ function tickMilitary(sim: Sim): Card[] {
         interrupt: 'money',
       }),
     ];
+  }
+  if (m.busy === 'training') {
+    if ((m.busyUntil ?? 0) > s.day) return [];
+    m.busy = undefined;
+    m.busyUntil = undefined;
+    m.rankSince = s.day;
+    const title = rankTitle('military', m, s.region);
+    return [card(sim, 'path_military', 'Commissioned', `The course ends with a parade in uncomfortable shoes. You went in as somebody who followed instructions and come out as ${title}, giving them.`, { significance: 4 })];
   }
   if (m.busy === 'deployment') {
     const war = m.heat >= 60;

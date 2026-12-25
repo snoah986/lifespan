@@ -11,7 +11,7 @@ import { weeklyCosts, weeklyIncome } from '../systems/finance';
 import { deserialiseState, serialiseState } from '../engine/state';
 import { recordCrimeCase, setCaseStatus } from '../engine/justiceLedger';
 import { listPathActions, resolvePathChoice, resolveTrialSession, runPathAction, tickPaths, yearlyPaths } from './paths';
-import { migratePaths } from './types';
+import { migratePaths, rankTitle } from './types';
 import { CAREERS } from '../data/careers';
 
 const content = loadContentDir('content');
@@ -212,6 +212,24 @@ describe('military', () => {
     } else {
       expect(m.disability).toBe(true); // invalided out on the tour
     }
+  });
+
+  it('sends an officer through forty-four weeks of school before the commission (playtest bug 49)', () => {
+    const game = adult('sandhurst', { age: 21, level: 3 });
+    const m = () => game.state.player.paths.military;
+    for (let i = 0; i < 6 && !m().active; i++) { act(game, 'military_commission'); later(game, 31); }
+    expect(m().track).toBe('officer');
+    const joined = m().joinedDay!;
+    expect(rankTitle('military', m(), 'uk')).toBe('Officer Cadet');
+    expect(listPathActions(game.sim).find((a) => a.id === 'military_deploy')).toMatchObject({ available: false, reason: expect.stringMatching(/officer school/) });
+    let done: string | undefined;
+    for (let i = 0; i < 14 && !done; i++) {
+      later(game, 30);
+      done = tickPaths(game.sim).find((c) => c.title === 'Commissioned')?.title;
+    }
+    expect(done).toBeDefined();
+    expect(game.state.day - joined).toBeGreaterThanOrEqual(44 * 7);
+    expect(rankTitle('military', m(), 'uk')).toBe('Second Lieutenant');
   });
 
   it('calls up eighteen-year-old men for National Service and asks at the end whether they will sign on', () => {

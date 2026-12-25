@@ -13,7 +13,7 @@ export const PATH_IDS = ['crime', 'fame', 'military', 'intelligence'] as const;
 export type PathId = (typeof PATH_IDS)[number];
 
 /** Why a path is temporarily out of the player's hands. */
-export type PathBusy = 'prison' | 'deployment' | 'assignment' | 'tour';
+export type PathBusy = 'prison' | 'deployment' | 'assignment' | 'tour' | 'training';
 
 export interface PathState {
   active: boolean;
@@ -355,6 +355,8 @@ export function rankTitle(id: PathId, path: PathState, region: Region): string {
     case 'fame':
       return FAME_RANKS[r]!;
     case 'military':
+      // Nobody holds a commission until officer school is behind them.
+      if (path.busy === 'training') return region === 'us' ? 'Officer Candidate' : 'Officer Cadet';
       return (path.branch === 'navy' ? NAVY_RANKS : path.branch === 'air_force' ? AIR_RANKS : MILITARY_RANKS)[region][path.track ?? 'enlisted'][r]!;
     case 'intelligence':
       return INTELLIGENCE_RANKS[region][r]!;
