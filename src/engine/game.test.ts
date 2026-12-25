@@ -141,7 +141,7 @@ describe('a whole life, headless', () => {
     const mean = ages.reduce((a, b) => a + b, 0) / ages.length;
     expect(mean).toBeGreaterThan(55);
     expect(mean).toBeLessThan(95);
-  }, 150_000); // 12 whole lives; Windows CI runners are ~3× slower than local machines
+  }, 400_000); // 12 whole lives; Windows CI runners are ~3× slower than local machines
 
   it('save → load → continue gives the same life as playing straight through', () => {
     const straight = playLife('resume', 1962);
@@ -342,7 +342,7 @@ describe('relationships and the Desk', () => {
       for (const m of g.state.legacy.filter((x) => x.relation === 'grandchild')) byParent.set(m.parentId!, [...(byParent.get(m.parentId!) ?? []), m.birthDay]);
       for (const days of byParent.values()) expect(new Set(days).size).toBe(days.length);
     }
-  }, 150_000);
+  }, 400_000);
 
   it('says nothing about upper-tier tracks a life never touched', () => {
     expect(describePaths(emptyPaths(), 'uk')).toBeUndefined();

@@ -241,3 +241,8 @@ For C (`content/`):
 
 ### 2026-12-22 — A-S-01 events that never fire (for C)
 - The list is in `docs/agents/NEVER_FIRING.md`. Start with its first section; the second is mostly events for paths the automated players seldom reach.
+
+### Crime: postcode feuds (codex/world-depth)
+- Engine data is on `state.streets.postcodeFeuds` (optional; old saves remain valid). Each row has `id`, `startedDay`, `homeArea`, `rivalArea`, `peerIds`, `status` (`tension | feud | cooling | ended`), `intensity`, `playerStance`, `rideoutCount`, `incidentIds`, and optional `lastIncidentDay`.
+- `state.streets.rideouts` (optional) records `day`, `feudId`, `joined`, `sloppy`, `outcome`, and optional `incidentId`. A violent rideout creates a reported `Incident`; sloppy participation creates a witness or recording evidence item. Monthly investigation can turn it into a `CourtCase`; the shared action flow adds it to Inbox and history.
+- Generic event cards already present school and rideout decisions. For the Crime page, show active feud status and rival area, a compact rideout history, and linked incidents/cases. Do not expose hidden NPC traits or imply a child is automatically gang-affiliated. No new contract fields are required.

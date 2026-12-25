@@ -32,6 +32,7 @@ import { evidenceFromClues, fileIncident, incidentKindForCrime } from '../system
 import { acquittalOdds, besideYou, canCharge, closeIncidents, confiscationShare, evidenceAgainst, lawfulSentence, noteQuestioned, triedAsYouth, youthCourt, youthDisposal } from '../systems/localJustice';
 import { climbBlocker, firstJobHint, firstJobLabel, firstJobScene } from './street';
 import { resolveStreetCard, streetLifeActions, tickStreetLife } from './streetLife';
+import { resolvePostcodeFeudChoice, tickPostcodeFeuds } from './postcodeFeuds';
 
 /** One player-initiated action per path per month. */
 export const ACTION_COOLDOWN_DAYS = 28;
@@ -884,6 +885,7 @@ function monthlyPathsNow(sim: Sim): Card[] {
     if (c) cards.push(c);
   };
   push(tickStreetLife(sim));
+  push(tickPostcodeFeuds(sim));
   if (inPrison(sim)) {
     push(tickCrime(sim));
     return cards;
@@ -1251,6 +1253,8 @@ function conscript(sim: Sim, days = 730): string {
 // Choice cards
 
 export function resolvePathChoice(sim: Sim, card: Card, choiceId: string): string {
+  const postcode = resolvePostcodeFeudChoice(sim, card, choiceId);
+  if (postcode !== undefined) return postcode;
   const street = resolveStreetCard(sim, card, choiceId);
   if (street !== undefined) return street;
   switch (card.eventId) {
